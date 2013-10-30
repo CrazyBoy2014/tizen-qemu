@@ -1,3 +1,6 @@
+* 1.5.104
+- guest_server: added a sending suspend state after sdb server registers
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2013-10-30
 * 1.5.103
 - function call re-ordering in arrangeSkin() & etc
 == GiWoong Kim <giwoong.kim@samsung.com> 2013-10-17
