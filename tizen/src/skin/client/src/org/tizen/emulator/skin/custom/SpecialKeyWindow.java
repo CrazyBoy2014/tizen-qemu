@@ -280,14 +280,14 @@ public class SpecialKeyWindow extends SkinWindow {
 					int y = pressedHWKey.getRegion().y;
 					int width = pressedHWKey.getRegion().width;
 					int height = pressedHWKey.getRegion().height;
-					int eventType;
+					//int eventType;
 
 					if (SkinUtil.isInGeometry(e.x, e.y, x, y, width, height)) {
-						eventType = MouseEventType.DRAG.value();
+						//eventType = MouseEventType.DRAG.value();
 					} else {
 						isTouch = false;
-						eventType = MouseEventType.RELEASE.value();
-						/* rollback a keyPressed image resion */
+						//eventType = MouseEventType.RELEASE.value();
+						/* rollback a keyPressed image region */
 						shell.redraw(x, y, width, height, false);
 					}
 
