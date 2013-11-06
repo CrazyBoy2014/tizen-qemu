@@ -36,13 +36,18 @@
 
 #include "osutil.h"
 #include "debug_ch.h"
+#include "qemu-common.h"
 
 #include <curl/curl.h>
 #include <string.h>
 
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 
-const char *pac_tempfile = ".autoproxy"; 
+
+const char *pac_tempfile = ".autoproxy";
+static qemu_timeval tv = { 0, 0 };
+static time_t ti;
+static char buf_time[64];
 
 inline size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream) 
 {     
@@ -53,27 +58,29 @@ inline size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
 
 inline void download_url(char *url) 
 {     
-    CURL *curl;     
-    FILE *fp;     
-    CURLcode res;     
+    CURL *curl;
+    FILE *fp;
+    CURLcode res;
 
     curl = curl_easy_init();
-    if (curl) { 
-        fp = fopen(pac_tempfile,"wb");
+    if (curl) {
+        fp = fopen(pac_tempfile, "wb");
         curl_easy_setopt(curl, CURLOPT_URL, url);
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
-        //just in case network does not work.
+        /* just in case network does not work */
         curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, 3000);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
+
         res = curl_easy_perform(curl);
-        if(res != 0) {
+        if (res != 0) {
             ERR("Fail to download pac file: %s\n", url);
         }
-        curl_easy_cleanup(curl); 
-        fclose(fp);
-    }     
 
-    return; 
+        curl_easy_cleanup(curl);
+        fclose(fp);
+    }
+
+    return;
 } 
 
 inline void remove_string(char *src, char *dst, const char *toremove)
@@ -88,4 +95,23 @@ inline void remove_string(char *src, char *dst, const char *toremove)
     }
 
     dst[j] = '\0';
+}
+
+char *get_timeofday(void)
+{
+    qemu_gettimeofday(&tv);
+    ti = tv.tv_sec;
+
+#ifdef _WIN32
+    struct tm *ptm = localtime(&ti);
+    strftime(buf_time, sizeof(buf_time),
+             "%H:%M:%S", ptm);
+#else
+    struct tm tm;
+    localtime_r(&ti, &tm);
+    strftime(buf_time, sizeof(buf_time),
+             "%H:%M:%S", &tm);
+#endif
+
+    return buf_time;
 }
