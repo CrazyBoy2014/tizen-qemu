@@ -1,3 +1,6 @@
+* 1.7.0
+- Rewrite maru_pm. Rewrite power management codes.
+== Seokyeon Hwang <syeon.hwang@samsung.com> 2013-11-11
 * 1.6.2
 - changed message format when a sdb server registers in guest server
 - previously it gets ip, port, serial, but now serial only
