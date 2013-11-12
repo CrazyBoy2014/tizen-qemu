@@ -169,7 +169,7 @@ static void add_sdb_client(struct sockaddr_in* addr, int port, const char* seria
 
     pthread_mutex_unlock(&mutex_clilist);
 
-    INFO("Added new sdb client. ip: %s, port: %d\n", client->addr, client->port);
+    INFO("Added new sdb client. ip: %s, port: %d, serial: %s\n", inet_ntoa(client->addr.sin_addr), client->port, client->serial);
 
     send_to_client(client, is_suspended_state());
 }
@@ -414,12 +414,16 @@ static void register_sdb_server(char* readbuf, struct sockaddr_in* client_addr)
     char* serial = NULL;
 
     ret = strtok(readbuf, token);
-    if (ret == NULL)
+    if (ret == NULL) {
+        INFO("command is not found.");
         return;
+    }
 
     serial = strtok(NULL, token);
-    if (serial == NULL)
+    if (serial == NULL) {
+        INFO("serial is not found.");
         return;
+    }
 
     port = SDB_SERVER_PORT;
 
