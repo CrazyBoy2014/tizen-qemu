@@ -125,7 +125,7 @@ static void send_to_client(GS_Client* client, int state)
     // send message "[4 digit message length]host:sync:emulator-26101:[0|1]"
     sprintf(buf, "%04xhost:sync:%s:%01d", (serial_len + 12), client->serial, state);
 
-    INFO("send %s to client \n", buf);
+    INFO("send %s to client %s\n", buf, inet_ntoa(client->addr.sin_addr));
 
     if (send(s, buf, sizeof(buf), 0) == -1)
     {
@@ -151,7 +151,7 @@ void notify_all_sdb_clients(int state)
 
 static void add_sdb_client(struct sockaddr_in* addr, int port, const char* serial)
 {
-
+    GS_Client *cli = NULL;
     GS_Client *client = g_malloc0(sizeof(GS_Client));
     if (NULL == client) {
         INFO("GS_Client allocation failed.\n");
@@ -160,13 +160,25 @@ static void add_sdb_client(struct sockaddr_in* addr, int port, const char* seria
 
     if (addr == NULL) {
         INFO("GS_Client client's address is EMPTY.\n");
+        free(client);
         return;
     } else if (serial == NULL || strlen(serial) <= 0) {
         INFO("GS_Client client's serial is EMPTY.\n");
+        free(client);
         return;
     } else if (strlen(serial) > RECV_BUF_SIZE) {
         INFO("GS_Client client's serial is too long. %s\n", serial);
+        free(client);
         return;
+    }
+
+    QTAILQ_FOREACH(cli, &clients, next)
+    {
+        if (!strcmp(serial, cli->serial) && !strcmp(inet_ntoa(addr->sin_addr), inet_ntoa((cli->addr).sin_addr))) {
+            INFO("Client cannot be duplicated.\n");
+            free(client);
+            return;
+        }
     }
 
     memcpy(&client->addr, addr, sizeof(struct sockaddr_in));
@@ -179,7 +191,7 @@ static void add_sdb_client(struct sockaddr_in* addr, int port, const char* seria
 
     pthread_mutex_unlock(&mutex_clilist);
 
-    INFO("Added new sdb client. ip: %s, port: %d, serial: %s\n", inet_ntoa(client->addr.sin_addr), client->port, client->serial);
+    INFO("Added new sdb client. ip: %s, port: %d, serial: %s\n", inet_ntoa((client->addr).sin_addr), client->port, client->serial);
 
     send_to_client(client, runstate_check(RUN_STATE_SUSPENDED));
 }
