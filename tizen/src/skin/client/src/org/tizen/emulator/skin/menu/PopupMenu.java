@@ -42,6 +42,7 @@ import org.tizen.emulator.skin.EmulatorSkin;
 import org.tizen.emulator.skin.config.EmulatorConfig;
 import org.tizen.emulator.skin.dbi.MenuItemType;
 import org.tizen.emulator.skin.dbi.PopupMenuType;
+import org.tizen.emulator.skin.dbi.ScaleItemType;
 import org.tizen.emulator.skin.image.ImageRegistry;
 import org.tizen.emulator.skin.image.ImageRegistry.IconName;
 import org.tizen.emulator.skin.log.SkinLogger;
@@ -149,7 +150,7 @@ public class PopupMenu {
 		if (itemProperties == null || itemProperties.getScaleItem() == null) {
 			createScaleItem(menu, SCALE_MENUITEM_NAME);
 		} else {
-			MenuItemType scaleMenuType = itemProperties.getScaleItem();
+			ScaleItemType scaleMenuType = itemProperties.getScaleItem();
 			if (scaleMenuType.isVisible() == true) {
 				createScaleItem(menu, (scaleMenuType.getItemName().isEmpty()) ?
 						SCALE_MENUITEM_NAME : scaleMenuType.getItemName());
