@@ -83,7 +83,12 @@ bool send_to_evdi(const uint32_t route, char* data, const uint32_t len)
 	int count = 0;
 	char* readptr = data;
 
-	while (left > 0)
+    if (unlikely(!virtio_queue_ready(vio_nfc->rvq))) {
+        ERR("virtio queue is not ready\n");
+        return false;
+    }
+
+    while (left > 0)
 	{
 		MsgInfo* _msg = (MsgInfo*) malloc(sizeof(MsgInfo));
 		if (!_msg)
