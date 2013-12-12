@@ -1,0 +1,7 @@
+Code-Review+2: SeokYeon Hwang <syeon.hwang@samsung.com>
+Verified+1: SeokYeon Hwang <syeon.hwang@samsung.com>
+Submitted-by: SeokYeon Hwang <syeon.hwang@samsung.com>
+Submitted-at: Wed, 11 Dec 2013 22:15:39 -0800
+Reviewed-on: https://review.tizen.org/gerrit/13683
+Project: sdk/emulator/qemu
+Branch: refs/heads/features/virtio-9p
