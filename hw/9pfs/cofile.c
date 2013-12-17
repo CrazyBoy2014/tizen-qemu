@@ -17,6 +17,13 @@
 #include "block/coroutine.h"
 #include "virtio-9p-coth.h"
 
+#include "../../tizen/src/debug_ch.h"
+MULTI_DEBUG_CHANNEL(tizen, cofile);
+
+#ifdef fsync
+#undef fsync
+#endif
+
 int v9fs_co_st_gen(V9fsPDU *pdu, V9fsPath *path, mode_t st_mode,
                    V9fsStatDotl *v9stat)
 {
@@ -40,7 +47,7 @@ int v9fs_co_st_gen(V9fsPDU *pdu, V9fsPath *path, mode_t st_mode,
     }
     /* The ioctl may not be supported depending on the path */
     if (err == -ENOTTY) {
-        err = 0;
+	err = 0;
     }
     return err;
 }
@@ -99,6 +106,7 @@ int v9fs_co_fstat(V9fsPDU *pdu, V9fsFidState *fidp, struct stat *stbuf)
 
 int v9fs_co_open(V9fsPDU *pdu, V9fsFidState *fidp, int flags)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     V9fsState *s = pdu->s;
 
@@ -111,6 +119,7 @@ int v9fs_co_open(V9fsPDU *pdu, V9fsFidState *fidp, int flags)
             err = s->ops->open(&s->ctx, &fidp->path, flags, &fidp->fs);
             if (err == -1) {
                 err = -errno;
+		INFO("%s: %d >> err: %d\n", __func__, __LINE__, errno);
             } else {
                 err = 0;
             }
@@ -277,3 +286,7 @@ int v9fs_co_preadv(V9fsPDU *pdu, V9fsFidState *fidp,
         });
     return err;
 }
+
+#ifndef fsync
+#define fsync _commit
+#endif

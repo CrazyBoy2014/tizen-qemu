@@ -17,6 +17,9 @@
 #include "block/coroutine.h"
 #include "virtio-9p-coth.h"
 
+#include "../../tizen/src/debug_ch.h"
+MULTI_DEBUG_CHANNEL(tizen, codir);
+
 int v9fs_co_readdir_r(V9fsPDU *pdu, V9fsFidState *fidp, struct dirent *dent,
                       struct dirent **result)
 {
@@ -120,6 +123,7 @@ int v9fs_co_mkdir(V9fsPDU *pdu, V9fsFidState *fidp, V9fsString *name,
 
 int v9fs_co_opendir(V9fsPDU *pdu, V9fsFidState *fidp)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     V9fsState *s = pdu->s;
 
@@ -132,6 +136,7 @@ int v9fs_co_opendir(V9fsPDU *pdu, V9fsFidState *fidp)
             err = s->ops->opendir(&s->ctx, &fidp->path, &fidp->fs);
             if (err < 0) {
                 err = -errno;
+		INFO("%s: %d >> err: %d\n", __func__, __LINE__, errno);
             } else {
                 err = 0;
             }

@@ -13,6 +13,7 @@
 
 #include "hw/virtio/virtio.h"
 #include "virtio-9p.h"
+#ifndef CONFIG_WIN32
 #include "virtio-9p-xattr.h"
 #include <arpa/inet.h>
 #include <pwd.h>
@@ -20,6 +21,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include "qemu/xattr.h"
+#endif
 #include <libgen.h>
 #ifdef CONFIG_LINUX
 #include <linux/fs.h>
@@ -27,7 +29,12 @@
 #ifdef CONFIG_LINUX_MAGIC_H
 #include <linux/magic.h>
 #endif
+#ifndef CONFIG_WIN32
 #include <sys/ioctl.h>
+#endif
+
+#include "../../tizen/src/debug_ch.h"
+MULTI_DEBUG_CHANNEL(tizen, qemu_9p_test2);
 
 #ifndef XFS_SUPER_MAGIC
 #define XFS_SUPER_MAGIC  0x58465342
@@ -48,6 +55,11 @@
 #define AT_REMOVEDIR 0x200
 #endif
 
+#ifdef CONFIG_WIN32
+static int local_null();
+#endif
+
+#ifndef CONFIG_WIN32
 static const char *local_mapped_attr_path(FsContext *ctx,
                                           const char *path, char *buffer)
 {
@@ -74,20 +86,20 @@ static FILE *local_fopen(const char *path, const char *mode)
      * only supports two modes
      */
     if (mode[0] == 'r') {
-        flags |= O_RDONLY;
+	flags |= O_RDONLY;
     } else if (mode[0] == 'w') {
-        flags |= O_WRONLY | O_TRUNC | O_CREAT;
-        o_mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH;
+	flags |= O_WRONLY | O_TRUNC | O_CREAT;
+	o_mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH;
     } else {
-        return NULL;
+	return NULL;
     }
     fd = open(path, flags, o_mode);
     if (fd == -1) {
-        return NULL;
+	return NULL;
     }
     fp = fdopen(fd, mode);
     if (!fp) {
-        close(fd);
+	close(fd);
     }
     return fp;
 }
@@ -120,13 +132,16 @@ static void local_mapped_file_attr(FsContext *ctx, const char *path,
     }
     fclose(fp);
 }
+#endif
 
 static int local_lstat(FsContext *fs_ctx, V9fsPath *fs_path, struct stat *stbuf)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     int err;
     char buffer[PATH_MAX];
     char *path = fs_path->data;
 
+#ifndef CONFIG_WIN32
     err =  lstat(rpath(fs_ctx, path, buffer), stbuf);
     if (err) {
         return err;
@@ -151,18 +166,18 @@ static int local_lstat(FsContext *fs_ctx, V9fsPath *fs_path, struct stat *stbuf)
             stbuf->st_mode = tmp_mode;
         }
         if (getxattr(rpath(fs_ctx, path, buffer), "user.virtfs.rdev", &tmp_dev,
-                        sizeof(dev_t)) > 0) {
-                stbuf->st_rdev = tmp_dev;
+                    sizeof(dev_t)) > 0) {
+            stbuf->st_rdev = tmp_dev;
         }
 #else
-        /*
-         *  extra two parameters on Mac OS X.
-         *  first one is position which specifies an offset within the extended attribute.
-         *  i.e. extended attribute means "user.virtfs.uid". Currently, it is only used with
-         *  resource fork attribute and all other extended attributes, it is reserved and should be zero.
-         *  second one is options which specify option for retrieving extended attributes:
-         *  (XATTR_NOFOLLOW, XATTR_SHOWCOMPRESSION)
-         */
+	/*
+	 *  extra two parameters on Mac OS X.
+	 *  first one is position which specifies an offset within the extended attribute.
+	 *  i.e. extended attribute means "user.virtfs.uid". Currently, it is only used with
+	 *  resource fork attribute and all other extended attributes, it is reserved and should be zero.
+	 *  second one is options which specify option for retrieving extended attributes:
+	 *  (XATTR_NOFOLLOW, XATTR_SHOWCOMPRESSION)
+	 */
         if (getxattr(rpath(fs_ctx, path, buffer), "user.virtfs.uid", &tmp_uid,
                     sizeof(uid_t), 0, 0) > 0) {
             stbuf->st_uid = tmp_uid;
@@ -176,16 +191,24 @@ static int local_lstat(FsContext *fs_ctx, V9fsPath *fs_path, struct stat *stbuf)
             stbuf->st_mode = tmp_mode;
         }
         if (getxattr(rpath(fs_ctx, path, buffer), "user.virtfs.rdev", &tmp_dev,
-                        sizeof(dev_t), 0, 0) > 0) {
+                    sizeof(dev_t), 0, 0) > 0) {
             stbuf->st_rdev = tmp_dev;
         }
 #endif
     } else if (fs_ctx->export_flags & V9FS_SM_MAPPED_FILE) {
         local_mapped_file_attr(fs_ctx, path, stbuf);
     }
+#else
+    err = _stat(rpath(fs_ctx, path, buffer), stbuf);
+    INFO("[%d][%s] >>> [%s] err = %d\n", __LINE__, __func__, rpath(fs_ctx, path, buffer), err);
+    INFO("[ stbuf >> ]\n >> dev: %d, ino: %d, mod: %d, nlk: %d, uid: %d, gid: %d, rdv: %d, siz: %d, atm: %d, mtm: %d, ctm: %d\n",
+	stbuf->st_dev, stbuf->st_ino, stbuf->st_mode, stbuf->st_nlink, stbuf->st_uid, stbuf->st_gid,
+	stbuf->st_rdev, stbuf->st_size, stbuf->st_atime, stbuf->st_mtime, stbuf->st_ctime);
+#endif
     return err;
 }
 
+#ifndef CONFIG_WIN32
 static int local_create_mapped_attr_dir(FsContext *ctx, const char *path)
 {
     int err;
@@ -258,7 +281,6 @@ update_map_file:
         rdev = credp->fc_rdev;
     }
 
-
     if (uid != -1) {
         fprintf(fp, "virtfs.uid=%d\n", uid);
     }
@@ -318,32 +340,32 @@ static int local_set_xattr(const char *path, FsCred *credp)
      */
     if (credp->fc_uid != -1) {
         err = setxattr(path, "user.virtfs.uid", &credp->fc_uid, sizeof(uid_t),
-                0, 0);
-        if (err) {
-            return err;
-        }
-    }
-    if (credp->fc_gid != -1) {
-        err = setxattr(path, "user.virtfs.gid", &credp->fc_gid, sizeof(gid_t),
-                0, 0);
-        if (err) {
-            return err;
-        }
-    }
-    if (credp->fc_mode != -1) {
-        err = setxattr(path, "user.virtfs.mode", &credp->fc_mode,
-                sizeof(mode_t), 0, 0);
-        if (err) {
-            return err;
-        }
-    }
-    if (credp->fc_rdev != -1) {
-        err = setxattr(path, "user.virtfs.rdev", &credp->fc_rdev,
-                sizeof(dev_t), 0, 0);
-        if (err) {
-            return err;
-        }
-    }
+                 0, 0);
+         if (err) {
+             return err;
+         }
+     }
+     if (credp->fc_gid != -1) {
+         err = setxattr(path, "user.virtfs.gid", &credp->fc_gid, sizeof(gid_t),
+                 0, 0);
+         if (err) {
+             return err;
+         }
+     }
+     if (credp->fc_mode != -1) {
+         err = setxattr(path, "user.virtfs.mode", &credp->fc_mode,
+                 sizeof(mode_t), 0, 0);
+         if (err) {
+             return err;
+         }
+     }
+     if (credp->fc_rdev != -1) {
+         err = setxattr(path, "user.virtfs.rdev", &credp->fc_rdev,
+                 sizeof(dev_t), 0, 0);
+         if (err) {
+             return err;
+         }
+     }
 
 #endif
 
@@ -397,30 +419,36 @@ static ssize_t local_readlink(FsContext *fs_ctx, V9fsPath *fs_path,
     }
     return tsize;
 }
+#endif
 
 static int local_close(FsContext *ctx, V9fsFidOpenState *fs)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     return close(fs->fd);
 }
 
 static int local_closedir(FsContext *ctx, V9fsFidOpenState *fs)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     return closedir(fs->dir);
 }
 
 static int local_open(FsContext *ctx, V9fsPath *fs_path,
                       int flags, V9fsFidOpenState *fs)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     char buffer[PATH_MAX];
     char *path = fs_path->data;
 
     fs->fd = open(rpath(ctx, path, buffer), flags | O_NOFOLLOW);
+
     return fs->fd;
 }
 
 static int local_opendir(FsContext *ctx,
                          V9fsPath *fs_path, V9fsFidOpenState *fs)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     char buffer[PATH_MAX];
     char *path = fs_path->data;
 
@@ -433,11 +461,13 @@ static int local_opendir(FsContext *ctx,
 
 static void local_rewinddir(FsContext *ctx, V9fsFidOpenState *fs)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     return rewinddir(fs->dir);
 }
 
 static off_t local_telldir(FsContext *ctx, V9fsFidOpenState *fs)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     return telldir(fs->dir);
 }
 
@@ -445,9 +475,11 @@ static int local_readdir_r(FsContext *ctx, V9fsFidOpenState *fs,
                            struct dirent *entry,
                            struct dirent **result)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     int ret;
 
 again:
+#ifndef CONFIG_WIN32
     ret = readdir_r(fs->dir, entry, result);
     if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
         if (!ret && *result != NULL &&
@@ -456,11 +488,31 @@ again:
             goto again;
         }
     }
+#else
+    ret = -1;
+    while((entry = readdir(fs->dir)) != NULL) {
+	INFO("[%d][ while >> %s]\n", __LINE__, __func__);
+	ret = 0;
+	if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
+	    INFO("[%d][ if in >> %s]\n", __LINE__, __func__);
+	    if (!ret && *result != NULL && !strcmp(entry->d_name, VIRTFS_META_DIR)) {
+		/* skip the meta data directory */
+		INFO("[%d][ continue >> %s]\n", __LINE__, __func__);
+		continue ;
+	    }
+	}
+	INFO("[%d][ break >> %s]\n", __LINE__, __func__);
+	break;
+    }
+    INFO("[%d][ >> %s ] errno: %d, ret: %d\n", __LINE__, __func__, errno, ret);
+#endif
     return ret;
 }
 
+#ifndef CONFIG_WIN32
 static void local_seekdir(FsContext *ctx, V9fsFidOpenState *fs, off_t off)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     return seekdir(fs->dir, off);
 }
 
@@ -484,8 +536,8 @@ static ssize_t local_pwritev(FsContext *ctx, V9fsFidOpenState *fs,
                              const struct iovec *iov,
                              int iovcnt, off_t offset)
 {
-    ssize_t ret
-;
+    ssize_t ret;
+
 #ifdef CONFIG_PREADV
     ret = pwritev(fs->fd, iov, iovcnt, offset);
 #else
@@ -700,7 +752,6 @@ static int local_fstat(FsContext *fs_ctx, int fid_type,
                       &tmp_dev, sizeof(dev_t), 0, 0) > 0) {
                 stbuf->st_rdev = tmp_dev;
         }
-
 #endif
     } else if (fs_ctx->export_flags & V9FS_SM_MAPPED_FILE) {
         errno = EOPNOTSUPP;
@@ -1074,13 +1125,20 @@ static int local_lremovexattr(FsContext *ctx, V9fsPath *fs_path,
 
     return v9fs_remove_xattr(ctx, path, name);
 }
+#endif
 
 static int local_name_to_path(FsContext *ctx, V9fsPath *dir_path,
                               const char *name, V9fsPath *target)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     if (dir_path) {
+#ifndef CONFIG_WIN32
         v9fs_string_sprintf((V9fsString *)target, "%s/%s",
                             dir_path->data, name);
+#else
+        v9fs_string_sprintf((V9fsString *)target, "%s%s",
+                            dir_path->data, name);
+#endif
     } else {
         v9fs_string_sprintf((V9fsString *)target, "%s", name);
     }
@@ -1089,6 +1147,7 @@ static int local_name_to_path(FsContext *ctx, V9fsPath *dir_path,
     return 0;
 }
 
+#ifndef CONFIG_WIN32
 static int local_renameat(FsContext *ctx, V9fsPath *olddir,
                           const char *old_name, V9fsPath *newdir,
                           const char *new_name)
@@ -1119,6 +1178,8 @@ static int local_unlinkat(FsContext *ctx, V9fsPath *dir,
 
     v9fs_string_sprintf(&fullname, "%s/%s", dir->data, name);
     if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
+#ifdef CONFIG_VIRTFS_DARWIN
+        // TODO: find something to replace AT_REMOVEDIR feature.
         if (flags == AT_REMOVEDIR) {
             /*
              * If directory remove .virtfs_metadata contained in the
@@ -1135,6 +1196,7 @@ static int local_unlinkat(FsContext *ctx, V9fsPath *dir,
                 goto err_out;
             }
         }
+#endif
         /*
          * Now remove the name from parent directory
          * .virtfs_metadata directory.
@@ -1155,11 +1217,14 @@ static int local_unlinkat(FsContext *ctx, V9fsPath *dir,
 err_out:
     return ret;
 }
+#endif
 
 static int local_ioc_getversion(FsContext *ctx, V9fsPath *path,
                                 mode_t st_mode, uint64_t *st_gen)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     int err;
+
 #ifdef FS_IOC_GETVERSION
     V9fsFidOpenState fid_open;
 
@@ -1184,11 +1249,13 @@ static int local_ioc_getversion(FsContext *ctx, V9fsPath *path,
 
 static int local_init(FsContext *ctx)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     int err = 0;
 #ifdef FS_IOC_GETVERSION
     struct statfs stbuf;
 #endif
 
+#ifndef CONFIG_WIN32
     if (ctx->export_flags & V9FS_SM_PASSTHROUGH) {
         ctx->xops = passthrough_xattr_ops;
     } else if (ctx->export_flags & V9FS_SM_MAPPED) {
@@ -1203,6 +1270,9 @@ static int local_init(FsContext *ctx)
         ctx->xops = passthrough_xattr_ops;
     }
     ctx->export_flags |= V9FS_PATHNAME_FSCONTEXT;
+#else
+    ctx->xops = local_null;
+#endif
 #ifdef FS_IOC_GETVERSION
     /*
      * use ioc_getversion only if the iocl is definied
@@ -1224,6 +1294,7 @@ static int local_init(FsContext *ctx)
 
 static int local_parse_opts(QemuOpts *opts, struct FsDriverEntry *fse)
 {
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
     const char *sec_model = qemu_opt_get(opts, "security_model");
     const char *path = qemu_opt_get(opts, "path");
 
@@ -1259,11 +1330,23 @@ static int local_parse_opts(QemuOpts *opts, struct FsDriverEntry *fse)
     return 0;
 }
 
+#ifdef CONFIG_WIN32
+static int local_null()
+{
+    INFO("[%d][ 032 >> %s]\n", __LINE__, __func__);
+    return 0;
+}
+#endif
+
 FileOperations local_ops = {
     .parse_opts = local_parse_opts,
     .init  = local_init,
     .lstat = local_lstat,
+#ifndef CONFIG_WIN32
     .readlink = local_readlink,
+#else
+    .readlink = local_null,
+#endif
     .close = local_close,
     .closedir = local_closedir,
     .open = local_open,
@@ -1271,6 +1354,7 @@ FileOperations local_ops = {
     .rewinddir = local_rewinddir,
     .telldir = local_telldir,
     .readdir_r = local_readdir_r,
+#ifndef CONFIG_WIN32
     .seekdir = local_seekdir,
     .preadv = local_preadv,
     .pwritev = local_pwritev,
@@ -1292,7 +1376,35 @@ FileOperations local_ops = {
     .llistxattr = local_llistxattr,
     .lsetxattr = local_lsetxattr,
     .lremovexattr = local_lremovexattr,
+#else
+    .seekdir = local_null,
+    .preadv = local_null,
+    .pwritev = local_null,
+    .chmod = local_null,
+    .mknod = local_null,
+    .mkdir = local_null,
+    .fstat = local_null,
+    .open2 = local_null,
+    .symlink = local_null,
+    .link = local_null,
+    .truncate = local_null,
+    .rename = local_null,
+    .chown = local_null,
+    .utimensat = local_null,
+    .remove = local_null,
+    .fsync = local_null,
+    .statfs = local_null,
+    .lgetxattr = local_null,
+    .llistxattr = local_null,
+    .lsetxattr = local_null,
+    .lremovexattr = local_null,
+#endif
     .name_to_path = local_name_to_path,
+#ifndef CONFIG_WIN32
     .renameat  = local_renameat,
     .unlinkat = local_unlinkat,
+#else
+    .renameat  = local_null,
+    .unlinkat = local_null,
+#endif
 };

@@ -10,7 +10,7 @@
  * the COPYING file in the top-level directory.
  *
  */
-
+#ifndef __WIN32
 #include <sys/types.h>
 #include "hw/virtio/virtio.h"
 #include "virtio-9p.h"
@@ -123,3 +123,4 @@ XattrOperations passthrough_user_xattr = {
     .listxattr = pt_listxattr,
     .removexattr = pt_removexattr,
 };
+#endif

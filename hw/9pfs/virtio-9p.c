@@ -20,11 +20,17 @@
 #include "virtio-9p-coth.h"
 #include "trace.h"
 #include "migration/migration.h"
+#ifdef CONFIG_WIN32
+#include "resources_win32.h"
+#endif
 
 #ifdef CONFIG_DARWIN
 #define O_DIRECT 040000 /* Direct disk access */
 #define O_NOATIME 01000000 /* Do not set atime */
 #endif
+
+#include "../../tizen/src/debug_ch.h"
+MULTI_DEBUG_CHANNEL(tizen, qemu_9p_test);
 
 int open_fd_hw;
 int total_open_fd;
@@ -44,6 +50,7 @@ enum {
 
 static int omode_to_uflags(int8_t mode)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int ret = 0;
 
     switch (mode & 3) {
@@ -83,6 +90,7 @@ struct dotl_openflag_map {
 
 static int dotl_to_open_flags(int flags)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int i;
     /*
      * We have same bits for P9_DOTL_READONLY, P9_DOTL_WRONLY
@@ -126,6 +134,7 @@ void cred_init(FsCred *credp)
 
 static int get_dotl_openflags(V9fsState *s, int oflags)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int flags;
     /*
      * Filter the client open flags
@@ -136,17 +145,20 @@ static int get_dotl_openflags(V9fsState *s, int oflags)
      * Ignore direct disk access hint until the server supports it.
      */
     flags &= ~O_DIRECT;
+
     return flags;
 }
 
 void v9fs_path_init(V9fsPath *path)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     path->data = NULL;
     path->size = 0;
 }
 
 void v9fs_path_free(V9fsPath *path)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     g_free(path->data);
     path->data = NULL;
     path->size = 0;
@@ -154,6 +166,7 @@ void v9fs_path_free(V9fsPath *path)
 
 void v9fs_path_copy(V9fsPath *lhs, V9fsPath *rhs)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     v9fs_path_free(lhs);
     lhs->data = g_malloc(rhs->size);
     memcpy(lhs->data, rhs->data, rhs->size);
@@ -163,6 +176,7 @@ void v9fs_path_copy(V9fsPath *lhs, V9fsPath *rhs)
 int v9fs_name_to_path(V9fsState *s, V9fsPath *dirpath,
                       const char *name, V9fsPath *path)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     err = s->ops->name_to_path(&s->ctx, dirpath, name, path);
     if (err < 0) {
@@ -171,6 +185,7 @@ int v9fs_name_to_path(V9fsState *s, V9fsPath *dirpath,
     return err;
 }
 
+#ifndef CONFIG_WIN32
 /*
  * Return TRUE if s1 is an ancestor of s2.
  *
@@ -186,9 +201,11 @@ static int v9fs_path_is_ancestor(V9fsPath *s1, V9fsPath *s2)
     }
     return 0;
 }
+#endif
 
 static size_t v9fs_string_size(V9fsString *str)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     return str->size;
 }
 
@@ -196,6 +213,7 @@ static size_t v9fs_string_size(V9fsString *str)
  * returns 0 if fid got re-opened, 1 if not, < 0 on error */
 static int v9fs_reopen_fid(V9fsPDU *pdu, V9fsFidState *f)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err = 1;
     if (f->fid_type == P9_FID_FILE) {
         if (f->fs.fd == -1) {
@@ -215,6 +233,7 @@ static int v9fs_reopen_fid(V9fsPDU *pdu, V9fsFidState *f)
 
 static V9fsFidState *get_fid(V9fsPDU *pdu, int32_t fid)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     V9fsFidState *f;
     V9fsState *s = pdu->s;
@@ -236,6 +255,7 @@ static V9fsFidState *get_fid(V9fsPDU *pdu, int32_t fid)
              */
             err = v9fs_reopen_fid(pdu, f);
             if (err < 0) {
+		INFO("%s: %d >> err\n", __func__, __LINE__);
                 f->ref--;
                 return NULL;
             }
@@ -252,12 +272,14 @@ static V9fsFidState *get_fid(V9fsPDU *pdu, int32_t fid)
 
 static V9fsFidState *alloc_fid(V9fsState *s, int32_t fid)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     V9fsFidState *f;
 
     for (f = s->fid_list; f; f = f->next) {
         /* If fid is already there return NULL */
         BUG_ON(f->clunked);
         if (f->fid == fid) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             return NULL;
         }
     }
@@ -276,6 +298,7 @@ static V9fsFidState *alloc_fid(V9fsState *s, int32_t fid)
     return f;
 }
 
+#ifndef CONFIG_WIN32
 static int v9fs_xattr_fid_clunk(V9fsPDU *pdu, V9fsFidState *fidp)
 {
     int retval = 0;
@@ -309,9 +332,11 @@ free_value:
     }
     return retval;
 }
+#endif
 
 static int free_fid(V9fsPDU *pdu, V9fsFidState *fidp)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int retval = 0;
 
     if (fidp->fid_type == P9_FID_FILE) {
@@ -324,7 +349,11 @@ static int free_fid(V9fsPDU *pdu, V9fsFidState *fidp)
             retval = v9fs_co_closedir(pdu, &fidp->fs);
         }
     } else if (fidp->fid_type == P9_FID_XATTR) {
+#ifndef CONFIG_WIN32
         retval = v9fs_xattr_fid_clunk(pdu, fidp);
+#else
+	retval = -1;
+#endif
     }
     v9fs_path_free(&fidp->path);
     g_free(fidp);
@@ -333,6 +362,7 @@ static int free_fid(V9fsPDU *pdu, V9fsFidState *fidp)
 
 static int put_fid(V9fsPDU *pdu, V9fsFidState *fidp)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     BUG_ON(!fidp->ref);
     fidp->ref--;
     /*
@@ -359,6 +389,7 @@ static int put_fid(V9fsPDU *pdu, V9fsFidState *fidp)
 
 static V9fsFidState *clunk_fid(V9fsState *s, int32_t fid)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     V9fsFidState **fidpp, *fidp;
 
     for (fidpp = &s->fid_list; *fidpp; fidpp = &(*fidpp)->next) {
@@ -377,6 +408,7 @@ static V9fsFidState *clunk_fid(V9fsState *s, int32_t fid)
 
 void v9fs_reclaim_fd(V9fsPDU *pdu)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int reclaim_count = 0;
     V9fsState *s = pdu->s;
     V9fsFidState *f, *reclaim_list = NULL;
@@ -456,6 +488,7 @@ void v9fs_reclaim_fd(V9fsPDU *pdu)
     }
 }
 
+#ifndef CONFIG_WIN32
 static int v9fs_mark_fids_unreclaim(V9fsPDU *pdu, V9fsPath *path)
 {
     int err;
@@ -488,9 +521,11 @@ static int v9fs_mark_fids_unreclaim(V9fsPDU *pdu, V9fsPath *path)
     }
     return 0;
 }
+#endif
 
 static void virtfs_reset(V9fsPDU *pdu)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     V9fsState *s = pdu->s;
     V9fsFidState *fidp = NULL;
 
@@ -510,6 +545,7 @@ static void virtfs_reset(V9fsPDU *pdu)
         error_report("9pfs:%s: One or more uncluncked fids "
                      "found during reset", __func__);
     }
+    return;
 }
 
 #define P9_QID_TYPE_DIR         0x80
@@ -540,6 +576,7 @@ static void virtfs_reset(V9fsPDU *pdu)
 /* This is the algorithm from ufs in spfs */
 static void stat_to_qid(const struct stat *stbuf, V9fsQID *qidp)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     size_t size;
 
     memset(&qidp->path, 0, sizeof(qidp->path));
@@ -550,13 +587,18 @@ static void stat_to_qid(const struct stat *stbuf, V9fsQID *qidp)
     if (S_ISDIR(stbuf->st_mode)) {
         qidp->type |= P9_QID_TYPE_DIR;
     }
+#ifndef CONFIG_WIN32
     if (S_ISLNK(stbuf->st_mode)) {
+#else
+    if (((stbuf->st_mode) & S_IFMT) == 0xA000) {
+#endif
         qidp->type |= P9_QID_TYPE_SYMLINK;
     }
 }
 
 static int fid_to_qid(V9fsPDU *pdu, V9fsFidState *fidp, V9fsQID *qidp)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     struct stat stbuf;
     int err;
 
@@ -570,6 +612,7 @@ static int fid_to_qid(V9fsPDU *pdu, V9fsFidState *fidp, V9fsQID *qidp)
 
 static V9fsPDU *alloc_pdu(V9fsState *s)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     V9fsPDU *pdu = NULL;
 
     if (!QLIST_EMPTY(&s->free_list)) {
@@ -582,6 +625,7 @@ static V9fsPDU *alloc_pdu(V9fsState *s)
 
 static void free_pdu(V9fsState *s, V9fsPDU *pdu)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     if (pdu) {
         /*
          * Cancelled pdu are added back to the freelist
@@ -601,9 +645,11 @@ static void free_pdu(V9fsState *s, V9fsPDU *pdu)
  */
 static void complete_pdu(V9fsState *s, V9fsPDU *pdu, ssize_t len)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int8_t id = pdu->id + 1; /* Response */
 
     if (len < 0) {
+	INFO("%s: %d >> err\n", __func__, __LINE__);
         int err = -len;
         len = 7;
 
@@ -644,6 +690,7 @@ static void complete_pdu(V9fsState *s, V9fsPDU *pdu, ssize_t len)
     free_pdu(s, pdu);
 }
 
+#ifndef CONFIG_WIN32
 static mode_t v9mode_to_mode(uint32_t mode, V9fsString *extension)
 {
     mode_t ret;
@@ -825,6 +872,7 @@ static int stat_to_v9stat(V9fsPDU *pdu, V9fsPath *name,
         v9fs_string_size(&v9stat->extension);
     return 0;
 }
+#endif
 
 #define P9_STATS_MODE          0x00000001ULL
 #define P9_STATS_NLINK         0x00000002ULL
@@ -849,6 +897,7 @@ static int stat_to_v9stat(V9fsPDU *pdu, V9fsPath *name,
 static void stat_to_v9stat_dotl(V9fsState *s, const struct stat *stbuf,
                                 V9fsStatDotl *v9lstat)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     memset(v9lstat, 0, sizeof(*v9lstat));
 
     v9lstat->st_mode = stbuf->st_mode;
@@ -857,8 +906,13 @@ static void stat_to_v9stat_dotl(V9fsState *s, const struct stat *stbuf,
     v9lstat->st_gid = stbuf->st_gid;
     v9lstat->st_rdev = stbuf->st_rdev;
     v9lstat->st_size = stbuf->st_size;
+#ifndef CONFIG_WIN32
     v9lstat->st_blksize = stbuf->st_blksize;
     v9lstat->st_blocks = stbuf->st_blocks;
+#else
+    v9lstat->st_blksize = 0;
+    v9lstat->st_blocks = 0;
+#endif
 #ifdef CONFIG_LINUX
     v9lstat->st_atime_sec = stbuf->st_atime;
     v9lstat->st_atime_nsec = stbuf->st_atim.tv_nsec;
@@ -867,19 +921,30 @@ static void stat_to_v9stat_dotl(V9fsState *s, const struct stat *stbuf,
     v9lstat->st_ctime_sec = stbuf->st_ctime;
     v9lstat->st_ctime_nsec = stbuf->st_ctim.tv_nsec;
 #else // darwin
+#ifndef CONFIG_WIN32
     v9lstat->st_atime_sec = stbuf->st_atimespec.tv_sec;
     v9lstat->st_atime_nsec = stbuf->st_atimespec.tv_nsec;
     v9lstat->st_mtime_sec = stbuf->st_mtimespec.tv_sec;
     v9lstat->st_mtime_nsec = stbuf->st_mtimespec.tv_nsec;
     v9lstat->st_ctime_sec = stbuf->st_ctimespec.tv_sec;
     v9lstat->st_ctime_nsec = stbuf->st_ctimespec.tv_nsec;
+#else
+    v9lstat->st_atime_sec = stbuf->st_atime;
+    v9lstat->st_atime_nsec = 0;
+    v9lstat->st_mtime_sec = stbuf->st_mtime;
+    v9lstat->st_mtime_nsec = 0;
+    v9lstat->st_ctime_sec = stbuf->st_ctime;
+    v9lstat->st_ctime_nsec = 0;
 #endif
+#endif
+
     /* Currently we only support BASIC fields in stat */
     v9lstat->st_result_mask = P9_STATS_BASIC;
 
     stat_to_qid(stbuf, &v9lstat->qid);
 }
 
+#ifndef CONFIG_WIN32
 static void print_sg(struct iovec *sg, int cnt)
 {
     int i;
@@ -905,14 +970,17 @@ static void v9fs_fix_path(V9fsPath *dst, V9fsPath *src, int len)
     /* +1 to include terminating NULL */
     dst->size++;
 }
+#endif
 
 static inline bool is_ro_export(FsContext *ctx)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     return ctx->export_flags & V9FS_RDONLY;
 }
 
 static void v9fs_version(void *opaque)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     ssize_t err;
     V9fsPDU *pdu = opaque;
     V9fsState *s = pdu->s;
@@ -947,10 +1015,12 @@ static void v9fs_version(void *opaque)
 out:
     complete_pdu(s, pdu, offset);
     v9fs_string_free(&version);
+    return;
 }
 
 static void v9fs_attach(void *opaque)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     V9fsPDU *pdu = opaque;
     V9fsState *s = pdu->s;
     int32_t fid, afid, n_uname;
@@ -1013,6 +1083,7 @@ out_nofid:
     v9fs_string_free(&aname);
 }
 
+#ifndef CONFIG_WIN32
 static void v9fs_stat(void *opaque)
 {
     int32_t fid;
@@ -1057,9 +1128,11 @@ out:
 out_nofid:
     complete_pdu(s, pdu, err);
 }
+#endif
 
 static void v9fs_getattr(void *opaque)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int32_t fid;
     size_t offset = 7;
     ssize_t retval = 0;
@@ -1126,6 +1199,7 @@ out_nofid:
 
 #define P9_ATTR_MASK    127
 
+#ifndef CONFIG_WIN32
 static void v9fs_setattr(void *opaque)
 {
     int err = 0;
@@ -1210,21 +1284,25 @@ out:
 out_nofid:
     complete_pdu(s, pdu, err);
 }
+#endif
 
 static int v9fs_walk_marshal(V9fsPDU *pdu, uint16_t nwnames, V9fsQID *qids)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int i;
     ssize_t err;
     size_t offset = 7;
 
     err = pdu_marshal(pdu, offset, "w", nwnames);
     if (err < 0) {
+	INFO("%s: %d >> err\n", __func__, __LINE__);
         return err;
     }
     offset += err;
     for (i = 0; i < nwnames; i++) {
         err = pdu_marshal(pdu, offset, "Q", &qids[i]);
         if (err < 0) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             return err;
         }
         offset += err;
@@ -1234,6 +1312,7 @@ static int v9fs_walk_marshal(V9fsPDU *pdu, uint16_t nwnames, V9fsQID *qids)
 
 static void v9fs_walk(void *opaque)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int name_idx;
     V9fsQID *qids = NULL;
     int i, err = 0;
@@ -1250,6 +1329,7 @@ static void v9fs_walk(void *opaque)
 
     err = pdu_unmarshal(pdu, offset, "ddw", &fid, &newfid, &nwnames);
     if (err < 0) {
+	INFO("%s: %d >> err\n", __func__, __LINE__);
         complete_pdu(s, pdu, err);
         return ;
     }
@@ -1263,16 +1343,20 @@ static void v9fs_walk(void *opaque)
         for (i = 0; i < nwnames; i++) {
             err = pdu_unmarshal(pdu, offset, "s", &wnames[i]);
             if (err < 0) {
+		INFO("%s: %d >> err\n", __func__, __LINE__);
                 goto out_nofid;
             }
             offset += err;
         }
     } else if (nwnames > P9_MAXWELEM) {
+	INFO("%s: %d >> err\n", __func__, __LINE__);
         err = -EINVAL;
         goto out_nofid;
     }
+    INFO("%s: %d >> fid: %d\n", __func__, __LINE__, fid);
     fidp = get_fid(pdu, fid);
     if (fidp == NULL) {
+	INFO("%s: %d >> err\n", __func__, __LINE__);
         err = -ENOENT;
         goto out_nofid;
     }
@@ -1284,24 +1368,33 @@ static void v9fs_walk(void *opaque)
      */
     v9fs_path_copy(&dpath, &fidp->path);
     v9fs_path_copy(&path, &fidp->path);
+    INFO("%s: %d >> dpath: %s, path: %s\n", __func__, __LINE__, dpath.data, path.data);
     for (name_idx = 0; name_idx < nwnames; name_idx++) {
+	INFO("%s: %d >> %dst for statement.\n", __func__, __LINE__, name_idx);
         err = v9fs_co_name_to_path(pdu, &dpath, wnames[name_idx].data, &path);
+	INFO("%s: %d >> dpath: %s, path: %s\n", __func__, __LINE__, dpath.data, path.data);
         if (err < 0) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             goto out;
         }
         err = v9fs_co_lstat(pdu, &path, &stbuf);
+	INFO("%s: %d >> dpath: %s, path: %s\n", __func__, __LINE__, dpath.data, path.data);
         if (err < 0) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             goto out;
         }
         stat_to_qid(&stbuf, &qids[name_idx]);
         v9fs_path_copy(&dpath, &path);
+	INFO("%s: %d >> dpath: %s, path: %s\n", __func__, __LINE__, dpath.data, path.data);
     }
     if (fid == newfid) {
         BUG_ON(fidp->fid_type != P9_FID_NONE);
         v9fs_path_copy(&fidp->path, &path);
+	INFO("%s: %d >> dpath: %s, path: %s\n", __func__, __LINE__, dpath.data, path.data);
     } else {
         newfidp = alloc_fid(s, newfid);
         if (newfidp == NULL) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             err = -EINVAL;
             goto out;
         }
@@ -1326,10 +1419,12 @@ out_nofid:
         g_free(wnames);
         g_free(qids);
     }
+    return;
 }
 
 static int32_t get_iounit(V9fsPDU *pdu, V9fsPath *path)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     struct statfs stbuf;
     int32_t iounit = 0;
     V9fsState *s = pdu->s;
@@ -1350,6 +1445,7 @@ static int32_t get_iounit(V9fsPDU *pdu, V9fsPath *path)
 
 static void v9fs_open(void *opaque)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int flags;
     int32_t fid;
     int32_t mode;
@@ -1370,30 +1466,36 @@ static void v9fs_open(void *opaque)
         mode = modebyte;
     }
     if (err < 0) {
+	INFO("%s: %d >> err\n", __func__, __LINE__);
         goto out_nofid;
     }
     trace_v9fs_open(pdu->tag, pdu->id, fid, mode);
 
     fidp = get_fid(pdu, fid);
     if (fidp == NULL) {
+	INFO("%s: %d >> err\n", __func__, __LINE__);
         err = -ENOENT;
         goto out_nofid;
     }
     BUG_ON(fidp->fid_type != P9_FID_NONE);
 
     err = v9fs_co_lstat(pdu, &fidp->path, &stbuf);
+    INFO("%s: %d >> \n", __func__, __LINE__);
     if (err < 0) {
+	INFO("%s: %d >> err\n", __func__, __LINE__);
         goto out;
     }
     stat_to_qid(&stbuf, &qid);
     if (S_ISDIR(stbuf.st_mode)) {
         err = v9fs_co_opendir(pdu, fidp);
         if (err < 0) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             goto out;
         }
         fidp->fid_type = P9_FID_DIR;
         err = pdu_marshal(pdu, offset, "Qd", &qid, 0);
         if (err < 0) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             goto out;
         }
         err += offset;
@@ -1406,12 +1508,14 @@ static void v9fs_open(void *opaque)
         if (is_ro_export(&s->ctx)) {
             if (mode & O_WRONLY || mode & O_RDWR ||
                 mode & O_APPEND || mode & O_TRUNC) {
+		INFO("%s: %d >> err\n", __func__, __LINE__);
                 err = -EROFS;
                 goto out;
             }
         }
         err = v9fs_co_open(pdu, fidp, flags);
         if (err < 0) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             goto out;
         }
         fidp->fid_type = P9_FID_FILE;
@@ -1426,6 +1530,7 @@ static void v9fs_open(void *opaque)
         iounit = get_iounit(pdu, &fidp->path);
         err = pdu_marshal(pdu, offset, "Qd", &qid, iounit);
         if (err < 0) {
+	    INFO("%s: %d >> err\n", __func__, __LINE__);
             goto out;
         }
         err += offset;
@@ -1438,6 +1543,7 @@ out_nofid:
     complete_pdu(s, pdu, err);
 }
 
+#ifndef CONFIG_WIN32
 static void v9fs_lcreate(void *opaque)
 {
     int32_t dfid, flags, mode;
@@ -1525,9 +1631,11 @@ static void v9fs_fsync(void *opaque)
 out_nofid:
     complete_pdu(s, pdu, err);
 }
+#endif
 
 static void v9fs_clunk(void *opaque)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     int32_t fid;
     size_t offset = 7;
@@ -1553,12 +1661,13 @@ static void v9fs_clunk(void *opaque)
     fidp->ref++;
     err = put_fid(pdu, fidp);
     if (!err) {
-        err = offset;
+	err = offset;
     }
 out_nofid:
     complete_pdu(s, pdu, err);
 }
 
+#ifndef CONFIG_WIN32
 static int v9fs_xattr_read(V9fsState *s, V9fsPDU *pdu, V9fsFidState *fidp,
                            uint64_t off, uint32_t max_count)
 {
@@ -1776,9 +1885,11 @@ out:
 out_nofid:
     complete_pdu(s, pdu, err);
 }
+#endif
 
 static size_t v9fs_readdir_data_size(V9fsString *name)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     /*
      * Size of each dirent on the wire: size of qid (13) + size of offset (8)
      * size of type (1) + size of name.size (2) + strlen(name.data)
@@ -1789,6 +1900,7 @@ static size_t v9fs_readdir_data_size(V9fsString *name)
 static int v9fs_do_readdir(V9fsPDU *pdu,
                            V9fsFidState *fidp, int32_t max_count)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     size_t size;
     V9fsQID qid;
     V9fsString name;
@@ -1813,6 +1925,7 @@ static int v9fs_do_readdir(V9fsPDU *pdu,
 
         err = v9fs_co_readdir_r(pdu, fidp, dent, &result);
         if (err || !result) {
+            INFO("[%d][ v9fs_co_readdir_r err >> ]\n", __LINE__);
             break;
         }
 
@@ -1869,6 +1982,7 @@ static int v9fs_do_readdir(V9fsPDU *pdu,
 
 static void v9fs_readdir(void *opaque)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int32_t fid;
     V9fsFidState *fidp;
     ssize_t retval = 0;
@@ -1917,6 +2031,7 @@ out_nofid:
     complete_pdu(s, pdu, retval);
 }
 
+#ifndef CONFIG_WIN32
 static int v9fs_xattr_write(V9fsState *s, V9fsPDU *pdu, V9fsFidState *fidp,
                             uint64_t off, uint32_t count,
                             struct iovec *sg, int cnt)
@@ -2293,6 +2408,7 @@ static void v9fs_flush(void *opaque)
         free_pdu(pdu->s, cancel_pdu);
     }
     complete_pdu(s, pdu, 7);
+    return;
 }
 
 static void v9fs_link(void *opaque)
@@ -2804,6 +2920,7 @@ out:
     put_fid(pdu, fidp);
 out_nofid:
     complete_pdu(s, pdu, retval);
+    return;
 }
 
 static void v9fs_mknod(void *opaque)
@@ -3192,7 +3309,52 @@ out:
 out_nofid:
     complete_pdu(pdu->s, pdu, err);
 }
+#endif
 
+#ifdef CONFIG_WIN32
+static int v9fs_null()
+{
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
+    return 0;
+}
+#endif
+
+static CoroutineEntry *pdu_co_handlers[] = {
+    [P9_TATTACH] = v9fs_attach,
+    [P9_TCLUNK] = v9fs_clunk,
+    [P9_TGETATTR] = v9fs_getattr,
+    [P9_TOPEN] = v9fs_open,
+    [P9_TLOPEN] = v9fs_open,
+    [P9_TREADDIR] = v9fs_readdir,
+    [P9_TVERSION] = v9fs_version,
+    [P9_TWALK] = v9fs_walk,
+#ifndef CONFIG_WIN32
+    [P9_TSTATFS] = v9fs_statfs,
+    [P9_TSETATTR] = v9fs_setattr,
+    [P9_TXATTRWALK] = v9fs_xattrwalk,
+    [P9_TXATTRCREATE] = v9fs_xattrcreate,
+    [P9_TMKNOD] = v9fs_mknod,
+    [P9_TRENAME] = v9fs_rename,
+    [P9_TLOCK] = v9fs_lock,
+    [P9_TGETLOCK] = v9fs_getlock,
+    [P9_TRENAMEAT] = v9fs_renameat,
+    [P9_TREADLINK] = v9fs_readlink,
+    [P9_TUNLINKAT] = v9fs_unlinkat,
+    [P9_TMKDIR] = v9fs_mkdir,
+    [P9_TSTAT] = v9fs_stat,
+    [P9_TFSYNC] = v9fs_fsync,
+    [P9_TREAD] = v9fs_read,
+    [P9_TFLUSH] = v9fs_flush,
+    [P9_TLINK] = v9fs_link,
+    [P9_TSYMLINK] = v9fs_symlink,
+    [P9_TCREATE] = v9fs_create,
+    [P9_TLCREATE] = v9fs_lcreate,
+    [P9_TWRITE] = v9fs_write,
+    [P9_TWSTAT] = v9fs_wstat,
+    [P9_TREMOVE] = v9fs_remove,
+#endif
+};
+#if 0
 static CoroutineEntry *pdu_co_handlers[] = {
     [P9_TREADDIR] = v9fs_readdir,
     [P9_TSTATFS] = v9fs_statfs,
@@ -3229,7 +3391,9 @@ static CoroutineEntry *pdu_co_handlers[] = {
     [P9_TWSTAT] = v9fs_wstat,
     [P9_TREMOVE] = v9fs_remove,
 };
+#endif
 
+#ifndef CONFIG_WIN32
 static void v9fs_op_not_supp(void *opaque)
 {
     V9fsPDU *pdu = opaque;
@@ -3241,6 +3405,7 @@ static void v9fs_fs_ro(void *opaque)
     V9fsPDU *pdu = opaque;
     complete_pdu(pdu->s, pdu, -EROFS);
 }
+#endif
 
 static inline bool is_read_only_op(V9fsPDU *pdu)
 {
@@ -3271,18 +3436,27 @@ static inline bool is_read_only_op(V9fsPDU *pdu)
 
 static void submit_pdu(V9fsState *s, V9fsPDU *pdu)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     Coroutine *co;
     CoroutineEntry *handler;
 
     if (pdu->id >= ARRAY_SIZE(pdu_co_handlers) ||
         (pdu_co_handlers[pdu->id] == NULL)) {
+#ifndef CONFIG_WIN32
         handler = v9fs_op_not_supp;
+#else
+        handler = v9fs_null;
+#endif
     } else {
         handler = pdu_co_handlers[pdu->id];
     }
 
     if (is_ro_export(&s->ctx) && !is_read_only_op(pdu)) {
+#ifndef CONFIG_WIN32
         handler = v9fs_fs_ro;
+#else
+        handler = v9fs_null;
+#endif
     }
     co = qemu_coroutine_create(handler);
     qemu_coroutine_enter(co, pdu);
@@ -3290,6 +3464,7 @@ static void submit_pdu(V9fsState *s, V9fsPDU *pdu)
 
 void handle_9p_output(VirtIODevice *vdev, VirtQueue *vq)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     V9fsState *s = (V9fsState *)vdev;
     V9fsPDU *pdu;
     ssize_t len;
@@ -3314,6 +3489,8 @@ void handle_9p_output(VirtIODevice *vdev, VirtQueue *vq)
 
 static void __attribute__((__constructor__)) virtio_9p_set_fd_limit(void)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
+#if 0
     struct rlimit rlim;
     if (getrlimit(RLIMIT_NOFILE, &rlim) < 0) {
         fprintf(stderr, "Failed to get the resource limit\n");
@@ -3321,4 +3498,8 @@ static void __attribute__((__constructor__)) virtio_9p_set_fd_limit(void)
     }
     open_fd_hw = rlim.rlim_cur - MIN(400, rlim.rlim_cur/3);
     open_fd_rc = rlim.rlim_cur/2;
+#endif
+    open_fd_hw = 3696;
+    open_fd_rc = 2048;
+    INFO("[%d][ >> %s] open_fd_hw : %d, open_fd_rc : %d\n", __LINE__, __func__, open_fd_hw, open_fd_rc);
 }

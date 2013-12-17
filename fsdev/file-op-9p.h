@@ -17,7 +17,9 @@
 #include <sys/time.h>
 #include <utime.h>
 #include <sys/stat.h>
+#ifndef CONFIG_WIN32
 #include <sys/uio.h>
+#endif
 #ifdef CONFIG_LINUX
 #include <sys/vfs.h>
 #endif
@@ -25,7 +27,9 @@
 #include <sys/param.h>
 #include <sys/mount.h>
 #endif
-
+#ifdef CONFIG_WIN32
+#include "resources_win32.h"
+#endif
 #define SM_LOCAL_MODE_BITS    0600
 #define SM_LOCAL_DIR_MODE_BITS    0700
 
