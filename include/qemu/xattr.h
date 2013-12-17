@@ -26,7 +26,9 @@
 #ifndef ENOATTR
 #  define ENOATTR ENODATA
 #endif
+# ifndef CONFIG_WIN32
 #  include <sys/xattr.h>
+# endif
 #endif
 
 #endif

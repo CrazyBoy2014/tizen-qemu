@@ -58,7 +58,11 @@ static inline ssize_t pt_getxattr(FsContext *ctx, const char *path,
 #ifdef CONFIG_LINUX
     return lgetxattr(rpath(ctx, path, buffer), name, value, size);
 #else
+#ifdef CONFIG_WIN32
+    return 0;
+#else
     return getxattr(rpath(ctx, path, buffer), name, value, size, 0, XATTR_NOFOLLOW);
+#endif
 #endif
 }
 
@@ -70,7 +74,11 @@ static inline int pt_setxattr(FsContext *ctx, const char *path,
 #ifdef CONFIG_LINUX
     return lsetxattr(rpath(ctx, path, buffer), name, value, size, flags);
 #else
+#ifdef CONFIG_WIN32
+    return 0;
+#else
     return setxattr(rpath(ctx, path, buffer), name, value, size, 0, flags | XATTR_NOFOLLOW);
+#endif
 #endif
 }
 
@@ -81,7 +89,11 @@ static inline int pt_removexattr(FsContext *ctx,
 #ifdef CONFIG_LINUX
     return lremovexattr(rpath(ctx, path, buffer), name);
 #else
-	return removexattr(rpath(ctx, path, buffer), name, XATTR_NOFOLLOW);
+#ifdef CONFIG_WIN32
+    return 0;
+#else
+    return removexattr(rpath(ctx, path, buffer), name, XATTR_NOFOLLOW);
+#endif
 #endif
 }
 
