@@ -3489,8 +3489,7 @@ void handle_9p_output(VirtIODevice *vdev, VirtQueue *vq)
 
 static void __attribute__((__constructor__)) virtio_9p_set_fd_limit(void)
 {
-    INFO("[%d][ >> %s]\n", __LINE__, __func__);
-#if 0
+#ifndef CONFIG_WIN32
     struct rlimit rlim;
     if (getrlimit(RLIMIT_NOFILE, &rlim) < 0) {
         fprintf(stderr, "Failed to get the resource limit\n");
@@ -3498,8 +3497,8 @@ static void __attribute__((__constructor__)) virtio_9p_set_fd_limit(void)
     }
     open_fd_hw = rlim.rlim_cur - MIN(400, rlim.rlim_cur/3);
     open_fd_rc = rlim.rlim_cur/2;
-#endif
+#else
     open_fd_hw = 3696;
     open_fd_rc = 2048;
-    INFO("[%d][ >> %s] open_fd_hw : %d, open_fd_rc : %d\n", __LINE__, __func__, open_fd_hw, open_fd_rc);
+#endif
 }

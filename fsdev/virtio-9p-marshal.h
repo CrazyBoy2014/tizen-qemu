@@ -2,7 +2,6 @@
 #define _QEMU_VIRTIO_9P_MARSHAL_H
 
 #ifdef CONFIG_WIN32
-#include "qemu-common.h"
 #include "resources_win32.h"
 #endif
 
