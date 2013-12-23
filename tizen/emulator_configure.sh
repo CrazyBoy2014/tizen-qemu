@@ -192,7 +192,6 @@ if [ -z "$EMUL_TARGET_LIST" ] ; then
 fi
 
 CONFIGURE_APPEND="--target-list=$EMUL_TARGET_LIST $CONFIGURE_APPEND"
-
 if test "$VIRTIOGL_EN" = "yes" ; then
   CONFIGURE_APPEND="$CONFIGURE_APPEND --enable-gl"
 else
