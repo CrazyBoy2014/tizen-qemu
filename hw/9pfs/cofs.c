@@ -60,7 +60,7 @@ int v9fs_co_statfs(V9fsPDU *pdu, V9fsPath *path, struct statfs *stbuf)
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->statfs(&s->ctx, path, stbuf);
+            err = s->ops->statfs(&s->ctx, path, stbuf); // local_statfs
             if (err < 0) {
                 err = -errno;
             }
@@ -83,7 +83,7 @@ int v9fs_co_chmod(V9fsPDU *pdu, V9fsPath *path, mode_t mode)
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->chmod(&s->ctx, path, &cred);
+            err = s->ops->chmod(&s->ctx, path, &cred); //local_chmod
             if (err < 0) {
                 err = -errno;
             }
@@ -104,7 +104,7 @@ int v9fs_co_utimensat(V9fsPDU *pdu, V9fsPath *path,
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->utimensat(&s->ctx, path, times);
+            err = s->ops->utimensat(&s->ctx, path, times); //local_utimensat
             if (err < 0) {
                 err = -errno;
             }
@@ -227,7 +227,7 @@ int v9fs_co_unlinkat(V9fsPDU *pdu, V9fsPath *path, V9fsString *name, int flags)
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->unlinkat(&s->ctx, path, name->data, flags);
+            err = s->ops->unlinkat(&s->ctx, path, name->data, flags); // local_unlinkat
             if (err < 0) {
                 err = -errno;
             }
@@ -301,7 +301,7 @@ int v9fs_co_symlink(V9fsPDU *pdu, V9fsFidState *dfidp, V9fsString *name,
                 v9fs_path_init(&path);
                 err = v9fs_name_to_path(s, &dfidp->path, name->data, &path);
                 if (!err) {
-                    err = s->ops->lstat(&s->ctx, &path, stbuf);
+                    err = s->ops->lstat(&s->ctx, &path, stbuf); // local_lstat
                     if (err < 0) {
                         err = -errno;
                     }
@@ -334,7 +334,7 @@ int v9fs_co_name_to_path(V9fsPDU *pdu, V9fsPath *dirpath,
         }
         v9fs_co_run_in_worker(
             {
-                err = s->ops->name_to_path(&s->ctx, dirpath, name, path);
+                err = s->ops->name_to_path(&s->ctx, dirpath, name, path); // local_name_to_path
                 if (err < 0) {
                     err = -errno;
                 }
