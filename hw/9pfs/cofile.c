@@ -63,7 +63,7 @@ int v9fs_co_lstat(V9fsPDU *pdu, V9fsPath *path, struct stat *stbuf)
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->lstat(&s->ctx, path, stbuf);
+            err = s->ops->lstat(&s->ctx, path, stbuf); // local_lstat
             if (err < 0) {
                 err = -errno;
             }
@@ -82,7 +82,7 @@ int v9fs_co_fstat(V9fsPDU *pdu, V9fsFidState *fidp, struct stat *stbuf)
     }
     v9fs_co_run_in_worker(
         {
-            err = s->ops->fstat(&s->ctx, fidp->fid_type, &fidp->fs, stbuf);
+            err = s->ops->fstat(&s->ctx, fidp->fid_type, &fidp->fs, stbuf); // local_fstat
             if (err < 0) {
                 err = -errno;
             }
@@ -116,7 +116,7 @@ int v9fs_co_open(V9fsPDU *pdu, V9fsFidState *fidp, int flags)
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->open(&s->ctx, &fidp->path, flags, &fidp->fs);
+            err = s->ops->open(&s->ctx, &fidp->path, flags, &fidp->fs); // local_open
             if (err == -1) {
                 err = -errno;
 		INFO("%s: %d >> err: %d\n", __func__, __LINE__, errno);
@@ -158,7 +158,7 @@ int v9fs_co_open2(V9fsPDU *pdu, V9fsFidState *fidp, V9fsString *name, gid_t gid,
     v9fs_co_run_in_worker(
         {
             err = s->ops->open2(&s->ctx, &fidp->path,
-                                name->data, flags, &cred, &fidp->fs);
+                                name->data, flags, &cred, &fidp->fs); // local_open2
             if (err < 0) {
                 err = -errno;
             } else {
@@ -252,6 +252,7 @@ int v9fs_co_link(V9fsPDU *pdu, V9fsFidState *oldfid,
 int v9fs_co_pwritev(V9fsPDU *pdu, V9fsFidState *fidp,
                     struct iovec *iov, int iovcnt, int64_t offset)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     V9fsState *s = pdu->s;
 
@@ -260,8 +261,9 @@ int v9fs_co_pwritev(V9fsPDU *pdu, V9fsFidState *fidp,
     }
     v9fs_co_run_in_worker(
         {
-            err = s->ops->pwritev(&s->ctx, &fidp->fs, iov, iovcnt, offset);
+            err = s->ops->pwritev(&s->ctx, &fidp->fs, iov, iovcnt, offset); // local_pwritev
             if (err < 0) {
+		INFO("%s: %d >> err: %d\n", __func__, __LINE__, errno);
                 err = -errno;
             }
         });
@@ -271,15 +273,17 @@ int v9fs_co_pwritev(V9fsPDU *pdu, V9fsFidState *fidp,
 int v9fs_co_preadv(V9fsPDU *pdu, V9fsFidState *fidp,
                    struct iovec *iov, int iovcnt, int64_t offset)
 {
+    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     V9fsState *s = pdu->s;
 
     if (v9fs_request_cancelled(pdu)) {
+        INFO("[%d][ cancelled >> %s]\n", __LINE__, __func__);
         return -EINTR;
     }
     v9fs_co_run_in_worker(
         {
-            err = s->ops->preadv(&s->ctx, &fidp->fs, iov, iovcnt, offset);
+            err = s->ops->preadv(&s->ctx, &fidp->fs, iov, iovcnt, offset); // local_preadv
             if (err < 0) {
                 err = -errno;
             }

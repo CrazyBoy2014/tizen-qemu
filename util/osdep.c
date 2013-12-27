@@ -435,28 +435,36 @@ int socket_init(void)
 static ssize_t
 readv_writev(int fd, const struct iovec *iov, int iov_cnt, bool do_write)
 {
+    fprintf(stdout, " >> start for %s with iovcnt %d.\n", do_write ? "write" : "read", iov_cnt);
     unsigned i = 0;
     ssize_t ret = 0;
     while (i < iov_cnt) {
+	fprintf(stdout, " >> %s phase.\n", do_write ? "write" : "read");
         ssize_t r = do_write
-            ? write(fd, iov[i].iov_base, iov[i].iov_len)
-            : read(fd, iov[i].iov_base, iov[i].iov_len);
+            ? _write(fd, iov[i].iov_base, iov[i].iov_len)
+            : _read(fd, iov[i].iov_base, iov[i].iov_len);
+	fprintf(stdout, " >> r:%d, errno:%d, fd:%d, len:%d\n", r, errno, fd, iov[i].iov_len);
         if (r > 0) {
+	    fprintf(stdout, ">> 1 \n");
             ret += r;
         } else if (!r) {
+	    fprintf(stdout, ">> 2 \n");
             break;
         } else if (errno == EINTR) {
+	    fprintf(stdout, " >> 3 \n");
             continue;
         } else {
             /* else it is some "other" error,
              * only return if there was no data processed. */
             if (ret == 0) {
+	        fprintf(stdout, " >> 4, errno: %d \n", errno);
                 ret = -1;
             }
             break;
         }
         i++;
     }
+    fprintf(stdout, " >> 5 \n");
     return ret;
 }
 
