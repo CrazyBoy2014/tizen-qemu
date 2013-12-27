@@ -17,8 +17,12 @@
 #include "block/coroutine.h"
 #include "virtio-9p-coth.h"
 
+#ifdef __DEG_HDS__
 #include "../../tizen/src/debug_ch.h"
 MULTI_DEBUG_CHANNEL(tizen, codir);
+#else
+#define INFO(x...)
+#endif
 
 int v9fs_co_readdir_r(V9fsPDU *pdu, V9fsFidState *fidp, struct dirent *dent,
                       struct dirent **result)
@@ -32,7 +36,7 @@ int v9fs_co_readdir_r(V9fsPDU *pdu, V9fsFidState *fidp, struct dirent *dent,
     v9fs_co_run_in_worker(
         {
             errno = 0;
-            err = s->ops->readdir_r(&s->ctx, &fidp->fs, dent, result);
+            err = s->ops->readdir_r(&s->ctx, &fidp->fs, dent, result); // local_readdir_r
             if (!*result && errno) {
                 err = -errno;
             } else {
@@ -66,10 +70,22 @@ void v9fs_co_seekdir(V9fsPDU *pdu, V9fsFidState *fidp, off_t offset)
     if (v9fs_request_cancelled(pdu)) {
         return;
     }
+    if (!fidp->fs.dir) {
+        INFO("%s: %d >> fs.dir is null!!!\n", __func__, __LINE__);
+    } else {
+        INFO("%s: %d >> not null tell: %d\n", __func__, __LINE__, telldir(fidp->fs.dir));
+    }
+#ifndef CONFIG_WIN32
     v9fs_co_run_in_worker(
         {
             s->ops->seekdir(&s->ctx, &fidp->fs, offset);
         });
+#else
+    v9fs_co_run_in_worker(
+        {
+            s->ops->seekdir(&s->ctx, &fidp->fs, offset+1); // local_seekdir
+        });
+#endif
 }
 
 void v9fs_co_rewinddir(V9fsPDU *pdu, V9fsFidState *fidp)
@@ -102,7 +118,7 @@ int v9fs_co_mkdir(V9fsPDU *pdu, V9fsFidState *fidp, V9fsString *name,
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->mkdir(&s->ctx, &fidp->path, name->data,  &cred);
+            err = s->ops->mkdir(&s->ctx, &fidp->path, name->data,  &cred); //local_mkdir
             if (err < 0) {
                 err = -errno;
             } else {

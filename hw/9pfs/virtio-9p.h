@@ -119,7 +119,10 @@ static inline const char *rpath(FsContext *ctx, const char *path, char *buffer)
 #ifndef CONFIG_WIN32
     snprintf(buffer, PATH_MAX, "%s/%s", ctx->fs_root, path);
 #else
-    snprintf(buffer, PATH_MAX, "%s%s", ctx->fs_root, "");
+    snprintf(buffer, PATH_MAX, "%s\\%s", ctx->fs_root, path);
+    while(buffer[strlen(buffer)-1] == '\\'){
+        buffer[strlen(buffer)-1] = '\0';
+    }
 #endif
     return buffer;
 }

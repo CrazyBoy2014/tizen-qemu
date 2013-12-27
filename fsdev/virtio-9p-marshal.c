@@ -29,9 +29,6 @@
 #include <sys/uio.h>
 #endif
 
-#include "../tizen/src/debug_ch.h"
-MULTI_DEBUG_CHANNEL(tizen, marshal);
-
 void v9fs_string_free(V9fsString *str)
 {
     g_free(str->data);
@@ -117,8 +114,6 @@ ssize_t v9fs_pack(struct iovec *in_sg, int in_num, size_t offset,
 ssize_t v9fs_unmarshal(struct iovec *out_sg, int out_num, size_t offset,
                        int bswap, const char *fmt, ...)
 {
-    //INFO("[%d][ >> %s]\n", __LINE__, __func__);
-    fprintf(stdout, "[][ >> v9fs_unmarshal ]\n");
     int i;
     va_list ap;
     ssize_t copied = 0;
@@ -228,8 +223,6 @@ ssize_t v9fs_unmarshal(struct iovec *out_sg, int out_num, size_t offset,
 ssize_t v9fs_marshal(struct iovec *in_sg, int in_num, size_t offset,
                      int bswap, const char *fmt, ...)
 {
-    //INFO("[%d][ >> %s]\n", __LINE__, __func__);
-    fprintf(stdout, "[][ >> v9fs_marshal ]\n");
     int i;
     va_list ap;
     ssize_t copied = 0;
