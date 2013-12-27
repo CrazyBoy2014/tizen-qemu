@@ -32,7 +32,7 @@ int v9fs_co_readdir_r(V9fsPDU *pdu, V9fsFidState *fidp, struct dirent *dent,
     v9fs_co_run_in_worker(
         {
             errno = 0;
-            err = s->ops->readdir_r(&s->ctx, &fidp->fs, dent, result);
+            err = s->ops->readdir_r(&s->ctx, &fidp->fs, dent, result); // local_readdir_r
             if (!*result && errno) {
                 err = -errno;
             } else {

@@ -35,6 +35,11 @@ MULTI_DEBUG_CHANNEL(tizen, qemu_9p_test);
 int open_fd_hw;
 int total_open_fd;
 static int open_fd_rc;
+static int _the_end = 0;
+
+void the_end() {
+    _the_end = 1;
+}
 
 enum {
     Oread   = 0x00,
@@ -1045,7 +1050,11 @@ static void v9fs_attach(void *opaque)
         goto out_nofid;
     }
     fidp->uid = n_uname;
+#ifndef CONFIG_WIN32
     err = v9fs_co_name_to_path(pdu, NULL, "/", &fidp->path);
+#else
+    err = v9fs_co_name_to_path(pdu, NULL, "", &fidp->path);
+#endif
     if (err < 0) {
         err = -EINVAL;
         clunk_fid(s, fid);
@@ -1918,16 +1927,27 @@ static int v9fs_do_readdir(V9fsPDU *pdu,
     dent = g_malloc(sizeof(struct dirent));
 
     while (1) {
+	INFO("[%d][ v9fs_do_readdir_r enter >> ]\n", __LINE__);
 #ifndef CONFIG_LINUX
         uint64_t d_offset = 0;
         d_offset = v9fs_co_telldir(pdu, fidp);
 #endif
 
         err = v9fs_co_readdir_r(pdu, fidp, dent, &result);
-        if (err || !result) {
+        if (err) {
             INFO("[%d][ v9fs_co_readdir_r err >> ]\n", __LINE__);
+	    the_end();
             break;
         }
+
+        if (!result) {
+            INFO("[%d][ v9fs_co_readdir_r no result >> ]\n", __LINE__);
+	    the_end();
+            break;
+        }
+	if (_the_end == 0){
+	    dent = result;
+	}
 
         v9fs_string_init(&name);
         v9fs_string_sprintf(&name, "%s", dent->d_name);

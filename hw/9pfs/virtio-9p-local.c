@@ -34,7 +34,7 @@
 #endif
 
 #include "../../tizen/src/debug_ch.h"
-MULTI_DEBUG_CHANNEL(tizen, qemu_9p_test2);
+MULTI_DEBUG_CHANNEL(tizen, qemu_9p_local);
 
 #ifndef XFS_SUPER_MAGIC
 #define XFS_SUPER_MAGIC  0x58465342
@@ -471,6 +471,18 @@ static off_t local_telldir(FsContext *ctx, V9fsFidOpenState *fs)
     return telldir(fs->dir);
 }
 
+#ifdef CONFIG_WIN32xxx
+int readdir_r (DIR *dirp, struct dirent *entry, struct dirent **result)
+{
+    entry = readdir (dirp);
+    *result = entry;
+    if (entry == NULL) {
+	return -1;
+    }
+    return 0;
+}
+#endif
+
 static int local_readdir_r(FsContext *ctx, V9fsFidOpenState *fs,
                            struct dirent *entry,
                            struct dirent **result)
@@ -481,7 +493,12 @@ static int local_readdir_r(FsContext *ctx, V9fsFidOpenState *fs,
 again:
 #ifndef CONFIG_WIN32
     ret = readdir_r(fs->dir, entry, result);
+    INFO("[%d][ >> %s] ret: %d\n", __LINE__, __func__, ret);
+    if(ret == 0) {
+	INFO("[%d][ >> %s] %s\n", __LINE__, __func__, entry->d_name);
+    }
     if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
+	INFO("[%d][ >> %s] touch touch babe..\n", __LINE__, __func__);
         if (!ret && *result != NULL &&
             !strcmp(entry->d_name, VIRTFS_META_DIR)) {
             /* skp the meta data directory */
@@ -489,21 +506,27 @@ again:
         }
     }
 #else
-    ret = -1;
-    while((entry = readdir(fs->dir)) != NULL) {
-	INFO("[%d][ while >> %s]\n", __LINE__, __func__);
+    entry = readdir(fs->dir);
+    if (entry == NULL) {
+	ret = -1;
+	INFO("[%d][ >> %s] ret: %d\n", __LINE__, __func__, ret);
+    } else {
 	ret = 0;
-	if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
-	    INFO("[%d][ if in >> %s]\n", __LINE__, __func__);
-	    if (!ret && *result != NULL && !strcmp(entry->d_name, VIRTFS_META_DIR)) {
-		/* skip the meta data directory */
-		INFO("[%d][ continue >> %s]\n", __LINE__, __func__);
-		continue ;
-	    }
-	}
-	INFO("[%d][ break >> %s]\n", __LINE__, __func__);
-	break;
+	INFO("[%d][ >> %s] ret: %d\n", __LINE__, __func__, ret);
+	INFO("[%d][ >> %s] entry: %s\n", __LINE__, __func__, entry->d_name);
     }
+    if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
+	INFO("[%d][ >> %s] touch touch babe..\n", __LINE__, __func__);
+        if (!ret && *result != NULL &&
+            !strcmp(entry->d_name, VIRTFS_META_DIR)) {
+            /* skp the meta data directory */
+            goto again;
+        }
+    }
+    int t_doff;
+    *result = readdir(fs->dir);
+    t_doff = telldir(fs->dir);
+    seekdir(fs->dir, (t_doff - 1));
     INFO("[%d][ >> %s ] errno: %d, ret: %d\n", __LINE__, __func__, errno, ret);
 #endif
     return ret;

@@ -40,14 +40,15 @@ static void v9fs_qemu_process_req_done(void *arg)
     char byte;
     ssize_t len;
     Coroutine *co;
-/*
+
     do {
         len = read(v9fs_pool.rfd, &byte, sizeof(byte));
 	INFO("[%d][ >> ] len: %d, byte: %d, err: %d\n", __LINE__, len, byte, errno);
-    } while (len == -1 &&  errno == EINTR);*/
+    } while (len == -1 &&  errno == EINTR);
 
     while ((co = g_async_queue_try_pop(v9fs_pool.completed)) != NULL) {
         qemu_coroutine_enter(co, NULL);
+	INFO("[%d][ read >> %s]\n", __LINE__, __func__);
     }
     INFO("[%d][ >> %s] rfd: %d, wfd: %d\n", __LINE__, __func__, v9fs_pool.rfd, v9fs_pool.wfd);
     INFO("[%d][ Leave >> %s]\n", __LINE__, __func__);
@@ -65,7 +66,7 @@ static void v9fs_thread_routine(gpointer data, gpointer user_data)
     g_async_queue_push(v9fs_pool.completed, co);
     do {
         len = write(v9fs_pool.wfd, &byte, sizeof(byte));
-	INFO("[%d][ >> ] len: %d, byte: %d, err: %d\n", __LINE__, len, byte, errno);
+	INFO("[%d][ w1 >> ] len: %d, byte: %d, err: %d\n", __LINE__, len, byte, errno);
 	v9fs_qemu_process_req_done(NULL);
     } while (len == -1 && errno == EINTR);
     INFO("[%d][ leave >> %s]\n", __LINE__, __func__);
@@ -94,7 +95,7 @@ int v9fs_init_worker_threads(void)
     WSAStartup(MAKEWORD(2,2),&wsadata);
 
     SOCKET pSock = socket(AF_INET,SOCK_STREAM,NULL);
-//    _pipe(notifier_fds, 4096, _O_BINARY);
+    _pipe(notifier_fds, 4096, _O_BINARY);
 #endif
     p->pool = g_thread_pool_new(v9fs_thread_routine, p, -1, FALSE, NULL);
     if (!p->pool) {
