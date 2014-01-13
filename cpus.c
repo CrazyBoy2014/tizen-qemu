@@ -72,7 +72,7 @@ static bool cpu_thread_is_idle(CPUArchState *env)
         return true;
     }
     if (!env->halted || qemu_cpu_has_work(env) ||
-        kvm_async_interrupts_enabled() || hax_enabled()) {
+        kvm_async_interrupts_enabled()) {
         return false;
     }
     return true;
