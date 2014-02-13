@@ -1,7 +1,7 @@
 /**
  * Right Click Popup Menu
  *
- * Copyright (C) 2013 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2013 - 2014 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * GiWoong Kim <giwoong.kim@samsung.com>
@@ -125,40 +125,48 @@ public class PopupMenu {
 		PopupMenuType itemProperties = config.getDbiContents().getPopupMenu();
 
 		/* Emulator detail info menu */
-		createDetailInfoItem(menu);
+		detailInfoItem = createDetailInfoItem(menu);
 
-		new MenuItem(menu, SWT.SEPARATOR);
+		if (detailInfoItem != null) {
+			new MenuItem(menu, SWT.SEPARATOR);
+		}
 
 		/* Always on top menu */
 		if (SwtUtil.isMacPlatform() == false) { /* not supported on mac */
-			if (itemProperties == null || itemProperties.getTopmostItem() == null) {
-				createOnTopItem(menu, TOPMOST_MENUITEM_NAME);
+			if (itemProperties == null ||
+					itemProperties.getTopmostItem() == null) {
+				onTopItem = createOnTopItem(menu, TOPMOST_MENUITEM_NAME);
 			} else {
 				MenuItemType topmostMenuType = itemProperties.getTopmostItem();
 				if (topmostMenuType.isVisible() == true) {
-					createOnTopItem(menu, (topmostMenuType.getItemName().isEmpty()) ?
+					onTopItem = createOnTopItem(menu,
+							(topmostMenuType.getItemName().isEmpty()) ?
 							TOPMOST_MENUITEM_NAME : topmostMenuType.getItemName());
 				}
 			}
 		}
 
 		/* Rotate menu */
-		if (itemProperties == null || itemProperties.getRotateItem() == null) {
-			createRotateItem(menu, ROTATE_MENUITEM_NAME);
+		if (itemProperties == null ||
+				itemProperties.getRotateItem() == null) {
+			rotateItem = createRotateItem(menu, ROTATE_MENUITEM_NAME);
 		} else {
 			MenuItemType rotationMenuType = itemProperties.getRotateItem();
 			if (rotationMenuType.isVisible() == true) {
-				createRotateItem(menu, (rotationMenuType.getItemName().isEmpty()) ?
+				rotateItem = createRotateItem(menu,
+						(rotationMenuType.getItemName().isEmpty()) ?
 						ROTATE_MENUITEM_NAME : rotationMenuType.getItemName());
 			} else {
+				/* do not rotate */
 				skin.getEmulatorSkinState().setCurrentRotationId(
 						RotationInfo.PORTRAIT.id());
 			}
 		}
 
 		/* Scale menu */
-		if (itemProperties == null || itemProperties.getScaleItem() == null) {
-			createScaleItem(menu, SCALE_MENUITEM_NAME, null);
+		if (itemProperties == null ||
+				itemProperties.getScaleItem() == null) {
+			scaleItem = createScaleItem(menu, SCALE_MENUITEM_NAME, null);
 		} else {
 			ScaleItemType scaleMenuType = itemProperties.getScaleItem();
 			if (scaleMenuType.isVisible() == true) {
@@ -167,15 +175,16 @@ public class PopupMenu {
 
 				List<ScaleItemType.FactorItem> factors = scaleMenuType.getFactorItem();
 				if (factors == null || factors.size() == 0) {
-					logger.info("create a default Scale menu");
+					logger.info("create a predefined Scale menu");
 
-					createScaleItem(menu, menuName, null);
+					scaleItem = createScaleItem(menu, menuName, null);
 				} else {
 					logger.info("create a custom Scale menu");
 
-					createScaleItem(menu, menuName, factors);
+					scaleItem = createScaleItem(menu, menuName, factors);
 				}
 			} else {
+				/* do not scaling */
 				skin.getEmulatorSkinState().setCurrentScale(100);
 			}
 		}
@@ -185,12 +194,14 @@ public class PopupMenu {
 		}
 
 		/* Key Window menu */
-		if (itemProperties == null || itemProperties.getKeywindowItem() == null) {
-			createKeyWindowItem(menu, KEYWINDOW_MENUITEM_NAME);
+		if (itemProperties == null ||
+				itemProperties.getKeywindowItem() == null) {
+			keyWindowItem = createKeyWindowItem(menu, KEYWINDOW_MENUITEM_NAME);
 		} else {
 			MenuItemType keywindowMenuType = itemProperties.getKeywindowItem();
 			if (keywindowMenuType.isVisible() == true) {
-				createKeyWindowItem(menu, (keywindowMenuType.getItemName().isEmpty()) ?
+				keyWindowItem = createKeyWindowItem(menu,
+						(keywindowMenuType.getItemName().isEmpty()) ?
 						KEYWINDOW_MENUITEM_NAME : keywindowMenuType.getItemName());
 			}
 		}
@@ -203,15 +214,17 @@ public class PopupMenu {
 		Menu advancedSubMenu = new Menu(menu.getShell(), SWT.DROP_DOWN);
 		{
 			/* Screen shot menu */
-			createScreenShotItem(advancedSubMenu, SCREENSHOT_MENUITEM_NAME);
+			screenshotItem = createScreenShotItem(
+					advancedSubMenu, SCREENSHOT_MENUITEM_NAME);
 
 			/* VirtIO Keyboard menu */
-			if (itemProperties == null || itemProperties.getHostKeyboardItem() == null) {
-				createHostKbdItem(advancedSubMenu, HOSTKBD_MENUITEM_NAME);
+			if (itemProperties == null ||
+					itemProperties.getHostKeyboardItem() == null) {
+				hostKbdItem = createHostKbdItem(advancedSubMenu, HOSTKBD_MENUITEM_NAME);
 			} else {
 				MenuItemType hostKbdMenuType = itemProperties.getHostKeyboardItem();
 				if (hostKbdMenuType.isVisible() == true) {
-					createHostKbdItem(advancedSubMenu,
+					hostKbdItem = createHostKbdItem(advancedSubMenu,
 							(hostKbdMenuType.getItemName().isEmpty()) ?
 							HOSTKBD_MENUITEM_NAME : hostKbdMenuType.getItemName());
 				}
@@ -226,43 +239,56 @@ public class PopupMenu {
 				Menu diagnosisSubMenu = new Menu(advancedSubMenu.getShell(), SWT.DROP_DOWN);
 				{
 					/* Ram Dump menu */
-					createRamDumpItem(diagnosisSubMenu, RAMDUMP_MENUITEM_NAME);
+					ramdumpItem = createRamDumpItem(
+							diagnosisSubMenu, RAMDUMP_MENUITEM_NAME);
 				}
 				diagnosisItem.setMenu(diagnosisSubMenu);
 			}
 
-			new MenuItem(advancedSubMenu, SWT.SEPARATOR);
+			if (screenshotItem != null || hostKbdItem != null || diagnosisItem != null) {
+				new MenuItem(advancedSubMenu, SWT.SEPARATOR);
+			}
 
 			/* About menu */
-			createAboutItem(advancedSubMenu, ABOUT_MENUITEM_NAME);
+			aboutItem = createAboutItem(
+					advancedSubMenu, ABOUT_MENUITEM_NAME);
 
-			new MenuItem(advancedSubMenu, SWT.SEPARATOR);
+			if (aboutItem != null) {
+				new MenuItem(advancedSubMenu, SWT.SEPARATOR);
+			}
 
 			/* Force close menu */
-			createForceCloseItem(advancedSubMenu, FORCECLOSE_MENUITEM_NAME);
+			forceCloseItem = createForceCloseItem(
+					advancedSubMenu, FORCECLOSE_MENUITEM_NAME);
 		}
 		advancedItem.setMenu(advancedSubMenu);
 
 		/* Shell menu */
-		if (itemProperties == null || itemProperties.getShellItem() == null) {
-			createShellItem(menu, SDBSHELL_MENUITEM_NAME);
+		if (itemProperties == null ||
+				itemProperties.getShellItem() == null) {
+			shellItem = createShellItem(menu, SDBSHELL_MENUITEM_NAME);
 		} else {
 			MenuItemType shellMenuType = itemProperties.getShellItem();
 			if (shellMenuType.isVisible() == true) {
-				createShellItem(menu, (shellMenuType.getItemName().isEmpty()) ?
+				shellItem = createShellItem(menu,
+						(shellMenuType.getItemName().isEmpty()) ?
 						SDBSHELL_MENUITEM_NAME : shellMenuType.getItemName());
 			}
 		}
 
-		new MenuItem(menu, SWT.SEPARATOR);
+		if (keyWindowItem != null || advancedItem != null || shellItem != null) {
+			new MenuItem(menu, SWT.SEPARATOR);
+		}
 
 		/* Emulator Control Panel menu */
-		if (itemProperties == null || itemProperties.getControlPanelItem() == null) {
-			createEcpItem(menu, ECP_MENUITEM_NAME);
+		if (itemProperties == null ||
+				itemProperties.getControlPanelItem() == null) {
+			ecpItem = createEcpItem(menu, ECP_MENUITEM_NAME);
 		} else {
 			MenuItemType ecpMenuType = itemProperties.getControlPanelItem();
 			if (ecpMenuType.isVisible() == true) {
-				createEcpItem(menu, (ecpMenuType.getItemName().isEmpty()) ?
+				ecpItem = createEcpItem(menu,
+						(ecpMenuType.getItemName().isEmpty()) ?
 						ECP_MENUITEM_NAME : ecpMenuType.getItemName());
 			}
 		}
@@ -272,44 +298,50 @@ public class PopupMenu {
 		}
 
 		/* Close menu */
-		createCloseItem(menu, CLOSE_MENUITEM_NAME);
+		closeItem = createCloseItem(menu, CLOSE_MENUITEM_NAME);
 	}
 
-	private void createDetailInfoItem(Menu menu) {
-		detailInfoItem = new MenuItem(menu, SWT.PUSH);
-		detailInfoItem.setText(SkinUtil.makeEmulatorName(config));
-		detailInfoItem.setImage(imageRegistry.getIcon(IconName.DETAIL_INFO));
+	private MenuItem createDetailInfoItem(Menu menu) {
+		MenuItem item = new MenuItem(menu, SWT.PUSH);
+		item.setText(SkinUtil.makeEmulatorName(config));
+		item.setImage(imageRegistry.getIcon(IconName.DETAIL_INFO));
 
 		SelectionAdapter detailInfoListener = skin.createDetailInfoMenuListener();
-		detailInfoItem.addSelectionListener(detailInfoListener);
+		item.addSelectionListener(detailInfoListener);
+
+		return item;
 	}
 
-	private void createOnTopItem(Menu menu, String name) {
-		onTopItem = new MenuItem(menu, SWT.CHECK);
-		onTopItem.setText(name);
-		onTopItem.setSelection(skin.isOnTop);
+	private MenuItem createOnTopItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.CHECK);
+		item.setText(name);
+		item.setSelection(skin.isOnTop);
 
 		SelectionAdapter topMostListener = skin.createTopMostMenuListener();
-		onTopItem.addSelectionListener(topMostListener);
+		item.addSelectionListener(topMostListener);
+
+		return item;
 	}
 
-	private void createRotateItem(Menu menu, String name) {
-		rotateItem = new MenuItem(menu, SWT.CASCADE);
-		rotateItem.setText(name);
-		rotateItem.setImage(imageRegistry.getIcon(IconName.ROTATE));
+	private MenuItem createRotateItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.CASCADE);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.ROTATE));
 
 		Menu rotateSubMenu = skin.createRotateMenu();
-		rotateItem.setMenu(rotateSubMenu);
+		item.setMenu(rotateSubMenu);
+
+		return item;
 	}
 
-	private void createScaleItem(Menu menu, String name,
+	private MenuItem createScaleItem(Menu menu, String name,
 			List<ScaleItemType.FactorItem> factors) {
-		scaleItem = new MenuItem(menu, SWT.CASCADE);
-		scaleItem.setText(name);
-		scaleItem.setImage(imageRegistry.getIcon(IconName.SCALE));
+		MenuItem item = new MenuItem(menu, SWT.CASCADE);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.SCALE));
 
 		if (factors == null) {
-			/* use default factor array */
+			/* use predefined factor array */
 			ScaleItemType.FactorItem actual = new ScaleItemType.FactorItem();
 			actual.setItemName("1x");
 			actual.setValue(100);
@@ -351,7 +383,7 @@ public class PopupMenu {
 			if (matchedItem == null) {
 				matchedItem = scaleSubMenu.getItem(0);
 				if (matchedItem == null) {
-					return;
+					return null;
 				}
 				skin.getEmulatorSkinState().setCurrentScale(
 						(Integer) matchedItem.getData());
@@ -360,21 +392,26 @@ public class PopupMenu {
 			matchedItem.setSelection(true);
 
 			/* interpolation menu */
-			createInterpolationItem(scaleSubMenu, INTERPOLATION_MENUITEM_NAME);
+			interpolationItem = createInterpolationItem(
+					scaleSubMenu, INTERPOLATION_MENUITEM_NAME);
 		}
 
-		scaleItem.setMenu(scaleSubMenu);
+		item.setMenu(scaleSubMenu);
+
+		return item;
 	}
 
-	private void createInterpolationItem(Menu menu, String name) {
-		interpolationItem = new MenuItem(menu, SWT.CASCADE);
-		interpolationItem.setText(name);
+	private MenuItem createInterpolationItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.CASCADE);
+		item.setText(name);
 
 		Menu interpolationSubMenu = new Menu(menu.getShell(), SWT.DROP_DOWN);
 		{
 			createInterpolationHighLowItem(interpolationSubMenu);
 		}
-		interpolationItem.setMenu(interpolationSubMenu);
+		item.setMenu(interpolationSubMenu);
+
+		return item;
 	}
 
 	private void createInterpolationHighLowItem(Menu menu) {
@@ -391,7 +428,7 @@ public class PopupMenu {
 		interpolationLowItem.addSelectionListener(interpolationListener);
 	}
 
-	private void createKeyWindowItem(Menu menu, String name) {
+	private MenuItem createKeyWindowItem(Menu menu, String name) {
 		/* load Key Window layout */
 		SelectionAdapter keyWindowListener = skin.createKeyWindowMenuListener();
 
@@ -399,9 +436,10 @@ public class PopupMenu {
 				File.separator + SpecialKeyWindow.KEYWINDOW_LAYOUT_ROOT;
 		ArrayList<File> layouts = getKeyWindowLayoutList(pathLayoutRoot);
 
+		MenuItem item = null;
 		if (layouts != null && layouts.size() != 0) {
-			keyWindowItem = new MenuItem(menu, SWT.CASCADE);
-			keyWindowItem.setText(name);
+			item = new MenuItem(menu, SWT.CASCADE);
+			item.setText(name);
 
 			Menu keywindowSubMenu = new Menu(menu.getShell(), SWT.DROP_DOWN);
 			{
@@ -420,35 +458,41 @@ public class PopupMenu {
 				}
 			}
 
-			keyWindowItem.setMenu(keywindowSubMenu);
+			item.setMenu(keywindowSubMenu);
 		} else { /* general key window */
-			keyWindowItem = new MenuItem(menu, SWT.CHECK);
-			keyWindowItem.setText(name);
-			keyWindowItem.setSelection(skin.isKeyWindow);
+			item = new MenuItem(menu, SWT.CHECK);
+			item.setText(name);
+			item.setSelection(skin.isKeyWindow);
 
-			keyWindowItem.addSelectionListener(keyWindowListener);
+			item.addSelectionListener(keyWindowListener);
 		}
+
+		return item;
 	}
 
-	private void createScreenShotItem(Menu menu, String name) {
-		screenshotItem = new MenuItem(menu, SWT.PUSH);
-		screenshotItem.setText(name);
-		screenshotItem.setImage(imageRegistry.getIcon(IconName.SCREENSHOT));
+	private MenuItem createScreenShotItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.PUSH);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.SCREENSHOT));
 
 		SelectionAdapter screenshotListener = skin.createScreenshotMenuListener();
-		screenshotItem.addSelectionListener(screenshotListener);
+		item.addSelectionListener(screenshotListener);
+
+		return item;
 	}
 
-	private void createHostKbdItem(Menu menu, String name) {
-		hostKbdItem = new MenuItem(menu, SWT.CASCADE);
-		hostKbdItem.setText(name);
-		hostKbdItem.setImage(imageRegistry.getIcon(IconName.HOST_KBD));
+	private MenuItem createHostKbdItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.CASCADE);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.HOST_KBD));
 
 		Menu hostKbdSubMenu = new Menu(menu.getShell(), SWT.DROP_DOWN);
 		{
 			createKbdOnOffItem(hostKbdSubMenu);
 		}
-		hostKbdItem.setMenu(hostKbdSubMenu);
+		item.setMenu(hostKbdSubMenu);
+
+		return item;
 	}
 
 	private void createKbdOnOffItem(Menu menu) {
@@ -465,57 +509,69 @@ public class PopupMenu {
 		hostKbdOffItem.addSelectionListener(hostKbdListener);
 	}
 
-	private void createRamDumpItem(Menu menu, String name) {
-		ramdumpItem = new MenuItem(menu, SWT.PUSH);
-		ramdumpItem.setText(name);
+	private MenuItem createRamDumpItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.PUSH);
+		item.setText(name);
 
 		SelectionAdapter ramdumpListener = skin.createRamdumpMenuListener();
-		ramdumpItem.addSelectionListener(ramdumpListener);
+		item.addSelectionListener(ramdumpListener);
+
+		return item;
 	}
 
-	private void createAboutItem(Menu menu, String name) {
-		aboutItem = new MenuItem(menu, SWT.PUSH);
-		aboutItem.setText(name);
-		aboutItem.setImage(imageRegistry.getIcon(IconName.ABOUT));
+	private MenuItem createAboutItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.PUSH);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.ABOUT));
 
 		SelectionAdapter aboutListener = skin.createAboutMenuListener();
-		aboutItem.addSelectionListener(aboutListener);
+		item.addSelectionListener(aboutListener);
+
+		return item;
 	}
 
-	private void createForceCloseItem(Menu menu, String name) {
-		forceCloseItem = new MenuItem(menu, SWT.PUSH);
-		forceCloseItem.setText(name);
-		forceCloseItem.setImage(imageRegistry.getIcon(IconName.FORCE_CLOSE));
+	private MenuItem createForceCloseItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.PUSH);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.FORCE_CLOSE));
 
 		SelectionAdapter forceCloseListener = skin.createForceCloseMenuListener();
-		forceCloseItem.addSelectionListener(forceCloseListener);
+		item.addSelectionListener(forceCloseListener);
+
+		return item;
 	}
 
-	private void createShellItem(Menu menu, String name) {
-		shellItem = new MenuItem(menu, SWT.PUSH);
-		shellItem.setText(name);
-		shellItem.setImage(imageRegistry.getIcon(IconName.SHELL));
+	private MenuItem createShellItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.PUSH);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.SHELL));
 
 		SelectionAdapter shellListener = skin.createShellMenuListener();
-		shellItem.addSelectionListener(shellListener);
+		item.addSelectionListener(shellListener);
+
+		return item;
 	}
 
-	private void createEcpItem(Menu menu, String name) {
-		ecpItem = new MenuItem(menu, SWT.PUSH);
-		ecpItem.setText(name);
-		ecpItem.setImage(imageRegistry.getIcon(IconName.ECP));
+	private MenuItem createEcpItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.PUSH);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.ECP));
 
 		SelectionAdapter ecpListener = skin.createEcpMenuListener();
-		ecpItem.addSelectionListener(ecpListener);
+		item.addSelectionListener(ecpListener);
+
+		return item;
 	}
 
-	private void createCloseItem(Menu menu, String name) {
-		closeItem = new MenuItem(menu, SWT.PUSH);
-		closeItem.setText(name);
-		closeItem.setImage(imageRegistry.getIcon(IconName.CLOSE));
+	private MenuItem createCloseItem(Menu menu, String name) {
+		MenuItem item = new MenuItem(menu, SWT.PUSH);
+		item.setText(name);
+		item.setImage(imageRegistry.getIcon(IconName.CLOSE));
 
 		SelectionAdapter closeListener = skin.createCloseMenuListener();
-		closeItem.addSelectionListener(closeListener);
+		item.addSelectionListener(closeListener);
+
+		return item;
 	}
 
 	public Menu getMenuRoot() {
