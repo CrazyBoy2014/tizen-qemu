@@ -46,7 +46,12 @@ enum sensor_types {
 	sensor_type_accel = 0,
 	sensor_type_geo,
 	sensor_type_gyro,
+	sensor_type_gyro_x,
+	sensor_type_gyro_y,
+	sensor_type_gyro_z,
 	sensor_type_light,
+	sensor_type_light_adc,
+	sensor_type_light_level,
 	sensor_type_proxi,
 	sensor_type_mag,
 	sensor_type_tilt,
@@ -69,11 +74,8 @@ enum sensor_types {
 
 typedef struct VirtIOSENSOR {
     VirtIODevice    vdev;
-    VirtQueue       *rvq;
-    VirtQueue       *svq;
+    VirtQueue       *vq;
     DeviceState     *qdev;
-
-	QEMUBH			*bh;
 } VirtIOSENSOR;
 
 void req_sensor_data(enum sensor_types type, enum request_cmd req, char* data, int len);
