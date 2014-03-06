@@ -75,6 +75,12 @@ typedef struct OverlayState {
     MemoryRegion    mmio_addr;
 } OverlayState;
 
+static inline uint64_t __ret_uint64(uint16_t low16, uint16_t high16)
+{
+    uint32_t low32 = low16 & 0x0000FFFF;
+    uint32_t high32 = high16 << 16;
+    return (low32 | high32) & 0x00000000FFFFFFFF;
+}
 
 static uint64_t overlay_reg_read(void *opaque,
                                  hwaddr addr,
@@ -88,12 +94,12 @@ static uint64_t overlay_reg_read(void *opaque,
     case OVERLAY_POSITION:
         TRACE("GET => overlay0 position, left(%d):top(%d)\n",
               overlay0_left, overlay0_top);
-        return overlay0_left | overlay0_top << 16;
+        return __ret_uint64(overlay0_left, overlay0_top);
         break;
     case OVERLAY_SIZE:
         TRACE("GET => overlay0 size, width(%d):height(%d)\n",
               overlay0_width, overlay0_height);
-        return overlay0_width | overlay0_height << 16;
+        return __ret_uint64(overlay0_width, overlay0_height);
         break;
     case OVERLAY1_REG_OFFSET + OVERLAY_POWER:
         TRACE("GET => overlay1 power status(%d)\n", overlay1_power);
@@ -102,12 +108,12 @@ static uint64_t overlay_reg_read(void *opaque,
     case OVERLAY1_REG_OFFSET + OVERLAY_POSITION:
         TRACE("GET => overlay1 position, left(%d):top(%d)\n",
               overlay1_left, overlay1_top);
-        return overlay1_left | overlay1_top << 16;
+        return __ret_uint64(overlay1_left, overlay1_top);
         break;
     case OVERLAY1_REG_OFFSET + OVERLAY_SIZE:
         TRACE("GET => overlay1 size, width(%d):height(%d)\n",
               overlay1_width, overlay1_height);
-        return overlay1_width | overlay1_height << 16;
+        return __ret_uint64(overlay1_width, overlay1_height);
         break;
     default:
         ERR("wrong overlay register read - addr : %d\n", (int)addr);
