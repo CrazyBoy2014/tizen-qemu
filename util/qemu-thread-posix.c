@@ -392,7 +392,11 @@ void qemu_thread_create(QemuThread *thread,
                        void *(*start_routine)(void*),
                        void *arg, int mode)
 {
+    // comment out sigset masking related codes
+#define DO_NOT_MASK_SIGSET
+#ifndef DO_NOT_MASK_SIGSET
     sigset_t set, oldset;
+#endif
     int err;
     pthread_attr_t attr;
 
@@ -408,14 +412,17 @@ void qemu_thread_create(QemuThread *thread,
     }
 
     /* Leave signal handling to the iothread.  */
+#ifndef DO_NOT_MASK_SIGSET
     sigfillset(&set);
     pthread_sigmask(SIG_SETMASK, &set, &oldset);
+#endif
     err = pthread_create(&thread->thread, &attr, start_routine, arg);
     if (err)
         error_exit(err, __func__);
 
+#ifndef DO_NOT_MASK_SIGSET
     pthread_sigmask(SIG_SETMASK, &oldset, NULL);
-
+#endif
     pthread_attr_destroy(&attr);
 }
 
