@@ -1,3 +1,6 @@
+* 1.7.26
+- disabled spice on dibs
+== SungMin Ha <sungmin82.ha@samsung.com> 2014-03-14
 * 1.7.25
 - added build/install dependency for spice server
 == SungMin Ha <sungmin82.ha@samsung.com> 2014-03-12
