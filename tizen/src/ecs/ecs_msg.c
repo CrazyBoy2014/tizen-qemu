@@ -397,6 +397,30 @@ void send_host_keyboard_ntf (int on)
         free(keyboard_msg);
 }
 
+static void send_network_forward_ntf (int error)
+{
+    type_length length = (unsigned short)1;
+    type_group group = GROUP_STATUS;
+    type_action action = 123;
+
+    int msg_length = 15; // 14bytes header with a single character
+    char* forward_msg = (char*) malloc(msg_length);
+    if(!forward_msg)
+        return;
+    memset(forward_msg, 0, msg_length);
+
+    memcpy(forward_msg, "Network", 7);
+    memcpy(forward_msg + 10, &length, sizeof(unsigned short));
+    memcpy(forward_msg + 12, &group, sizeof(unsigned char));
+    memcpy(forward_msg + 13, &action, sizeof(unsigned char));
+    memcpy(forward_msg + 14, ((error == 1) ? "1":"0"), 1);
+
+    send_device_ntf(forward_msg, 15);
+
+    if (forward_msg)
+        free(forward_msg);
+}
+
 extern char tizen_target_img_path[];
 void send_target_image_information(ECS_Client* ccli) {
     ECS__Master master = ECS__MASTER__INIT;
@@ -476,21 +500,30 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         }
         msgproc_device_ans(ccli, cmd, true);
     } else if (!strncmp(cmd, "Network", 7)) {
-        LOG(">>> Network msg: '%s'", data);
-        if(net_slirp_redir(data) < 0) {
-            LOG( "redirect [%s] fail \n", data);
+        if (data != NULL) {
+            LOG(">>> Network msg: '%s'", data);
+            if(net_slirp_redir(data) < 0) {
+                is_on = 1;
+                LOG( "redirect [%s] fail \n", data);
+            } else {
+                is_on = 0;
+                LOG("redirect [%s] success\n", data);
+            }
+            send_network_forward_ntf (is_on);
         } else {
-            LOG("redirect [%s] success\n", data);
+            LOG("network data is null \n");
         }
     } else if (!strncmp(cmd, "HKeyboard", 8)) {
         if (group == MSG_GROUP_STATUS) {
             send_host_keyboard_ntf(mloop_evcmd_get_hostkbd_status());
         } else {
-            if (!strncmp(data, "1", 1)) {
-                is_on = 1;
+            if (data != NULL) {
+                if (!strncmp(data, "1", 1)) {
+                    is_on = 1;
+                }
+                do_host_kbd_enable(is_on);
+                notify_host_kbd_state(is_on);
             }
-            do_host_kbd_enable(is_on);
-            notify_host_kbd_state(is_on);
         }
     } else if (!strncmp(cmd, "gesture", strlen("gesture"))) {
         /* release multi-touch */
@@ -560,13 +593,9 @@ bool msgproc_nfc_req(ECS_Client* ccli, ECS__NfcReq* msg)
         print_binary(data, datalen);
     }
 
-    if (data != NULL) {
-        send_to_nfc(ccli->client_id, ccli->client_type, data, msg->data.len);
-        g_free(data);
-        return true;
-    } else {
-        return false;
-    }
+    send_to_nfc(ccli->client_id, ccli->client_type, data, msg->data.len);
+
+    return true;
 }
 
 bool ntf_to_injector(const char* data, const int len) {
