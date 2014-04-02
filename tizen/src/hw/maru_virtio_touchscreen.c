@@ -49,6 +49,9 @@ typedef struct TouchEventEntry {
     QTAILQ_ENTRY(TouchEventEntry) node;
 } TouchEventEntry;
 
+#define TOUCHSCREEN_RESOLUTION_X 5040
+#define TOUCHSCREEN_RESOLUTION_Y 3780
+
 /* the maximum number of touch event that can be put into a queue */
 #define MAX_TOUCH_EVENT_CNT 256
 
@@ -84,10 +87,10 @@ VirtIOTouchscreen *ts;
 static pthread_mutex_t event_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t elem_mutex = PTHREAD_MUTEX_INITIALIZER;
 
-
 void virtio_touchscreen_event(void *opaque, int x, int y, int z, int buttons_state)
 {
     TouchEventEntry *entry = NULL;
+    int width, height;
 
     if (unlikely(!virtio_queue_ready(ts->vq))) {
         ERR("virtio queue is not ready\n");
@@ -105,8 +108,16 @@ void virtio_touchscreen_event(void *opaque, int x, int y, int z, int buttons_sta
     event_ringbuf_cnt++;
 
     /* mouse event is copied into the queue */
-    entry->touch.x = x;
-    entry->touch.y = y;
+    width = get_emul_resolution_width();
+    if (width <= 0) {
+        width = 1;
+    }
+    height = get_emul_resolution_height();
+    if (height <= 0) {
+        height = 1;
+    }
+    entry->touch.x = (x * TOUCHSCREEN_RESOLUTION_X) / width;
+    entry->touch.y = (y * TOUCHSCREEN_RESOLUTION_Y) / height;
     entry->touch.z = z;
     entry->touch.state = buttons_state;
 
