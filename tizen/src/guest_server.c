@@ -353,7 +353,7 @@ gchar *get_tizen_sdk_data_path(void)
 
     return get_old_tizen_sdk_data_path();
 }
-
+#if 0
 static char* get_emulator_sdcard_path(void)
 {
     gchar *emulator_sdcard_path = NULL;
@@ -387,7 +387,9 @@ static char* get_emulator_sdcard_path(void)
     TRACE("sdcard path: %s\n", emulator_sdcard_path);
     return emulator_sdcard_path;
 }
+#endif
 
+#if 0
 static void handle_sdcard(char* readbuf)
 {
     char token[] = "\n";
@@ -425,6 +427,7 @@ static void handle_sdcard(char* readbuf)
         INFO("!!! unknown command : %s\n", ret);
     }
 }
+#endif
 
 #define SDB_SERVER_PORT 26097
 static void register_sdb_server(char* readbuf, struct sockaddr_in* client_addr)
@@ -481,9 +484,13 @@ static void command_handler(char* readbuf, struct sockaddr_in* client_addr)
     } else if (strcmp(command, "3\n" ) == 0) {
         notify_sensor_daemon_start();
         notify_ecs_server_start();
-    } else if (strcmp(command, "4\n") == 0) {
+    }
+#if 0
+    else if (strcmp(command, "4\n") == 0) {
         handle_sdcard(readbuf);
-    } else if (strcmp(command, "5\n") == 0) {
+    }
+#endif
+    else if (strcmp(command, "5\n") == 0) {
         register_sdb_server(readbuf, client_addr);
     } else if (strcmp(command, "6\n") == 0) {
         wakeup_guest();

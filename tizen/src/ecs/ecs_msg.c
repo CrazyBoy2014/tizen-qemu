@@ -29,6 +29,7 @@
 
 #include <stdbool.h>
 #include <pthread.h>
+#include <glib.h>
 
 #include "hw/qdev.h"
 #include "net/net.h"
@@ -67,9 +68,14 @@
 #include "hw/maru_virtio_nfc.h"
 #include "skin/maruskin_operation.h"
 #include "skin/maruskin_server.h"
+#include "guest_server.h"
 
 #define MAX_BUF_SIZE  255
 // utility functions
+
+/*static function define*/
+static void handle_sdcard(char* dataBuf, size_t dataLen);
+static char* get_emulator_sdcard_path(void);
 
 static void* build_master(ECS__Master* master, int* payloadsize)
 {
@@ -254,26 +260,36 @@ bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg)
     LOG(">> header = cmd = %s, length = %d, action=%d, group=%d", cmd, length,
             action, group);
 
-    if (!strncmp(cmd, MSG_TYPE_SENSOR, 6)) {
-        if (group == MSG_GROUP_STATUS) {
-            memset(data, 0, 10);
-            if (action == MSG_ACT_BATTERY_LEVEL) {
-                sprintf(data, "%d", get_power_capacity());
-            } else if (action == MSG_ACT_BATTERY_CHARGER){
-                sprintf(data, "%d", get_jack_charger());
-            } else {
-                goto injector_send;
-            }
-            LOG("status : %s", data);
-            send_status_injector_ntf(MSG_TYPE_SENSOR, 6, action, data);
-            ret = true;
-            goto injector_req_success;
-        } else {
-            if (msg->data.data && datalen > 0){
-                set_injector_data((char*)msg->data.data);
-            }
-        }
-    }
+	/*SD CARD msg process*/
+	if (!strncmp(cmd, MSG_TYPE_SDCARD, strlen(MSG_TYPE_SDCARD))) {
+		if (msg->has_data) {
+			LOG("msg(%ld) : %s", msg->data.len, msg->data.data);
+			handle_sdcard((char*) msg->data.data, msg->data.len);
+
+		} else {
+			LOG("has no msg");
+		}
+
+	} else if (!strncmp(cmd, MSG_TYPE_SENSOR, 6)) {
+		if (group == MSG_GROUP_STATUS) {
+			memset(data, 0, 10);
+			if (action == MSG_ACT_BATTERY_LEVEL) {
+				sprintf(data, "%d", get_power_capacity());
+			} else if (action == MSG_ACT_BATTERY_CHARGER) {
+				sprintf(data, "%d", get_jack_charger());
+			} else {
+				goto injector_send;
+			}
+			LOG("status : %s", data);
+			send_status_injector_ntf(MSG_TYPE_SENSOR, 6, action, data);
+			ret = true;
+			goto injector_req_success;
+		} else {
+			if (msg->data.data && datalen > 0) {
+				set_injector_data((char*) msg->data.data);
+			}
+		}
+	}
 
 injector_send:
     sndlen = datalen + 14;
@@ -646,6 +662,11 @@ bool ntf_to_injector(const char* data, const int len) {
 
 static bool injector_req_handle(const char* cat)
 {
+	/*SD CARD msg process*/
+    if (!strncmp(cat, MSG_TYPE_SDCARD, strlen(MSG_TYPE_SDCARD))) {
+       return false;
+
+    }else
     if (!strncmp(cat, "suspend", 7)) {
         ecs_suspend_lock_state(ecs_get_suspend_state());
         return true;
@@ -821,4 +842,95 @@ bool send_nfc_ntf(struct nfc_msg_info* msg)
     return true;
 }
 
+static void handle_sdcard(char* dataBuf, size_t dataLen)
+{
 
+	char ret = 0;
+
+	if (dataBuf != NULL){
+		ret = dataBuf[0];
+
+		if (ret == '0' ) {
+			/* umount sdcard */
+			//mloop_evcmd_usbdisk(NULL);
+			mloop_evcmd_sdcard(NULL);
+		} else if (ret == '1') {
+			/* mount sdcard */
+			char sdcard_img_path[256];
+			char* sdcard_path = NULL;
+
+			sdcard_path = get_emulator_sdcard_path();
+			if (sdcard_path) {
+				g_strlcpy(sdcard_img_path, sdcard_path,
+						sizeof(sdcard_img_path));
+
+				/* emulator_sdcard_img_path + sdcard img name */
+				char* sdcard_img_name = dataBuf+2;
+				if(dataLen > 3 && sdcard_img_name != NULL){
+					char* pLinechange = strchr(sdcard_img_name, '\n');
+					if(pLinechange != NULL){
+						sdcard_img_name = strndup(sdcard_img_name, pLinechange - sdcard_img_name);
+					}
+
+					g_strlcat(sdcard_img_path, sdcard_img_name, sizeof(sdcard_img_path));
+					LOG("sdcard path: [%s]\n", sdcard_img_path);
+
+					//mloop_evcmd_usbdisk(sdcard_img_path);
+					mloop_evcmd_sdcard(sdcard_img_path);
+
+					/*if using strndup than free string*/
+					if(pLinechange != NULL && sdcard_img_name!= NULL){
+						free(sdcard_img_name);
+					}
+
+				}
+
+				g_free(sdcard_path);
+			} else {
+				LOG("failed to get sdcard path!!\n");
+			}
+		} else if(ret == '2'){
+			LOG("sdcard status 2 bypass" );
+		}else {
+			LOG("!!! unknown command : %c\n", ret);
+		}
+
+	}else{
+		LOG("!!! unknown data : %c\n", ret);
+	}
+}
+
+static char* get_emulator_sdcard_path(void)
+{
+    gchar *emulator_sdcard_path = NULL;
+    gchar *tizen_sdk_data = NULL;
+
+#ifndef CONFIG_WIN32
+    char emulator_sdcard[] = "/emulator/sdcard/";
+#else
+    char emulator_sdcard[] = "\\emulator\\sdcard\\";
+#endif
+
+    LOG("emulator_sdcard: %s, %lu\n", emulator_sdcard, sizeof(emulator_sdcard));
+
+    tizen_sdk_data = get_tizen_sdk_data_path();
+    if (!tizen_sdk_data) {
+        LOG("failed to get tizen-sdk-data path.\n");
+        return NULL;
+    }
+
+    emulator_sdcard_path =
+        g_malloc(strlen(tizen_sdk_data) + sizeof(emulator_sdcard) + 1);
+	if (!emulator_sdcard_path) {
+		LOG("failed to allocate memory.\n");
+		return NULL;
+	}
+
+    g_snprintf(emulator_sdcard_path, strlen(tizen_sdk_data) + sizeof(emulator_sdcard),
+             "%s%s", tizen_sdk_data, emulator_sdcard);
+
+    g_free(tizen_sdk_data);
+
+    LOG("sdcard path: %s\n", emulator_sdcard_path);
+    return emulator_sdcard_path;
+}
