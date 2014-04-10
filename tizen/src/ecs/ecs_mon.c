@@ -43,6 +43,9 @@
 #include "hw/maru_virtio_sensor.h"
 #include "hw/maru_virtio_nfc.h"
 
+#include "debug_ch.h"
+MULTI_DEBUG_CHANNEL(qemu, ecs);
+
 typedef struct mon_fd_t mon_fd_t;
 struct mon_fd_t {
     char *name;
@@ -77,7 +80,7 @@ void send_to_client(int fd, const char* data, const int len)
     for (;;) {
         c = *data++;
         if (outbuf_index >= OUT_BUF_SIZE - 1) {
-            LOG("string is too long: overflow buffer.");
+            INFO("string is too long: overflow buffer.");
             return;
         }
 #ifndef _WIN32
@@ -101,7 +104,7 @@ bool send_monitor_ntf(const char* data, int size)
     ECS__Master master = ECS__MASTER__INIT;
     ECS__MonitorNtf ntf = ECS__MONITOR_NTF__INIT;
 
-    LOG("data size : %d, data : %s", size, data);
+    INFO("data size : %d, data : %s", size, data);
 
     ntf.command = (char*) g_malloc(size + 1);
     memcpy(ntf.command, data, size);
@@ -181,7 +184,7 @@ static void ecs_protocol_emitter(ECS_Client *clii, const char* type,
     QDict *qmp;
     QObject *obj;
 
-    LOG("ecs_protocol_emitter called.");
+    INFO("ecs_protocol_emitter called.");
     //trace_monitor_protocol_emitter(clii->cs->mon);
 
     if (!monitor_has_error(clii->cs->mon)) {
@@ -629,9 +632,9 @@ static bool injector_command_proc(ECS_Client *clii, QObject *obj) {
 
     // get data
     const char* data = qdict_get_str(qobject_to_qdict(obj), COMMANDS_DATA);
-    LOG(">> count= %d", ++ijcount);
-    LOG(">> print len = %zu, data\" %s\"", strlen(data), data);
-    LOG(">> header = cmd = %s, length = %d, action=%d, group=%d", cmd, length,
+    INFO(">> count= %d", ++ijcount);
+    INFO(">> print len = %zu, data\" %s\"", strlen(data), data);
+    INFO(">> header = cmd = %s, length = %d, action=%d, group=%d", cmd, length,
             action, group);
 
     int datalen = strlen(data);
@@ -669,9 +672,9 @@ static bool device_command_proc(ECS_Client *clii, QObject *obj) {
 
     // get data
     const char* data = qdict_get_str(qobject_to_qdict(obj), COMMANDS_DATA);
-    LOG(">> count= %d", ++ijcount);
-    LOG(">> print len = %zu, data\" %s\"", strlen(data), data);
-    LOG(">> header = cmd = %s, length = %d, action=%d, group=%d", cmd, length,
+    INFO(">> count= %d", ++ijcount);
+    INFO(">> print len = %zu, data\" %s\"", strlen(data), data);
+    INFO(">> header = cmd = %s, length = %d, action=%d, group=%d", cmd, length,
             action, group);
 
     if (!strncmp(cmd, MSG_TYPE_SENSOR, 6)) {
@@ -714,12 +717,12 @@ void handle_ecs_command(JSONMessageParser *parser, QList *tokens,
     ECS_Client *clii = opaque;
 
     if (NULL == clii) {
-        LOG("ClientInfo is null.");
+        ERR("ClientInfo is null.");
         return;
     }
 
 #ifdef DEBUG
-    LOG("Handle ecs command.");
+    INFO("Handle ecs command.");
 #endif
 
     obj = json_parser_parse(tokens, NULL);
@@ -731,14 +734,14 @@ void handle_ecs_command(JSONMessageParser *parser, QList *tokens,
 
     def_target = check_key(obj, COMMANDS_TYPE);
 #ifdef DEBUG
-    LOG("check_key(COMMAND_TYPE): %d", def_target);
+    INFO("check_key(COMMAND_TYPE): %d", def_target);
 #endif
     if (0 > def_target) {
-        LOG("def_target failed.");
+        INFO("def_target failed.");
         return;
     } else if (0 == def_target) {
 #ifdef DEBUG
-        LOG("call handle_qmp_command");
+        INFO("call handle_qmp_command");
 #endif
         //handle_qmp_command(clii, NULL, obj);
         return;
@@ -749,16 +752,16 @@ void handle_ecs_command(JSONMessageParser *parser, QList *tokens,
     /*
      def_data = check_key(obj, COMMANDS_DATA);
      if (0 > def_data) {
-     LOG("json format error: data.");
+     INFO("json format error: data.");
      return;
      } else if (0 == def_data) {
-     LOG("data key is not found.");
+     INFO("data key is not found.");
      return;
      }
      */
 
     if (!strcmp(type_name, TYPE_DATA_SELF)) {
-        LOG("set client fd %d keep alive 0", clii->client_fd);
+        INFO("set client fd %d keep alive 0", clii->client_fd);
         clii->keep_alive = 0;
         return;
     } else if (!strcmp(type_name, COMMAND_TYPE_INJECTOR)) {
@@ -772,13 +775,13 @@ void handle_ecs_command(JSONMessageParser *parser, QList *tokens,
     } else if (!strcmp(type_name, ECS_MSG_STARTINFO_REQ)) {
         //ecs_startinfo_req(clii);
     } else {
-        LOG("handler not found");
+        ERR("handler not found");
     }
 }
 #endif
 bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq* msg)
 {
-    LOG(">> monitor req: data = %s", msg->command);
+    INFO(">> monitor req: data = %s", msg->command);
     ecs_json_message_parser_feed(&(ccli->parser), (const char *) msg->command, strlen(msg->command));
     return true;
 }
