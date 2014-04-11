@@ -1513,6 +1513,8 @@ public class EmulatorSkin {
 						currentState.getCurrentScale(), rotationId);
 				communicator.sendToQEMU(SendCommand.SEND_DISPLAY_STATE,
 						stateData, false);
+
+				updateDisplay();
 			}
 		};
 
@@ -1558,6 +1560,7 @@ public class EmulatorSkin {
 				communicator.sendToQEMU(SendCommand.SEND_DISPLAY_STATE,
 						stateData, false);
 
+				updateDisplay();
 			}
 		};
 
