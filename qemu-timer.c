@@ -315,6 +315,11 @@ int qemu_poll_ns(GPollFD *fds, guint nfds, int64_t timeout)
         ts.tv_nsec = timeout % 1000000000LL;
         return ppoll((struct pollfd *)fds, nfds, &ts, NULL);
     }
+#elif defined(_WIN32)
+    int timeout_ms = qemu_timeout_ns_to_ms(timeout);
+    if (timeout_ms > 0 && timeout_ms < 10)
+        timeout_ms = 10;
+    return g_poll(fds, nfds, timeout_ms);
 #else
     return g_poll(fds, nfds, qemu_timeout_ns_to_ms(timeout));
 #endif
