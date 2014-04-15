@@ -163,6 +163,7 @@ struct vigs_gl_backend
      */
 
     GLuint vao;
+    GLuint vao2;
 
     GLuint tex_prog_vs_id;
     GLuint tex_prog_fs_id;

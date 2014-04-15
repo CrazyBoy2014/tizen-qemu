@@ -69,6 +69,8 @@
 /* GLX 1.0 */
 typedef void (*PFNGLXDESTROYCONTEXTPROC)(Display *dpy, GLXContext ctx);
 typedef GLXContext (*PFNGLXGETCURRENTCONTEXTPROC)(void);
+typedef Bool (*PFNGLXMAKECURRENTPROC)(Display* dpy, GLXDrawable drawable, GLXContext ctx);
+typedef void (*PFNGLXSWAPBUFFERS)(Display *dpy, GLXDrawable drawable);
 
 struct vigs_gl_backend_glx
 {
@@ -85,6 +87,8 @@ struct vigs_gl_backend_glx
     PFNGLXMAKECONTEXTCURRENTPROC glXMakeContextCurrent;
     PFNGLXGETCURRENTCONTEXTPROC glXGetCurrentContext;
     PFNGLXCREATENEWCONTEXTPROC glXCreateNewContext;
+    PFNGLXMAKECURRENTPROC glXMakeCurrent;
+    PFNGLXSWAPBUFFERS glXSwapBuffers;
 
     /* GLX_ARB_create_context */
     PFNGLXCREATECONTEXTATTRIBSARBPROC glXCreateContextAttribsARB;
@@ -94,6 +98,7 @@ struct vigs_gl_backend_glx
     GLXContext ctx;
     GLXPbuffer read_pixels_sfc;
     GLXContext read_pixels_ctx;
+    GLXWindow wnd;
 };
 
 static bool vigs_gl_backend_glx_check_gl_version(struct vigs_gl_backend_glx *gl_backend_glx,
@@ -105,12 +110,8 @@ static bool vigs_gl_backend_glx_check_gl_version(struct vigs_gl_backend_glx *gl_
         GLX_RED_SIZE, 8,
         GLX_GREEN_SIZE, 8,
         GLX_BLUE_SIZE, 8,
-        GLX_ALPHA_SIZE, 8,
-        GLX_BUFFER_SIZE, 32,
         GLX_DEPTH_SIZE, 24,
-        GLX_STENCIL_SIZE, 8,
-        GLX_RENDER_TYPE, GLX_RGBA_BIT,
-        GLX_DRAWABLE_TYPE, GLX_PBUFFER_BIT,
+        GLX_DRAWABLE_TYPE, GLX_WINDOW_BIT,
         None
     };
     int ctx_attribs[] =
@@ -198,12 +199,8 @@ static GLXFBConfig vigs_gl_backend_glx_get_config(struct vigs_gl_backend_glx *gl
         GLX_RED_SIZE, 8,
         GLX_GREEN_SIZE, 8,
         GLX_BLUE_SIZE, 8,
-        GLX_ALPHA_SIZE, 8,
-        GLX_BUFFER_SIZE, 32,
         GLX_DEPTH_SIZE, 24,
-        GLX_STENCIL_SIZE, 8,
-        GLX_RENDER_TYPE, GLX_RGBA_BIT,
-        GLX_DRAWABLE_TYPE, GLX_PBUFFER_BIT,
+        GLX_DRAWABLE_TYPE, GLX_WINDOW_BIT,
         None
     };
     int n = 0;
@@ -338,13 +335,23 @@ static bool vigs_gl_backend_glx_read_pixels_make_current(struct vigs_gl_backend 
         (struct vigs_gl_backend_glx*)gl_backend;
     Bool ret;
 
-    ret = gl_backend_glx->glXMakeContextCurrent(gl_backend_glx->dpy,
-                                                (enable ? gl_backend_glx->read_pixels_sfc : None),
-                                                (enable ? gl_backend_glx->read_pixels_sfc : None),
-                                                (enable ? gl_backend_glx->read_pixels_ctx : NULL));
+    if (!enable) {
+        gl_backend_glx->glXSwapBuffers(gl_backend_glx->dpy, gl_backend_glx->wnd);
+    } else if (!gl_backend_glx->wnd) {
+        Window window = atol(getenv("SDL_WINDOWID"));
+        gl_backend_glx->wnd = (GLXWindow)window;
+
+        if (!gl_backend_glx->wnd) {
+            exit(1);
+        }
+    }
+
+    ret = gl_backend_glx->glXMakeCurrent(gl_backend_glx->dpy,
+                                         (enable ? gl_backend_glx->wnd : None),
+                                         (enable ? gl_backend_glx->read_pixels_ctx : NULL));
 
     if (!ret) {
-        VIGS_LOG_CRITICAL("glXMakeContextCurrent failed");
+        VIGS_LOG_CRITICAL("glXMakeCurrent failed");
         return false;
     }
 
@@ -417,7 +424,9 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GLX_GET_PROC(PFNGLXMAKECONTEXTCURRENTPROC, glXMakeContextCurrent);
     VIGS_GLX_GET_PROC(PFNGLXGETCURRENTCONTEXTPROC, glXGetCurrentContext);
     VIGS_GLX_GET_PROC(PFNGLXCREATENEWCONTEXTPROC, glXCreateNewContext);
+    VIGS_GLX_GET_PROC(PFNGLXMAKECURRENTPROC, glXMakeCurrent);
     VIGS_GLX_GET_PROC(PFNGLXCREATECONTEXTATTRIBSARBPROC, glXCreateContextAttribsARB);
+    VIGS_GLX_GET_PROC(PFNGLXSWAPBUFFERS, glXSwapBuffers);
 
     VIGS_GL_GET_PROC(GenTextures, glGenTextures);
     VIGS_GL_GET_PROC(DeleteTextures, glDeleteTextures);
