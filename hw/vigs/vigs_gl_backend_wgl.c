@@ -108,6 +108,8 @@ struct vigs_gl_backend_wgl
     PFNWGLGETPBUFFERDCARBPROC wglGetPbufferDCARB;
     PFNWGLRELEASEPBUFFERDCARBPROC wglReleasePbufferDCARB;
     PFNWGLDESTROYPBUFFERARBPROC wglDestroyPbufferARB;
+    PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT;
+    PFNWGLGETSWAPINTERVALEXTPROC wglGetSwapIntervalEXT;
 
     /* WGL_ARB_create_context */
     PFNWGLCREATECONTEXTATTRIBSARBPROC wglCreateContextAttribsARB;
@@ -120,6 +122,8 @@ struct vigs_gl_backend_wgl
     HPBUFFERARB read_pixels_sfc;
     HDC read_pixels_sfc_dc;
     HGLRC read_pixels_ctx;
+    HWND mywin;
+    HDC mydc;
 };
 
 static bool vigs_gl_backend_wgl_check_gl_version(struct vigs_gl_backend_wgl *gl_backend_wgl,
@@ -391,15 +395,77 @@ static bool vigs_gl_backend_wgl_make_current(struct vigs_gl_backend *gl_backend,
 static bool vigs_gl_backend_wgl_read_pixels_make_current(struct vigs_gl_backend *gl_backend,
                                                          bool enable)
 {
+    bool set_swap_interval = false;
     struct vigs_gl_backend_wgl *gl_backend_wgl =
         (struct vigs_gl_backend_wgl*)gl_backend;
 
+    if (!gl_backend_wgl->mywin) {
+        gl_backend_wgl->mywin = CreateWindow(VIGS_WGL_WIN_CLASS, "POCWin",
+                                             WS_POPUP,
+                                             0, 0, 720, 1280, NULL, NULL, NULL, 0);
+        gl_backend_wgl->mydc = GetDC(gl_backend_wgl->mywin);
+    const int config_attribs[] = {
+        WGL_SUPPORT_OPENGL_ARB, TRUE,
+        WGL_DOUBLE_BUFFER_ARB, TRUE,
+        WGL_DRAW_TO_PBUFFER_ARB, TRUE,
+        WGL_ACCELERATION_ARB, WGL_FULL_ACCELERATION_ARB,
+        WGL_PIXEL_TYPE_ARB, WGL_TYPE_RGBA_ARB,
+        WGL_RED_BITS_ARB, 8,
+        WGL_GREEN_BITS_ARB, 8,
+        WGL_BLUE_BITS_ARB, 8,
+        WGL_ALPHA_BITS_ARB, 8,
+        WGL_COLOR_BITS_ARB, 32,
+        WGL_DEPTH_BITS_ARB, 24,
+        WGL_STENCIL_BITS_ARB, 8,
+        0,
+    };
+    int config_id = 0;
+    UINT n = 0;
+    PIXELFORMATDESCRIPTOR pix_fmt;
+
+    if (!gl_backend_wgl->wglChoosePixelFormatARB(gl_backend_wgl->mydc,
+                                                 config_attribs,
+                                                 NULL,
+                                                 1,
+                                                 &config_id,
+                                                 &n) || (n == 0)) {
+        return false;
+    }
+
+    if (!DescribePixelFormat(gl_backend_wgl->mydc,
+                             config_id,
+                             sizeof(PIXELFORMATDESCRIPTOR),
+                             &pix_fmt)) {
+        return false;
+    }
+
+    if (!SetPixelFormat(gl_backend_wgl->mydc,
+                        config_id,
+                        &pix_fmt)) {
+        return false;
+    }
+
+        ShowWindow(gl_backend_wgl->mywin, SW_SHOW);
+        UpdateWindow(gl_backend_wgl->mywin);
+        set_swap_interval = true;
+    }
+
     if (enable) {
-        if (!gl_backend_wgl->wglMakeCurrent(gl_backend_wgl->read_pixels_sfc_dc, gl_backend_wgl->read_pixels_ctx)) {
+        if (!gl_backend_wgl->wglMakeCurrent(gl_backend_wgl->mydc, gl_backend_wgl->read_pixels_ctx)) {
             VIGS_LOG_CRITICAL("wglMakeCurrent failed");
             return false;
         }
+        if (set_swap_interval) {
+            gl_backend_wgl->wglSwapIntervalEXT(0);
+            VIGS_LOG_WARN("wglGetSwapIntervalEXT = %d", gl_backend_wgl->wglGetSwapIntervalEXT());
+        }
     } else {
+        MSG msg;
+        while (PeekMessage(&msg, gl_backend_wgl->mywin, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
+        SwapBuffers(gl_backend_wgl->mydc);
         if (!gl_backend_wgl->wglMakeCurrent(NULL, NULL)) {
             VIGS_LOG_CRITICAL("wglMakeCurrent failed");
             return false;
@@ -457,7 +523,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     struct vigs_gl_backend_wgl *gl_backend_wgl = NULL;
 
     vigs_win_class.cbSize = sizeof(WNDCLASSEXA);
-    vigs_win_class.style = 0;
+    vigs_win_class.style = CS_OWNDC | CS_HREDRAW | CS_VREDRAW;
     vigs_win_class.lpfnWndProc = &DefWindowProcA;
     vigs_win_class.cbClsExtra = 0;
     vigs_win_class.cbWndExtra = 0;
@@ -559,6 +625,8 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_WGL_GET_EXT_PROC(WGL_ARB_pbuffer, PFNWGLDESTROYPBUFFERARBPROC, wglDestroyPbufferARB);
     VIGS_WGL_GET_EXT_PROC(WGL_ARB_pixel_format, PFNWGLCHOOSEPIXELFORMATARBPROC, wglChoosePixelFormatARB);
     VIGS_WGL_GET_EXT_PROC(WGL_ARB_create_context, PFNWGLCREATECONTEXTATTRIBSARBPROC, wglCreateContextAttribsARB);
+    VIGS_WGL_GET_EXT_PROC(WGL_EXT_swap_control, PFNWGLSWAPINTERVALEXTPROC, wglSwapIntervalEXT);
+    VIGS_WGL_GET_EXT_PROC(WGL_EXT_swap_control, PFNWGLGETSWAPINTERVALEXTPROC, wglGetSwapIntervalEXT);
 
     VIGS_GL_GET_PROC(GenTextures, glGenTextures);
     VIGS_GL_GET_PROC(DeleteTextures, glDeleteTextures);

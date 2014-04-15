@@ -131,14 +131,11 @@ static void vigs_hw_update(void *opaque)
          * so fetch it again.
          */
         ds = qemu_console_surface(s->con);
-
-        dpy_gfx_update(s->con, 0, 0, surface_width(ds), surface_height(ds));
     }
 
     if (s->invalidate_cnt > 0) {
         s->invalidate_cnt--;
     }
-
     if (s->reg_con & VIGS_REG_CON_VBLANK_ENABLE) {
         s->reg_int |= VIGS_REG_INT_VBLANK_PENDING;
         vigs_update_irq(s);
