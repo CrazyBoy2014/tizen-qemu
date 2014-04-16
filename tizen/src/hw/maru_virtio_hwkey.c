@@ -37,8 +37,8 @@ MULTI_DEBUG_CHANNEL(qemu, hwkey);
 
 #define DEVICE_NAME "virtio-hwkey"
 #define MAX_BUF_COUNT 64
-static int vqidx = 0;
-
+static int vqidx;
+static bool is_hwkey_initialized;
 /*
  * HW key event queue
  */
@@ -86,6 +86,11 @@ void maru_hwkey_event(int event_type, int keycode)
 {
     HwKeyEventEntry *entry = NULL;
 
+    if (!is_hwkey_initialized) {
+        INFO("Hwkey device can not be used.\n");
+        return;
+    }
+
     if (unlikely(event_queue_cnt >= MAX_HWKEY_EVENT_CNT)) {
         INFO("full hwkey event queue, lose event\n", event_queue_cnt);
 
@@ -103,7 +108,8 @@ void maru_hwkey_event(int event_type, int keycode)
 
     event_ringbuf_cnt++;
 
-    entry->index = ++event_queue_cnt; // 1 ~
+    /* 1 ~ */
+    entry->index = ++event_queue_cnt;
 
     QTAILQ_INSERT_TAIL(&events_queue, entry, node);
 
@@ -158,7 +164,8 @@ void maru_virtio_hwkey_notify(void)
               event_queue_cnt, vqidx);
 
         /* copy event into virtio buffer */
-        memcpy(elem_vhk.in_sg[vqidx++].iov_base, &(event_entry->hwkey), sizeof(EmulHWKeyEvent));
+        memcpy(elem_vhk.in_sg[vqidx++].iov_base, &(event_entry->hwkey),
+                sizeof(EmulHWKeyEvent));
         if (vqidx == MAX_BUF_COUNT) {
             vqidx = 0;
         }
@@ -179,7 +186,6 @@ void maru_virtio_hwkey_notify(void)
 static uint32_t virtio_hwkey_get_features(
     VirtIODevice *vdev, uint32_t request_features)
 {
-    // TODO:
     return request_features;
 }
 
@@ -214,6 +220,7 @@ static int virtio_hwkey_device_init(VirtIODevice *vdev)
 
     /* bottom-half */
     vhk->bh = qemu_bh_new(maru_hwkey_bh, vhk);
+    is_hwkey_initialized = true;
 
     return 0;
 }
