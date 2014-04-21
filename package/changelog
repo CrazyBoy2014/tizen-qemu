@@ -1,3 +1,6 @@
+* 1.7.35
+- debug log fix and cli input support
+== hakhyun Kim <haken.kim@samsung.com> 2014-04-21
 * 1.7.34
 - fix a booting problem on Mac OS X. 
 == Kitae Kim <kt920.kim@samsung.com> 2014-04-11
