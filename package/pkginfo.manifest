@@ -82,22 +82,22 @@ Description: Tizen x86 Emulator
 #Install-dependency: emulator-kernel-arm [ macos-64 ]
 #Description: Tizen ARM Emulator
 
-Package: mobile-3.0-emulator-qemu-skins
+Package: mobile-2.3-emulator-qemu-skins
 OS: ubuntu-32
 Build-host-os: ubuntu-32
-Description: Skin images for Mobile 3.0 Tizen Emulator
+Description: Skin images for Mobile 2.3 Tizen Emulator
 
-Package: mobile-3.0-emulator-qemu-skins
+Package: mobile-2.3-emulator-qemu-skins
 OS: ubuntu-64
 Build-host-os: ubuntu-64
-Description: Skin images for Mobile 3.0 Tizen Emulator
+Description: Skin images for Mobile 2.3 Tizen Emulator
 
-Package: mobile-3.0-emulator-qemu-skins
+Package: mobile-2.3-emulator-qemu-skins
 OS: windows-32, windows-64
 Build-host-os: windows-32
-Description: Skin images for Mobile 3.0 Tizen Emulator
+Description: Skin images for Mobile 2.3 Tizen Emulator
 
-Package: mobile-3.0-emulator-qemu-skins
+Package: mobile-2.3-emulator-qemu-skins
 OS: macos-64
 Build-host-os: macos-64
-Description: Skin images for Mobile 3.0 Tizen Emulator
+Description: Skin images for Mobile 2.3 Tizen Emulator
