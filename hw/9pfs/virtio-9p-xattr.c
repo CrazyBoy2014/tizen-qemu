@@ -11,7 +11,6 @@
  *
  */
 
-#ifndef __WIN32
 #include "hw/virtio/virtio.h"
 #include "virtio-9p.h"
 #include "fsdev/file-op-9p.h"
@@ -168,4 +167,3 @@ XattrOperations *none_xattr_ops[] = {
     &none_acl_xattr,
     NULL,
 };
-#endif
