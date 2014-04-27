@@ -11,7 +11,6 @@
  *
  */
 
-#ifndef __WIN32
 #include <sys/types.h>
 #include "qemu/xattr.h"
 #include "hw/virtio/virtio.h"
@@ -205,4 +204,3 @@ XattrOperations none_acl_xattr = {
     .listxattr = notsup_listxattr,
     .removexattr = notsup_removexattr,
 };
-#endif
