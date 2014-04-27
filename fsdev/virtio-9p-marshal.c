@@ -25,7 +25,11 @@
 #include "qemu/bswap.h"
 #include "virtio-9p-marshal.h"
 
+#ifdef CONFIG_MARU
 #ifndef CONFIG_WIN32
+#include <sys/uio.h>
+#endif
+#else
 #include <sys/uio.h>
 #endif
 

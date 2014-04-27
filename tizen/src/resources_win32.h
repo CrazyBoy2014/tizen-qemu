@@ -1,10 +1,6 @@
 #ifndef __resources_win32_h__
 #define __resources_win32_h__
 
-#ifndef __DEG_HDS__
-//#define __DEG_HDS__
-#endif
-
 #include <errno.h>
 #include <windows.h>
 
@@ -24,8 +20,8 @@
 #endif
 
 struct timespec {
-    time_t  tv_sec;     /* seconds */
-    long    tv_nsec;    /* nanoseconds */
+    time_t  tv_sec;
+    long    tv_nsec;
 };
 
 typedef struct {
@@ -47,11 +43,11 @@ struct statfs {
 
 #define O_NOCTTY           0400
 #define O_NONBLOCK        04000
-#define O_DSYNC          010000 /* Synchronize data.  */
-#define O_DIRECTORY     0200000 /* Must be a directory.  */
-#define O_NOFOLLOW      0400000 /* Do not follow links.  */
-#define O_DIRECT         040000 /* Direct disk access.  */
-#define O_NOATIME      01000000 /* Do not set atime.  */
+#define O_DSYNC          010000
+#define O_DIRECTORY     0200000
+#define O_NOFOLLOW      0400000
+#define O_DIRECT         040000
+#define O_NOATIME      01000000
 #define O_SYNC         04010000
 #define O_ASYNC          020000
 #define O_FSYNC          O_SYNC

@@ -17,16 +17,11 @@
 #include "block/coroutine.h"
 #include "virtio-9p-coth.h"
 
-#ifdef __DEG_HDS__
-#include "../../tizen/src/debug_ch.h"
-MULTI_DEBUG_CHANNEL(tizen, cofile);
-#else
-#define INFO(x...)
-#endif
-
+#ifdef CONFIG_MARU
 #ifdef CONFIG_WIN32
 #ifdef fsync
 #undef fsync
+#endif
 #endif
 #endif
 
@@ -53,7 +48,7 @@ int v9fs_co_st_gen(V9fsPDU *pdu, V9fsPath *path, mode_t st_mode,
     }
     /* The ioctl may not be supported depending on the path */
     if (err == -ENOTTY) {
-	err = 0;
+        err = 0;
     }
     return err;
 }
@@ -69,7 +64,7 @@ int v9fs_co_lstat(V9fsPDU *pdu, V9fsPath *path, struct stat *stbuf)
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->lstat(&s->ctx, path, stbuf); // local_lstat
+            err = s->ops->lstat(&s->ctx, path, stbuf);
             if (err < 0) {
                 err = -errno;
             }
@@ -88,7 +83,7 @@ int v9fs_co_fstat(V9fsPDU *pdu, V9fsFidState *fidp, struct stat *stbuf)
     }
     v9fs_co_run_in_worker(
         {
-            err = s->ops->fstat(&s->ctx, fidp->fid_type, &fidp->fs, stbuf); // local_fstat
+            err = s->ops->fstat(&s->ctx, fidp->fid_type, &fidp->fs, stbuf);
             if (err < 0) {
                 err = -errno;
             }
@@ -112,7 +107,6 @@ int v9fs_co_fstat(V9fsPDU *pdu, V9fsFidState *fidp, struct stat *stbuf)
 
 int v9fs_co_open(V9fsPDU *pdu, V9fsFidState *fidp, int flags)
 {
-    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     V9fsState *s = pdu->s;
 
@@ -122,10 +116,9 @@ int v9fs_co_open(V9fsPDU *pdu, V9fsFidState *fidp, int flags)
     v9fs_path_read_lock(s);
     v9fs_co_run_in_worker(
         {
-            err = s->ops->open(&s->ctx, &fidp->path, flags, &fidp->fs); // local_open
+            err = s->ops->open(&s->ctx, &fidp->path, flags, &fidp->fs);
             if (err == -1) {
                 err = -errno;
-                INFO("%s: %d >> err: %d\n", __func__, __LINE__, errno);
             } else {
                 err = 0;
             }
@@ -164,7 +157,7 @@ int v9fs_co_open2(V9fsPDU *pdu, V9fsFidState *fidp, V9fsString *name, gid_t gid,
     v9fs_co_run_in_worker(
         {
             err = s->ops->open2(&s->ctx, &fidp->path,
-                                name->data, flags, &cred, &fidp->fs); // local_open2
+                                name->data, flags, &cred, &fidp->fs);
             if (err < 0) {
                 err = -errno;
             } else {
@@ -258,7 +251,6 @@ int v9fs_co_link(V9fsPDU *pdu, V9fsFidState *oldfid,
 int v9fs_co_pwritev(V9fsPDU *pdu, V9fsFidState *fidp,
                     struct iovec *iov, int iovcnt, int64_t offset)
 {
-    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     V9fsState *s = pdu->s;
 
@@ -267,9 +259,8 @@ int v9fs_co_pwritev(V9fsPDU *pdu, V9fsFidState *fidp,
     }
     v9fs_co_run_in_worker(
         {
-            err = s->ops->pwritev(&s->ctx, &fidp->fs, iov, iovcnt, offset); // local_pwritev
+            err = s->ops->pwritev(&s->ctx, &fidp->fs, iov, iovcnt, offset);
             if (err < 0) {
-                INFO("%s: %d >> err: %d\n", __func__, __LINE__, errno);
                 err = -errno;
             }
         });
@@ -279,17 +270,15 @@ int v9fs_co_pwritev(V9fsPDU *pdu, V9fsFidState *fidp,
 int v9fs_co_preadv(V9fsPDU *pdu, V9fsFidState *fidp,
                    struct iovec *iov, int iovcnt, int64_t offset)
 {
-    INFO("[%d][ >> %s]\n", __LINE__, __func__);
     int err;
     V9fsState *s = pdu->s;
 
     if (v9fs_request_cancelled(pdu)) {
-        INFO("[%d][ cancelled >> %s]\n", __LINE__, __func__);
         return -EINTR;
     }
     v9fs_co_run_in_worker(
         {
-            err = s->ops->preadv(&s->ctx, &fidp->fs, iov, iovcnt, offset); // local_preadv
+            err = s->ops->preadv(&s->ctx, &fidp->fs, iov, iovcnt, offset);
             if (err < 0) {
                 err = -errno;
             }
@@ -297,6 +286,8 @@ int v9fs_co_preadv(V9fsPDU *pdu, V9fsFidState *fidp,
     return err;
 }
 
+#ifdef CONFIG_MARU
 #ifndef fsync
 #define fsync _commit
+#endif
 #endif
