@@ -1,0 +1,8 @@
+Code-Review+2: SeokYeon Hwang <syeon.hwang@samsung.com>
+Verified+1: SeokYeon Hwang <syeon.hwang@samsung.com>
+Code-Review+1: Stanislav Vorobiov <s.vorobiov@samsung.com>
+Submitted-by: SeokYeon Hwang <syeon.hwang@samsung.com>
+Submitted-at: Mon, 28 Apr 2014 00:20:54 -0700
+Reviewed-on: https://review.tizen.org/gerrit/20115
+Project: sdk/emulator/qemu
+Branch: refs/heads/tizen_qemu_2.0
