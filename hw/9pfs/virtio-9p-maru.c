@@ -701,12 +701,12 @@ static void complete_pdu(V9fsState *s, V9fsPDU *pdu, ssize_t len)
     free_pdu(s, pdu);
 }
 
+#ifndef CONFIG_WIN32
 static mode_t v9mode_to_mode(uint32_t mode, V9fsString *extension)
 {
     mode_t ret;
 
     ret = mode & 0777;
-#ifndef CONFIG_WIN32
     if (mode & P9_STAT_MODE_DIR) {
         ret |= S_IFDIR;
     }
@@ -741,9 +741,9 @@ static mode_t v9mode_to_mode(uint32_t mode, V9fsString *extension)
     if (mode & P9_STAT_MODE_SETVTX) {
         ret |= S_ISVTX;
     }
-#endif
     return ret;
 }
+#endif
 
 static int donttouch_stat(V9fsStat *stat)
 {

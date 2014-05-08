@@ -287,7 +287,9 @@ int v9fs_co_preadv(V9fsPDU *pdu, V9fsFidState *fidp,
 }
 
 #ifdef CONFIG_MARU
+#ifdef CONFIG_WIN32
 #ifndef fsync
 #define fsync _commit
+#endif
 #endif
 #endif
