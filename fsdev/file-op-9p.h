@@ -13,6 +13,7 @@
 #ifndef _FILEOP_H
 #define _FILEOP_H
 #ifdef CONFIG_MARU
+
 #include <sys/types.h>
 #include <dirent.h>
 #include <sys/time.h>
@@ -31,6 +32,8 @@
 #ifdef CONFIG_WIN32
 #include "tizen/src/resources_win32.h"
 #endif
+struct iovec;
+
 #else /* ifndef CONFIG_MARU */
 #include <sys/types.h>
 #include <dirent.h>

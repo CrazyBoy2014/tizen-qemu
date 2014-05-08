@@ -5,7 +5,11 @@
 #include <dirent.h>
 #include <sys/time.h>
 #include <utime.h>
+#ifdef CONFIG_MARU
 #ifndef CONFIG_WIN32
+#include <sys/resource.h>
+#endif
+#else
 #include <sys/resource.h>
 #endif
 #include "hw/virtio/virtio.h"
@@ -116,6 +120,10 @@ enum p9_proto_version {
 #define FID_NON_RECLAIMABLE     0x2
 static inline const char *rpath(FsContext *ctx, const char *path, char *buffer)
 {
+#ifndef CONFIG_MARU
+    snprintf(buffer, PATH_MAX, "%s/%s", ctx->fs_root, path);
+    return buffer;
+#else
 #ifndef CONFIG_WIN32
     snprintf(buffer, PATH_MAX, "%s/%s", ctx->fs_root, path);
 #else
@@ -125,6 +133,7 @@ static inline const char *rpath(FsContext *ctx, const char *path, char *buffer)
     }
 #endif
     return buffer;
+#endif
 }
 
 /*

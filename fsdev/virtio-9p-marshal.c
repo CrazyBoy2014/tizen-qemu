@@ -10,7 +10,24 @@
  * the COPYING file in the top-level directory.
  *
  */
+#include "qemu-common.h"
+#ifndef CONFIG_MARU
+#include <glib.h>
+#include <glib/gprintf.h>
+#include <sys/types.h>
+#include <dirent.h>
+#include <sys/time.h>
+#include <utime.h>
+#include <sys/uio.h>
+#include <string.h>
+#include <stdint.h>
+#include <errno.h>
 
+#include "qemu/compiler.h"
+#include "virtio-9p-marshal.h"
+#include "qemu/bswap.h"
+
+#else /* CONFIG_MARU */
 #include <glib.h>
 #include <glib/gprintf.h>
 #include <sys/types.h>
@@ -25,12 +42,9 @@
 #include "qemu/bswap.h"
 #include "virtio-9p-marshal.h"
 
-#ifdef CONFIG_MARU
 #ifndef CONFIG_WIN32
 #include <sys/uio.h>
 #endif
-#else
-#include <sys/uio.h>
 #endif
 
 void v9fs_string_free(V9fsString *str)
