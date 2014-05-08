@@ -109,7 +109,10 @@ static const char *local_mapped_attr_path(FsContext *ctx,
 static FILE *local_fopen(const char *path, const char *mode)
 {
     TRACE("[%d][ Enter >> %s]\n", __LINE__, __func__);
-    int fd, o_mode = 0;
+    int fd;
+#ifndef CONFIG_WIN32
+    int o_mode = 0;
+#endif
     FILE *fp;
     int flags = O_NOFOLLOW;
     /*
@@ -141,6 +144,7 @@ static FILE *local_fopen(const char *path, const char *mode)
 }
 
 #define ATTR_MAX 100
+#ifndef CONFIG_WIN32
 static void local_mapped_file_attr(FsContext *ctx, const char *path,
                                    struct stat *stbuf)
 {
@@ -169,6 +173,7 @@ static void local_mapped_file_attr(FsContext *ctx, const char *path,
     }
     fclose(fp);
 }
+#endif
 
 static int local_lstat(FsContext *fs_ctx, V9fsPath *fs_path, struct stat *stbuf)
 {
@@ -236,7 +241,7 @@ static int local_lstat(FsContext *fs_ctx, V9fsPath *fs_path, struct stat *stbuf)
     }
 #else
     const char * pathname = rpath(fs_ctx, path, buffer);
-    if (hostBytesPerSector = -1) {
+    if (hostBytesPerSector == -1) {
         DWORD BytesPerSector;
         TCHAR tmpName[PATH_MAX] = {0};
 
@@ -352,11 +357,11 @@ err_out:
     return ret;
 }
 
+#ifndef CONFIG_WIN32
 static int local_set_xattr(const char *path, FsCred *credp)
 {
     int err = 0;
 
-#ifndef CONFIG_WIN32
 #ifdef CONFIG_LINUX
     if (credp->fc_uid != -1) {
         err = setxattr(path, "user.virtfs.uid", &credp->fc_uid, sizeof(uid_t),
@@ -420,12 +425,11 @@ static int local_set_xattr(const char *path, FsCred *credp)
              return err;
          }
      }
-
 #endif
-#endif // CONFIG_WIN32
 
     return 0;
 }
+#endif
 
 static int local_post_create_passthrough(FsContext *fs_ctx, const char *path,
                                          FsCred *credp)
@@ -1104,7 +1108,8 @@ static int local_rename(FsContext *ctx, const char *oldpath,
 #else
     if (!MoveFileEx((LPCTSTR)rpath(ctx, oldpath, buffer),
                     (LPCTSTR)rpath(ctx, newpath, buffer1), MOVEFILE_REPLACE_EXISTING)){
-	ERR("[%d][ >> %s] err: %d\n", __LINE__, __func__, err = -GetLastError());
+        err = -(GetLastError());
+        ERR("[%d][ >> %s] err: %d\n", __LINE__, __func__, err);
     } else {
         err = 0;
     }
@@ -1135,7 +1140,7 @@ static int local_chown(FsContext *fs_ctx, V9fsPath *fs_path, FsCred *credp)
 
 #ifdef CONFIG_WIN32
 /* The function that change file last access and modification times for WIN32 */
-int win_utimes (const char *filename, const struct timeval tv[2])
+static int win_utimes (const char *filename, const struct timeval tv[2])
 {
     TRACE("[%d][ Enter >> %s]\n", __LINE__, __func__);
 
@@ -1569,6 +1574,7 @@ err_out:
     return ret;
 }
 
+#ifndef CONFIG_WIN32
 static int local_ioc_getversion(FsContext *ctx, V9fsPath *path,
                                 mode_t st_mode, uint64_t *st_gen)
 {
@@ -1596,6 +1602,7 @@ static int local_ioc_getversion(FsContext *ctx, V9fsPath *path,
 #endif
     return err;
 }
+#endif
 
 static int local_init(FsContext *ctx)
 {

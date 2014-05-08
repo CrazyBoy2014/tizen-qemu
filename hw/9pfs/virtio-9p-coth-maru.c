@@ -60,7 +60,7 @@ static void v9fs_qemu_process_req_done(void *arg)
 #else
         struct sockaddr_in saddr;
         int recv_size = sizeof(saddr);
-        len = recvfrom((SOCKET)v9fs_pool.rfd, &byte, sizeof(byte), 0, (struct sockaddr_in *)&saddr, &recv_size);
+        len = recvfrom((SOCKET)v9fs_pool.rfd, &byte, sizeof(byte), 0, (struct sockaddr *)&saddr, &recv_size);
 #endif
     } while (len == -1 &&  errno == EINTR);
 
@@ -86,7 +86,7 @@ static void v9fs_thread_routine(gpointer data, gpointer user_data)
         saddr.sin_family = AF_INET;
         saddr.sin_addr.s_addr = inet_addr("127.0.0.1");
         saddr.sin_port=htons(9190);
-        len = sendto((SOCKET)v9fs_pool.wfd, &byte, sizeof(byte), 0, (struct sockaddr_in*)&saddr, sizeof(saddr));
+        len = sendto((SOCKET)v9fs_pool.wfd, &byte, sizeof(byte), 0, (const struct sockaddr *)&saddr, sizeof(saddr));
 #endif
     } while (len == -1 && errno == EINTR);
 }
@@ -114,13 +114,13 @@ int v9fs_init_worker_threads(void)
 
     WSAStartup(MAKEWORD(2,2),&wsadata);
 
-    SOCKET pSock = socket(PF_INET,SOCK_DGRAM,NULL);
+    SOCKET pSock = socket(PF_INET, SOCK_DGRAM, IPPROTO_UDP);
 
     saddr.sin_family = AF_INET;
     saddr.sin_addr.s_addr = htonl(INADDR_ANY);
     saddr.sin_port=htons(9190);
 
-    if(bind(pSock, (struct sockaddr_in *) &saddr, sizeof(saddr)) == -1){
+    if(bind(pSock, (const struct sockaddr *)&saddr, sizeof(saddr)) == -1){
         ERR("[%d][%s] >> bind err: %d \n", __LINE__, __func__, WSAGetLastError());
     } else {
         TRACE("[%d][%s] >> bind ok\n", __LINE__, __func__);
