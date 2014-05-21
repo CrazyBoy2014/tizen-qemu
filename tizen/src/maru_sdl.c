@@ -72,6 +72,9 @@ static unsigned int blank_cnt;
 QemuMutex sdl_mutex;
 QemuCond sdl_cond;
 static int sdl_thread_initialized;
+
+QemuThread sdl_thread;
+static bool stop_thread;
 #endif
 
 #define SDL_FLAGS (SDL_SWSURFACE | SDL_ASYNCBLIT | SDL_NOFRAME)
@@ -359,7 +362,7 @@ static void qemu_update(void)
 #ifdef SDL_THREAD
 static void *run_qemu_update(void *arg)
 {
-    while(1) {
+    while (stop_thread) {
         qemu_mutex_lock(&sdl_mutex);
 
         qemu_cond_wait(&sdl_cond, &sdl_mutex);
@@ -368,6 +371,8 @@ static void *run_qemu_update(void *arg)
 
         qemu_mutex_unlock(&sdl_mutex);
     }
+
+    INFO("finish qemu_update routine\n");
 
     return NULL;
 }
@@ -495,7 +500,7 @@ static void maru_sdl_init_bh(void *opaque)
 
         INFO("sdl update thread create\n");
 
-        QemuThread sdl_thread;
+        stop_thread = true;
         qemu_thread_create(&sdl_thread, "sdl-workthread", run_qemu_update,
             NULL, QEMU_THREAD_JOINABLE);
     }
@@ -569,9 +574,15 @@ void maru_sdl_quit(void)
     SDL_Quit();
 
 #ifdef SDL_THREAD
+    stop_thread = false;
+    qemu_cond_signal(&sdl_cond);
     qemu_mutex_unlock(&sdl_mutex);
-    qemu_cond_destroy(&sdl_cond);
 
+    INFO("join SDL thread\n");
+    qemu_thread_join(&sdl_thread);
+
+    INFO("destroy cond and mutex of SDL thread\n");
+    qemu_cond_destroy(&sdl_cond);
     qemu_mutex_destroy(&sdl_mutex);
 #endif
 }
