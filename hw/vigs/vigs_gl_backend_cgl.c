@@ -86,6 +86,7 @@ struct vigs_gl_backend_cgl
     void *handle;
     CGLContextObj read_pixels_context;
     CGLContextObj context;
+    CGLContextObj my_context;
 };
 
 static const char *gl_3_2_check_funcs[] =
@@ -206,18 +207,52 @@ static bool vigs_gl_backend_cgl_make_current(struct vigs_gl_backend *gl_backend,
     return true;
 }
 
+CGLContextObj createPOCGLView(int x, int y, int w, int h, CGLContextObj share_context, bool gl_2);
+
 static bool vigs_gl_backend_cgl_read_pixels_make_current(struct vigs_gl_backend *gl_backend,
                                                          bool enable)
 {
     struct vigs_gl_backend_cgl *gl_backend_cgl =
         (struct vigs_gl_backend_cgl*)gl_backend;
     CGLError error;
+    bool set_swap_interval = false;
 
-    error = CGLSetCurrentContext(enable ? gl_backend_cgl->read_pixels_context : NULL);
+    if (!gl_backend_cgl->my_context) {
+        gl_backend_cgl->my_context = createPOCGLView(0, 0, 720, 1280,
+                                                     gl_backend_cgl->context,
+                                                     gl_backend_cgl->base.is_gl_2);
+        set_swap_interval = true;
+    }
 
-    if (error) {
-        VIGS_LOG_CRITICAL("CGLSetCurrentContext failed: %s", CGLErrorString(error));
-        return false;
+    if (enable) {
+        error = CGLSetCurrentContext(gl_backend_cgl->my_context);
+
+        if (error) {
+            VIGS_LOG_CRITICAL("CGLSetCurrentContext failed: %s", CGLErrorString(error));
+            return false;
+        }
+
+        if (set_swap_interval) {
+            GLint sync = 0;
+            CGLSetParameter(gl_backend_cgl->my_context, kCGLCPSwapInterval, &sync);
+            sync = 1;
+            CGLGetParameter(gl_backend_cgl->my_context, kCGLCPSwapInterval, &sync);
+            VIGS_LOG_WARN("CGLGetParameter(kCGLCPSwapInterval) = %d", sync);
+        }
+
+    } else {
+        error = CGLFlushDrawable(gl_backend_cgl->my_context);
+
+        if (error) {
+            VIGS_LOG_CRITICAL("CGLFlushDrawable failed: %s", CGLErrorString(error));
+        }
+
+        error = CGLSetCurrentContext(NULL);
+
+        if (error) {
+            VIGS_LOG_CRITICAL("CGLSetCurrentContext failed: %s", CGLErrorString(error));
+            return false;
+        }
     }
 
     return true;

@@ -28,4 +28,5 @@ endif
 # GL CGL backend
 ifdef CONFIG_DARWIN
 obj-y += vigs_gl_backend_cgl.o
+obj-y += poc_gl_view.o
 endif
