@@ -32,6 +32,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <getopt.h>
 
 #include "qemu/config-file.h"
 #include "qemu/sockets.h"
@@ -93,7 +94,9 @@ MULTI_DEBUG_CHANNEL(qemu, main);
 gchar maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
 
 gchar bin_path[PATH_MAX] = { 0, };
+gchar vm_path[PATH_MAX] = { 0, };
 gchar log_path[PATH_MAX] = { 0, };
+
 
 char tizen_target_path[PATH_MAX];
 char tizen_target_img_path[PATH_MAX];
@@ -332,10 +335,6 @@ const gchar *prepare_maru(const gchar * const kernel_cmdline)
 {
     INFO("Prepare maru specified feature\n");
 
-    INFO("Construct main window\n");
-
-    construct_main_window(_skin_argc, _skin_argv, _qemu_argc, _qemu_argv);
-
     g_strlcpy(maru_kernel_cmdline, kernel_cmdline, LEN_MARU_KERNEL_CMDLINE);
 
     /* Prepare basic features */
@@ -351,6 +350,13 @@ const gchar *prepare_maru(const gchar * const kernel_cmdline)
     INFO("kernel command : %s\n", maru_kernel_cmdline);
 
     return maru_kernel_cmdline;
+}
+
+void start_skin(void)
+{
+    INFO("Start skin\n");
+
+    construct_main_window(_skin_argc, _skin_argv, _qemu_argc, _qemu_argv);
 }
 
 int qemu_main(int argc, char **argv, char **envp);
@@ -486,6 +492,162 @@ static int legacy_emulator_main(int argc, char * argv[], char **envp)
 }
 #endif // SUPPORT_LEGACY_ARGS
 
+static bool load_profile_default(const char * const profile, int * const qemu_argc, const char **qemu_argv)
+{
+    // now we support mobile profile only...
+    if (g_strcmp0("mobile", profile)) {
+        fprintf(stderr, "In now, new argument format does not support %s profile.\n", profile);
+        return false;
+    }
+
+    char str[256];
+    FILE *file = fopen("/home/caramis/workspace/qemu_tizen/tizen/src/mobile.profile", "r");
+    
+    while (fgets(str, 256, file)) {
+        gchar **splitted = NULL;
+        splitted = g_strsplit(str, " ", 0);
+        if (!splitted)
+            continue;
+        int i = 0;
+        for (i = 0; splitted[i]; ++i) {
+            fprintf(stdout, "%s\n", splitted[i]);
+        }
+        *qemu_argc += i;
+    }
+
+    (*qemu_argc)++;
+
+    return true;
+
+/*
+    // TODO: It should load from configuration file.
+    unsigned int i = *qemu_argc;
+
+    // common devices...
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-esm-pci";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-hwkey-pci";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-evdi-pci";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-sensor-pci,sensors=accel&geo&gyro&light&proxi";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-power-pci";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-jack-pci,jacks=earjack&charger&usb";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-nfc-pci";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-touchscreen-pci,max_point=10"; // FIXME: should adjust max_point...
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "codec-pci";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "maru-brightness";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "maru-overlay";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "maru-camera";
+
+    // sound...
+    qemu_argv[++i] = "-soundhw";
+    qemu_argv[++i] = "ac97";
+
+    // graphics...
+    qemu_argv[++i] = "-enable-vigs";
+    qemu_argv[++i] = "-vigs-backend";
+    qemu_argv[++i] = "gl";
+    qemu_argv[++i] = "-enable-yagl";
+    qemu_argv[++i] = "-yagl-backend";
+    qemu_argv[++i] = "vigs";
+
+    *qemu_argc = i;
+*/
+
+    return true;
+}
+
+static void set_vm_path(const char * const path)
+{
+    g_strlcpy(vm_path, path, PATH_MAX);
+}
+
+static void construct_qemu_args(int * const qemu_argc, const char **qemu_argv)
+{
+/*
+    int i = *qemu_argc;
+    char *str;
+
+    // network device...
+    qemu_argv[++i] = "-netdev";
+    qemu_argv[++i] = "user,id=net0";
+
+    qemu_argv[++i] = "-device";
+    qemu_argv[++i] = "virtio-net-pci,netdev=net0,mac=00:13:77:8A:48:A6"; // FIXME: get mac addr from host...
+
+    // etc...
+    qemu_argv[++i] = "-rtc";
+    qemu_argv[++i] = "base=utc";
+
+    qemu_argv[++i] = "-vga";
+    qemu_argv[++i] = "none";
+
+    qemu_argv[++i] = "-enable-kvm";
+
+    qemu_argv[++i] = "-usb";
+
+    qemu_argv[++i] = "-M";
+    qemu_argv[++i] = "maru-x86-machine";
+
+    qemu_argv[++i] = "-L";
+    qemu_argv[++i] = "/home/caramis/tizen-sdk/tools/emulator/data/bios";
+
+    qemu_argv[++i] = "-drive";
+    str = g_malloc(PATH_MAX);
+    g_strlcpy(str, "file=", PATH_MAX);
+    g_strlcat(str, vm_path, PATH_MAX);
+    g_strlcat(str, "/emulimg-test.x86", PATH_MAX);
+    g_strlcat(str, ",if=virtio,index=1", PATH_MAX);
+    qemu_argv[++i] = str;
+
+    qemu_argv[++i] = "-drive";
+    str = g_malloc(PATH_MAX);
+    g_strlcpy(str, "file=", PATH_MAX);
+    g_strlcat(str, vm_path, PATH_MAX);
+    g_strlcat(str, "/swap-test.img", PATH_MAX);
+    g_strlcat(str, ",if=virtio,index=2", PATH_MAX);
+    qemu_argv[++i] = str;
+
+    qemu_argv[++i] = "-serial";
+    str = g_malloc(PATH_MAX);
+    g_strlcpy(str, "file:", PATH_MAX);
+    g_strlcat(str, vm_path, PATH_MAX);
+    g_strlcat(str, "/logs/emulator.klog", PATH_MAX);
+    qemu_argv[++i] = str;
+
+    qemu_argv[++i] = "-kernel";
+    qemu_argv[++i] = "/home/caramis/tizen-sdk/tools/emulator/data/kernel/bzImage.x86";
+
+    qemu_argv[++i] = "-append";
+    str = g_malloc(PATH_MAX);
+    g_strlcpy(str, "console=ttyS0 video=LVDS-1:720x1280-32@60 dpi=3160 ip=10.0.2.16::10.0.2.2:255.255.255.0::eth0:none vm_name=test", PATH_MAX);
+    qemu_argv[++i] = str;
+
+    *qemu_argc = ++i;
+*/
+}
+
 static int emulator_main(int argc, char *argv[], char **envp)
 {
 #ifdef SUPPORT_LEGACY_ARGS
@@ -494,6 +656,78 @@ static int emulator_main(int argc, char *argv[], char **envp)
         return legacy_emulator_main(argc, argv, envp);
     }
 #endif
+
+    int c;
+    _qemu_argv = g_malloc(sizeof(char*) * 256);
+
+    while (true) {
+        static struct option long_options[] = {
+            {"profile",     required_argument,  0,  'p' },
+            {"vm_path",      required_argument,  0,  'v' },
+            {0,             0,                  0,  0   }
+        };
+
+        c = getopt_long(argc, argv, "p:v:", long_options, NULL);
+
+        if (c == -1)
+            break;
+
+        switch (c) {
+        case 'p':
+            if (!load_profile_default(optarg, &_qemu_argc, (const char **)_qemu_argv)) {
+                break;
+            }
+            break;
+        case 'v':
+            set_vm_path(optarg);
+            break;
+        }
+    }
+
+    construct_qemu_args(&_qemu_argc, (const char **)_qemu_argv);
+    set_emul_resolution(720, 1280);
+
+    _qemu_argv[0] = argv[0];
+
+    _skin_argc = 4;
+    _skin_argv = g_malloc(sizeof(char*) * 4);
+    _skin_argv[0] = (char *)"skin.path=/home/caramis/tizen-sdk/platforms/mobile-2.3/emulator-resources/skins/mobile-general-3btn";
+    _skin_argv[1] = (char *)"vm.path=/home/caramis/tizen-sdk-data/emulator/vms/test/";
+    _skin_argv[2] = (char *)"width=720";
+    _skin_argv[3] = (char *)"height=1280";
+
+//
+    set_bin_path(_qemu_argv[0]);
+
+    INFO("Emulator start !!!\n");
+    atexit(maru_atexit);
+
+    print_system_info();
+
+    INFO("Prepare running...\n");
+    /* Redirect stdout and stderr after debug_ch is initialized. */
+    INFO("tizen_target_img_path: %s\n", tizen_target_img_path);
+    int i;
+
+    fprintf(stdout, "qemu args: =========================================\n");
+    for (i = 0; i < _qemu_argc; ++i) {
+        fprintf(stdout, "%s ", _qemu_argv[i]);
+    }
+    fprintf(stdout, "\nqemu args: =========================================\n");
+
+    fprintf(stdout, "skin args: =========================================\n");
+    for (i = 0; i < _skin_argc; ++i) {
+        fprintf(stdout, "%s ", _skin_argv[i]);
+    }
+    fprintf(stdout, "\nskin args: =========================================\n");
+
+    INFO("socket initialize\n");
+    socket_init();
+
+    INFO("qemu main start!\n");
+//    qemu_main(_qemu_argc, _qemu_argv, envp);
+
+    exit_emulator();
 
     return 0;
 }
