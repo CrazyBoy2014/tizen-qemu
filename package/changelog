@@ -1,3 +1,7 @@
+* 2.0.1
+- Removed Maru overlay device
+- communication: convert pthread_mutex to qemu_mutex
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2014-06-12
 * 2.0.0
 - Major package version up
 == Seokyeon Hwang <syeon.hwang@samsung.com> 2014-06-10
