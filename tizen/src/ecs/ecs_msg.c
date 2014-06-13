@@ -209,7 +209,7 @@ static void msgproc_injector_ans(ECS_Client* ccli, const char* category, bool su
     master.type = ECS__MASTER__TYPE__INJECTOR_ANS;
     master.injector_ans = &ans;
 
-    send_single_msg(&master, ccli);
+    send_to_ecp(&master);
 
     if (ans.category)
         g_free(ans.category);
@@ -247,7 +247,7 @@ static void msgproc_device_ans(ECS_Client* ccli, const char* category, bool succ
     master.type = ECS__MASTER__TYPE__DEVICE_ANS;
     master.device_ans = &ans;
 
-    send_single_msg(&master, ccli);
+    send_to_ecp(&master);
 
     if (ans.category)
         g_free(ans.category);
@@ -858,7 +858,7 @@ bool send_nfc_ntf(struct nfc_msg_info* msg)
     master.type = ECS__MASTER__TYPE__NFC_NTF;
     master.nfc_ntf = &ntf;
 
-    send_single_msg(&master, clii);
+    send_to_ecp(&master);
 
     if (ntf.data.data && ntf.data.len > 0)
     {
