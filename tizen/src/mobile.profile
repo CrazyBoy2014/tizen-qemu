@@ -1,4 +1,5 @@
-[[DEFAULT_VARIABLES]]
+[[DEFAULT_VALUE]]
+skin_path=${HOME}/tizen-sdk/platforms/mobile-2.3/emulator-resources/skins/mobile-general-3btn/
 resolution=720x1280
 sensors=accel&geo&gyro&light&proxi
 jacks=earjack&charger&usb
@@ -20,7 +21,6 @@ resolution=${resolution}
 -device virtio-touchscreen-pci,max_point=${max_point}
 -device codec-pci
 -device maru-brightness
--device maru-overlay
 -device maru-camera
 [!no-nfc]-device [!no-nfc]virtio-nfc-pci
 -soundhw ac97

@@ -211,7 +211,7 @@ static void print_system_info(void)
 #define DEFAULT_QEMU_DNS_IP "10.0.2.3"
 static void prepare_basic_features(gchar * const kernel_cmdline)
 {
-    char http_proxy[PROXY_BUFFER_LEN] ={ 0, }, 
+    char http_proxy[PROXY_BUFFER_LEN] ={ 0, },
         https_proxy[PROXY_BUFFER_LEN] = { 0, },
         ftp_proxy[PROXY_BUFFER_LEN] = { 0, },
         socks_proxy[PROXY_BUFFER_LEN] = { 0, },
