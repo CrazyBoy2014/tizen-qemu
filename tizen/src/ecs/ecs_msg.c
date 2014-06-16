@@ -76,7 +76,7 @@ MULTI_DEBUG_CHANNEL(qemu, ecs-msg);
 
 // utility functions
 static int guest_connection = 0;
-static pthread_mutex_t mutex_guest = PTHREAD_MUTEX_INITIALIZER;
+extern QemuMutex mutex_guest_connection;
 
 /*static function define*/
 static void handle_sdcard(char* dataBuf, size_t dataLen);
@@ -318,9 +318,9 @@ bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg)
             }
         }
     } else if (!strncmp(cmd, MSG_TYPE_GUEST, 5)) {
-        pthread_mutex_lock(&mutex_guest);
+        qemu_mutex_lock(&mutex_guest_connection);
         value = guest_connection;
-        pthread_mutex_unlock(&mutex_guest);
+        qemu_mutex_unlock(&mutex_guest_connection);
         send_status_injector_ntf(MSG_TYPE_GUEST, 5, value, NULL);
         return true;
     }
@@ -715,9 +715,9 @@ static bool injector_req_handle(const char* cat, type_action action)
         return true;
     } else if (!strncmp(cat, MSG_TYPE_GUEST, 5)) {
         INFO("emuld connection is %d\n", action);
-        pthread_mutex_lock(&mutex_guest);
+        qemu_mutex_lock(&mutex_guest_connection);
         guest_connection = action;
-        pthread_mutex_unlock(&mutex_guest);
+        qemu_mutex_unlock(&mutex_guest_connection);
         return false;
     }
 
