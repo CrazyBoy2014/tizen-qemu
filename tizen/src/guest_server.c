@@ -45,6 +45,7 @@
 #include <arpa/inet.h>
 #endif
 
+#include "qemu/sockets.h"
 #include "emulator.h"
 #include "guest_server.h"
 #include "mloop_event.h"
@@ -518,7 +519,7 @@ static void server_process(void)
             INFO("server_sock is closed\n");
             return;
         }
-        read_cnt = recvfrom(server_sock, readbuf, RECV_BUF_SIZE, MSG_DONTWAIT,
+        read_cnt = recvfrom(server_sock, readbuf, RECV_BUF_SIZE, 0,
                             (struct sockaddr*) &client_addr, &client_len);
 
         if (read_cnt < 0) {
@@ -597,6 +598,8 @@ static void* run_guest_server(void* args)
     server_addr.sin_family = PF_INET;
     server_addr.sin_addr.s_addr = inet_addr("127.0.0.1");
     server_addr.sin_port = htons(port);
+
+	qemu_set_nonblock(server_sock);
 
     setsockopt(server_sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 
