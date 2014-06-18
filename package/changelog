@@ -1,3 +1,9 @@
+* 2.0.2
+- changed pthread_mutex to QemuMutex
+- changed pthread to QemuThread
+- notify emuld connectivity to ecp
+- haptic sensor device is added
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-06-18
 * 2.0.1
 - Removed Maru overlay device
 - communication: convert pthread_mutex to qemu_mutex
