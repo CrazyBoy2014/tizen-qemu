@@ -638,5 +638,5 @@ void shutdown_guest_server(void)
 
     ret = qemu_thread_join(&guest_thread_id);
     if (ret)
-        ERR("guest_thread_id join failed.\n");
+        INFO("guest_thread_id join failed.\n");
 }
