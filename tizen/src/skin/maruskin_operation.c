@@ -258,10 +258,12 @@ void do_keyboard_key_event(int event_type,
 #endif
 
 #if defined(TARGET_I386)
+#if 0
     if (!mloop_evcmd_get_hostkbd_status()) {
         TRACE("ignore keyboard input because usb keyboard is dettached.\n");
         return;
     }
+#endif
 #endif
 
     scancode = javakeycode_to_scancode(event_type, keycode, state_mask, key_location);

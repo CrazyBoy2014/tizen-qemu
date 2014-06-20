@@ -244,5 +244,6 @@
     </hover>
     <popupMenu>
         <keywindowItem visible="false" />
+        <hostKeyboardItem visible="false" />
     </popupMenu>
 </EmulatorUI>
