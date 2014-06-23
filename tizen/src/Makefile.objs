@@ -1,0 +1,52 @@
+# for TIZEN emulator, MARU board
+
+QEMU_CFLAGS += -I$(SRC_PATH)/tizen/src
+LIBS += $(CURL_LIBS)
+
+# emulator base
+obj-y += emulator.o emulator_legacy.o emulator_options.o emul_state.o maru_err_table.o
+
+# osutil
+obj-y += osutil.o
+obj-$(CONFIG_LINUX) += osutil-linux.o
+obj-$(CONFIG_WIN32) += osutil-win32.o
+obj-$(CONFIG_DARWIN) += osutil-darwin.o
+
+# sdb
+obj-y += sdb.o
+
+# mloop event
+obj-y += mloop_event.o
+
+# maru display
+obj-y += display/
+
+# ECS
+obj-y += ecs/
+
+# tethering
+obj-y += tethering/
+
+# maru skin
+obj-y += skin/
+
+# guest server
+obj-y += guest_server.o
+
+# debug channel
+obj-y += debug_ch.o
+
+# maru hardware
+obj-y += hw/
+
+# check gl
+obj-y += check_gl_core.o
+obj-$(CONFIG_LINUX) += check_gl_glx.o
+obj-$(CONFIG_WIN32) += check_gl_wgl.o
+obj-$(CONFIG_DARWIN) += check_gl_cgl.o
+
+# NSRunLoop and emul_state_darwin
+obj-$(CONFIG_DARWIN) += ns_event.o
+obj-$(CONFIG_DARWIN) += emul_state_darwin.o
+
+$(obj)/emulator.o $(obj)/emulator_legacy.o: QEMU_CFLAGS += $(SDL_CFLAGS)

@@ -31,12 +31,12 @@ qemu_distclean:
 	cd ../../ && $(MAKE) distclean
 
 check_hax:
-	@echo "build check hax"	
+	@echo "build check hax"
 ifdef CONFIG_WIN32
-	$(CC) -o check-hax.exe check_hax.c	
+	$(CC) -o check-hax.exe check_hax.c
 endif
 ifdef CONFIG_DARWIN
-	$(CC) -mmacosx-version-min=10.4 -o check-hax check_hax.c	
+	$(CC) -mmacosx-version-min=10.4 -o check-hax check_hax.c
 endif
 
 check_cam:
