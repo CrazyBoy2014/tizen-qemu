@@ -146,11 +146,11 @@ int qemu_main(int argc, char **argv, char **envp);
 
 #ifdef CONFIG_MARU
 int skin_disabled = 0;
-extern int enable_yagl;
+static int enable_yagl= 0;
 extern int enable_spice;
-const char *yagl_backend = NULL;
-int enable_vigs = 0;
-char *vigs_backend = NULL;
+static const char *yagl_backend = NULL;
+static int enable_vigs = 0;
+static char *vigs_backend = NULL;
 #endif
 
 static const char *data_dir[16];
@@ -2985,6 +2985,30 @@ out:
     return 0;
 }
 
+static void object_create_by_type(const char *type, const char *id)
+{
+    Error *err = NULL;
+    Object *obj;
+
+    obj = object_new(type);
+
+    user_creatable_complete(obj, &err);
+
+    if (err) {
+        goto out;
+    }
+
+    object_property_add_child(container_get(object_get_root(), "/objects"),
+                              id, obj, &err);
+
+out:
+    object_unref(obj);
+    if (err) {
+        qerror_report_err(err);
+        error_free(err);
+    }
+}
+
 #ifdef CONFIG_MARU
 int use_qemu_display = 0; //0:use tizen qemu sdl, 1:use original qemu sdl
 
@@ -4611,14 +4635,25 @@ int main(int argc, char **argv, char **envp)
         qemu_spice_display_init();
     }
 #endif
+#if defined(CONFIG_VIGS) || defined(CONFIG_YAGL)
+    if (enable_vigs || enable_yagl) {
+        object_create_by_type("display", "dpy0");
+        object_create_by_type("work_queue", "wq0");
+    }
+#endif
 #ifdef CONFIG_VIGS
     // To support legacy VIGS options
     if (enable_vigs) {
         PCIBus *pci_bus = (PCIBus *) object_resolve_path_type("", TYPE_PCI_BUS, NULL);
         PCIDevice *pci_dev = pci_create(pci_bus, -1, "vigs");
+        qdev_prop_set_string(&pci_dev->qdev, "display", "dpy0");
+        qdev_prop_set_string(&pci_dev->qdev, "render_queue", "wq0");
         if (vigs_backend) {
             qdev_prop_set_string(&pci_dev->qdev, "backend", vigs_backend);
+        } else {
+            qdev_prop_set_string(&pci_dev->qdev, "backend", "gl");
         }
+        qdev_prop_set_string(&pci_dev->qdev, "wsi", "wsi0");
         qdev_init_nofail(&pci_dev->qdev);
     }
 #endif
@@ -4627,6 +4662,11 @@ int main(int argc, char **argv, char **envp)
     if (enable_yagl) {
         PCIBus *pci_bus = (PCIBus *) object_resolve_path_type("", TYPE_PCI_BUS, NULL);
         PCIDevice *pci_dev = pci_create(pci_bus, -1, "yagl");
+        qdev_prop_set_string(&pci_dev->qdev, "display", "dpy0");
+        qdev_prop_set_string(&pci_dev->qdev, "render_queue", "wq0");
+        if (enable_vigs) {
+            qdev_prop_set_string(&pci_dev->qdev, "wsi", "wsi0");
+        }
         qdev_init_nofail(&pci_dev->qdev);
     }
 #endif
