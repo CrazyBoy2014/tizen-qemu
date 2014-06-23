@@ -57,7 +57,7 @@
 #include "ecs.h"
 #include "mloop_event.h"
 #ifndef CONFIG_USE_SHM
-#include "maru_finger.h"
+#include "display/maru_finger.h"
 #endif
 
 #include "hw/maru_virtio_evdi.h"

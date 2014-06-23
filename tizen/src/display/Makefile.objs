@@ -1,0 +1,5 @@
+QEMU_CFLAGS += $(SDL_CFLAGS)
+
+obj-y += maru_display.o
+obj-$(CONFIG_USE_SHM) += maru_shm.o
+obj-y += maru_sdl.o maru_sdl_processing.o maru_finger.o

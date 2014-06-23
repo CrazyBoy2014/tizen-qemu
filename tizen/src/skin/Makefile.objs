@@ -1,0 +1,1 @@
+obj-y += maruskin_client.o maruskin_server.o maruskin_operation.o maruskin_keymap.o
