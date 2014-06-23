@@ -39,7 +39,7 @@
 #include "qemu-common.h"
 #include "qemu/thread.h"
 
-#include "osutil.h"
+#include "tizen/src/osutil.h"
 #include "tizen/src/debug_ch.h"
 #include "maru_device_ids.h"
 
