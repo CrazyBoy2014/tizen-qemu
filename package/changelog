@@ -1,3 +1,6 @@
+* 2.0.6
+- debug: non blocking guest server
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-06-25
 * 2.0.3
 - HVGA skin packaging
 == GiWoong Kim <giwoong.kim@samsung.com> 2014-06-20
