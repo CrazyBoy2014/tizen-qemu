@@ -528,6 +528,7 @@ static void server_process(void)
                 Sleep(2);
 #else
                 usleep(2000);
+#endif
                 continue;
             }
             INFO("fail to recvfrom in guest_server:%d\n", errno);
