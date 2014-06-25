@@ -1,3 +1,6 @@
+* 2.0.7
+- pci: add checking whether the device is realized before unlinking the capability
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2014-06-25
 * 2.0.6
 - debug: non blocking guest server
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-06-25
