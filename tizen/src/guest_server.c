@@ -537,6 +537,12 @@ static void server_process(void)
         TRACE("readbuf:%s\n", readbuf);
 
         command_handler(readbuf, &client_addr);
+
+#ifdef _WIN32
+        Sleep(2);
+#else
+        usleep(2000);
+#endif
     }
 }
 
