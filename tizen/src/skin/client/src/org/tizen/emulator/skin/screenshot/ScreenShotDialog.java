@@ -272,13 +272,20 @@ public class ScreenShotDialog {
 					origin.y += canvasGrabPosition.y - e.y;
 					scrollComposite.setOrigin(origin);
 				}
-				int curX = e.x - CANVAS_MARGIN;;
-				int curY = e.y - CANVAS_MARGIN;;
+				scaleSize = scale.getSelection() - 3;
+				int curX = (int)((e.x - CANVAS_MARGIN) * Math.pow(2, -scaleSize));
+				int curY = (int)((e.y - CANVAS_MARGIN) * Math.pow(2, -scaleSize));
+				int MaxWidth = skin.getEmulatorSkinState().getCurrentResolutionWidth();
+				int MaxHeight = skin.getEmulatorSkinState().getCurrentResolutionHeight();
 
 				if (curX < 0)
 					curX = 0;
+				else if (curX > MaxWidth)
+					curX = MaxWidth;
 				if (curY < 0)
 					curY = 0;
+				else if (curY > MaxHeight)
+					curY = MaxHeight;
 
 				labelPoint.setText(" x : " + curX + ", y : " + curY + " ");
 				labelPoint.update();
