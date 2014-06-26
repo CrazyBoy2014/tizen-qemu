@@ -40,6 +40,9 @@
 #include "hw/maru_virtio_power.h"
 #include "hw/maru_virtio_jack.h"
 
+#include "debug_ch.h"
+MULTI_DEBUG_CHANNEL(qemu, ecs);
+
 #define TEMP_BUF_SIZE   255
 #define MAX_VAL_LENGTH  40
 

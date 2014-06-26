@@ -72,7 +72,7 @@
 #include "emul_state.h"
 
 #include "debug_ch.h"
-MULTI_DEBUG_CHANNEL(qemu, ecs-msg);
+MULTI_DEBUG_CHANNEL(qemu, ecs);
 
 // utility functions
 static int guest_connection = 0;
