@@ -1,3 +1,6 @@
+* 2.0.10
+- debug: fixed action value for light status
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-06-26
 * 2.0.9
 - modified wearable-general skin info
 == GiWoong Kim <giwoong.kim@samsung.com> 2014-06-26
