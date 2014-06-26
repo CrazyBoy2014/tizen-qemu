@@ -10,6 +10,8 @@
 		<os family="mac" />
 	</condition>
 
+	<property name="isShm" value="${isShm}" />
+
 	<property environment="env" />
 	<property name="jar.file" value="emulator-skin.jar" />
 	<property name="mainclass" value="org.tizen.emulator.skin.EmulatorSkinMain" />
@@ -17,6 +19,7 @@
 	<property name="swt.file" value="swt.jar" />
 
 	<path id="classpath">
+		<pathelement location="${classpath.dibs}/${swt.file}" />
 		<pathelement location="${env.TIZEN_SDK_DEV_PATH}/distrib/lib/${swt.file}" />
 		<pathelement location="lib/${swt.file}" />
 		<pathelement location="build/" />
@@ -80,7 +83,7 @@
 		<delete dir="build" />
 	</target>
 
-	<target name="create-native-linux" if="isLinux" unless="isMac">
+	<target name="create-native-linux" if="isLinux" unless="${isShm}">
 		<echo message="create native shared library on linux..." />
 		<javah destdir="native_src">
 			<classpath refid="classpath" />
@@ -171,12 +174,14 @@
 		<fileset dir="${classpath.dibs}" includes="${swt.file}" />
 	</path>
 
+	<!--
 	<target name="compile-dibs" depends="prepare-compile">
 		<echo message="compiling..." />
 		<javac encoding="UTF-8" fork="true" srcdir="src:jaxb_src" destdir="build" debug="on" memorymaximumsize="128m">
 			<classpath refid="classpath-dibs" />
 		</javac>
 	</target>
+	-->
 
-	<target name="make-jar-dibs" depends="compile-dibs, create-native-linux, create-native-mac, create-jar" />
+	<target name="make-jar-dibs" depends="compile, create-native-linux, create-native-mac, create-jar" />
 </project>
