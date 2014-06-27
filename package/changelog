@@ -1,3 +1,6 @@
+* 2.0.12
+- added rotation vector sensor
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-06-27
 * 2.0.11
 - modified general key window for wearable
 == GiWoong Kim <giwoong.kim@samsung.com> 2014-06-27
