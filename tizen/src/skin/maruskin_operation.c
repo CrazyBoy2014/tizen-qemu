@@ -40,6 +40,7 @@
 #include "hw/maru_brightness.h"
 #include "hw/maru_virtio_hwkey.h"
 #include "hw/maru_virtio_touchscreen.h"
+#include "hw/maru_virtio_sensor.h"
 #include "maru_display.h"
 #include "emulator.h"
 #include "debug_ch.h"
@@ -316,6 +317,33 @@ void do_scale_event(double scale_factor)
 void do_rotation_event(int rotation_type)
 {
     INFO("do_rotation_event rotation_type : %d\n", rotation_type);
+#if 1
+	char *rotation;
+
+	static char rot_0 [] = {'2','3','6','2',',','-','1','4','0',',','-','8','4','7','0',',','9','9','9','9','6','1',',','4', 0};
+	static char rot_90 [] = {'-','9','9','4',',','-','4','2','0','8',',','-','7','0','3','2','1','1',',','9','1','8','2','7','9',',','4', 0};
+	static char rot_180 [] = {'1','6','2','2',',','5','6','5','8',',','9','9','9','9','4','5',',','8','6','2','6',',','4', 0};
+	static char rot_270 [] = {'1','4','1','6','8',',','1','6','0','4','6',',','7','0','9','8','6','0',',','7','0','4','0','1','6',',','4', 0};
+
+    switch (rotation_type) {
+        case ROTATION_PORTRAIT:
+			rotation = rot_0;
+            break;
+        case ROTATION_LANDSCAPE:
+			rotation = rot_90;
+            break;
+        case ROTATION_REVERSE_PORTRAIT:
+			rotation = rot_180;
+            break;
+        case ROTATION_REVERSE_LANDSCAPE:
+			rotation = rot_270;
+            break;
+        default:
+            return;
+    }
+
+	set_sensor_rotation_vector(rotation, strlen(rotation));
+#endif
 
 #if 1
     int x = 0, y = 0, z = 0;
