@@ -213,7 +213,7 @@ static int marucam_initfn(PCIDevice *dev)
         s->initialized = false;
         ERR("Failed to check the camera device, "
             "stop the camera initialization. You can *not* use the camera\n");
-        return 1;
+        return 0;
     }
 
     pci_config_set_interrupt_pin(pci_conf, 0x03);
