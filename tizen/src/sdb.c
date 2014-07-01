@@ -519,7 +519,7 @@ static gboolean sdb_noti_read(GIOChannel *channel, GIOCondition cond, void *opaq
     if (recv_cnt > 0) {
         command_handler((char*)readbuf, &client_addr);
     } else if (recv_cnt == 0) {
-        ERR("noti server recvfrom returned 0.\n");
+        INFO("noti server recvfrom returned 0.\n");
     } else {
 #ifdef _WIN32
         errno = WSAGetLastError();
@@ -536,7 +536,7 @@ static int create_UDP_server(SDB_Noti_Server *server, int port)
     int opt = 1;
 
     if ((server->server_fd = socket(PF_INET, SOCK_DGRAM, 0)) < 0) {
-        ERR("create listen socket error:%d\n", errno);
+        INFO("create listen socket error:%d\n", errno);
         return -1;
     }
 
@@ -548,12 +548,12 @@ static int create_UDP_server(SDB_Noti_Server *server, int port)
     qemu_set_nonblock(server->server_fd);
 
     if (qemu_setsockopt(server->server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
-        ERR("setsockopt SO_REUSEADDR is failed.: %d\n", errno);
+        INFO("setsockopt SO_REUSEADDR is failed.: %d\n", errno);
         return -1;
     }
 
     if (bind(server->server_fd, (struct sockaddr *) &server_addr, sizeof(server_addr)) < 0) {
-        ERR("sdb noti server bind error: %d", errno);
+        INFO("sdb noti server bind error: %d", errno);
         return -1;
     }
 
@@ -589,13 +589,13 @@ void start_sdb_noti_server(int server_port)
 
     server = g_malloc0(sizeof(SDB_Noti_Server));
     if (server == NULL) {
-        ERR("SDB Notification server allocation is failed.\n");
+        INFO("SDB Notification server allocation is failed.\n");
         return;
     }
 
     ret = create_UDP_server(server, server_port);
     if (ret < 0) {
-        ERR("failed to create UDP server\n");
+        INFO("failed to create UDP server\n");
         close_server();
         return;
     }
