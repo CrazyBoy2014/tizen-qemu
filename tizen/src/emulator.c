@@ -40,7 +40,6 @@
 #include "emulator.h"
 #include "emul_state.h"
 #include "guest_debug.h"
-#include "guest_server.h"
 #include "hw/maru_camera_common.h"
 #include "hw/maru_virtio_touchscreen.h"
 #include "check_gl.h"
@@ -117,7 +116,7 @@ void exit_emulator(void)
 
     mloop_ev_stop();
     shutdown_skin_server();
-    shutdown_guest_server();
+    shutdown_sdb_noti_server();
     stop_ecs();
     disconnect_tethering_app();
 
@@ -285,7 +284,7 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     qemu_add_opts(&qemu_ecs_opts);
     start_ecs();
 
-    start_guest_server(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
+    start_sdb_noti_server(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
 
     mloop_ev_init();
 

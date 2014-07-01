@@ -10,6 +10,9 @@
 ** GNU General Public License for more details.
 */
 
+#ifndef SDB_SERVER_H_
+#define SDB_SERVER_H_
+
 #include "maru_common.h"
 
 #include <errno.h>
@@ -41,3 +44,11 @@ void socket_close(int fd);
 int check_port_bind_listen(uint32_t port);
 int sdb_loopback_client(int port, int type);
 
+void start_sdb_noti_server(int server_port);
+void shutdown_sdb_noti_server(void);
+
+#define STATE_RUNNING 0
+#define STATE_SUSPEND 1
+void notify_all_sdb_clients(int state);
+
+#endif
