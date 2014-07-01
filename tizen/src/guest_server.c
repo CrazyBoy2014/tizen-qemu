@@ -523,10 +523,12 @@ static void server_process(void)
                             (struct sockaddr*) &client_addr, &client_len);
 
         if (read_cnt < 0) {
-            if (errno == EAGAIN || errno == EWOULDBLOCK) {
 #ifdef _WIN32
+            errno = WSAGetLastError();
+            if (errno == WSAEWOULDBLOCK) {
                 Sleep(2);
 #else
+            if (errno == EAGAIN || errno == EWOULDBLOCK) {
                 usleep(2000);
 #endif
                 continue;
