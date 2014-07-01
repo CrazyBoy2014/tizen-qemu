@@ -1,3 +1,7 @@
+* 2.0.14
+- changed guest server to sdb noti server
+- gyro sensor default value is now (0, 0, 1) rads/s
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-07-01
 * 2.0.13
 - fixed guest server error handling
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-07-01
