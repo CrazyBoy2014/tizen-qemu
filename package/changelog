@@ -1,3 +1,7 @@
+* 2.0.4
+- guest server: changed as sdb noti server
+- gyro default value set as 0 0 1 (degrees/s)
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-07-02
 * 2.0.3
 - guest server: W/A non-blocking socket
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-06-30
