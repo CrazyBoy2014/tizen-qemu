@@ -1,3 +1,6 @@
+* 2.0.15
+- bug fixed: uninitialized variable (sdb noti server)
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-07-02
 * 2.0.14
 - changed guest server to sdb noti server
 - gyro sensor default value is now (0, 0, 1) rads/s
