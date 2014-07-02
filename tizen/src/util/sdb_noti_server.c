@@ -315,7 +315,7 @@ static gboolean sdb_noti_read(GIOChannel *channel, GIOCondition cond, void *opaq
 {
     int recv_cnt = 0;
     struct sockaddr_in client_addr;
-    socklen_t client_len;
+    socklen_t client_len = sizeof(client_addr);
     char readbuf[RECV_BUF_SIZE + 1];
     SDB_Noti_Server *server = opaque;
 
