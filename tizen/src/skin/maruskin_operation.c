@@ -352,24 +352,24 @@ void do_rotation_event(int rotation_type)
 
     switch (rotation_type) {
         case ROTATION_PORTRAIT:
-            x = 0;
+            x = 100;
             y = accel_min_max(9.80665);
-            z = 0;
+            z = 100;
             break;
         case ROTATION_LANDSCAPE:
             x = accel_min_max(9.80665);
-            y = 0;
-            z = 0;
+            y = 100;
+            z = 100;
             break;
         case ROTATION_REVERSE_PORTRAIT:
-            x = 0;
+            x = 100;
             y = accel_min_max(-9.80665);
-            z = 0;
+            z = 100;
             break;
         case ROTATION_REVERSE_LANDSCAPE:
             x = accel_min_max(-9.80665);
-            y = 0;
-            z = 0;
+            y = 100;
+            z = 100;
             break;
         default:
             break;

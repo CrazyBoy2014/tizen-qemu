@@ -47,7 +47,7 @@ static QemuMutex light_mutex;
 static QemuMutex proxi_mutex;
 static QemuMutex rot_mutex;
 
-static char accel_xyz [__MAX_BUF_SENSOR] = {'0',',','9','8','0','6','6','5',',','0'};
+static char accel_xyz [__MAX_BUF_SENSOR] = {'1','0','0',',','9','8','0','6','6','5',',','1','0','0'};
 static int accel_enable = 0;
 static int accel_delay = 200000000;
 
