@@ -285,6 +285,14 @@ static void debug_init(void)
         return;  /* already initialized */
     }
 
+    if (log_path[0] != '\0') {
+        if((fp = fopen(log_path, "w")) == NULL) {
+            fprintf(stderr, "fail to open log file: %s\n", log_path);
+            return;
+        }
+        fclose(fp);
+    }
+
     nb_debug_options = 0;
 
 #if 0
