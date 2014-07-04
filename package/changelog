@@ -1,4 +1,7 @@
 * 2.0.16
+- Accelerometer device: changed default value to non-zero value
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-07-04
+* 2.0.16
 - modified Shell menu command
 == GiWoong Kim <giwoong.kim@samsung.com> 2014-07-04
 * 2.0.15
