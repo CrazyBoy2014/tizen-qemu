@@ -308,7 +308,7 @@ bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg)
             } else {
                 goto injector_send;
             }
-            TRACE("status : %s", data);
+            TRACE("status : %s\n", data);
             send_status_injector_ntf(MSG_TYPE_SENSOR, 6, action, data);
             msgproc_injector_ans(ccli, cmd, true);
             return true;
@@ -632,7 +632,7 @@ bool msgproc_nfc_req(ECS_Client* ccli, ECS__NfcReq* msg)
 
     if (msg->has_data && msg->data.len > 0)
     {
-        TRACE("recv from nfc injector: %s, %z", msg->has_data, msg->data.len);
+        TRACE("recv from nfc injector: %s, %z\n", msg->has_data, msg->data.len);
         print_binary(data, datalen);
     }
 
@@ -659,7 +659,7 @@ bool ntf_to_injector(const char* data, const int len) {
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
     const char *encoded_ijdata = "";
-    TRACE("<< header cat = %s, length = %d, action=%d, group=%d", cat, length,
+    TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,
             action, group);
 
     QDict* obj_header = qdict_new();
@@ -745,7 +745,7 @@ bool send_injector_ntf(const char* data, const int len)
 
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
-    TRACE("<< header cat = %s, length = %d, action=%d, group=%d", cat, length,action, group);
+    TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__InjectorNtf ntf = ECS__INJECTOR_NTF__INIT;
@@ -798,7 +798,7 @@ bool send_device_ntf(const char* data, const int len)
 
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
-    TRACE("<< header cat = %s, length = %d, action=%d, group=%d", cat, length,action, group);
+    TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__DeviceNtf ntf = ECS__DEVICE_NTF__INIT;
@@ -819,7 +819,7 @@ bool send_device_ntf(const char* data, const int len)
         ntf.data.len = length;
         memcpy(ntf.data.data, ijdata, length);
 
-        TRACE("data = %s, length = %hu", ijdata, length);
+        TRACE("data = %s, length = %hu\n", ijdata, length);
     }
 
     master.type = ECS__MASTER__TYPE__DEVICE_NTF;
@@ -846,7 +846,7 @@ bool send_nfc_ntf(struct nfc_msg_info* msg)
     memset(cat, 0, catsize + 1);
 
     print_binary((char*)msg->buf, msg->use);
-    TRACE("id: %02x, type: %02x, use: %d", msg->client_id, msg->client_type, msg->use);
+    TRACE("id: %02x, type: %02x, use: %d\n", msg->client_id, msg->client_type, msg->use);
     clii =  find_client(msg->client_id, msg->client_type);
     if (clii) {
         if(clii->client_type == TYPE_SIMUL_NFC) {
@@ -854,9 +854,9 @@ bool send_nfc_ntf(struct nfc_msg_info* msg)
         } else if (clii->client_type == TYPE_ECP) {
             strncpy(cat, MSG_TYPE_SIMUL_NFC, 9);
         }else {
-            ERR("cannot find type! : %d", clii->client_type);
+            ERR("cannot find type! : %d\n", clii->client_type);
         }
-        TRACE("header category = %s", cat);
+        TRACE("header category = %s\n", cat);
     }
     else {
         ERR("cannot find client!\n");
@@ -874,7 +874,7 @@ bool send_nfc_ntf(struct nfc_msg_info* msg)
     ntf.data.len = NFC_MAX_BUF_SIZE;
     memcpy(ntf.data.data, msg->buf, NFC_MAX_BUF_SIZE);
 
-    printf("send to nfc injector: ");
+    TRACE("send to nfc injector: \n");
     master.type = ECS__MASTER__TYPE__NFC_NTF;
     master.nfc_ntf = &ntf;
 
@@ -939,7 +939,7 @@ static void handle_sdcard(char* dataBuf, size_t dataLen)
                 ERR("failed to get sdcard path!!\n");
             }
         } else if(ret == '2'){
-            TRACE("sdcard status 2 bypass" );
+            TRACE("sdcard status 2 bypass\n" );
         }else {
             ERR("!!! unknown command : %c\n", ret);
         }
