@@ -86,26 +86,11 @@ struct _debug_channel
 
 #define _DBG_LOG(args...) \
         dbg_log(__dbcl, (struct _debug_channel *)(__dbch), args); } }while(0)
-/*
-
-#define __DPRINTF(dbcl,dbch) \
-    (!__GET_DEBUGGING(dbcl,(dbch)) || \
-     (dbg_log(__DBCL##dbcl,(dbch), "") == -1)) ? \
-(void)0 : (void)dbg_printf
-*/
 
 extern unsigned char _dbg_get_channel_flags(struct _debug_channel *channel);
-extern int _dbg_set_channel_flags(struct _debug_channel *channel,
-        unsigned char set, unsigned char clear);
 
-extern const char *dbg_sprintf(const char *format, ...);
-extern int dbg_printf(const char *format, ...);
-extern int dbg_printf_nonewline(const char *format, ...);
 extern int dbg_log(enum _debug_class cls, struct _debug_channel *ch,
         const char *format, ...);
-
-extern char *get_dbg_temp_buffer(size_t size);
-extern void release_dbg_temp_buffer(char *buffer, size_t size);
 
 #ifndef TRACE
 #define TRACE                 __DPRINTF(_TRACE,_dbch___default)
