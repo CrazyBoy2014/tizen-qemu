@@ -45,6 +45,7 @@
 #include "util/osutil.h"
 
 static char debugchfile[512] = {0, };
+static int g_fd = -1;
 #ifdef _WIN32
 static HANDLE handle;
 #endif
@@ -111,40 +112,6 @@ unsigned char _dbg_get_channel_flags(struct _debug_channel *channel)
     }
 
     return default_flags;
-}
-
-/* set the flags to use for a given channel; return 0 if the channel is not available to set */
-int _dbg_set_channel_flags(struct _debug_channel *channel,
-        unsigned char set, unsigned char clear)
-{
-    if (nb_debug_options == -1) {
-        debug_init();
-    }
-
-    if (nb_debug_options) {
-        struct _debug_channel *opt;
-
-        /* first set for multi channel */
-        opt = bsearch(channel->multiname,
-                debug_options,
-                nb_debug_options,
-                sizeof(debug_options[0]), cmp_name);
-        if (opt) {
-            opt->flags = (opt->flags & ~clear) | set;
-            return 1;
-        }
-
-        opt = bsearch(channel->name,
-                debug_options,
-                nb_debug_options,
-                sizeof(debug_options[0]), cmp_name);
-        if (opt) {
-            opt->flags = (opt->flags & ~clear) | set;
-            return 1;
-        }
-    }
-
-    return 0;
 }
 
 /* add a new debug option at the end of the option list */
@@ -280,12 +247,11 @@ static void debug_init(void)
     char *debug = NULL;
     FILE *fp = NULL;
     char *tmp = NULL;
+    int open_flags = O_RDWR | O_CREAT | O_TRUNC;
 
     if (nb_debug_options != -1) {
         return;  /* already initialized */
     }
-
-    nb_debug_options = 0;
 
 #if 0
     strcpy(debugchfile, get_etc_path());
@@ -336,107 +302,15 @@ static void debug_init(void)
     if (tmp != NULL) {
         free(tmp);
     }
-}
 
-/* allocate some tmp string space */
-/* FIXME: this is not 100% thread-safe */
-char *get_dbg_temp_buffer(size_t size)
-{
-    static char *list[32];
-    static int pos;
-    char *ret;
-    int idx;
-
-    idx = interlocked_xchg_add(&pos, 1) % (sizeof(list) / sizeof(list[0]));
-
-    if ((ret = realloc(list[idx], size))) {
-        list[idx] = ret;
+    g_fd = qemu_open(log_path, open_flags, 0666);
+    if (g_fd < 0) {
+        fprintf(stderr, "Can't open logfile: %s\n", log_path);
+        /* commented out for prevent shutdown when log directory is removed on runtime. */
+        //exit(1);
+        return;
     }
-
-    return ret;
-}
-
-/* release unused part of the buffer */
-void release_dbg_temp_buffer(char *buffer, size_t size)
-{
-    /* don't bother doing anything */
-    (void)(buffer);
-    (void)(size);
-}
-
-static int dbg_vprintf(const char *format, va_list args)
-{
-    char tmp[MSGSIZE_MAX] = { 0, };
-    char txt[MSGSIZE_MAX] = { 0, };
-
-    FILE *fp;
-    // lock
-
-    int ret = vsnprintf(tmp, MSGSIZE_MAX, format, args);
-
-    tmp[MSGSIZE_MAX - 2] = '\n';
-    tmp[MSGSIZE_MAX - 1] = 0;
-
-    sprintf(txt, "%s", tmp);
-
-    // unlock
-    if ((fp = fopen(log_path, "a+")) == NULL) {
-        fprintf(stdout, "Emulator can't open.\n"
-                "Please check if "
-                "this binary file is running on the right path.\n");
-        exit(1);
-    }
-
-    fputs(txt, fp);
-    fclose(fp);
-
-    return ret;
-}
-
-int dbg_printf(const char *format, ...)
-{
-    int ret;
-    va_list valist;
-
-    va_start(valist, format);
-    ret = dbg_vprintf(format, valist);
-    va_end(valist);
-
-    return ret;
-}
-
-int dbg_printf_nonewline(const char *format, ...)
-{
-    int ret;
-    va_list valist;
-
-    va_start(valist, format);
-    ret = dbg_vprintf(format, valist);
-    va_end(valist);
-
-    return ret;
-}
-
-/* printf with temp buffer allocation */
-const char *dbg_sprintf(const char *format, ...)
-{
-    static const int max_size = 200;
-    char *ret;
-    int len;
-    va_list valist;
-
-    va_start(valist, format);
-    ret = get_dbg_temp_buffer(max_size);
-    len = vsnprintf(ret, max_size, format, valist);
-
-    if (len == -1 || len >= max_size) {
-        ret[max_size-1] = 0;
-    } else {
-        release_dbg_temp_buffer(ret, len + 1);
-    }
-    va_end(valist);
-
-    return ret;
+    nb_debug_options = 0;
 }
 
 int dbg_log(enum _debug_class cls, struct _debug_channel *channel,
@@ -446,15 +320,17 @@ int dbg_log(enum _debug_class cls, struct _debug_channel *channel,
     int ret_write = 0;
     char buf_msg[2048];
     va_list valist;
-    int open_flags;
-    int fd;
 
     if (!(_dbg_get_channel_flags(channel) & (1 << cls))) {
         return -1;
     }
 
+    if(g_fd < 0) {
+        return -1;
+    }
+
     ret += snprintf(buf_msg, sizeof(buf_msg),"%s [%s:%s",
-        get_timeofday(), debug_classes[cls], channel->name);
+            get_timeofday(), debug_classes[cls], channel->name);
 
     if (*channel->multiname) {
         ret += snprintf(buf_msg + ret, sizeof(buf_msg) - ret, ":%s] ", channel->multiname);
@@ -472,23 +348,10 @@ int dbg_log(enum _debug_class cls, struct _debug_channel *channel,
         return ret;
     }
 
-    open_flags = O_RDWR | O_APPEND | O_BINARY | O_CREAT;
+    ret_write = qemu_write_full(g_fd, buf_msg, ret);
 
-    fd = qemu_open(log_path, open_flags, 0666);
-    if (fd < 0) {
-        fprintf(stderr, "Can't open logfile: %s\n", log_path);
-        /* commented out for prevent shutdown when log directory is removed on runtime. */
-        //exit(1);
-        return -1;
-    }
+    return ret_write;
 
-    ret_write = qemu_write_full(fd, buf_msg, ret);
-    if (ret_write != ret) {
-        // TODO: error handling...
-    }
-    close(fd);
-
-    return ret;
 }
 
 void assert_fail(char *exp, const char *file, int line)
