@@ -734,12 +734,10 @@ static void load_linux(FWCfgState *fw_cfg,
                 kernel_filename, strerror(errno));
 
 #ifdef CONFIG_MARU
-        char *error_msg = NULL;
-
-        error_msg = maru_convert_path(error_msg, kernel_filename);
-        maru_register_exit_msg(MARU_EXIT_KERNEL_FILE_EXCEPTION, error_msg);
-        if (error_msg) {
-            g_free(error_msg);
+        char *path = get_canonical_path(kernel_filename);
+        maru_register_exit_msg(MARU_EXIT_KERNEL_FILE_EXCEPTION, path);
+        if (path) {
+            g_free(path);
         }
 #endif
         exit(1);
