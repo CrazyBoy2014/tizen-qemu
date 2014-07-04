@@ -289,8 +289,8 @@ static int parse_block_error_action(const char *buf, bool is_read, Error **errp)
 }
 
 #ifdef CONFIG_MARU
-extern int start_simple_client(char* msg);
-extern char* maru_convert_path(char* msg, const char *path);
+extern int start_simple_client(char *msg);
+extern char *get_canonical_path(char const *const path);
 #endif
 
 static bool check_throttle_config(ThrottleConfig *cfg, Error **errp)
@@ -513,13 +513,15 @@ static DriveInfo *blockdev_init(const char *file, QDict *bs_opts,
 
     if (ret < 0) {
 #ifdef CONFIG_MARU
-        const char _msg[] = "Failed to load disk file from the following path. Check if the file is corrupted or missing.\n\n";
-        char* err_msg = NULL;
+        char *path = get_canonical_path(file);
+        char *msg = g_strdup_printf("Failed to load disk file from the following path. Check if the file is corrupted or missing.\n\n%s", path);
 
-        err_msg = maru_convert_path((char*)_msg, file);
-        if (err_msg) {
-            start_simple_client(err_msg);
-            g_free(err_msg);
+        if (path) {
+            g_free(path);
+        }
+        if (msg) {
+            start_simple_client(msg);
+            g_free(msg);
         }
 #endif
 
