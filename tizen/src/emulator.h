@@ -42,10 +42,6 @@
 #include "qemu/option.h"
 #include "sysemu/sysemu.h"
 
-#define MAXLEN  512
-#define MAXPACKETLEN 60
-//#define SHMKEY 26099
-
 extern gchar bin_path[];
 extern gchar log_path[];
 
