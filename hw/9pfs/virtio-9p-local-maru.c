@@ -730,7 +730,9 @@ static int local_mkdir(FsContext *fs_ctx, V9fsPath *dir_path,
     TRACE("[%d][ Enter >> %s]\n", __LINE__, __func__);
     char *path;
     int err = -1;
+#ifndef CONFIG_WIN32
     int serrno = 0;
+#endif
     V9fsString fullname;
     char *buffer;
 
@@ -787,10 +789,12 @@ static int local_mkdir(FsContext *fs_ctx, V9fsPath *dir_path,
 #endif
     goto out;
 
+#ifndef CONFIG_WIN32
 err_end:
     remove(buffer);
     errno = serrno;
     g_free(buffer);
+#endif
 out:
     v9fs_string_free(&fullname);
     return err;
@@ -1242,10 +1246,10 @@ static int local_utimensat(FsContext *s, V9fsPath *fs_path,
 {
     TRACE("[%d][ Enter >> %s]\n", __LINE__, __func__);
     char *buffer;
-    int ret;
     char *path = fs_path->data;
     buffer = rpath(s, path);
 #ifndef CONFIG_WIN32
+    int ret;
     ret = qemu_utimens(buffer, buf);
     g_free(buffer);
     return ret;
