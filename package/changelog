@@ -1,3 +1,6 @@
+* 2.0.18
+- fix audio encoder feature.
+== Kitae Kim <kt920.kim@samsung.com> 2014-07-11
 * 2.0.17
 - Accelerometer device: changed default value to non-zero value
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-07-04
