@@ -28,29 +28,11 @@
  *
  */
 
-enum connection_status {
-    CONNECTED = 1,
-    DISCONNECTED,
-    CONNECTING,
-    CONNREFUSED,
-};
+// #include "genmsg/tethering.pb-c.h"
 
-enum device_status {
-    ENABLED = 1,
-    DISABLED,
-};
+// bool msgproc_tethering_touch_msg(Tethering__TouchMsg *msg);
+bool msgproc_tethering_touch_msg(void *message);
 
-enum touch_status {
-    RELEASED = 0,
-    PRESSED,
-};
+int get_tethering_touch_status(void);
 
-int connect_tethering_app(const char *ipaddress, int port);
-
-int disconnect_tethering_app(void);
-
-int get_tethering_connection_status(void);
-
-int get_tethering_sensor_status(void);
-
-int get_tethering_multitouch_status(void);
+void set_tethering_touch_status(int status);
