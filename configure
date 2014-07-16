@@ -320,7 +320,7 @@ coroutine=""
 coroutine_pool=""
 seccomp=""
 
-# for TIZEN-maru 
+# for TIZEN-maru
 maru="no"
 shm="no"
 libav="no"
@@ -332,6 +332,7 @@ glusterfs_zerofill="no"
 virtio_blk_data_plane=""
 gtk=""
 gtkabi="2.0"
+qt5="no"
 vte=""
 tpm="no"
 libssh2=""
@@ -1103,6 +1104,10 @@ for opt do
   ;;
   --enable-png) png="yes"
   ;;
+  --disable-qt5) qt5="no"
+  ;;
+  --enable-qt5) qt5="yes"
+  ;;
 #
   --disable-glusterfs) glusterfs="no"
   ;;
@@ -1283,6 +1288,8 @@ Advanced options (experts only):
   --with-sdlabi            select preferred SDL ABI 1.2 or 2.0
   --disable-gtk            disable gtk UI
   --enable-gtk             enable gtk UI
+  --disable-qt5            disable Qt5 UI
+  --enable-qt5             enable Qt5 UI
   --disable-virtfs         disable VirtFS
   --enable-virtfs          enable VirtFS
   --disable-vnc            disable VNC
@@ -2069,6 +2076,24 @@ if test "$vte" != "no"; then
         feature_not_found "vte" "Install libvte or libvte-2.90 (requires --with-gtkabi=3.0 option to configure) devel"
     else
         vte="no"
+    fi
+fi
+
+##########################################
+# QT5 probe
+
+if test "$qt5" != "no"; then
+    qt5package="Qt5Widgets"
+    qt5version="5.0.0"
+    if $pkg_config --exists "$qt5package >= $qt5version"; then
+        qt5_cflags=`$pkg_config --cflags $qt5package`
+        qt5_libs=`$pkg_config --libs $qt5package`
+        libs_softmmu="$qt5_libs $libs_softmmu"
+        qt5="yes"
+    elif test "$qt5" = "yes"; then
+        feature_not_found "qt5" "Install qt5 devel"
+    else
+        qt5="no"
     fi
 fi
 
@@ -4259,6 +4284,7 @@ fi
 echo "pixman            $pixman"
 echo "SDL support       $sdl"
 echo "GTK support       $gtk"
+echo "QT5 support       $qt5"
 echo "VTE support       $vte"
 echo "curses support    $curses"
 echo "curl support      $curl"
@@ -4606,6 +4632,10 @@ fi
 if test "$vte" = "yes" ; then
   echo "CONFIG_VTE=y" >> $config_host_mak
   echo "VTE_CFLAGS=$vte_cflags" >> $config_host_mak
+fi
+if test "$qt5" = "yes" ; then
+  echo "CONFIG_QT5=y" >> $config_host_mak
+  echo "QT5_CFLAGS=$qt5_cflags" >> $config_host_mak
 fi
 if test "$xen" = "yes" ; then
   echo "CONFIG_XEN_BACKEND=y" >> $config_host_mak
