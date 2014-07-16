@@ -4555,6 +4555,7 @@ int main(int argc, char **argv, char **envp)
         break;
 #endif
 #if defined(CONFIG_MARU)
+#if defined(CONFIG_SDL)
     case DT_MARU:
         maru_display_init(ds);
         if (skin_disabled == 1) {
@@ -4565,6 +4566,7 @@ int main(int argc, char **argv, char **envp)
         }
         start_skin();
         break;
+#endif
 #endif
 #if defined(CONFIG_SDL)
     case DT_SDL:
