@@ -2094,6 +2094,7 @@ if test "$qt" != "no"; then
             qt_cflags=`$pkg_config --cflags $qtpackage`
             qt_libs=`$pkg_config --libs $qtpackage`
             libs_softmmu="$qt_libs $libs_softmmu"
+            qt_cflags="$qt_cflags -fPIC"
             qt="yes"
         elif test "$qt" = "yes"; then
             feature_not_found "qt" "Install qt devel"

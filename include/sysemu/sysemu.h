@@ -99,6 +99,7 @@ typedef enum DisplayType
     DT_NOGRAPHIC,
 #ifdef CONFIG_MARU
     DT_MARU,
+    DT_QT,
 #endif
     DT_NONE,
 } DisplayType;

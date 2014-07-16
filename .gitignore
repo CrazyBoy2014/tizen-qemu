@@ -131,4 +131,4 @@ fsdev/virtfs-proxy-helper
 .project
 tizen/src/util/check-hax
 tizen/src/util/check-cam
-
+moc_*.cpp
