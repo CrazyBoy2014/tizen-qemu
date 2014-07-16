@@ -39,6 +39,21 @@
 
 struct vigs_gl_surface;
 
+struct vigs_gl_backend_read_pixels_work_item
+{
+    struct work_queue_item base;
+
+    struct vigs_gl_backend *backend;
+
+    vigs_composite_start_cb start_cb;
+    vigs_composite_end_cb end_cb;
+    void *user_data;
+    uint32_t width;
+    uint32_t height;
+    uint32_t stride;
+    vigsp_surface_format format;
+};
+
 struct vigs_winsys_gl_surface
 {
     struct winsys_gl_surface base;
@@ -1176,6 +1191,45 @@ static struct vigs_surface *vigs_gl_backend_create_surface(struct vigs_backend *
     return &gl_sfc->base;
 }
 
+static void vigs_gl_backend_read_pixels_work(struct work_queue_item *wq_item)
+{
+    struct vigs_gl_backend_read_pixels_work_item *item = (struct vigs_gl_backend_read_pixels_work_item*)wq_item;
+    struct vigs_gl_backend *backend = item->backend;
+    uint8_t *dst = NULL;
+
+    VIGS_LOG_TRACE("enter");
+
+    if (backend->read_pixels_make_current(backend, true)) {
+        uint8_t *src;
+
+        backend->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, backend->pbo);
+
+        src = backend->MapBuffer(GL_PIXEL_PACK_BUFFER_ARB, GL_READ_ONLY);
+
+        if (src) {
+            dst = item->start_cb(item->user_data,
+                                 item->width, item->height,
+                                 item->stride, item->format);
+
+            memcpy(dst, src, item->stride * item->height);
+
+            if (!backend->UnmapBuffer(GL_PIXEL_PACK_BUFFER_ARB)) {
+                VIGS_LOG_CRITICAL("glUnmapBuffer failed");
+            }
+        } else {
+            VIGS_LOG_CRITICAL("glMapBuffer failed");
+        }
+
+        backend->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, 0);
+
+        backend->read_pixels_make_current(backend, false);
+    }
+
+    item->end_cb(item->user_data, (dst != NULL), true);
+
+    g_free(item);
+}
+
 static void vigs_gl_backend_composite(struct vigs_surface *surface,
                                       const struct vigs_plane *planes,
                                       vigs_composite_start_cb start_cb,
@@ -1189,25 +1243,10 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
     GLfloat *vert_coords;
     GLfloat *tex_coords;
     const struct vigs_plane *sorted_planes[VIGS_MAX_PLANES];
+    uint32_t size = surface->stride * surface->ws_sfc->height;
+    struct vigs_gl_backend_read_pixels_work_item *item;
 
     VIGS_LOG_TRACE("enter");
-
-    gl_backend->read_pixels_make_current(gl_backend, true);
-
-    if (!gl_backend->is_gl_2 && !gl_backend->vao2) {
-        gl_backend->GenVertexArrays(1, &gl_backend->vao2);
-
-        if (!gl_backend->vao2) {
-            VIGS_LOG_CRITICAL("cannot create VAO");
-            exit(1);
-        }
-
-        gl_backend->BindVertexArray(gl_backend->vao2);
-    }
-
-    gl_backend->BindBuffer(GL_ARRAY_BUFFER, gl_backend->vbo);
-    gl_backend->Disable(GL_DEPTH_TEST);
-    gl_backend->Disable(GL_BLEND);
 
     if (!surface->ptr) {
         if (!ws_root_sfc->tex) {
@@ -1243,18 +1282,11 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
         }
     }
 
-    gl_backend->UseProgram(gl_backend->tex_prog_id);
-
-    /*
-     * NOTE: change viewport according to
-     * skin scale!
-     */
-    gl_backend->Viewport(0, 0,
-                         gl_root_sfc->base.ws_sfc->width,
-                         gl_root_sfc->base.ws_sfc->height);
-
-    gl_backend->UniformMatrix4fv(gl_backend->tex_prog_proj_loc, 1, GL_FALSE,
-                                 gl_root_sfc->ortho);
+    if (!vigs_gl_surface_setup_framebuffer(gl_root_sfc,
+                                           gl_backend->tex_prog_id,
+                                           gl_backend->tex_prog_proj_loc)) {
+        goto out;
+    }
 
     vigs_vector_resize(&gl_backend->v1, 0);
     vigs_vector_resize(&gl_backend->v2, 0);
@@ -1269,7 +1301,24 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
          * Root surface is scanout, upload it to texture.
          * Slow path.
          */
+
+        gl_backend->PixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        gl_backend->PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        gl_backend->PixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
+        gl_backend->PixelStorei(GL_UNPACK_SKIP_ROWS, 0);
+
+        gl_backend->BindTexture(GL_TEXTURE_2D, gl_root_sfc->tmp_tex);
+
+        gl_backend->TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
+                                  ws_root_sfc->base.base.width,
+                                  ws_root_sfc->base.base.height,
+                                  ws_root_sfc->tex_format,
+                                  ws_root_sfc->tex_type,
+                                  surface->ptr);
     }
+
+    gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                     GL_TEXTURE_2D, gl_root_sfc->tmp_tex, 0);
 
     if (!surface->ptr) {
         /*
@@ -1287,13 +1336,13 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
         vert_coords[11] = 0;
 
         tex_coords[6] = tex_coords[0] = 0;
-        tex_coords[7] = tex_coords[1] = 1;
+        tex_coords[7] =tex_coords[1] = 0;
         tex_coords[2] = 1;
-        tex_coords[3] = 1;
+        tex_coords[3] = 0;
         tex_coords[8] = tex_coords[4] = 1;
-        tex_coords[9] = tex_coords[5] = 0;
+        tex_coords[9] = tex_coords[5] = 1;
         tex_coords[10] = 0;
-        tex_coords[11] = 0;
+        tex_coords[11] = 1;
 
         gl_backend->BindTexture(GL_TEXTURE_2D, ws_root_sfc->tex);
 
@@ -1344,21 +1393,68 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
         vert_coords[11] = plane->dst_y + (int)plane->dst_size.h;
 
         tex_coords[6] = tex_coords[0] = (GLfloat)plane->src_rect.pos.x / src_w;
-        tex_coords[7] = tex_coords[1] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
+        tex_coords[7] = tex_coords[1] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
         tex_coords[2] = (GLfloat)(plane->src_rect.pos.x + plane->src_rect.size.w) / src_w;
-        tex_coords[3] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
+        tex_coords[3] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
         tex_coords[8] = tex_coords[4] = (GLfloat)(plane->src_rect.pos.x + plane->src_rect.size.w) / src_w;
-        tex_coords[9] = tex_coords[5] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
+        tex_coords[9] = tex_coords[5] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
         tex_coords[10] = (GLfloat)plane->src_rect.pos.x / src_w;
-        tex_coords[11] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
+        tex_coords[11] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
 
         gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
 
         vigs_gl_draw_tex_prog(gl_backend, 6);
     }
 
+    /*
+     * Now schedule asynchronous glReadPixels.
+     */
+
+    gl_backend->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, gl_backend->pbo);
+
+    if (size > gl_backend->pbo_size) {
+        gl_backend->pbo_size = size;
+        gl_backend->BufferData(GL_PIXEL_PACK_BUFFER_ARB,
+                               size,
+                               0,
+                               GL_STREAM_READ);
+    }
+
+    gl_backend->PixelStorei(GL_PACK_ALIGNMENT, 1);
+    gl_backend->ReadPixels(0, 0,
+                           surface->ws_sfc->width, surface->ws_sfc->height,
+                           ws_root_sfc->tex_format, ws_root_sfc->tex_type,
+                           NULL);
+
+    gl_backend->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, 0);
+
+    /*
+     * That's a tricky one, if we don't do this then it's not
+     * guaranteed that PBO will actually be updated by the time
+     * 'vigs_gl_backend_read_pixels_work' runs and since
+     * 'vigs_gl_backend_read_pixels_work' uses another OpenGL context
+     * we might get old results.
+     */
+    gl_backend->Finish();
+
+    item = g_malloc(sizeof(*item));
+
+    work_queue_item_init(&item->base, &vigs_gl_backend_read_pixels_work);
+
+    item->backend = gl_backend;
+
+    item->start_cb = start_cb;
+    item->end_cb = end_cb;
+    item->user_data = user_data;
+    item->width = surface->ws_sfc->width;
+    item->height = surface->ws_sfc->height;
+    item->stride = surface->stride;
+    item->format = surface->format;
+
+    work_queue_add_item(gl_backend->read_pixels_queue, &item->base);
+
 out:
-    gl_backend->read_pixels_make_current(gl_backend, false);
+    gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 static void vigs_gl_backend_batch_end(struct vigs_backend *backend)

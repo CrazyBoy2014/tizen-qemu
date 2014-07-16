@@ -540,11 +540,13 @@ static void vigs_server_update_display_work(struct work_queue_item *wq_item)
         /*
          * Composite root surface and planes.
          */
+        server->backend->batch_start(server->backend);
         server->backend->composite(root_sfc,
                                    &server->planes[0],
                                    &vigs_server_update_display_start_cb,
                                    &vigs_server_update_display_end_cb,
                                    server);
+        server->backend->batch_end(server->backend);
 
         root_sfc->is_dirty = false;
 
@@ -558,8 +560,6 @@ static void vigs_server_update_display_work(struct work_queue_item *wq_item)
                 server->planes[i].sfc->is_dirty = false;
             }
         }
-
-        vigs_server_update_display_end_cb(server, false, true);
     } else {
         /*
          * No changes, no-op.
@@ -775,7 +775,73 @@ void vigs_server_dispatch(struct vigs_server *server,
 
 bool vigs_server_update_display(struct vigs_server *server, int invalidate_cnt)
 {
+    bool updated = false;
+    uint32_t sfc_bpp;
+    uint32_t display_stride, display_bpp;
+    uint8_t *display_data;
+
+    qemu_mutex_lock(&server->capture_mutex);
+
+    if (!server->captured.data ||
+        (!server->captured.dirty && invalidate_cnt <= 0)) {
+        goto out;
+    }
+
     server->captured.dirty = false;
+    updated = true;
+
+    sfc_bpp = vigs_format_bpp(server->captured.format);
+
+    server->display_ops->resize(server->display_user_data,
+                                server->captured.width,
+                                server->captured.height);
+
+    display_stride = server->display_ops->get_stride(server->display_user_data);
+    display_bpp = server->display_ops->get_bpp(server->display_user_data);
+    display_data = server->display_ops->get_data(server->display_user_data);
+
+    if (sfc_bpp != display_bpp) {
+        VIGS_LOG_CRITICAL("bpp mismatch");
+        assert(false);
+        exit(1);
+    }
+
+    if (display_stride == server->captured.stride) {
+        switch (server->captured.format) {
+        case vigsp_surface_bgrx8888:
+        case vigsp_surface_bgra8888:
+            memcpy(display_data,
+                   server->captured.data,
+                   server->captured.height * display_stride);
+            break;
+        default:
+            assert(false);
+            VIGS_LOG_CRITICAL("unknown format: %d", server->captured.format);
+            exit(1);
+        }
+    } else {
+        uint32_t i;
+        uint8_t *src = server->captured.data;
+        uint8_t *dst = display_data;
+
+        for (i = 0; i < server->captured.height; ++i) {
+            switch (server->captured.format) {
+            case vigsp_surface_bgrx8888:
+            case vigsp_surface_bgra8888:
+                memcpy(dst, src, server->captured.width * sfc_bpp);
+                break;
+            default:
+                assert(false);
+                VIGS_LOG_CRITICAL("unknown format: %d", server->captured.format);
+                exit(1);
+            }
+            src += server->captured.stride;
+            dst += display_stride;
+        }
+    }
+
+out:
+    qemu_mutex_unlock(&server->capture_mutex);
 
     if (!server->is_capturing) {
         struct vigs_server_work_item *item;
@@ -791,5 +857,5 @@ bool vigs_server_update_display(struct vigs_server *server, int invalidate_cnt)
         work_queue_add_item(server->render_queue, &item->base);
     }
 
-    return true;
+    return updated;
 }
