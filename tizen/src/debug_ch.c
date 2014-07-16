@@ -247,7 +247,7 @@ static void debug_init(void)
     char *debug = NULL;
     FILE *fp = NULL;
     char *tmp = NULL;
-    int open_flags = O_RDWR | O_CREAT | O_TRUNC;
+    int open_flags = O_RDWR | O_CREAT | O_TRUNC | O_APPEND;
 
     if (nb_debug_options != -1) {
         return;  /* already initialized */
