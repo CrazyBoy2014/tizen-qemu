@@ -200,11 +200,13 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
 exec ./configure \
  --enable-werror \
  --audio-drv-list=alsa \
+ --enable-qt5 \
  --disable-vnc \
  --disable-pie \
  --enable-virtfs \
  --disable-xen \
  --enable-png \
+ --disable-sdl \
  $CONFIGURE_APPEND \
 ;;
 MINGW*)
