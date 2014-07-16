@@ -15,6 +15,16 @@ common-obj-$(CONFIG_CURSES) += curses.o
 common-obj-$(CONFIG_VNC) += $(vnc-obj-y)
 common-obj-$(CONFIG_GTK) += gtk.o x_keymap.o
 
+# by caramis
+common-obj-$(CONFIG_QT) += qt5.o
+common-obj-$(CONFIG_QT) += qt5_internal.o moc_qt5_internal.o
+
 $(obj)/sdl.o $(obj)/sdl_zoom.o $(obj)/sdl2.o: QEMU_CFLAGS += $(SDL_CFLAGS)
 
 $(obj)/gtk.o: QEMU_CFLAGS += $(GTK_CFLAGS) $(VTE_CFLAGS)
+
+$(obj)/qt5_internal.o: QEMU_CFLAGS += $(QT_CFLAGS)
+$(obj)/moc_qt5_internal.o: $(obj)/moc_qt5_internal.cpp
+$(obj)/moc_qt5_internal.cpp: $(obj)/qt5_internal.h
+	moc $< -o $@
+$(obj)/moc_qt5_internal.o: QEMU_CFLAGS += $(QT_CFLAGS)
