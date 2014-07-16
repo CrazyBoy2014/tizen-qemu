@@ -1,7 +1,9 @@
 #ifndef CONSOLE_H
 #define CONSOLE_H
 
+#ifndef __cplusplus
 #include "ui/qemu-pixman.h"
+#endif
 #include "qom/object.h"
 #include "qapi/qmp/qdict.h"
 #include "qemu/notify.h"
@@ -9,7 +11,7 @@
 #include "qapi-types.h"
 #include "qapi/error.h"
 
-#if defined(CONFIG_MARU) && !defined(CONFIG_USE_SHM)
+#if defined(CONFIG_MARU) && !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
 #define SDL_THREAD
 #endif
 
@@ -361,5 +363,8 @@ int index_from_key(const char *key);
 /* gtk.c */
 void early_gtk_display_init(void);
 void gtk_display_init(DisplayState *ds, bool full_screen, bool grab_on_hover);
+
+/* qt5.c */
+void qt5_display_init(DisplayState *ds, int full_screen);
 
 #endif
