@@ -2352,6 +2352,8 @@ static DisplayType select_display(const char *p)
         fprintf(stderr, "GTK support is disabled\n");
         exit(1);
 #endif
+    } else if (strstart(p, "qt", &opts)) {
+        display = DT_QT;
     } else if (strstart(p, "none", &opts)) {
         display = DT_NONE;
     } else {
@@ -2985,8 +2987,6 @@ out:
 }
 
 #ifdef CONFIG_MARU
-int use_qemu_display = 0; //0:use tizen qemu sdl, 1:use original qemu sdl
-
 // W/A for preserve larger continuous heap for RAM.
 extern void *preallocated_ram_ptr;
 extern int preallocated_ram_size;
@@ -4242,7 +4242,11 @@ int main(int argc, char **argv, char **envp)
 
     if (display_type == DT_DEFAULT && !display_remote) {
 #if defined(CONFIG_MARU)
+#if defined(CONFIG_SDL)
         display_type = DT_MARU;
+#elif defined(CONFIG_QT)
+        display_type = DT_QT;
+#endif
 #elif defined(CONFIG_GTK)
         display_type = DT_GTK;
 #elif defined(CONFIG_SDL) || defined(CONFIG_COCOA)
@@ -4591,6 +4595,11 @@ int main(int argc, char **argv, char **envp)
             set_emul_skin_enable(true);
         }
         start_skin();
+        break;
+#endif
+#if defined(CONFIG_QT)
+    case DT_QT:
+        qt5_display_init(ds, full_screen);
         break;
 #endif
 #endif
