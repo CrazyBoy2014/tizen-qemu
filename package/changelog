@@ -1,3 +1,6 @@
+* 2.0.19
+- Add O_APPEND flag
+== Munkyu Im <munkyu.im@samsung.com> 2014-07-17
 * 2.0.18
 - fix audio encoder feature.
 == Kitae Kim <kt920.kim@samsung.com> 2014-07-11
