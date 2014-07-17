@@ -204,6 +204,7 @@ exec ./configure \
  --disable-pie \
  --enable-virtfs \
  --disable-xen \
+ --enable-qt \
  $CONFIGURE_APPEND \
 ;;
 MINGW*)
