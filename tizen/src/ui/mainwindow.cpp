@@ -1,0 +1,126 @@
+#include <QtWidgets>
+
+#include "mainwindow.h"
+#include "displaywidget.h"
+#include "skinlayout.h"
+#include "skincontrollerview.h"
+
+MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
+    QWidget(parent)
+{
+    /* initialize */
+    this->uiInfo = uiInfo;
+
+    popupMenu = NULL;
+    skinView = NULL;
+    display = NULL;
+    conView = NULL;
+
+    /* windowing */
+    setWindowTitle("Emulator");
+    // TODO: app icon
+
+    //setStyleSheet("background:transparent;");
+    //setAttribute(Qt::WA_TranslucentBackground);
+    //setWindowFlags(Qt::FramelessWindowHint);
+
+    QHBoxLayout *winLayout = new QHBoxLayout(this);
+    winLayout->setMargin(0);
+    winLayout->setSpacing(0);
+
+    /* scene */
+    QGraphicsScene* skinScene = new QGraphicsScene(this);
+    //item->setFlags(QGraphicsItem::ItemIsMovable);
+    //item->setAttribute(Qt::WA_Hover);
+
+    /* view */
+    skinView = new SkinView(skinScene, this);
+    skinView->setStyleSheet("background: transparent");
+    skinView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    skinView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    //view->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+    winLayout->addWidget(skinView);
+
+    /* TODO */
+    if (uiInfo->controllerList.count() > 0) {
+        QGraphicsScene *conScene = new QGraphicsScene(this);
+        conView = new SkinControllerView(conScene, this);
+        conView->setStyleSheet("background: transparent");
+        conView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        conView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+        winLayout->addWidget(conView);
+    }
+
+    /* display */
+    display = new DisplayWidget(uiInfo->resolution, skinView);
+
+    /* popup menu */
+    popupMenu = new ContextMenu(this);
+
+    setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
+            SLOT(showContextMenu(const QPoint&)));
+}
+
+void MainWindow::showContextMenu(const QPoint& pos)
+{
+    QPoint globalPos = this->mapToGlobal(pos);
+    // for QAbstractScrollArea and derived classes you would use:
+    // QPoint globalPos = myWidget->viewport()->mapToGlobal(pos);
+
+    QAction* selectedItem = popupMenu->exec(globalPos);
+    if (selectedItem) {
+        //qDebug("%s", selectedItem->text().toLocal8Bit().data());
+    } else {
+        qDebug("do nothing");
+    }
+}
+
+inline UIState *MainWindow::getUIState()
+{
+    return &(uiInfo->uiState);
+}
+
+void MainWindow::rotate(int angle)
+{
+    qDebug("window rotate : %d", angle);
+
+    getUIState()->layoutAngle = angle;
+
+    skinView->rotate();
+    display->rotate(getUIState()->layoutAngle);
+}
+
+void MainWindow::scale(int scale)
+{
+    qDebug("window scale : %d", scale);
+
+    getUIState()->layoutScale = scale;
+
+    skinView->adjustSize();
+    display->scale(getUIState()->layoutScale);
+}
+
+void MainWindow::updateSkin() // TODO: temp
+{
+    setRegion(uiInfo->getLayout()->skinImg[SkinLayout::normal]);
+}
+
+void MainWindow::setRegion(QImage baseImage)
+{
+    qDebug("set region");
+
+    // TODO: remove border
+
+    QImage region = baseImage.createAlphaMask().scaled(
+                baseImage.width() * getUIState()->getScaleFactor(),
+                baseImage.height() * getUIState()->getScaleFactor());
+
+    setMask(QRegion(QBitmap(QPixmap::fromImage(region))));
+}
+
+MainWindow::~MainWindow()
+{
+    qDebug("destory main window");
+}
