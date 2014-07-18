@@ -32,13 +32,8 @@
 #define MARU_SHM_H_
 
 #include "ui/console.h"
+#include "maru_display.h"
 
-extern DisplayChangeListenerOps maru_dcl_ops;
-
-void maru_shm_init(uint64 swt_handle,
-    unsigned int display_width, unsigned int display_height,
-    bool blank_guide);
-void maru_shm_resize(void);
-void maru_shm_quit(void);
+void maru_shm_pre_init(MaruDisplayChangeListener *mdcl);
 
 #endif /* MARU_SHM_H_ */

@@ -27,6 +27,7 @@
  */
 
 #include "ui/console.h"
+#include "maru_display.h"
 #include "qt5_supplement.h"
 
 //static Notifier mouse_mode_notifier;
@@ -82,7 +83,7 @@ static const DisplayChangeListenerOps dcl_ops = {
     .dpy_cursor_define = qt5_mouse_define,
 };
 
-void qt5_display_init(DisplayState *ds, int full_screen)
+void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
 {
     int i;
 

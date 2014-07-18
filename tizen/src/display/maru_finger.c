@@ -30,7 +30,9 @@
 
 #include <math.h>
 #include <glib.h>
+
 #include <SDL.h>
+
 #include "maru_finger.h"
 #include "emul_state.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
@@ -228,16 +230,6 @@ void init_multi_touch_state(void)
         finger_point_size_half, mts->finger_point_outline_color);
 
     mts->finger_point_surface = (void *)point;
-}
-
-void set_multi_touch_enable(int enable)
-{
-    get_emul_multi_touch_state()->multitouch_enable = enable;
-}
-
-int get_multi_touch_enable(void)
-{
-    return get_emul_multi_touch_state()->multitouch_enable;
 }
 
 int add_finger_point(int origin_x, int origin_y, int x, int y)

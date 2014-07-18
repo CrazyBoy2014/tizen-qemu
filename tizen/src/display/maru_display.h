@@ -31,7 +31,20 @@
 #ifndef __MARU_DISPLAY_H__
 #define __MARU_DISPLAY_H__
 
+#include "sysemu/sysemu.h"
 #include "ui/console.h"
+
+typedef struct {
+    void (*surface_init)(uint64 swt_handle,
+            unsigned int display_width, unsigned int display_height,
+            bool blank_guide);
+    void (*fini)(void);
+
+    void (*resize)(void);
+    void (*update)(void);
+    void (*set_invalidate)(bool);
+    void (*set_interpolation)(bool);
+} MaruDisplayChangeListener;
 
 typedef struct MaruScreenShot {
     unsigned char *pixels;
@@ -39,16 +52,26 @@ typedef struct MaruScreenShot {
     bool ready;
 } MaruScreenShot;
 
-void maru_display_init(DisplayState *ds);
+void maru_display_init(DisplayState *ds, DisplayType display_type, int full_screen);
 void maru_display_resize(void);
 void maru_display_update(void);
-void maru_display_invalidate(bool on);
-void maru_display_interpolation(bool on);
+void maru_display_set_invalidate(bool on);
+void maru_display_set_interpolation(bool on);
+
 void maru_ds_surface_init(uint64 swt_handle,
     unsigned int display_width, unsigned int display_height,
     bool blank_guide);
 
 MaruScreenShot *get_screenshot(void);
 void save_screenshot(DisplaySurface *surface);
+
+// maru_sdl
+void maru_sdl_pre_init(MaruDisplayChangeListener *mdcl);
+
+// maru_shm
+void maru_shm_pre_init(MaruDisplayChangeListener *mdcl);
+
+// maru_qt
+void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen);
 
 #endif /* __MARU_DISPLAY_H__ */
