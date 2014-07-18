@@ -4,3 +4,5 @@ obj-y += yagl_egl_offscreen_ts.o
 obj-y += yagl_egl_offscreen_display.o
 obj-y += yagl_egl_offscreen_context.o
 obj-y += yagl_egl_offscreen_surface.o
+
+$(obj)/*.o: QEMU_CFLAGS += -I$(SRC_PATH)/hw/yagl -I$(SRC_PATH)/hw/yagl/yagl_inc

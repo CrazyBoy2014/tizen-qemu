@@ -1,3 +1,4 @@
 # GLES onscreen driver
 obj-y += yagl_gles_onscreen.o
 
+$(obj)/*.o: QEMU_CFLAGS += -I$(SRC_PATH)/hw/yagl -I$(SRC_PATH)/hw/yagl/yagl_inc
