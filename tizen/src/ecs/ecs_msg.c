@@ -54,9 +54,7 @@
 #include "qmp-commands.h"
 
 #include "ecs.h"
-#ifndef CONFIG_USE_SHM
 #include "display/maru_finger.h"
-#endif
 
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "hw/virtio/maru_virtio_sensor.h"
@@ -523,13 +521,9 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         }
     } else if (!strncmp(cmd, "TGesture", strlen("TGesture"))) {
         /* release multi-touch */
-#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
         if (get_multi_touch_enable() != 0) {
             clear_finger_slot(false);
         }
-#else
-        // TODO:
-#endif
 
         if (data == NULL) {
             ERR("touch gesture data is NULL\n");

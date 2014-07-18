@@ -1,5 +1,3 @@
-QEMU_CFLAGS += -I$(SRC_PATH)/hw/yagl -I$(SRC_PATH)/hw/yagl/yagl_inc
-
 obj-y += yagl_device.o
 obj-y += yagl_log.o
 obj-y += yagl_process.o
