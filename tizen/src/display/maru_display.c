@@ -29,21 +29,14 @@
 
 
 #include "emulator.h"
-#include "emulator_common.h"
 #include "maru_display.h"
 #include "debug_ch.h"
-
-#ifndef CONFIG_USE_SHM
-#ifdef CONFIG_SDL
-#include "maru_sdl.h"
-#endif
-#else
-#include "maru_shm.h"
-#endif
 
 MULTI_DEBUG_CHANNEL(tizen, display);
 
 MaruScreenShot* screenshot = NULL;
+
+static MaruDisplayChangeListener *mdcl;
 
 static void maru_display_fini(void)
 {
@@ -51,13 +44,9 @@ static void maru_display_fini(void)
 
     g_free(screenshot);
 
-#ifndef CONFIG_USE_SHM
-#ifdef CONFIG_SDL
-    maru_sdl_quit();
-#endif
-#else
-    maru_shm_quit();
-#endif
+    if (mdcl->fini) {
+        mdcl->fini();
+    }
 }
 
 static void maru_display_notify_exit(Notifier *notifier, void *data) {
@@ -66,93 +55,80 @@ static void maru_display_notify_exit(Notifier *notifier, void *data) {
 static Notifier maru_display_exit = { .notify = maru_display_notify_exit };
 
 //TODO: interface
-void maru_display_init(DisplayState *ds)
+void maru_display_init(DisplayState *ds, DisplayType display_type, int full_screen)
 {
     INFO("init qemu display\n");
 
-#ifndef CONFIG_USE_SHM
+    mdcl = g_malloc0(sizeof(MaruDisplayChangeListener));
+
+    switch (display_type) {
 #ifdef CONFIG_SDL
-    maru_sdl_pre_init();
+    case DT_MARU_SDL:
+        maru_sdl_pre_init(mdcl);
+        break;
 #endif
-#else
-    /* do nothing */
+#ifdef CONFIG_USE_SHM
+    case DT_MARU_SHM:
+        maru_shm_pre_init(mdcl);
+        break;
 #endif
-
-    /*  graphics context information */
-    DisplayChangeListener *dcl;
-
-    dcl = g_malloc0(sizeof(DisplayChangeListener));
-#if defined(CONFIG_USE_SHM) || defined(CONFIG_SDL)
-    //FIXME
-    dcl->ops = &maru_dcl_ops;
+#ifdef CONFIG_QT
+    case DT_MARU_QT:
+        maru_qt5_display_init(mdcl, full_screen);
+        break;
 #endif
-    register_displaychangelistener(dcl);
+    default:
+        ERR("can not enter here.\n");
+        // can not enter here...
+        break;
+    }
 
+    //register_displaychangelistener(mdcl->dcl);
     screenshot = g_malloc0(sizeof(MaruScreenShot));
     screenshot->pixels = NULL;
     screenshot->request = false;
     screenshot->ready = false;
 
     emulator_add_exit_notifier(&maru_display_exit);
+    INFO("init qemu display 3\n");
 }
 
 void maru_display_resize(void)
 {
-#ifndef CONFIG_USE_SHM
-#ifdef CONFIG_SDL
-    maru_sdl_resize();
-#endif
-#else
-    maru_shm_resize();
-#endif
+    if (mdcl->resize) {
+        mdcl->resize();
+    }
 }
 
 void maru_display_update(void)
 {
-#ifndef CONFIG_USE_SHM
-#ifdef CONFIG_SDL
-    maru_sdl_update();
-#endif
-#else
-    /* do nothing */
-#endif
+    if (mdcl->update) {
+        mdcl->update();
+    }
 }
 
-void maru_display_invalidate(bool on)
+void maru_display_set_invalidate(bool on)
 {
-#ifndef CONFIG_USE_SHM
-#ifdef CONFIG_SDL
-    maru_sdl_invalidate(on);
-#endif
-#else
-    /* do nothing */
-#endif
+    if (mdcl->set_invalidate) {
+        mdcl->set_invalidate(on);
+    }
 }
 
-void maru_display_interpolation(bool on)
+void maru_display_set_interpolation(bool on)
 {
-#ifndef CONFIG_USE_SHM
-#ifdef CONFIG_SDL
-    maru_sdl_interpolation(on);
-#endif
-#else
-    /* do nothing */
-#endif
+    if (mdcl->set_interpolation) {
+        mdcl->set_interpolation(on);
+    }
 }
 
 void maru_ds_surface_init(uint64 swt_handle,
     unsigned int display_width, unsigned int display_height,
     bool blank_guide)
 {
-#ifndef CONFIG_USE_SHM
-#ifdef CONFIG_SDL
-    maru_sdl_init(swt_handle,
-        display_width, display_height, blank_guide);
-#endif
-#else
-    maru_shm_init(swt_handle,
-        display_width, display_height, blank_guide);
-#endif
+    if (mdcl->surface_init) {
+        mdcl->surface_init(swt_handle, display_width,
+                display_height, blank_guide);
+    }
 }
 
 MaruScreenShot *get_screenshot(void)

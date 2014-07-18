@@ -4,3 +4,5 @@ obj-y += yagl_gles_api_ps.o
 obj-y += yagl_gles_api_ts.o
 obj-y += yagl_gles_calls.o
 obj-y += yagl_host_gles_calls.o
+
+$(obj)/*.o: QEMU_CFLAGS += -I$(SRC_PATH)/hw/yagl -I$(SRC_PATH)/hw/yagl/yagl_inc

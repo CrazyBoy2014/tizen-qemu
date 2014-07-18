@@ -1,2 +1,4 @@
 # EGL GLX driver
 obj-y += yagl_egl_glx.o
+
+$(obj)/*.o: QEMU_CFLAGS += -I$(SRC_PATH)/hw/yagl -I$(SRC_PATH)/hw/yagl/yagl_inc
