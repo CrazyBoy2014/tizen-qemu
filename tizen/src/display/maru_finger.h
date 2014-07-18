@@ -34,6 +34,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "config-host.h"
+
 /* definitions relating to multi-touch */
 #define MAX_FINGER_CNT 10
 #define DEFAULT_FINGER_POINT_SIZE 32
@@ -63,7 +65,16 @@ typedef struct MultiTouchState {
 
 void init_multi_touch_state(void);
 void set_multi_touch_enable(int enable);
+#ifdef CONFIG_SDL
 int get_multi_touch_enable(void);
+#else
+int get_multi_touch_enable(void);
+
+int get_multi_touch_enable(void)
+{
+    return 0;
+}
+#endif
 FingerPoint *get_finger_point_from_slot(int index);
 FingerPoint *get_finger_point_search(int x, int y);
 int add_finger_point(int origin_x, int origin_y, int x, int y);
