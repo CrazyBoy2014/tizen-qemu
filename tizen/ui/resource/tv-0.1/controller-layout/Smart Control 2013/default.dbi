@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<KeyWindowUI xmlns="http://www.tizen.org/emulator/skin/keywindow/dbi" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<dbi_version>2.2</dbi_version>
+	<imageList>
+		<mainImage>smart_control_2013.png</mainImage>
+		<keyPressedImage>smart_control_2013_pressed.png</keyPressedImage>
+	</imageList>
+	<keyMapList>
+		<keyMap>
+			<region left="18" top="14" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>116</keyCode>
+				<keyName>KEY_POWER</keyName>
+			</eventInfo>
+			<tooltip>Power</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="18" top="70" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>68</keyCode>
+				<keyName>KEY_VOLUMEUP</keyName>
+			</eventInfo>
+			<tooltip>Volume_Up</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="18" top="126" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>67</keyCode>
+				<keyName>KEY_VOLUMEDOWN</keyName>
+			</eventInfo>
+			<tooltip>Volume_Down</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="76" top="70" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>66</keyCode>
+				<keyName>KEY_MUTE</keyName>
+			</eventInfo>
+			<tooltip>Mute</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="76" top="126" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>140</keyCode>
+				<keyName>more</keyName>
+			</eventInfo>
+			<tooltip>more</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="134" top="70" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>88</keyCode>
+				<keyName>KEY_CHANNELUP</keyName>
+			</eventInfo>
+			<tooltip>Channel_Up</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="134" top="126" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>87</keyCode>
+				<keyName>KEY_CHANNELDOWN</keyName>
+			</eventInfo>
+			<tooltip>Channel_Down</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="28" top="173" width="144" height="25"/>
+			<eventInfo>
+				<keyCode></keyCode>
+				<keyName>up_ridge</keyName>
+			</eventInfo>
+			<tooltip>touch</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="12" top="173" width="16" height="176"/>
+			<eventInfo>
+				<keyCode></keyCode>
+				<keyName>left_ridge</keyName>
+			</eventInfo>
+			<tooltip>touch</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="172" top="173" width="16" height="176"/>
+			<eventInfo>
+				<keyCode></keyCode>
+				<keyName>right_ridge</keyName>
+			</eventInfo>
+			<tooltip>touch</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="28" top="316" width="144" height="17"/>
+			<eventInfo>
+				<keyCode></keyCode>
+				<keyName>down_ridge</keyName>
+			</eventInfo>
+			<tooltip>touch</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="28" top="198" width="144" height="118"/>
+			<eventInfo>
+				<keyCode></keyCode>
+				<keyName>touch</keyName>
+			</eventInfo>
+			<tooltip>touch</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="28" top="333" width="73" height="16"/>
+			<eventInfo>
+				<keyCode>184</keyCode>
+				<keyName>recommend</keyName>
+			</eventInfo>
+			<tooltip>recommend</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="101" top="333" width="71" height="16"/>
+			<eventInfo>
+				<keyCode>217</keyCode>
+				<keyName>KEY_SEARCH</keyName>
+			</eventInfo>
+			<tooltip>search</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="18" top="386" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>1</keyCode>
+				<keyName>KEY_BACK</keyName>
+			</eventInfo>
+			<tooltip>Back</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="77" top="384" width="44" height="44"/>
+			<eventInfo>
+				<keyCode>63</keyCode>
+				<keyName>KEY_HOME</keyName>
+			</eventInfo>
+			<tooltip>Smart_Home</tooltip>
+		</keyMap>
+	</keyMapList>
+	<hover>
+		<color B="255" G="255" R="255" />
+	</hover>
+</KeyWindowUI>
