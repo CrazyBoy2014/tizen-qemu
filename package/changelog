@@ -1,3 +1,6 @@
+* 2.0.20
+- improve error handling in encoding_audio function.
+== Kitae Kim <kt920.kim@samsung.com> 2014-07-21
 * 2.0.19
 - Add O_APPEND flag
 == Munkyu Im <munkyu.im@samsung.com> 2014-07-17
