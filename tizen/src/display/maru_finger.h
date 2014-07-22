@@ -34,6 +34,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "config-host.h"
+
 /* definitions relating to multi-touch */
 #define MAX_FINGER_CNT 10
 #define DEFAULT_FINGER_POINT_SIZE 32
@@ -62,8 +64,7 @@ typedef struct MultiTouchState {
 
 
 void init_multi_touch_state(void);
-void set_multi_touch_enable(int enable);
-int get_multi_touch_enable(void);
+
 FingerPoint *get_finger_point_from_slot(int index);
 FingerPoint *get_finger_point_search(int x, int y);
 int add_finger_point(int origin_x, int origin_y, int x, int y);
@@ -71,7 +72,12 @@ int add_finger_point(int origin_x, int origin_y, int x, int y);
 void maru_finger_processing_1(int touch_type, int origin_x, int origin_y, int x, int y);
 void maru_finger_processing_2(int touch_type, int origin_x, int origin_y, int x, int y);
 int rearrange_finger_points(int lcd_w, int lcd_h, double scale_factor, int rotaton_type);
+#ifdef CONFIG_SDL
 void clear_finger_slot(bool keep_enable);
+#else
+// FIXME: should be display independant...
+static void __attribute__((unused)) clear_finger_slot(bool keep_enable) {}
+#endif
 void cleanup_multi_touch_state(void);
 
 

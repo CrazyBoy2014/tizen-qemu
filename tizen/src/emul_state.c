@@ -269,6 +269,17 @@ MultiTouchState *get_emul_multi_touch_state(void)
     return &(_emul_state.qemu_mts);
 }
 
+void set_multi_touch_enable(int enable)
+{
+    _emul_state.qemu_mts.multitouch_enable = enable;
+}
+
+int get_multi_touch_enable(void)
+{
+    return _emul_state.qemu_mts.multitouch_enable;
+}
+
+
 /* retrieves the status of the host lock key */
 int get_host_lock_key_state(int key)
 {

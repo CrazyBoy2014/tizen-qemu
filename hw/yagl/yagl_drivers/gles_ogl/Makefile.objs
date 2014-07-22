@@ -1,2 +1,4 @@
 # GLES OpenGL driver
 obj-y += yagl_gles_ogl.o
+
+$(obj)/%.o: QEMU_CFLAGS += -I$(SRC_PATH)/hw/yagl -I$(SRC_PATH)/hw/yagl/yagl_inc

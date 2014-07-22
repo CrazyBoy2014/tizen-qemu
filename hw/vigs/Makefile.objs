@@ -1,6 +1,4 @@
 # VIGS
-QEMU_CFLAGS += -I$(SRC_PATH)/hw/vigs/vigs_inc
-
 obj-y += vigs_log.o
 obj-y += vigs_device.o
 libs_softmmu += $(GLX_LIBS)

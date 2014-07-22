@@ -147,11 +147,15 @@ int get_emul_ecs_port(void);
 
 int get_emulator_condition(void);
 short get_emul_rotation(void);
-MultiTouchState *get_emul_multi_touch_state(void);
 int get_host_lock_key_state(int key);
 int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
 char* get_emul_vm_name(void);
+
+/* multi-touch */
+MultiTouchState *get_emul_multi_touch_state(void);
+void set_multi_touch_enable(int enable);
+int get_multi_touch_enable(void);
 
 #endif /* __EMUL_STATE_H__ */
