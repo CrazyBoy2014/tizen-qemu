@@ -391,8 +391,9 @@ static bool msgproc_tethering_event_msg(Tethering__EventMsg *msg)
         break;
     case TETHERING__EVENT_MSG__TYPE__TERMINATE:
         break;
+
     default:
-        LOG_TRACE("invalid event_msg type\n");
+        LOG_WARNING("invalid event_msg type\n");
         ret = false;
         break;
     }
@@ -559,7 +560,7 @@ static void tethering_io_handler(void *opaque)
 
 #if 0
         if (payloadsize > to_read_bytes) {
-            LOG_TRACE("invalid payload size: %d\n", payloadsize);
+            LOG_INFO("invalid payload size: %d\n", payloadsize);
             return;
         }
 #endif
@@ -607,7 +608,7 @@ static int start_tethering_socket(const char *ipaddress, int port)
     gchar serveraddr[32] = { 0, };
     int sock = -1;
     int ret = 0;
-
+    // int connection_errno = 0;
 
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port); // i.e. 1234
@@ -637,10 +638,40 @@ static int start_tethering_socket(const char *ipaddress, int port)
     qemu_set_nonblock(sock);
 
     set_tethering_connection_status(CONNECTING);
+
+    while (1) {
+       ret = connect(sock, (struct sockaddr *)&addr, sizeof(addr));
+
+       if (ret == 0) {
+            LOG_INFO("tethering socket is connected.\n");
+            break;
+        } else {
+            int connection_errno = socket_error();
+
+            if (connection_errno == EINPROGRESS) {
+                LOG_INFO("connection is progressing\n");
+                continue;
+            } else if (connection_errno == EALREADY) {
+                ret = 0;
+                LOG_INFO("a previous connection has not yet been completed\n");
+                continue;
+            } else if (connection_errno == EISCONN) {
+                ret = 0;
+                LOG_INFO("connection is already connected\n");
+                break;
+            } else {
+                perror("connect failure");
+                ret = -connection_errno;
+            }
+        }
+    }
+
+#if 0
     do {
         if (connect(sock, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
             perror("connect failure");
             ret = -socket_error();
+            // INFO("socket connection is progressing!! ret %d\n", ret);
         } else {
             LOG_INFO("tethering socket is connected.\n");
             ret = 0;
@@ -649,7 +680,7 @@ static int start_tethering_socket(const char *ipaddress, int port)
         }
         LOG_TRACE("ret: %d\n", ret);
     } while (ret == -EINPROGRESS);
-
+#endif
     if (ret < 0 && ret != -EISCONN) {
         if (ret == -ECONNREFUSED) {
             LOG_INFO("socket connection is refused\n");
@@ -667,6 +698,8 @@ static void end_tethering_socket(int sockfd)
 {
     int status = TETHERING__STATE__DISABLED;
 
+    LOG_TRACE("enter: %s\n", __func__);
+
     if (closesocket(sockfd) < 0) {
         perror("closesocket failure");
         return;
@@ -678,6 +711,8 @@ static void end_tethering_socket(int sockfd)
     set_tethering_connection_status(DISCONNECTED);
     set_tethering_sensor_status(status);
     set_tethering_touch_status(status);
+
+    LOG_TRACE("leave: %s\n", __func__);
 }
 
 #if 0
