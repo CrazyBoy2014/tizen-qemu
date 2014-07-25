@@ -22,18 +22,21 @@ public:
     explicit MainWindow(UIInformation *uiInfo, QWidget *parent = 0);
     ~MainWindow();
 
-    UIState *getUIState();
+    UIState* getUIState(void);
     void rotate(int angle);
     void scale(int scale);
 
     UIInformation *uiInfo;
-
+    QLabel *getLabel();
+    QImage *image;
 public slots:
     void showContextMenu(const QPoint& pos);
 
 protected:
     void updateSkin();
     void setRegion(QImage baseImage);
+    void closeEvent(QCloseEvent *);
+    QLabel *label;
 
 private:
     /* windowing */
