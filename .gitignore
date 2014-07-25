@@ -132,3 +132,4 @@ fsdev/virtfs-proxy-helper
 check-hax
 check-cam
 moc_*.cpp
+qrc_*.cpp

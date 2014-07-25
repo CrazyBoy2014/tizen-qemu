@@ -1,0 +1,13 @@
+obj-$(CONFIG_QT) += aboutdialog.o moc_aboutdialog.o
+obj-$(CONFIG_QT) += detailedinfodialog.o moc_detailedinfodialog.o
+obj-$(CONFIG_QT) += contextmenu.o moc_contextmenu.o
+
+$(obj)/moc_aboutdialog.o: $(obj)/moc_aboutdialog.cpp
+$(obj)/moc_aboutdialog.cpp: $(obj)/aboutdialog.h
+	moc $< -o $@
+$(obj)/moc_detailedinfodialog.o: $(obj)/moc_detailedinfodialog.cpp
+$(obj)/moc_detailedinfodialog.cpp: $(obj)/detailedinfodialog.h
+	moc $< -o $@
+$(obj)/moc_contextmenu.o: $(obj)/moc_contextmenu.cpp
+$(obj)/moc_contextmenu.cpp: $(obj)/contextmenu.h
+	moc $< -o $@
