@@ -31,6 +31,18 @@
 
 #ifdef __cplusplus
 #include <QtWidgets>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQmlProperty>
+#include <QtQuick/QQuickItem>
+#include <QtQuick/QQuickWindow>
+
+#include "mainwindow.h"
+#include "uiinformation.h"
+#include "hardwarekey.h"
+#include "xml/hardwarekeytype.h"
+#include "xml/keylisttype.h"
+#include "xml/layouttype.h"
 
 class QT5Console : public QWidget
 {
