@@ -2087,7 +2087,7 @@ fi
 qtversion=""
 if test "$qt" != "no"; then
     if test "$qtabi" = "5.0" ; then
-        qtpackage="Qt5Widgets"
+        qtpackage="Qt5Widgets Qt5Qml Qt5OpenGL"
         qtversion="5.0.0"
 
         if $pkg_config --exists "$qtpackage >= $qtversion"; then
