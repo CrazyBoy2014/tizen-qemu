@@ -36,7 +36,6 @@ void DisplayWidget::update()
 void DisplayWidget::paintEvent(QPaintEvent *event)
 {
     /* temporary */
-
     QPainter painter;
     painter.begin(this);
     painter.setRenderHint(QPainter::Antialiasing);
