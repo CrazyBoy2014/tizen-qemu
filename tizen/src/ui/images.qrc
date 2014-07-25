@@ -1,7 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file>icons/emulator_icon.ico</file>
-        <file>icons/shell.png</file>
-    </qresource>
-    <qresource prefix="/images"/>
-</RCC>

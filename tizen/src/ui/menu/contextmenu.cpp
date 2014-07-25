@@ -5,6 +5,10 @@
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
 
+#ifdef CONFIG_MARU
+extern "C" void shutdown_qemu_gracefully(void);
+#endif
+
 ContextMenu::ContextMenu(QWidget *parent) :
     QMenu(parent)
 {
@@ -177,7 +181,7 @@ void ContextMenu::slotShell()
     QString command = "/usr/bin/gnome-terminal";
     QStringList arguments;
 
-    QString sdbPath = "/home/giwoongkim/tizen-sdk/tools/sdb";
+    QString sdbPath = "~/tizen-sdk/tools/sdb";
     arguments << "-x" << sdbPath << "shell";
 
     QProcess *terminal = new QProcess(this);
@@ -196,6 +200,27 @@ void ContextMenu::slotForceClose()
 {
     qDebug("force close");
 
+    QMessageBox *msg = new QMessageBox();
+    QMessageBox::StandardButton *reply = new QMessageBox::StandardButton();
+    *reply = msg->question((QWidget *)this->parent(), "Emulator",
+        "If you force stop an emulator, it may cause some problems.\n"
+        "Are you sure you want to continue?",
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::Yes);
+
+    if (*reply == QMessageBox::Yes) {
+        qDebug() << "exit!";
+#ifdef CONFIG_MARU
+        /* force close */
+        shutdown_qemu_gracefully();
+#endif
+//        MainWindow *win = (MainWindow *)this->parent();
+//        win->~MainWindow();
+    } else {
+        qDebug() << "cancel";
+    }
+
+/*
     QMessageBox::StandardButton reply;
     reply = QMessageBox::question((QWidget *)this->parent(), "Emulator",
         "If you force stop an emulator, it may cause some problems.\n"
@@ -208,13 +233,12 @@ void ContextMenu::slotForceClose()
     } else {
         qDebug() << "cancel";
     }
+*/
 }
 
 void ContextMenu::slotClose()
 {
     qDebug("close");
-
-    QApplication::exit();
 }
 
 ContextMenu::~ContextMenu()

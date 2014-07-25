@@ -1,0 +1,30 @@
+TIZEN_UI = $(SRC_PATH)/tizen/src/ui
+QEMU_CFLAGS += -fPIC $(QT_CFLAGS) -I$(TIZEN_UI) -DCONFIG_MARU
+
+$(TIZEN_UI)/qrc_resource.o: $(TIZEN_UI)/qrc_resource.cpp
+$(TIZEN_UI)/qrc_resource.cpp:
+	rcc -name resource $(TIZEN_UI)/resource/resource.qrc -o $(TIZEN_UI)/qrc_resource.cpp
+
+obj-$(CONFIG_QT) += controllerlayout.o
+obj-$(CONFIG_QT) += displaywidget.o moc_displaywidget.o
+obj-$(CONFIG_QT) += hardwarekey.o
+obj-$(CONFIG_QT) += mainwindow.o moc_mainwindow.o
+obj-$(CONFIG_QT) += skinbezelitem.o
+obj-$(CONFIG_QT) += skincontrollerview.o
+obj-$(CONFIG_QT) += skinkeyitem.o
+obj-$(CONFIG_QT) += skinlayout.o
+obj-$(CONFIG_QT) += skinview.o
+obj-$(CONFIG_QT) += uiinformation.o
+obj-$(CONFIG_QT) += uistate.o
+obj-$(CONFIG_QT) += qrc_resource.o
+
+obj-$(CONFIG_QT) += xml/
+
+obj-$(CONFIG_QT) += menu/
+
+$(obj)/moc_displaywidget.o: $(obj)/moc_displaywidget.cpp
+$(obj)/moc_displaywidget.cpp: $(obj)/displaywidget.h
+	moc $< -o $@
+$(obj)/moc_mainwindow.o: $(obj)/moc_mainwindow.cpp
+$(obj)/moc_mainwindow.cpp: $(obj)/mainwindow.h
+	moc $< -o $@
