@@ -1,12 +1,15 @@
 # for TIZEN emulator, MARU board
 
-QEMU_CFLAGS += -I$(SRC_PATH)/tizen/src
+QEMU_CFLAGS += -I$(SRC_PATH)/tizen/src -I/usr/include/qt5/QtQml -I/usr/include/qt5/QtGui -I$(SRC_PATH)/tizen/src/ui -I/usr/include/qt5/QtOpenGL -I/usr/include/qt5/QtWidgets -I/usr/include/qt5/QtCore -I/usr/include/qt5
 
 # emulator base
 obj-y += emulator.o emulator_legacy.o emulator_options.o emul_state.o
 
 # utils
 obj-y += util/
+
+# ui
+obj-y += ui/
 
 # maru display
 obj-y += display/
