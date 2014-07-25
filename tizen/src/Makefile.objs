@@ -8,6 +8,9 @@ obj-y += emulator.o emulator_legacy.o emulator_options.o emul_state.o
 # utils
 obj-y += util/
 
+# ui
+obj-y += ui/
+
 # maru display
 obj-y += display/
 
