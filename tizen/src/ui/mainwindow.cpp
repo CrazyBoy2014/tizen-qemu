@@ -5,9 +5,18 @@
 #include "skinlayout.h"
 #include "skincontrollerview.h"
 
+#ifdef CONFIG_MARU
+extern "C" void shutdown_qemu_gracefully(void);
+#endif
+
 MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
 {
+    label = new QLabel();
+    label->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    label->setAlignment(Qt::AlignCenter);
+    label->setFixedSize(720 / 2, 1280 / 2);
+
     /* initialize */
     this->uiInfo = uiInfo;
 
@@ -63,6 +72,11 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
             SLOT(showContextMenu(const QPoint&)));
 }
 
+QLabel *MainWindow::getLabel()
+{
+    return label;
+}
+
 void MainWindow::showContextMenu(const QPoint& pos)
 {
     QPoint globalPos = this->mapToGlobal(pos);
@@ -77,7 +91,7 @@ void MainWindow::showContextMenu(const QPoint& pos)
     }
 }
 
-inline UIState *MainWindow::getUIState()
+UIState *MainWindow::getUIState()
 {
     return &(uiInfo->uiState);
 }
@@ -123,4 +137,21 @@ void MainWindow::setRegion(QImage baseImage)
 MainWindow::~MainWindow()
 {
     qDebug("destory main window");
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    int r = QMessageBox::warning(this,
+                                 "Warning!",
+                                 "Do you really want to quit this program?",
+                                 QMessageBox::Yes | QMessageBox::Default,
+                                 QMessageBox::No);
+    if (r == QMessageBox::Yes) {
+#ifdef CONFIG_MARU
+        /* force close */
+        shutdown_qemu_gracefully();
+#endif
+    } else {
+        event->ignore();
+    }
 }
