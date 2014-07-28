@@ -8,8 +8,8 @@ void do_mouse_event(int button_type, int event_type,
     int origin_x, int origin_y, int x, int y, int z);
 }
 
-DisplayWidget::DisplayWidget(QSize resolution, QWidget *parent) :
-    QGLWidget(QGLFormat(QGL::SampleBuffers), parent)
+DisplayWidget::DisplayWidget(QSize resolution, QGLContext *context, QWidget *parent) :
+    QGLWidget(context, parent)
 {
     /* initialize */
     // TODO: compare display region with resolution
@@ -21,51 +21,13 @@ DisplayWidget::DisplayWidget(QSize resolution, QWidget *parent) :
     elapsed = 0;
 
     //setAutoFillBackground(false);
+
+    setAutoBufferSwap(false);
 }
 
 void DisplayWidget::initializeGL()
 {
     qDebug("initialize GL");
-
-    QTimer *timer = new QTimer(this);
-    connect(timer, SIGNAL(timeout()), this, SLOT(update()));
-    timer->start(300);
-}
-
-void DisplayWidget::update()
-{
-    elapsed += 100;
-    repaint();
-}
-
-void DisplayWidget::paintEvent(QPaintEvent *event)
-{
-    /* temporary */
-
-    QPainter painter;
-    painter.begin(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-
-    painter.fillRect(event->rect(), QBrush(QColor(255, 255, 255)));
-    painter.translate(size().width() / 2, size().height() / 2);
-
-    painter.scale(scaleFactor, scaleFactor);
-    painter.rotate(rotateAngle);
-
-    /* drawing */
-    painter.save();
-    painter.rotate(elapsed * 0.030);
-
-    for (int i = 0; i < 11; ++i) {
-        painter.rotate(30);
-        qreal circleRadius = 20;
-        painter.drawEllipse(QRect(120, -circleRadius, circleRadius * 2, circleRadius * 2));
-    }
-    painter.restore();
-
-    painter.drawText(QRect(0, 0, 50, 50), Qt::AlignCenter, "Tizen");
-
-    painter.end();
 }
 
 void DisplayWidget::rotate(int angle)

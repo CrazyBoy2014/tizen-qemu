@@ -48,11 +48,13 @@ private:
 #ifdef __cplusplus
 extern "C" {
 #endif
+void qt5_early_prepare(void);
 void qt5_prepare(void);
 
 void qt5_update_internal(void *data, int width, int height);
 void qt5_switch_internal(void);
-void qt5_refresh_internal(void);
+void qt5_pre_refresh_internal(void);
+void qt5_post_refresh_internal(void);
 #ifdef __cplusplus
 }
 #endif
