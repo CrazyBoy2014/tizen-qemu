@@ -1,5 +1,7 @@
 #include "skinkeyitem.h"
 
+extern "C" void do_hw_key_event(int event_type, int keycode);
+
 SkinKeyItem::SkinKeyItem(QImage pressedImg, HardwareKey *key, QGraphicsItem *parent) :
     QGraphicsRectItem(key->region, parent)
 {
@@ -23,6 +25,8 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
     pen.setColor(Qt::transparent);
 
     update();
+
+    do_hw_key_event(KEY_PRESSED, key->keycode);
 }
 
 void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
@@ -33,6 +37,8 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
     isPressed = false;
 
     update();
+
+    do_hw_key_event(KEY_RELEASED, key->keycode);
 }
 
 void SkinKeyItem::hoverEnterEvent(QGraphicsSceneHoverEvent *event)

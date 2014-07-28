@@ -5,9 +5,8 @@
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
 
-#ifdef CONFIG_MARU
 extern "C" void shutdown_qemu_gracefully(void);
-#endif
+extern "C" void request_close(void);
 
 ContextMenu::ContextMenu(QWidget *parent) :
     QMenu(parent)
@@ -210,10 +209,8 @@ void ContextMenu::slotForceClose()
 
     if (*reply == QMessageBox::Yes) {
         qDebug() << "exit!";
-#ifdef CONFIG_MARU
         /* force close */
         shutdown_qemu_gracefully();
-#endif
 //        MainWindow *win = (MainWindow *)this->parent();
 //        win->~MainWindow();
     } else {
@@ -239,6 +236,7 @@ void ContextMenu::slotForceClose()
 void ContextMenu::slotClose()
 {
     qDebug("close");
+    request_close();
 }
 
 ContextMenu::~ContextMenu()
