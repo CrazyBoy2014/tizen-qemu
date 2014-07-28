@@ -3,6 +3,11 @@
 #include "displaywidget.h"
 #include "mainwindow.h"
 
+extern "C" {
+void do_mouse_event(int button_type, int event_type,
+    int origin_x, int origin_y, int x, int y, int z);
+}
+
 DisplayWidget::DisplayWidget(QSize resolution, QWidget *parent) :
     QGLWidget(QGLFormat(QGL::SampleBuffers), parent)
 {
@@ -106,6 +111,23 @@ void DisplayWidget::resizeEvent(QResizeEvent *event)
                 layout->displayRegion.y() * sy,
                 layout->displayRegion.width() * sx,
                 layout->displayRegion.height() * sy);
+}
+
+void DisplayWidget::mousePressEvent(QMouseEvent *event)
+{
+    do_mouse_event(0, 1, event->x(), event->y(),
+        event->x() / scaleFactor, event->y() / scaleFactor, 0);
+}
+
+void DisplayWidget::mouseReleaseEvent(QMouseEvent *event)
+{
+    do_mouse_event(0, 2, event->x(), event->y(),
+        event->x() / scaleFactor, event->y() / scaleFactor, 0);
+}
+
+void DisplayWidget::mouseMoveEvent(QMouseEvent *event)
+{
+    /* do nothing */
 }
 
 /*
