@@ -9,6 +9,9 @@
 extern "C" void shutdown_qemu_gracefully(void);
 #endif
 
+QOpenGLContext *qt5GLContext = NULL;
+QSurfaceFormat qt5GLFormat;
+
 MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
 {
@@ -61,8 +64,28 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
         winLayout->addWidget(conView);
     }
 
+    QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
+
+    /*
+     * Qt5 bug, format set here doesn't have effect, must
+     * set it after QGLWidget is created.
+     */
+    QGLContext *context = new QGLContext(QGLFormat());
+
     /* display */
-    display = new DisplayWidget(uiInfo->resolution, skinView);
+    display = new DisplayWidget(uiInfo->resolution, context, skinView);
+
+    /*
+     * Qt5 bug, wrapperContext->requestedFormat() doesn't return
+     * originating format, it returns actual format, this may result
+     * in wrong OpenGL context version here.
+     */
+
+    QGLFormat format = QGLFormat::fromSurfaceFormat(qt5GLFormat);
+
+    context->setFormat(format);
+
+    context->create(wrapperContext);
 
     /* popup menu */
     popupMenu = new ContextMenu(this);
@@ -75,6 +98,16 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 QLabel *MainWindow::getLabel()
 {
     return label;
+}
+
+void MainWindow::makeCurrent(bool value)
+{
+    if (value) {
+        display->makeCurrent();
+    } else {
+        display->swapBuffers();
+        display->doneCurrent();
+    }
 }
 
 void MainWindow::showContextMenu(const QPoint& pos)

@@ -36,16 +36,6 @@ struct winsys_info;
 struct vigs_surface;
 struct vigs_plane;
 
-typedef uint8_t *(*vigs_composite_start_cb)(void */*user_data*/,
-                                            uint32_t /*width*/,
-                                            uint32_t /*height*/,
-                                            uint32_t /*stride*/,
-                                            vigsp_surface_format /*format*/);
-
-typedef void (*vigs_composite_end_cb)(void */*user_data*/,
-                                      bool /*was_started*/,
-                                      bool /*dirty*/);
-
 struct vigs_backend
 {
     struct winsys_info *ws_info;
@@ -59,13 +49,11 @@ struct vigs_backend
                                            vigsp_surface_format /*format*/,
                                            vigsp_surface_id /*id*/);
 
-    void (*composite)(struct vigs_surface */*surface*/,
-                      const struct vigs_plane */*planes*/,
-                      vigs_composite_start_cb /*start_cb*/,
-                      vigs_composite_end_cb /*end_cb*/,
-                      void */*user_data*/);
-
     void (*batch_end)(struct vigs_backend */*backend*/);
+
+    bool (*composite)(struct vigs_surface */*surface*/,
+                      const struct vigs_plane */*planes*/,
+                      uint8_t */*display_data*/);
 
     void (*destroy)(struct vigs_backend */*backend*/);
 };

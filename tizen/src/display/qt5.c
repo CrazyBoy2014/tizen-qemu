@@ -60,8 +60,9 @@ static void qt5_switch(DisplayChangeListener *dcl,
 
 static void qt5_refresh(DisplayChangeListener *dcl)
 {
+    qt5_pre_refresh_internal();
     graphic_hw_update(dcl->con);
-    qt5_refresh_internal();
+    qt5_post_refresh_internal();
 }
 
 static void qt5_mouse_warp(DisplayChangeListener *dcl,
@@ -82,6 +83,11 @@ static const DisplayChangeListenerOps dcl_ops = {
     .dpy_mouse_set     = qt5_mouse_warp,
     .dpy_cursor_define = qt5_mouse_define,
 };
+
+void maru_qt5_display_early_init(void)
+{
+    qt5_early_prepare();
+}
 
 void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
 {

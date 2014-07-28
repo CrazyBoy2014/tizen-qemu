@@ -364,33 +364,29 @@ static struct vigs_surface *vigs_sw_backend_create_surface(struct vigs_backend *
     return &sw_sfc->base;
 }
 
-static void vigs_sw_backend_composite(struct vigs_surface *surface,
+static bool vigs_sw_backend_composite(struct vigs_surface *surface,
                                       const struct vigs_plane *planes,
-                                      vigs_composite_start_cb start_cb,
-                                      vigs_composite_end_cb end_cb,
-                                      void *user_data)
+                                      uint8_t *display_data)
 {
     struct vigs_sw_surface *sw_sfc = (struct vigs_sw_surface*)surface;
-    uint8_t *buff;
 
     /*
      * TODO: Render planes.
      */
 
-    buff = start_cb(user_data, surface->ws_sfc->width, surface->ws_sfc->height,
-                    surface->stride, surface->format);
-
     if (surface->ptr) {
-        memcpy(buff,
+        memcpy(display_data,
                surface->ptr,
                surface->stride * surface->ws_sfc->height);
+        return true;
     } else if (surface->is_dirty) {
-        memcpy(buff,
+        memcpy(display_data,
                sw_sfc->data,
                surface->stride * surface->ws_sfc->height);
+        return true;
     }
 
-    end_cb(user_data, true, true);
+    return false;
 }
 
 static void vigs_sw_backend_batch_end(struct vigs_backend *backend)
