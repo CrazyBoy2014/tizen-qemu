@@ -54,6 +54,19 @@ static void maru_display_notify_exit(Notifier *notifier, void *data) {
 }
 static Notifier maru_display_exit = { .notify = maru_display_notify_exit };
 
+void maru_display_early_init(DisplayType display_type)
+{
+    switch (display_type) {
+#ifdef CONFIG_QT
+    case DT_MARU_QT:
+        maru_qt5_display_early_init();
+        break;
+#endif
+    default:
+        break;
+    }
+}
+
 //TODO: interface
 void maru_display_init(DisplayState *ds, DisplayType display_type, int full_screen)
 {

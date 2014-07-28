@@ -96,21 +96,7 @@ struct vigs_server
 
     struct vigs_plane planes[VIGS_MAX_PLANES];
 
-    QemuMutex capture_mutex;
-
-    bool is_capturing;
-
-    uint32_t capture_fence_seq;
-
-    struct
-    {
-        uint8_t *data;
-        uint32_t width;
-        uint32_t height;
-        uint32_t stride;
-        vigsp_surface_format format;
-        bool dirty;
-    } captured;
+    QemuMutex dpy_mutex;
 
     /*
      * @}

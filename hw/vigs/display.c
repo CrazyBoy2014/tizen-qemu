@@ -1,4 +1,5 @@
 #include "display.h"
+#include "vigs_qt5.h"
 #include "qom/object_interfaces.h"
 #if defined(CONFIG_LINUX)
 #include <X11/Xlib.h>
@@ -24,7 +25,7 @@ static void displayobject_complete(UserCreatable *obj, Error **errp)
     XSetErrorHandler(x_error_handler);
     XInitThreads();
 
-    dobj->dpy = XOpenDisplay(0);
+    dobj->dpy = (Display*)vigs_qt5_display();
 
     if (!dobj->dpy) {
         error_setg(errp, "Cannot open X display");

@@ -76,11 +76,6 @@ static UIInformation *uiInfo;
 
 void qt5_skin_init(void)
 {
-    Q_INIT_RESOURCE(resource);
-
-//    QApplication app(argc, argv);
-
-    app = new QApplication(argc, argv);
     uiInfo = new UIInformation();
 
     /* parameter parsing */
@@ -131,6 +126,13 @@ void qt5_skin_init(void)
 //    app.exec();
 }
 
+void qt5_early_prepare(void)
+{
+    Q_INIT_RESOURCE(resource);
+
+    app = new QApplication(argc, argv);
+}
+
 void qt5_prepare(void)
 {
     qt5_skin_init();
@@ -163,8 +165,14 @@ void qt5_switch_internal(void)
 {
 }
 
-void qt5_refresh_internal(void)
+void qt5_pre_refresh_internal(void)
 {
+    mainwindow->makeCurrent(true);
+}
+
+void qt5_post_refresh_internal(void)
+{
+    mainwindow->makeCurrent(false);
     app->processEvents();
 }
 

@@ -29,6 +29,9 @@ public:
     UIInformation *uiInfo;
     QLabel *getLabel();
     QImage *image;
+
+    void makeCurrent(bool value);
+
 public slots:
     void showContextMenu(const QPoint& pos);
 

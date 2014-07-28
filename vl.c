@@ -4065,6 +4065,8 @@ int main(int argc, char **argv, char **envp)
         exit(1);
     }
 
+    maru_display_early_init(display_type);
+
     current_machine = MACHINE(object_new(object_class_get_name(
                           OBJECT_CLASS(machine_class))));
     object_property_add_child(object_get_root(), "machine",

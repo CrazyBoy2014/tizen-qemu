@@ -29,6 +29,7 @@
 
 #include "vigs_gl_backend.h"
 #include "vigs_log.h"
+#include "vigs_qt5.h"
 #include <GL/glx.h>
 #include <dlfcn.h>
 
@@ -85,6 +86,7 @@ struct vigs_gl_backend_glx
     PFNGLXMAKECONTEXTCURRENTPROC glXMakeContextCurrent;
     PFNGLXGETCURRENTCONTEXTPROC glXGetCurrentContext;
     PFNGLXCREATENEWCONTEXTPROC glXCreateNewContext;
+    PFNGLXQUERYCONTEXTPROC glXQueryContext;
 
     /* GLX_ARB_create_context */
     PFNGLXCREATECONTEXTATTRIBSARBPROC glXCreateContextAttribsARB;
@@ -92,8 +94,6 @@ struct vigs_gl_backend_glx
     Display *dpy;
     GLXPbuffer sfc;
     GLXContext ctx;
-    GLXPbuffer read_pixels_sfc;
-    GLXContext read_pixels_ctx;
 };
 
 static bool vigs_gl_backend_glx_check_gl_version(struct vigs_gl_backend_glx *gl_backend_glx,
@@ -194,21 +194,20 @@ static GLXFBConfig vigs_gl_backend_glx_get_config(struct vigs_gl_backend_glx *gl
 {
     int config_attribs[] =
     {
-        GLX_DOUBLEBUFFER, True,
-        GLX_RED_SIZE, 8,
-        GLX_GREEN_SIZE, 8,
-        GLX_BLUE_SIZE, 8,
-        GLX_ALPHA_SIZE, 8,
-        GLX_BUFFER_SIZE, 32,
-        GLX_DEPTH_SIZE, 24,
-        GLX_STENCIL_SIZE, 8,
-        GLX_RENDER_TYPE, GLX_RGBA_BIT,
-        GLX_DRAWABLE_TYPE, GLX_PBUFFER_BIT,
+        GLX_FBCONFIG_ID, 0,
         None
     };
     int n = 0;
     GLXFBConfig *glx_configs;
     GLXFBConfig best_config = NULL;
+
+    if (gl_backend_glx->glXQueryContext(gl_backend_glx->dpy,
+                                        gl_backend_glx->ctx,
+                                        GLX_FBCONFIG_ID,
+                                        &config_attribs[1]) != Success) {
+        VIGS_LOG_CRITICAL("Unable to get context's GLX config");
+        return NULL;
+    }
 
     glx_configs = gl_backend_glx->glXChooseFBConfig(gl_backend_glx->dpy,
                                                     DefaultScreen(gl_backend_glx->dpy),
@@ -267,42 +266,6 @@ static bool vigs_gl_backend_glx_create_surface(struct vigs_gl_backend_glx *gl_ba
     return true;
 }
 
-static bool vigs_gl_backend_glx_create_context(struct vigs_gl_backend_glx *gl_backend_glx,
-                                               GLXFBConfig config,
-                                               GLXContext share_ctx,
-                                               GLXContext *ctx)
-{
-    int attribs[] =
-    {
-        GLX_CONTEXT_MAJOR_VERSION_ARB, 3,
-        GLX_CONTEXT_MINOR_VERSION_ARB, 1,
-        GLX_RENDER_TYPE, GLX_RGBA_TYPE,
-        GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_CORE_PROFILE_BIT_ARB,
-        None
-    };
-
-    if (gl_backend_glx->base.is_gl_2) {
-        *ctx = gl_backend_glx->glXCreateNewContext(gl_backend_glx->dpy,
-                                                   config,
-                                                   GLX_RGBA_TYPE,
-                                                   share_ctx,
-                                                   True);
-    } else {
-        *ctx = gl_backend_glx->glXCreateContextAttribsARB(gl_backend_glx->dpy,
-                                                          config,
-                                                          share_ctx,
-                                                          True,
-                                                          attribs);
-    }
-
-    if (!*ctx) {
-        VIGS_LOG_CRITICAL("glXCreateContextAttribsARB/glXCreateNewContext failed");
-        return false;
-    }
-
-    return true;
-}
-
 static bool vigs_gl_backend_glx_has_current(struct vigs_gl_backend *gl_backend)
 {
     struct vigs_gl_backend_glx *gl_backend_glx =
@@ -331,40 +294,11 @@ static bool vigs_gl_backend_glx_make_current(struct vigs_gl_backend *gl_backend,
     return true;
 }
 
-static bool vigs_gl_backend_glx_read_pixels_make_current(struct vigs_gl_backend *gl_backend,
-                                                         bool enable)
-{
-    struct vigs_gl_backend_glx *gl_backend_glx =
-        (struct vigs_gl_backend_glx*)gl_backend;
-    Bool ret;
-
-    ret = gl_backend_glx->glXMakeContextCurrent(gl_backend_glx->dpy,
-                                                (enable ? gl_backend_glx->read_pixels_sfc : None),
-                                                (enable ? gl_backend_glx->read_pixels_sfc : None),
-                                                (enable ? gl_backend_glx->read_pixels_ctx : NULL));
-
-    if (!ret) {
-        VIGS_LOG_CRITICAL("glXMakeContextCurrent failed");
-        return false;
-    }
-
-    return true;
-}
-
 static void vigs_gl_backend_glx_destroy(struct vigs_backend *backend)
 {
     struct vigs_gl_backend_glx *gl_backend_glx = (struct vigs_gl_backend_glx*)backend;
 
     vigs_gl_backend_cleanup(&gl_backend_glx->base);
-
-    gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
-                                      gl_backend_glx->read_pixels_ctx);
-
-    gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
-                                      gl_backend_glx->ctx);
-
-    gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
-                                      gl_backend_glx->read_pixels_sfc);
 
     gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
                                       gl_backend_glx->sfc);
@@ -418,6 +352,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GLX_GET_PROC(PFNGLXGETCURRENTCONTEXTPROC, glXGetCurrentContext);
     VIGS_GLX_GET_PROC(PFNGLXCREATENEWCONTEXTPROC, glXCreateNewContext);
     VIGS_GLX_GET_PROC(PFNGLXCREATECONTEXTATTRIBSARBPROC, glXCreateContextAttribsARB);
+    VIGS_GLX_GET_PROC(PFNGLXQUERYCONTEXTPROC, glXQueryContext);
 
     VIGS_GL_GET_PROC(GenTextures, glGenTextures);
     VIGS_GL_GET_PROC(DeleteTextures, glDeleteTextures);
@@ -504,6 +439,13 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
         VIGS_GL_GET_PROC(DeleteVertexArrays, glDeleteVertexArrays);
     }
 
+    gl_backend_glx->ctx =
+        (GLXContext)vigs_qt5_gl_context_create(gl_backend_glx->base.is_gl_2);
+
+    if (!gl_backend_glx->ctx) {
+        goto fail2;
+    }
+
     config = vigs_gl_backend_glx_get_config(gl_backend_glx);
 
     if (!config) {
@@ -516,49 +458,19 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
         goto fail2;
     }
 
-    if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
-                                            config,
-                                            &gl_backend_glx->read_pixels_sfc)) {
-        goto fail3;
-    }
-
-    if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
-                                            config,
-                                            NULL,
-                                            &gl_backend_glx->ctx)) {
-        goto fail4;
-    }
-
-    if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
-                                            config,
-                                            gl_backend_glx->ctx,
-                                            &gl_backend_glx->read_pixels_ctx)) {
-        goto fail5;
-    }
-
     gl_backend_glx->base.base.destroy = &vigs_gl_backend_glx_destroy;
     gl_backend_glx->base.has_current = &vigs_gl_backend_glx_has_current;
     gl_backend_glx->base.make_current = &vigs_gl_backend_glx_make_current;
-    gl_backend_glx->base.read_pixels_make_current = &vigs_gl_backend_glx_read_pixels_make_current;
     gl_backend_glx->base.ws_info.context = gl_backend_glx->ctx;
 
     if (!vigs_gl_backend_init(&gl_backend_glx->base)) {
-        goto fail6;
+        goto fail3;
     }
 
     VIGS_LOG_DEBUG("created");
 
     return &gl_backend_glx->base.base;
 
-fail6:
-    gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
-                                      gl_backend_glx->read_pixels_ctx);
-fail5:
-    gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
-                                      gl_backend_glx->ctx);
-fail4:
-    gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
-                                      gl_backend_glx->read_pixels_sfc);
 fail3:
     gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
                                       gl_backend_glx->sfc);

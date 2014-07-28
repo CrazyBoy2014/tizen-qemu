@@ -37,7 +37,6 @@
 #include <GL/glext.h>
 #include "winsys_gl.h"
 
-struct work_queue;
 struct vigs_gl_pool;
 
 struct vigs_gl_backend
@@ -52,9 +51,6 @@ struct vigs_gl_backend
 
     bool (*make_current)(struct vigs_gl_backend */*gl_backend*/,
                          bool /*enable*/);
-
-    bool (*read_pixels_make_current)(struct vigs_gl_backend */*gl_backend*/,
-                                     bool /*enable*/);
 
     /*
      * Mandatory GL functions and extensions.
@@ -159,7 +155,8 @@ struct vigs_gl_backend
      */
 
     /*
-     * Other.
+     * Rendering thread related.
+     * @{
      */
 
     GLuint vao;
@@ -183,10 +180,30 @@ struct vigs_gl_backend
 
     GLuint cur_prog_id;
 
-    struct work_queue *read_pixels_queue;
+    /*
+     * @}
+     * Display thread related.
+     * @{
+     */
 
-    GLuint pbo;
-    uint32_t pbo_size;
+    struct vigs_vector dpy_v1;
+    struct vigs_vector dpy_v2;
+
+    GLuint dpy_vao;
+
+    GLuint dpy_tex_prog_vs_id;
+    GLuint dpy_tex_prog_fs_id;
+    GLuint dpy_tex_prog_id;
+    GLint dpy_tex_prog_proj_loc;
+    GLint dpy_tex_prog_vertCoord_loc;
+    GLint dpy_tex_prog_texCoord_loc;
+
+    GLuint dpy_vbo;
+    uint32_t dpy_vbo_size;
+
+    /*
+     * @}
+     */
 };
 
 bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend);

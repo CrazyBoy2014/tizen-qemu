@@ -8,19 +8,15 @@ class DisplayWidget : public QGLWidget
     Q_OBJECT
 
 public:
-    DisplayWidget(QSize resolution, QWidget *parent = 0);
+    DisplayWidget(QSize resolution, QGLContext *context, QWidget *parent = 0);
     ~DisplayWidget();
 
     void rotate(int angle);
     void scale(int scale);
 
-public slots:
-    void update();
-
 protected:
     void initializeGL();
 
-    void paintEvent(QPaintEvent *event);
     void resizeEvent(QResizeEvent *event);
 
     void mousePressEvent(QMouseEvent *event);

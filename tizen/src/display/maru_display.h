@@ -52,6 +52,7 @@ typedef struct MaruScreenShot {
     bool ready;
 } MaruScreenShot;
 
+void maru_display_early_init(DisplayType display_type);
 void maru_display_init(DisplayState *ds, DisplayType display_type, int full_screen);
 void maru_display_resize(void);
 void maru_display_update(void);
@@ -72,6 +73,8 @@ void maru_sdl_pre_init(MaruDisplayChangeListener *mdcl);
 void maru_shm_pre_init(MaruDisplayChangeListener *mdcl);
 
 // maru_qt
+void maru_qt5_display_early_init(void);
+
 void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen);
 
 #endif /* __MARU_DISPLAY_H__ */
