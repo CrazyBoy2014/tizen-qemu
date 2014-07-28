@@ -6,6 +6,12 @@
 
 #include "hardwarekey.h"
 
+/* keep it consistent with emulator-skin definition */
+enum {
+    KEY_PRESSED = 1,
+    KEY_RELEASED = 2,
+};
+
 class SkinKeyItem : public QGraphicsRectItem
 {
 public:
