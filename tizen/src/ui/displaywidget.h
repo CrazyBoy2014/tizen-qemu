@@ -17,6 +17,7 @@ public:
 protected:
     void initializeGL();
 
+    void paintEvent(QPaintEvent *event);
     void resizeEvent(QResizeEvent *event);
 
     void mousePressEvent(QMouseEvent *event);
