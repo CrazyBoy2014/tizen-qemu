@@ -1405,8 +1405,6 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
         vigs_gl_draw_dpy_tex_prog(gl_backend, 6);
     }
 
-    gl_backend->Finish();
-
     return false;
 }
 

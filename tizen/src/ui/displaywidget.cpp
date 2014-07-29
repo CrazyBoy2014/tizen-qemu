@@ -54,11 +54,15 @@ void DisplayWidget::scale(int scale)
     repaint();
 }
 
+void DisplayWidget::paintEvent(QPaintEvent *event)
+{
+}
+
 void DisplayWidget::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize display");
 
-    QGLWidget::resizeEvent(event); /* initializeGL */
+    //QGLWidget::resizeEvent(event); /* initializeGL */
 
     MainWindow *win = ((MainWindow *)this->parent()->parent());
     SkinLayout *layout = win->uiInfo->getLayout();

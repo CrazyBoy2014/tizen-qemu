@@ -14,6 +14,26 @@ QT_BEGIN_NAMESPACE
 class QLabel;
 QT_END_NAMESPACE
 
+class DisplaySwapper : public QObject
+{
+    Q_OBJECT
+
+public:
+    DisplaySwapper(QGLContext* context, QObject* parent = 0);
+
+    void lock();
+    void unlock();
+
+public slots:
+    void swapBuffers();
+
+private:
+    QGLContext *context;
+    QMutex m;
+    QWaitCondition c;
+    bool swapping;
+};
+
 class MainWindow : public QWidget
 {
     Q_OBJECT
@@ -47,6 +67,8 @@ private:
     SkinView* skinView;
     DisplayWidget *display;
     SkinControllerView *conView;
+    QThread *swapperThread;
+    DisplaySwapper *swapper;
 };
 
 #endif // MAINWINDOW_H

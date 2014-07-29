@@ -12,6 +12,44 @@ extern "C" void shutdown_qemu_gracefully(void);
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
 
+DisplaySwapper::DisplaySwapper(QGLContext* context, QObject* parent)
+: QObject(parent),
+  context(context),
+  swapping(false)
+{
+}
+
+void DisplaySwapper::lock()
+{
+    m.lock();
+
+    while (swapping) {
+        c.wait(&m);
+    }
+
+    m.unlock();
+}
+
+void DisplaySwapper::unlock()
+{
+    swapping = true;
+}
+
+void DisplaySwapper::swapBuffers()
+{
+    context->makeCurrent();
+    context->swapBuffers();
+    context->doneCurrent();
+
+    context->moveToThread(qApp->thread());
+
+    m.lock();
+    swapping = false;
+    m.unlock();
+
+    c.wakeAll();
+}
+
 MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
 {
@@ -93,6 +131,14 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
             SLOT(showContextMenu(const QPoint&)));
+
+    swapperThread = new QThread(this);
+
+    swapper = new DisplaySwapper(context);
+    swapper->moveToThread(swapperThread);
+    connect(swapperThread, &QThread::finished, swapper, &QObject::deleteLater);
+
+    swapperThread->start();
 }
 
 QLabel *MainWindow::getLabel()
@@ -103,10 +149,13 @@ QLabel *MainWindow::getLabel()
 void MainWindow::makeCurrent(bool value)
 {
     if (value) {
+        swapper->lock();
         display->makeCurrent();
     } else {
-        display->swapBuffers();
         display->doneCurrent();
+        swapper->unlock();
+        display->context()->moveToThread(swapperThread);
+        QMetaObject::invokeMethod(swapper, "swapBuffers", Qt::QueuedConnection);
     }
 }
 
@@ -170,6 +219,9 @@ void MainWindow::setRegion(QImage baseImage)
 MainWindow::~MainWindow()
 {
     qDebug("destory main window");
+
+    swapperThread->quit();
+    swapperThread->wait();
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
