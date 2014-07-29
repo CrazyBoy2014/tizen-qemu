@@ -8,6 +8,9 @@ void do_mouse_event(int button_type, int event_type,
     int origin_x, int origin_y, int x, int y, int z);
 }
 
+uint32_t qt5_window_width = 0;
+uint32_t qt5_window_height = 0;
+
 DisplayWidget::DisplayWidget(QSize resolution, QGLContext *context, QWidget *parent) :
     QGLWidget(context, parent)
 {
@@ -77,6 +80,9 @@ void DisplayWidget::resizeEvent(QResizeEvent *event)
                 layout->displayRegion.y() * sy,
                 layout->displayRegion.width() * sx,
                 layout->displayRegion.height() * sy);
+
+    qt5_window_width = width();
+    qt5_window_height = height();
 }
 
 void DisplayWidget::mousePressEvent(QMouseEvent *event)
