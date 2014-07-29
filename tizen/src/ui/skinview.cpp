@@ -75,7 +75,7 @@ void SkinView::mousePressEvent(QMouseEvent *event)
     //qDebug("pressed %dx%d", event->x(), event->y());
 
     if (event->button() == Qt::LeftButton) {
-        qDebug("grab");
+        //qDebug("grab");
 
         QWidget *win = ((QWidget *) this->parent());
         grabWinPos = win->pos();
@@ -90,7 +90,7 @@ void SkinView::mouseReleaseEvent(QMouseEvent *event)
     //qDebug("released %dx%d", event->x(), event->y());
 
     if (event->button() == Qt::LeftButton) {
-        qDebug("unloose");
+        //qDebug("unloose");
 
         grabPos = QPoint(-1, -1);
     }

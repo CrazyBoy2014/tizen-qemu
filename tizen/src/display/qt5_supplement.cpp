@@ -43,6 +43,7 @@
 #include "ui/xml/layouttype.h"
 
 //using namespace std;
+void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
 void loadSkinLayoutFromXML(QFile *, UIInformation *);
 void loadControllerLayoutFromXML(QFile *, UIInformation *);
 
@@ -50,22 +51,7 @@ static QApplication *app;
 
 QT5Console::QT5Console()
 {
-    label = new QLabel();
-    label->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    label->setAlignment(Qt::AlignCenter);
-    label->setFixedSize(720 / 2, 1280 / 2);
 
-    layout = new QVBoxLayout();
-    layout->addWidget(label);
-    layout->setContentsMargins( 0, 0, 0, 0);
-    setLayout(layout);
-
-    setWindowTitle(tr("Emulator with Qt5"));
-}
-
-QLabel *QT5Console::getLabel()
-{
-    return label;
 }
 
 static int argc = 0;
@@ -77,6 +63,7 @@ static UIInformation *uiInfo;
 void qt5_skin_init(void)
 {
     Q_INIT_RESOURCE(resource);
+    qInstallMessageHandler(qMessageOutput);
 
 //    QApplication app(argc, argv);
 
@@ -93,9 +80,9 @@ void qt5_skin_init(void)
 
 #if 0
     /* wearable */
-    uiInfo.resolution.setWidth(320);
-    uiInfo.resolution.setHeight(320);
-    uiInfo.skinPath = "/skins/wearable-320x320-1btn/";
+    uiInfo->resolution.setWidth(320);
+    uiInfo->resolution.setHeight(320);
+    uiInfo->skinPath = "/skins/wearable-320x320-1btn/";
 #elif 1
     /* mobile */
     uiInfo->resolution.setWidth(720);
@@ -104,6 +91,7 @@ void qt5_skin_init(void)
 
     uiInfo->uiState.layoutScale = 50;
 #endif
+
     /* XML */
     // TODO: convert QML to XML
 
@@ -124,10 +112,6 @@ void qt5_skin_init(void)
 //    mainwindow->move(100, 100); // TODO: MRU
     mainwindow->show();
 
-//    MainWindow window(&uiInfo);
-//    window.move(100, 100); // TODO: MRU
-//    window.show();
-
 //    app.exec();
 }
 
@@ -140,16 +124,9 @@ void qt5_prepare(void)
 //    console->show();
 }
 
-int qt5_get_win_id(void)
-{
-    return mainwindow->winId();
-//    return console->winId();
-}
-
 void qt5_update_internal(void *data, int width, int height)
 {
     QPixmap pixmap = QPixmap();
-//    QLabel *label = console->getLabel();
     QLabel *label = mainwindow->getLabel();
 
     QImage image = QImage((uchar *)data, width, height, QImage::Format_ARGB32);
@@ -168,12 +145,29 @@ void qt5_refresh_internal(void)
     app->processEvents();
 }
 
-void qt5_mouse_warp(void)
+void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
-}
+    QByteArray localMsg = msg.toLocal8Bit();
+    QByteArray dateMsg = QDateTime::currentDateTime().toString("hh:mm:ss").toLocal8Bit();
 
-void sdl_mouse_define(void)
-{
+    switch (type) {
+    case QtDebugMsg:
+        fprintf(stdout, "%s [Debug:%s:%u] %s\n", dateMsg.constData(),
+            context.category, context.line, localMsg.constData());
+        break;
+    case QtWarningMsg:
+        fprintf(stdout, "%s [Warning:%s:%u] %s\n", dateMsg.constData(),
+            context.category, context.line, localMsg.constData());
+        break;
+    case QtCriticalMsg:
+        fprintf(stderr, "%s [Critical:%s:%u] %s\n", dateMsg.constData(),
+            context.category, context.line, localMsg.constData());
+        break;
+    case QtFatalMsg:
+        fprintf(stderr, "%s [Fatal:%s:%u] %s\n", dateMsg.constData(),
+            context.category, context.line, localMsg.constData());
+        abort();
+    }
 }
 
 void loadSkinLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)

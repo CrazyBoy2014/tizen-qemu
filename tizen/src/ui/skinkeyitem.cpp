@@ -78,5 +78,5 @@ void SkinKeyItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *optio
 
 SkinKeyItem::~SkinKeyItem()
 {
-    qDebug("destory key item");
+    //qDebug("destory key item");
 }
