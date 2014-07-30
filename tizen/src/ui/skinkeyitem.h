@@ -6,6 +6,10 @@
 
 #include "hardwarekey.h"
 
+extern "C" {
+#include "skin/maruskin_operation.h"
+}
+
 /* keep it consistent with emulator-skin definition */
 enum {
     KEY_PRESSED = 1,
