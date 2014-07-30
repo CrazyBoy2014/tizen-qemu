@@ -1,0 +1,10 @@
+Code-Review+1: Ha sung min <sungmin82.ha@samsung.com>
+Code-Review+1: Jinhyung Jo <jinhyung.jo@samsung.com>
+Code-Review+2: SeokYeon Hwang <syeon.hwang@samsung.com>
+Verified+1: SeokYeon Hwang <syeon.hwang@samsung.com>
+Code-Review+1: Stanislav Vorobiov <s.vorobiov@samsung.com>
+Submitted-by: SeokYeon Hwang <syeon.hwang@samsung.com>
+Submitted-at: Tue, 29 Jul 2014 21:31:27 -0700
+Reviewed-on: https://review.tizen.org/gerrit/25085
+Project: sdk/emulator/qemu
+Branch: refs/heads/features/qt_dr
