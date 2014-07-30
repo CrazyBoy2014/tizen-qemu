@@ -3,11 +3,6 @@
 #include "displaywidget.h"
 #include "mainwindow.h"
 
-extern "C" {
-void do_mouse_event(int button_type, int event_type,
-    int origin_x, int origin_y, int x, int y, int z);
-}
-
 uint32_t qt5_window_width = 0;
 uint32_t qt5_window_height = 0;
 int qt5_window_angle = 0;

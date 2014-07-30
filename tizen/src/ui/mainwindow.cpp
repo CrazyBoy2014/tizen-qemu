@@ -5,10 +5,6 @@
 #include "skinlayout.h"
 #include "skincontrollerview.h"
 
-#ifdef CONFIG_MARU
-extern "C" void shutdown_qemu_gracefully(void);
-#endif
-
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
 

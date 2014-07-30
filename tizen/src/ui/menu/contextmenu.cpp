@@ -5,9 +5,6 @@
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
 
-extern "C" void shutdown_qemu_gracefully(void);
-extern "C" void request_close(void);
-
 ContextMenu::ContextMenu(QWidget *parent) :
     QMenu(parent)
 {
@@ -236,7 +233,9 @@ void ContextMenu::slotForceClose()
 void ContextMenu::slotClose()
 {
     qDebug("close");
-    request_close();
+    QemuThread close_thread_id;
+    qemu_thread_create(&close_thread_id, "close", closeThread,
+           NULL, QEMU_THREAD_DETACHED);
 }
 
 ContextMenu::~ContextMenu()

@@ -3,6 +3,11 @@
 
 #include <QMenu>
 
+extern "C" {
+#include "qemu/thread.h"
+#include "skin/maruskin_operation.h"
+}
+
 class ContextMenu : public QMenu
 {
     Q_OBJECT
@@ -23,6 +28,10 @@ public slots:
     void slotForceClose();
     void slotClose();
 
+    static void* closeThread(void* args) {
+        request_close();
+        return NULL;
+    }
 private:
 };
 
