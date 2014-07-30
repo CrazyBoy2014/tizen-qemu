@@ -6,11 +6,10 @@
 
 #include "hardwarekey.h"
 
-/* keep it consistent with emulator-skin definition */
-enum {
-    KEY_PRESSED = 1,
-    KEY_RELEASED = 2,
-};
+extern "C" {
+#include "skin/maruskin_operation.h"
+#include "emul_state.h"
+}
 
 class SkinKeyItem : public QGraphicsRectItem
 {

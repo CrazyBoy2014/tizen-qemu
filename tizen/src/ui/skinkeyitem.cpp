@@ -1,7 +1,5 @@
 #include "skinkeyitem.h"
 
-extern "C" void do_hw_key_event(int event_type, int keycode);
-
 SkinKeyItem::SkinKeyItem(QImage pressedImg, HardwareKey *key, QGraphicsItem *parent) :
     QGraphicsRectItem(key->region, parent)
 {

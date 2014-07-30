@@ -2,6 +2,14 @@
 #define CONTEXTMENU_H
 
 #include <QMenu>
+#include <QTimer>
+
+extern "C" {
+#include "skin/maruskin_operation.h"
+#include "emul_state.h"
+}
+
+#define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */
 
 class ContextMenu : public QMenu
 {
@@ -22,8 +30,9 @@ public slots:
     void slotAbout();
     void slotForceClose();
     void slotClose();
+    void slotPwkeyRelease();
 
 private:
+    QTimer *longPressTimer;
 };
-
 #endif // CONTEXTMENU_H
