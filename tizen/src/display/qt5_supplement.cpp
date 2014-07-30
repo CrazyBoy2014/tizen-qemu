@@ -62,12 +62,6 @@ static UIInformation *uiInfo;
 
 void qt5_skin_init(void)
 {
-    Q_INIT_RESOURCE(resource);
-    qInstallMessageHandler(qMessageOutput);
-
-//    QApplication app(argc, argv);
-
-    app = new QApplication(argc, argv);
     uiInfo = new UIInformation();
 
     /* parameter parsing */
@@ -118,6 +112,7 @@ void qt5_skin_init(void)
 void qt5_early_prepare(void)
 {
     Q_INIT_RESOURCE(resource);
+    qInstallMessageHandler(qMessageOutput);
 
     app = new QApplication(argc, argv);
 }
