@@ -253,6 +253,8 @@ static void debug_init(void)
         return;  /* already initialized */
     }
 
+    nb_debug_options = 0;
+
 #if 0
     strcpy(debugchfile, get_etc_path());
     strcat(debugchfile, "/DEBUGCH");
@@ -270,6 +272,7 @@ static void debug_init(void)
         debug = getenv("DEBUGCH");
     } else {
         if ((tmp = (char *)malloc(1024 + 1)) == NULL){
+            nb_debug_options = -1;
             fclose(fp);
             return;
         }
@@ -281,6 +284,7 @@ static void debug_init(void)
             if (tmp != NULL)
                 free(tmp);
 
+            nb_debug_options = -1;
             return;
         }
         const char* str = fgets(tmp, 1024, fp);
@@ -310,7 +314,6 @@ static void debug_init(void)
             exit(1);
         }
     }
-    nb_debug_options = 0;
 }
 
 int dbg_log(enum _debug_class cls, struct _debug_channel *channel,
