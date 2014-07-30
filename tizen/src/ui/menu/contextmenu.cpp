@@ -5,9 +5,6 @@
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
 
-extern "C" void shutdown_qemu_gracefully(void);
-extern "C" void request_close(void);
-
 ContextMenu::ContextMenu(QWidget *parent) :
     QMenu(parent)
 {
@@ -233,10 +230,22 @@ void ContextMenu::slotForceClose()
 */
 }
 
+void ContextMenu::slotPwkeyRelease()
+{
+    do_hw_key_event(KEY_RELEASED, HARD_KEY_POWER);
+    this->longPressTimer->stop();
+}
+
 void ContextMenu::slotClose()
 {
     qDebug("close");
-    request_close();
+    do_hw_key_event(KEY_PRESSED, HARD_KEY_POWER);
+
+    longPressTimer = new QTimer(this);
+    longPressTimer->setInterval(CLOSE_POWER_KEY_INTERVAL);
+
+    connect(longPressTimer, SIGNAL(timeout()), this, SLOT(slotPwkeyRelease()));
+    this->longPressTimer->start();
 }
 
 ContextMenu::~ContextMenu()

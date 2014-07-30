@@ -5,10 +5,6 @@
 #include "skinlayout.h"
 #include "skincontrollerview.h"
 
-#ifdef CONFIG_MARU
-extern "C" void shutdown_qemu_gracefully(void);
-#endif
-
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
 
@@ -232,10 +228,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
                                  QMessageBox::Yes | QMessageBox::Default,
                                  QMessageBox::No);
     if (r == QMessageBox::Yes) {
-#ifdef CONFIG_MARU
         /* force close */
         shutdown_qemu_gracefully();
-#endif
     } else {
         event->ignore();
     }
