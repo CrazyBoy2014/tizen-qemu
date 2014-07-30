@@ -152,18 +152,22 @@ static void apic_local_deliver(APICCommonState *s, int vector)
 
     switch ((lvt >> 8) & 7) {
     case APIC_DM_SMI:
+//////printf("smi\n");
         cpu_interrupt(CPU(s->cpu), CPU_INTERRUPT_SMI);
         break;
 
     case APIC_DM_NMI:
+//////printf("nmi\n");
         cpu_interrupt(CPU(s->cpu), CPU_INTERRUPT_NMI);
         break;
 
     case APIC_DM_EXTINT:
+///printf("ext int %d\n", vector);
         cpu_interrupt(CPU(s->cpu), CPU_INTERRUPT_HARD);
         break;
 
     case APIC_DM_FIXED:
+////printf("fixed int %d\n", lvt &0xff);
         trigger_mode = APIC_TRIGGER_EDGE;
         if ((vector == APIC_LVT_LINT0 || vector == APIC_LVT_LINT1) &&
             (lvt & APIC_LVT_LEVEL_TRIGGER))
@@ -175,12 +179,14 @@ static void apic_local_deliver(APICCommonState *s, int vector)
 void apic_deliver_pic_intr(DeviceState *dev, int level)
 {
     APICCommonState *s = APIC_COMMON(dev);
-
+/////printf("=>pic intr:");
     if (level) {
+
         apic_local_deliver(s, APIC_LVT_LINT0);
+//printf("<=level\n");
     } else {
         uint32_t lvt = s->lvt[APIC_LVT_LINT0];
-
+//printf("<=not level\n");
         switch ((lvt >> 8) & 7) {
         case APIC_DM_FIXED:
             if (!(lvt & APIC_LVT_LEVEL_TRIGGER))
@@ -756,6 +762,7 @@ static void apic_mem_writel(void *opaque, hwaddr addr, uint32_t val)
     DeviceState *dev;
     APICCommonState *s;
     int index = (addr >> 4) & 0xff;
+
     if (addr > 0xfff || !index) {
         /* MSI and MMIO APIC are at the same memory location,
          * but actually not on the global bus: MSI is on PCI bus
@@ -771,7 +778,7 @@ static void apic_mem_writel(void *opaque, hwaddr addr, uint32_t val)
         return;
     }
     s = APIC_COMMON(dev);
-
+/////////printf("apic_mem_writel: offset=%0llx,val=%0lx\n", addr, val);
     trace_apic_mem_writel(addr, val);
 
     switch(index) {

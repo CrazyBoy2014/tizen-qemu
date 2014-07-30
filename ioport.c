@@ -64,6 +64,8 @@ void cpu_outb(pio_addr_t addr, uint8_t val)
 {
     LOG_IOPORT("outb: %04"FMT_pioaddr" %02"PRIx8"\n", addr, val);
     trace_cpu_out(addr, val);
+////if (addr != 0x3f8)
+/////printf("cpu_outb: addr=%0lx, val=%hhx\n", addr, val);
     address_space_write(&address_space_io, addr, &val, 1);
 }
 

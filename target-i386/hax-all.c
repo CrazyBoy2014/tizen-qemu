@@ -27,6 +27,7 @@
 #include "strings.h"
 #include "hax-i386.h"
 #include "sysemu/kvm.h"
+#include "exec/address-spaces.h"
 
 #define HAX_EMUL_ONE    0x1
 #define HAX_EMUL_REAL   0x2
@@ -58,7 +59,9 @@ void hax_disable(int disable)
 /* Currently non-PG modes are emulated by QEMU */
 int hax_vcpu_emulation_mode(CPUArchState *env)
 {
-    return !(env->cr[0] & CR0_PG_MASK);
+////    return !(env->cr[0] & CR0_PG_MASK);
+////ug
+return 0;
 }
 
 static int hax_prepare_emulation(CPUArchState *env)
@@ -145,7 +148,7 @@ hax_fd hax_vcpu_get_fd(CPUArchState *env)
 }
 
 /* Current version */
-uint32_t hax_cur_version = 0x1;
+uint32_t hax_cur_version = 0x2; // ver 2.0: support fast mmio
 /* Least HAX kernel version */
 uint32_t hax_lest_version = 0x1;
 
@@ -466,6 +469,7 @@ int hax_pre_init(uint64_t ram_size)
 static int hax_init(void)
 {
     struct hax_state *hax = NULL;
+    struct hax_qemu_version qversion;
     int ret;
 
     hax_support = 0;
@@ -506,8 +510,11 @@ static int hax_init(void)
         goto error;
     }
 
-    memory_listener_register(&hax_memory_listener, NULL);
+    memory_listener_register(&hax_memory_listener, &address_space_memory);
 
+    qversion.cur_version = hax_cur_version;
+    qversion.least_version = hax_lest_version;
+    hax_notify_qemu_version(hax->vm->fd, &qversion);
     hax_support = 1;
 
     return ret;
@@ -537,6 +544,46 @@ int hax_accel_init(void)
         !ret_hax_init ? "fast virt" : "emulation");
         return 0;
     }
+}
+
+void dump(unsigned char *buf, int size)
+{
+    int i;
+
+    printf("============\n");
+    printf("hax_fastmmio size=%d\n", size);
+    for (i= 0; i < size; i++)
+    {
+        printf("%02x ", buf[i]);
+    }
+    printf("\n");
+}
+
+int  hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft)
+{
+    uint64_t buf = 0;
+    /*
+     * With fast MMIO, QEMU need not sync vCPU state with HAXM
+     * driver because it will only invoke MMIO handler
+     * However, some MMIO operations utilize virtual address like qemu_pipe
+     * Thus we need to sync the CR0, CR3 and CR4 so that QEMU
+     * can translate the guest virtual address to guest physical
+     * address
+     */
+    env->cr[0] = hft->_cr0;
+    env->cr[2] = hft->_cr2;
+    env->cr[3] = hft->_cr3;
+    env->cr[4] = hft->_cr4;
+
+//dump(hft, sizeof(*hft));
+//printf("gpa=%0llx,val=%0llx,size=%d,dir=%d\n",hft->gpa, hft->value, hft->size, hft->direction);
+    buf = hft->value;
+
+    cpu_physical_memory_rw(hft->gpa, (uint8_t *)&buf, hft->size, hft->direction);
+    if (hft->direction == 0)
+        hft->value = buf;
+
+    return 0;
 }
 
 int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int direction,
@@ -584,7 +631,7 @@ int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int direction,
 
     return 0;
 }
-
+static int start_print=0;
 static int hax_vcpu_interrupt(CPUArchState *env)
 {
     CPUState *cpu = ENV_GET_CPU(env);
@@ -595,14 +642,17 @@ static int hax_vcpu_interrupt(CPUArchState *env)
      * Try to inject an interrupt if the guest can accept it
      * Unlike KVM, HAX kernel check for the eflags, instead of qemu
      */
-    if (ht->ready_for_interrupt_injection &&
-      (cpu->interrupt_request & CPU_INTERRUPT_HARD))
+
+    if (ht->ready_for_interrupt_injection /*&&
+      (cpu->interrupt_request & CPU_INTERRUPT_HARD)*/)
     {
         int irq;
 
         cpu->interrupt_request &= ~CPU_INTERRUPT_HARD;
         irq = cpu_get_pic_interrupt(env);
-        if (irq >= 0) {
+
+        if (irq >= 0)
+        {
             hax_inject_interrupt(env, irq);
         }
     }
@@ -612,9 +662,13 @@ static int hax_vcpu_interrupt(CPUArchState *env)
      * cause a return to userspace as soon as the guest is ready to
      * receive interrupts. */
     if ((cpu->interrupt_request & CPU_INTERRUPT_HARD))
+    {
         ht->request_interrupt_window = 1;
+    }
     else
+    {
         ht->request_interrupt_window = 0;
+    }
     return 0;
 }
 
@@ -636,6 +690,7 @@ void hax_raise_event(CPUArchState *env)
  * 4. Qemu have Signal/event pending
  * 5. An unknown VMX exit happens
  */
+
 extern void qemu_system_reset_request(void);
 static int hax_vcpu_hax_exec(CPUArchState *env)
 {
@@ -674,18 +729,23 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
 
         /* Simply continue the vcpu_run if system call interrupted */
         if (hax_ret == -EINTR || hax_ret == -EAGAIN) {
-            dprint("io window interrupted\n");
+            printf("io window interrupted\n");
             continue;
         }
 
         if (hax_ret < 0)
         {
-            dprint("vcpu run failed for vcpu  %x\n", vcpu->vcpu_id);
+            printf("vcpu run failed for vcpu  %x\n", vcpu->vcpu_id);
             abort();
         }
+
         switch (ht->_exit_status)
         {
             case HAX_EXIT_IO:
+                if (ht->pio._port == 99)
+                    start_print=1;
+                else
+
                 {
                       ret = hax_handle_io(env, ht->pio._df, ht->pio._port,
                       ht->pio._direction,
@@ -695,19 +755,23 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
             case HAX_EXIT_MMIO:
                 ret = HAX_EMUL_ONE;
                 break;
+            case HAX_EXIT_FAST_MMIO:
+                ret = hax_handle_fastmmio(env,
+                        (struct hax_fastmmio *)vcpu->iobuf);
+                break;
             case HAX_EXIT_REAL:
                 ret = HAX_EMUL_REAL;
                 break;
                 /* Guest state changed, currently only for shutdown */
             case HAX_EXIT_STATECHANGE:
-                dprint("VCPU shutdown request\n");
+                printf("VCPU shutdown request\n");
                 qemu_system_reset_request();
                 hax_prepare_emulation(env);
                 cpu_dump_state(cpu, stderr, fprintf, 0);
                 ret = HAX_EMUL_EXITLOOP;
                 break;
             case HAX_EXIT_UNKNOWN_VMEXIT:
-                dprint("Unknown VMX exit %x from guest\n", ht->_exit_reason);
+                printf("Unknown VMX exit %x from guest\n", ht->_exit_reason);
                 qemu_system_reset_request();
                 hax_prepare_emulation(env);
                 cpu_dump_state(cpu, stderr, fprintf, 0);
@@ -784,9 +848,10 @@ int hax_vcpu_exec(CPUArchState *env)
     struct hax_vcpu_state *vcpu;
     CPUState *cpu = ENV_GET_CPU(env);
 
-    if (cpu->hax_vcpu->emulation_state != HAX_EMULATE_STATE_NONE)
-        return 1;
-
+/////ug
+///    if (cpu->hax_vcpu->emulation_state != HAX_EMULATE_STATE_NONE)
+///        return 1;
+/////ug
     vcpu = cpu->hax_vcpu;
     next = hax_vcpu_hax_exec(env);
     switch (next)
@@ -803,10 +868,11 @@ int hax_vcpu_exec(CPUArchState *env)
             hax_prepare_emulation(env);
             break;
         case HAX_EMUL_HLT:
+            break;
         case HAX_EMUL_EXITLOOP:
             break;
         default:
-            dprint("Unknown hax vcpu exec return %x\n", next);
+            printf("Unknown hax vcpu exec return %x\n", next);
             abort();
     }
 

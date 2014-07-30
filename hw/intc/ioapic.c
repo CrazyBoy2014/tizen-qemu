@@ -185,7 +185,7 @@ ioapic_mem_write(void *opaque, hwaddr addr, uint64_t val,
 {
     IOAPICCommonState *s = opaque;
     int index;
-
+////////printf("ioapic_mem_writel: offset=%0llx,val=%0llx\n", addr, val);
     switch (addr & 0xff) {
     case IOAPIC_IOREGSEL:
         s->ioregsel = val;

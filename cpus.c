@@ -837,6 +837,21 @@ static void qemu_tcg_wait_io_event(void)
     }
 }
 
+static void qemu_hax_wait_io_event(CPUState *cpu)
+{
+    while (cpu_thread_is_idle(cpu)) {
+                    qemu_clock_warp(QEMU_CLOCK_VIRTUAL);/////////////////////////////
+        qemu_cond_wait(cpu->halt_cond, &qemu_global_mutex);
+    }
+
+
+                while (iothread_requesting_mutex) {
+                    qemu_cond_wait(&qemu_io_proceeded_cond, &qemu_global_mutex);
+                }
+    // eat signals?
+    qemu_wait_io_event_common(cpu);
+}
+
 static void qemu_kvm_wait_io_event(CPUState *cpu)
 {
     while (cpu_thread_is_idle(cpu)) {
@@ -961,6 +976,91 @@ static void *qemu_tcg_cpu_thread_fn(void *arg)
             }
         }
         qemu_tcg_wait_io_event();
+    }
+
+    return NULL;
+}
+
+static void *qemu_hax_cpu_thread_fn(void *arg)
+{
+    CPUState *cpu = arg;
+    int r;
+
+            qemu_tcg_init_cpu_signals();//////////////////////////////////////////
+    qemu_thread_get_self(cpu->thread);
+
+    qemu_mutex_lock(&qemu_global_mutex);
+
+    cpu->thread_id = qemu_get_thread_id();
+    cpu->created = true;
+    qemu_cond_signal(&qemu_cpu_cond);
+//////    current_cpu = cpu;
+
+            while (QTAILQ_FIRST(&cpus)->stopped) {
+                qemu_cond_wait(tcg_halt_cond, &qemu_global_mutex);
+
+                /* process any pending work */
+                CPU_FOREACH(cpu) {
+                    qemu_wait_io_event_common(cpu);
+                }
+            }
+    while (1) {
+
+                    /* Account partial waits to QEMU_CLOCK_VIRTUAL.  */
+                    qemu_clock_warp(QEMU_CLOCK_VIRTUAL);
+                    qemu_clock_enable(QEMU_CLOCK_VIRTUAL,
+                                      (cpu->singlestep_enabled & SSTEP_NOTIMER) == 0);
+
+        if (cpu_can_run(cpu)) {
+                    if (use_icount) {
+                        int64_t count;
+                        int64_t deadline;
+                        int decr;
+                        qemu_icount -= (cpu->icount_decr.u16.low + cpu->icount_extra);
+                        cpu->icount_decr.u16.low = 0;
+                        cpu->icount_extra = 0;
+                        deadline = qemu_clock_deadline_ns_all(QEMU_CLOCK_VIRTUAL);
+
+                        /* Maintain prior (possibly buggy) behaviour where if no deadline
+                         * was set (as there is no QEMU_CLOCK_VIRTUAL timer) or it is more than
+                         * INT32_MAX nanoseconds ahead, we still use INT32_MAX
+                         * nanoseconds.
+                         */
+                        if ((deadline < 0) || (deadline > INT32_MAX)) {
+                            deadline = INT32_MAX;
+                        }
+
+                        count = qemu_icount_round(deadline);
+                        qemu_icount += count;
+                        decr = (count > 0xffff) ? 0xffff : count;
+                        count -= decr;
+                        cpu->icount_decr.u16.low = decr;
+                        cpu->icount_extra = count;
+                    }
+            r = cpu_exec(cpu->env_ptr);
+                    if (use_icount) {
+                        /* Fold pending instructions back into the
+                           instruction counter, and clear the interrupt flag.  */
+                        qemu_icount -= (cpu->icount_decr.u16.low + cpu->icount_extra);
+                        cpu->icount_decr.u32 = 0;
+                        cpu->icount_extra = 0;
+                    }
+
+            if (r == EXCP_DEBUG) {
+                cpu_handle_guest_debug(cpu);
+            }
+        }
+        exit_request = 0;
+
+                if (use_icount) {
+                    int64_t deadline = qemu_clock_deadline_ns_all(QEMU_CLOCK_VIRTUAL);
+
+                    if (deadline == 0) {
+                        qemu_clock_notify(QEMU_CLOCK_VIRTUAL);
+                    }
+                }
+
+        qemu_hax_wait_io_event(cpu);
     }
 
     return NULL;
@@ -1160,6 +1260,28 @@ static void qemu_tcg_init_vcpu(CPUState *cpu)
     }
 }
 
+static void qemu_hax_start_vcpu(CPUState *cpu)
+{
+    char thread_name[VCPU_THREAD_NAME_SIZE];
+
+    hax_init_vcpu(cpu->env_ptr);
+
+    cpu->thread = g_malloc0(sizeof(QemuThread));
+    cpu->halt_cond = g_malloc0(sizeof(QemuCond));
+    qemu_cond_init(cpu->halt_cond);
+                tcg_halt_cond = cpu->halt_cond;//////////////////////////////////////////////////////////
+    snprintf(thread_name, VCPU_THREAD_NAME_SIZE, "CPU %d/HAX",
+             cpu->cpu_index);
+    qemu_thread_create(cpu->thread, thread_name, qemu_hax_cpu_thread_fn,
+                       cpu, QEMU_THREAD_JOINABLE);
+#ifdef _WIN32
+        cpu->hThread = qemu_thread_get_handle(cpu->thread);
+#endif
+    while (!cpu->created) {
+        qemu_cond_wait(&qemu_cpu_cond, &qemu_global_mutex);
+    }
+}
+
 static void qemu_kvm_start_vcpu(CPUState *cpu)
 {
     char thread_name[VCPU_THREAD_NAME_SIZE];
@@ -1199,6 +1321,8 @@ void qemu_init_vcpu(CPUState *cpu)
     cpu->stopped = true;
     if (kvm_enabled()) {
         qemu_kvm_start_vcpu(cpu);
+    } else if (hax_enabled()) {
+        qemu_hax_start_vcpu(cpu);
     } else if (tcg_enabled()) {
         qemu_tcg_init_vcpu(cpu);
     } else {

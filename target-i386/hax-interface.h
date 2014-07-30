@@ -45,12 +45,12 @@ struct fx_layout {
     uint8       mmx_1[8][16];
     uint8       mmx_2[8][16];
     uint8       pad[96];
-};
+}  __attribute__ ((aligned (8)));
 
 struct vmx_msr {
     uint64 entry;
     uint64 value;
-};
+} __attribute__ ((__packed__));
 
 /*
  * Fixed array is not good, but it makes Mac support a bit easier by avoiding
@@ -63,7 +63,7 @@ struct hax_msr_data
     uint16_t done;
     uint16_t pad[2];
     struct vmx_msr entries[HAX_MAX_MSR_ARRAY];
-};
+} __attribute__ ((__packed__));
 
 union interruptibility_state_t {
     uint32 raw;
@@ -249,6 +249,7 @@ enum exit_status {
     HAX_EXIT_STATECHANGE,
     /* the vcpu is now only paused when destroy, so simply return to hax */
     HAX_EXIT_PAUSED,
+    HAX_EXIT_FAST_MMIO,
 };
 
 /* The interface definition:
@@ -287,14 +288,22 @@ struct hax_tunnel
         struct {
         } state;
     };
-};
+} __attribute__ ((__packed__));
 
 struct hax_module_version
 {
     uint32_t compat_version;
     uint32_t cur_version;
-};
+} __attribute__ ((__packed__));
 
+/* This interface is support only after API version 2 */
+struct hax_qemu_version
+{
+    /* Current API version in QEMU*/
+    uint32_t cur_version;
+    /* The least API version supported by QEMU */
+    uint32_t least_version;
+}__attribute__ ((__packed__));
 /* The mac specfic interface to qemu, mostly is ioctl related */
 struct hax_tunnel_info
 {
@@ -302,14 +311,14 @@ struct hax_tunnel_info
     uint64_t io_va;
     uint16_t size;
     uint16_t pad[3];
-};
+} __attribute__ ((__packed__));
 
 struct hax_alloc_ram_info
 {
     uint32_t size;
     uint32_t pad;
     uint64_t va;
-};
+}__attribute__ ((__packed__));
 #define HAX_RAM_INFO_ROM 0x1
 struct hax_set_ram_info
 {
@@ -318,7 +327,7 @@ struct hax_set_ram_info
     uint8_t flags;
     uint8_t pad[3];
     uint64_t va;
-};
+}__attribute__ ((__packed__));
 
 #define HAX_CAP_STATUS_WORKING  0x1
 #define HAX_CAP_STATUS_NOTWORKING  0x0
@@ -343,6 +352,19 @@ struct hax_capabilityinfo
     uint16_t winfo;
     uint32_t pad;
     uint64_t mem_quota;
-};
+}__attribute__ ((__packed__));
 
+struct hax_fastmmio
+{
+    uint64_t gpa;
+    uint64_t value;
+    uint8_t size;
+    uint8_t direction;
+    uint16_t reg_index;
+    uint32_t pad0;
+    uint64_t _cr0;
+    uint64_t _cr2;
+    uint64_t _cr3;
+    uint64_t _cr4;
+} __attribute__ ((__packed__));
 #endif

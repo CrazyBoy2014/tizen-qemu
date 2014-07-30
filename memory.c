@@ -436,7 +436,10 @@ static void memory_region_write_accessor(MemoryRegion *mr,
     if (mr->flush_coalesced_mmio) {
         qemu_flush_coalesced_mmio_buffer();
     }
+//printf("mem:addr=%0llx,val=%0llx,size=%0llx,shift=%0lx,mask=%0llx,",
+//addr,*value,size,shift,mask);
     tmp = (*value >> shift) & mask;
+//printf("mem:tmp=%0llx\n",tmp);
     trace_memory_region_ops_write(mr, addr, tmp, size);
     mr->ops->write(mr->opaque, addr, tmp, size);
 }

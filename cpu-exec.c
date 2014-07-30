@@ -260,6 +260,15 @@ int cpu_exec(CPUArchState *env)
 
     current_cpu = cpu;
 
+#if 1
+//#ifdef CONFIG_HAX
+    if( cpu->cpu_index && (cpu->interrupt_request & CPU_INTERRUPT_SIPI) )
+    { 
+        do_cpu_sipi(x86_cpu);
+        hax_vcpu_sync_state(env,1);
+    }
+#endif
+
     /* As long as current_cpu is null, up to the assignment just above,
      * requests by other threads to exit the execution loop are expected to
      * be issued using the exit_request global. We must make sure that our
@@ -334,6 +343,9 @@ int cpu_exec(CPUArchState *env)
 
 #ifdef CONFIG_HAX
             if (hax_enabled() && !hax_vcpu_exec(env))
+                longjmp(cpu->jmp_env, 1);
+/////ug
+            else
                 longjmp(cpu->jmp_env, 1);
 #endif
 
