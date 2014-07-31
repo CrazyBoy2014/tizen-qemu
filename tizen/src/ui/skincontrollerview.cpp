@@ -2,31 +2,33 @@
 #include "mainwindow.h"
 #include "skinkeyitem.h"
 
-SkinControllerView::SkinControllerView(QGraphicsScene *scene, QWidget *parent) :
+SkinControllerView::SkinControllerView(ControllerLayout *conLayout, QGraphicsScene *scene, QWidget *parent) :
     QGraphicsView(scene, parent)
 {
+    setStyleSheet("background: transparent");
+    setStyleSheet("border-style: none");
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
     setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
-    createItems();
+    createItems(conLayout);
 }
 
-void SkinControllerView::createItems()
+void SkinControllerView::createItems(ControllerLayout *conLayout)
 {
-    MainWindow *win = ((MainWindow *)this->parent());
-
     /* bezel */
-    SkinBezelItem *bezelItem = new SkinBezelItem(
-                win->uiInfo->controllerList.at(0)->conImg[0]);
+    SkinBezelItem *bezelItem = new SkinBezelItem(conLayout->conImg[ControllerLayout::normal]);
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    QList<HardwareKey *> keyList = win->uiInfo->controllerList.at(0)->keyList;
+    QList<HardwareKey *> keyList = conLayout->keyList;
 
     HardwareKey *hwKey = NULL;
     for (int i = 0; i < keyList.count(); i++) {
         hwKey = keyList.at(i);
         if (hwKey != NULL) {
-            new SkinKeyItem(win->uiInfo->controllerList.at(0)->conImg[0].copy(hwKey->region),
+            new SkinKeyItem(conLayout->conImg[ControllerLayout::pressed].copy(hwKey->region),
                     hwKey, bezelItem);
         }
     }

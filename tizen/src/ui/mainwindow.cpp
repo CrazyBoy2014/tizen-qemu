@@ -4,6 +4,7 @@
 #include "displaywidget.h"
 #include "skinlayout.h"
 #include "skincontrollerview.h"
+#include "controllerwidget.h"
 
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
@@ -76,26 +77,29 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     /* scene */
     QGraphicsScene* skinScene = new QGraphicsScene(this);
-    //item->setFlags(QGraphicsItem::ItemIsMovable);
-    //item->setAttribute(Qt::WA_Hover);
 
     /* view */
     skinView = new SkinView(skinScene, this);
     skinView->setStyleSheet("background: transparent");
+    //skinView->setStyleSheet("border-style: none");
     skinView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     skinView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    //view->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
     winLayout->addWidget(skinView);
 
-    /* TODO */
     if (uiInfo->controllerList.count() > 0) {
+#if 0
+        // TODO: docked controller
         QGraphicsScene *conScene = new QGraphicsScene(this);
+
         conView = new SkinControllerView(conScene, this);
-        conView->setStyleSheet("background: transparent");
-        conView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        conView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
         winLayout->addWidget(conView);
+#endif
+
+        /* floated controller */
+        ControllerLayout *conLayout = uiInfo->controllerList.at(0);
+        ControllerWidget *con = new ControllerWidget(conLayout);
+        con->show();
     }
 
     QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
@@ -122,6 +126,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     context->create(wrapperContext);
 
     /* popup menu */
+    // TODO: thread
     popupMenu = new ContextMenu(this);
 
     setContextMenuPolicy(Qt::CustomContextMenu);
@@ -202,8 +207,6 @@ void MainWindow::updateSkin() // TODO: temp
 void MainWindow::setRegion(QImage baseImage)
 {
     qDebug("set region");
-
-    // TODO: remove border
 
     QImage region = baseImage.createAlphaMask().scaled(
                 baseImage.width() * getUIState()->getScaleFactor(),

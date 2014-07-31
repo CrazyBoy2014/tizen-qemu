@@ -30,22 +30,6 @@
 #define __QT5_INTERNAL_H__
 
 #ifdef __cplusplus
-#include <QtWidgets>
-
-class QT5Console : public QWidget
-{
-    Q_OBJECT
-
-public:
-    QT5Console();
-
-protected:
-
-private:
-};
-#endif
-
-#ifdef __cplusplus
 extern "C" {
 #endif
 void qt5_early_prepare(void);

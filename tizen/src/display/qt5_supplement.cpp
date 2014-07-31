@@ -52,14 +52,9 @@ void loadControllerLayoutFromXML(QFile *, UIInformation *);
 
 static QApplication *app;
 
-QT5Console::QT5Console()
-{
-
-}
-
 static int argc = 0;
 static char *argv[0];
-//static QT5Console *console;
+
 static MainWindow *mainwindow;
 static UIInformation *uiInfo;
 
@@ -103,8 +98,6 @@ void qt5_skin_init(void)
     mainwindow = new MainWindow(uiInfo);
 //    mainwindow->move(100, 100); // TODO: MRU
     mainwindow->show();
-
-//    app.exec();
 }
 
 void qt5_early_prepare(void)
@@ -118,10 +111,6 @@ void qt5_early_prepare(void)
 void qt5_prepare(void)
 {
     qt5_skin_init();
-
-//    app = new QApplication(argc, argv);
-//    console = new QT5Console();
-//    console->show();
 }
 
 void qt5_update_internal(void *data, int width, int height)

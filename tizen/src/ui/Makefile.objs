@@ -6,6 +6,7 @@ $(obj)/qrc_resource.cpp: $(TIZEN_UI)/resource/resource.qrc
 	rcc -name resource $< -o $@
 
 obj-$(CONFIG_QT) += controllerlayout.o
+obj-$(CONFIG_QT) += controllerwidget.o moc_controllerwidget.o
 obj-$(CONFIG_QT) += displaywidget.o moc_displaywidget.o
 obj-$(CONFIG_QT) += hardwarekey.o
 obj-$(CONFIG_QT) += mainwindow.o moc_mainwindow.o
@@ -22,6 +23,9 @@ obj-$(CONFIG_QT) += xml/
 
 obj-$(CONFIG_QT) += menu/
 
+$(obj)/moc_controllerwidget.o: $(obj)/moc_controllerwidget.cpp
+$(obj)/moc_controllerwidget.cpp: $(obj)/controllerwidget.h
+	moc $< -o $@
 $(obj)/moc_displaywidget.o: $(obj)/moc_displaywidget.cpp
 $(obj)/moc_displaywidget.cpp: $(obj)/displaywidget.h
 	moc $< -o $@

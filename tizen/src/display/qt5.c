@@ -44,12 +44,14 @@ static void qt5_update(DisplayChangeListener *dcl,
                        int x, int y, int w, int h)
 {
     DisplaySurface *surf = qemu_console_surface(dcl->con);
-
     if (!surf) {
         return;
     }
 
-//    qt5_update_internal(surface_data(surf), surface_width(surf), surface_height(surf));
+#if 0
+    /* testing */
+    qt5_update_internal(surface_data(surf), surface_width(surf), surface_height(surf));
+#endif
 }
 
 static void qt5_switch(DisplayChangeListener *dcl,
@@ -111,8 +113,6 @@ void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
         register_displaychangelistener(&qt5_console[i].dcl);
         qt5_console[i].idx = i;
     }
-
-    // TODO: show icon
 
     if (full_screen) {
         // TODO
