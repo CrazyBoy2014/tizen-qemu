@@ -1399,7 +1399,7 @@ static bool codec_picture_copy (MaruBrillCodecState *s, int ctx_id, void *elem)
     AVCodecContext *avctx = NULL;
     AVPicture *src = NULL;
     AVPicture dst;
-    uint8_t *out_buffer = NULL, *tempbuf = NULL;
+    uint8_t *tempbuf = NULL;
     int pict_size = 0;
     bool ret = true;
 
@@ -1433,14 +1433,7 @@ static bool codec_picture_copy (MaruBrillCodecState *s, int ctx_id, void *elem)
             av_picture_copy(&dst, src, avctx->pix_fmt,
                             avctx->width, avctx->height);
 
-            tempbuf = g_malloc0(pict_size);
-            if (!tempbuf) {
-                ERR("failed to allocate a picture buffer. size: %d\n", pict_size);
-            } else {
-                out_buffer = dst.data[0];
-                memcpy(tempbuf, out_buffer, pict_size);
-            }
-            av_free(out_buffer);
+            tempbuf = dst.data[0];
         }
     }
 
