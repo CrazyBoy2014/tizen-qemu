@@ -73,7 +73,7 @@ void get_host_proxy_os(char *, char *, char *, char *);
 void download_url(char *);
 size_t write_data(void *, size_t, size_t, FILE *);
 void remove_string(char *, char *, const char *);
-char *get_timeofday(void);
+int get_timeofday(char *, size_t);
 
 int get_number_of_processors(void);
 
