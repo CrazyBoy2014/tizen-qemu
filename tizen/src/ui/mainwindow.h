@@ -10,6 +10,10 @@
 #include "uiinformation.h"
 #include "skincontrollerview.h"
 
+extern "C" {
+#include "skin/maruskin_operation.h"
+}
+
 QT_BEGIN_NAMESPACE
 class QLabel;
 QT_END_NAMESPACE
