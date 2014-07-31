@@ -12,13 +12,13 @@ int UIState::getLayoutIndex(int angle)
     int index = 0;
 
     switch(angle) {
-    case 90:
+    case 90: /* Reverse Landscape */
         index = 3;
         break;
-    case 180:
+    case 180: /* Reverse Portrait */
         index = 2;
         break;
-    case 270:
+    case 270: /* Landscape */
         index = 1;
         break;
     case 0:

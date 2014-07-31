@@ -3,6 +3,11 @@
 
 #include <QGLWidget>
 
+enum {
+    TOUCH_PRESS = 1,
+    TOUCH_RELEASE = 2,
+};
+
 class DisplayWidget : public QGLWidget
 {
     Q_OBJECT
@@ -26,12 +31,14 @@ protected:
     //void keyPressEvent(QKeyEvent *event);
     //void keyReleaseEvent(QKeyEvent *event);
 
+    void sendTouchEvent(int eventType, int clientX, int clientY);
+
 private:
     QSize resolution;
     int rotateAngle;
     qreal scaleFactor;
 
-    int elapsed;
+    bool isDragging;
 };
 
 #endif // DISPLAYWIDGET_H
