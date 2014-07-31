@@ -33,7 +33,6 @@
 #include <QQmlEngine>
 #include <QQmlProperty>
 #include <QtQuick/QQuickItem>
-#include <QtQuick/QQuickWindow>
 
 #include "mainwindow.h"
 #include "uiinformation.h"
@@ -41,6 +40,10 @@
 #include "ui/xml/hardwarekeytype.h"
 #include "ui/xml/keylisttype.h"
 #include "ui/xml/layouttype.h"
+
+extern "C" {
+#include "emul_state.h"
+}
 
 //using namespace std;
 void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
@@ -72,23 +75,18 @@ void qt5_skin_init(void)
 
     /* parameter parsing */
     // TODO:
-    QString vmName = "test";
-    int basePort = 26100;
 
-    uiInfo->vmName = vmName;
-    uiInfo->basePort = basePort;
+    uiInfo->vmName = get_emul_vm_name();
+    uiInfo->resolution.setWidth(get_emul_resolution_width());
+    uiInfo->resolution.setHeight(get_emul_resolution_height());
+    uiInfo->basePort = get_emul_vm_base_port();
 
 #if 0
     /* wearable */
-    uiInfo->resolution.setWidth(320);
-    uiInfo->resolution.setHeight(320);
     uiInfo->skinPath = "/skins/wearable-320x320-1btn/";
 #elif 1
     /* mobile */
-    uiInfo->resolution.setWidth(720);
-    uiInfo->resolution.setHeight(1280);
     uiInfo->skinPath = "/skins/mobile-720x1280-3btn/";
-
     uiInfo->uiState.layoutScale = 50;
 #endif
 
