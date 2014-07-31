@@ -54,10 +54,6 @@
 
 MULTI_DEBUG_CHANNEL(qemu, osutil);
 
-
-static qemu_timeval tv = { 0, 0 };
-static time_t ti;
-static char buf_time[64];
 static int g_shmid;
 static CFDictionaryRef proxySettings;
 
@@ -238,17 +234,20 @@ void print_system_info_os(void)
     }
 }
 
-char *get_timeofday(void)
+int get_timeofday(char *buf, size_t size)
 {
+    qemu_timeval tv;
+    time_t ti;
+    struct tm tm;
+    int ret;
+
     qemu_gettimeofday(&tv);
     ti = tv.tv_sec;
 
-    struct tm tm;
     localtime_r(&ti, &tm);
-    strftime(buf_time, sizeof(buf_time),
-             "%H:%M:%S", &tm);
+    ret = strftime(buf, size, "%H:%M:%S", &tm);
 
-    return buf_time;
+    return ret + g_snprintf(buf + ret, size - ret, ".%06ld", tv.tv_usec);
 }
 
 static int get_auto_proxy(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
