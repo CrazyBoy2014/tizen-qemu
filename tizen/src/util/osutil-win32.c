@@ -51,10 +51,6 @@
 
 MULTI_DEBUG_CHANNEL (emulator, osutil);
 
-
-static qemu_timeval tv = { 0, 0 };
-static time_t ti;
-static char buf_time[64];
 static HANDLE g_hMapFile;
 static char *g_pBuf;
 
@@ -212,16 +208,20 @@ void print_system_info_os(void)
             memInfo.ullTotalPhys / 1024, memInfo.ullAvailPhys / 1024);
 }
 
-char *get_timeofday(void)
+int get_timeofday(char *buf, size_t size)
 {
+    qemu_timeval tv;
+    time_t ti;
+    struct tm *ptm;
+    int ret;
+
     qemu_gettimeofday(&tv);
     ti = tv.tv_sec;
 
-    struct tm *ptm = localtime(&ti);
-    strftime(buf_time, sizeof(buf_time),
-             "%H:%M:%S", ptm);
+    ptm = localtime(&ti);
+    ret = strftime(buf, size, "%H:%M:%S", ptm);
 
-    return buf_time;
+    return ret + snprintf(buf + ret, size - ret, ".%06ld", tv.tv_usec);
 }
 
 static int get_auto_proxy(BYTE *url, char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
