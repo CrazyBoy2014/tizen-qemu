@@ -54,7 +54,6 @@ public:
 
     UIInformation *uiInfo;
     QLabel *getLabel();
-    QImage *image;
 
     void makeCurrent(bool value);
 

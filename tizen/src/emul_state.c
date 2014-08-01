@@ -344,3 +344,16 @@ char* get_emul_vm_name(void)
     return _emul_info.vm_name;
 }
 
+/* emualtor skin path */
+void set_emul_skin_path(char *path)
+{
+    _emul_info.skin_path = path;
+
+    LOG_INFO("skin path : %s\n", _emul_info.skin_path);
+}
+
+char* get_emul_skin_path(void)
+{
+    return _emul_info.skin_path;
+}
+

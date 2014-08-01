@@ -92,7 +92,6 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
         /* floated controller */
         ControllerLayout *conLayout = uiInfo->controllerList.at(0);
         con = new ControllerWidget(conLayout);
-        con->show();
     }
 
     QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
@@ -178,7 +177,10 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize main window");
 
-    resize(skinView->size());
+    resize(uiInfo->getLayoutSize().width(),
+        uiInfo->getLayoutSize().height());
+
+    setRegion(uiInfo->getLayout()->skinImg[SkinLayout::normal]);
 }
 
 void MainWindow::rotate(int angle)
@@ -207,7 +209,6 @@ void MainWindow::scale(int scale)
 
 void MainWindow::updateSkin() // TODO: temp
 {
-    setRegion(uiInfo->getLayout()->skinImg[SkinLayout::normal]);
 }
 
 void MainWindow::setRegion(QImage baseImage)

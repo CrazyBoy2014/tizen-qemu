@@ -93,6 +93,7 @@ typedef  struct EmulatorConfigInfo {
     int device_serial_number;
     int ecs_port;
     char *vm_name;
+    char *skin_path;
     /* add here */
 } EmulatorConfigInfo;
 
@@ -131,6 +132,7 @@ void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
 void set_emul_vm_name(char *vm_name);
+void set_emul_skin_path(char *path);
 
 /* getter */
 bool get_emul_skin_enable(void);
@@ -152,6 +154,7 @@ int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
 char* get_emul_vm_name(void);
+char* get_emul_skin_path(void);
 
 /* multi-touch */
 MultiTouchState *get_emul_multi_touch_state(void);
