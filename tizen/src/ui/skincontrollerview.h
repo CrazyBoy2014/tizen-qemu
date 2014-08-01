@@ -13,6 +13,13 @@ public:
 protected:
     void resizeEvent(QResizeEvent *event);
 
+    void mousePressEvent(QMouseEvent *event);
+    void mouseReleaseEvent(QMouseEvent *event);
+    void mouseMoveEvent(QMouseEvent *event);
+
+    QPoint grabWinPos;
+    QPoint grabPos;
+
 private:
     void createItems(ControllerLayout *conLayout);
 };

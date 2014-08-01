@@ -261,7 +261,9 @@ void loadControllerLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
 
         ControllerLayout *layout = new ControllerLayout();
         layout->conImg[ControllerLayout::normal].load(
-                    fileInfo.absolutePath() + "/" + layoutType->mainImageName());
+            fileInfo.absolutePath() + "/" + layoutType->mainImageName());
+        layout->conImg[ControllerLayout::pressed].load(
+            fileInfo.absolutePath() + "/" + layoutType->pressedImageName());
 
         keyListType = layoutType->keyListType();
         if (keyListType != NULL) {
