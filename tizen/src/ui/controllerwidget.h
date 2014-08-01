@@ -14,6 +14,8 @@ public:
     explicit ControllerWidget(ControllerLayout *conLayout, QWidget *parent = 0);
     ~ControllerWidget();
 
+protected:
+
 private:
     SkinControllerView *conView;
 };

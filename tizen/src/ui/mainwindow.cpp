@@ -1,10 +1,7 @@
 #include <QtWidgets>
 
 #include "mainwindow.h"
-#include "displaywidget.h"
 #include "skinlayout.h"
-#include "skincontrollerview.h"
-#include "controllerwidget.h"
 
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
@@ -47,6 +44,7 @@ void DisplaySwapper::swapBuffers()
     c.wakeAll();
 }
 
+
 MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
 {
@@ -62,6 +60,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     skinView = NULL;
     display = NULL;
     conView = NULL;
+    con = NULL;
 
     /* windowing */
     setWindowTitle("Emulator");
@@ -69,21 +68,15 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     //setStyleSheet("background:transparent;");
     //setAttribute(Qt::WA_TranslucentBackground);
-    //setWindowFlags(Qt::FramelessWindowHint);
+    setWindowFlags(Qt::FramelessWindowHint);
 
     QHBoxLayout *winLayout = new QHBoxLayout(this);
     winLayout->setMargin(0);
     winLayout->setSpacing(0);
-
     /* scene */
     QGraphicsScene* skinScene = new QGraphicsScene(this);
-
     /* view */
     skinView = new SkinView(skinScene, this);
-    skinView->setStyleSheet("background: transparent");
-    //skinView->setStyleSheet("border-style: none");
-    skinView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    skinView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     winLayout->addWidget(skinView);
 
     if (uiInfo->controllerList.count() > 0) {
@@ -98,7 +91,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
         /* floated controller */
         ControllerLayout *conLayout = uiInfo->controllerList.at(0);
-        ControllerWidget *con = new ControllerWidget(conLayout);
+        con = new ControllerWidget(conLayout);
         con->show();
     }
 
@@ -133,6 +126,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
             SLOT(showContextMenu(const QPoint&)));
 
+    /* swapper */
     swapperThread = new QThread(this);
 
     swapper = new DisplaySwapper(context);
@@ -162,11 +156,7 @@ void MainWindow::makeCurrent(bool value)
 
 void MainWindow::showContextMenu(const QPoint& pos)
 {
-    QPoint globalPos = this->mapToGlobal(pos);
-    // for QAbstractScrollArea and derived classes you would use:
-    // QPoint globalPos = myWidget->viewport()->mapToGlobal(pos);
-
-    QAction* selectedItem = popupMenu->exec(globalPos);
+    QAction* selectedItem = popupMenu->exec(mapToGlobal(pos));
     if (selectedItem) {
         //qDebug("%s", selectedItem->text().toLocal8Bit().data());
     } else {
@@ -179,6 +169,18 @@ UIState *MainWindow::getUIState()
     return &(uiInfo->uiState);
 }
 
+ControllerWidget *MainWindow::getController()
+{
+    return con;
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    qDebug("resize main window");
+
+    resize(skinView->size());
+}
+
 void MainWindow::rotate(int angle)
 {
     qDebug("window rotate : %d", angle);
@@ -187,6 +189,8 @@ void MainWindow::rotate(int angle)
 
     skinView->rotate();
     display->rotate(getUIState()->layoutAngle);
+
+    adjustSize();
 }
 
 void MainWindow::scale(int scale)
@@ -197,6 +201,8 @@ void MainWindow::scale(int scale)
 
     skinView->adjustSize();
     display->scale(getUIState()->layoutScale);
+
+    adjustSize();
 }
 
 void MainWindow::updateSkin() // TODO: temp

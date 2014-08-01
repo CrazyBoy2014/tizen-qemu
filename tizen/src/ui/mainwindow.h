@@ -9,6 +9,7 @@
 #include "skinbezelitem.h"
 #include "uiinformation.h"
 #include "skincontrollerview.h"
+#include "controllerwidget.h"
 
 extern "C" {
 #include "skin/maruskin_operation.h"
@@ -49,6 +50,7 @@ public:
     UIState *getUIState(void);
     void rotate(int angle);
     void scale(int scale);
+    ControllerWidget *getController();
 
     UIInformation *uiInfo;
     QLabel *getLabel();
@@ -60,6 +62,8 @@ public slots:
     void showContextMenu(const QPoint& pos);
 
 protected:
+    void resizeEvent(QResizeEvent *event);
+
     void updateSkin();
     void setRegion(QImage baseImage);
     void closeEvent(QCloseEvent *);
@@ -73,6 +77,8 @@ private:
     SkinControllerView *conView;
     QThread *swapperThread;
     DisplaySwapper *swapper;
+
+    ControllerWidget *con;
 };
 
 #endif // MAINWINDOW_H
