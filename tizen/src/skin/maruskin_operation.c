@@ -184,6 +184,18 @@ void do_mouse_event(int button_type, int event_type,
     }
 }
 
+void do_qt_keyboard_key_event(int event_type, int keycode) {
+    int scancode = qtkey2scancode[keycode];
+
+    if (KEY_PRESSED == event_type) {
+        TRACE("key pressed: %d\n", scancode);
+        virtio_keyboard_event(scancode);
+    } else if (KEY_RELEASED == event_type) {
+        TRACE("key released: %d\n", scancode);
+        virtio_keyboard_event(scancode | 0x80);
+    }
+}
+
 void do_keyboard_key_event(int event_type,
     int keycode, int state_mask, int key_location)
 {

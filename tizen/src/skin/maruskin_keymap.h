@@ -89,6 +89,7 @@ enum JAVA_KEYCODE {
 #define KEY_MAX 0777
 
 #define KEY_F0 0410
+#define QT_KEY_F0 66
 
 #ifdef KEY_F
 #undef KEY_F
@@ -102,8 +103,124 @@ enum JAVA_KEYCODE {
 
 #define KEY_BTAB 0541
 
+#define QT_KEY_F(n) (QT_KEY_F0 + (n))
+#define QT_KEY_UP 111
+#define QT_KEY_DOWN 116
+#define QT_KEY_LEFT 113
+#define QT_KEY_RIGHT 114
 
 #define SHIFT 0
+
+/* for Qt skin */
+static const int qtkey2scancode[KEY_MAX] = {
+    [0 ... (KEY_MAX - 1)] = -1,
+
+    [9] = 1, /* Escape */
+    [10] = 2, /* Number 1 ~ 0 */
+    [11] = 3,
+    [12] = 4,
+    [13] = 5,
+    [14] = 6,
+    [15] = 7,
+    [16] = 8,
+    [17] = 9,
+    [18] = 10,
+    [19] = 11,
+    [20] = 12, /* - */
+    [21] = 13, /* = */
+    [22] = 14, /* Backspace */
+
+    [23] = 15, /* Tab */
+    [24] = 16, /* q ~ p */
+    [25] = 17,
+    [26] = 18,
+    [27] = 19,
+    [28] = 20,
+    [29] = 21,
+    [30] = 22,
+    [31] = 23,
+    [32] = 24,
+    [33] = 25,
+    [34] = 26, /* [ */
+    [35] = 27, /* ] */
+    [36] = 28, /* Enter */
+    [104] = 28, /* Return */
+
+    [37] = 29, /* Ctrl */
+    [64] = 56, /* Alt */
+    [38] = 30, /* a ~ l */
+    [39] = 31,
+    [40] = 32,
+    [41] = 33,
+    [42] = 34,
+    [43] = 35,
+    [44] = 36,
+    [45] = 37,
+    [46] = 38,
+    [47] = 39, /* ; */
+    [48] = 40, /* Single quote */
+    [49] = 41, /* ` */
+    [50] = 42, /* Left Shift */
+    [51] = 43, /* Backslash */
+
+    [52] = 44, /* z ~ m */
+    [53] = 45,
+    [54] = 46,
+    [55] = 47,
+    [56] = 48,
+    [57] = 49,
+    [58] = 50,
+    [59] = 51, /* , */
+    [60] = 52, /* . */
+    [61] = 53, /* / */
+    [62] = 42, /* Right Shift */
+
+    [106] = 53, /* Keypad / */
+    [63] = 55, /* Keypad * */
+    [82] = 74, /* Keypad - */
+    [86] = 78, /* Keypad + */
+    [90] = 82, /* Keypad 0 */
+    [87] = 79, /* Keypad 1 */
+    [88] = 80, /* Keypad 2 */
+    [89] = 81, /* Keypad 3 */
+    [83] = 75, /* Keypad 4 */
+    [84] = 76, /* Keypad 5 */
+    [85] = 77, /* Keypad 6 */
+    [79] = 71, /* Keypad 7 */
+    [80] = 72, /* Keypad 8 */
+    [81] = 73, /* Keypad 9 */
+    [91] = 83, /* Keypad . */
+    [65] = 57, /* Space */
+
+    [QT_KEY_F(1)] = 59, /* Function Key 1 */
+    [QT_KEY_F(2)] = 60, /* Function Key 2 */
+    [QT_KEY_F(3)] = 61, /* Function Key 3 */
+    [QT_KEY_F(4)] = 62, /* Function Key 4 */
+    [QT_KEY_F(5)] = 63, /* Function Key 5 */
+    [QT_KEY_F(6)] = 64, /* Function Key 6 */
+    [QT_KEY_F(7)] = 65, /* Function Key 7 */
+    [QT_KEY_F(8)] = 66, /* Function Key 8 */
+    [QT_KEY_F(9)] = 67, /* Function Key 9 */
+    [QT_KEY_F(10)] = 68, /* Function Key 10 */
+    [QT_KEY_F(11)] = 87, /* Function Key 11 */
+    [QT_KEY_F(12)] = 88, /* Function Key 12 */
+
+    [QT_KEY_UP] = 72, /* Up Arrow */
+    [QT_KEY_LEFT] = 75, /* Left Arrow */
+    [QT_KEY_RIGHT] = 77, /* Right Arrow */
+    [QT_KEY_DOWN] = 80, /* Down Arrow */
+
+    [112] = 73, /* PgUp */
+    [117] = 81, /* PgDn */
+    [110] = 71, /* Home */
+    [115] = 79, /* End */
+    [118] = 82, /* Insert */
+    [119] = 83, /* Delete */
+
+    [127] = 198, /* Pause/Break */
+};
+
+/* for Java skin*/
 static const int vkkey2scancode[KEY_MAX] = {
     [0 ... (KEY_MAX - 1)] = -1,
 
