@@ -40,7 +40,6 @@
 #include "qemu/thread.h"
 
 #include "util/osutil.h"
-#include "debug_ch.h"
 #include "hw/maru_device_ids.h"
 
 #include "libavformat/avformat.h"
@@ -100,6 +99,11 @@ typedef struct CodecThreadPool {
     QemuMutex           mutex;
     QemuCond            cond;
 } CodecThreadPool;
+
+typedef struct DataHandler {
+    void (*get_data)(void *dst, void *src, size_t size);
+    void (*release)(void *opaque);
+} DataHandler;
 
 typedef struct MaruBrillCodecState {
     PCIDevice           dev;
