@@ -1,4 +1,6 @@
-obj-y += maru_brill_codec.o
+obj-y += maru_brillcodec_device.o
+obj-y += maru_brillcodec.o
+
 obj-y += maru_brightness.o
 
 obj-y += maru_camera_common_pci.o
