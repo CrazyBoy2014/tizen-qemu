@@ -328,6 +328,7 @@ struct hax_set_ram_info
 #define HAX_CAP_FAILREASON_NX   0x2
 
 #define HAX_CAP_MEMQUOTA	0x2
+#define HAX_CAP_UG          0x4
 
 struct hax_capabilityinfo
 {
