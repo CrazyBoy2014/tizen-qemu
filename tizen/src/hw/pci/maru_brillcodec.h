@@ -38,7 +38,7 @@
 #define CODEC_CONTEXT_MAX           1024
 #define CODEC_MEM_SIZE          (32 * 1024 * 1024)
 
-#define CONTEXT(s, id)        (s->context[id])
+#define CONTEXT(s, id)        (&s->context[id])
 
 /*
  *  Codec Device Structures
@@ -49,7 +49,12 @@ typedef struct CodecParam {
     uint32_t    mem_offset;
 } CodecParam;
 
+struct MaruBrillCodecState;
+typedef struct MaruBrillCodecState MaruBrillCodecState;
+
 typedef struct CodecContext {
+    MaruBrillCodecState     *state;
+
     AVCodecContext          *avctx;
     AVFrame                 *frame;
     AVCodecParserContext    *parser_ctx;
@@ -59,6 +64,8 @@ typedef struct CodecContext {
     bool                    occupied_thread;
     bool                    opened_context;
     bool                    requested_close;
+
+    bool                    is_hwaccel;
 } CodecContext;
 
 typedef struct CodecThreadPool {
@@ -72,7 +79,15 @@ typedef struct DataHandler {
     void (*release)(void *opaque);
 } DataHandler;
 
-typedef struct MaruBrillCodecState {
+typedef struct CodecPlugin {
+    enum PixelFormat    pix_fmt;
+    bool                (*setup)(AVCodecContext *, int , int);
+    int                 (*get_buffer)(struct AVCodecContext *, AVFrame *);
+    void                (*release_buffer)(struct AVCodecContext *, AVFrame *);
+    DataHandler         *video_decode_data_handler;
+} CodecPlugin;
+
+struct MaruBrillCodecState {
     PCIDevice           dev;
 
     uint8_t             *vaddr;
@@ -93,7 +108,9 @@ typedef struct MaruBrillCodecState {
 
     CodecContext        context[CODEC_CONTEXT_MAX];
     CodecParam          ioparam;
-} MaruBrillCodecState;
+
+    CodecPlugin         *hwaccel_plugin;
+};
 
 typedef struct DeviceMemEntry {
     void *opaque;
@@ -117,5 +134,10 @@ void maru_brill_codec_release_context(MaruBrillCodecState *s, int32_t ctx_id);
 void maru_brill_codec_pop_writequeue(MaruBrillCodecState *s, uint32_t ctx_idx);
 
 void *maru_brill_codec_threads(void *opaque);
+
+// plugins
+#ifdef CONFIG_VAAPI
+CodecPlugin *vaapi_probe(void);
+#endif
 
 #endif // __MARU_BRILLCODEC_H__

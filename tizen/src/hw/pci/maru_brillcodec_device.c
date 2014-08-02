@@ -212,8 +212,8 @@ static void maru_brill_codec_write(void *opaque, hwaddr addr,
     {
         int ctx_id = (int32_t)value;
 
-        if (CONTEXT(s, ctx_id).occupied_thread) {
-            CONTEXT(s, ctx_id).requested_close = true;
+        if (CONTEXT(s, ctx_id)->occupied_thread) {
+            CONTEXT(s, ctx_id)->requested_close = true;
             INFO("make running thread to handle deinit\n");
         } else {
             maru_brill_codec_release_context(s, ctx_id);
@@ -267,6 +267,13 @@ static int maru_brill_codec_initfn(PCIDevice *dev)
 
     // register a function to qemu bottom-halves to switch context.
     s->codec_bh = qemu_bh_new(maru_brill_codec_bh_callback, s);
+
+    // register plugins
+#ifdef CONFIG_VAAPI
+    if (!(s->hwaccel_plugin = vaapi_probe())) {
+        INFO("VA-API extension is enabled.");
+    }
+#endif
 
     return 0;
 }
