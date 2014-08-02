@@ -1,4 +1,4 @@
-#obj-$(CONFIG_LIBAV) += maru_brillcodec_device.o
+obj-$(CONFIG_LIBAV) += maru_brillcodec_device.o
 obj-$(CONFIG_LIBAV) += maru_brillcodec.o
 
 obj-y += maru_brightness.o
@@ -20,5 +20,5 @@ LIBS += -framework Cocoa -framework QTKit -framework CoreVideo
 LIBS += -framework AppKit
 endif
 
-#maru_brillcodec_device.o-cflags := $(LIBAV_CFLAGS)
+maru_brillcodec_device.o-cflags := $(LIBAV_CFLAGS)
 maru_brillcodec.o-cflags := $(LIBAV_CFLAGS)
