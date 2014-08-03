@@ -35,6 +35,8 @@
 
 #include "libavcodec/avcodec.h"
 
+#include "maru_brillcodec_plugin.h"
+
 #define CODEC_CONTEXT_MAX           1024
 #define CODEC_MEM_SIZE          (32 * 1024 * 1024)
 
@@ -73,19 +75,6 @@ typedef struct CodecThreadPool {
     QemuMutex           mutex;
     QemuCond            cond;
 } CodecThreadPool;
-
-typedef struct DataHandler {
-    void (*get_data)(void *dst, void *src, size_t size);
-    void (*release)(void *opaque);
-} DataHandler;
-
-typedef struct CodecPlugin {
-    enum PixelFormat    pix_fmt;
-    bool                (*setup)(AVCodecContext *, int , int);
-    int                 (*get_buffer)(struct AVCodecContext *, AVFrame *);
-    void                (*release_buffer)(struct AVCodecContext *, AVFrame *);
-    DataHandler         *video_decode_data_handler;
-} CodecPlugin;
 
 struct MaruBrillCodecState {
     PCIDevice           dev;
@@ -134,10 +123,5 @@ void maru_brill_codec_release_context(MaruBrillCodecState *s, int32_t ctx_id);
 void maru_brill_codec_pop_writequeue(MaruBrillCodecState *s, uint32_t ctx_idx);
 
 void *maru_brill_codec_threads(void *opaque);
-
-// plugins
-#ifdef CONFIG_VAAPI
-CodecPlugin *vaapi_probe(void);
-#endif
 
 #endif // __MARU_BRILLCODEC_H__
