@@ -1,4 +1,5 @@
 obj-y += maru_brillcodec_device.o
+LIBS += -ldl
 obj-y += maru_brillcodec.o
 
 obj-y += maru_brightness.o
