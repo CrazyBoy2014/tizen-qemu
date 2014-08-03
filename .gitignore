@@ -130,6 +130,11 @@ fsdev/virtfs-proxy-helper
 .cproject
 .project
 check-hax
-check-cam
 moc_*.cpp
 qrc_*.cpp
+check-hax.exe
+check-cam
+check-cam.exe
+check-gl
+check-gl.exe
+
