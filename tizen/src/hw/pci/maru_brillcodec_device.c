@@ -28,7 +28,10 @@
  *
  */
 
+#include "dlfcn.h"
+
 #include "qemu/main-loop.h"
+#include "hw/pci/pci.h"
 
 #include "hw/maru_device_ids.h"
 #include "util/osutil.h"
@@ -241,6 +244,26 @@ static const MemoryRegionOps maru_brill_codec_mmio_ops = {
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
+//FIXME
+#define CONFIG_VAAPI
+
+#ifdef CONFIG_VAAPI
+static CodecPlugin *vaapi_probe(void) {
+    // FIXME: probing...
+    void *handle;
+
+    handle = dlopen("brillcodec-vaapi.so", RTLD_NOW);
+    if (!handle) {
+        INFO("plugin load failed : %s\n", dlerror());
+        return NULL;
+    }
+
+    CodecPlugin *plugin = dlsym(handle, "vaapi_plugin");
+
+    return plugin;
+}
+#endif
+
 static int maru_brill_codec_initfn(PCIDevice *dev)
 {
     MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
@@ -270,8 +293,8 @@ static int maru_brill_codec_initfn(PCIDevice *dev)
 
     // register plugins
 #ifdef CONFIG_VAAPI
-    if (!(s->hwaccel_plugin = vaapi_probe())) {
-        INFO("VA-API extension is enabled.");
+    if ((s->hwaccel_plugin = vaapi_probe())) {
+        INFO("VA-API extension is enabled.\n");
     }
 #endif
 
