@@ -700,7 +700,7 @@ static enum PixelFormat get_format(AVCodecContext *avctx,
     CodecContext *context = (CodecContext *)avctx->opaque;
     MaruBrillCodecState *s = context->state;
 
-    if (s->hwaccel_plugin) {
+    if (!s->hwaccel_plugin) {
         goto end;
     }
 
@@ -720,8 +720,7 @@ static enum PixelFormat get_format(AVCodecContext *avctx,
         goto end;
     }
 
-
-    if (s->hwaccel_plugin->setup(avctx, avctx->width, avctx->height)) {
+    if (!s->hwaccel_plugin->setup(avctx, avctx->width, avctx->height)) {
         goto end;
     }
 
@@ -735,10 +734,12 @@ static enum PixelFormat get_format(AVCodecContext *avctx,
         goto end;
     }
 
+    INFO("HW_ACCEL is enabled with pix_fmt [%s]\n", av_get_pix_fmt_name(pi_fmt[i]));
     context->is_hwaccel = true;
     return pi_fmt[i];
 
 end:
+    INFO("HW_ACCEL is disabled\n");
     context->is_hwaccel = false;
     return avcodec_default_get_format(avctx, pi_fmt);
 }
@@ -770,8 +771,9 @@ static AVCodecContext *maru_brill_codec_alloc_context(MaruBrillCodecState *s, in
 
     TRACE("allocate %d of context and frame.\n", ctx_id);
 
+    CONTEXT(s, ctx_id)->avctx = avcodec_alloc_context3(NULL);
+
     AVCodecContext *avctx = CONTEXT(s, ctx_id)->avctx;
-    avctx = avcodec_alloc_context3(NULL);
     avctx->get_format = get_format;
     avctx->get_buffer = get_buffer;
     avctx->reget_buffer = avcodec_default_reget_buffer;
@@ -784,7 +786,7 @@ static AVCodecContext *maru_brill_codec_alloc_context(MaruBrillCodecState *s, in
 
     TRACE("leave: %s\n", __func__);
 
-    return CONTEXT(s, ctx_id)->avctx;
+    return avctx;
 }
 
 static AVCodec *maru_brill_codec_find_avcodec(uint8_t *mem_buf)
