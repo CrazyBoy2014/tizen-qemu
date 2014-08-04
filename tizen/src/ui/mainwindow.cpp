@@ -79,20 +79,13 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     skinView = new SkinView(skinScene, this);
     winLayout->addWidget(skinView);
 
-    if (uiInfo->controllerList.count() > 0) {
 #if 0
-        // TODO: docked controller
-        QGraphicsScene *conScene = new QGraphicsScene(this);
-
-        conView = new SkinControllerView(conScene, this);
-        conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-        winLayout->addWidget(conView);
+    // TODO: docked controller
+    QGraphicsScene *conScene = new QGraphicsScene(this);
+    conView = new SkinControllerView(conScene, this);
+    conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+    winLayout->addWidget(conView);
 #endif
-
-        /* floated controller */
-        ControllerLayout *conLayout = uiInfo->controllerList.at(0);
-        con = new ControllerWidget(conLayout);
-    }
 
     QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
 
@@ -173,6 +166,35 @@ ControllerWidget *MainWindow::getController()
     return con;
 }
 
+void MainWindow::openController(int index)
+{
+    qDebug("open controller %d", index);
+
+    closeController();
+
+    if (uiInfo->controllerList.count() <= index) {
+        qWarning("controller index out of range");
+        return;
+    }
+
+    ControllerLayout *conLayout = uiInfo->controllerList.at(index);
+    con = new ControllerWidget(conLayout);
+
+    QPoint globalPos = mapToGlobal(QPoint(0, 0));
+    con->move(globalPos.x() + size().width(), globalPos.y());
+    con->show();
+}
+
+void MainWindow::closeController()
+{
+    if (con != NULL) {
+        qDebug("close controller");
+
+        con->close();
+        con = NULL;
+    }
+}
+
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize main window");
@@ -219,7 +241,7 @@ void MainWindow::setRegion(QImage baseImage)
                 baseImage.width() * getUIState()->getScaleFactor(),
                 baseImage.height() * getUIState()->getScaleFactor());
 
-    setMask(QRegion(QBitmap(QPixmap::fromImage(region))));
+    setMask(QRegion(QBitmap::fromImage(region)));
 }
 
 MainWindow::~MainWindow()

@@ -51,6 +51,8 @@ public:
     void rotate(int angle);
     void scale(int scale);
     ControllerWidget *getController();
+    void openController(int index);
+    void closeController();
 
     UIInformation *uiInfo;
     QLabel *getLabel();
