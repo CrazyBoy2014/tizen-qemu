@@ -53,7 +53,7 @@
 #include "skin/maruskin_client.h"
 #include "debug_ch.h"
 #include "ecs/ecs.h"
-#include "tethering/app_tethering.h"
+#include "tethering/common.h"
 
 #ifdef CONFIG_SDL
 #include <SDL.h>

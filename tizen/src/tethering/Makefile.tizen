@@ -6,4 +6,7 @@ QEMU_CFLAGS += -I$(SRC_PATH)/tizen/distrib/protobuf
 QEMU_CFLAGS += -I$(SRC_PATH)/tizen/src/tethering/genmsg
 
 obj-y += tethering.pb-c.o # protobuf-c.o
-obj-y += app_tethering.o
+obj-y += common.o
+obj-y += sensor.o
+obj-y += touch.o
+obj-$(CONFIG_PNG) += encode_fb.o
