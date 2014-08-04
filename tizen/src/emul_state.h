@@ -161,4 +161,6 @@ MultiTouchState *get_emul_multi_touch_state(void);
 void set_multi_touch_enable(int enable);
 int get_multi_touch_enable(void);
 
+/* sdb */
+int get_sdbd_state(void);
 #endif /* __EMUL_STATE_H__ */

@@ -30,6 +30,8 @@
 #ifndef MARUSKIN_SERVER_H_
 #define MARUSKIN_SERVER_H_
 
+extern int is_sdbd_initialized;
+
 int start_skin_server(int argc, char** argv, int qemu_argc, char** qemu_argv);
 
 void notify_draw_frame(void);

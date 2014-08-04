@@ -6,6 +6,7 @@
 
 extern "C" {
 #include "skin/maruskin_operation.h"
+#include "skin/maruskin_server.h"
 #include "emul_state.h"
 }
 
@@ -27,6 +28,7 @@ public slots:
     void slotRotate(int angle);
     void slotScale(int scale);
     void slotShell();
+    void slotControlPanel();
     void slotAbout();
     void slotForceClose();
     void slotClose();

@@ -357,3 +357,7 @@ char* get_emul_skin_path(void)
     return _emul_info.skin_path;
 }
 
+int get_sdbd_state(void)
+{
+    return is_sdbd_initialized;
+}
