@@ -25,26 +25,48 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     // TODO:
     QTableWidgetItem *item = new QTableWidgetItem("VM Name");
     info->setItem(0, 0, item);
+    item = new QTableWidgetItem(win->uiInfo->vmName);
+    info->setItem(0, 1, item);
+
     item = new QTableWidgetItem("Skin name");
     info->setItem(1, 0, item);
+    item = new QTableWidgetItem(win->uiInfo->skinName);
+    info->setItem(1, 1, item);
+
     item = new QTableWidgetItem("CPU");
     info->setItem(2, 0, item);
+    item = new QTableWidgetItem("x86");
+    info->setItem(2, 1, item);
+
     item = new QTableWidgetItem("Ram Size");
     info->setItem(3, 0, item);
+
     item = new QTableWidgetItem("Display Resolution");
     info->setItem(4, 0, item);
+    item = new QTableWidgetItem(QString::number(win->uiInfo->resolution.width())
+        + "x" + QString::number(win->uiInfo->resolution.height()));
+    info->setItem(4, 1, item);
+
     item = new QTableWidgetItem("Display Density");
     info->setItem(5, 0, item);
 
-    item = new QTableWidgetItem(win->uiInfo->vmName);
-    info->setItem(0, 1, item);
-    item = new QTableWidgetItem(win->uiInfo->skinName);
-    info->setItem(1, 1, item);
-    item = new QTableWidgetItem("x86");
-    info->setItem(2, 1, item);
-    item = new QTableWidgetItem(QString::number(win->uiInfo->resolution.width()) + "x"
-                                + QString::number(win->uiInfo->resolution.height()));
-    info->setItem(4, 1, item);
+    item = new QTableWidgetItem("File Sharing");
+    info->setItem(6, 0, item);
+
+    item = new QTableWidgetItem("File Shared Path");
+    info->setItem(7, 0, item);
+
+    item = new QTableWidgetItem("CPU Virtualization");
+    info->setItem(8, 0, item);
+
+    item = new QTableWidgetItem("GPU Virtualization");
+    info->setItem(9, 0, item);
+
+    item = new QTableWidgetItem("Image Path");
+    info->setItem(10, 0, item);
+
+    item = new QTableWidgetItem("Log Path");
+    info->setItem(11, 0, item);
 
     /* OK button */
     QPushButton *okBtn = new QPushButton("OK", this);

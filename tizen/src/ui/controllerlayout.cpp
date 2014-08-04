@@ -1,7 +1,8 @@
 #include "controllerlayout.h"
 
-ControllerLayout::ControllerLayout()
+ControllerLayout::ControllerLayout(QString name)
 {
+    this->name = name;
 }
 
 ControllerLayout::~ControllerLayout()
