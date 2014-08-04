@@ -3,6 +3,8 @@
 
 #include <QMenu>
 #include <QTimer>
+#include "detailedinfodialog.h"
+#include "aboutdialog.h"
 
 extern "C" {
 #include "skin/maruskin_operation.h"
@@ -34,5 +36,7 @@ public slots:
 
 private:
     QTimer *longPressTimer;
+    DetailedInfoDialog *infoDialog;
+    AboutDialog *aboutDialog;
 };
 #endif // CONTEXTMENU_H

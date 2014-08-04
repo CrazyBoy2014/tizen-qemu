@@ -118,7 +118,6 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     context->create(wrapperContext);
 
     /* popup menu */
-    // TODO: thread
     popupMenu = new ContextMenu(this);
 
     setContextMenuPolicy(Qt::CustomContextMenu);
@@ -155,7 +154,8 @@ void MainWindow::makeCurrent(bool value)
 
 void MainWindow::showContextMenu(const QPoint& pos)
 {
-    QAction* selectedItem = popupMenu->exec(mapToGlobal(pos));
+    QAction* selectedItem = 0;
+    popupMenu->popup(mapToGlobal(pos), selectedItem);
     if (selectedItem) {
         //qDebug("%s", selectedItem->text().toLocal8Bit().data());
     } else {
