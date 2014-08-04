@@ -96,6 +96,23 @@ ContextMenu::ContextMenu(QWidget *parent) :
 
     addSeparator();
 
+    /* Controller menu */
+    QMenu *controllerMenu = NULL;
+    if (win->uiInfo->controllerList.isEmpty() == false) {
+        controllerMenu = addMenu("Controller");
+        QActionGroup *controllerGroup = new QActionGroup(this);
+        QSignalMapper *controllerMapper = new QSignalMapper(this);
+        connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
+
+        for (int i = 0; i < win->uiInfo->controllerList.count(); i++) {
+            action = controllerMenu->addAction(win->uiInfo->controllerList.at(i)->name);
+            action->setActionGroup(controllerGroup);
+            action->setCheckable(true);
+            controllerMapper->setMapping(action, i);
+            connect(action, SIGNAL(triggered()), controllerMapper, SLOT(map()));
+        }
+    }
+
     /* = Advanced menu = */
     QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Advanced");
 
@@ -168,6 +185,13 @@ void ContextMenu::slotScale(int scale)
     qDebug("scale : %d", scale);
 
     ((MainWindow *)this->parent())->scale(scale);
+}
+
+void ContextMenu::slotController(int index)
+{
+    qDebug("controller : %d", index);
+
+    // TODO:
 }
 
 void ContextMenu::slotShell()

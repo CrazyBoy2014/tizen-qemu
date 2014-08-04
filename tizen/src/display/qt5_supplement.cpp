@@ -60,6 +60,7 @@ static MainWindow *mainwindow;
 static UIInformation *uiInfo;
 
 #define FORM_FILE_NAME "layout.qml"
+#define CON_FORM_SUBPATH "controller-layout"
 
 void qt5_skin_init(void)
 {
@@ -83,17 +84,22 @@ void qt5_skin_init(void)
     /* XML */
     // TODO: convert QML to XML
 
-    // Register custom QML element
+    /* Register custom QML elements */
     qmlRegisterType<RegionType>("EmulatorComponent", 1, 0, "Region");
     qmlRegisterType<HardwareKeyType>("EmulatorComponent", 1, 0, "Key");
     qmlRegisterType<KeyListType>("EmulatorComponent", 1, 0, "KeyList");
 
+    /* load skin form */
     QFile skinXMLFile(uiInfo->skinPath + FORM_FILE_NAME);
     loadSkinLayoutFromXML(&skinXMLFile, uiInfo);
 
-    // TODO:
-    QFile conXMLFile(uiInfo->skinPath + "controller-layout/Basic/layout.qml");
-    loadControllerLayoutFromXML(&conXMLFile, uiInfo);
+    /* load controller forms */
+    QDir skinDir(uiInfo->skinPath + CON_FORM_SUBPATH);
+    QFileInfoList entries = skinDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (int i = 0; i < entries.size(); i++) {
+        QFile conXMLFile(entries.at(i).filePath() + '/' + FORM_FILE_NAME);
+        loadControllerLayoutFromXML(&conXMLFile, uiInfo);
+    }
 
     /* GUI */
     qDebug("start!");
@@ -183,10 +189,10 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
 void loadSkinLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
-        qFatal("%s is not found", file->fileName().toLocal8Bit().data());
+        qFatal("%s is not found", qPrintable(file->fileName()));
     }
 
-    qDebug("skin form is loaded from %s", file->fileName().toLocal8Bit().data());
+    qDebug("skin form is loaded from %s", qPrintable(file->fileName()));
 
     qmlRegisterType<LayoutType>("EmulatorComponent", 1, 0, "Layout");
 
@@ -245,11 +251,11 @@ void loadSkinLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
 void loadControllerLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
-        qDebug("con xml file is null");
+        qWarning("%s is not found", qPrintable(file->fileName()));
         return;
     }
 
-    qDebug("controller form is loaded from %s", file->fileName().toLocal8Bit().data());
+    qDebug("controller form is loaded from %s", qPrintable(file->fileName()));
 
     /* QML */
     QQmlEngine *engine = new QQmlEngine();
@@ -269,7 +275,7 @@ void loadControllerLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
         KeyListType *keyListType = NULL;
         HardwareKeyType *hwKeyType = NULL;
 
-        ControllerLayout *layout = new ControllerLayout();
+        ControllerLayout *layout = new ControllerLayout(fileInfo.dir().dirName());
         layout->conImg[ControllerLayout::normal].load(
             fileInfo.absolutePath() + "/" + layoutType->mainImageName());
         layout->conImg[ControllerLayout::pressed].load(
