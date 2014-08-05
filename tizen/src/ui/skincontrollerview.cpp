@@ -78,5 +78,5 @@ void SkinControllerView::mouseMoveEvent(QMouseEvent *event)
 
 SkinControllerView::~SkinControllerView()
 {
-    qDebug("destroy scontroller view");
+    qDebug("destroy controller view");
 }

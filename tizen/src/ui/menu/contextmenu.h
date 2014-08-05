@@ -27,6 +27,7 @@ public slots:
     void slotTopMost(bool check);
     void slotRotate(int angle);
     void slotScale(int scale);
+    void slotController(int index);
     void slotShell();
     void slotControlPanel();
     void slotAbout();

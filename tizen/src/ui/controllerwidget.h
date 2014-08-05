@@ -15,9 +15,13 @@ public:
     ~ControllerWidget();
 
 protected:
+    void showEvent(QShowEvent *event);
+
+    void setRegion(QImage baseImage);
 
 private:
     SkinControllerView *conView;
+    ControllerLayout *conLayout;
 };
 
 #endif // CONTROLLERWIDGET_H

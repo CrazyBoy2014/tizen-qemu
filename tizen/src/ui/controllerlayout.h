@@ -10,9 +10,10 @@ class ControllerLayout
     Q_ENUMS(ConImgType)
 
 public:
-    ControllerLayout();
+    ControllerLayout(QString name);
     ~ControllerLayout();
 
+    QString name;
     QImage conImg[2];
     QList<HardwareKey *> keyList;
 
