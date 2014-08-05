@@ -64,7 +64,8 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     /* windowing */
     setWindowTitle("Emulator");
-    // TODO: app icon
+    /* app icon */
+    setWindowIcon(QIcon(QPixmap(":/icons/emulator_icon.ico")));
 
     //setStyleSheet("background:transparent;");
     //setAttribute(Qt::WA_TranslucentBackground);
