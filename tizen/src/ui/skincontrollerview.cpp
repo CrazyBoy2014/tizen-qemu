@@ -40,7 +40,7 @@ void SkinControllerView::createItems(ControllerLayout *conLayout)
 
 void SkinControllerView::resizeEvent(QResizeEvent *event)
 {
-    qDebug("resize con view");
+    //qDebug("resize con view");
 
     Q_UNUSED(event)
 }

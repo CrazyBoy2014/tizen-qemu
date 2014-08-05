@@ -235,7 +235,7 @@ void MainWindow::updateSkin() // TODO: temp
 
 void MainWindow::setRegion(QImage baseImage)
 {
-    qDebug("set region");
+    //qDebug("set region");
 
     QImage region = baseImage.createAlphaMask().scaled(
                 baseImage.width() * getUIState()->getScaleFactor(),

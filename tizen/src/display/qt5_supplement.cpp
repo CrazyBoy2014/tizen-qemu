@@ -64,6 +64,9 @@ static UIInformation *uiInfo;
 
 void qt5_skin_init(void)
 {
+    qDebug() << "* Qt version :" << QT_VERSION_STR;
+    qDebug() << "* working directory :" << QDir::currentPath();
+
     uiInfo = new UIInformation();
 
     /* parameter parsing */

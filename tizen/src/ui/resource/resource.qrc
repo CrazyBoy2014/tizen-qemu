@@ -20,6 +20,7 @@
         <file>mobile-720x1280-3btn/layout.qml</file>
     </qresource>
     <qresource prefix="/">
+        <file>about.png</file>
         <file>icons/emulator_icon.ico</file>
         <file>icons/shell.png</file>
         <file>icons/about.png</file>
