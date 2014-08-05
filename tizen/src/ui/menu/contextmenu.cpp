@@ -118,9 +118,12 @@ ContextMenu::ContextMenu(QWidget *parent) :
     /* = Advanced menu = */
     QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Advanced");
 
+#if 0
     /* Advanced > Screen Shot menu */
     action = advancedMenu->addAction("Screen Shot");
     action->setIcon(QIcon(QPixmap(":/icons/screen_shot.png")));
+    // TODO:
+#endif
 
     advancedMenu->addSeparator();
 
@@ -221,7 +224,7 @@ void ContextMenu::slotShell()
 
     QString vmName = get_emul_vm_name();
     QString sdbPath;
-#ifdef __WIN32
+#ifdef CONFIG_WIN32
     sdbPath = "..\\..\\ansicon.exe";
 #else
     sdbPath = "../../sdb";
@@ -275,7 +278,7 @@ void ContextMenu::slotControlPanel()
     QString basePortOpt = "base.port=" + QString::number(get_emul_vm_base_port());
     QString vmNameOpt = "vmname=" + QString(get_emul_vm_name());
     QString ecpPath;
-#ifdef __WIN32
+#ifdef CONFIG_WIN32
     ecpPath = ".\\emulator-control-panel.jar";
 #else
     ecpPath = "./emulator-control-panel.jar";

@@ -3,8 +3,6 @@
 UIInformation::UIInformation() :
     resolution(0, 0), basePort(0)
 {
-    skinPath = "undefined";
-    skinName = "undefined";
     skinPath = "./";
 }
 
@@ -12,7 +10,7 @@ SkinLayout *UIInformation::getLayout()
 {
     if (uiState.getLayoutIndex() > (layoutList.count() - 1)
             || uiState.getLayoutIndex() < 0) {
-        qDebug("layout is null");
+        qWarning("layout is null");
         return NULL;
     }
 

@@ -81,6 +81,12 @@ void qt5_skin_init(void)
     if (uiInfo->skinPath.endsWith('/') == false) {
         uiInfo->skinPath += "/";
     }
+    QSettings skinInfo(uiInfo->skinPath + "info.ini", QSettings::IniFormat);
+    QString skinName = skinInfo.value("skin.name").toString();
+    if (skinName.isEmpty() == true) {
+        skinName = "Undefined";
+    }
+    uiInfo->skinName = skinName;
 
     uiInfo->uiState.layoutScale = 50;
 

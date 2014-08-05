@@ -3578,6 +3578,10 @@ int main(int argc, char **argv, char **envp)
                              qemu_opt_get(opts, "mount_tag"));
                 qemu_opt_set(device, "mount_tag",
                              qemu_opt_get(opts, "mount_tag"));
+
+#ifdef CONFIG_MARU
+                set_emul_file_sharing_path(qemu_opt_get(opts, "path"));
+#endif
                 break;
             }
             case QEMU_OPTION_virtfs_synth: {
@@ -3703,6 +3707,9 @@ int main(int argc, char **argv, char **envp)
            case QEMU_OPTION_enable_yagl:
 #if defined(CONFIG_YAGL)
                 enable_yagl = 1;
+#ifdef CONFIG_MARU
+                set_emul_gpu_accel(true);
+#endif
 #else
                 fprintf(stderr, "YaGL openGLES passthrough support is disabled,"
                     " ignoring -enable-yagl\n");
