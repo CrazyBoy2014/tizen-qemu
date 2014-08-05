@@ -31,7 +31,7 @@ void ControllerWidget::showEvent(QShowEvent *event)
 
 void ControllerWidget::setRegion(QImage baseImage)
 {
-    qDebug("set region");
+    //qDebug("set region");
 
     QImage region = baseImage.createAlphaMask();
 

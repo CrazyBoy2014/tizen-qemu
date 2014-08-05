@@ -121,8 +121,10 @@ void SkinView::autoKeyRelease(void)
         this->keyCodeList.removeLast();
     }
 
+#if 0
     clear_finger_slot(false);
     qDebug() << "disable multi-touch";
+#endif
 }
 
 void SkinView::focusOutEvent(QFocusEvent *event)
@@ -154,6 +156,7 @@ void SkinView::keyPressEvent(QKeyEvent *event)
 {
     qDebug() << "key pressed :" << event->key() << event->text() << event->nativeScanCode() << event->modifiers();
 
+#if 0
     /* TODO: multi-touch */
     if (get_emul_max_touch_point() > 1) {
         /* multi-touch checking */
@@ -168,6 +171,7 @@ void SkinView::keyPressEvent(QKeyEvent *event)
             qDebug() << "enable multi-touch = mode 1";
         }
     }
+#endif
 
     if (event->key() == Qt::Key_NumLock) {
         set_emul_num_lock_state(get_emul_num_lock_state() ^ 1); //toggle
@@ -212,6 +216,7 @@ void SkinView::keyReleaseEvent(QKeyEvent *event)
 {
     qDebug() << "key released :" <<  event->key() << event->text() << event->nativeScanCode() << event->modifiers();
 
+#if 0
     /* TODO: multi-touch */
     if (event->key() == Qt::Key_Shift && event->modifiers() == Qt::ControlModifier) {
         get_emul_multi_touch_state()->multitouch_enable = 1;
@@ -220,6 +225,7 @@ void SkinView::keyReleaseEvent(QKeyEvent *event)
         clear_finger_slot(false);
         qDebug() << "disable multi-touch";
     }
+#endif
 
     if (event->key() == Qt::Key_NumLock || event->key() == Qt::Key_CapsLock) {
         return;
