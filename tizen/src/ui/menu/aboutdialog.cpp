@@ -21,8 +21,8 @@ AboutDialog::AboutDialog(QWidget *parent) :
     imageLabel->setPixmap(QPixmap(":about.png"));
     upsideLayout->addWidget(imageLabel);
 
-    QSettings *sdkVersion = new QSettings("../../../sdk.version", QSettings::IniFormat);
-    QString version = sdkVersion->value("TIZEN_SDK_VERSION").toString();
+    QSettings sdkVersion("../../../sdk.version", QSettings::IniFormat);
+    QString version = sdkVersion.value("TIZEN_SDK_VERSION").toString();
     if (version.isEmpty() == true) {
         version = "Undefined";
     }

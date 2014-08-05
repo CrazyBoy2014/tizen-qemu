@@ -94,6 +94,8 @@ typedef  struct EmulatorConfigInfo {
     int ecs_port;
     char *vm_name;
     char *skin_path;
+    bool gpu_accel_enable;
+    const char *file_sharing_path;
     /* add here */
 } EmulatorConfigInfo;
 
@@ -126,13 +128,15 @@ void set_emul_input_touch_enable(bool on);
 void set_emul_max_touch_point(int cnt);
 void set_emul_vm_base_port(int port);
 void set_emul_ecs_port(int port);
+void set_emul_vm_name(char *vm_name);
+void set_emul_skin_path(char *path);
+void set_emul_gpu_accel(bool enable);
+void set_emul_file_sharing_path(const char *path);
 
 void set_emulator_condition(int state);
 void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
-void set_emul_vm_name(char *vm_name);
-void set_emul_skin_path(char *path);
 
 /* getter */
 bool get_emul_skin_enable(void);
@@ -146,6 +150,11 @@ int get_emul_max_touch_point(void);
 int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
+char* get_emul_vm_name(void);
+char* get_emul_skin_path(void);
+bool get_emul_gpu_accel(void);
+bool get_emul_cpu_accel(void);
+const char* get_emul_file_sharing_path(void);
 
 int get_emulator_condition(void);
 short get_emul_rotation(void);
@@ -153,8 +162,6 @@ int get_host_lock_key_state(int key);
 int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
-char* get_emul_vm_name(void);
-char* get_emul_skin_path(void);
 
 /* multi-touch */
 MultiTouchState *get_emul_multi_touch_state(void);

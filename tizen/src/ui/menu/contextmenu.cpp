@@ -118,9 +118,12 @@ ContextMenu::ContextMenu(QWidget *parent) :
     /* = Advanced menu = */
     QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Advanced");
 
+#if 0
     /* Advanced > Screen Shot menu */
     action = advancedMenu->addAction("Screen Shot");
     action->setIcon(QIcon(QPixmap(":/icons/screen_shot.png")));
+    // TODO:
+#endif
 
     advancedMenu->addSeparator();
 

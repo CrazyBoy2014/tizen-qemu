@@ -203,7 +203,10 @@ void MainWindow::resizeEvent(QResizeEvent *event)
     resize(uiInfo->getLayoutSize().width(),
         uiInfo->getLayoutSize().height());
 
-    setRegion(uiInfo->getLayout()->skinImg[SkinLayout::normal]);
+    SkinLayout *layout = uiInfo->getLayout();
+    if (layout != NULL) {
+        setRegion(layout->skinImg[SkinLayout::normal]);
+    }
 }
 
 void MainWindow::rotate(int angle)
@@ -237,11 +240,13 @@ void MainWindow::updateSkin() // TODO: temp
 void MainWindow::setRegion(QImage baseImage)
 {
     //qDebug("set region");
+    if (baseImage.isNull() == true) {
+        return;
+    }
 
     QImage region = baseImage.createAlphaMask().scaled(
                 baseImage.width() * getUIState()->getScaleFactor(),
                 baseImage.height() * getUIState()->getScaleFactor());
-
     setMask(QRegion(QBitmap::fromImage(region)));
 }
 
