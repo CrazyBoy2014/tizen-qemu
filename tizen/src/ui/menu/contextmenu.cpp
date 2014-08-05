@@ -2,8 +2,6 @@
 
 #include "contextmenu.h"
 #include "mainwindow.h"
-#include "detailedinfodialog.h"
-#include "aboutdialog.h"
 
 ContextMenu::ContextMenu(QWidget *parent) :
     QMenu(parent)
@@ -11,6 +9,7 @@ ContextMenu::ContextMenu(QWidget *parent) :
     MainWindow *win = (MainWindow *)this->parent();
 
     /* Detailed Info menu */
+    infoDialog = new DetailedInfoDialog(win);
     QAction *action = addAction(win->uiInfo->vmName + " : "
                                 + QString::number(win->uiInfo->basePort));
     action->setIcon(QIcon(QPixmap(":/icons/detailed_info.png")));
@@ -126,6 +125,7 @@ ContextMenu::ContextMenu(QWidget *parent) :
     advancedMenu->addSeparator();
 
     /* Advanced > About menu */
+    aboutDialog = new AboutDialog(win);
     action = advancedMenu->addAction("About");
     action->setIcon(QIcon(QPixmap(":/icons/about.png")));
     connect(action, SIGNAL(triggered()), this, SLOT(slotAbout()));
@@ -159,8 +159,10 @@ void ContextMenu::slotDetailedInfo()
 {
     qDebug("VM info");
 
-    DetailedInfoDialog dialog((QWidget *)this->parent());
-    dialog.exec();
+    /* for modaless dialog */
+    if (infoDialog != NULL) {
+        infoDialog->show();
+    }
 }
 
 void ContextMenu::slotTopMost(bool check)
@@ -318,8 +320,9 @@ void ContextMenu::slotAbout()
 {
     qDebug("about");
 
-    AboutDialog dialog((QWidget *)this->parent());
-    dialog.exec();
+    if (aboutDialog != NULL) {
+        aboutDialog->show();
+    }
 }
 
 void ContextMenu::slotForceClose()
