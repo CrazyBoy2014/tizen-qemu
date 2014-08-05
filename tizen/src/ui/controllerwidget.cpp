@@ -33,8 +33,12 @@ void ControllerWidget::setRegion(QImage baseImage)
 {
     //qDebug("set region");
 
-    QImage region = baseImage.createAlphaMask();
+    if (baseImage.isNull() == true) {
+        qWarning("invalid image for region");
+        return;
+    }
 
+    QImage region = baseImage.createAlphaMask();
     setMask(QRegion(QBitmap::fromImage(region)));
 }
 

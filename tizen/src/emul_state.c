@@ -36,6 +36,7 @@
 
 #if defined(CONFIG_LINUX)
 #include <X11/XKBlib.h>
+extern bool kvm_allowed;
 #elif defined (CONFIG_WIN32)
 #include <windows.h>
 #endif
@@ -357,6 +358,41 @@ char* get_emul_skin_path(void)
     return _emul_info.skin_path;
 }
 
+/* GPU virtualization */
+void set_emul_gpu_accel(bool enable)
+{
+    _emul_info.gpu_accel_enable = enable;
+}
+
+bool get_emul_gpu_accel(void)
+{
+    return _emul_info.gpu_accel_enable;
+}
+
+/* CPU virtualization */
+bool get_emul_cpu_accel(void)
+{
+#ifdef CONFIG_LINUX
+    return kvm_allowed;
+#else
+    // TODO: hax_enabled;
+#endif
+
+    return false;
+}
+
+/* file sharing path */
+void set_emul_file_sharing_path(const char *path)
+{
+    _emul_info.file_sharing_path = path;
+}
+
+const char* get_emul_file_sharing_path(void)
+{
+    return _emul_info.file_sharing_path;
+}
+
+/* sdbd */
 int get_sdbd_state(void)
 {
     return is_sdbd_initialized;
