@@ -179,7 +179,7 @@ void MainWindow::openController(int index)
     }
 
     ControllerForm *conForm = uiInfo->controllerList.at(index);
-    con = new ControllerWidget(conForm);
+    con = new ControllerWidget(conForm, this);
 
     QPoint globalPos = mapToGlobal(QPoint(0, 0));
     con->move(globalPos.x() + size().width(), globalPos.y());

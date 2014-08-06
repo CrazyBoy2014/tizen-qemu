@@ -1,12 +1,12 @@
 #ifndef CONTROLLERWIDGET_H
 #define CONTROLLERWIDGET_H
 
-#include <QLabel>
+#include <QDialog>
 
 #include "controllerform.h"
 #include "skincontrollerview.h"
 
-class ControllerWidget : public QLabel
+class ControllerWidget : public QDialog
 {
     Q_OBJECT
 
