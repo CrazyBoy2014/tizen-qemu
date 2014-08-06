@@ -32,6 +32,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+void qt5_graphic_hw_invalidate(void);
 void qt5_early_prepare(void);
 void qt5_prepare(void);
 

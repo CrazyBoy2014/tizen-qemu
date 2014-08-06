@@ -40,6 +40,11 @@ static struct qt5_state {
     int idx;
 } *qt5_console;
 
+void qt5_graphic_hw_invalidate(void)
+{
+    graphic_hw_invalidate(NULL);
+}
+
 static void qt5_update(DisplayChangeListener *dcl,
                        int x, int y, int w, int h)
 {

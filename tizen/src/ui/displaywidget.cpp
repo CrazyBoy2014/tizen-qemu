@@ -80,6 +80,8 @@ void DisplayWidget::resizeEvent(QResizeEvent *event)
 
     qt5_window_width = width();
     qt5_window_height = height();
+
+    qt5_graphic_hw_invalidate();
 }
 
 void DisplayWidget::sendTouchEvent(int eventType, int clientX, int clientY)
