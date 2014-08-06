@@ -3,12 +3,12 @@
 #include "controllerwidget.h"
 
 ControllerWidget::ControllerWidget(ControllerForm *conForm, QWidget *parent) :
-    QLabel(parent)
+    QDialog(parent)
 {
     this->conForm = conForm;
 
     setStyleSheet("border-style: none");
-    setWindowFlags(Qt::FramelessWindowHint);
+    setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
     setAttribute(Qt::WA_DeleteOnClose);
 
     setWindowTitle(conForm->name);

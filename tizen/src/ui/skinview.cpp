@@ -23,9 +23,6 @@ void SkinView::createItems()
 {
     MainWindow *win = ((MainWindow *)this->parent());
     SkinForm *form = win->uiInfo->getForm();
-    if (form == NULL) {
-        form = win->uiInfo->formList.at(0);
-    }
 
     /* bezel */
     SkinBezelItem *bezelItem = new SkinBezelItem(form->skinImg[SkinForm::normal]);

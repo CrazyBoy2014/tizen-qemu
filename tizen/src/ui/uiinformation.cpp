@@ -10,8 +10,9 @@ SkinForm *UIInformation::getForm()
 {
     if (uiState.getFormIndex() > (formList.count() - 1)
             || uiState.getFormIndex() < 0) {
-        qWarning("form is null");
-        return NULL;
+        qWarning("invalid form found");
+
+        uiState.formAngle = 0;
     }
 
     return formList.at(uiState.getFormIndex());
@@ -24,7 +25,7 @@ QSize UIInformation::getFormSize()
         return QSize(0, 0);
     }
 
-    return getForm()->skinImg[SkinForm::normal].size() * uiState.getScaleFactor();
+    return form->skinImg[SkinForm::normal].size() * uiState.getScaleFactor();
 }
 
 UIInformation::~UIInformation()

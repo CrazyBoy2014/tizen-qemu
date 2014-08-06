@@ -66,9 +66,6 @@ void DisplayWidget::resizeEvent(QResizeEvent *event)
 
     MainWindow *win = ((MainWindow *)this->parent()->parent());
     SkinForm *form = win->uiInfo->getForm();
-    if (form == NULL) {
-        form = win->uiInfo->formList.at(0);
-    }
 
     const qreal sx = scaleFactor;
     const qreal sy = scaleFactor;
