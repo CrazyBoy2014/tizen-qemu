@@ -2,16 +2,16 @@
 
 #include "controllerwidget.h"
 
-ControllerWidget::ControllerWidget(ControllerLayout *conLayout, QWidget *parent) :
+ControllerWidget::ControllerWidget(ControllerForm *conForm, QWidget *parent) :
     QLabel(parent)
 {
-    this->conLayout = conLayout;
+    this->conForm = conForm;
 
     setStyleSheet("border-style: none");
     setWindowFlags(Qt::FramelessWindowHint);
     setAttribute(Qt::WA_DeleteOnClose);
 
-    setWindowTitle(conLayout->name);
+    setWindowTitle(conForm->name);
 
     QHBoxLayout *layout = new QHBoxLayout(this);
     layout->setMargin(0);
@@ -19,14 +19,14 @@ ControllerWidget::ControllerWidget(ControllerLayout *conLayout, QWidget *parent)
 
     QGraphicsScene *conScene = new QGraphicsScene(this);
 
-    conView = new SkinControllerView(conLayout, conScene, this);
+    conView = new SkinControllerView(conForm, conScene, this);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
     layout->addWidget(conView);
 }
 
 void ControllerWidget::showEvent(QShowEvent *event)
 {
-    setRegion(conLayout->conImg[ControllerLayout::normal]);
+    setRegion(conForm->conImg[ControllerForm::normal]);
 }
 
 void ControllerWidget::setRegion(QImage baseImage)

@@ -22,23 +22,23 @@ SkinView::SkinView(QGraphicsScene *scene, QWidget *parent) :
 void SkinView::createItems()
 {
     MainWindow *win = ((MainWindow *)this->parent());
-    SkinLayout *layout = win->uiInfo->getLayout();
-    if (layout == NULL) {
-        layout = win->uiInfo->layoutList.at(0);
+    SkinForm *form = win->uiInfo->getForm();
+    if (form == NULL) {
+        form = win->uiInfo->formList.at(0);
     }
 
     /* bezel */
-    SkinBezelItem *bezelItem = new SkinBezelItem(layout->skinImg[SkinLayout::normal]);
+    SkinBezelItem *bezelItem = new SkinBezelItem(form->skinImg[SkinForm::normal]);
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    QList<HardwareKey *> keyList = layout->keyList;
+    QList<HardwareKey *> keyList = form->keyList;
 
     HardwareKey *hwKey = NULL;
     for (int i = 0; i < keyList.count(); i++) {
         hwKey = keyList.at(i);
         if (hwKey != NULL) {
-            new SkinKeyItem(layout->skinImg[SkinLayout::pressed].copy(hwKey->region),
+            new SkinKeyItem(form->skinImg[SkinForm::pressed].copy(hwKey->region),
                     hwKey, bezelItem);
         }
     }
@@ -61,8 +61,8 @@ void SkinView::resizeEvent(QResizeEvent *event)
     MainWindow *win = ((MainWindow *)this->parent());
 
     /* geometry */
-    const int width = win->uiInfo->getLayoutSize().width();
-    const int height = win->uiInfo->getLayoutSize().height();
+    const int width = win->uiInfo->getFormSize().width();
+    const int height = win->uiInfo->getFormSize().height();
     setGeometry(0, 0, width, height);
 
     /* scaling */

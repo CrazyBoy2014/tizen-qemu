@@ -1,11 +1,11 @@
 #include "uistate.h"
 
 UIState::UIState() :
-    layoutAngle(0), layoutScale(100)
+    formAngle(0), formScale(100)
 {
 }
 
-int UIState::getLayoutIndex(int angle)
+int UIState::getFormIndex(int angle)
 {
     // TODO: map
 
@@ -30,9 +30,9 @@ int UIState::getLayoutIndex(int angle)
     return index;
 }
 
-int UIState::getLayoutIndex()
+int UIState::getFormIndex()
 {
-    return getLayoutIndex(layoutAngle);
+    return getFormIndex(formAngle);
 }
 
 qreal UIState::getScaleFactor(int scale)
@@ -42,5 +42,5 @@ qreal UIState::getScaleFactor(int scale)
 
 qreal UIState::getScaleFactor()
 {
-    return getScaleFactor(this->layoutScale);
+    return getScaleFactor(this->formScale);
 }

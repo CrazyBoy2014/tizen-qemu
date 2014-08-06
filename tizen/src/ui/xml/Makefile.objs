@@ -1,10 +1,10 @@
-obj-$(CONFIG_QT) += layouttype.o moc_layouttype.o
+obj-$(CONFIG_QT) += formtype.o moc_formtype.o
 obj-$(CONFIG_QT) += hardwarekeytype.o moc_hardwarekeytype.o
 obj-$(CONFIG_QT) += regiontype.o moc_regiontype.o
 obj-$(CONFIG_QT) += keylisttype.o moc_keylisttype.o
 
-$(obj)/moc_layouttype.o: $(obj)/moc_layouttype.cpp
-$(obj)/moc_layouttype.cpp: $(obj)/layouttype.h
+$(obj)/moc_formtype.o: $(obj)/moc_formtype.cpp
+$(obj)/moc_formtype.cpp: $(obj)/formtype.h
 	moc $< -o $@
 $(obj)/moc_hardwarekeytype.o: $(obj)/moc_hardwarekeytype.cpp
 $(obj)/moc_hardwarekeytype.cpp: $(obj)/hardwarekeytype.h

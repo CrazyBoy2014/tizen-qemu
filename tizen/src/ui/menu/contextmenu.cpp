@@ -52,7 +52,7 @@ ContextMenu::ContextMenu(QWidget *parent) :
     rotateMapper->setMapping(action, 90);
     connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
 
-    action = (QAction *)rotateMapper->mapping(win->getUIState()->layoutAngle);
+    action = (QAction *)rotateMapper->mapping(win->getUIState()->formAngle);
     action->setChecked(true);
     /* =============== */
 
@@ -89,7 +89,7 @@ ContextMenu::ContextMenu(QWidget *parent) :
 
     // TODO: interpolation
 
-    action = (QAction *)scaleMapper->mapping(win->getUIState()->layoutScale);
+    action = (QAction *)scaleMapper->mapping(win->getUIState()->formScale);
     action->setChecked(true);
     /* ============== */
 

@@ -1,17 +1,17 @@
-#ifndef CONTROLLERLAYOUT_H
-#define CONTROLLERLAYOUT_H
+#ifndef CONTROLLERFORM_H
+#define CONTROLLERFORM_H
 
 #include <QWidget>
 
 #include "hardwarekey.h"
 
-class ControllerLayout
+class ControllerForm
 {
     Q_ENUMS(ConImgType)
 
 public:
-    ControllerLayout(QString name);
-    ~ControllerLayout();
+    ControllerForm(QString name);
+    ~ControllerForm();
 
     QString name;
     QImage conImg[2];
@@ -23,4 +23,4 @@ public:
     };
 };
 
-#endif // CONTROLLERLAYOUT_H
+#endif // CONTROLLERFORM_H

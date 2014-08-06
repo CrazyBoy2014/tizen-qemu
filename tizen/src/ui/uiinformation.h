@@ -3,9 +3,9 @@
 
 #include <QtWidgets>
 
-#include "skinlayout.h"
+#include "skinform.h"
 #include "uistate.h"
-#include "controllerlayout.h"
+#include "controllerform.h"
 
 class UIInformation
 {
@@ -19,14 +19,14 @@ public:
 
     QString skinPath;
     QString skinName;
-    QList<SkinLayout *> layoutList;
-    QList<ControllerLayout *> controllerList;
+    QList<SkinForm *> formList;
+    QList<ControllerForm *> controllerList;
     QColor hoverColor;
 
     UIState uiState; /* runtime information */
 
-    SkinLayout *getLayout(); /* current */
-    QSize getLayoutSize(); /* current */
+    SkinForm *getForm(); /* current */
+    QSize getFormSize(); /* current */
 };
 
 #endif // UIINFORMATION_H

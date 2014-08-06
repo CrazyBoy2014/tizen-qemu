@@ -40,7 +40,7 @@
 #include "controllerwidget.h"
 #include "ui/xml/hardwarekeytype.h"
 #include "ui/xml/keylisttype.h"
-#include "ui/xml/layouttype.h"
+#include "ui/xml/formtype.h"
 
 extern "C" {
 #include "emul_state.h"
@@ -48,8 +48,8 @@ extern "C" {
 
 //using namespace std;
 void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
-void loadSkinLayoutFromXML(QFile *, UIInformation *);
-void loadControllerLayoutFromXML(QFile *, UIInformation *);
+void loadSkinFormFromXML(QFile *, UIInformation *);
+void loadControllerFormFromXML(QFile *, UIInformation *);
 
 static QApplication *app;
 
@@ -60,7 +60,7 @@ static MainWindow *mainwindow;
 static UIInformation *uiInfo;
 
 #define FORM_FILE_NAME "layout.qml"
-#define CON_FORM_SUBPATH "controller-layout"
+#define CON_FORM_SUBPATH "controller"
 
 void qt5_skin_init(void)
 {
@@ -88,7 +88,7 @@ void qt5_skin_init(void)
     }
     uiInfo->skinName = skinName;
 
-    uiInfo->uiState.layoutScale = 50;
+    uiInfo->uiState.formScale = 50;
 
     /* XML */
     // TODO: convert QML to XML
@@ -100,14 +100,14 @@ void qt5_skin_init(void)
 
     /* load skin form */
     QFile skinXMLFile(uiInfo->skinPath + FORM_FILE_NAME);
-    loadSkinLayoutFromXML(&skinXMLFile, uiInfo);
+    loadSkinFormFromXML(&skinXMLFile, uiInfo);
 
     /* load controller forms */
     QDir skinDir(uiInfo->skinPath + CON_FORM_SUBPATH);
     QFileInfoList entries = skinDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
     for (int i = 0; i < entries.size(); i++) {
         QFile conXMLFile(entries.at(i).filePath() + '/' + FORM_FILE_NAME);
-        loadControllerLayoutFromXML(&conXMLFile, uiInfo);
+        loadControllerFormFromXML(&conXMLFile, uiInfo);
     }
 
     /* GUI */
@@ -190,7 +190,7 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
     }
 }
 
-void loadSkinLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
+void loadSkinFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
         qFatal("%s is not found", qPrintable(file->fileName()));
@@ -198,7 +198,7 @@ void loadSkinLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
 
     qDebug("skin form is loaded from %s", qPrintable(file->fileName()));
 
-    qmlRegisterType<LayoutType>("EmulatorComponent", 1, 0, "Layout");
+    qmlRegisterType<FormType>("EmulatorComponent", 1, 0, "Form");
 
     /* QML */
     QQmlEngine *engine = new QQmlEngine();
@@ -214,35 +214,35 @@ void loadSkinLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
         QFileInfo fileInfo(*file);
         qDebug() << "xml version :" << QQmlProperty::read(object, "version").toString();
 
-        LayoutType *layoutType = NULL;
+        FormType *formType = NULL;
         KeyListType *keyListType = NULL;
         HardwareKeyType *hwKeyType = NULL;
 
-        QObjectList layoutTypeList = object->children();
-        for (int index = 0; index < layoutTypeList.count(); index++) {
-            SkinLayout *layout = new SkinLayout(); /* dst */
+        QObjectList formTypeList = object->children();
+        for (int index = 0; index < formTypeList.count(); index++) {
+            SkinForm *form = new SkinForm(); /* dst */
 
-            layoutType = (LayoutType *)layoutTypeList.at(index); /* src */
+            formType = (FormType *)formTypeList.at(index); /* src */
 
-            layout->displayRegion = layoutType->displayRegion();
-            layout->skinImg[SkinLayout::normal].load(
-                        fileInfo.absolutePath() + "/" + layoutType->mainImageName());
-            layout->skinImg[SkinLayout::pressed].load(
-                        fileInfo.absolutePath() + "/" + layoutType->pressedImageName());
+            form->displayRegion = formType->displayRegion();
+            form->skinImg[SkinForm::normal].load(
+                        fileInfo.absolutePath() + "/" + formType->mainImageName());
+            form->skinImg[SkinForm::pressed].load(
+                        fileInfo.absolutePath() + "/" + formType->pressedImageName());
 
-            keyListType = layoutType->keyListType();
+            keyListType = formType->keyListType();
             if (keyListType != NULL) {
                 for (int i = 0; i < keyListType->list.count(); i++) {
                     hwKeyType = keyListType->list.at(i);
                     if (hwKeyType != NULL) {
-                        layout->keyList.append(
+                        form->keyList.append(
                                     new HardwareKey(hwKeyType->objectName(), hwKeyType->keycode(),
                                                     hwKeyType->region(), hwKeyType->tooltip()));
                     }
                 }
             }
 
-            uiInfo->layoutList.append(layout);
+            uiInfo->formList.append(form);
         }
 
         delete object;
@@ -252,7 +252,7 @@ void loadSkinLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
     delete engine;
 }
 
-void loadControllerLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
+void loadControllerFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
         qWarning("%s is not found", qPrintable(file->fileName()));
@@ -275,29 +275,29 @@ void loadControllerLayoutFromXML(QFile *file, UIInformation *uiInfo/* out */)
         QFileInfo fileInfo(*file);
         qDebug() << "xml version :" << QQmlProperty::read(object, "version").toString();
 
-        LayoutType *layoutType = (LayoutType *)object;
+        FormType *formType = (FormType *)object;
         KeyListType *keyListType = NULL;
         HardwareKeyType *hwKeyType = NULL;
 
-        ControllerLayout *layout = new ControllerLayout(fileInfo.dir().dirName());
-        layout->conImg[ControllerLayout::normal].load(
-            fileInfo.absolutePath() + "/" + layoutType->mainImageName());
-        layout->conImg[ControllerLayout::pressed].load(
-            fileInfo.absolutePath() + "/" + layoutType->pressedImageName());
+        ControllerForm *form = new ControllerForm(fileInfo.dir().dirName());
+        form->conImg[ControllerForm::normal].load(
+            fileInfo.absolutePath() + "/" + formType->mainImageName());
+        form->conImg[ControllerForm::pressed].load(
+            fileInfo.absolutePath() + "/" + formType->pressedImageName());
 
-        keyListType = layoutType->keyListType();
+        keyListType = formType->keyListType();
         if (keyListType != NULL) {
             for (int i = 0; i < keyListType->list.count(); i++) {
                 hwKeyType = keyListType->list.at(i);
                 if (hwKeyType != NULL) {
-                    layout->keyList.append(
+                    form->keyList.append(
                                 new HardwareKey(hwKeyType->objectName(), hwKeyType->keycode(),
                                                 hwKeyType->region(), hwKeyType->tooltip()));
                 }
             }
         }
 
-        uiInfo->controllerList.append(layout);
+        uiInfo->controllerList.append(form);
 
         delete object;
     }

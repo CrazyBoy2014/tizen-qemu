@@ -15,7 +15,7 @@ DisplayWidget::DisplayWidget(QSize resolution, QGLContext *context, QWidget *par
     this->resolution = resolution;
 
     MainWindow *win = ((MainWindow *)this->parent()->parent());
-    rotateAngle = win->getUIState()->layoutAngle;
+    rotateAngle = win->getUIState()->formAngle;
     scaleFactor = win->getUIState()->getScaleFactor();
 
     //setAutoFillBackground(false);
@@ -65,18 +65,18 @@ void DisplayWidget::resizeEvent(QResizeEvent *event)
     //QGLWidget::resizeEvent(event); /* initializeGL */
 
     MainWindow *win = ((MainWindow *)this->parent()->parent());
-    SkinLayout *layout = win->uiInfo->getLayout();
-    if (layout == NULL) {
-        layout = win->uiInfo->layoutList.at(0);
+    SkinForm *form = win->uiInfo->getForm();
+    if (form == NULL) {
+        form = win->uiInfo->formList.at(0);
     }
 
     const qreal sx = scaleFactor;
     const qreal sy = scaleFactor;
 
-    setGeometry(layout->displayRegion.x() * sx,
-                layout->displayRegion.y() * sy,
-                layout->displayRegion.width() * sx,
-                layout->displayRegion.height() * sy);
+    setGeometry(form->displayRegion.x() * sx,
+                form->displayRegion.y() * sy,
+                form->displayRegion.width() * sx,
+                form->displayRegion.height() * sy);
 
     qt5_window_width = width();
     qt5_window_height = height();

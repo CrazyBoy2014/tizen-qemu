@@ -3,7 +3,7 @@
 
 #include <QLabel>
 
-#include "controllerlayout.h"
+#include "controllerform.h"
 #include "skincontrollerview.h"
 
 class ControllerWidget : public QLabel
@@ -11,7 +11,7 @@ class ControllerWidget : public QLabel
     Q_OBJECT
 
 public:
-    explicit ControllerWidget(ControllerLayout *conLayout, QWidget *parent = 0);
+    explicit ControllerWidget(ControllerForm *conForm, QWidget *parent = 0);
     ~ControllerWidget();
 
 protected:
@@ -21,7 +21,7 @@ protected:
 
 private:
     SkinControllerView *conView;
-    ControllerLayout *conLayout;
+    ControllerForm *conForm;
 };
 
 #endif // CONTROLLERWIDGET_H
