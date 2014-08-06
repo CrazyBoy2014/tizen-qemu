@@ -1,12 +1,12 @@
-#ifndef LAYOUTTYPE_H
-#define LAYOUTTYPE_H
+#ifndef FORMTYPE_H
+#define FORMTYPE_H
 
 #include <QObject>
 
 #include "keylisttype.h"
 #include "regiontype.h"
 
-class LayoutType : public QObject
+class FormType : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(RegionType *display WRITE setRegionType)
@@ -16,7 +16,7 @@ class LayoutType : public QObject
     Q_CLASSINFO("DefaultProperty", "hwKeyList")
 
 public:
-    explicit LayoutType(QObject *parent = 0);
+    explicit FormType(QObject *parent = 0);
 
     void setRegionType(RegionType *regionType);
     QString mainImageName() const;
@@ -35,4 +35,4 @@ private:
     KeyListType *keyList;
 };
 
-#endif // LAYOUTTYPE_H
+#endif // FORMTYPE_H

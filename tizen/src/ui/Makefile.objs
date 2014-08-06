@@ -5,7 +5,7 @@ $(obj)/qrc_resource.o: $(obj)/qrc_resource.cpp
 $(obj)/qrc_resource.cpp: $(TIZEN_UI)/resource/resource.qrc
 	rcc -name resource $< -o $@
 
-obj-$(CONFIG_QT) += controllerlayout.o
+obj-$(CONFIG_QT) += controllerform.o
 obj-$(CONFIG_QT) += controllerwidget.o moc_controllerwidget.o
 obj-$(CONFIG_QT) += displaywidget.o moc_displaywidget.o
 obj-$(CONFIG_QT) += hardwarekey.o
@@ -13,7 +13,7 @@ obj-$(CONFIG_QT) += mainwindow.o moc_mainwindow.o
 obj-$(CONFIG_QT) += skinbezelitem.o
 obj-$(CONFIG_QT) += skincontrollerview.o
 obj-$(CONFIG_QT) += skinkeyitem.o
-obj-$(CONFIG_QT) += skinlayout.o
+obj-$(CONFIG_QT) += skinform.o
 obj-$(CONFIG_QT) += skinview.o
 obj-$(CONFIG_QT) += uiinformation.o
 obj-$(CONFIG_QT) += uistate.o

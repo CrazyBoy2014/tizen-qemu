@@ -4,7 +4,7 @@ import EmulatorComponent 1.0
 Item {
     property string version: "1.0"
 
-    Layout {
+    Form {
         objectName: "portrait"
         display: Region { left: 67; top: 116; width: 720; height: 1280 }
 
@@ -39,7 +39,7 @@ Item {
         }
     }
 
-    Layout {
+    Form {
         objectName: "landscape"
         display: Region { left: 116; top: 78; width: 1280; height: 720 }
 
@@ -74,7 +74,7 @@ Item {
         }
     }
 
-    Layout {
+    Form {
         objectName: "reverse portrait"
         display: Region { left: 78; top: 117; width: 720; height: 1280 }
 
@@ -109,7 +109,7 @@ Item {
         }
     }
 
-    Layout {
+    Form {
         objectName: "reverse landscape"
         display: Region { left: 117; top: 67; width: 1280; height: 720 }
 

@@ -2,12 +2,12 @@
 #define SKINCONTROLLERVIEW_H
 
 #include "skinview.h"
-#include "controllerlayout.h"
+#include "controllerform.h"
 
 class SkinControllerView : public QGraphicsView
 {
 public:
-    SkinControllerView(ControllerLayout *conLayout, QGraphicsScene *scene, QWidget *parent = 0);
+    SkinControllerView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
     ~SkinControllerView();
 
 protected:
@@ -21,7 +21,7 @@ protected:
     QPoint grabPos;
 
 private:
-    void createItems(ControllerLayout *conLayout);
+    void createItems(ControllerForm *conForm);
 };
 
 #endif // SKINCONTROLLERVIEW_H

@@ -1,13 +1,13 @@
-#include "skinlayout.h"
+#include "skinform.h"
 
-SkinLayout::SkinLayout() :
+SkinForm::SkinForm() :
     displayRegion(0, 0, 0, 0)
 {
 }
 
-SkinLayout::~SkinLayout()
+SkinForm::~SkinForm()
 {
-    qDebug("destroy skin layout");
+    qDebug("destroy skin form");
 
     for (int i = 0; i < keyList.count(); i++) {
         delete keyList.at(i);

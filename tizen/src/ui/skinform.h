@@ -1,17 +1,17 @@
-#ifndef SKINLAYOUT_H
-#define SKINLAYOUT_H
+#ifndef SKINFORM_H
+#define SKINFORM_H
 
 #include <QtWidgets>
 
 #include "hardwarekey.h"
 
-class SkinLayout
+class SkinForm
 {
     Q_ENUMS(SkinImgType)
 
 public:
-    SkinLayout();
-    ~SkinLayout();
+    SkinForm();
+    ~SkinForm();
 
     QImage skinImg[2];
     QRect displayRegion;
@@ -23,4 +23,4 @@ public:
     };
 };
 
-#endif // SKINLAYOUT_H
+#endif // SKINFORM_H

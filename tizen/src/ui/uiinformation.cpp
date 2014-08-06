@@ -6,35 +6,35 @@ UIInformation::UIInformation() :
     skinPath = "./";
 }
 
-SkinLayout *UIInformation::getLayout()
+SkinForm *UIInformation::getForm()
 {
-    if (uiState.getLayoutIndex() > (layoutList.count() - 1)
-            || uiState.getLayoutIndex() < 0) {
-        qWarning("layout is null");
+    if (uiState.getFormIndex() > (formList.count() - 1)
+            || uiState.getFormIndex() < 0) {
+        qWarning("form is null");
         return NULL;
     }
 
-    return layoutList.at(uiState.getLayoutIndex());
+    return formList.at(uiState.getFormIndex());
 }
 
-QSize UIInformation::getLayoutSize()
+QSize UIInformation::getFormSize()
 {
-    SkinLayout *layout = getLayout();
-    if (layout == NULL) {
+    SkinForm *form = getForm();
+    if (form == NULL) {
         return QSize(0, 0);
     }
 
-    return getLayout()->skinImg[SkinLayout::normal].size() * uiState.getScaleFactor();
+    return getForm()->skinImg[SkinForm::normal].size() * uiState.getScaleFactor();
 }
 
 UIInformation::~UIInformation()
 {
     qDebug("destroy UI info");
 
-    for (int i = 0; i < layoutList.count(); i++) {
-        delete layoutList.at(i);
+    for (int i = 0; i < formList.count(); i++) {
+        delete formList.at(i);
     }
-    layoutList.clear();
+    formList.clear();
 
     for (int i = 0; i < controllerList.count(); i++) {
         delete controllerList.at(i);

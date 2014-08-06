@@ -1,7 +1,7 @@
 #include <QtWidgets>
 
 #include "mainwindow.h"
-#include "skinlayout.h"
+#include "skinform.h"
 
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
@@ -178,8 +178,8 @@ void MainWindow::openController(int index)
         return;
     }
 
-    ControllerLayout *conLayout = uiInfo->controllerList.at(index);
-    con = new ControllerWidget(conLayout);
+    ControllerForm *conForm = uiInfo->controllerList.at(index);
+    con = new ControllerWidget(conForm);
 
     QPoint globalPos = mapToGlobal(QPoint(0, 0));
     con->move(globalPos.x() + size().width(), globalPos.y());
@@ -200,12 +200,12 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize main window");
 
-    resize(uiInfo->getLayoutSize().width(),
-        uiInfo->getLayoutSize().height());
+    resize(uiInfo->getFormSize().width(),
+        uiInfo->getFormSize().height());
 
-    SkinLayout *layout = uiInfo->getLayout();
-    if (layout != NULL) {
-        setRegion(layout->skinImg[SkinLayout::normal]);
+    SkinForm *form = uiInfo->getForm();
+    if (form != NULL) {
+        setRegion(form->skinImg[SkinForm::normal]);
     }
 }
 
@@ -213,10 +213,10 @@ void MainWindow::rotate(int angle)
 {
     qDebug("window rotate : %d", angle);
 
-    getUIState()->layoutAngle = angle;
+    getUIState()->formAngle = angle;
 
     skinView->rotate();
-    display->rotate(getUIState()->layoutAngle);
+    display->rotate(getUIState()->formAngle);
 
     adjustSize();
 }
@@ -225,10 +225,10 @@ void MainWindow::scale(int scale)
 {
     qDebug("window scale : %d", scale);
 
-    getUIState()->layoutScale = scale;
+    getUIState()->formScale = scale;
 
     skinView->adjustSize();
-    display->scale(getUIState()->layoutScale);
+    display->scale(getUIState()->formScale);
 
     adjustSize();
 }
