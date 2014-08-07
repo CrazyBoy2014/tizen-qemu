@@ -3,6 +3,10 @@
 
 #include <QGLWidget>
 
+extern "C" {
+void qt5_graphic_hw_invalidate(void);
+}
+
 enum {
     TOUCH_PRESS = 1,
     TOUCH_RELEASE = 2,
