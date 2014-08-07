@@ -1,5 +1,3 @@
-#include <QtWidgets>
-
 #include "mainwindow.h"
 #include "skinform.h"
 
@@ -60,7 +58,6 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     skinView = NULL;
     display = NULL;
     conView = NULL;
-    con = NULL;
 
     /* windowing */
     setWindowTitle("Emulator");
@@ -164,7 +161,7 @@ UIState *MainWindow::getUIState()
 
 ControllerWidget *MainWindow::getController()
 {
-    return con;
+    return getUIState()->activatedCon;
 }
 
 void MainWindow::openController(int index)
@@ -179,20 +176,20 @@ void MainWindow::openController(int index)
     }
 
     ControllerForm *conForm = uiInfo->controllerList.at(index);
-    con = new ControllerWidget(conForm, this);
+    QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
+    getUIState()->activatedCon = new ControllerWidget(conForm, action, this);
 
     QPoint globalPos = mapToGlobal(QPoint(0, 0));
-    con->move(globalPos.x() + size().width(), globalPos.y());
-    con->show();
+    getUIState()->activatedCon->move(globalPos.x() + size().width(), globalPos.y());
+    getUIState()->activatedCon->show();
 }
 
 void MainWindow::closeController()
 {
-    if (con != NULL) {
+    if (getUIState()->activatedCon != NULL) {
         qDebug("close controller");
 
-        con->close();
-        con = NULL;
+        getUIState()->activatedCon->close();
     }
 }
 

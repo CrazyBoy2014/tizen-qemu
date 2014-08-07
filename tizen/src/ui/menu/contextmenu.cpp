@@ -25,7 +25,7 @@ ContextMenu::ContextMenu(QWidget *parent) :
     /* = Rotate menu = */
     QMenu *rotateMenu = addMenu(QIcon(QPixmap(":/icons/rotate.png")), "Rotate");
     QActionGroup *rotateGroup = new QActionGroup(this);
-    QSignalMapper *rotateMapper = new QSignalMapper(this);
+    rotateMapper = new QSignalMapper(this);
     connect(rotateMapper, SIGNAL(mapped(int)), this, SLOT(slotRotate(int)));
 
     action = rotateMenu->addAction("Portrait");
@@ -59,13 +59,12 @@ ContextMenu::ContextMenu(QWidget *parent) :
     /* = Scale menu = */
     QMenu *scaleMenu = addMenu(QIcon(QPixmap(":/icons/scale.png")), "Scale");
     QActionGroup *scaleGroup = new QActionGroup(this);
-    QSignalMapper *scaleMapper = new QSignalMapper(this);
+    scaleMapper = new QSignalMapper(this);
     connect(scaleMapper, SIGNAL(mapped(int)), this, SLOT(slotScale(int)));
 
     action = scaleMenu->addAction("1x");
     action->setActionGroup(scaleGroup);
     action->setCheckable(true);
-    //action->setChecked(true); /* default */
     scaleMapper->setMapping(action, 100);
     connect(action, SIGNAL(triggered()), scaleMapper, SLOT(map()));
 
@@ -100,7 +99,7 @@ ContextMenu::ContextMenu(QWidget *parent) :
     if (win->uiInfo->controllerList.isEmpty() == false) {
         controllerMenu = addMenu("Controller");
         QActionGroup *controllerGroup = new QActionGroup(this);
-        QSignalMapper *controllerMapper = new QSignalMapper(this);
+        controllerMapper = new QSignalMapper(this);
         connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
 
         for (int i = 0; i < win->uiInfo->controllerList.count(); i++) {
@@ -110,9 +109,6 @@ ContextMenu::ContextMenu(QWidget *parent) :
             controllerMapper->setMapping(action, i);
             connect(action, SIGNAL(triggered()), controllerMapper, SLOT(map()));
         }
-
-        action = (QAction *)controllerMapper->mapping(0);
-        action->setChecked(true);
     }
 
     /* = Advanced menu = */
@@ -363,6 +359,21 @@ void ContextMenu::slotClose()
     this->longPressTimer->setSingleShot(true);
     connect(longPressTimer, SIGNAL(timeout()), this, SLOT(slotPwkeyRelease()));
     this->longPressTimer->start();
+}
+
+QSignalMapper *ContextMenu::getRotateMapper()
+{
+    return rotateMapper;
+}
+
+QSignalMapper *ContextMenu::getScaleMapper()
+{
+    return scaleMapper;
+}
+
+QSignalMapper *ContextMenu::getControllerMapper()
+{
+    return controllerMapper;
 }
 
 ContextMenu::~ContextMenu()

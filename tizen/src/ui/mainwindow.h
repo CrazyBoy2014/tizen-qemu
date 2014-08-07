@@ -64,10 +64,10 @@ public slots:
 
 protected:
     void resizeEvent(QResizeEvent *event);
+    void closeEvent(QCloseEvent *);
 
     void updateSkin();
     void setRegion(QImage baseImage);
-    void closeEvent(QCloseEvent *);
     QLabel *label;
 
 private:
@@ -78,8 +78,6 @@ private:
     SkinControllerView *conView;
     QThread *swapperThread;
     DisplaySwapper *swapper;
-
-    ControllerWidget *con;
 };
 
 #endif // MAINWINDOW_H

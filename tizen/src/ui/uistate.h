@@ -3,6 +3,8 @@
 
 #include <QtWidgets>
 
+#include "controllerwidget.h"
+
 class UIState
 {
 public:
@@ -14,7 +16,8 @@ public:
     qreal getScaleFactor(); /* current */
 
     int formAngle;
-    int formScale;
+    int formScale; /* percentage */
+    ControllerWidget *activatedCon;
 };
 
 #endif // UISTATE_H

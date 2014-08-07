@@ -1,8 +1,8 @@
 #ifndef CONTEXTMENU_H
 #define CONTEXTMENU_H
 
-#include <QMenu>
-#include <QTimer>
+#include <QtWidgets>
+
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
 
@@ -21,6 +21,10 @@ class ContextMenu : public QMenu
 public:
     explicit ContextMenu(QWidget *parent = 0);
     ~ContextMenu();
+
+    QSignalMapper *getRotateMapper();
+    QSignalMapper *getScaleMapper();
+    QSignalMapper *getControllerMapper();
 
 signals:
 
@@ -41,5 +45,9 @@ private:
     QTimer *longPressTimer;
     DetailedInfoDialog *infoDialog;
     AboutDialog *aboutDialog;
+
+    QSignalMapper *rotateMapper;
+    QSignalMapper *scaleMapper;
+    QSignalMapper *controllerMapper;
 };
 #endif // CONTEXTMENU_H

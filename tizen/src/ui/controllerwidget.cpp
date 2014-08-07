@@ -1,11 +1,13 @@
 #include <QtWidgets>
 
 #include "controllerwidget.h"
+#include "mainwindow.h"
 
-ControllerWidget::ControllerWidget(ControllerForm *conForm, QWidget *parent) :
-    QDialog(parent)
+ControllerWidget::ControllerWidget(ControllerForm *conForm,
+    QAction *menu, QWidget *parent) : QDialog(parent)
 {
     this->conForm = conForm;
+    this->menu = menu;
 
     setStyleSheet("border-style: none");
     setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
@@ -26,7 +28,15 @@ ControllerWidget::ControllerWidget(ControllerForm *conForm, QWidget *parent) :
 
 void ControllerWidget::showEvent(QShowEvent *event)
 {
+    menu->setChecked(true);
     setRegion(conForm->conImg[ControllerForm::normal]);
+}
+
+void ControllerWidget::closeEvent(QCloseEvent *event) {
+    menu->setChecked(false);
+
+    MainWindow *win = ((MainWindow *)this->parent());
+    win->getUIState()->activatedCon = NULL;
 }
 
 void ControllerWidget::setRegion(QImage baseImage)
