@@ -10,7 +10,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
 {
     MainWindow *win = ((MainWindow *)this->parent());
 
-    setWindowTitle("Detailed Info - " + win->uiInfo->vmName);
+    setWindowTitle("Detailed Info");
 
     QVBoxLayout *baseLayout = new QVBoxLayout(this);
     baseLayout->setMargin(10);
@@ -23,7 +23,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
 
     /* VM information table */
     QTableWidget *infoTable = new QTableWidget(this);
-    infoTable->setRowCount(12);
+    infoTable->setRowCount(11);
     infoTable->setColumnCount(2);
     infoTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     infoTable->setAlternatingRowColors(true);
@@ -56,7 +56,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
 
     item = new QTableWidgetItem("Ram Size");
     infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem("0"); // TODO:
+    item = new QTableWidgetItem(get_emul_ram_size());
     infoTable->setItem(index++, 1, item);
 
     item = new QTableWidgetItem("Display Resolution");
@@ -65,10 +65,12 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
         + "x" + QString::number(win->uiInfo->resolution.height()));
     infoTable->setItem(index++, 1, item);
 
+#if 0
     item = new QTableWidgetItem("Display Density");
     infoTable->setItem(index, 0, item);
     item = new QTableWidgetItem("0"); // TODO:
     infoTable->setItem(index++, 1, item);
+#endif
 
     item = new QTableWidgetItem("File Sharing Path");
     infoTable->setItem(index, 0, item);
@@ -94,6 +96,12 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     item = new QTableWidgetItem("Log Path");
     infoTable->setItem(index, 0, item);
     item = new QTableWidgetItem(get_log_path());
+    infoTable->setItem(index++, 1, item);
+
+    /* temp */
+    item = new QTableWidgetItem("Logging Telnet Port");
+    infoTable->setItem(index, 0, item);
+    item = new QTableWidgetItem(QString::number(win->uiInfo->basePort + 4));
     infoTable->setItem(index++, 1, item);
 
     int tableHeight = infoTable->horizontalHeader()->height();

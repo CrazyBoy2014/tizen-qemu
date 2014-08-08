@@ -15,10 +15,6 @@ extern "C" {
 #include "skin/maruskin_operation.h"
 }
 
-QT_BEGIN_NAMESPACE
-class QLabel;
-QT_END_NAMESPACE
-
 class DisplaySwapper : public QObject
 {
     Q_OBJECT

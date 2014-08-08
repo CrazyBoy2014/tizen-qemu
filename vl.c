@@ -3390,6 +3390,10 @@ int main(int argc, char **argv, char **envp)
                     fprintf(stderr, "qemu: ram size too large\n");
                     exit(1);
                 }
+
+#ifdef CONFIG_MARU
+                set_emul_ram_size(optarg);
+#endif
                 break;
             }
 #ifdef CONFIG_TPM

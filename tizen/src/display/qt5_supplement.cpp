@@ -75,7 +75,7 @@ void qt5_skin_init(void)
     uiInfo->vmName = get_emul_vm_name();
     uiInfo->resolution.setWidth(get_emul_resolution_width());
     uiInfo->resolution.setHeight(get_emul_resolution_height());
-    uiInfo->basePort = get_emul_vm_base_port();
+    uiInfo->basePort = get_emul_vm_base_port() + 1;
 
     uiInfo->skinPath = get_emul_skin_path();
     if (uiInfo->skinPath.endsWith('/') == false) {

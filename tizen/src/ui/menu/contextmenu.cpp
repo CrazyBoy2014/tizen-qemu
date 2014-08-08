@@ -23,41 +23,43 @@ ContextMenu::ContextMenu(QWidget *parent) :
     connect(action, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
 
     /* = Rotate menu = */
-    QMenu *rotateMenu = addMenu(QIcon(QPixmap(":/icons/rotate.png")), "Rotate");
-    QActionGroup *rotateGroup = new QActionGroup(this);
-    rotateMapper = new QSignalMapper(this);
-    connect(rotateMapper, SIGNAL(mapped(int)), this, SLOT(slotRotate(int)));
+    if (win->uiInfo->formList.count() > 1) {
+        QMenu *rotateMenu = addMenu(QIcon(QPixmap(":/icons/rotate.png")), "&Rotate");
+        QActionGroup *rotateGroup = new QActionGroup(this);
+        rotateMapper = new QSignalMapper(this);
+        connect(rotateMapper, SIGNAL(mapped(int)), this, SLOT(slotRotate(int)));
 
-    action = rotateMenu->addAction("Portrait");
-    action->setActionGroup(rotateGroup);
-    action->setCheckable(true);
-    rotateMapper->setMapping(action, 0);
-    connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
+        action = rotateMenu->addAction("Portrait");
+        action->setActionGroup(rotateGroup);
+        action->setCheckable(true);
+        rotateMapper->setMapping(action, 0);
+        connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
 
-    action = rotateMenu->addAction("Landscape");
-    action->setActionGroup(rotateGroup);
-    action->setCheckable(true);
-    rotateMapper->setMapping(action, 270);
-    connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
+        action = rotateMenu->addAction("Landscape");
+        action->setActionGroup(rotateGroup);
+        action->setCheckable(true);
+        rotateMapper->setMapping(action, 270);
+        connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
 
-    action = rotateMenu->addAction("Reverse Portrait");
-    action->setActionGroup(rotateGroup);
-    action->setCheckable(true);
-    rotateMapper->setMapping(action, 180);
-    connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
+        action = rotateMenu->addAction("Reverse Portrait");
+        action->setActionGroup(rotateGroup);
+        action->setCheckable(true);
+        rotateMapper->setMapping(action, 180);
+        connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
 
-    action = rotateMenu->addAction("Reverse Landscape");
-    action->setActionGroup(rotateGroup);
-    action->setCheckable(true);
-    rotateMapper->setMapping(action, 90);
-    connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
+        action = rotateMenu->addAction("Reverse Landscape");
+        action->setActionGroup(rotateGroup);
+        action->setCheckable(true);
+        rotateMapper->setMapping(action, 90);
+        connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
 
-    action = (QAction *)rotateMapper->mapping(win->getUIState()->formAngle);
-    action->setChecked(true);
+        action = (QAction *)rotateMapper->mapping(win->getUIState()->formAngle);
+        action->setChecked(true);
+    }
     /* =============== */
 
     /* = Scale menu = */
-    QMenu *scaleMenu = addMenu(QIcon(QPixmap(":/icons/scale.png")), "Scale");
+    QMenu *scaleMenu = addMenu(QIcon(QPixmap(":/icons/scale.png")), "&Scale");
     QActionGroup *scaleGroup = new QActionGroup(this);
     scaleMapper = new QSignalMapper(this);
     connect(scaleMapper, SIGNAL(mapped(int)), this, SLOT(slotScale(int)));
@@ -112,7 +114,7 @@ ContextMenu::ContextMenu(QWidget *parent) :
     }
 
     /* = Advanced menu = */
-    QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Advanced");
+    QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Ad&vanced");
 
 #if 0
     /* Advanced > Screen Shot menu */
@@ -125,23 +127,23 @@ ContextMenu::ContextMenu(QWidget *parent) :
 
     /* Advanced > About menu */
     aboutDialog = new AboutDialog(win);
-    action = advancedMenu->addAction("About");
+    action = advancedMenu->addAction("&About");
     action->setIcon(QIcon(QPixmap(":/icons/about.png")));
     connect(action, SIGNAL(triggered()), this, SLOT(slotAbout()));
 
     /* Advanced > Force Close menu */
-    action = advancedMenu->addAction("Force Close");
+    action = advancedMenu->addAction("&Force Close");
     action->setIcon(QIcon(QPixmap(":/icons/force_close.png")));
     connect(action, SIGNAL(triggered()), this, SLOT(slotForceClose()));
     /* ================= */
 
     /* Shell menu */
-    action = addAction("Shell");
+    action = addAction("S&hell");
     action->setIcon(QIcon(QPixmap(":/icons/shell.png")));
     connect(action, SIGNAL(triggered()), this, SLOT(slotShell()));
 
     /* Control Panel menu */
-    action = addAction("Control Panel");
+    action = addAction("Control &Panel");
     action->setIcon(QIcon(QPixmap(":/icons/control_panel.png")));
     connect(action, SIGNAL(triggered()), this, SLOT(slotControlPanel()));
 
@@ -214,11 +216,12 @@ void ContextMenu::slotShell()
         return;
     }
 
-    qint32 basePort = get_emul_vm_base_port();
+    MainWindow *win = (MainWindow *)this->parent();
+    qint32 basePort = win->uiInfo->basePort;
     QString sdbPort = QString::number(basePort + 1);
     QString sdbSerial = "emulator-" + sdbPort;
 
-    QString vmName = get_emul_vm_name();
+    QString vmName = win->uiInfo->vmName;
     QString sdbPath;
 #ifdef CONFIG_WIN32
     sdbPath = "..\\..\\ansicon.exe";

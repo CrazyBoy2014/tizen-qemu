@@ -1,7 +1,8 @@
 #include "aboutdialog.h"
+#include "build_info.h"
 
 #define SDK_NAME "Tizen SDK"
-#define URL_TIZEN_ORG "https://developer.tizen.org";
+#define URL_TIZEN_ORG "<a href=\"https://developer.tizen.org\">https://developer.tizen.org</a>";
 
 AboutDialog::AboutDialog(QWidget *parent) :
     QDialog(parent)
@@ -15,7 +16,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
     /* upside */
     QHBoxLayout *upsideLayout = new QHBoxLayout();
     upsideLayout->setMargin(0);
-    upsideLayout->setSpacing(5);
+    upsideLayout->setSpacing(0);
 
     QLabel *imageLabel = new QLabel(this);
     imageLabel->setPixmap(QPixmap(":about.png"));
@@ -24,17 +25,40 @@ AboutDialog::AboutDialog(QWidget *parent) :
     QSettings sdkVersion("../../../sdk.version", QSettings::IniFormat);
     QString version = sdkVersion.value("TIZEN_SDK_VERSION").toString();
     if (version.isEmpty() == true) {
+        qWarning("failed to load SDK version");
         version = "Undefined";
     }
 
-    QString aboutText = QString(SDK_NAME) + "\n\n"
-        + "Version : " + version + '\n'
-        + "Build ID : " + '\n' //TODO:
-        + "SDK Snapshot Name : " + '\n' //TODO:
-        + "\n\nVisit " + URL_TIZEN_ORG;
+    QString SnapshotName = "Undefined";
+    QFile file("../../../install-manager/installmanager.conf");
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text) == true) {
+        QTextStream in(&file);
+        while (!in.atEnd()) {
+            QString line = in.readLine();
+            if (line.startsWith("Snapshot-Path", Qt::CaseInsensitive) == true) {
+                QStringList snapshotPath = line.split(":", QString::SkipEmptyParts)[1].split("/");
+                SnapshotName = snapshotPath.last().trimmed();
+                qDebug() << "Snapshot Name :" << SnapshotName;
+            }
+        }
+
+        file.close();
+    } else {
+        qWarning("failed to load snapshot name");
+    }
+
+    QString aboutText = QString(SDK_NAME) + "<p>"
+        + "Version : " + version + "<br>"
+        + "Build Date : " + QString(build_date) + "<br>"
+        + "SDK Snapshot Name : " + SnapshotName + "<p><br>"
+        + "Visit " + URL_TIZEN_ORG;
 
     QLabel *textLabel = new QLabel(this);
     textLabel->setStyleSheet("background-color: white");
+    textLabel->setTextFormat(Qt::RichText);
+    //textLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    textLabel->setOpenExternalLinks(true);
+    textLabel->setMargin(10);
     textLabel->setText(aboutText);
     upsideLayout->addWidget(textLabel);
 

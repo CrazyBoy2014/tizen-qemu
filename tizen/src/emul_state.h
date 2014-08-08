@@ -96,6 +96,7 @@ typedef  struct EmulatorConfigInfo {
     char *skin_path;
     bool gpu_accel_enable;
     const char *file_sharing_path;
+    const char *vm_ram_size;
     /* add here */
 } EmulatorConfigInfo;
 
@@ -132,6 +133,7 @@ void set_emul_vm_name(char *vm_name);
 void set_emul_skin_path(char *path);
 void set_emul_gpu_accel(bool enable);
 void set_emul_file_sharing_path(const char *path);
+void set_emul_ram_size(const char *size);
 
 void set_emulator_condition(int state);
 void set_emul_rotation(short rotation_type);
@@ -155,6 +157,7 @@ char* get_emul_skin_path(void);
 bool get_emul_gpu_accel(void);
 bool get_emul_cpu_accel(void);
 const char* get_emul_file_sharing_path(void);
+const char* get_emul_ram_size(void);
 
 int get_emulator_condition(void);
 short get_emul_rotation(void);
