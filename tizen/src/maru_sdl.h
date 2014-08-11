@@ -32,8 +32,6 @@
 #ifndef MARU_SDL_H_
 #define MARU_SDL_H_
 
-#include <SDL.h>
-#include <SDL_syswm.h>
 #include "ui/console.h"
 
 extern DisplayChangeListenerOps maru_dcl_ops;
@@ -47,5 +45,7 @@ void maru_sdl_update(void);
 void maru_sdl_invalidate(bool on);
 void maru_sdl_interpolation(bool on);
 void maru_sdl_quit(void);
+
+bool maru_extract_framebuffer(void *buffer);
 
 #endif /* MARU_SDL_H_ */

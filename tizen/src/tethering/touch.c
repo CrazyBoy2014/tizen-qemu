@@ -43,7 +43,6 @@ typedef struct touch_state {
     bool is_touch_supported;
 
     // int touch_max_point;
-
     // display_state *display;
 } touch_event;
 
@@ -52,7 +51,6 @@ static int touch_device_status;
 
 // static void set_touch_event_status(bool status);
 static bool send_display_image_data(void);
-
 
 #if 0
 touch_state *init_touch_state(void)
@@ -246,6 +244,14 @@ static void set_hwkey_data(Tethering__HWKeyMsg *msg)
 }
 #endif
 
+static bool is_display_dirty = false;
+
+void set_display_dirty(bool dirty)
+{
+    TRACE("qemu display update: %d\n", is_display_dirty);
+    is_display_dirty = dirty;
+}
+
 // bool msgproc_tethering_touch_msg(Tethering__TouchMsg *msg)
 bool msgproc_tethering_touch_msg(void *message)
 {
@@ -279,7 +285,10 @@ bool msgproc_tethering_touch_msg(void *message)
         break;
 
     case TETHERING__TOUCH_MSG__TYPE__DISPLAY_MSG:
-        send_display_image_data();
+        if (is_display_dirty) {
+            send_display_image_data();
+            is_display_dirty = false;
+        }
         break;
 
 #if 0
@@ -307,6 +316,19 @@ void set_tethering_touch_status(int status)
     send_tethering_touch_status_ecp();
 }
 
+static void dump_display_image_data(struct encode_mem *image)
+{
+#ifdef IMAGE_DUMP
+    FILE *fp = NULL;
+
+    fp = fopen("display_image_dump.png", "wb");
+    if (fp != NULL) {
+        fwrite(image->buffer, 1, image->length, fp);
+        fclose(fp);
+    }
+#endif
+}
+
 static bool send_display_image_data(void)
 {
     bool ret = false;
@@ -317,35 +339,28 @@ static bool send_display_image_data(void)
 
     TRACE("enter: %s\n", __func__);
 
+#ifdef CONFIG_PNG
     image = (struct encode_mem *)encode_framebuffer();
     if (!image) {
         ERR("failed to encode framebuffer\n");
         return false;
     }
+#else
+    INFO("not support display feature\n");
+    return false;
+#endif
+    dump_display_image_data(image);
 
     TRACE("image data size %d\n", image->length);
     display.has_imagedata = true;
     display.imagedata.len = image->length;
     display.imagedata.data = image->buffer;
 
-#ifdef IMAGE_DUMP
-    {
-        FILE *fp = NULL;
-
-        fp = fopen("test2.png", "wb");
-        if (fp != NULL) {
-            fwrite(image->buffer, 1, image->length, fp);
-            fclose(fp);
-        }
-    }
-#endif
-
     touch.type = TETHERING__TOUCH_MSG__TYPE__DISPLAY_MSG;
     touch.display = &display;
 
-    // ret = build_display_msg(&display);
     ret = build_touch_msg(&touch);
-    INFO("send display message: %d\n", ret);
+    TRACE("send display message: %d\n", ret);
 
     g_free(image->buffer);
     g_free(image);

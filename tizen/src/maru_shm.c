@@ -36,8 +36,8 @@
 #include "emul_state.h"
 #include "hw/maru_brightness.h"
 #include "skin/maruskin_server.h"
-#include "debug_ch.h"
 #include "maru_err_table.h"
+#include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(tizen, maru_shm);
 
@@ -286,4 +286,10 @@ void maru_shm_quit(void)
 void maru_shm_resize(void)
 {
     shm_skip_update = 0;
+}
+
+bool maru_extract_framebuffer(void* buffer)
+{
+    INFO("not support on Mac OS X\n");
+    return false;
 }
