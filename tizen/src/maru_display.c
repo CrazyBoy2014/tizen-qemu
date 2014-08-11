@@ -50,7 +50,7 @@ void maru_display_init(DisplayState *ds)
 #ifndef CONFIG_USE_SHM
     maru_sdl_pre_init();
 #else
-    /* do nothing */
+    maru_shm_pre_init();
 #endif
 
     /*  graphics context information */
@@ -93,7 +93,7 @@ void maru_display_update(void)
 #ifndef CONFIG_USE_SHM
     maru_sdl_update();
 #else
-    /* do nothing */
+    maru_shm_update();
 #endif
 }
 
