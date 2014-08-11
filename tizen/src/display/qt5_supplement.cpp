@@ -51,7 +51,7 @@ void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
 void loadSkinFormFromXML(QFile *, UIInformation *);
 void loadControllerFormFromXML(QFile *, UIInformation *);
 
-static QApplication *app;
+QApplication *qt5App = NULL;
 
 static int argc = 0;
 static char *argv[0];
@@ -124,7 +124,7 @@ void qt5_early_prepare(void)
     Q_INIT_RESOURCE(resource);
     qInstallMessageHandler(qMessageOutput);
 
-    app = new QApplication(argc, argv);
+    qt5App = new QApplication(argc, argv);
 }
 
 void qt5_prepare(void)
@@ -148,15 +148,9 @@ void qt5_switch_internal(void)
 {
 }
 
-void qt5_pre_refresh_internal(void)
+void qt5_refresh_internal(void)
 {
-    mainwindow->makeCurrent(true);
-}
-
-void qt5_post_refresh_internal(void)
-{
-    mainwindow->makeCurrent(false);
-    app->processEvents();
+    qt5App->processEvents();
 }
 
 void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)

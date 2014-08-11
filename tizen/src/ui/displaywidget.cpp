@@ -56,10 +56,21 @@ void DisplayWidget::scale(int scale)
 
 void DisplayWidget::paintEvent(QPaintEvent *event)
 {
+    /*
+     * We offload rendering to separate thread, this must be
+     * a no-op, see: http://qt-project.org/doc/qt-5/QGLWidget.html:
+     * "3. Using QPainter to draw into a QGLWidget in a thread"
+     */
 }
 
 void DisplayWidget::resizeEvent(QResizeEvent *event)
 {
+    /*
+     * We offload rendering to separate thread, this must be
+     * a no-op, see: http://qt-project.org/doc/qt-5/QGLWidget.html:
+     * "3. Using QPainter to draw into a QGLWidget in a thread"
+     */
+
     qDebug("resize display");
 
     //QGLWidget::resizeEvent(event); /* initializeGL */

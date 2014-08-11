@@ -366,6 +366,7 @@ static struct vigs_surface *vigs_sw_backend_create_surface(struct vigs_backend *
 
 static bool vigs_sw_backend_composite(struct vigs_surface *surface,
                                       const struct vigs_plane *planes,
+                                      bool planes_dirty,
                                       uint8_t *display_data)
 {
     struct vigs_sw_surface *sw_sfc = (struct vigs_sw_surface*)surface;
@@ -393,6 +394,12 @@ static void vigs_sw_backend_batch_end(struct vigs_backend *backend)
 {
 }
 
+static bool vigs_sw_backend_display(struct vigs_backend *backend,
+                                    uint8_t *display_data)
+{
+    return false;
+}
+
 static void vigs_sw_backend_destroy(struct vigs_backend *backend)
 {
     struct vigs_sw_backend *sw_backend = (struct vigs_sw_backend*)backend;
@@ -413,6 +420,7 @@ struct vigs_backend *vigs_sw_backend_create(void)
     backend->base.create_surface = &vigs_sw_backend_create_surface;
     backend->base.composite = &vigs_sw_backend_composite;
     backend->base.batch_end = &vigs_sw_backend_batch_end;
+    backend->base.display = &vigs_sw_backend_display;
     backend->base.destroy = &vigs_sw_backend_destroy;
 
     return &backend->base;

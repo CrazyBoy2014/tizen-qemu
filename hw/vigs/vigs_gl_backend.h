@@ -52,6 +52,9 @@ struct vigs_gl_backend
     bool (*make_current)(struct vigs_gl_backend */*gl_backend*/,
                          bool /*enable*/);
 
+    bool (*read_pixels_make_current)(struct vigs_gl_backend */*gl_backend*/,
+                                     bool /*enable*/);
+
     /*
      * Mandatory GL functions and extensions.
      * @{
@@ -209,6 +212,12 @@ struct vigs_gl_backend
 
     GLuint dpy_vbo;
     uint32_t dpy_vbo_size;
+
+    GLuint dpy_tex;
+    GLuint dpy_fb;
+    GLfloat dpy_tex_ortho[16];
+    uint32_t dpy_tex_width;
+    uint32_t dpy_tex_height;
 
     /*
      * @}
