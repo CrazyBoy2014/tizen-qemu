@@ -35,7 +35,6 @@
 #define EISCONN WSAEISCONN
 #endif
 
-#include "qemu-common.h"
 #include "qemu/main-loop.h"
 #include "qemu/sockets.h"
 #include "ui/console.h"
@@ -68,36 +67,10 @@ enum sensor_level {
     level_magnetic = 13
 };
 
+#define ACCEL_ADJUST    100000
+#define GYRO_ADJUST     17.50
+
 static int sensor_device_status;
-
-#if 0
-static void init_sensor_state(void)
-{
-    input_device_list *device = NULL;
-    sensor_state *sensor = NULL;
-    int ret = 0;
-
-    device = g_malloc0(sizeof(device));
-    if (!device) {
-        return;
-    }
-
-    sensor = g_malloc0(sizeof(sensor_state));
-    if (!sensor) {
-        g_free(device);
-        return;
-    }
-
-    device->type = TETHERING__TETHERING_MSG__TYPE__SENSOR_MSG;
-    device->opaque = sensor;
-
-    ret = add_input_device(device);
-    if (ret < 0) {
-        g_free(sensor);
-        g_free(device);
-    }
-}
-#endif
 
 // create a sensor message.
 static bool build_sensor_msg(Tethering__SensorMsg *sensor)
@@ -177,8 +150,9 @@ static void set_sensor_data(Tethering__SensorData *data)
     {
         char tmp[255] = {0};
 
-        sprintf(tmp, "%d\n%d\n%s\n%s\n%s\n",
-                level_accel, 3, data->x, data->y, data->z);
+        sprintf(tmp, "%d\n%d\n%lf\n%lf\n%lf\n",
+                level_accel, 3, (atof(data->x) * ACCEL_ADJUST),
+                (atof(data->y) * ACCEL_ADJUST), (atof(data->z) * ACCEL_ADJUST));
         send_tethering_sensor_data(tmp, strlen(tmp));
 
         TRACE("sensor_accel x: %s, y: %s, z: %s\n",
@@ -201,8 +175,9 @@ static void set_sensor_data(Tethering__SensorData *data)
     {
         char tmp[255] = {0};
 
-        sprintf(tmp, "%d\n%d\n%s\n%s\n%s\n",
-                level_gyro, 3, data->x, data->y, data->z);
+        sprintf(tmp, "%d\n%d\n%lf\n%lf\n%lf\n",
+                level_gyro, 3, (atof(data->x) / GYRO_ADJUST),
+                (atof(data->y) / GYRO_ADJUST), (atof(data->z) / GYRO_ADJUST));
         send_tethering_sensor_data(tmp, strlen(tmp));
 
         TRACE("sensor_gyro x: %s, y: %s, z: %s\n",
@@ -244,9 +219,6 @@ bool msgproc_tethering_sensor_msg(void *message)
     switch(msg->type) {
     case TETHERING__SENSOR_MSG__TYPE__START_REQ:
         TRACE("SENSOR_MSG_TYPE_START_REQ\n");
-
-        // TODO
-        // init_sensor_state();
 
         // set sensor type.
         send_set_sensor_status_msg(TETHERING__SENSOR_TYPE__ACCEL,

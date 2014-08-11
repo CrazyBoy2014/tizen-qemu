@@ -35,6 +35,7 @@
 #include "../tethering/sensor.h"
 #include "../tethering/touch.h"
 #include "../hw/maru_virtio_touchscreen.h"
+#include "../hw/maru_virtio_hwkey.h"
 #include "../debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(tizen, ecs_tethering);
@@ -42,7 +43,9 @@ MULTI_DEBUG_CHANNEL(tizen, ecs_tethering);
 #define MSG_BUF_SIZE  255
 #define MSG_LEN_SIZE    4
 
-// static bool send_tethering_ntf(const char *data, const int len);
+#define PRESSED     1
+#define RELEASED    2
+
 static bool send_tethering_ntf(const char *data);
 static void send_tethering_status_ntf(type_group group, type_action action);
 
@@ -68,6 +71,7 @@ void send_tethering_connection_status_ecp(void)
             ECS_TETHERING_MSG_ACTION_CONNECTION_STATUS);
 }
 
+#if 0
 static void send_tethering_port_ecp(void)
 {
     type_length length;
@@ -82,7 +86,6 @@ static void send_tethering_port_ecp(void)
     }
 
     TRACE(">> send port_num: %d\n", tethering_port);
-
     g_snprintf(data, sizeof(data) - 1, "%d", tethering_port);
     length = strlen(data);
 
@@ -95,12 +98,60 @@ static void send_tethering_port_ecp(void)
     TRACE(">> send tethering_ntf to ecp. action=%d, group=%d, data=%s\n",
         action, group, data);
 
-//    send_tethering_ntf((const char *)msg, MSG_BUF_SIZE);
     send_tethering_ntf((const char *)msg);
 
     if (msg) {
         g_free(msg);
     }
+}
+#endif
+
+static void send_tethering_connection_info(void)
+{
+    type_length length;
+    type_group group = ECS_TETHERING_MSG_GROUP_ECP;
+    type_action action = ECS_TETHERING_MSG_ACTION_CONNECT;
+    uint8_t *msg = NULL;
+    gchar data[64];
+
+    msg = g_malloc(MSG_BUF_SIZE);
+    if (!msg) {
+        ERR("failed to allocate memory\n");
+        return;
+    }
+
+    INFO(">> send port_num: %d\n", tethering_port);
+    {
+        const char *ip = get_tethering_connected_ipaddr();
+        int port = get_tethering_connected_port();
+
+        if (!ip) {
+            ERR("invalid connected ip\n");
+            return;
+        }
+
+        if (!port) {
+            ERR("invalid connected port\n");
+            return;
+        }
+        g_snprintf(data, sizeof(data) - 1, "%s:%d", ip, port);
+        length = strlen(data);
+        data[length] = '\0';
+    }
+
+    memcpy(msg, ECS_TETHERING_MSG_CATEGORY, 10);
+    memcpy(msg + 10, &length, sizeof(unsigned short));
+    memcpy(msg + 12, &group, sizeof(unsigned char));
+    memcpy(msg + 13, &action, sizeof(unsigned char));
+    memcpy(msg + 14, data, length);
+
+    INFO(">> send connection msg to ecp. "
+        "action=%d, group=%d, data=%s length=%d\n",
+        action, group, data, length);
+
+    send_tethering_ntf((const char *)msg);
+
+    g_free(msg);
 }
 
 static void send_tethering_status_ntf(type_group group, type_action action)
@@ -111,20 +162,20 @@ static void send_tethering_status_ntf(type_group group, type_action action)
     gchar data[2];
 
     switch (action) {
-    case ECS_TETHERING_MSG_ACTION_CONNECTION_STATUS:
-        status = get_tethering_connection_status();
-        if (status == CONNECTED) {
-            send_tethering_port_ecp();
-        }
-        break;
-    case ECS_TETHERING_MSG_ACTION_SENSOR_STATUS:
-        status = get_tethering_sensor_status();
-        break;
-    case ECS_TETHERING_MSG_ACTION_TOUCH_STATUS:
-        status = get_tethering_touch_status();
-        break;
-    default:
-        break;
+        case ECS_TETHERING_MSG_ACTION_CONNECTION_STATUS:
+            status = get_tethering_connection_status();
+            if (status == CONNECTED) {
+                send_tethering_connection_info();
+            }
+            break;
+        case ECS_TETHERING_MSG_ACTION_SENSOR_STATUS:
+            status = get_tethering_sensor_status();
+            break;
+        case ECS_TETHERING_MSG_ACTION_TOUCH_STATUS:
+            status = get_tethering_touch_status();
+            break;
+        default:
+            break;
     }
 
     msg = g_malloc(MSG_BUF_SIZE);
@@ -143,7 +194,6 @@ static void send_tethering_status_ntf(type_group group, type_action action)
     TRACE(">> send tethering_ntf to ecp. action=%d, group=%d, data=%s\n",
         action, group, data);
 
-//    send_tethering_ntf((const char *)msg, MSG_BUF_SIZE);
     send_tethering_ntf((const char *)msg);
 
     if (msg) {
@@ -151,7 +201,6 @@ static void send_tethering_status_ntf(type_group group, type_action action)
     }
 }
 
-// static bool send_tethering_ntf(const char *data, const int len)
 static bool send_tethering_ntf(const char *data)
 {
     type_length length = 0;
@@ -169,7 +218,7 @@ static bool send_tethering_ntf(const char *data)
 
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
-    TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
+    TRACE(">> header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__TetheringNtf ntf = ECS__TETHERING_NTF__INIT;
@@ -217,25 +266,32 @@ void send_tethering_touch_data(int x, int y, int index, int status)
     virtio_touchscreen_event(x, y, index, status);
 }
 
+void send_tethering_hwkey_data(int keycode)
+{
+    maru_hwkey_event(PRESSED, keycode);
+    maru_hwkey_event(RELEASED, keycode);
+}
+
 // handle tethering_req message
 bool msgproc_tethering_req(ECS_Client* ccli, ECS__TetheringReq* msg)
 {
     gchar cmd[10] = {0};
     gchar **server_addr = NULL;
 
+    TRACE("enter %s\n", __func__);
+
     g_strlcpy(cmd, msg->category, sizeof(cmd));
     type_length length = (type_length) msg->length;
     type_group group = (type_group) (msg->group & 0xff);
     type_action action = (type_action) (msg->action & 0xff);
 
-    TRACE(">> header = cmd = %s, length = %d, action=%d, group=%d\n",
+    TRACE("<< header = cmd = %s, length = %d, action=%d, group=%d\n",
             cmd, length, action, group);
 
-    if (group == ECS_TETHERING_MSG_GROUP_ECP) {
-        switch(action) {
+    switch(action) {
         case ECS_TETHERING_MSG_ACTION_CONNECT:
-        {
-            // get ip address and port
+            INFO("MSG_ACTION_CONNECT\n");
+
             if (msg->data.data && msg->data.len > 0) {
                 const gchar *data = (const gchar *)msg->data.data;
                 gchar *ip_address = NULL;
@@ -258,8 +314,6 @@ bool msgproc_tethering_req(ECS_Client* ccli, ECS__TetheringReq* msg)
                 } else {
                     ERR("failed to parse port number\n");
                 }
-
-                TRACE("MSG_ACTION_CONNECT");
                 TRACE("len = %zd, data\" %s\"", strlen(data), data);
 
                 connect_tethering_app(ip_address, port);
@@ -267,10 +321,10 @@ bool msgproc_tethering_req(ECS_Client* ccli, ECS__TetheringReq* msg)
 
                 TRACE(">> port_num: %d, %d\n", port, tethering_port);
                 g_free(ip_address);
-
                 g_strfreev(server_addr);
+            } else {
+                INFO("ip address and port value are null\n");
             }
-        }
             break;
         case ECS_TETHERING_MSG_ACTION_DISCONNECT:
             INFO(">> MSG_ACTION_DISCONNECT\n");
@@ -285,8 +339,9 @@ bool msgproc_tethering_req(ECS_Client* ccli, ECS__TetheringReq* msg)
             break;
         default:
             break;
-        }
     }
+
+    TRACE("leave %s\n", __func__);
 
     return true;
 }
