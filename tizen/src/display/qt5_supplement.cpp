@@ -137,11 +137,14 @@ void qt5_update_internal(void *data, int width, int height)
     QPixmap pixmap = QPixmap();
     QLabel *label = mainwindow->getLabel();
 
-    QImage image = QImage((uchar *)data, width, height, QImage::Format_ARGB32);
+    /*
+     * TODO: support rotation.
+     */
+
+    QImage image = QImage((uchar *)data, width, height, QImage::Format_RGB32);
     pixmap.convertFromImage(image);
     label->setPixmap(pixmap.scaled(label->size(), Qt::KeepAspectRatio,
                 Qt::SmoothTransformation));
-    label->show();
 }
 
 void qt5_switch_internal(void)

@@ -60,10 +60,7 @@ static void qt5_update(DisplayChangeListener *dcl,
         return;
     }
 
-#if 0
-    /* testing */
     qt5_update_internal(surface_data(surf), surface_width(surf), surface_height(surf));
-#endif
 }
 
 static void qt5_switch(DisplayChangeListener *dcl,
