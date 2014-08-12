@@ -9,27 +9,29 @@
 class FormType : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(RegionType *display WRITE setRegionType)
+    Q_PROPERTY(RegionType *display READ displayRegionType WRITE setDisplayRegionType)
     Q_PROPERTY(QString mainImage READ mainImageName WRITE setMainImageName)
     Q_PROPERTY(QString pressedImage READ pressedImageName WRITE setPressedImageName)
-    Q_PROPERTY(KeyListType *hwKeyList READ keyListType WRITE setKeyListType)
-    Q_CLASSINFO("DefaultProperty", "hwKeyList")
+    Q_PROPERTY(KeyListType *keyListType READ keyListType WRITE setKeyListType)
+    Q_CLASSINFO("DefaultProperty", "keyListType")
 
 public:
     explicit FormType(QObject *parent = 0);
 
-    void setRegionType(RegionType *regionType);
     QString mainImageName() const;
-    void setMainImageName(QString imgFileName);
     QString pressedImageName() const;
-    void setPressedImageName(QString imgFileName);
     KeyListType *keyListType();
-    void setKeyListType(KeyListType *keyList);
 
-    QRect displayRegion();
+    QRect getDisplayRegion();
 
 private:
-    RegionType *regionType;
+    RegionType *displayRegionType();
+    void setDisplayRegionType(RegionType *displayRegion);
+    void setMainImageName(QString imgFileName);
+    void setPressedImageName(QString imgFileName);
+    void setKeyListType(KeyListType *keyList);
+
+    RegionType *displayRegion;
     QString mainImgName;
     QString pressedImgName;
     KeyListType *keyList;

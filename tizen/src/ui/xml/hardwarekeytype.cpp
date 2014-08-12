@@ -3,6 +3,7 @@
 HardwareKeyType::HardwareKeyType(QObject *parent) :
     QObject(parent)
 {
+    /* do nothing */
 }
 
 int HardwareKeyType::keycode() const
@@ -25,16 +26,21 @@ void HardwareKeyType::setTooltip(const QString &tooltip)
     tip = tooltip;
 }
 
-void HardwareKeyType::setRegionType(RegionType *regionType)
+RegionType *HardwareKeyType::keyRegionType()
 {
-    this->regionType = regionType;
+    return keyRegion;
+}
+
+void HardwareKeyType::setKeyRegionType(RegionType *keyRegion)
+{
+    this->keyRegion = keyRegion;
 }
 
 QRect HardwareKeyType::region()
 {
-    if (regionType == NULL) {
+    if (keyRegion == NULL) {
         return QRect(0, 0, 0, 0);
     }
 
-    return regionType->region();
+    return keyRegion->region();
 }

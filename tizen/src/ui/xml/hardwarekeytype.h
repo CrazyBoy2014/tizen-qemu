@@ -10,24 +10,26 @@ class HardwareKeyType : public QObject
     Q_OBJECT
     Q_PROPERTY(int keycode READ keycode WRITE setKeycode)
     Q_PROPERTY(QString tooltip READ tooltip WRITE setTooltip)
-    Q_PROPERTY(RegionType *keyRegion WRITE setRegionType)
-    Q_CLASSINFO("DefaultProperty", "keyRegion")
+    Q_PROPERTY(RegionType *keyRegionType READ keyRegionType WRITE setKeyRegionType)
+    Q_CLASSINFO("DefaultProperty", "keyRegionType")
 
 public:
     explicit HardwareKeyType(QObject *parent = 0);
 
     int keycode() const;
-    void setKeycode(int keycode);
     QString tooltip() const;
-    void setTooltip(const QString &tooltip);
-    void setRegionType(RegionType *regionType);
 
     QRect region();
 
 private:
+    void setKeycode(int keycode);
+    void setTooltip(const QString &tooltip);
+    RegionType *keyRegionType();
+    void setKeyRegionType(RegionType *regionType);
+
     int code;
     QString tip;
-    RegionType *regionType;
+    RegionType *keyRegion;
 };
 
 #endif // HARDWAREKEYTYPE_H
