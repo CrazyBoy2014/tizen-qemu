@@ -3,11 +3,17 @@
 FormType::FormType(QObject *parent) :
     QObject(parent), keyList(NULL)
 {
+    /* do nothing */
 }
 
-void FormType::setRegionType(RegionType *regionType)
+RegionType *FormType::displayRegionType()
 {
-    this->regionType = regionType;
+    return displayRegion;
+}
+
+void FormType::setDisplayRegionType(RegionType *displayRegion)
+{
+    this->displayRegion = displayRegion;
 }
 
 QString FormType::mainImageName() const
@@ -40,11 +46,11 @@ void FormType::setKeyListType(KeyListType *keyList)
     this->keyList = keyList;
 }
 
-QRect FormType::displayRegion()
+QRect FormType::getDisplayRegion()
 {
-    if (regionType == NULL) {
+    if (displayRegion == NULL) {
         return QRect(0, 0, 0, 0);
     }
 
-    return regionType->region();
+    return displayRegion->region();
 }

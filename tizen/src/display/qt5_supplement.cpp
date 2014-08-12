@@ -27,20 +27,16 @@
  */
 
 #include <QApplication>
-#include "qt5_supplement.h"
-
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQmlProperty>
-#include <QtQuick/QQuickItem>
 
+#include "qt5_supplement.h"
 #include "mainwindow.h"
 #include "uiinformation.h"
 #include "hardwarekey.h"
 #include "controllerwidget.h"
-#include "ui/xml/hardwarekeytype.h"
-#include "ui/xml/keylisttype.h"
-#include "ui/xml/formtype.h"
+#include "ui/xml/emulatoruitype.h"
 
 extern "C" {
 #include "emul_state.h"
@@ -198,6 +194,8 @@ void loadSkinFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 
     qDebug("skin form is loaded from %s", qPrintable(file->fileName()));
 
+    qmlRegisterType<EmulatorUIType>("EmulatorComponent", 1, 0, "EmulatorUI");
+    qmlRegisterType<FormListType>("EmulatorComponent", 1, 0, "FormList");
     qmlRegisterType<FormType>("EmulatorComponent", 1, 0, "Form");
 
     /* QML */
@@ -214,17 +212,18 @@ void loadSkinFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
         QFileInfo fileInfo(*file);
         qDebug() << "xml version :" << QQmlProperty::read(object, "version").toString();
 
+        EmulatorUIType *uiType = (EmulatorUIType *)object;
         FormType *formType = NULL;
         KeyListType *keyListType = NULL;
         HardwareKeyType *hwKeyType = NULL;
 
-        QObjectList formTypeList = object->children();
-        for (int index = 0; index < formTypeList.count(); index++) {
+        FormListType *formTypeList = uiType->formListType();
+        for (int index = 0; index < formTypeList->getFormList()->count(); index++) {
             SkinForm *form = new SkinForm(); /* dst */
 
-            formType = (FormType *)formTypeList.at(index); /* src */
+            formType = (FormType *)formTypeList->getFormList()->at(index); /* src */
 
-            form->displayRegion = formType->displayRegion();
+            form->displayRegion = formType->getDisplayRegion();
             form->skinImg[SkinForm::normal].load(
                         fileInfo.absolutePath() + "/" + formType->mainImageName());
             form->skinImg[SkinForm::pressed].load(
@@ -232,12 +231,11 @@ void loadSkinFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 
             keyListType = formType->keyListType();
             if (keyListType != NULL) {
-                for (int i = 0; i < keyListType->list.count(); i++) {
-                    hwKeyType = keyListType->list.at(i);
+                for (int i = 0; i < keyListType->getKeyList()->count(); i++) {
+                    hwKeyType = keyListType->getKeyList()->at(i);
                     if (hwKeyType != NULL) {
-                        form->keyList.append(
-                                    new HardwareKey(hwKeyType->objectName(), hwKeyType->keycode(),
-                                                    hwKeyType->region(), hwKeyType->tooltip()));
+                        form->keyList.append(new HardwareKey(hwKeyType->objectName(),
+                            hwKeyType->keycode(), hwKeyType->region(), hwKeyType->tooltip()));
                     }
                 }
             }
@@ -287,12 +285,11 @@ void loadControllerFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 
         keyListType = formType->keyListType();
         if (keyListType != NULL) {
-            for (int i = 0; i < keyListType->list.count(); i++) {
-                hwKeyType = keyListType->list.at(i);
+            for (int i = 0; i < keyListType->getKeyList()->count(); i++) {
+                hwKeyType = keyListType->getKeyList()->at(i);
                 if (hwKeyType != NULL) {
-                    form->keyList.append(
-                                new HardwareKey(hwKeyType->objectName(), hwKeyType->keycode(),
-                                                hwKeyType->region(), hwKeyType->tooltip()));
+                    form->keyList.append(new HardwareKey(hwKeyType->objectName(),
+                        hwKeyType->keycode(), hwKeyType->region(), hwKeyType->tooltip()));
                 }
             }
         }
