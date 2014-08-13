@@ -1,0 +1,155 @@
+#include "displaybase.h"
+#include "mainwindow.h"
+
+uint32_t qt5_window_width = 0;
+uint32_t qt5_window_height = 0;
+int qt5_window_angle = 0;
+
+DisplayBase::DisplayBase(QSize resolution, QWidget *w)
+: resolution(resolution),
+  w(w),
+  isDragging(false)
+{
+    /* initialize */
+    // TODO: compare display region with resolution
+
+    MainWindow *win = ((MainWindow *)w->parent()->parent());
+    rotateAngle = win->getUIState()->formAngle;
+    scaleFactor = win->getUIState()->getScaleFactor();
+}
+
+DisplayBase::~DisplayBase()
+{
+    qDebug("destory display");
+}
+
+void DisplayBase::rotate(int angle)
+{
+    qDebug("display rotate : %d", angle);
+
+    rotateAngle = angle;
+
+    qt5_window_angle = angle;
+
+    /* adjustSize() doesn't work */
+    w->resize(0, 0);
+
+    w->repaint();
+}
+
+void DisplayBase::scale(int scale)
+{
+    qDebug("display scale : %d", scale);
+
+    scaleFactor = ((qreal)scale) / 100;
+
+    /* adjustSize() doesn't work */
+    w->resize(0, 0);
+
+    w->repaint();
+}
+
+void DisplayBase::handlePaint(QPaintEvent *event)
+{
+}
+
+void DisplayBase::handleResize(QResizeEvent *event)
+{
+    qDebug("resize display");
+
+    MainWindow *win = ((MainWindow *)w->parent()->parent());
+    SkinForm *form = win->uiInfo->getForm();
+
+    const qreal sx = scaleFactor;
+    const qreal sy = scaleFactor;
+
+    w->setGeometry(form->displayRegion.x() * sx,
+                   form->displayRegion.y() * sy,
+                   form->displayRegion.width() * sx,
+                   form->displayRegion.height() * sy);
+
+    qt5_window_width = w->width();
+    qt5_window_height = w->height();
+
+    qt5_graphic_hw_invalidate();
+}
+
+void DisplayBase::handleMousePress(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        isDragging = true;
+
+        sendTouchEvent(TOUCH_PRESS, event->x(), event->y());
+    }
+}
+
+void DisplayBase::handleMouseRelease(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        if (isDragging) {
+            isDragging = false;
+        }
+
+        sendTouchEvent(TOUCH_RELEASE, event->x(), event->y());
+    }
+}
+
+void DisplayBase::handleMouseMove(QMouseEvent *event)
+{
+    if (isDragging == true) {
+        int event_type = TOUCH_PRESS;
+        int clientX = event->x();
+        int clientY = event->y();
+
+        if (clientX < 0) {
+            event_type = TOUCH_RELEASE;
+            clientX = 0;
+            isDragging = false;
+        } else if (clientX >= w->width()) {
+            event_type = TOUCH_RELEASE;
+            clientX = w->width() - 1;
+            isDragging = false;
+        }
+
+        if (clientY < 0) {
+            event_type = TOUCH_RELEASE;
+            clientY = 0;
+            isDragging = false;
+        } else if (clientY >= w->height()) {
+            event_type = TOUCH_RELEASE;
+            clientY = w->height() - 1;
+            isDragging = false;
+        }
+
+        sendTouchEvent(event_type, clientX, clientY);
+    }
+}
+
+void DisplayBase::sendTouchEvent(int eventType, int clientX, int clientY)
+{
+    int xx = clientX / scaleFactor;
+    int yy = clientY / scaleFactor;
+    int absX = xx;
+    int absY = yy;
+
+    /* TODO: x*cos(rad)-y*sin(rad) */
+    switch(rotateAngle) {
+    case 90: /* Reverse Landscape */
+        absX = yy;
+        absY = resolution.height() - xx;
+        break;
+    case 180: /* Reverse Portrait */
+        absX = resolution.width() - xx;
+        absY = resolution.height() - yy;
+        break;
+    case 270: /* Landscape */
+        absX = resolution.width() - yy;
+        absY = xx;
+        break;
+    case 0:
+    default:
+        break;
+    }
+
+    do_mouse_event(0, eventType, clientX, clientY, absX, absY, 0);
+}

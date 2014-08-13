@@ -7,7 +7,9 @@ $(obj)/qrc_resource.cpp: $(TIZEN_UI)/resource/resource.qrc
 
 obj-$(CONFIG_QT) += controllerform.o
 obj-$(CONFIG_QT) += controllerwidget.o moc_controllerwidget.o
-obj-$(CONFIG_QT) += displaywidget.o moc_displaywidget.o
+obj-$(CONFIG_QT) += displaybase.o
+obj-$(CONFIG_QT) += displayglwidget.o moc_displayglwidget.o
+obj-$(CONFIG_QT) += displayswwidget.o moc_displayswwidget.o
 obj-$(CONFIG_QT) += hardwarekey.o
 obj-$(CONFIG_QT) += mainwindow.o moc_mainwindow.o
 obj-$(CONFIG_QT) += skinbezelitem.o
@@ -26,8 +28,11 @@ obj-$(CONFIG_QT) += menu/
 $(obj)/moc_controllerwidget.o: $(obj)/moc_controllerwidget.cpp
 $(obj)/moc_controllerwidget.cpp: $(obj)/controllerwidget.h
 	moc $< -o $@
-$(obj)/moc_displaywidget.o: $(obj)/moc_displaywidget.cpp
-$(obj)/moc_displaywidget.cpp: $(obj)/displaywidget.h
+$(obj)/moc_displayglwidget.o: $(obj)/moc_displayglwidget.cpp
+$(obj)/moc_displayglwidget.cpp: $(obj)/displayglwidget.h
+	moc $< -o $@
+$(obj)/moc_displayswwidget.o: $(obj)/moc_displayswwidget.cpp
+$(obj)/moc_displayswwidget.cpp: $(obj)/displayswwidget.h
 	moc $< -o $@
 $(obj)/moc_mainwindow.o: $(obj)/moc_mainwindow.cpp
 $(obj)/moc_mainwindow.cpp: $(obj)/mainwindow.h

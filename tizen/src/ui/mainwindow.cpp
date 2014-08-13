@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 #include "skinform.h"
+#include "displayglwidget.h"
+#include "displayswwidget.h"
 
 extern "C" {
 int qt5_graphic_hw_display(void);
@@ -21,23 +23,26 @@ void DisplaySwapper::display()
      * TODO: Currently qt5 skin doesn't terminate properly,
      * check this once proper termination is implemented.
      */
-    context->makeCurrent();
-    while (!terminating) {
-        if (qt5_graphic_hw_display()) {
-            context->swapBuffers();
+
+    if (context) {
+        context->makeCurrent();
+        while (!terminating) {
+            if (qt5_graphic_hw_display()) {
+                context->swapBuffers();
+            }
+        }
+        context->doneCurrent();
+    } else {
+        while (!terminating) {
+            qt5_graphic_hw_display();
         }
     }
-    context->doneCurrent();
 }
 
 MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
 {
-    label = new QLabel();
-    label->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    label->setAlignment(Qt::AlignCenter);
-    label->setFixedSize(720 / 2, 1280 / 2);
-
+    this->label = NULL;
     /* initialize */
     this->uiInfo = uiInfo;
 
@@ -75,28 +80,37 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     winLayout->addWidget(conView);
 #endif
 
-    QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
+    QGLContext *context = NULL;
 
-    /*
-     * Qt5 bug, wrapperContext->requestedFormat() doesn't return
-     * originating format, it returns actual format, this may result
-     * in wrong OpenGL context version here.
-     */
+    if (qt5GLContext) {
+        QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
 
-    QGLFormat format = QGLFormat::fromSurfaceFormat(qt5GLFormat);
+        /*
+         * Qt5 bug, wrapperContext->requestedFormat() doesn't return
+         * originating format, it returns actual format, this may result
+         * in wrong OpenGL context version here.
+         */
 
-    /*
-     * Qt5 bug, format set here doesn't always have effect, must
-     * set it after QGLWidget is created.
-     */
-    QGLContext *context = new QGLContext(format);
+        QGLFormat format = QGLFormat::fromSurfaceFormat(qt5GLFormat);
 
-    /* display */
-    display = new DisplayWidget(uiInfo->resolution, context, skinView);
+        /*
+         * Qt5 bug, format set here doesn't always have effect, must
+         * set it after QGLWidget is created.
+         */
+        context = new QGLContext(format);
 
-    context->setFormat(format);
+        /* display */
+        display = new DisplayGLWidget(uiInfo->resolution, context, skinView);
 
-    context->create(wrapperContext);
+        context->setFormat(format);
+
+        context->create(wrapperContext);
+    } else {
+        DisplaySWWidget *w = new DisplaySWWidget(uiInfo->resolution, skinView);
+
+        display = w;
+        label = w;
+    }
 
     /* popup menu */
     popupMenu = new ContextMenu(this);
@@ -108,8 +122,10 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     /* swapper */
     swapperThread = new QThread(this);
 
-    context->doneCurrent();
-    context->moveToThread(swapperThread);
+    if (context) {
+        context->doneCurrent();
+        context->moveToThread(swapperThread);
+    }
 
     swapper = new DisplaySwapper(context);
     swapper->moveToThread(swapperThread);

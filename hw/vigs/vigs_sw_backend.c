@@ -379,15 +379,13 @@ static bool vigs_sw_backend_composite(struct vigs_surface *surface,
         memcpy(display_data,
                surface->ptr,
                surface->stride * surface->ws_sfc->height);
-        return true;
-    } else if (surface->is_dirty) {
+    } else {
         memcpy(display_data,
                sw_sfc->data,
                surface->stride * surface->ws_sfc->height);
-        return true;
     }
 
-    return false;
+    return true;
 }
 
 static void vigs_sw_backend_batch_end(struct vigs_backend *backend)

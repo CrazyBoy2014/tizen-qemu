@@ -746,7 +746,6 @@ bool vigs_server_process_captured(struct vigs_server *server, bool force)
     }
 
     server->captured->dirty = false;
-    updated = true;
 
     server->display_ops->resize(server->display_user_data,
                                 server->captured->width,

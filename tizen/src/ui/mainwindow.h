@@ -2,10 +2,11 @@
 #define MAINWINDOW_H
 
 #include <QWidget>
+#include <QGLContext>
 
 #include "menu/contextmenu.h"
 #include "skinview.h"
-#include "displaywidget.h"
+#include "displaybase.h"
 #include "skinbezelitem.h"
 #include "uiinformation.h"
 #include "skincontrollerview.h"
@@ -64,7 +65,7 @@ private:
     /* windowing */
     ContextMenu *popupMenu;
     SkinView* skinView;
-    DisplayWidget *display;
+    DisplayBase *display;
     SkinControllerView *conView;
     QThread *swapperThread;
     DisplaySwapper *swapper;
