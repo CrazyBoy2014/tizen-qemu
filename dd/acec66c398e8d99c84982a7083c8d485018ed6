@@ -1,0 +1,12 @@
+Code-Review+1: Jinhyung Jo <jinhyung.jo@samsung.com>
+Code-Review+1: GiWoong Kim <giwoong.kim@samsung.com>
+Verified+1: GiWoong Kim <giwoong.kim@samsung.com>
+Code-Review+2: SeokYeon Hwang <syeon.hwang@samsung.com>
+Verified+1: SeokYeon Hwang <syeon.hwang@samsung.com>
+Code-Review+1: Hyunjin Lee <hyunjin816.lee@samsung.com>
+Verified+1: Hyunjin Lee <hyunjin816.lee@samsung.com>
+Submitted-by: SeokYeon Hwang <syeon.hwang@samsung.com>
+Submitted-at: Tue, 12 Aug 2014 22:16:26 -0700
+Reviewed-on: https://review.tizen.org/gerrit/25829
+Project: sdk/emulator/qemu
+Branch: refs/heads/features/qt_dr
