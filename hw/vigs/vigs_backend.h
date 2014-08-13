@@ -49,11 +49,15 @@ struct vigs_backend
                                            vigsp_surface_format /*format*/,
                                            vigsp_surface_id /*id*/);
 
-    void (*batch_end)(struct vigs_backend */*backend*/);
-
     bool (*composite)(struct vigs_surface */*surface*/,
                       const struct vigs_plane */*planes*/,
+                      bool /*planes_dirty*/,
                       uint8_t */*display_data*/);
+
+    void (*batch_end)(struct vigs_backend */*backend*/);
+
+    bool (*display)(struct vigs_backend */*backend*/,
+                    uint8_t */*display_data*/);
 
     void (*destroy)(struct vigs_backend */*backend*/);
 };

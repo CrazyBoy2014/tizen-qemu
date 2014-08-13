@@ -178,11 +178,7 @@ static void vigs_server_dispatch_destroy_surface(void *user_data,
         return;
     }
 
-    qemu_mutex_lock(&server->dpy_mutex);
-
     vigs_server_unuse_surface(server, sfc);
-
-    qemu_mutex_unlock(&server->dpy_mutex);
 
     g_hash_table_remove(server->surfaces, GUINT_TO_POINTER(id));
 
@@ -326,20 +322,18 @@ static void vigs_server_dispatch_set_plane(void *user_data,
         return;
     }
 
-    qemu_mutex_lock(&server->dpy_mutex);
-
     if (sfc_id) {
         sfc = g_hash_table_lookup(server->surfaces, GUINT_TO_POINTER(sfc_id));
 
         if (!sfc) {
             VIGS_LOG_ERROR("surface %u not found", sfc_id);
-            goto out;
+            return;
         }
     }
 
     if (plane >= VIGS_MAX_PLANES) {
         VIGS_LOG_ERROR("bad plane %u", plane);
-        goto out;
+        return;
     }
 
     server->planes[plane].sfc = sfc;
@@ -349,9 +343,6 @@ static void vigs_server_dispatch_set_plane(void *user_data,
     server->planes[plane].dst_size = *dst_size;
     server->planes[plane].z_pos = z_pos;
     server->planes[plane].is_dirty = true;
-
-out:
-    qemu_mutex_unlock(&server->dpy_mutex);
 }
 
 static void vigs_server_dispatch_batch_end(void *user_data,
@@ -403,8 +394,6 @@ static void vigs_server_set_root_surface_work(struct work_queue_item *wq_item)
         goto out;
     }
 
-    qemu_mutex_lock(&server->dpy_mutex);
-
     if (item->id == 0) {
         if (server->root_sfc) {
             vigs_surface_set_scanout(server->root_sfc, NULL);
@@ -438,7 +427,83 @@ static void vigs_server_set_root_surface_work(struct work_queue_item *wq_item)
     }
 
 out:
-    qemu_mutex_unlock(&server->dpy_mutex);
+    g_free(item);
+}
+
+static void vigs_server_update_display_work(struct work_queue_item *wq_item)
+{
+    struct vigs_server_work_item *item = (struct vigs_server_work_item*)wq_item;
+    struct vigs_server *server = item->server;
+    struct vigs_surface *root_sfc = server->root_sfc;
+    bool planes_dirty = false;
+    bool dirty = false;
+    bool composited = false;
+    int i, index;
+
+    if (!root_sfc) {
+        /*
+         * If no root surface then this is a no-op.
+         * TODO: Can planes be enabled without a root surface ?
+         */
+        goto out;
+    }
+
+    for (i = 0; i < VIGS_MAX_PLANES; ++i) {
+        /*
+         * If plane was moved/resized or turned on/off
+         * then we're dirty.
+         */
+        if (server->planes[i].is_dirty) {
+            planes_dirty = true;
+        }
+
+        if (server->planes[i].sfc && server->planes[i].sfc->is_dirty) {
+            /*
+             * If plane's surface is dirty then we're dirty.
+             */
+            planes_dirty = true;
+        }
+    }
+
+    if (root_sfc->ptr || root_sfc->is_dirty || planes_dirty) {
+        /*
+         * Composite root surface and planes.
+         */
+        composited = true;
+
+        index = (&server->capture_buffers[0] == server->captured) ? 1 : 0;
+
+        if ((server->capture_buffers[index].stride != root_sfc->stride) ||
+            (server->capture_buffers[index].height != root_sfc->ws_sfc->height)) {
+            g_free(server->capture_buffers[index].data);
+            server->capture_buffers[index].data = g_malloc(root_sfc->stride * root_sfc->ws_sfc->height);
+        }
+
+        server->capture_buffers[index].width = root_sfc->ws_sfc->width;
+        server->capture_buffers[index].height = root_sfc->ws_sfc->height;
+        server->capture_buffers[index].stride = root_sfc->stride;
+        server->capture_buffers[index].format = root_sfc->format;
+
+        server->backend->batch_start(server->backend);
+        dirty = server->backend->composite(root_sfc,
+                                           &server->planes[0],
+                                           planes_dirty,
+                                           server->capture_buffers[index].data);
+        server->backend->batch_end(server->backend);
+
+        root_sfc->is_dirty = false;
+
+        for (i = 0; i < VIGS_MAX_PLANES; ++i) {
+            server->planes[i].is_dirty = false;
+
+            if (server->planes[i].sfc) {
+                server->planes[i].sfc->is_dirty = false;
+            }
+        }
+    }
+
+out:
+    server->finish_update(server, composited, dirty);
 
     g_free(item);
 }
@@ -503,6 +568,7 @@ static void vigs_server_dispatch_set_root_surface(void *user_data,
 {
     struct vigs_server *server = user_data;
     struct vigs_server_set_root_surface_work_item *item;
+    uint32_t capture_fence_seq = 0;
 
     item = g_malloc(sizeof(*item));
 
@@ -515,9 +581,20 @@ static void vigs_server_dispatch_set_root_surface(void *user_data,
 
     work_queue_add_item(server->render_queue, &item->base);
 
-    if (fence_seq) {
+    qemu_mutex_lock(&server->capture_mutex);
+
+    if (server->is_capturing) {
+        capture_fence_seq = server->capture_fence_seq;
+        server->capture_fence_seq = fence_seq;
+    } else {
+        capture_fence_seq = fence_seq;
+    }
+
+    qemu_mutex_unlock(&server->capture_mutex);
+
+    if (capture_fence_seq) {
         server->display_ops->fence_ack(server->display_user_data,
-                                       fence_seq);
+                                       capture_fence_seq);
     }
 }
 
@@ -547,17 +624,14 @@ static struct vigs_comm_ops vigs_server_dispatch_ops =
     .batch = &vigs_server_dispatch_batch
 };
 
-struct vigs_server *vigs_server_create(uint8_t *vram_ptr,
-                                       uint8_t *ram_ptr,
-                                       struct vigs_display_ops *display_ops,
-                                       void *display_user_data,
-                                       struct vigs_backend *backend,
-                                       struct work_queue *render_queue)
+bool vigs_server_init(struct vigs_server *server,
+                      uint8_t *vram_ptr,
+                      uint8_t *ram_ptr,
+                      struct vigs_display_ops *display_ops,
+                      void *display_user_data,
+                      struct vigs_backend *backend,
+                      struct work_queue *render_queue)
 {
-    struct vigs_server *server = NULL;
-
-    server = g_malloc0(sizeof(*server));
-
     server->wsi.ws_info = backend->ws_info;
     server->wsi.acquire_surface = &vigs_server_acquire_surface;
     server->wsi.fence_ack = &vigs_server_fence_ack;
@@ -571,7 +645,7 @@ struct vigs_server *vigs_server_create(uint8_t *vram_ptr,
     server->comm = vigs_comm_create(ram_ptr);
 
     if (!server->comm) {
-        goto fail;
+        return false;
     }
 
     server->surfaces = g_hash_table_new_full(g_direct_hash,
@@ -579,25 +653,23 @@ struct vigs_server *vigs_server_create(uint8_t *vram_ptr,
                                              NULL,
                                              vigs_server_surface_destroy_func);
 
-    qemu_mutex_init(&server->dpy_mutex);
+    qemu_mutex_init(&server->capture_mutex);
 
-    return server;
+    server->captured = &server->capture_buffers[0];
 
-fail:
-    g_free(server);
-
-    return NULL;
+    return true;
 }
 
-void vigs_server_destroy(struct vigs_server *server)
+void vigs_server_cleanup(struct vigs_server *server)
 {
     vigs_server_reset(server);
 
     g_hash_table_destroy(server->surfaces);
     vigs_comm_destroy(server->comm);
     server->backend->destroy(server->backend);
-    qemu_mutex_destroy(&server->dpy_mutex);
-    g_free(server);
+    qemu_mutex_destroy(&server->capture_mutex);
+    g_free(server->capture_buffers[0].data);
+    g_free(server->capture_buffers[1].data);
 }
 
 void vigs_server_reset(struct vigs_server *server)
@@ -634,93 +706,95 @@ void vigs_server_dispatch(struct vigs_server *server,
 
 bool vigs_server_update_display(struct vigs_server *server, int invalidate_cnt)
 {
+    bool is_capturing = server->is_capturing;
+
+    bool updated = server->begin_update(server, is_capturing, (invalidate_cnt > 0));
+
+    if (!is_capturing) {
+        struct vigs_server_work_item *item;
+
+        item = g_malloc(sizeof(*item));
+
+        work_queue_item_init(&item->base, &vigs_server_update_display_work);
+
+        item->server = server;
+
+        server->is_capturing = true;
+
+        work_queue_add_item(server->render_queue, &item->base);
+    }
+
+    return updated;
+}
+
+bool vigs_server_display(struct vigs_server *server, bool *displayed)
+{
+    return server->display(server, displayed);
+}
+
+bool vigs_server_process_captured(struct vigs_server *server, bool force)
+{
     bool updated = false;
-    struct vigs_surface *root_sfc;
     uint32_t display_stride, display_bpp;
     uint8_t *display_data;
-    int i;
-    bool planes_on = false;
-    bool planes_dirty = false;
 
-    qemu_mutex_lock(&server->dpy_mutex);
+    qemu_mutex_lock(&server->capture_mutex);
 
-    root_sfc = server->root_sfc;
-
-    if (!root_sfc) {
+    if (!server->captured->data ||
+        (!server->captured->dirty && !force)) {
         goto out;
     }
 
+    server->captured->dirty = false;
+    updated = true;
+
     server->display_ops->resize(server->display_user_data,
-                                root_sfc->ws_sfc->width,
-                                root_sfc->ws_sfc->height);
+                                server->captured->width,
+                                server->captured->height);
 
     display_stride = server->display_ops->get_stride(server->display_user_data);
     display_bpp = server->display_ops->get_bpp(server->display_user_data);
     display_data = server->display_ops->get_data(server->display_user_data);
 
-    if ((vigs_format_bpp(root_sfc->format) != display_bpp) ||
-        (root_sfc->stride != display_stride)) {
+    if ((vigs_format_bpp(server->captured->format) != display_bpp) ||
+        (server->captured->stride != display_stride)) {
         VIGS_LOG_CRITICAL("bpp/format mismatch");
         assert(false);
         goto out;
     }
 
-    for (i = 0; i < VIGS_MAX_PLANES; ++i) {
-        /*
-         * If plane was moved/resized or turned on/off
-         * then we're dirty.
-         */
-        if (server->planes[i].is_dirty) {
-            planes_dirty = true;
-        }
+    memcpy(display_data,
+           server->captured->data,
+           server->captured->stride * server->captured->height);
 
-        if (server->planes[i].sfc) {
-            planes_on = true;
-
-            /*
-             * If plane's surface is dirty then we're dirty.
-             */
-            if (server->planes[i].sfc->is_dirty) {
-                planes_dirty = true;
-            }
-        }
-    }
-
-    if (root_sfc->ptr && !root_sfc->is_dirty && !planes_on) {
-        /*
-         * Root surface is scanout, it's not dirty and planes not on.
-         */
-
-        memcpy(display_data,
-               root_sfc->ptr,
-               root_sfc->stride * root_sfc->ws_sfc->height);
-
-        updated = true;
-    } else if (root_sfc->ptr || root_sfc->is_dirty || planes_dirty || (invalidate_cnt > 0)) {
-        /*
-         * Composite root surface and planes.
-         */
-
-        updated = server->backend->composite(root_sfc,
-                                             &server->planes[0],
-                                             display_data);
-
-        root_sfc->is_dirty = false;
-
-        for (i = 0; i < VIGS_MAX_PLANES; ++i) {
-            if (server->planes[i].is_dirty) {
-                server->planes[i].is_dirty = false;
-            }
-
-            if (server->planes[i].sfc &&
-                server->planes[i].sfc->is_dirty) {
-                server->planes[i].sfc->is_dirty = false;
-            }
-        }
-    }
+    updated = true;
 
 out:
-    qemu_mutex_unlock(&server->dpy_mutex);
+    qemu_mutex_unlock(&server->capture_mutex);
 
     return updated;
+}
+
+void vigs_server_finish_update_display(struct vigs_server *server, bool dirty)
+{
+    uint32_t capture_fence_seq = 0;
+
+    qemu_mutex_lock(&server->capture_mutex);
+
+    if (dirty) {
+        int index = (&server->capture_buffers[0] == server->captured) ? 1 : 0;
+        server->capture_buffers[index].dirty = true;
+        server->captured = &server->capture_buffers[index];
+    }
+
+    server->is_capturing = false;
+    capture_fence_seq = server->capture_fence_seq;
+    server->capture_fence_seq = 0;
+
+    qemu_mutex_unlock(&server->capture_mutex);
+
+    if (capture_fence_seq) {
+        server->display_ops->fence_ack(server->display_user_data,
+                                       capture_fence_seq);
+    }
 }

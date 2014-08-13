@@ -34,6 +34,7 @@
 #include "vigs_log.h"
 #include "vigs_utils.h"
 #include "vigs_ref.h"
+#include "vigs_qt5.h"
 #include "winsys_gl.h"
 #include <math.h>
 
@@ -101,13 +102,6 @@ struct vigs_gl_surface
      * Ortho matrix for this surface.
      */
     GLfloat ortho[16];
-
-    /*
-     * Rotation angle and corresponding ortho,
-     * for display.
-     */
-    int dpy_angle;
-    GLfloat dpy_ortho[16];
 };
 
 static __inline struct vigs_winsys_gl_surface
@@ -345,8 +339,6 @@ static GLuint vigs_gl_backend_alloc_tmp_texture(void *user_data,
      */
     backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     backend->TexImage2D(GL_TEXTURE_2D, 0, tex_internalformat,
                         width, height, 0,
@@ -734,8 +726,6 @@ static bool vigs_winsys_gl_surface_create_texture(struct vigs_winsys_gl_surface 
      */
     ws_sfc->backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     ws_sfc->backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    ws_sfc->backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    ws_sfc->backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     ws_sfc->backend->TexImage2D(GL_TEXTURE_2D, 0, ws_sfc->tex_internalformat,
                                 ws_sfc->base.base.width, ws_sfc->base.base.height, 0,
@@ -793,6 +783,55 @@ static bool vigs_gl_surface_setup_framebuffer(struct vigs_gl_surface *gl_sfc,
     gl_backend->UniformMatrix4fv(proj_loc, 1, GL_FALSE, gl_sfc->ortho);
 
     gl_backend->BindFramebuffer(GL_FRAMEBUFFER, gl_sfc->fb);
+
+    return true;
+}
+
+static bool vigs_gl_update_dpy_texture(struct vigs_gl_backend *gl_backend,
+                                       uint32_t width, uint32_t height,
+                                       GLfloat ortho[16])
+{
+    GLuint cur_tex = 0;
+
+    gl_backend->GetIntegerv(GL_TEXTURE_BINDING_2D, (GLint*)&cur_tex);
+
+    if (gl_backend->dpy_tex) {
+        if ((gl_backend->dpy_tex_width == width) &&
+            (gl_backend->dpy_tex_height == height)) {
+            return true;
+        }
+        gl_backend->BindTexture(GL_TEXTURE_2D, gl_backend->dpy_tex);
+    } else {
+        GLuint tmp_tex = 0;
+
+        gl_backend->GenTextures(1, &tmp_tex);
+
+        if (!tmp_tex) {
+            return false;
+        }
+
+        gl_backend->dpy_tex = tmp_tex;
+
+        gl_backend->BindTexture(GL_TEXTURE_2D, tmp_tex);
+
+        gl_backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        gl_backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        gl_backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        gl_backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    }
+
+    gl_backend->TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8,
+                           width, height, 0,
+                           GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
+                           NULL);
+
+    gl_backend->BindTexture(GL_TEXTURE_2D, cur_tex);
+
+    memcpy(gl_backend->dpy_tex_ortho,
+           ortho,
+           sizeof(gl_backend->dpy_tex_ortho));
+    gl_backend->dpy_tex_width = width;
+    gl_backend->dpy_tex_height = height;
 
     return true;
 }
@@ -1420,6 +1459,7 @@ static struct vigs_surface *vigs_gl_backend_create_surface(struct vigs_backend *
 
 static bool vigs_gl_backend_composite(struct vigs_surface *surface,
                                       const struct vigs_plane *planes,
+                                      bool planes_dirty,
                                       uint8_t *display_data)
 {
     struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)surface->backend;
@@ -1429,30 +1469,32 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
     GLfloat *vert_coords;
     GLfloat *tex_coords;
     const struct vigs_plane *sorted_planes[VIGS_MAX_PLANES];
-    bool scale;
-    GLfloat *ortho;
 
     VIGS_LOG_TRACE("enter");
 
-    if (!ws_root_sfc->tex) {
-        VIGS_LOG_WARN("compositing garbage (root surface) ???");
-        return false;
-    }
-
-    if (!gl_backend->is_gl_2 && !gl_backend->dpy_vao) {
-        gl_backend->GenVertexArrays(1, &gl_backend->dpy_vao);
-
-        if (!gl_backend->dpy_vao) {
-            VIGS_LOG_CRITICAL("cannot create VAO");
-            exit(1);
+    if (surface->ptr) {
+        if (!vigs_qt5_display() && !planes_dirty) {
+            memcpy(display_data,
+                   surface->ptr,
+                   surface->stride * surface->ws_sfc->height);
+            return true;
+        }
+    } else {
+        if (!ws_root_sfc->tex) {
+            VIGS_LOG_WARN("compositing garbage (root surface) ???");
         }
 
-        gl_backend->BindVertexArray(gl_backend->dpy_vao);
+        if (!vigs_winsys_gl_surface_create_texture(ws_root_sfc)) {
+            goto out;
+        }
     }
 
-    gl_backend->BindBuffer(GL_ARRAY_BUFFER, gl_backend->dpy_vbo);
-    gl_backend->Disable(GL_DEPTH_TEST);
-    gl_backend->Disable(GL_BLEND);
+    if (!vigs_gl_update_dpy_texture(gl_backend,
+                                    surface->ws_sfc->width,
+                                    surface->ws_sfc->height,
+                                    gl_root_sfc->ortho)) {
+        goto out;
+    }
 
     for (i = 0; i < VIGS_MAX_PLANES; ++i) {
         struct vigs_gl_surface *gl_sfc;
@@ -1467,54 +1509,25 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
 
         if (!ws_sfc->tex) {
             VIGS_LOG_WARN("compositing garbage (plane %u) ???", i);
-            return false;
+        }
+
+        if (!vigs_winsys_gl_surface_create_texture(ws_sfc)) {
+            goto out;
         }
     }
 
-    if (qt5_window_angle == 0) {
-        ortho = gl_root_sfc->ortho;
-    } else {
-        if (gl_root_sfc->dpy_angle != qt5_window_angle) {
-            vigs_gl_rotate_ortho(gl_root_sfc->ortho,
-                                 (float)(360.0f - qt5_window_angle) * M_PI / 180.0f,
-                                 gl_root_sfc->dpy_ortho);
-            gl_root_sfc->dpy_angle = qt5_window_angle;
-        }
-        ortho = gl_root_sfc->dpy_ortho;
+    if (!vigs_gl_surface_setup_framebuffer(gl_root_sfc,
+                                           gl_backend->tex_prog_id,
+                                           gl_backend->tex_prog_proj_loc)) {
+        goto out;
     }
 
-    scale = (qt5_window_width != ws_root_sfc->base.base.width) ||
-            (qt5_window_height != ws_root_sfc->base.base.height);
+    vigs_vector_resize(&gl_backend->v1, 0);
+    vigs_vector_resize(&gl_backend->v2, 0);
 
-    gl_backend->Viewport(0, 0,
-                         qt5_window_width,
-                         qt5_window_height);
-
-    if (scale) {
-        float texSize[2];
-
-        gl_backend->UseProgram(gl_backend->dpy_scale_prog_id);
-        gl_backend->UniformMatrix4fv(gl_backend->dpy_scale_prog_proj_loc, 1, GL_FALSE,
-                                     ortho);
-
-        texSize[0] = ws_root_sfc->base.base.width;
-        texSize[1] = ws_root_sfc->base.base.height;
-
-        gl_backend->Uniform2fv(gl_backend->dpy_scale_prog_texSize_loc, 1, texSize);
-    } else {
-        gl_backend->UseProgram(gl_backend->dpy_tex_prog_id);
-        gl_backend->UniformMatrix4fv(gl_backend->dpy_tex_prog_proj_loc, 1, GL_FALSE,
-                                     ortho);
-    }
-
-    gl_backend->BindTexture(GL_TEXTURE_2D, ws_root_sfc->tex);
-
-    vigs_vector_resize(&gl_backend->dpy_v1, 0);
-    vigs_vector_resize(&gl_backend->dpy_v2, 0);
-
-    vert_coords = vigs_vector_append(&gl_backend->dpy_v1,
+    vert_coords = vigs_vector_append(&gl_backend->v1,
                                      (12 * sizeof(GLfloat)));
-    tex_coords = vigs_vector_append(&gl_backend->dpy_v2,
+    tex_coords = vigs_vector_append(&gl_backend->v2,
                                     (12 * sizeof(GLfloat)));
 
     if (surface->ptr) {
@@ -1528,6 +1541,8 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
         gl_backend->PixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
         gl_backend->PixelStorei(GL_UNPACK_SKIP_ROWS, 0);
 
+        gl_backend->BindTexture(GL_TEXTURE_2D, gl_backend->dpy_tex);
+
         gl_backend->TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
                                   ws_root_sfc->base.base.width,
                                   ws_root_sfc->base.base.height,
@@ -1536,16 +1551,24 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
                                   surface->ptr);
     }
 
-    vert_coords[6] = vert_coords[0] = 0;
-    vert_coords[7] = vert_coords[1] = ws_root_sfc->base.base.height;
-    vert_coords[2] = ws_root_sfc->base.base.width;
-    vert_coords[3] = ws_root_sfc->base.base.height;
-    vert_coords[8] = vert_coords[4] = ws_root_sfc->base.base.width;
-    vert_coords[9] = vert_coords[5] = 0;
-    vert_coords[10] = 0;
-    vert_coords[11] = 0;
+    gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                     GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
 
-    if (surface->ptr) {
+    if (!surface->ptr) {
+        /*
+         * If root surface is not scanout then we must render
+         * it.
+         */
+
+        vert_coords[6] = vert_coords[0] = 0;
+        vert_coords[7] = vert_coords[1] = ws_root_sfc->base.base.height;
+        vert_coords[2] = ws_root_sfc->base.base.width;
+        vert_coords[3] = ws_root_sfc->base.base.height;
+        vert_coords[8] = vert_coords[4] = ws_root_sfc->base.base.width;
+        vert_coords[9] = vert_coords[5] = 0;
+        vert_coords[10] = 0;
+        vert_coords[11] = 0;
+
         tex_coords[6] = tex_coords[0] = 0;
         tex_coords[7] = tex_coords[1] = 0;
         tex_coords[2] = 1;
@@ -1554,21 +1577,10 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
         tex_coords[9] = tex_coords[5] = 1;
         tex_coords[10] = 0;
         tex_coords[11] = 1;
-    } else {
-        tex_coords[6] = tex_coords[0] = 0;
-        tex_coords[7] = tex_coords[1] = 1;
-        tex_coords[2] = 1;
-        tex_coords[3] = 1;
-        tex_coords[8] = tex_coords[4] = 1;
-        tex_coords[9] = tex_coords[5] = 0;
-        tex_coords[10] = 0;
-        tex_coords[11] = 0;
-    }
 
-    if (scale) {
-        vigs_gl_draw_dpy_scale_prog(gl_backend, 6);
-    } else {
-        vigs_gl_draw_dpy_tex_prog(gl_backend, 6);
+        gl_backend->BindTexture(GL_TEXTURE_2D, ws_root_sfc->tex);
+
+        vigs_gl_draw_tex_prog(gl_backend, 6);
     }
 
     /*
@@ -1615,29 +1627,21 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
         vert_coords[11] = plane->dst_y + (int)plane->dst_size.h;
 
         tex_coords[6] = tex_coords[0] = (GLfloat)plane->src_rect.pos.x / src_w;
-        tex_coords[7] = tex_coords[1] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
+        tex_coords[7] = tex_coords[1] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
         tex_coords[2] = (GLfloat)(plane->src_rect.pos.x + plane->src_rect.size.w) / src_w;
-        tex_coords[3] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
+        tex_coords[3] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
         tex_coords[8] = tex_coords[4] = (GLfloat)(plane->src_rect.pos.x + plane->src_rect.size.w) / src_w;
-        tex_coords[9] = tex_coords[5] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
+        tex_coords[9] = tex_coords[5] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
         tex_coords[10] = (GLfloat)plane->src_rect.pos.x / src_w;
-        tex_coords[11] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
+        tex_coords[11] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
 
         gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
 
-        if (scale) {
-            float texSize[2];
-
-            texSize[0] = src_w;
-            texSize[1] = src_h;
-
-            gl_backend->Uniform2fv(gl_backend->dpy_scale_prog_texSize_loc, 1, texSize);
-
-            vigs_gl_draw_dpy_scale_prog(gl_backend, 6);
-        } else {
-            vigs_gl_draw_dpy_tex_prog(gl_backend, 6);
-        }
+        vigs_gl_draw_tex_prog(gl_backend, 6);
     }
+
+out:
+    gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
 
     return false;
 }
@@ -1648,6 +1652,135 @@ static void vigs_gl_backend_batch_end(struct vigs_backend *backend)
 
     gl_backend->Finish();
     gl_backend->make_current(gl_backend, false);
+}
+
+static bool vigs_gl_backend_display(struct vigs_backend *backend,
+                                    uint8_t *display_data)
+{
+    struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)backend;
+
+    VIGS_LOG_TRACE("enter");
+
+    if (vigs_qt5_display()) {
+        GLfloat *vert_coords;
+        GLfloat *tex_coords;
+        bool scale;
+        GLfloat rotated_ortho[16];
+        GLfloat *ortho;
+
+        if (!gl_backend->is_gl_2 && !gl_backend->dpy_vao) {
+            gl_backend->GenVertexArrays(1, &gl_backend->dpy_vao);
+
+            if (!gl_backend->dpy_vao) {
+                VIGS_LOG_CRITICAL("cannot create VAO");
+                exit(1);
+            }
+
+            gl_backend->BindVertexArray(gl_backend->dpy_vao);
+        }
+
+        gl_backend->BindBuffer(GL_ARRAY_BUFFER, gl_backend->dpy_vbo);
+        gl_backend->Disable(GL_DEPTH_TEST);
+        gl_backend->Disable(GL_BLEND);
+
+        if (qt5_window_angle == 0) {
+            ortho = gl_backend->dpy_tex_ortho;
+        } else {
+            vigs_gl_rotate_ortho(gl_backend->dpy_tex_ortho,
+                                 (float)(360.0f - qt5_window_angle) * M_PI / 180.0f,
+                                 rotated_ortho);
+            ortho = rotated_ortho;
+        }
+
+        scale = (qt5_window_width != gl_backend->dpy_tex_width) ||
+                (qt5_window_height != gl_backend->dpy_tex_height);
+
+        gl_backend->Viewport(0, 0,
+                             qt5_window_width,
+                             qt5_window_height);
+
+        if (scale) {
+            float texSize[2];
+
+            gl_backend->UseProgram(gl_backend->dpy_scale_prog_id);
+            gl_backend->UniformMatrix4fv(gl_backend->dpy_scale_prog_proj_loc, 1, GL_FALSE,
+                                         ortho);
+
+            texSize[0] = gl_backend->dpy_tex_width;
+            texSize[1] = gl_backend->dpy_tex_height;
+
+            gl_backend->Uniform2fv(gl_backend->dpy_scale_prog_texSize_loc, 1, texSize);
+        } else {
+            gl_backend->UseProgram(gl_backend->dpy_tex_prog_id);
+            gl_backend->UniformMatrix4fv(gl_backend->dpy_tex_prog_proj_loc, 1, GL_FALSE,
+                                         ortho);
+        }
+
+        gl_backend->BindTexture(GL_TEXTURE_2D, gl_backend->dpy_tex);
+
+        vigs_vector_resize(&gl_backend->dpy_v1, 0);
+        vigs_vector_resize(&gl_backend->dpy_v2, 0);
+
+        vert_coords = vigs_vector_append(&gl_backend->dpy_v1,
+                                         (12 * sizeof(GLfloat)));
+        tex_coords = vigs_vector_append(&gl_backend->dpy_v2,
+                                        (12 * sizeof(GLfloat)));
+
+        vert_coords[6] = vert_coords[0] = 0;
+        vert_coords[7] = vert_coords[1] = gl_backend->dpy_tex_height;
+        vert_coords[2] = gl_backend->dpy_tex_width;
+        vert_coords[3] = gl_backend->dpy_tex_height;
+        vert_coords[8] = vert_coords[4] = gl_backend->dpy_tex_width;
+        vert_coords[9] = vert_coords[5] = 0;
+        vert_coords[10] = 0;
+        vert_coords[11] = 0;
+
+        tex_coords[6] = tex_coords[0] = 0;
+        tex_coords[7] = tex_coords[1] = 0;
+        tex_coords[2] = 1;
+        tex_coords[3] = 0;
+        tex_coords[8] = tex_coords[4] = 1;
+        tex_coords[9] = tex_coords[5] = 1;
+        tex_coords[10] = 0;
+        tex_coords[11] = 1;
+
+        if (scale) {
+            vigs_gl_draw_dpy_scale_prog(gl_backend, 6);
+        } else {
+            vigs_gl_draw_dpy_tex_prog(gl_backend, 6);
+        }
+
+        gl_backend->Finish();
+
+        return true;
+    } else {
+        if (gl_backend->read_pixels_make_current(gl_backend, true)) {
+            if (!gl_backend->dpy_fb) {
+                gl_backend->GenFramebuffers(1, &gl_backend->dpy_fb);
+
+                if (!gl_backend->dpy_fb) {
+                    VIGS_LOG_CRITICAL("cannot create FB");
+                    exit(1);
+                }
+
+                gl_backend->BindFramebuffer(GL_FRAMEBUFFER, gl_backend->dpy_fb);
+            }
+
+            gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                             GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
+
+            gl_backend->ReadPixels(0, 0, gl_backend->dpy_tex_width,
+                                   gl_backend->dpy_tex_height,
+                                   GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
+                                   display_data);
+
+            gl_backend->read_pixels_make_current(gl_backend, false);
+
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 
 bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
@@ -1817,6 +1950,7 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     gl_backend->base.create_surface = &vigs_gl_backend_create_surface;
     gl_backend->base.composite = &vigs_gl_backend_composite;
     gl_backend->base.batch_end = &vigs_gl_backend_batch_end;
+    gl_backend->base.display = &vigs_gl_backend_display;
 
     gl_backend->make_current(gl_backend, false);
 
@@ -1836,6 +1970,9 @@ fail:
 void vigs_gl_backend_cleanup(struct vigs_gl_backend *gl_backend)
 {
     if (gl_backend->make_current(gl_backend, true)) {
+        if (gl_backend->dpy_tex) {
+            gl_backend->DeleteTextures(1, &gl_backend->dpy_tex);
+        }
         gl_backend->DeleteBuffers(1, &gl_backend->dpy_vbo);
         gl_backend->DetachShader(gl_backend->dpy_scale_prog_id,
                                  gl_backend->dpy_scale_prog_vs_id);

@@ -1,47 +1,34 @@
 #include "mainwindow.h"
 #include "skinform.h"
 
+extern "C" {
+int qt5_graphic_hw_display(void);
+}
+
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
 
 DisplaySwapper::DisplaySwapper(QGLContext* context, QObject* parent)
 : QObject(parent),
   context(context),
-  swapping(false)
+  terminating(false)
 {
 }
 
-void DisplaySwapper::lock()
+void DisplaySwapper::display()
 {
-    m.lock();
-
-    while (swapping) {
-        c.wait(&m);
-    }
-
-    m.unlock();
-}
-
-void DisplaySwapper::unlock()
-{
-    swapping = true;
-}
-
-void DisplaySwapper::swapBuffers()
-{
+    /*
+     * TODO: Currently qt5 skin doesn't terminate properly,
+     * check this once proper termination is implemented.
+     */
     context->makeCurrent();
-    context->swapBuffers();
+    while (!terminating) {
+        if (qt5_graphic_hw_display()) {
+            context->swapBuffers();
+        }
+    }
     context->doneCurrent();
-
-    context->moveToThread(qApp->thread());
-
-    m.lock();
-    swapping = false;
-    m.unlock();
-
-    c.wakeAll();
 }
-
 
 MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
@@ -121,29 +108,21 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     /* swapper */
     swapperThread = new QThread(this);
 
+    context->doneCurrent();
+    context->moveToThread(swapperThread);
+
     swapper = new DisplaySwapper(context);
     swapper->moveToThread(swapperThread);
     connect(swapperThread, &QThread::finished, swapper, &QObject::deleteLater);
 
     swapperThread->start();
+
+    QMetaObject::invokeMethod(swapper, "display", Qt::QueuedConnection);
 }
 
 QLabel *MainWindow::getLabel()
 {
     return label;
-}
-
-void MainWindow::makeCurrent(bool value)
-{
-    if (value) {
-        swapper->lock();
-        display->makeCurrent();
-    } else {
-        display->doneCurrent();
-        swapper->unlock();
-        display->context()->moveToThread(swapperThread);
-        QMetaObject::invokeMethod(swapper, "swapBuffers", Qt::QueuedConnection);
-    }
 }
 
 void MainWindow::showContextMenu(const QPoint& pos)
@@ -233,10 +212,6 @@ void MainWindow::scale(int scale)
     adjustSize();
 }
 
-void MainWindow::updateSkin() // TODO: temp
-{
-}
-
 void MainWindow::setRegion(QImage baseImage)
 {
     //qDebug("set region");
@@ -255,6 +230,9 @@ void MainWindow::setRegion(QImage baseImage)
 MainWindow::~MainWindow()
 {
     qDebug("destory main window");
+
+    swapper->setTerminating();
+    qt5_graphic_hw_invalidate();
 
     swapperThread->quit();
     swapperThread->wait();

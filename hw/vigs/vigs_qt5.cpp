@@ -34,11 +34,16 @@
 #include <qpa/qplatformnativeinterface.h>
 #include <stdio.h>
 
+extern QApplication *qt5App;
 extern QOpenGLContext *qt5GLContext;
 extern QSurfaceFormat qt5GLFormat;
 
 void *vigs_qt5_display(void)
 {
+    if (!qt5App) {
+        return NULL;
+    }
+
     QPlatformNativeInterface *native =
         QGuiApplication::platformNativeInterface();
 
@@ -48,6 +53,11 @@ void *vigs_qt5_display(void)
 
 void *vigs_qt5_gl_context_create(bool is_gl2)
 {
+    if (!qt5App) {
+        fprintf(stderr, "QT5 not enabled!\n");
+        return NULL;
+    }
+
     if (qt5GLContext) {
         fprintf(stderr, "QT5 GL context already created!\n");
         return NULL;

@@ -96,21 +96,48 @@ struct vigs_server
 
     struct vigs_plane planes[VIGS_MAX_PLANES];
 
-    QemuMutex dpy_mutex;
+    QemuMutex capture_mutex;
+
+    bool is_capturing;
+
+    uint32_t capture_fence_seq;
+
+    struct
+    {
+        uint8_t *data;
+        uint32_t width;
+        uint32_t height;
+        uint32_t stride;
+        vigsp_surface_format format;
+        bool dirty;
+    } capture_buffers[2], *captured;
 
     /*
      * @}
      */
+
+    bool (*begin_update)(struct vigs_server */*server*/,
+                         bool /*is_capturing*/,
+                         bool /*force*/);
+
+    void (*finish_update)(struct vigs_server */*server*/,
+                          bool /*composited*/,
+                          bool /*dirty*/);
+
+    bool (*display)(struct vigs_server */*server*/, bool */*displayed*/);
+
+    void (*destroy)(struct vigs_server */*server*/);
 };
 
-struct vigs_server *vigs_server_create(uint8_t *vram_ptr,
-                                       uint8_t *ram_ptr,
-                                       struct vigs_display_ops *display_ops,
-                                       void *display_user_data,
-                                       struct vigs_backend *backend,
-                                       struct work_queue *render_queue);
+bool vigs_server_init(struct vigs_server *server,
+                      uint8_t *vram_ptr,
+                      uint8_t *ram_ptr,
+                      struct vigs_display_ops *display_ops,
+                      void *display_user_data,
+                      struct vigs_backend *backend,
+                      struct work_queue *render_queue);
 
-void vigs_server_destroy(struct vigs_server *server);
+void vigs_server_cleanup(struct vigs_server *server);
 
 void vigs_server_reset(struct vigs_server *server);
 
@@ -118,5 +145,20 @@ void vigs_server_dispatch(struct vigs_server *server,
                           uint32_t ram_offset);
 
 bool vigs_server_update_display(struct vigs_server *server, int invalidate_cnt);
+
+bool vigs_server_display(struct vigs_server *server, bool *displayed);
+
+/*
+ * For internal use only.
+ * @{
+ */
+
+bool vigs_server_process_captured(struct vigs_server *server, bool force);
+
+void vigs_server_finish_update_display(struct vigs_server *server, bool dirty);
+
+/*
+ * @}
+ */
 
 #endif

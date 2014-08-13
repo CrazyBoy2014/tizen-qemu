@@ -45,6 +45,13 @@ void qt5_graphic_hw_invalidate(void)
     graphic_hw_invalidate(NULL);
 }
 
+int qt5_graphic_hw_display(void)
+{
+    console_ch_t displayed = 0;
+    graphic_hw_text_update(NULL, &displayed);
+    return displayed;
+}
+
 static void qt5_update(DisplayChangeListener *dcl,
                        int x, int y, int w, int h)
 {
@@ -67,9 +74,8 @@ static void qt5_switch(DisplayChangeListener *dcl,
 
 static void qt5_refresh(DisplayChangeListener *dcl)
 {
-    qt5_pre_refresh_internal();
     graphic_hw_update(dcl->con);
-    qt5_post_refresh_internal();
+    qt5_refresh_internal();
 }
 
 static void qt5_mouse_warp(DisplayChangeListener *dcl,

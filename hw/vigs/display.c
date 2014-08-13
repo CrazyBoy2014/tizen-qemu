@@ -28,6 +28,10 @@ static void displayobject_complete(UserCreatable *obj, Error **errp)
     dobj->dpy = (Display*)vigs_qt5_display();
 
     if (!dobj->dpy) {
+        dobj->dpy = XOpenDisplay(0);
+    }
+
+    if (!dobj->dpy) {
         error_setg(errp, "Cannot open X display");
     }
 #else

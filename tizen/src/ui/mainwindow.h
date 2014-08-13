@@ -22,17 +22,14 @@ class DisplaySwapper : public QObject
 public:
     DisplaySwapper(QGLContext* context, QObject* parent = 0);
 
-    void lock();
-    void unlock();
+    inline void setTerminating() { terminating = true; }
 
 public slots:
-    void swapBuffers();
+    void display();
 
 private:
     QGLContext *context;
-    QMutex m;
-    QWaitCondition c;
-    bool swapping;
+    bool terminating;
 };
 
 class MainWindow : public QWidget
@@ -53,8 +50,6 @@ public:
     UIInformation *uiInfo;
     QLabel *getLabel();
 
-    void makeCurrent(bool value);
-
 public slots:
     void showContextMenu(const QPoint& pos);
 
@@ -62,7 +57,6 @@ protected:
     void resizeEvent(QResizeEvent *event);
     void closeEvent(QCloseEvent *);
 
-    void updateSkin();
     void setRegion(QImage baseImage);
     QLabel *label;
 
