@@ -297,12 +297,23 @@ static void release_surface(AVCodecContext *p_context,
     *((bool *)frame->opaque) = false;
 }
 
-
-static void vaapi_extract(void *dst, void *src, size_t size) {
-    extract((AVFrame *)src, dst, size);
+static void vaapi_extract(void *dst, void *opaque, size_t size)
+{
+    DataContainer *dc = (DataContainer *)opaque;
+    if (dc->len_data_buffer) {
+        memcpy(dst, dc->data_buffer, dc->len_data_buffer);
+    }
+    if (dc->frame) {
+        extract(dc->frame, dst + OFFSET_PICTURE_BUFFER, size - OFFSET_PICTURE_BUFFER);
+    }
 }
 
-static void release(void *buf) {}
+static void release(void *opaque)
+{
+    DataContainer *dc = (DataContainer *)opaque;
+    g_free(dc->data_buffer);
+    g_free(dc);
+}
 
 static DataHandler vaapi_video_decode_data_handler = {
     .get_data = vaapi_extract,
