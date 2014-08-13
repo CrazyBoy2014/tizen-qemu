@@ -43,7 +43,7 @@ MULTI_DEBUG_CHANNEL(qemu, brillcodec);
 
 #define CODEC_DEVICE_NAME   "codec-pci"
 #define CODEC_DEVICE_THREAD "codec-workthread"
-#define CODEC_VERSION               2
+#define CODEC_VERSION               3
 #define CODEC_REG_SIZE              (256)
 #define DEFAULT_WORKER_THREAD_CNT   8
 
@@ -65,7 +65,7 @@ enum thread_state {
     CODEC_TASK_END      = 0x1f,
 };
 
-static void maru_brill_codec_threads_create(MaruBrillCodecState *s)
+static void brillcodec_threads_create(MaruBrillCodecState *s)
 {
     int index;
     QemuThread *pthread = NULL;
@@ -89,7 +89,7 @@ static void maru_brill_codec_threads_create(MaruBrillCodecState *s)
 
     for (index = 0; index < s->worker_thread_cnt; index++) {
         qemu_thread_create(&pthread[index], CODEC_DEVICE_THREAD,
-            maru_brill_codec_threads, (void *)s, QEMU_THREAD_JOINABLE);
+            brillcodec_threads, (void *)s, QEMU_THREAD_JOINABLE);
     }
 
     s->threadpool.threads = pthread;
@@ -97,7 +97,7 @@ static void maru_brill_codec_threads_create(MaruBrillCodecState *s)
     TRACE("leave: %s\n", __func__);
 }
 
-static void maru_brill_codec_get_cpu_cores(MaruBrillCodecState *s)
+static void brillcodec_get_cpu_cores(MaruBrillCodecState *s)
 {
     s->worker_thread_cnt = get_number_of_processors();
     if (s->worker_thread_cnt < DEFAULT_WORKER_THREAD_CNT) {
@@ -107,7 +107,7 @@ static void maru_brill_codec_get_cpu_cores(MaruBrillCodecState *s)
     TRACE("number of threads: %d\n", s->worker_thread_cnt);
 }
 
-static void maru_brill_codec_bh_callback(void *opaque)
+static void brillcodec_bh_callback(void *opaque)
 {
     MaruBrillCodecState *s = (MaruBrillCodecState *)opaque;
 
@@ -128,7 +128,7 @@ static void maru_brill_codec_bh_callback(void *opaque)
     TRACE("leave: %s\n", __func__);
 }
 
-static uint64_t maru_brill_codec_read(void *opaque,
+static uint64_t brillcodec_read(void *opaque,
                                         hwaddr addr,
                                         unsigned size)
 {
@@ -174,11 +174,11 @@ static uint64_t maru_brill_codec_read(void *opaque,
         break;
 
     case CODEC_CMD_GET_ELEMENT:
-        ret = maru_brill_codec_query_list(s);
+        ret = brillcodec_query_list(s);
         break;
 
     case CODEC_CMD_GET_CONTEXT_INDEX:
-        ret = maru_brill_codec_get_context_index(s);
+        ret = brillcodec_get_context_index(s);
         TRACE("get context index: %d\n", ret);
         break;
 
@@ -189,7 +189,7 @@ static uint64_t maru_brill_codec_read(void *opaque,
     return ret;
 }
 
-static void maru_brill_codec_write(void *opaque, hwaddr addr,
+static void brillcodec_write(void *opaque, hwaddr addr,
                                     uint64_t value, unsigned size)
 {
     MaruBrillCodecState *s = (MaruBrillCodecState *)opaque;
@@ -198,7 +198,7 @@ static void maru_brill_codec_write(void *opaque, hwaddr addr,
     case CODEC_CMD_API_INDEX:
         TRACE("set codec_cmd value: %d\n", value);
         s->ioparam.api_index = value;
-        maru_brill_codec_wakeup_threads(s, value);
+        brillcodec_wakeup_threads(s, value);
         break;
 
     case CODEC_CMD_CONTEXT_INDEX:
@@ -219,13 +219,13 @@ static void maru_brill_codec_write(void *opaque, hwaddr addr,
             CONTEXT(s, ctx_id)->requested_close = true;
             INFO("make running thread to handle deinit\n");
         } else {
-            maru_brill_codec_release_context(s, ctx_id);
+            brillcodec_release_context(s, ctx_id);
         }
     }
         break;
 
     case CODEC_CMD_GET_DATA_FROM_QUEUE:
-        maru_brill_codec_pop_writequeue(s, (uint32_t)value);
+        brillcodec_pop_writequeue(s, (uint32_t)value);
         break;
 
     default:
@@ -233,9 +233,9 @@ static void maru_brill_codec_write(void *opaque, hwaddr addr,
     }
 }
 
-static const MemoryRegionOps maru_brill_codec_mmio_ops = {
-    .read = maru_brill_codec_read,
-    .write = maru_brill_codec_write,
+static const MemoryRegionOps brillcodec_mmio_ops = {
+    .read = brillcodec_read,
+    .write = brillcodec_write,
     .valid = {
         .min_access_size = 4,
         .max_access_size = 4,
@@ -264,7 +264,7 @@ static CodecPlugin *vaapi_probe(void) {
 }
 #endif
 
-static int maru_brill_codec_initfn(PCIDevice *dev)
+static int brillcodec_initfn(PCIDevice *dev)
 {
     MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
     uint8_t *pci_conf = s->dev.config;
@@ -275,7 +275,7 @@ static int maru_brill_codec_initfn(PCIDevice *dev)
     memory_region_init_ram(&s->vram, OBJECT(s), "maru_brill_codec.vram", CODEC_MEM_SIZE);
     s->vaddr = (uint8_t *)memory_region_get_ram_ptr(&s->vram);
 
-    memory_region_init_io(&s->mmio, OBJECT(s), &maru_brill_codec_mmio_ops, s,
+    memory_region_init_io(&s->mmio, OBJECT(s), &brillcodec_mmio_ops, s,
                         "maru_brill_codec.mmio", CODEC_REG_SIZE);
 
     pci_register_bar(&s->dev, 0, PCI_BASE_ADDRESS_MEM_PREFETCH, &s->vram);
@@ -285,11 +285,11 @@ static int maru_brill_codec_initfn(PCIDevice *dev)
     qemu_mutex_init(&s->context_queue_mutex);
     qemu_mutex_init(&s->ioparam_queue_mutex);
 
-    maru_brill_codec_get_cpu_cores(s);
-    maru_brill_codec_threads_create(s);
+    brillcodec_get_cpu_cores(s);
+    brillcodec_threads_create(s);
 
     // register a function to qemu bottom-halves to switch context.
-    s->codec_bh = qemu_bh_new(maru_brill_codec_bh_callback, s);
+    s->codec_bh = qemu_bh_new(brillcodec_bh_callback, s);
 
     // register plugins
 #ifdef CONFIG_VAAPI
@@ -301,7 +301,7 @@ static int maru_brill_codec_initfn(PCIDevice *dev)
     return 0;
 }
 
-static void maru_brill_codec_exitfn(PCIDevice *dev)
+static void brillcodec_exitfn(PCIDevice *dev)
 {
     MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
     INFO("device exit\n");
@@ -316,7 +316,7 @@ static void maru_brill_codec_exitfn(PCIDevice *dev)
     memory_region_destroy(&s->mmio);
 }
 
-static void maru_brill_codec_reset(DeviceState *d)
+static void brillcodec_reset(DeviceState *d)
 {
     MaruBrillCodecState *s = (MaruBrillCodecState *)d;
     INFO("device reset\n");
@@ -327,17 +327,17 @@ static void maru_brill_codec_reset(DeviceState *d)
     memset(&s->ioparam, 0, sizeof(CodecParam));
 }
 
-static void maru_brill_codec_class_init(ObjectClass *klass, void *data)
+static void brillcodec_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
 
-    k->init = maru_brill_codec_initfn;
-    k->exit = maru_brill_codec_exitfn;
+    k->init = brillcodec_initfn;
+    k->exit = brillcodec_exitfn;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
     k->device_id = PCI_DEVICE_ID_VIRTUAL_BRILL_CODEC;
     k->class_id = PCI_CLASS_OTHERS;
-    dc->reset = maru_brill_codec_reset;
+    dc->reset = brillcodec_reset;
     dc->desc = "Virtual new codec device for Tizen emulator";
 }
 
@@ -345,7 +345,7 @@ static TypeInfo codec_device_info = {
     .name          = CODEC_DEVICE_NAME,
     .parent        = TYPE_PCI_DEVICE,
     .instance_size = sizeof(MaruBrillCodecState),
-    .class_init    = maru_brill_codec_class_init,
+    .class_init    = brillcodec_class_init,
 };
 
 static void codec_register_types(void)
