@@ -25,13 +25,13 @@ void DisplaySwapper::display()
      */
 
     if (context) {
-        context->makeCurrent();
         while (!terminating) {
+            context->makeCurrent();
             if (qt5_graphic_hw_display()) {
                 context->swapBuffers();
             }
+            context->doneCurrent();
         }
-        context->doneCurrent();
     } else {
         while (!terminating) {
             qt5_graphic_hw_display();

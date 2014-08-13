@@ -34,6 +34,8 @@
 extern "C" {
 #endif
 
+bool vigs_qt5_enabled(void);
+
 void *vigs_qt5_display(void);
 
 void *vigs_qt5_gl_context_create(bool is_gl2);

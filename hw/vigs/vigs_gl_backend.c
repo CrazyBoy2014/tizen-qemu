@@ -1473,7 +1473,7 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
     VIGS_LOG_TRACE("enter");
 
     if (surface->ptr) {
-        if (!vigs_qt5_display() && !planes_dirty) {
+        if (!vigs_qt5_enabled() && !planes_dirty) {
             memcpy(display_data,
                    surface->ptr,
                    surface->stride * surface->ws_sfc->height);
@@ -1661,7 +1661,7 @@ static bool vigs_gl_backend_display(struct vigs_backend *backend,
 
     VIGS_LOG_TRACE("enter");
 
-    if (vigs_qt5_display()) {
+    if (vigs_qt5_enabled()) {
         GLfloat *vert_coords;
         GLfloat *tex_coords;
         bool scale;
