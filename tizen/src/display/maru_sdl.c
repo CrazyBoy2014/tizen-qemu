@@ -604,7 +604,6 @@ static void maru_sdl_init(uint64 swt_handle,
 void maru_sdl_pre_init(MaruDisplayChangeListener *mdcl) {
     DisplayChangeListener *dcl = g_malloc0(sizeof(DisplayChangeListener));
     dcl->ops = &dcl_ops;
-    register_displaychangelistener(dcl);
 
     mdcl->surface_init = maru_sdl_init;
     mdcl->fini = maru_sdl_quit;
@@ -622,4 +621,5 @@ void maru_sdl_pre_init(MaruDisplayChangeListener *mdcl) {
     qemu_mutex_init(&sdl_mutex);
     qemu_cond_init(&sdl_cond);
 #endif
+    register_displaychangelistener(dcl);
 }

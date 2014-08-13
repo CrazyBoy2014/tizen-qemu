@@ -1,3 +1,7 @@
+ifdef CONFIG_WIN32
+QEMU_CFLAGS += -I$(SRC_PATH)/hw/vigs/vigs_inc
+endif
+
 # osutil
 LIBS += $(CURL_LIBS)
 obj-y += osutil.o
