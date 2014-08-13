@@ -63,6 +63,7 @@ enum codec_api_type {
     CODEC_PICTURE_COPY,
     CODEC_DEINIT,
     CODEC_FLUSH_BUFFERS,
+    CODEC_DECODE_VIDEO2,
  };
 
 enum codec_type {
@@ -119,6 +120,7 @@ static bool codec_decode_audio(MaruBrillCodecState *, int, void *);
 static bool codec_encode_audio(MaruBrillCodecState *, int, void *);
 static bool codec_picture_copy(MaruBrillCodecState *, int, void *);
 static bool codec_flush_buffers(MaruBrillCodecState *, int, void *);
+static bool codec_decode_video2(MaruBrillCodecState *, int, void *);
 
 typedef bool (*CodecFuncEntry)(MaruBrillCodecState *, int, void *);
 static CodecFuncEntry codec_func_handler[] = {
@@ -130,23 +132,26 @@ static CodecFuncEntry codec_func_handler[] = {
     codec_picture_copy,
     codec_deinit,
     codec_flush_buffers,
+    codec_decode_video2,
 };
 
 static AVCodecParserContext *maru_brill_codec_parser_init(AVCodecContext *avctx);
 
-static void maru_brill_codec_push_readqueue(MaruBrillCodecState *s, CodecParam *ioparam);
-static void maru_brill_codec_push_writequeue(MaruBrillCodecState *s, void* opaque,
+static void brillcodec_push_readqueue(MaruBrillCodecState *s, CodecParam *ioparam);
+static void brillcodec_push_write_queue(MaruBrillCodecState *s, void* opaque,
                                             size_t data_size, int ctx_id,
                                             DataHandler *handler);
 
-static void *maru_brill_codec_store_inbuf(uint8_t *mem_base, CodecParam *ioparam);
+static void *brillcodec_store_inbuf(uint8_t *mem_base, CodecParam *ioparam);
 
 // default handler
-static void default_get_data(void *dst, void *src, size_t size) {
+static void default_get_data(void *dst, void *src, size_t size)
+{
     memcpy(dst, src, size);
 }
 
-static void default_release(void *opaque) {
+static void default_release(void *opaque)
+{
     g_free(opaque);
 }
 
@@ -156,15 +161,26 @@ static DataHandler default_data_handler = {
 };
 
 // default video decode data handler
-static void extract(void *dst, void *src, size_t size) {
-    AVFrame *frame = (AVFrame *)src;
-    avpicture_layout((AVPicture *)src, PIX_FMT_YUV420P, frame->width, frame->height, dst, size);
+static void copy_picture(void *dst, void *opaque, size_t size)
+{
+    DataContainer *dc = (DataContainer *)opaque;
+    if (dc->len_data_buffer) {
+        memcpy(dst, dc->data_buffer, dc->len_data_buffer);
+    }
+    if (dc->frame) {
+        avpicture_layout((AVPicture *)dc->frame, PIX_FMT_YUV420P, dc->frame->width, dc->frame->height,
+                dst + OFFSET_PICTURE_BUFFER, size - OFFSET_PICTURE_BUFFER); // FIXME
+    }
 }
 
-static void release(void *buf) {}
+static void release(void *opaque) {
+    DataContainer *dc = (DataContainer *)opaque;
+    g_free(dc->data_buffer);
+    g_free(dc);
+}
 
 static DataHandler default_video_decode_data_handler = {
-    .get_data = extract,
+    .get_data = copy_picture,
     .release = release,
 };
 
@@ -193,7 +209,7 @@ static void maru_brill_codec_thread_exit(MaruBrillCodecState *s)
     TRACE("leave: %s\n", __func__);
 }
 
-void maru_brill_codec_wakeup_threads(MaruBrillCodecState *s, int api_index)
+void brillcodec_wakeup_threads(MaruBrillCodecState *s, int api_index)
 {
     CodecParam *ioparam = NULL;
 
@@ -221,7 +237,7 @@ void maru_brill_codec_wakeup_threads(MaruBrillCodecState *s, int api_index)
 
     qemu_mutex_unlock(&s->context_mutex);
 
-    maru_brill_codec_push_readqueue(s, ioparam);
+    brillcodec_push_readqueue(s, ioparam);
 
     qemu_mutex_lock(&s->context_mutex);
     // W/A for threads starvation.
@@ -237,7 +253,7 @@ void maru_brill_codec_wakeup_threads(MaruBrillCodecState *s, int api_index)
     TRACE("after sending conditional signal\n");
 }
 
-void *maru_brill_codec_threads(void *opaque)
+void *brillcodec_threads(void *opaque)
 {
     MaruBrillCodecState *s = (MaruBrillCodecState *)opaque;
     bool ret = false;
@@ -310,7 +326,7 @@ void *maru_brill_codec_threads(void *opaque)
         if (CONTEXT(s, ctx_id)->requested_close) {
             INFO("make worker thread to handle deinit\n");
             // codec_deinit(s, ctx_id, NULL);
-            maru_brill_codec_release_context(s, ctx_id);
+            brillcodec_release_context(s, ctx_id);
             CONTEXT(s, ctx_id)->requested_close = false;
         }
         qemu_mutex_unlock(&s->context_mutex);
@@ -330,7 +346,7 @@ void *maru_brill_codec_threads(void *opaque)
 }
 
 // queue
-static void maru_brill_codec_push_readqueue(MaruBrillCodecState *s,
+static void brillcodec_push_readqueue(MaruBrillCodecState *s,
                                             CodecParam *ioparam)
 {
     CodecDataStg *elem = NULL;
@@ -346,7 +362,8 @@ static void maru_brill_codec_push_readqueue(MaruBrillCodecState *s,
 
     switch(ioparam->api_index) {
     case CODEC_INIT ... CODEC_ENCODE_AUDIO:
-        data_buf = maru_brill_codec_store_inbuf((uint8_t *)s->vaddr, ioparam);
+    case CODEC_DECODE_VIDEO2:
+        data_buf = brillcodec_store_inbuf((uint8_t *)s->vaddr, ioparam);
         break;
     default:
         TRACE("no buffer from guest\n");
@@ -360,7 +377,7 @@ static void maru_brill_codec_push_readqueue(MaruBrillCodecState *s,
     qemu_mutex_unlock(&s->ioparam_queue_mutex);
 }
 
-static void *maru_brill_codec_store_inbuf(uint8_t *mem_base,
+static void *brillcodec_store_inbuf(uint8_t *mem_base,
                                         CodecParam *ioparam)
 {
     DeviceMemEntry *elem = NULL;
@@ -401,7 +418,7 @@ static void *maru_brill_codec_store_inbuf(uint8_t *mem_base,
     return elem;
 }
 
-static void maru_brill_codec_push_writequeue(MaruBrillCodecState *s, void* opaque,
+static void brillcodec_push_write_queue(MaruBrillCodecState *s, void* opaque,
                                             size_t data_size, int ctx_id,
                                             DataHandler *handler)
 {
@@ -423,7 +440,7 @@ static void maru_brill_codec_push_writequeue(MaruBrillCodecState *s, void* opaqu
     qemu_mutex_unlock(&s->context_queue_mutex);
 }
 
-void maru_brill_codec_pop_writequeue(MaruBrillCodecState *s, uint32_t ctx_idx)
+void brillcodec_pop_writequeue(MaruBrillCodecState *s, uint32_t ctx_idx)
 {
     DeviceMemEntry *elem = NULL;
     uint32_t mem_offset = 0;
@@ -534,7 +551,7 @@ static void serialize_audio_data (const struct audio_data *audio,
         avctx->channels, avctx->sample_rate, avctx->sample_fmt, avctx->channel_layout);
 }
 
-void maru_brill_codec_release_context(MaruBrillCodecState *s, int32_t ctx_id)
+void brillcodec_release_context(MaruBrillCodecState *s, int32_t ctx_id)
 {
     DeviceMemEntry *wq_elem = NULL, *wnext = NULL;
     CodecDataStg *rq_elem = NULL, *rnext = NULL;
@@ -596,7 +613,7 @@ void maru_brill_codec_release_context(MaruBrillCodecState *s, int32_t ctx_id)
     TRACE("leave: %s\n", __func__);
 }
 
-int maru_brill_codec_query_list (MaruBrillCodecState *s)
+int brillcodec_query_list (MaruBrillCodecState *s)
 {
     AVCodec *codec = NULL;
     uint32_t size = 0, mem_size = 0;
@@ -664,7 +681,7 @@ int maru_brill_codec_query_list (MaruBrillCodecState *s)
     return 0;
 }
 
-int maru_brill_codec_get_context_index(MaruBrillCodecState *s)
+int brillcodec_get_context_index(MaruBrillCodecState *s)
 {
     int ctx_id;
 
@@ -1035,7 +1052,7 @@ static bool codec_init(MaruBrillCodecState *s, int ctx_id, void *data_buf)
         }
     }
 
-    maru_brill_codec_push_writequeue(s, tempbuf, tempbuf_size, ctx_id, NULL);
+    brillcodec_push_write_queue(s, tempbuf, tempbuf_size, ctx_id, NULL);
 
     TRACE("leave: %s\n", __func__);
 
@@ -1089,7 +1106,7 @@ static bool codec_deinit(MaruBrillCodecState *s, int ctx_id, void *data_buf)
         CONTEXT(s, ctx_id)->parser_ctx = NULL;
     }
 
-    maru_brill_codec_push_writequeue(s, NULL, 0, ctx_id, NULL);
+    brillcodec_push_write_queue(s, NULL, 0, ctx_id, NULL);
 
     TRACE("leave: %s\n", __func__);
 
@@ -1115,7 +1132,117 @@ static bool codec_flush_buffers(MaruBrillCodecState *s, int ctx_id, void *data_b
         avcodec_flush_buffers(avctx);
     }
 
-    maru_brill_codec_push_writequeue(s, NULL, 0, ctx_id, NULL);
+    brillcodec_push_write_queue(s, NULL, 0, ctx_id, NULL);
+
+    TRACE("leave: %s\n", __func__);
+
+    return ret;
+}
+
+static bool codec_decode_video2(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+{
+    AVCodecContext *avctx = NULL;
+    AVFrame *picture = NULL;
+    AVPacket avpkt;
+    int got_picture = 0, len = -1;
+    uint8_t *inbuf = NULL;
+    int inbuf_size = 0, idx, size = 0;
+    int64_t in_offset;
+    DeviceMemEntry *elem = NULL;
+    uint8_t *tempbuf = NULL;
+    int tempbuf_size = 0;
+
+    TRACE("enter: %s\n", __func__);
+
+    elem = (DeviceMemEntry *)data_buf;
+    if (elem && elem->opaque) {
+        memcpy(&inbuf_size, elem->opaque, sizeof(inbuf_size));
+        size += sizeof(inbuf_size);
+        memcpy(&idx, elem->opaque + size, sizeof(idx));
+        size += sizeof(idx);
+        memcpy(&in_offset, elem->opaque + size, sizeof(in_offset));
+        size += sizeof(in_offset);
+        TRACE("decode_video. inbuf_size %d\n", inbuf_size);
+
+        if (inbuf_size > 0) {
+            inbuf = elem->opaque + size;
+        }
+    } else {
+        TRACE("decode_video. no input buffer\n");
+        // FIXME: improve error handling
+        // return false;
+    }
+
+    av_init_packet(&avpkt);
+    avpkt.data = inbuf;
+    avpkt.size = inbuf_size;
+
+    avctx = CONTEXT(s, ctx_id)->avctx;
+    picture = CONTEXT(s, ctx_id)->frame;
+    if (!avctx) {
+        ERR("decode_video. %d of AVCodecContext is NULL.\n", ctx_id);
+    } else if (!avctx->codec) {
+        ERR("decode_video. %d of AVCodec is NULL.\n", ctx_id);
+    } else if (!picture) {
+        ERR("decode_video. %d of AVFrame is NULL.\n", ctx_id);
+    } else {
+        TRACE("decode_video. bitrate %d\n", avctx->bit_rate);
+
+        len =
+            avcodec_decode_video2(avctx, picture, &got_picture, &avpkt);
+        TRACE("decode_video. in_size %d len %d, frame_size %d\n", avpkt.size, len, got_picture);
+    }
+
+    tempbuf_size =
+        sizeof(len) + sizeof(got_picture) + sizeof(struct video_data);
+
+    if (len < 0) {
+        ERR("failed to decode video. ctx_id: %d, len: %d\n", ctx_id, len);
+        got_picture = 0;
+    }
+
+    tempbuf = g_malloc(tempbuf_size);
+    if (!tempbuf) {
+        ERR("failed to allocate decoded video buffer\n");
+        // FIXME: how to handle this case?
+    } else {
+        struct video_data video;
+
+        memcpy(tempbuf, &len, sizeof(len));
+        size = sizeof(len);
+        memcpy(tempbuf + size, &got_picture, sizeof(got_picture));
+        size += sizeof(got_picture);
+        if (avctx) {
+            avctx->pix_fmt = AV_PIX_FMT_YUV420P; // FIXME
+            deserialize_video_data(avctx, &video);
+            memcpy(tempbuf + size, &video, sizeof(struct video_data));
+        }
+    }
+
+    TRACE("decoded image. pix_fmt: %d width: %d, height: %d\n",
+            avctx->pix_fmt, avctx->width, avctx->height);
+    int pict_size = avpicture_get_size(avctx->pix_fmt, avctx->width, avctx->height);
+    bool ret = true;
+
+    if ((pict_size) < 0) {
+        ERR("picture size: %d\n", pict_size);
+        ret = false;
+    } else {
+        TRACE("picture size: %d\n", pict_size);
+
+        DataContainer *dc = g_malloc0(sizeof(DataContainer));
+        dc->data_buffer = tempbuf;
+        dc->len_data_buffer = tempbuf_size;
+        if (got_picture) {
+            dc->frame = picture;
+        }
+
+        if (CONTEXT(s, ctx_id)->is_hwaccel) {
+            brillcodec_push_write_queue(s, dc, OFFSET_PICTURE_BUFFER + pict_size, ctx_id, s->hwaccel_plugin->video_decode_data_handler);
+        } else {
+            brillcodec_push_write_queue(s, dc, OFFSET_PICTURE_BUFFER + pict_size, ctx_id, &default_video_decode_data_handler);
+        }
+    }
 
     TRACE("leave: %s\n", __func__);
 
@@ -1201,27 +1328,24 @@ static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_bu
         memcpy(tempbuf + size, &got_picture, sizeof(got_picture));
         size += sizeof(got_picture);
         if (avctx) {
-
-            avctx->pix_fmt = AV_PIX_FMT_YUV420P;
-            //avctx->pix_fmt = AV_PIX_FMT_;
-
+            avctx->pix_fmt = AV_PIX_FMT_YUV420P; // FIXME
             deserialize_video_data(avctx, &video);
             memcpy(tempbuf + size, &video, sizeof(struct video_data));
         }
     }
 
-    maru_brill_codec_push_writequeue(s, tempbuf, tempbuf_size, ctx_id, NULL);
+    brillcodec_push_write_queue(s, tempbuf, tempbuf_size, ctx_id, NULL);
 
     TRACE("leave: %s\n", __func__);
 
     return true;
 }
 
-
+// for old decode API
 static bool codec_picture_copy (MaruBrillCodecState *s, int ctx_id, void *elem)
 {
     AVCodecContext *avctx = NULL;
-    AVPicture *src = NULL;
+    AVFrame *frame = NULL;
     int pict_size = 0;
     bool ret = true;
 
@@ -1230,14 +1354,14 @@ static bool codec_picture_copy (MaruBrillCodecState *s, int ctx_id, void *elem)
     TRACE("copy decoded image of %d context.\n", ctx_id);
 
     avctx = CONTEXT(s, ctx_id)->avctx;
-    src = (AVPicture *)CONTEXT(s, ctx_id)->frame;
+    frame = CONTEXT(s, ctx_id)->frame;
     if (!avctx) {
         ERR("picture_copy. %d of AVCodecContext is NULL.\n", ctx_id);
         ret = false;
     } else if (!avctx->codec) {
         ERR("picture_copy. %d of AVCodec is NULL.\n", ctx_id);
         ret = false;
-    } else if (!src) {
+    } else if (!frame) {
         ERR("picture_copy. %d of AVFrame is NULL.\n", ctx_id);
         ret = false;
     } else {
@@ -1250,10 +1374,14 @@ static bool codec_picture_copy (MaruBrillCodecState *s, int ctx_id, void *elem)
             ret = false;
         } else {
             TRACE("picture size: %d\n", pict_size);
+
+            DataContainer *dc = g_malloc0(sizeof(DataContainer));
+            dc->frame = frame;
+
             if (CONTEXT(s, ctx_id)->is_hwaccel) {
-                maru_brill_codec_push_writequeue(s, src, pict_size, ctx_id, s->hwaccel_plugin->video_decode_data_handler);
+                brillcodec_push_write_queue(s, dc, pict_size, ctx_id, s->hwaccel_plugin->video_decode_data_handler);
             } else {
-                maru_brill_codec_push_writequeue(s, src, pict_size, ctx_id, &default_video_decode_data_handler);
+                brillcodec_push_write_queue(s, dc, pict_size, ctx_id, &default_video_decode_data_handler);
             }
         }
     }
@@ -1368,7 +1496,7 @@ static bool codec_decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
         }
     }
 
-    maru_brill_codec_push_writequeue(s, tempbuf, tempbuf_size, ctx_id, NULL);
+    brillcodec_push_write_queue(s, tempbuf, tempbuf_size, ctx_id, NULL);
 
     if (audio_out) {
         avcodec_free_frame(&audio_out);
@@ -1505,7 +1633,7 @@ static bool codec_encode_video(MaruBrillCodecState *s, int ctx_id, void *data_bu
         g_free(outbuf);
     }
 
-    maru_brill_codec_push_writequeue(s, tempbuf, tempbuf_size, ctx_id, NULL);
+    brillcodec_push_write_queue(s, tempbuf, tempbuf_size, ctx_id, NULL);
 
     TRACE("leave: %s\n", __func__);
     return true;
@@ -1704,7 +1832,7 @@ static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
         }
     }
 
-    maru_brill_codec_push_writequeue(s, tempbuf, tempbuf_size, ctx_id, NULL);
+    brillcodec_push_write_queue(s, tempbuf, tempbuf_size, ctx_id, NULL);
     if (in_frame) {
         avcodec_free_frame(&in_frame);
     }

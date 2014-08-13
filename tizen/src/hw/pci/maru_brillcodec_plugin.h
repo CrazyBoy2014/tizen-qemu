@@ -33,6 +33,15 @@
 
 #include "stdbool.h"
 
+#define OFFSET_PICTURE_BUFFER (0x100)
+
+typedef struct DataContainer {
+    void *data_buffer;
+    size_t len_data_buffer;
+
+    AVFrame *frame;
+} DataContainer;
+
 typedef struct DataHandler {
     void (*get_data)(void *dst, void *src, size_t size);
     void (*release)(void *opaque);
