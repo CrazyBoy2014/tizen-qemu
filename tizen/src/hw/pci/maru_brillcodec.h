@@ -116,12 +116,12 @@ extern struct codec_wq codec_wq;
 
 extern DeviceMemEntry *entry[CODEC_CONTEXT_MAX];
 
-int maru_brill_codec_query_list(MaruBrillCodecState *s);
-int maru_brill_codec_get_context_index(MaruBrillCodecState *s);
-void maru_brill_codec_wakeup_threads(MaruBrillCodecState *s, int api_index);
-void maru_brill_codec_release_context(MaruBrillCodecState *s, int32_t ctx_id);
-void maru_brill_codec_pop_writequeue(MaruBrillCodecState *s, uint32_t ctx_idx);
+int brillcodec_query_list(MaruBrillCodecState *s);
+int brillcodec_get_context_index(MaruBrillCodecState *s);
+void brillcodec_wakeup_threads(MaruBrillCodecState *s, int api_index);
+void brillcodec_release_context(MaruBrillCodecState *s, int32_t ctx_id);
+void brillcodec_pop_writequeue(MaruBrillCodecState *s, uint32_t ctx_idx);
 
-void *maru_brill_codec_threads(void *opaque);
+void *brillcodec_threads(void *opaque);
 
 #endif // __MARU_BRILLCODEC_H__
