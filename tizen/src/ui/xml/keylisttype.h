@@ -4,18 +4,21 @@
 #include <QObject>
 #include <QQmlListProperty>
 
-#include "xml/hardwarekeytype.h"
+#include "hardwarekeytype.h"
 
 class KeyListType : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QQmlListProperty<HardwareKeyType> keylist READ keylist)
-    Q_CLASSINFO("DefaultProperty", "keylist")
+    Q_PROPERTY(QQmlListProperty<HardwareKeyType> keyListType READ keyListType)
+    Q_CLASSINFO("DefaultProperty", "keyListType")
 
 public:
     explicit KeyListType(QObject *parent = 0);
 
-    QQmlListProperty<HardwareKeyType> keylist();
+    QList<HardwareKeyType *> *getKeyList();
+
+private:
+    QQmlListProperty<HardwareKeyType> keyListType();
 
     QList<HardwareKeyType *> list;
 };

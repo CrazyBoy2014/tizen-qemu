@@ -71,8 +71,11 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     QHBoxLayout *winLayout = new QHBoxLayout(this);
     winLayout->setMargin(0);
     winLayout->setSpacing(0);
+
     /* scene */
     QGraphicsScene* skinScene = new QGraphicsScene(this);
+    //skinScene->setBackgroundBrush(Qt::black);
+
     /* view */
     skinView = new SkinView(skinScene, this);
     winLayout->addWidget(skinView);
