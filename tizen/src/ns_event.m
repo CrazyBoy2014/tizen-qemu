@@ -13,3 +13,25 @@ void ns_event_loop(int* keepRunning)
     while (*keepRunning && [theRunLoop runMode:NSDefaultRunLoopMode beforeDate:distantFuture]);
     // return [[NSRunLoop currentRunLoop] runUntilDate: [NSDate dateWithTimeIntervalSinceNow: 1]];
 }
+
+@interface Runner : NSObject
+{
+    @public void (*func)();
+}
+- (void)run;
+@end
+
+@implementation Runner
+- (void)run;
+{
+    self->func();
+}
+@end
+
+void ns_run_in_event_loop(void (*func)())
+{
+    Runner *runner = [[Runner alloc] init];
+    runner->func = func;
+    [runner performSelectorOnMainThread:@selector(run) withObject:nil waitUntilDone:YES];
+    [runner release];
+}

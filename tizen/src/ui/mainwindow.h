@@ -47,6 +47,7 @@ public:
     ControllerWidget *getController();
     void openController(int index);
     void closeController();
+    void startSwapper();
 
     UIInformation *uiInfo;
     QLabel *getLabel();
