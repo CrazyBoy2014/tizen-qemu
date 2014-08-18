@@ -77,4 +77,5 @@ void maru_qt5_display_early_init(void);
 
 void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen);
 
+void maru_qt5_display_quit(void);
 #endif /* __MARU_DISPLAY_H__ */

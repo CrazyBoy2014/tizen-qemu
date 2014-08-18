@@ -38,6 +38,7 @@ void qt5_graphic_hw_invalidate(void);
 int qt5_graphic_hw_display(void);
 void qt5_early_prepare(void);
 void qt5_prepare(void);
+void qt5_destroy(void);
 
 void qt5_update_internal(void *data, int width, int height);
 void qt5_switch_internal(void);
