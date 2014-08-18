@@ -30,6 +30,9 @@
 #include "maru_display.h"
 #include "qt5_supplement.h"
 
+extern QemuMutex sdl_mutex;
+extern QemuCond sdl_cond;
+
 //static Notifier mouse_mode_notifier;
 static int qt5_num_outputs;
 
@@ -102,6 +105,11 @@ void maru_qt5_display_early_init(void)
 void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
 {
     int i;
+
+#ifdef SDL_THREAD
+    qemu_mutex_init(&sdl_mutex);
+    qemu_cond_init(&sdl_cond);
+#endif
 
     // prepare gui
     qt5_prepare();

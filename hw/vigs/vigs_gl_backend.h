@@ -120,6 +120,7 @@ struct vigs_gl_backend
     void (GLAPIENTRY* Uniform4fv)(GLint location, GLsizei count, const GLfloat* value);
     void (GLAPIENTRY* UniformMatrix4fv)(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value);
     void (GLAPIENTRY* Uniform2fv)(GLint location, GLsizei count, const GLfloat* value);
+    void (GLAPIENTRY* Uniform1f)(GLint location, GLfloat v0);
 
     /*
      * @}
@@ -201,6 +202,7 @@ struct vigs_gl_backend
     GLint dpy_tex_prog_proj_loc;
     GLint dpy_tex_prog_vertCoord_loc;
     GLint dpy_tex_prog_texCoord_loc;
+    GLint dpy_tex_prog_brightness_loc;
 
     GLuint dpy_scale_prog_vs_id;
     GLuint dpy_scale_prog_fs_id;
@@ -209,6 +211,7 @@ struct vigs_gl_backend
     GLint dpy_scale_prog_vertCoord_loc;
     GLint dpy_scale_prog_texCoord_loc;
     GLint dpy_scale_prog_texSize_loc;
+    GLint dpy_scale_prog_brightness_loc;
 
     GLuint dpy_vbo;
     uint32_t dpy_vbo_size;

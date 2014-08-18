@@ -38,6 +38,11 @@ extern QApplication *qt5App;
 extern QOpenGLContext *qt5GLContext;
 extern QSurfaceFormat qt5GLFormat;
 
+bool vigs_qt5_enabled(void)
+{
+    return qt5App != NULL;
+}
+
 void *vigs_qt5_display(void)
 {
     if (!qt5App) {

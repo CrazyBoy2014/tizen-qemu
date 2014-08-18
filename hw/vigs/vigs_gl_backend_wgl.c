@@ -29,6 +29,7 @@
 
 #include "vigs_gl_backend.h"
 #include "vigs_log.h"
+#include "vigs_qt5.h"
 #include <windows.h>
 #include <wingdi.h>
 #include <GL/gl.h>
@@ -455,6 +456,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     };
     const char *ext_str = NULL;
     struct vigs_gl_backend_wgl *gl_backend_wgl = NULL;
+    HGLRC qt5_ctx = NULL;
 
     vigs_win_class.cbSize = sizeof(WNDCLASSEXA);
     vigs_win_class.style = 0;
@@ -611,6 +613,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GL_GET_PROC(Uniform4fv, glUniform4fv);
     VIGS_GL_GET_PROC(UniformMatrix4fv, glUniformMatrix4fv);
     VIGS_GL_GET_PROC(Uniform2fv, glUniform2fv);
+    VIGS_GL_GET_PROC(Uniform1f, glUniform1f);
 
     VIGS_GL_GET_PROC_OPTIONAL(MapBufferRange, glMapBufferRange);
 
@@ -652,6 +655,14 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     DestroyWindow(tmp_win);
     tmp_win = NULL;
 
+    if (vigs_qt5_enabled()) {
+        qt5_ctx =
+            (HGLRC)vigs_qt5_gl_context_create(gl_backend_wgl->base.is_gl_2);
+        if (!qt5_ctx) {   
+            goto fail;
+        }
+    }
+
     gl_backend_wgl->win = CreateWindow(VIGS_WGL_WIN_CLASS, "VIGSWin",
                                        WS_DISABLED | WS_POPUP,
                                        0, 0, 1, 1, NULL, NULL, 0, 0);
@@ -687,7 +698,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     }
 
     if (!vigs_gl_backend_wgl_create_context(gl_backend_wgl,
-                                            NULL,
+                                            qt5_ctx,
                                             &gl_backend_wgl->ctx)) {
         goto fail;
     }

@@ -452,7 +452,7 @@ static int vigs_device_init(PCIDevice *dev)
         goto fail;
     }
 
-    if (vigs_qt5_display()) {
+    if (vigs_qt5_enabled()) {
         s->server = vigs_onscreen_server_create(memory_region_get_ram_ptr(&s->vram_bar),
                                                 memory_region_get_ram_ptr(&s->ram_bar),
                                                 &vigs_dpy_ops,

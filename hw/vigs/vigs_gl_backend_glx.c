@@ -198,7 +198,7 @@ static GLXFBConfig vigs_gl_backend_glx_get_config(struct vigs_gl_backend_glx *gl
     GLXFBConfig *glx_configs;
     GLXFBConfig best_config = NULL;
 
-    if (vigs_qt5_display()) {
+    if (vigs_qt5_enabled()) {
         int config_attribs[] =
         {
             GLX_FBCONFIG_ID, 0,
@@ -385,7 +385,7 @@ static void vigs_gl_backend_glx_destroy(struct vigs_backend *backend)
         gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
                                           gl_backend_glx->read_pixels_sfc);
     }
-    if (!vigs_qt5_display() && gl_backend_glx->ctx) {
+    if (!vigs_qt5_enabled() && gl_backend_glx->ctx) {
         gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
                                           gl_backend_glx->ctx);
     }
@@ -499,6 +499,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GL_GET_PROC(Uniform4fv, glUniform4fv);
     VIGS_GL_GET_PROC(UniformMatrix4fv, glUniformMatrix4fv);
     VIGS_GL_GET_PROC(Uniform2fv, glUniform2fv);
+    VIGS_GL_GET_PROC(Uniform1f, glUniform1f);
 
     VIGS_GL_GET_PROC_OPTIONAL(MapBufferRange, glMapBufferRange);
 
@@ -534,7 +535,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
         VIGS_GL_GET_PROC(DeleteVertexArrays, glDeleteVertexArrays);
     }
 
-    if (vigs_qt5_display()) {
+    if (vigs_qt5_enabled()) {
         gl_backend_glx->ctx =
             (GLXContext)vigs_qt5_gl_context_create(gl_backend_glx->base.is_gl_2);
 
@@ -603,7 +604,7 @@ fail2:
         gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
                                           gl_backend_glx->read_pixels_sfc);
     }
-    if (!vigs_qt5_display() && gl_backend_glx->ctx) {
+    if (!vigs_qt5_enabled() && gl_backend_glx->ctx) {
         gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
                                           gl_backend_glx->ctx);
     }
