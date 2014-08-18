@@ -110,6 +110,15 @@ void maru_qt5_display_early_init(void)
 #endif
 }
 
+void maru_qt5_display_quit(void)
+{
+    if (qt5_console) {
+        g_free(qt5_console);
+        qt5_console = NULL;
+    }
+    qt5_destroy();
+}
+
 void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
 {
     int i;
@@ -141,6 +150,7 @@ void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
         register_displaychangelistener(&qt5_console[i].dcl);
         qt5_console[i].idx = i;
     }
+    mdcl->fini = maru_qt5_display_quit;
 
     if (full_screen) {
         // TODO

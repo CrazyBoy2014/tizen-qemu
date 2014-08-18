@@ -117,6 +117,14 @@ void qt5_skin_init(void)
     mainwindow->startSwapper();
 }
 
+void qt5_destroy()
+{
+    qDebug("qt5 destroy");
+    delete uiInfo;
+    mainwindow->closeController();
+    /* TODO : destroy mainwindow and qt5App */
+}
+
 void qt5_early_prepare(void)
 {
     Q_INIT_RESOURCE(resource);
