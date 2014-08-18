@@ -81,7 +81,12 @@ void *vigs_qt5_gl_context_create(bool is_gl2)
 
     if (!is_gl2) {
         format.setMajorVersion(3);
+#ifdef CONFIG_DARWIN
+        format.setMinorVersion(2);
+        format.setProfile(QSurfaceFormat::CoreProfile);
+#else
         format.setMinorVersion(1);
+#endif
     }
 
     qt5GLContext->setScreen(QGuiApplication::primaryScreen());

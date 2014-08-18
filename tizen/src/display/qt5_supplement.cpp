@@ -113,6 +113,8 @@ void qt5_skin_init(void)
     mainwindow->show();
 
     mainwindow->openController(0);
+
+    mainwindow->startSwapper();
 }
 
 void qt5_early_prepare(void)

@@ -132,7 +132,10 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     connect(swapperThread, &QThread::finished, swapper, &QObject::deleteLater);
 
     swapperThread->start();
+}
 
+void MainWindow::startSwapper()
+{
     QMetaObject::invokeMethod(swapper, "display", Qt::QueuedConnection);
 }
 

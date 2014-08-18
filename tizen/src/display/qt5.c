@@ -97,9 +97,17 @@ static const DisplayChangeListenerOps dcl_ops = {
     .dpy_cursor_define = qt5_mouse_define,
 };
 
+#ifdef CONFIG_DARWIN
+void ns_run_in_event_loop(void (*func)());
+#endif
+
 void maru_qt5_display_early_init(void)
 {
+#ifdef CONFIG_DARWIN
+    ns_run_in_event_loop(&qt5_early_prepare);
+#else
     qt5_early_prepare();
+#endif
 }
 
 void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
@@ -112,7 +120,11 @@ void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
 #endif
 
     // prepare gui
+#ifdef CONFIG_DARWIN
+    ns_run_in_event_loop(&qt5_prepare);
+#else
     qt5_prepare();
+#endif
 
     for (i = 0;; i++) {
         QemuConsole *con = qemu_console_lookup_by_index(i);
