@@ -2098,7 +2098,10 @@ if test "$qt" != "no"; then
             libs_softmmu="$qt_libs $libs_softmmu"
             qt_cflags_private=`pkg-config --modversion Qt5Gui`
             qt_cflags_private=`pkg-config --cflags Qt5Gui | sed "s,QtGui,QtGui/$qt_cflags_private/QtGui,g"`
-            qt_cflags="$qt_cflags $qt_cflags_private -fPIC"
+            qt_cflags="$qt_cflags $qt_cflags_private"
+            if test "$mingw32" = "no" ; then
+                qt_cflags="$qt_cflags -fPIC"
+            fi
             qt="yes"
         elif test "$qt" = "yes"; then
             feature_not_found "qt" "Install qt devel"
