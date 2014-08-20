@@ -38,7 +38,8 @@ SkinKeyItem::SkinKeyItem(QImage pressedImg, HardwareKey *key, QGraphicsItem *par
     hoverColor = Qt::white; // TODO:
     pen.setColor(Qt::transparent);
 
-    setToolTip(key->tooltip);
+    setToolTip("<span style=background-color:white><font color=black>"
+        + key->tooltip + "</font></span>");
 
     setAcceptHoverEvents(true);
 }

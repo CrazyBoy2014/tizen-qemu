@@ -75,7 +75,7 @@ void qt5_skin_init(void)
     uiInfo->resolution.setHeight(get_emul_resolution_height());
     uiInfo->basePort = get_emul_vm_base_port() + 1;
 
-    uiInfo->skinPath = get_emul_skin_path();
+    uiInfo->skinPath = QDir(get_emul_skin_path()).canonicalPath();
     if (uiInfo->skinPath.endsWith(QDir::separator()) == false) {
         uiInfo->skinPath += QDir::separator();
     }
@@ -122,9 +122,10 @@ void qt5_skin_init(void)
 void qt5_destroy()
 {
     qDebug("qt5 destroy");
+
+    /* TODO : destroy mainwindow and qt5App, close controller */
+
     delete uiInfo;
-    mainwindow->closeController();
-    /* TODO : destroy mainwindow and qt5App */
 }
 
 void qt5_early_prepare(void)
