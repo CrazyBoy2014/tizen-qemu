@@ -292,7 +292,7 @@ MainWindow::~MainWindow()
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     int r = QMessageBox::warning(this,
-                                 "Warning!",
+                                 "Emulator",
                                  "Do you really want to quit this program?",
                                  QMessageBox::Yes | QMessageBox::Default,
                                  QMessageBox::No);
