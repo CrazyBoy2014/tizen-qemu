@@ -72,6 +72,10 @@ public slots:
     void slotClose();
     void slotPwkeyRelease();
 
+protected:
+    void createItems();
+    bool eventFilter(QObject *obj, QEvent *event);
+
 private:
     QTimer *longPressTimer;
     DetailedInfoDialog *infoDialog;

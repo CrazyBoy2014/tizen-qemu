@@ -37,7 +37,7 @@ extern char tizen_target_img_path[]; //TODO: not legacy
 DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     QDialog(parent)
 {
-    MainWindow *win = ((MainWindow *)this->parent());
+    MainWindow *win = ((MainWindow *)parent);
 
     setWindowTitle("Detailed Info");
 
