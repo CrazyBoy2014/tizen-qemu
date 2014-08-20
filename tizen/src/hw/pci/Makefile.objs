@@ -10,6 +10,7 @@ obj-y += maru_camera_linux_pci.o
 LIBS += -lv4l2 -lv4lconvert
 endif
 ifdef CONFIG_WIN32
+obj-y += maru_dxva2_plugin.o
 obj-y += maru_camera_win32_pci.o
 LIBS += -lole32 -loleaut32 -luuid -lstrmiids
 endif
@@ -23,3 +24,4 @@ endif
 
 maru_brillcodec.o-cflags := $(LIBAV_CFLAGS)
 maru_brillcodec_device.o-cflags := $(LIBAV_CFLAGS)
+maru_dxva2_plugin.o-cflags := $(LIBAV_CFLAGS)

@@ -28,7 +28,13 @@
  *
  */
 
+//FIXME
+//#define CONFIG_VAAPI
+//#define CONFIG_DXVA2
+
+#ifdef CONFIG_VAAPI
 #include "dlfcn.h"
+#endif
 
 #include "qemu/main-loop.h"
 #include "hw/pci/pci.h"
@@ -46,6 +52,10 @@ MULTI_DEBUG_CHANNEL(qemu, brillcodec);
 #define CODEC_VERSION               2
 #define CODEC_REG_SIZE              (256)
 #define DEFAULT_WORKER_THREAD_CNT   8
+
+#ifdef CONFIG_DXVA2
+extern CodecPlugin dxva_plugin;
+#endif
 
 enum codec_io_cmd {
     CODEC_CMD_API_INDEX             = 0x28,
@@ -244,9 +254,6 @@ static const MemoryRegionOps maru_brill_codec_mmio_ops = {
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
-//FIXME
-#define CONFIG_VAAPI
-
 #ifdef CONFIG_VAAPI
 static CodecPlugin *vaapi_probe(void) {
     // FIXME: probing...
@@ -263,6 +270,16 @@ static CodecPlugin *vaapi_probe(void) {
     return plugin;
 }
 #endif
+#ifdef CONFIG_DXVA2
+static CodecPlugin *dxva2_probe(void) {
+    CodecPlugin *plugin = NULL;
+
+    plugin = &dxva_plugin;
+
+    return plugin;
+}
+#endif
+
 
 static int maru_brill_codec_initfn(PCIDevice *dev)
 {
@@ -295,6 +312,11 @@ static int maru_brill_codec_initfn(PCIDevice *dev)
 #ifdef CONFIG_VAAPI
     if ((s->hwaccel_plugin = vaapi_probe())) {
         INFO("VA-API extension is enabled.\n");
+    }
+#endif
+#ifdef CONFIG_DXVA2
+    if ((s->hwaccel_plugin = dxva2_probe())) {
+        INFO("DXVA2 extension is enabled.\n");
     }
 #endif
 
