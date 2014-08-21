@@ -647,7 +647,7 @@ void yagl_host_glBeginQuery(GLenum target,
     GLuint id);
 void yagl_host_glEndQuery(GLenum target);
 GLboolean yagl_host_glGetQueryObjectuiv(GLuint id,
-    GLuint *result);
+    GLenum pname, GLuint *result);
 void yagl_host_glGenSamplers(const GLuint *samplers, int32_t samplers_count);
 void yagl_host_glBindSampler(GLuint unit,
     GLuint sampler);

@@ -2834,15 +2834,19 @@ void yagl_host_glEndQuery(GLenum target)
 }
 
 GLboolean yagl_host_glGetQueryObjectuiv(GLuint id,
-    GLuint *result)
+    GLenum pname, GLuint *result)
 {
     GLuint obj = yagl_gles_object_get(id);
     GLuint tmp = 0;
 
-    gles_api_ts->driver->GetQueryObjectuiv(obj, GL_QUERY_RESULT_AVAILABLE, &tmp);
-
-    if (tmp) {
+    if (pname == GL_QUERY_RESULT_AVAILABLE) {
+        gles_api_ts->driver->GetQueryObjectuiv(obj, GL_QUERY_RESULT_AVAILABLE, &tmp);
+        if (tmp) {
+            gles_api_ts->driver->GetQueryObjectuiv(obj, GL_QUERY_RESULT, result);
+        }
+    } else {
         gles_api_ts->driver->GetQueryObjectuiv(obj, GL_QUERY_RESULT, result);
+        tmp = GL_TRUE;
     }
 
     return tmp;

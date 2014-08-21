@@ -3135,13 +3135,15 @@ static void yagl_func_glEndQuery(struct yagl_transport *t)
 static void yagl_func_glGetQueryObjectuiv(struct yagl_transport *t)
 {
     GLuint id;
+    GLenum pname;
     GLuint *result;
     GLboolean *retval;
     id = yagl_transport_get_out_GLuint(t);
+    pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_in_arg(t, (void**)&result);
     yagl_transport_get_in_arg(t, (void**)&retval);
-    YAGL_LOG_FUNC_ENTER_SPLIT2(glGetQueryObjectuiv, GLuint, void*, id, result);
-    *retval = yagl_host_glGetQueryObjectuiv(id, result);
+    YAGL_LOG_FUNC_ENTER_SPLIT3(glGetQueryObjectuiv, GLuint, GLenum, void*, id, pname, result);
+    *retval = yagl_host_glGetQueryObjectuiv(id, pname, result);
     YAGL_LOG_FUNC_EXIT_SPLIT(GLboolean, *retval);
 }
 
