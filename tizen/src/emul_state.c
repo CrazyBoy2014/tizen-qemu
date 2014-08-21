@@ -37,8 +37,11 @@
 #if defined(CONFIG_LINUX)
 #include <X11/XKBlib.h>
 extern bool kvm_allowed;
-#elif defined (CONFIG_WIN32)
+#elif defined(CONFIG_WIN32)
 #include <windows.h>
+extern int hax_enabled(void);
+#elif defined(CONFIG_DARWIN)
+extern int hax_enabled(void);
 #endif
 
 DECLARE_DEBUG_CHANNEL(emul_state);
@@ -375,7 +378,7 @@ bool get_emul_cpu_accel(void)
 #ifdef CONFIG_LINUX
     return kvm_allowed;
 #else
-    // TODO: hax_enabled;
+    return hax_enabled();
 #endif
 
     return false;
