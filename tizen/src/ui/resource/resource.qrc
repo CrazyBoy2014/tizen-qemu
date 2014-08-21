@@ -1,24 +1,4 @@
 <RCC>
-    <qresource prefix="/skins">
-        <file>wearable-320x320-1btn/default_0.png</file>
-        <file>wearable-320x320-1btn/default_0_p.png</file>
-        <file>wearable-320x320-1btn/default_180.png</file>
-        <file>wearable-320x320-1btn/default_180_p.png</file>
-        <file>wearable-320x320-1btn/default_L90.png</file>
-        <file>wearable-320x320-1btn/default_L90_p.png</file>
-        <file>wearable-320x320-1btn/default_R90.png</file>
-        <file>wearable-320x320-1btn/default_R90_p.png</file>
-        <file>wearable-320x320-1btn/layout.qml</file>
-        <file>mobile-720x1280-3btn/default_0.png</file>
-        <file>mobile-720x1280-3btn/default_0_p.png</file>
-        <file>mobile-720x1280-3btn/default_180.png</file>
-        <file>mobile-720x1280-3btn/default_180_p.png</file>
-        <file>mobile-720x1280-3btn/default_L90.png</file>
-        <file>mobile-720x1280-3btn/default_L90_p.png</file>
-        <file>mobile-720x1280-3btn/default_R90.png</file>
-        <file>mobile-720x1280-3btn/default_R90_p.png</file>
-        <file>mobile-720x1280-3btn/layout.qml</file>
-    </qresource>
     <qresource prefix="/">
         <file>about.png</file>
         <file>icons/emulator_icon.ico</file>

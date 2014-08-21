@@ -79,6 +79,7 @@ void qt5_skin_init(void)
     if (uiInfo->skinPath.endsWith(QDir::separator()) == false) {
         uiInfo->skinPath += QDir::separator();
     }
+
     QSettings skinInfo(uiInfo->skinPath + "info.ini", QSettings::IniFormat);
     QString skinName = skinInfo.value("skin.name").toString();
     if (skinName.isEmpty() == true) {
