@@ -98,7 +98,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     /* scene */
     QGraphicsScene* skinScene = new QGraphicsScene(this);
-    //skinScene->setBackgroundBrush(Qt::black);
+    skinScene->setBackgroundBrush(Qt::black);
 
     /* view */
     skinView = new SkinView(skinScene, this);
@@ -292,7 +292,7 @@ MainWindow::~MainWindow()
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     int r = QMessageBox::warning(this,
-                                 "Warning!",
+                                 "Emulator",
                                  "Do you really want to quit this program?",
                                  QMessageBox::Yes | QMessageBox::Default,
                                  QMessageBox::No);

@@ -47,10 +47,12 @@ ContextMenu::ContextMenu(QWidget *parent) :
 
     addSeparator();
 
+#if 0
     /* Always On Top menu */
     action = addAction("&Always on Top");
     action->setCheckable(true);
     connect(action, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
+#endif
 
     /* = Rotate menu = */
     if (win->uiInfo->formList.count() > 1) {
@@ -124,8 +126,6 @@ ContextMenu::ContextMenu(QWidget *parent) :
     action->setChecked(true);
     /* ============== */
 
-    addSeparator();
-
     /* = Controller menu = */
     QMenu *controllerMenu = NULL;
     if (win->uiInfo->controllerList.isEmpty() == false) {
@@ -142,6 +142,8 @@ ContextMenu::ContextMenu(QWidget *parent) :
             connect(action, SIGNAL(triggered()), controllerMapper, SLOT(map()));
         }
     }
+
+    addSeparator();
 
     /* = Advanced menu = */
     QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Ad&vanced");
@@ -240,7 +242,7 @@ void ContextMenu::slotShell()
         QString msg = "SDB is not ready.\nPlease wait until the emulator is completely boot up.";
         QMessageBox *msgBox = new QMessageBox();
         msgBox->setAttribute(Qt::WA_DeleteOnClose);
-        msgBox->setWindowTitle("Info");
+        msgBox->setWindowTitle("Emulator");
         msgBox->setText(msg);
         msgBox->setModal(false);
         msgBox->show();
@@ -266,7 +268,7 @@ void ContextMenu::slotShell()
         QString msg = "SDB file does not exist : " + fileInfo.absoluteFilePath();
         QMessageBox *msgBox = new QMessageBox();
         msgBox->setAttribute(Qt::WA_DeleteOnClose);
-        msgBox->setWindowTitle("Error");
+        msgBox->setWindowTitle("Emulator");
         msgBox->setText(msg);
         msgBox->setModal(false);
         msgBox->show();
@@ -297,7 +299,7 @@ void ContextMenu::slotShell()
         QString msg = "Fail to open Shell : " + error;
         QMessageBox *msgBox = new QMessageBox();
         msgBox->setAttribute(Qt::WA_DeleteOnClose);
-        msgBox->setWindowTitle("Fail");
+        msgBox->setWindowTitle("Emulator");
         msgBox->setText(msg);
         msgBox->setModal(false);
         msgBox->show();
