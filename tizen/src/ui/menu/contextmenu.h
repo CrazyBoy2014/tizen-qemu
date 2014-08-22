@@ -77,9 +77,10 @@ protected:
     bool eventFilter(QObject *obj, QEvent *event);
 
 private:
-    QTimer *longPressTimer;
+    QString vmName;
     DetailedInfoDialog *infoDialog;
     AboutDialog *aboutDialog;
+    QTimer *longPressTimer;
 
     QSignalMapper *rotateMapper;
     QSignalMapper *scaleMapper;

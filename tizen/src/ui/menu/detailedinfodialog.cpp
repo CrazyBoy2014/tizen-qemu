@@ -73,7 +73,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     item = new QTableWidgetItem(win->uiInfo->vmName);
     infoTable->setItem(index++, 1, item);
 
-    item = new QTableWidgetItem("Skin name");
+    item = new QTableWidgetItem("Skin Name");
     infoTable->setItem(index, 0, item);
     item = new QTableWidgetItem(win->uiInfo->skinName);
     infoTable->setItem(index++, 1, item);
@@ -130,7 +130,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     /* temp */
     item = new QTableWidgetItem("Logging Telnet Port");
     infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem(QString::number(win->uiInfo->basePort + 4));
+    item = new QTableWidgetItem(QString::number(get_emul_serial_port()));
     infoTable->setItem(index++, 1, item);
 
     int tableHeight = infoTable->horizontalHeader()->height();
