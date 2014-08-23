@@ -59,6 +59,9 @@ enum {
     MOUSE_WHEELUP = 4,
     MOUSE_WHEELDOWN = 5,
     MOUSE_MOVE = 6,
+    MOUSE_DOUBLECLICK = 7,
+    PS2_DOWN = 8,
+    PS2_UP = 9,
 };
 
 /* keep it consistent with emulator-skin definition */
@@ -98,6 +101,7 @@ typedef  struct EmulatorConfigInfo {
     const char *file_sharing_path;
     const char *vm_ram_size;
     /* add here */
+    int serial_port;
 } EmulatorConfigInfo;
 
 typedef struct EmulatorConfigState {
@@ -152,6 +156,7 @@ int get_emul_max_touch_point(void);
 int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
+int get_emul_serial_port(void);
 char* get_emul_vm_name(void);
 char* get_emul_skin_path(void);
 bool get_emul_gpu_accel(void);
