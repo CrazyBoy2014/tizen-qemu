@@ -138,7 +138,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
             tableHeight += infoTable->rowHeight(i);
     }
 
-    infoTable->setMinimumWidth(450);
+    infoTable->setMinimumWidth(500);
     infoTable->setMinimumHeight(tableHeight + 2/*border*/);
     upsideLayout->addWidget(infoTable);
 

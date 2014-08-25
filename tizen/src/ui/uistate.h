@@ -46,6 +46,7 @@ public:
 
     int formAngle;
     int formScale; /* percentage */
+
     ControllerWidget *activatedCon;
 };
 

@@ -78,8 +78,8 @@ AboutDialog::AboutDialog(QWidget *parent) :
 
     QString aboutText = QString(SDK_NAME) + "<p>"
         + "Version : " + version + "<br>"
-        + "Build Date : " + QString(build_date) + "<br>"
-        + "SDK Snapshot Name : " + SnapshotName + "<p><br>"
+        + "Snapshot : " + SnapshotName + "<br>"
+        + "Build Date : " + QString(build_date) + "<p><br>"
         + "Visit " + URL_TIZEN_ORG;
 
     QLabel *textLabel = new QLabel(this);

@@ -12,5 +12,6 @@
         <file>icons/control_panel.png</file>
         <file>icons/detailed_info.png</file>
         <file>icons/screen_shot.png</file>
+        <file>icons/host_keyboard.png</file>
     </qresource>
 </RCC>

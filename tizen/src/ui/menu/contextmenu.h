@@ -60,12 +60,13 @@ signals:
 
 public slots:
     void slotDetailedInfo();
-    void slotTopMost(bool check);
+    void slotTopMost(bool on);
     void slotRotate(int angle);
     void slotScale(int scale);
     void slotController(int index);
     void slotShell();
     void slotControlPanel();
+    void slotHostKeyboard(bool on);
     void slotAbout();
     void slotForceClose();
     void slotForceCloseSelected(QAbstractButton *);
