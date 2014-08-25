@@ -164,10 +164,24 @@ void ContextMenu::createItems() {
     // TODO:
 #endif
 
+    /* = Host Keyboard menu = */
+    QMenu *keyboardMenu = advancedMenu->addMenu(
+        QIcon(QPixmap(":/icons/host_keyboard.png")), "&Host Keyboard");
+    QActionGroup *keyboardGroup = new QActionGroup(this);
+
+    action = keyboardMenu->addAction("On");
+    action->setActionGroup(keyboardGroup);
+    action->setCheckable(true);
+    connect(action, SIGNAL(toggled(bool)), this, SLOT(slotHostKeyboard(bool)));
+
+    action = keyboardMenu->addAction("Off");
+    action->setActionGroup(keyboardGroup);
+    action->setCheckable(true);
+    action->setChecked(true);
+
     advancedMenu->addSeparator();
 
     /* Advanced > About menu */
-    aboutDialog = new AboutDialog(win);
     action = advancedMenu->addAction("&About");
     action->setIcon(QIcon(QPixmap(":/icons/about.png")));
     connect(action, SIGNAL(triggered()), this, SLOT(slotAbout()));
@@ -226,12 +240,12 @@ void ContextMenu::slotDetailedInfo()
     infoDialog->show();
 }
 
-void ContextMenu::slotTopMost(bool check)
+void ContextMenu::slotTopMost(bool on)
 {
-    qDebug("stays on top : %s", check? "true" : "false");
+    qDebug("stays on top : %s", on? "on" : "off");
 
     QWidget *win = ((QWidget *)this->parent());
-    if (check == true) {
+    if (on == true) {
         win->setWindowFlags(win->windowFlags() | Qt::WindowStaysOnTopHint);
     } else {
         win->setWindowFlags(win->windowFlags() & ~(Qt::WindowStaysOnTopHint));
@@ -395,6 +409,13 @@ void ContextMenu::slotControlPanel()
 
         return;
     }
+}
+
+void ContextMenu::slotHostKeyboard(bool on)
+{
+    qDebug("host keyboard : %s", on? "on" : "off");
+
+    do_host_kbd_enable(on);
 }
 
 void ContextMenu::slotAbout()
