@@ -304,7 +304,7 @@ static void vaapi_extract(void *dst, void *opaque, size_t size)
         memcpy(dst, dc->data_buffer, dc->len_data_buffer);
     }
     if (dc->frame) {
-        extract(dc->frame, dst + OFFSET_PICTURE_BUFFER, size - OFFSET_PICTURE_BUFFER);
+        extract(dc->frame, dst + dc->picture_buffer_offset, size - dc->picture_buffer_offset);
     }
 }
 
