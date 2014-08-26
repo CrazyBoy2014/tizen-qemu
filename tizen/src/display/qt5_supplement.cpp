@@ -63,7 +63,8 @@ static UIInformation *uiInfo;
 void qt5_skin_init(void)
 {
     qDebug() << "* Qt version :" << QT_VERSION_STR;
-    qDebug() << "* working directory :" << QDir::currentPath();
+    qDebug() << "* working path :" << QDir::currentPath();
+    qDebug() << "* binary path :" << QCoreApplication::applicationDirPath();
 
     uiInfo = new UIInformation();
 
@@ -73,7 +74,7 @@ void qt5_skin_init(void)
     uiInfo->vmName = QString(get_emul_vm_name()).trimmed();
     uiInfo->resolution.setWidth(get_emul_resolution_width());
     uiInfo->resolution.setHeight(get_emul_resolution_height());
-    uiInfo->basePort = get_emul_vm_base_port() + 1;
+    uiInfo->basePort = get_emul_vm_base_port();
 
     uiInfo->skinPath = QDir(get_emul_skin_path()).canonicalPath();
     if (uiInfo->skinPath.endsWith(QDir::separator()) == false) {
