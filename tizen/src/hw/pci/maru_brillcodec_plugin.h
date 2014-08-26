@@ -38,8 +38,10 @@
 typedef struct DataContainer {
     void *data_buffer;
     size_t len_data_buffer;
+    size_t picture_buffer_offset;
 
     AVFrame *frame;
+    enum AVPixelFormat pix_fmt;
 } DataContainer;
 
 typedef struct DataHandler {
