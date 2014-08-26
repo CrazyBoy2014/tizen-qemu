@@ -2087,7 +2087,7 @@ typedef void (APIENTRYP PFNGLMULTITEXCOORD4SVARBPROC) (GLenum target, const GLsh
 #endif  /* GL_GLEXT_LEGACY */
 
 
-
+#ifdef GL_ARB_shader_objects
 #if GL_ARB_shader_objects
 
 #ifndef GL_MESA_shader_debug
@@ -2106,7 +2106,7 @@ GLAPI GLsizei GLAPIENTRY glGetDebugLogLengthMESA (GLhandleARB obj, GLenum logTyp
 #endif /* GL_MESA_shader_debug */
 
 #endif /* GL_ARB_shader_objects */
-
+#endif
 
 /*
  * ???. GL_MESA_packed_depth_stencil
