@@ -309,7 +309,7 @@ void ContextMenu::slotShell()
 
 #ifdef CONFIG_WIN32
     command = "cmd.exe";
-    arguments << "/c start" << sdbPath << "-s" << sdbSerialName << "shell";
+    arguments << "/c" << "start" << sdbPath << "sdb" << "-s" << sdbSerialName << "shell";
 #elif defined CONFIG_DARWIN
     command = QCoreApplication::applicationDirPath() + "/sdbscript";
     arguments << sdbSerialName;
