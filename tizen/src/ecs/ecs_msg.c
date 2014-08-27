@@ -287,7 +287,7 @@ bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg)
     }
     //TRACE(">> count= %d", ++ijcount);
 
-    TRACE(">> header = cmd = %s, length = %d, action=%d, group=%d, data= %s\n", cmd, length,
+    TRACE(">> injector_req: header = cmd = %s, length = %d, action=%d, group=%d, data= %s\n", cmd, length,
             action, group, msg->data.data);
 
     /*SD CARD msg process*/
@@ -478,7 +478,7 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         memcpy(data, msg->data.data, msg->data.len);
     }
 
-    TRACE(">> header = cmd = %s, length = %d, action=%d, group=%d\n", cmd, length,
+    TRACE(">> device_req: header = cmd = %s, length = %d, action=%d, group=%d\n", cmd, length,
             action, group);
 
     if (!strcmp(cmd, MSG_TYPE_SENSOR)) {
@@ -610,8 +610,7 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         msgproc_device_ans(ccli, cmd, true, vmname);
     } else if (!strcmp(cmd, "nfc")) {
         if (group == MSG_GROUP_STATUS) {
-            //TODO:
-            INFO("get nfc data: do nothing\n");
+            get_nfc_data();
         } else {
             if (data != NULL) {
                 send_to_nfc(ccli->client_id, ccli->client_type, data, msg->data.len);
