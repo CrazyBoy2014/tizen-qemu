@@ -31,10 +31,16 @@
 #define SKINVIEW_H
 
 #include <QGraphicsView>
+#include <QMap>
 
 extern "C" {
 void virtio_keyboard_event(int keycode);
 }
+
+enum KbdLedState {
+    OFF,
+    ON
+};
 
 class SkinView : public QGraphicsView
 {
@@ -54,14 +60,21 @@ protected:
     void keyReleaseEvent(QKeyEvent *event);
     void focusOutEvent(QFocusEvent *event);
     void autoKeyRelease(void);
-    bool isSpecialKey(QKeyEvent *event);
+    bool isSpecialKey(int keyCode);
+    int keyCodeOperation(QKeyEvent *event, int keyCode);
 
     QPoint grabWinPos;
     QPoint grabPos;
     QList<int> keyCodeList;
+    QMap<int, int> keyMap;
+    QMap<int, int> keypadMap;
+    bool numLockState;
+    bool capsLockState;
 
 private:
     void createItems();
+    void createKeyMap();
+    void createKeypadMap();
 };
 
 #endif // SKINVIEW_H
