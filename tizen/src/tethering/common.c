@@ -27,6 +27,7 @@
  * - S-Core Co., Ltd
  *
  */
+
 #ifndef __WIN32
 #include <sys/ioctl.h>
 #else
@@ -43,7 +44,6 @@
 #include "common.h"
 #include "sensor.h"
 #include "touch.h"
-// #include "display.h"
 #include "emul_state.h"
 #include "ecs/ecs_tethering.h"
 #include "genmsg/tethering.pb-c.h"
@@ -63,20 +63,17 @@ MULTI_DEBUG_CHANNEL(tizen, app_tethering);
 #define SEND_BUF_MAX_SIZE 4096
 static const char *loopback = "127.0.0.1";
 
+enum connection_type {
+    NONE = 0,
+    USB,
+    WIFI,
+};
+
 typedef struct tethering_recv_buf {
     uint32_t len;
     uint32_t stack_size;
     char data[MSG_BUF_SIZE];
 } tethering_recv_buf;
-
-#if 0
-typedef struct input_device_list {
-    int type;
-    void *opaque;
-
-    QTAILQ_ENTRY(input_device_list) node;
-} input_device_list;
-#endif
 
 typedef struct _TetheringState {
     int fd;
@@ -87,6 +84,7 @@ typedef struct _TetheringState {
 
     // connection state
     int status;
+    int type;
 
     // receiver handling thread
     QemuThread thread;
@@ -100,41 +98,14 @@ typedef struct _TetheringState {
 
 } TetheringState;
 
-static TetheringState *tethering_client;
+static TetheringState *tethering_client = NULL;
 static tethering_recv_buf recv_buf;
-// static bool app_state = false;
 
 static void end_tethering_socket(int sockfd);
 static void set_tethering_connection_status(int status);
 #if 0
 static void set_tethering_app_state(bool state);
 static bool get_tethering_app_state(void);
-#endif
-
-#if 0
-int add_input_device(void *opaque)
-{
-    input_device_list *elem = (input_device_list *)opaque;
-
-    if (!tethering_client) {
-        return -1;
-    }
-
-    QTAILQ_INSERT_TAIL(&tethering_client->device, elem, node);
-
-    return (tethering_client->device_node_cnt++);
-}
-
-int remove_input_device(void *opaque)
-{
-    if (!tethering_client) {
-        return -1;
-    }
-
-    QTAILQ_REMOVE(&tethering_client->device, opaque, node);
-
-    tethering_client->device_node_cnt--;
-}
 #endif
 
 // create master message
@@ -338,8 +309,7 @@ static bool send_set_event_status_msg(Tethering__EventType event_type,
 // message handlers
 static void msgproc_tethering_handshake_ans(Tethering__HandShakeAns *msg)
 {
-    // FIXME: handle handshake answer
-    //  ans = msg->result;
+    // handle handshake answer
 }
 
 static void msgproc_app_state_msg(Tethering__AppState *msg)
@@ -354,8 +324,6 @@ static void msgproc_app_state_msg(Tethering__AppState *msg)
         set_tethering_touch_status(status);
 
         disconnect_tethering_app();
-    } else {
-        // does nothing
     }
 }
 
@@ -373,15 +341,12 @@ static bool msgproc_tethering_event_msg(Tethering__EventMsg *msg)
                                 TETHERING__STATE__ENABLED);
 
         // TODO: check sensor device whether it exists or not
-        // set_tethering_sensor_status(ENABLED);
         set_tethering_sensor_status(TETHERING__STATE__ENABLED);
 
         if (is_emul_input_touch_enable()) {
             touch_status = TETHERING__STATE__ENABLED;
-            // set_tethering_touch_status(ENABLED);
         } else {
             touch_status = TETHERING__STATE__DISABLED;
-            // set_tethering_touch_status(DISABLED);
         }
         set_tethering_touch_status(touch_status);
 
@@ -481,28 +446,12 @@ static bool handle_tethering_msg_from_controller(char *data, int len)
     }
         break;
 
-#if 0
-    case TETHERING__TETHERING_MSG__TYPE__DISPLAY_MSG:
-    {
-        Tethering__DisplayMsg *msg = tethering->displaymsg;
-
-        TRACE("receive display_msg\n");
-        if (!msg) {
-            ret = false;
-        } else {
-            msgproc_tethering_display_msg(msg);
-        }
-    }
-        break;
-#endif
-
     default:
         TRACE("invalid type message\n");
         ret = false;
         break;
     }
 
-//    g_free(data);
     tethering__tethering_msg__free_unpacked(tethering, NULL);
     return ret;
 }
@@ -607,16 +556,13 @@ static void tethering_io_handler(void *opaque)
 static int start_tethering_socket(const char *ipaddress, int port)
 {
     struct sockaddr_in addr;
-
-    int sock = -1;
-    int ret = 0;
+    int sock = -1, ret = 0;
 
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port); // i.e. 1234
 
     INFO("server ip address: %s, port: %d\n", ipaddress, port);
     ret = inet_aton(ipaddress, &addr.sin_addr);
-
     if (ret == 0) {
         ERR("inet_aton failure\n");
         return -1;
@@ -738,14 +684,40 @@ int get_tethering_connection_status(void)
     int status = 0;
 
     if (!tethering_client) {
-        return -1;
+        INFO("tethering_client is null\n");
+        INFO("tetherging connection status: %d\n", status);
+        return DISCONNECTED;
     }
 
     qemu_mutex_lock(&tethering_client->mutex);
     status = tethering_client->status;
     qemu_mutex_unlock(&tethering_client->mutex);
 
+    INFO("tetherging connection status: %d\n", status);
+
     return status;
+}
+
+int get_tethering_connected_port(void)
+{
+	if (!tethering_client) {
+		ERR("tethering_client is null\n");
+		return 0;
+	}
+
+	ERR("connected port: %d\n", tethering_client->port);
+	return tethering_client->port;
+}
+
+const char *get_tethering_connected_ipaddr(void)
+{
+	if (!tethering_client) {
+		ERR("tethering client is null\n");
+		return NULL;
+	}
+
+	TRACE("connected ip address: %s\n", tethering_client->ipaddress);
+	return tethering_client->ipaddress;
 }
 
 static void set_tethering_connection_status(int status)
@@ -762,7 +734,6 @@ static void set_tethering_connection_status(int status)
 }
 
 static void *initialize_tethering_socket(void *opaque);
-// static void release_tethering_thread(void *opaque);
 
 int connect_tethering_app(const char *ipaddress, int port)
 {
@@ -778,22 +749,27 @@ int connect_tethering_app(const char *ipaddress, int port)
 
     if (ipaddress) {
         ipaddr_len = strlen(ipaddress);
+        client->type = WIFI;
     } else {
         ipaddr_len = strlen(loopback);
         ipaddress = loopback;
+        client->type = USB;
     }
 
     client->ipaddress = g_malloc0(ipaddr_len + 1);
     if (!client->ipaddress) {
+        ERR("failed to allocate ipaddress buffer\n");
         g_free(client);
         return -1;
     }
+
     g_strlcpy(client->ipaddress, ipaddress, ipaddr_len + 1);
+    INFO("connection info. ip %s, port %d type %d\n",
+        client->ipaddress, client->port, client->type);
 
     tethering_client = client;
 
     qemu_mutex_init(&tethering_client->mutex);
-
     qemu_thread_create(&tethering_client->thread, "tethering-io-thread",
             initialize_tethering_socket, client,
             QEMU_THREAD_DETACHED);
@@ -813,7 +789,7 @@ int disconnect_tethering_app(void)
 
     sock = tethering_client->fd;
     if (sock < 0) {
-        ERR("tethering socket is terminated or not ready\n");
+        ERR("tethering socket is already terminated or not ready\n");
         return -1;
     } else {
         send_emul_state_msg();
@@ -881,12 +857,3 @@ static void *initialize_tethering_socket(void *opaque)
 
     return client;
 }
-
-#if 0
-static void release_tethering_thread(void *opaque)
-{
-    TetheringState *client = (TetheringState *)opaque;
-
-    qemu_thread_join(&client->thread);
-}
-#endif
