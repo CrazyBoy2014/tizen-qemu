@@ -32,9 +32,7 @@
 
 #include <QGraphicsView>
 
-extern "C" {
-void virtio_keyboard_event(int keycode);
-}
+#include "keyboardhelper.h"
 
 class SkinView : public QGraphicsView
 {
@@ -53,12 +51,10 @@ protected:
     void keyPressEvent(QKeyEvent *event);
     void keyReleaseEvent(QKeyEvent *event);
     void focusOutEvent(QFocusEvent *event);
-    void autoKeyRelease(void);
-    bool isSpecialKey(QKeyEvent *event);
 
     QPoint grabWinPos;
     QPoint grabPos;
-    QList<int> keyCodeList;
+    KeyboardHelper *kbd;
 
 private:
     void createItems();
