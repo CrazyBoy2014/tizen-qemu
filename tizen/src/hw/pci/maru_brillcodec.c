@@ -676,6 +676,7 @@ int brillcodec_query_list (MaruBrillCodecState *s)
         memcpy(s->vaddr + size, codec_fmts, sizeof(codec_fmts));
         size += sizeof(codec_fmts);
 
+        TRACE("register %s %s\n", codec->name, codec->decode ? "decoder" : "encoder");
         codec = av_codec_next(codec);
     }
 
@@ -1103,6 +1104,7 @@ static bool codec_deinit(MaruBrillCodecState *s, int ctx_id, void *data_buf)
     }
 
     if (parserctx) {
+        INFO("close parser context\n");
         av_parser_close(parserctx);
         CONTEXT(s, ctx_id)->parser_ctx = NULL;
     }
@@ -1130,6 +1132,23 @@ static bool codec_flush_buffers(MaruBrillCodecState *s, int ctx_id, void *data_b
         ret = false;
     } else {
         TRACE("flush %d context of buffers.\n", ctx_id);
+        AVCodecParserContext *pctx = NULL;
+        uint8_t *poutbuf = NULL;
+        int poutbuf_size = 0;
+        int res = 0;
+
+        uint8_t p_inbuf[FF_INPUT_BUFFER_PADDING_SIZE];
+        int p_inbuf_size = FF_INPUT_BUFFER_PADDING_SIZE;
+
+        memset(&p_inbuf, 0x00, p_inbuf_size);
+
+        pctx = CONTEXT(s, ctx_id)->parser_ctx;
+        if (pctx) {
+            res = av_parser_parse2(pctx, avctx, &poutbuf, &poutbuf_size,
+                    p_inbuf, p_inbuf_size, -1, -1, -1);
+            INFO("before flush buffers, using parser. res: %d\n", res);
+        }
+
         avcodec_flush_buffers(avctx);
     }
 
@@ -1144,6 +1163,7 @@ static bool codec_decode_video2(MaruBrillCodecState *s, int ctx_id, void *data_b
 {
     AVCodecContext *avctx = NULL;
     AVFrame *picture = NULL;
+    AVCodecParserContext *pctx = NULL;
     AVPacket avpkt;
     int got_picture = 0, len = -1;
     uint8_t *inbuf = NULL;
@@ -1175,8 +1195,6 @@ static bool codec_decode_video2(MaruBrillCodecState *s, int ctx_id, void *data_b
     }
 
     av_init_packet(&avpkt);
-    avpkt.data = inbuf;
-    avpkt.size = inbuf_size;
 
     avctx = CONTEXT(s, ctx_id)->avctx;
     picture = CONTEXT(s, ctx_id)->frame;
@@ -1187,20 +1205,83 @@ static bool codec_decode_video2(MaruBrillCodecState *s, int ctx_id, void *data_b
     } else if (!picture) {
         ERR("decode_video. %d of AVFrame is NULL.\n", ctx_id);
     } else {
-        TRACE("decode_video. bitrate %d\n", avctx->bit_rate);
+        uint8_t *parser_outbuf;
+        int parser_outbuf_size = 0;
 
-        len =
-            avcodec_decode_video2(avctx, picture, &got_picture, &avpkt);
-        TRACE("decode_video. in_size %d len %d, frame_size %d\n", avpkt.size, len, got_picture);
+        uint8_t *parser_buf = inbuf;
+        int parser_buf_size = inbuf_size;
+
+        int ret = 0;
+        int64_t pts = 0, dts = 0, pos = 0;
+
+        pts = dts = idx;
+        pos = in_offset;
+
+        TRACE("decode_video. bitrate %d resolution(%dx%d)\n",
+            avctx->bit_rate, avctx->width, avctx->height);
+
+        pctx = CONTEXT(s, ctx_id)->parser_ctx;
+
+        do {
+            if (pctx) {
+                ret = av_parser_parse2(pctx, avctx, &parser_outbuf,
+                        &parser_outbuf_size, parser_buf, parser_buf_size,
+                        pts, dts, pos);
+
+                if (ret) {
+                    parser_buf_size -= ret;
+                    parser_buf += ret;
+                }
+
+                TRACE("after parsing ret: %d parser_outbuf_size %d parser_buf_size %d pts %lld\n",
+                    ret, parser_outbuf_size, parser_buf_size, pctx->pts);
+
+                /* if there is no output, we must break and wait for more data.
+                 * also the timestamp in the context is not updated.
+                 */
+                if (parser_outbuf_size == 0) {
+                    if (parser_buf_size > 0) {
+                        TRACE("parsing data have been left\n");
+                        continue;
+                    } else {
+                        TRACE("finish parsing data\n");
+                        break;
+                    }
+                }
+
+                avpkt.data = parser_outbuf;
+                avpkt.size = parser_outbuf_size;
+            } else {
+                avpkt.data = inbuf;
+                avpkt.size = inbuf_size;
+            }
+
+            len = avcodec_decode_video2(avctx, picture, &got_picture, &avpkt);
+            TRACE("decode_video. len %d, got_picture %d\n", len, got_picture);
+
+            if (!pctx) {
+                if (len == 0 && !got_picture) {
+                    ERR("decoding video didn't return any data! ctx_id %d len %d\n", ctx_id, len);
+                    break;
+                } else if (len < 0) {
+                    ERR("decoding video error! ctx_id %d len %d\n", ctx_id, len);
+                    break;
+                }
+                parser_buf_size -= len;
+                parser_buf += len;
+            } else {
+                if (len == 0) {
+                    ERR("decoding video didn't return any data! ctx_id %d len %d\n", ctx_id, len);
+                    got_picture = 0;
+                } else if (len < 0) {
+                    ERR("decoding video error! trying next ctx_id %d len %d\n", ctx_id, len);
+                }
+            }
+        } while (parser_buf_size > 0);
     }
 
     tempbuf_size =
         sizeof(len) + sizeof(got_picture) + sizeof(struct video_data);
-
-    if (len < 0) {
-        ERR("failed to decode video. ctx_id: %d, len: %d\n", ctx_id, len);
-        got_picture = 0;
-    }
 
     tempbuf = g_malloc(tempbuf_size);
     if (!tempbuf) {
@@ -1259,6 +1340,7 @@ static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_bu
 {
     AVCodecContext *avctx = NULL;
     AVFrame *picture = NULL;
+    AVCodecParserContext *pctx = NULL;
     AVPacket avpkt;
     int got_picture = 0, len = -1;
     uint8_t *inbuf = NULL;
@@ -1290,8 +1372,6 @@ static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_bu
     }
 
     av_init_packet(&avpkt);
-    avpkt.data = inbuf;
-    avpkt.size = inbuf_size;
 
     avctx = CONTEXT(s, ctx_id)->avctx;
     picture = CONTEXT(s, ctx_id)->frame;
@@ -1302,30 +1382,86 @@ static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_bu
     } else if (!picture) {
         ERR("decode_video. %d of AVFrame is NULL.\n", ctx_id);
     } else {
-        // in case of skipping frames
-        // picture->pict_type = -1;
+        uint8_t *parser_outbuf;
+        int parser_outbuf_size = 0;
 
-        TRACE("decode_video. bitrate %d\n", avctx->bit_rate);
-        // avctx->reordered_opaque = idx;
-        // picture->reordered_opaque = idx;
+        uint8_t *parser_buf = inbuf;
+        int parser_buf_size = inbuf_size;
 
-        len =
-            avcodec_decode_video2(avctx, picture, &got_picture, &avpkt);
-        TRACE("decode_video. in_size %d len %d, frame_size %d\n", avpkt.size, len, got_picture);
+        int ret = 0;
+        int64_t pts = 0, dts = 0, pos = 0;
+
+        pts = dts = idx;
+        pos = in_offset;
+
+        TRACE("decode_video. bitrate %d resolution(%dx%d)\n",
+            avctx->bit_rate, avctx->width, avctx->height);
+
+        pctx = CONTEXT(s, ctx_id)->parser_ctx;
+
+        do {
+            if (pctx) {
+                ret = av_parser_parse2(pctx, avctx, &parser_outbuf,
+                        &parser_outbuf_size, parser_buf, parser_buf_size,
+                        pts, dts, pos);
+
+                if (ret) {
+                    parser_buf_size -= ret;
+                    parser_buf += ret;
+                }
+
+                TRACE("after parsing ret: %d parser_outbuf_size %d parser_buf_size %d pts %lld\n",
+                    ret, parser_outbuf_size, parser_buf_size, pctx->pts);
+
+                /* if there is no output, we must break and wait for more data.
+                 * also the timestamp in the context is not updated.
+                 */
+                if (parser_outbuf_size == 0) {
+                    if (parser_buf_size > 0) {
+                        TRACE("parsing data have been left\n");
+                        continue;
+                    } else {
+                        TRACE("finish parsing data\n");
+                        break;
+                    }
+                }
+
+                avpkt.data = parser_outbuf;
+                avpkt.size = parser_outbuf_size;
+            } else {
+                avpkt.data = inbuf;
+                avpkt.size = inbuf_size;
+            }
+
+            len = avcodec_decode_video2(avctx, picture, &got_picture, &avpkt);
+            TRACE("decode_video. len %d, got_picture %d\n", len, got_picture);
+
+            if (!pctx) {
+                if (len == 0 && !got_picture) {
+                    ERR("decoding video didn't return any data! ctx_id %d len %d\n", ctx_id, len);
+                    break;
+                } else if (len < 0) {
+                    ERR("decoding video error! ctx_id %d len %d\n", ctx_id, len);
+                    break;
+                }
+                parser_buf_size -= len;
+                parser_buf += len;
+            } else {
+                if (len == 0) {
+                    ERR("decoding video didn't return any data! ctx_id %d len %d\n", ctx_id, len);
+                    got_picture = 0;
+                } else if (len < 0) {
+                    ERR("decoding video error! trying next ctx_id %d len %d\n", ctx_id, len);
+                }
+            }
+        } while (parser_buf_size > 0);
     }
 
-    tempbuf_size =
-            sizeof(len) + sizeof(got_picture) + sizeof(struct video_data);
-
-    if (len < 0) {
-        ERR("failed to decode video. ctx_id: %d, len: %d\n", ctx_id, len);
-        got_picture = 0;
-    }
+    tempbuf_size = sizeof(len) + sizeof(got_picture) + sizeof(struct video_data);
 
     tempbuf = g_malloc(tempbuf_size);
     if (!tempbuf) {
         ERR("failed to allocate decoded audio buffer\n");
-        // FIXME: how to handle this case?
     } else {
         struct video_data video;
 
@@ -1864,7 +2000,7 @@ static AVCodecParserContext *maru_brill_codec_parser_init(AVCodecContext *avctx)
     switch (avctx->codec_id) {
     case CODEC_ID_MPEG4:
     case CODEC_ID_VC1:
-        TRACE("not using parser.\n");
+        TRACE("not using parser\n");
         break;
     case CODEC_ID_H264:
         if (avctx->extradata_size == 0) {
@@ -1873,9 +2009,9 @@ static AVCodecParserContext *maru_brill_codec_parser_init(AVCodecContext *avctx)
         }
         break;
     default:
-        parser = av_parser_init (avctx->codec_id);
+        parser = av_parser_init(avctx->codec_id);
         if (parser) {
-            INFO("using parser. %d\n", avctx->codec_id);
+            INFO("using parser: %s\n", avctx->codec->name);
         }
         break;
     }
