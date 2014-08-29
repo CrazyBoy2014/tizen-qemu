@@ -199,6 +199,7 @@ echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 exec ./configure \
  --enable-werror \
+ --extra-ldflags=-Wl,--export-dynamic \
  --audio-drv-list=alsa \
  --disable-vnc \
  --disable-pie \
