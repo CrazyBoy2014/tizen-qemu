@@ -98,6 +98,7 @@ typedef  struct EmulatorConfigInfo {
     int ecs_port;
     char http_proxy_addr[MAX_ADDR_LEN];
     char http_proxy_port[MAX_PORT_LEN];
+    int spice_port;
     char *vm_name;
     /* add here */
     int serial_port;
@@ -146,6 +147,7 @@ int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
 int get_emul_serial_port(void);
+int get_emul_spice_port(void);
 
 int get_emulator_condition(void);
 short get_emul_rotation(void);
