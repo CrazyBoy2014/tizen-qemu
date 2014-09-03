@@ -44,8 +44,6 @@ static int hax_disabled = 1;
 
 int hax_support = -1;
 
-int ug_support = 0;
-
 /* Called after hax_init */
 int hax_enabled(void)
 {
@@ -169,9 +167,6 @@ static int hax_get_capability(struct hax_state *hax)
             dprint("NX feature is not enabled, which will cause HAX driver not working.\n");
         return -ENXIO;
     }
-
-    if (cap->winfo & HAX_CAP_UG)
-    	ug_support = 1;
 
     if (cap->wstatus & HAX_CAP_MEMQUOTA)
     {
@@ -649,12 +644,13 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
     struct hax_vcpu_state *vcpu = cpu->hax_vcpu;
     struct hax_tunnel *ht = vcpu->tunnel;
 
-    if (!ug_support && hax_vcpu_emulation_mode(env))
+    if (hax_vcpu_emulation_mode(env))
     {
         dprint("Trying to vcpu execute at eip:%lx\n", env->eip);
         return  HAX_EMUL_EXITLOOP;
     }
 
+    
     //hax_cpu_synchronize_state(env);
 
     do {
@@ -788,7 +784,7 @@ int hax_vcpu_exec(CPUArchState *env)
     struct hax_vcpu_state *vcpu;
     CPUState *cpu = ENV_GET_CPU(env);
 
-    if (!ug_support && cpu->hax_vcpu->emulation_state != HAX_EMULATE_STATE_NONE)
+    if (cpu->hax_vcpu->emulation_state != HAX_EMULATE_STATE_NONE)
         return 1;
 
     vcpu = cpu->hax_vcpu;
