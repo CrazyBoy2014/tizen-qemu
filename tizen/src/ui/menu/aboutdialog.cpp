@@ -34,7 +34,7 @@
 #define URL_TIZEN_ORG "<a href=\"https://developer.tizen.org\">https://developer.tizen.org</a>";
 
 AboutDialog::AboutDialog(QWidget *parent) :
-    QDialog(parent)
+    QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint)
 {
     setWindowTitle("About Emulator");
 
