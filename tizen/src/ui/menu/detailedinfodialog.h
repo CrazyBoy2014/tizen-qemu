@@ -30,6 +30,7 @@
 #ifndef DETAILEDINFODIALOG_H
 #define DETAILEDINFODIALOG_H
 
+#include <QtWidgets>
 #include <QDialog>
 
 class DetailedInfoDialog : public QDialog
@@ -42,6 +43,17 @@ public:
 
 protected:
     void showEvent(QShowEvent *event);
+
+public slots:
+    void slotDoubleClicked(int nRow, int nCol);
+
+private:
+    QVBoxLayout *baseLayout;
+    QHBoxLayout *upsideLayout;
+    QTableWidget *infoTable;
+    QTableWidgetItem *item;
+    QHBoxLayout *downsideLayout;
+    QPushButton *okBtn;
 };
 
 #endif // DETAILEDINFODIALOG_H
