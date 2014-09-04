@@ -77,6 +77,7 @@ int get_emul_resolution_height(void)
     return _emul_info.resolution_h;
 }
 
+
 /* sdl bits per pixel */
 void set_emul_sdl_bpp(int bpp)
 {
@@ -292,5 +293,26 @@ void set_emul_vm_name(char *vm_name)
 char* get_emul_vm_name(void)
 {
     return _emul_info.vm_name;
+}
+
+/* emualtor http proxy */
+void set_emul_http_proxy_addr(char *addr)
+{
+    strcpy(_emul_info.http_proxy_addr, addr);
+}
+
+char* get_emul_http_proxy_addr(void)
+{
+    return _emul_info.http_proxy_addr;
+}
+
+void set_emul_http_proxy_port(char *port)
+{
+    strcpy(_emul_info.http_proxy_port, port);
+}
+
+char* get_emul_http_proxy_port(void)
+{
+    return _emul_info.http_proxy_port;
 }
 

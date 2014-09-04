@@ -3,7 +3,7 @@
  *
  * Copyright (C) 2011 - 2013 Samsung Electronics Co., Ltd. All rights reserved.
  *
- * Contact: 
+ * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
@@ -33,9 +33,11 @@
 #ifndef __EMUL_STATE_H__
 #define __EMUL_STATE_H__
 
-
 #include "maru_common.h"
 #include "maru_finger.h"
+
+#define MAX_ADDR_LEN    128
+#define MAX_PORT_LEN    6
 
 enum {
     RESET = 0,
@@ -91,6 +93,8 @@ typedef  struct EmulatorConfigInfo {
     int vm_base_port;
     int device_serial_number;
     int ecs_port;
+    char http_proxy_addr[MAX_ADDR_LEN];
+    char http_proxy_port[MAX_PORT_LEN];
     char *vm_name;
     /* add here */
 } EmulatorConfigInfo;
@@ -122,6 +126,8 @@ void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
 void set_emul_vm_name(char *vm_name);
+void set_emul_http_proxy_addr(char *addr);
+void set_emul_http_proxy_port(char *port);
 
 /* getter */
 bool get_emul_skin_enable(void);
@@ -144,5 +150,7 @@ int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
 char* get_emul_vm_name(void);
+char* get_emul_http_proxy_addr(void);
+char* get_emul_http_proxy_port(void);
 
 #endif /* __EMUL_STATE_H__ */

@@ -300,6 +300,13 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
         http_proxy, https_proxy, ftp_proxy, socks_proxy, dns,
         get_emul_resolution_width(), get_emul_resolution_height());
 
+    if(strlen(http_proxy) > 0) {
+        gchar** proxy = g_strsplit(http_proxy, ":", 2);
+        INFO("http_proxy address: %s, port: %s\n", proxy[0], proxy[1]);
+        set_emul_http_proxy_addr(proxy[0]);
+        set_emul_http_proxy_port(proxy[1]);
+        g_strfreev(proxy);
+    }
     g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
 
     g_free(tmp_str);
