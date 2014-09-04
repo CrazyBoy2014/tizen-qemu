@@ -35,7 +35,7 @@
 extern char tizen_target_img_path[]; //TODO: not legacy
 
 DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
-    QDialog(parent)
+    QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint)
 {
     MainWindow *win = ((MainWindow *)parent);
 
