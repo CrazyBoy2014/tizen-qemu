@@ -1,3 +1,6 @@
+* 2.0.22
+- enable the vmodem device using virtio.
+== Sooyoung Ha <yoosah.ha@samsung.com> 2014-09-04
 * 2.0.21
 - maru_camera: Modified the query control logic
 - maru_camera: Bug fix for missing fd close on error condition
