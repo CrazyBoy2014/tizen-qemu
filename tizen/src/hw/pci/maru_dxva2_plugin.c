@@ -922,9 +922,10 @@ static void dxva_release_surface(AVCodecContext *dec_ctx, AVFrame *frame)
     surface->is_occupied = false;
 }
 
-static int extract(AVFrame *src, void *dst, size_t size)
+static int extract(void *dst, void *src)
 {
-    LPDIRECT3DSURFACE9 d3d = (LPDIRECT3DSURFACE9)(uintptr_t)src->data[3];
+    AVFrame *frame = (AVFrame *)src;
+    LPDIRECT3DSURFACE9 d3d = (LPDIRECT3DSURFACE9)(uintptr_t)frame->data[3];
 
     /* */
     assert(dxva_ctx->output == MAKEFOURCC('Y','V','1','2'));
@@ -961,8 +962,8 @@ static int extract(AVFrame *src, void *dst, size_t size)
         }
 
         uint8_t *data[4];
-        av_image_fill_pointers(data, PIX_FMT_YUV420P, src->height, dst, (const int *)pitch);
-        copy_yv12(data, pitch, plane, pitch, src->width, src->height);
+        av_image_fill_pointers(data, PIX_FMT_YUV420P, frame->height, dst, (const int *)pitch);
+        copy_yv12(data, pitch, plane, pitch, frame->width, frame->height);
     } else if (dxva_ctx->render_fmt == MAKEFOURCC('N','V','1','2')) {
         uint8_t *plane[2] = {
             lock.pBits,
@@ -975,9 +976,9 @@ static int extract(AVFrame *src, void *dst, size_t size)
 
         uint8_t *data[4];
         int linesizes[4];
-        av_image_fill_linesizes(linesizes, AV_PIX_FMT_YUV420P, src->width);
-        av_image_fill_pointers(data, PIX_FMT_YUV420P, src->height, dst, linesizes);
-        copy_nv12(data, linesizes, plane, pitch, src->width, src->height);
+        av_image_fill_linesizes(linesizes, AV_PIX_FMT_YUV420P, frame->width);
+        av_image_fill_pointers(data, PIX_FMT_YUV420P, frame->height, dst, linesizes);
+        copy_nv12(data, linesizes, plane, pitch, frame->width, frame->height);
     } else {
         ERR("Not supported format.(%x)\n", dxva_ctx->render_fmt);
         IDirect3DSurface9_UnlockRect(d3d);
@@ -989,21 +990,11 @@ static int extract(AVFrame *src, void *dst, size_t size)
     return 0;
 }
 
-static void dxva_extract(void *dst, void *src, size_t size) {
-    extract((AVFrame *)src, dst, size);
-}
-
-static void dxva_release(void *buf) {}
-
-static DataHandler dxva_video_decode_data_handler = {
-    .get_data = dxva_extract,
-    .release = dxva_release,
-};
-
 CodecPlugin dxva_plugin = {
     .pix_fmt = PIX_FMT_DXVA2_VLD,
+    .output_pix_fmt = PIX_FMT_YUV420P,
     .setup = dxva_setup,
     .get_buffer = dxva_get_surface,
     .release_buffer = dxva_release_surface,
-    .video_decode_data_handler = &dxva_video_decode_data_handler,
+    .get_picture = extract,
 };
