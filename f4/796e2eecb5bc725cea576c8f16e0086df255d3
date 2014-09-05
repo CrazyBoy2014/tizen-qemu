@@ -1,0 +1,8 @@
+Code-Review+2: Sangho Park <sangho1206.park@samsung.com>
+Code-Review+1: Ritu Sood <ritu.sood@intel.com>
+Verified+1: Ritu Sood <ritu.sood@intel.com>
+Submitted-by: Sangho Park <sangho1206.park@samsung.com>
+Submitted-at: Thu, 04 Sep 2014 17:45:42 -0700
+Reviewed-on: https://review.tizen.org/gerrit/27127
+Project: sdk/emulator/qemu
+Branch: refs/heads/features/smp
