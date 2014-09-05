@@ -43,7 +43,7 @@
 
 #include "maru_brillcodec_plugin.h"
 
-#define SURFACE_COUNT   20
+#define SURFACE_COUNT   4
 #define PROFILE         VAProfileH264High
 
 #ifndef VA_SURFACE_ATTRIB_SETTABLE
@@ -206,9 +206,10 @@ static void copy_yv12(uint8_t *dst[3],
                src[1], src_pitch[1], width / 2, height / 2);
 }
 
-static int extract(AVFrame *src, void* dst, size_t size)
+static void extract(void* dst, void *src)
 {
-    VASurfaceID surface_id = (VASurfaceID)(uintptr_t)src->data[3];
+    AVFrame *frame = (AVFrame *)src;
+    VASurfaceID surface_id = (VASurfaceID)(uintptr_t)frame->data[3];
 
 #if VA_CHECK_VERSION(0,31,0)
     if (vaSyncSurface(va_display, surface_id))
@@ -216,24 +217,24 @@ static int extract(AVFrame *src, void* dst, size_t size)
 #error
 #endif
     {
-        return -1;
+        return;
     }
 
     if (va_ctx->is_supports_derive) {
         if (vaDeriveImage(va_display, surface_id, &va_ctx->image) != VA_STATUS_SUCCESS) {
-            return -1;
+            return;
         }
     } else {
         if (vaGetImage(va_display, surface_id,
-                      0, 0, src->width, src->height,
+                      0, 0, frame->width, frame->height,
                       va_ctx->image.image_id)) {
-            return -1;
+            return;
         }
     }
 
     void *p_base;
     if (vaMapBuffer(va_display, va_ctx->image.buf, &p_base)) {
-        return -1;
+        return;
     }
 
     const uint32_t fourcc = va_ctx->image.format.fourcc;
@@ -248,18 +249,19 @@ static int extract(AVFrame *src, void* dst, size_t size)
             pitch[i] = va_ctx->image.pitches[i];
         }
         uint8_t *data[4];
-        av_image_fill_pointers(data, PIX_FMT_YUV420P, src->height, dst, (const int *)pitch);
-        copy_yv12(data, plane, pitch, src->width, src->height);
+        av_image_fill_pointers(data, PIX_FMT_YUV420P, frame->height, dst, (const int *)pitch);
+        copy_yv12(data, plane, pitch, frame->width, frame->height);
 #else
         // for performance testing... U, V plane order is reversed
-        memcpy(dst, p_base + va_ctx->image.offsets[0], size);
+        size_t pict_size = avpicture_get_size(PIX_FMT_YUV420P, frame->width, frame->height);
+        memcpy(dst, p_base + va_ctx->image.offsets[0], pict_size);
 #endif
     } else {
-        return -1;
+        return;
     }
 
     if (vaUnmapBuffer(va_display, va_ctx->image.buf)) {
-        return -1;
+        return;
     }
 
     if (va_ctx->is_supports_derive)
@@ -268,7 +270,7 @@ static int extract(AVFrame *src, void* dst, size_t size)
         va_ctx->image.image_id = VA_INVALID_ID;
     }
 
-    return 0;
+    return;
 }
 
 static int get_surface(AVCodecContext *p_context,
@@ -303,33 +305,11 @@ static void release_surface(AVCodecContext *p_context,
     *((bool *)frame->opaque) = false;
 }
 
-static void vaapi_extract(void *dst, void *opaque, size_t size)
-{
-    DataContainer *dc = (DataContainer *)opaque;
-    if (dc->len_data_buffer) {
-        memcpy(dst, dc->data_buffer, dc->len_data_buffer);
-    }
-    if (dc->frame) {
-        extract(dc->frame, dst + dc->picture_buffer_offset, size - dc->picture_buffer_offset);
-    }
-}
-
-static void release(void *opaque)
-{
-    DataContainer *dc = (DataContainer *)opaque;
-    g_free(dc->data_buffer);
-    g_free(dc);
-}
-
-static DataHandler vaapi_video_decode_data_handler = {
-    .get_data = vaapi_extract,
-    .release = release,
-};
-
 CodecPlugin vaapi_plugin = {
     .pix_fmt = PIX_FMT_VAAPI_VLD,
+    .output_pix_fmt = PIX_FMT_YUV420P,
     .setup = setup,
     .get_buffer = get_surface,
     .release_buffer = release_surface,
-    .video_decode_data_handler = &vaapi_video_decode_data_handler,
+    .get_picture = extract,
 };
