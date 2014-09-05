@@ -27,6 +27,8 @@
 #include "strings.h"
 #include "hax-i386.h"
 #include "sysemu/kvm.h"
+#include "exec/address-spaces.h"
+#include "qemu/main-loop.h"
 
 #define HAX_EMUL_ONE    0x1
 #define HAX_EMUL_REAL   0x2
@@ -145,7 +147,7 @@ hax_fd hax_vcpu_get_fd(CPUArchState *env)
 }
 
 /* Current version */
-uint32_t hax_cur_version = 0x1;
+uint32_t hax_cur_version = 0x2; // ver 2.0: support fast mmio
 /* Least HAX kernel version */
 uint32_t hax_lest_version = 0x1;
 
@@ -228,6 +230,7 @@ int hax_vcpu_create(int id)
         goto error;
     }
 
+    vcpu->vcpu_id = id;
     vcpu->fd = hax_host_open_vcpu(hax_global.vm->id, id);
     if (hax_invalid_fd(vcpu->fd))
     {
@@ -466,6 +469,7 @@ int hax_pre_init(uint64_t ram_size)
 static int hax_init(void)
 {
     struct hax_state *hax = NULL;
+    struct hax_qemu_version qversion;
     int ret;
 
     hax_support = 0;
@@ -506,8 +510,11 @@ static int hax_init(void)
         goto error;
     }
 
-    memory_listener_register(&hax_memory_listener, NULL);
+    memory_listener_register(&hax_memory_listener, &address_space_memory);
 
+    qversion.cur_version = hax_cur_version;
+    qversion.least_version = hax_lest_version;
+    hax_notify_qemu_version(hax->vm->fd, &qversion);
     hax_support = 1;
 
     return ret;
@@ -537,6 +544,31 @@ int hax_accel_init(void)
         !ret_hax_init ? "fast virt" : "emulation");
         return 0;
     }
+}
+
+int  hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft)
+{
+    uint64_t buf = 0;
+    /*
+     * With fast MMIO, QEMU need not sync vCPU state with HAXM
+     * driver because it will only invoke MMIO handler
+     * However, some MMIO operations utilize virtual address like qemu_pipe
+     * Thus we need to sync the CR0, CR3 and CR4 so that QEMU
+     * can translate the guest virtual address to guest physical
+     * address
+     */
+    env->cr[0] = hft->_cr0;
+    env->cr[2] = hft->_cr2;
+    env->cr[3] = hft->_cr3;
+    env->cr[4] = hft->_cr4;
+
+    buf = hft->value;
+
+    cpu_physical_memory_rw(hft->gpa, (uint8_t *)&buf, hft->size, hft->direction);
+    if (hft->direction == 0)
+        hft->value = buf;
+
+    return 0;
 }
 
 int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int direction,
@@ -694,6 +726,10 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
                 break;
             case HAX_EXIT_MMIO:
                 ret = HAX_EMUL_ONE;
+                break;
+            case HAX_EXIT_FAST_MMIO:
+                ret = hax_handle_fastmmio(env,
+                        (struct hax_fastmmio *)vcpu->iobuf);
                 break;
             case HAX_EXIT_REAL:
                 ret = HAX_EMUL_REAL;
