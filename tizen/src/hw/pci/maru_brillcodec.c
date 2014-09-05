@@ -72,18 +72,6 @@ enum codec_type {
     CODEC_TYPE_ENCODE,
 };
 
-struct video_data {
-    int32_t width;
-    int32_t height;
-    int32_t fps_n;
-    int32_t fps_d;
-    int32_t par_n;
-    int32_t par_d;
-    int32_t pix_fmt;
-    int32_t bpp;
-    int32_t ticks_per_frame;
-};
-
 struct audio_data {
     int32_t channels;
     int32_t sample_rate;
@@ -160,27 +148,53 @@ static DataHandler default_data_handler = {
     .release = default_release,
 };
 
-// default video decode data handler
-static void copy_picture(void *dst, void *opaque, size_t size)
+static void default_get_picture(void *dst, void *src, enum AVPixelFormat pix_fmt)
 {
-    DataContainer *dc = (DataContainer *)opaque;
+    AVFrame *frame = (AVFrame *)src;
+    size_t pict_size = avpicture_get_size(pix_fmt, frame->width, frame->height);
+    avpicture_layout((AVPicture *)frame, pix_fmt,
+        frame->width, frame->height, dst, pict_size);
+}
 
-    if (dc->len_data_buffer) {
-        memcpy(dst, dc->data_buffer, dc->len_data_buffer);
+// default video decode data handler
+// FIXME: ignore "size" now...
+static void copy_picture(void *dst, void *opaque, size_t dummy)
+{
+    size_t size = sizeof(int32_t), offset = 0;
+    DataContainer *dc = (DataContainer *)opaque;
+    CodecContext *context = (CodecContext *)dc->avctx->opaque;
+
+    if (dc->picture_buffer_offset) {
+        // FIXME: if video data is exist...
+        *((int32_t *)dst) = dc->len;
+        offset += size;
+        *((int32_t *)(dst + offset)) = dc->got_picture;
+        offset += size;
+
+        struct video_data *data = (struct video_data *)(dst + offset);
+        fill_video_data(dc->avctx, data);
+
+        if (context->is_hwaccel) {
+            data->pix_fmt = context->state->hwaccel_plugin->output_pix_fmt;
+        }
     }
+
     if (dc->frame) {
-        avpicture_layout((AVPicture *)dc->frame, dc->pix_fmt, dc->frame->width, dc->frame->height,
-                dst + dc->picture_buffer_offset, size - dc->picture_buffer_offset); // FIXME
+        // FIXME: if picture is exist...
+        if (context->is_hwaccel) {
+            context->state->hwaccel_plugin->get_picture(dst + dc->picture_buffer_offset, dc->frame);
+        } else {
+            default_get_picture(dst + dc->picture_buffer_offset, dc->frame, dc->avctx->pix_fmt);
+        }
     }
 }
 
 static void release(void *opaque) {
     DataContainer *dc = (DataContainer *)opaque;
-    g_free(dc->data_buffer);
     g_free(dc);
 }
 
-static DataHandler default_video_decode_data_handler = {
+static DataHandler video_decode_data_handler = {
     .get_data = copy_picture,
     .release = release,
 };
@@ -513,22 +527,6 @@ static void serialize_video_data(const struct video_data *video,
         avctx->width, avctx->height, avctx->time_base.num,
         avctx->time_base.den, avctx->pix_fmt, avctx->sample_aspect_ratio.num,
         avctx->sample_aspect_ratio.den, avctx->bits_per_coded_sample);
-}
-
-static void deserialize_video_data (const AVCodecContext *avctx,
-                                    struct video_data *video)
-{
-    memset(video, 0x00, sizeof(struct video_data));
-
-    video->width = avctx->width;
-    video->height = avctx->height;
-    video->fps_n = avctx->time_base.num;
-    video->fps_d = avctx->time_base.den;
-    video->pix_fmt = avctx->pix_fmt;
-    video->par_n = avctx->sample_aspect_ratio.num;
-    video->par_d = avctx->sample_aspect_ratio.den;
-    video->bpp = avctx->bits_per_coded_sample;
-    video->ticks_per_frame = avctx->ticks_per_frame;
 }
 
 static void serialize_audio_data (const struct audio_data *audio,
@@ -967,9 +965,9 @@ static uint8_t *resample_audio_buffer(AVCodecContext * avctx, AVFrame *samples,
     return resampled_audio;
 }
 
-static int parse_and_decode_video(AVCodecContext *avctx, AVFrame *picture,
+static uint32_t parse_and_decode_video(AVCodecContext *avctx, AVFrame *picture,
                                 AVCodecParserContext *pctx, int ctx_id,
-                                AVPacket *packet, int *got_picture,
+                                AVPacket *packet, uint32_t *got_picture,
                                 int idx, int64_t in_offset)
 {
     uint8_t *parser_outbuf;
@@ -1015,7 +1013,7 @@ static int parse_and_decode_video(AVCodecContext *avctx, AVFrame *picture,
             TRACE("not using parser %s\n", avctx->codec->name);
         }
 
-        len = avcodec_decode_video2(avctx, picture, got_picture, packet);
+        len = avcodec_decode_video2(avctx, picture, (int *)got_picture, packet);
         TRACE("decode_video. len %d, got_picture %d\n", len, *got_picture);
 
         if (!pctx) {
@@ -1240,13 +1238,11 @@ static bool codec_decode_video2(MaruBrillCodecState *s, int ctx_id, void *data_b
     AVCodecParserContext *pctx = NULL;
     AVPacket avpkt;
 
-    int got_picture = 0, len = -1;
+    uint32_t got_picture = 0, len = -1;
     uint8_t *inbuf = NULL;
-    int inbuf_size = 0, idx, size = 0;
-    int64_t in_offset;
+    int inbuf_size = 0, idx = 0, size = 0;
+    int64_t in_offset = 0;
     DeviceMemEntry *elem = NULL;
-    uint8_t *tempbuf = NULL;
-    int tempbuf_size = 0;
 
     TRACE("enter: %s\n", __func__);
 
@@ -1291,59 +1287,18 @@ static bool codec_decode_video2(MaruBrillCodecState *s, int ctx_id, void *data_b
                                     &avpkt, &got_picture, idx, in_offset);
     }
 
-    tempbuf_size = sizeof(len) + sizeof(got_picture) + sizeof(struct video_data);
-
-    tempbuf = g_malloc(tempbuf_size);
-    if (!tempbuf) {
-        ERR("failed to allocate decoded video buffer\n");
-        // FIXME: how to handle this case?
-    } else {
-        struct video_data video;
-
-        memcpy(tempbuf, &len, sizeof(len));
-        size = sizeof(len);
-        memcpy(tempbuf + size, &got_picture, sizeof(got_picture));
-        size += sizeof(got_picture);
-        if (avctx) {
-            deserialize_video_data(avctx, &video);
-            memcpy(tempbuf + size, &video, sizeof(struct video_data));
-        }
-    }
-
-    TRACE("decoded image. len: %d got_picture: %d pix_fmt: %d width: %d, height: %d\n",
-            len, got_picture, avctx->pix_fmt, avctx->width, avctx->height);
-
-    int pict_size = 0;
-    bool ret = true;
-
     DataContainer *dc = g_malloc0(sizeof(DataContainer));
-    dc->data_buffer = tempbuf;
-    dc->len_data_buffer = tempbuf_size;
     dc->picture_buffer_offset = OFFSET_PICTURE_BUFFER;
+    dc->len = len;
+    dc->got_picture = got_picture;
+    dc->frame = picture;
+    dc->avctx = avctx;
 
-    if (got_picture) {
-        pict_size = avpicture_get_size(avctx->pix_fmt, avctx->width, avctx->height);
-
-        if ((pict_size) < 0) {
-            ERR("picture size: %d\n", pict_size);
-            ret = false;
-        } else {
-            TRACE("picture size: %d\n", pict_size);
-
-            dc->frame = picture;
-            dc->pix_fmt = avctx->pix_fmt;
-        }
-    }
-
-    if (CONTEXT(s, ctx_id)->is_hwaccel) {
-        brillcodec_push_write_queue(s, dc, dc->picture_buffer_offset + pict_size, ctx_id, s->hwaccel_plugin->video_decode_data_handler);
-    } else {
-        brillcodec_push_write_queue(s, dc, dc->picture_buffer_offset + pict_size, ctx_id, &default_video_decode_data_handler);
-    }
+    brillcodec_push_write_queue(s, dc, 0, ctx_id, &video_decode_data_handler);
 
     TRACE("leave: %s\n", __func__);
 
-    return ret;
+    return true;
 }
 
 static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_buf)
@@ -1353,13 +1308,11 @@ static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_bu
     AVCodecParserContext *pctx = NULL;
     AVPacket avpkt;
 
-    int got_picture = 0, len = -1;
+    uint32_t got_picture = 0, len = -1;
     uint8_t *inbuf = NULL;
-    int inbuf_size = 0, idx, size = 0;
-    int64_t in_offset;
+    int inbuf_size = 0, idx = 0, size = 0;
+    int64_t in_offset = 0;
     DeviceMemEntry *elem = NULL;
-    uint8_t *tempbuf = NULL;
-    int tempbuf_size = 0;
 
     TRACE("enter: %s\n", __func__);
 
@@ -1404,26 +1357,13 @@ static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_bu
                                     &avpkt, &got_picture, idx, in_offset);
     }
 
-    tempbuf_size = sizeof(len) + sizeof(got_picture) + sizeof(struct video_data);
+    DataContainer *dc = g_malloc0(sizeof(DataContainer));
+    dc->picture_buffer_offset = OFFSET_PICTURE_BUFFER;
+    dc->len = len;
+    dc->got_picture = got_picture;
+    dc->avctx = avctx;
 
-    tempbuf = g_malloc(tempbuf_size);
-    if (!tempbuf) {
-        ERR("failed to allocate decoded audio buffer\n");
-        tempbuf_size = 0;
-    } else {
-        struct video_data video;
-
-        memcpy(tempbuf, &len, sizeof(len));
-        size = sizeof(len);
-        memcpy(tempbuf + size, &got_picture, sizeof(got_picture));
-        size += sizeof(got_picture);
-        if (avctx) {
-            deserialize_video_data(avctx, &video);
-            memcpy(tempbuf + size, &video, sizeof(struct video_data));
-        }
-    }
-
-    brillcodec_push_write_queue(s, tempbuf, tempbuf_size, ctx_id, NULL);
+     brillcodec_push_write_queue(s, dc, 0, ctx_id, &video_decode_data_handler);
 
     TRACE("leave: %s\n", __func__);
 
@@ -1435,7 +1375,6 @@ static bool codec_picture_copy (MaruBrillCodecState *s, int ctx_id, void *elem)
 {
     AVCodecContext *avctx = NULL;
     AVFrame *frame = NULL;
-    int pict_size = 0;
     bool ret = true;
 
     TRACE("enter: %s\n", __func__);
@@ -1444,37 +1383,13 @@ static bool codec_picture_copy (MaruBrillCodecState *s, int ctx_id, void *elem)
 
     avctx = CONTEXT(s, ctx_id)->avctx;
     frame = CONTEXT(s, ctx_id)->frame;
-    if (!avctx) {
-        ERR("picture_copy. %d of AVCodecContext is NULL.\n", ctx_id);
-        ret = false;
-    } else if (!avctx->codec) {
-        ERR("picture_copy. %d of AVCodec is NULL.\n", ctx_id);
-        ret = false;
-    } else if (!frame) {
-        ERR("picture_copy. %d of AVFrame is NULL.\n", ctx_id);
-        ret = false;
-    } else {
-        TRACE("decoded image. pix_fmt: %d width: %d, height: %d\n",
-                avctx->pix_fmt, avctx->width, avctx->height);
-        pict_size = avpicture_get_size(avctx->pix_fmt, avctx->width, avctx->height);
 
-        if ((pict_size) < 0) {
-            ERR("picture size: %d\n", pict_size);
-            ret = false;
-        } else {
-            TRACE("picture size: %d\n", pict_size);
+    DataContainer *dc = g_malloc0(sizeof(DataContainer));
 
-            DataContainer *dc = g_malloc0(sizeof(DataContainer));
-            dc->frame = frame;
-            dc->pix_fmt = avctx->pix_fmt;
+    dc->frame = frame;
+    dc->avctx = avctx;
 
-            if (CONTEXT(s, ctx_id)->is_hwaccel) {
-                brillcodec_push_write_queue(s, dc, pict_size, ctx_id, s->hwaccel_plugin->video_decode_data_handler);
-            } else {
-                brillcodec_push_write_queue(s, dc, pict_size, ctx_id, &default_video_decode_data_handler);
-            }
-        }
-    }
+    brillcodec_push_write_queue(s, dc, 0, ctx_id, &video_decode_data_handler);
 
     TRACE("leave: %s\n", __func__);
 
