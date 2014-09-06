@@ -801,14 +801,73 @@ static int write_codec_init_data(AVCodecContext *avctx, uint8_t *mem_buf)
     return size;
 }
 
-static uint8_t *resample_audio_buffer(AVCodecContext * avctx, AVFrame *samples,
-                                    int *out_size, int out_sample_fmt)
+static int convert_audio_sample_fmt(int audio_codec, int in_audio_sample_fmt)
+{
+    int audio_sample_fmt = 0;
+
+    switch(audio_codec) {
+    case CODEC_ID_AAC:
+        // decoder & encoder : FLOAT_PLANAR
+        audio_sample_fmt = AV_SAMPLE_FMT_FLT;
+        break;
+    case CODEC_ID_MP3:
+        // decoder: S16, S16_PLANAR
+        audio_sample_fmt = AV_SAMPLE_FMT_S16;
+        break;
+    default:
+        INFO("cannot %d audio codec\n", audio_codec);
+        audio_sample_fmt = AV_SAMPLE_FMT_NONE;
+    }
+
+    TRACE("convert audio sample_fmt %d\n", audio_sample_fmt);
+
+    return audio_sample_fmt;
+}
+
+static int fill_audio_into_frame(AVCodecContext *avctx, AVFrame *frame,
+                                uint8_t *samples, int nb_samples,
+                                int audio_sample_fmt)
+{
+    int result = 0;
+    int buffer_size = 0;
+
+    if (!avctx) {
+        ERR("fill_audio. AVCodecContext is NULL!!\n");
+        return -1;
+    }
+
+    if (!frame) {
+        ERR("fill_audio. AVFrame is NULL!!\n");
+        return -1;
+    }
+
+    // TODO
+    frame->nb_samples = nb_samples;
+    frame->format = audio_sample_fmt;
+    frame->channel_layout = avctx->channel_layout;
+
+    buffer_size = av_samples_get_buffer_size(NULL, avctx->channels, avctx->frame_size, audio_sample_fmt, 0);
+    TRACE("buffer_size per sample %d, frame_size %d sample_fmt %d\n", buffer_size, avctx->frame_size, audio_sample_fmt);
+
+    if (buffer_size < 0) {
+        ERR("fill_audio. buffer_size per sample is invalid. %d\n", buffer_size);
+        return -1;
+    }
+
+    result =
+        avcodec_fill_audio_frame(frame, avctx->channels, audio_sample_fmt, (const uint8_t *)samples, buffer_size, 0);
+    TRACE("fill audio in_frame. ret: %d in_frame->ch_layout %lld\n", result, frame->channel_layout);
+
+    return result;
+}
+
+static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples,
+                                int *out_size, int out_sample_fmt)
 {
     AVAudioResampleContext *avr = NULL;
-    uint8_t *resampled_audio = NULL;
+    uint8_t *resampled_buffer = NULL;
     int buffer_size = 0, out_linesize = 0;
     int nb_samples = samples->nb_samples;
-    // int out_sample_fmt = avctx->sample_fmt - 5;
 
     avr = avresample_alloc_context();
     if (!avr) {
@@ -835,12 +894,7 @@ static uint8_t *resample_audio_buffer(AVCodecContext * avctx, AVFrame *samples,
         return NULL;
     }
 
-    *out_size =
-        av_samples_get_buffer_size(&out_linesize, avctx->channels,
-                                    nb_samples, out_sample_fmt, 0);
-
-    TRACE("resample audio. out_linesize %d nb_samples %d\n", out_linesize, nb_samples);
-
+    *out_size = av_samples_get_buffer_size(&out_linesize, avctx->channels, nb_samples, out_sample_fmt, 0);
     if (*out_size < 0) {
         ERR("failed to get size of sample buffer %d\n", *out_size);
         avresample_close(avr);
@@ -848,24 +902,27 @@ static uint8_t *resample_audio_buffer(AVCodecContext * avctx, AVFrame *samples,
         return NULL;
     }
 
-    resampled_audio = av_mallocz(*out_size);
-    if (!resampled_audio) {
+    TRACE("resample audio. out_linesize %d nb_samples %d\n", out_linesize, nb_samples);
+
+    resampled_buffer = av_mallocz(*out_size);
+    if (!resampled_buffer) {
         ERR("failed to allocate resample buffer\n");
         avresample_close(avr);
         avresample_free(&avr);
         return NULL;
     }
 
-    buffer_size = avresample_convert(avr, &resampled_audio,
+    buffer_size = avresample_convert(avr, &resampled_buffer,
         out_linesize, nb_samples,
         samples->data, samples->linesize[0],
         samples->nb_samples);
+
     TRACE("resample_audio out_size %d buffer_size %d\n", *out_size, buffer_size);
 
     avresample_close(avr);
     avresample_free(&avr);
 
-    return resampled_audio;
+    return resampled_buffer;
 }
 
 static int parse_and_decode_video(AVCodecContext *avctx, AVFrame *picture,
@@ -974,7 +1031,8 @@ static bool codec_init(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 
                 avctx->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
 
-                INFO("aac encoder!! channels %d channel_layout %lld\n", avctx->channels, avctx->channel_layout);
+                INFO("aac encoder!! channels %d channel_layout %lld\n",
+                    avctx->channels, avctx->channel_layout);
                 avctx->channel_layout = av_get_default_channel_layout(avctx->channels);
             }
 
@@ -1258,6 +1316,12 @@ static bool codec_picture_copy (MaruBrillCodecState *s, int ctx_id, void *elem)
     return ret;
 }
 
+/*
+ * decode_audio >> raw_audio_buffer >> resample
+ *
+ * audios sink cannot handle planar format, so it is required
+ * to resample audio buffer into linear format.
+ */
 static bool codec_decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
     AVCodecContext *avctx;
@@ -1297,8 +1361,8 @@ static bool codec_decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
     avpkt.size = inbuf_size;
 
     avctx = CONTEXT(s, ctx_id).avctx;
-    // audio_out = CONTEXT(s, ctx_id).frame;
-    audio_out = avcodec_alloc_frame();
+    audio_out = CONTEXT(s, ctx_id).frame;
+    // audio_out = avcodec_alloc_frame();
     if (!avctx) {
         ERR("decode_audio. %d of AVCodecContext is NULL\n", ctx_id);
     } else if (!avctx->codec) {
@@ -1306,21 +1370,18 @@ static bool codec_decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
     } else if (!audio_out) {
         ERR("decode_audio. %d of AVFrame is NULL\n", ctx_id);
     } else {
-        // avcodec_get_frame_defaults(audio_out);
-
         len = avcodec_decode_audio4(avctx, audio_out, &got_frame, &avpkt);
         TRACE("decode_audio. len %d, channel_layout %lld, got_frame %d\n",
             len, avctx->channel_layout, got_frame);
         if (got_frame) {
             if (av_sample_fmt_is_planar(avctx->sample_fmt)) {
                 // convert PLANAR to LINEAR format
-                out_sample_fmt = avctx->sample_fmt - 5;
+                out_sample_fmt = convert_audio_sample_fmt(avctx->codec_id, avctx->sample_fmt);
 
-                out_buf = resample_audio_buffer(avctx, audio_out, &out_buf_size, out_sample_fmt);
+                out_buf = resample_audio(avctx, audio_out, &out_buf_size, out_sample_fmt);
+                TRACE("resample audio_buffer %p\n", out_buf);
             } else {
-                // TODO: not planar format
-                INFO("decode_audio. cannot handle planar audio format\n");
-                len = -1;
+                INFO("decode_audio. linear audio format\n");
             }
         }
     }
@@ -1365,6 +1426,7 @@ static bool codec_decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
 
     maru_brill_codec_push_writequeue(s, tempbuf, tempbuf_size, ctx_id, NULL);
 
+    // TODO: check avcodec_free_frame & av_free
     if (audio_out) {
         avcodec_free_frame(&audio_out);
     }
@@ -1373,7 +1435,6 @@ static bool codec_decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
         TRACE("and release decoded_audio buffer\n");
         av_free(out_buf);
     }
-
 
     TRACE("leave: %s\n", __func__);
     return true;
@@ -1519,8 +1580,8 @@ static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
     int tempbuf_size = 0;
 
     AVFrame *in_frame = NULL;
-    AVFrame *resampled_frame = NULL;
-    uint8_t *samples = NULL;
+    AVFrame *resample_frame = NULL;
+    // uint8_t *samples = NULL;
     int64_t in_timestamp = 0;
 
     TRACE("enter: %s\n", __func__);
@@ -1557,8 +1618,13 @@ static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
         ERR("%d of AVCodec is NULL.\n", ctx_id);
     } else {
         int bytes_per_sample = 0;
-        int audio_in_buffer_size = 0;
+        int nb_samples = 0;
+        // int audio_in_buffer_size = 0;
         int audio_in_sample_fmt = AV_SAMPLE_FMT_S16;
+
+        uint8_t *out_buf = NULL;
+        int out_buf_size = 0;
+        int out_sample_fmt = 0;
 
         in_frame = avcodec_alloc_frame();
         if (!in_frame) {
@@ -1569,104 +1635,35 @@ static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
 
         bytes_per_sample = av_get_bytes_per_sample(audio_in_sample_fmt);
         TRACE("bytes per sample %d, sample format %d\n", bytes_per_sample, audio_in_sample_fmt);
+        nb_samples = audio_in_size / (bytes_per_sample * avctx->channels);
 
-        in_frame->nb_samples = audio_in_size / (bytes_per_sample * avctx->channels);
-        TRACE("in_frame->nb_samples %d\n", in_frame->nb_samples);
+        ret = fill_audio_into_frame(avctx, in_frame, audio_in, nb_samples, audio_in_sample_fmt);
 
-        in_frame->format = audio_in_sample_fmt;
-        in_frame->channel_layout = avctx->channel_layout;
-
-        audio_in_buffer_size = av_samples_get_buffer_size(NULL, avctx->channels, avctx->frame_size, audio_in_sample_fmt, 0);
-        TRACE("audio_in_buffer_size: %d, audio_in_size %d\n", audio_in_buffer_size, audio_in_size);
-
-        {
-            samples = av_mallocz(audio_in_buffer_size);
-            memcpy(samples, audio_in, audio_in_size);
-
-            // g_free(audio_in);
-            // audio_in = NULL;
-
-            ret = avcodec_fill_audio_frame(in_frame, avctx->channels, AV_SAMPLE_FMT_S16, (const uint8_t *)samples, audio_in_size, 0);
-            TRACE("fill in_frame. ret: %d frame->ch_layout %lld\n", ret, in_frame->channel_layout);
+        // TODO
+        out_sample_fmt = AV_SAMPLE_FMT_FLTP; // aac encoder
+        out_buf = resample_audio(avctx, in_frame, &out_buf_size, out_sample_fmt);
+        if (!out_buf) {
+            ERR("failed to resample raw audio buffer\n");
+            ret = -1;
+            // goto end
         }
 
-        {
-            AVAudioResampleContext *avr = NULL;
-            uint8_t *resampled_audio = NULL;
-            int resampled_buffer_size = 0, resampled_linesize = 0, convert_size;
-            int resampled_nb_samples = 0;
-            int resampled_sample_fmt = AV_SAMPLE_FMT_FLTP;
-
-            avr = avresample_alloc_context();
-
-            av_opt_set_int(avr, "in_channel_layout", avctx->channel_layout, 0);
-            av_opt_set_int(avr, "in_sample_fmt", audio_in_sample_fmt , 0);
-            av_opt_set_int(avr, "in_sample_rate", avctx->sample_rate, 0);
-            av_opt_set_int(avr, "out_channel_layout", avctx->channel_layout, 0);
-            av_opt_set_int(avr, "out_sample_fmt", resampled_sample_fmt, 0);
-            av_opt_set_int(avr, "out_sample_rate", avctx->sample_rate, 0);
-
-            resampled_nb_samples = in_frame->nb_samples; // av_get_bytes_per_samples(resampled_sample_fmt);
-
-            if (avresample_open(avr) < 0) {
-                ERR("failed to open avresample context\n");
-                avresample_free(&avr);
-            }
-
-            resampled_buffer_size = av_samples_get_buffer_size(&resampled_linesize, avctx->channels, resampled_nb_samples, resampled_sample_fmt, 0);
-            if (resampled_buffer_size < 0) {
-                ERR("failed to get size of sample buffer %d\n", resampled_buffer_size);
-                avresample_close(avr);
-                avresample_free(&avr);
-            }
-
-            TRACE("resampled nb_samples %d linesize %d out_size %d\n", resampled_nb_samples, resampled_linesize, resampled_buffer_size);
-
-            resampled_audio = av_mallocz(resampled_buffer_size);
-            if (!resampled_audio) {
-                ERR("failed to allocate resample buffer\n");
-                avresample_close(avr);
-                avresample_free(&avr);
-            }
-
-            // in_frame->nb_samples = nb_samples;
-            resampled_frame = avcodec_alloc_frame();
-            if (!resampled_frame) {
-                // FIXME: error handling
-                ERR("encode_audio. failed to allocate resampled_frame\n");
-                ret = -1;
-            }
-
-
-            bytes_per_sample = av_get_bytes_per_sample(audio_in_sample_fmt);
-            TRACE("bytes per sample %d, sample format %d\n", bytes_per_sample, audio_in_sample_fmt);
-
-            resampled_frame->nb_samples = in_frame->nb_samples;
-            TRACE("resampled_frame->nb_samples %d\n", resampled_frame->nb_samples);
-
-            resampled_frame->format = resampled_sample_fmt;
-            resampled_frame->channel_layout = avctx->channel_layout;
-
-            ret = avcodec_fill_audio_frame(resampled_frame, avctx->channels, resampled_sample_fmt,
-                    (const uint8_t *)resampled_audio, resampled_buffer_size, 0);
-            TRACE("fill resampled_frame ret: %d frame->ch_layout %lld\n", ret, in_frame->channel_layout);
-
-            convert_size = avresample_convert(avr, resampled_frame->data, resampled_buffer_size, resampled_nb_samples,
-                                        in_frame->data, audio_in_size, in_frame->nb_samples);
-
-            TRACE("resample_audio convert_size %d\n", convert_size);
-
-            avresample_close(avr);
-            avresample_free(&avr);
+        resample_frame = avcodec_alloc_frame();
+        if (!resample_frame) {
+            ERR("failed to allocate resample_frame\n");
+            ret = -1;
+            // goto end
         }
 
+        ret = fill_audio_into_frame(avctx, resample_frame, out_buf,
+                                    in_frame->nb_samples, out_sample_fmt);
         if (ret == 0) {
             av_init_packet(&avpkt);
             // packet data will be allocated by encoder
             avpkt.data = NULL;
             avpkt.size = 0;
 
-            ret = avcodec_encode_audio2(avctx, &avpkt, (const AVFrame *)resampled_frame, &got_pkt);
+            ret = avcodec_encode_audio2(avctx, &avpkt, (const AVFrame *)resample_frame, &got_pkt);
             TRACE("encode audio. ret %d got_pkt %d avpkt.size %d frame_number %d coded_frame %p\n",
                 ret, got_pkt, avpkt.size, avctx->frame_number, avctx->coded_frame);
         }
@@ -1676,7 +1673,6 @@ static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
     if (ret < 0) {
         ERR("failed to encode audio. ctx_id %d ret %d\n", ctx_id, ret);
     } else {
-        // tempbuf_size += (max_size); // len;
         tempbuf_size += (sizeof(avpkt.size) + avpkt.size);
     }
     TRACE("encode_audio. writequeue elem buffer size %d\n", tempbuf_size);
@@ -1704,8 +1700,8 @@ static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
         avcodec_free_frame(&in_frame);
     }
 
-    if (resampled_frame) {
-        avcodec_free_frame(&resampled_frame);
+    if (resample_frame) {
+        avcodec_free_frame(&resample_frame);
     }
 
     TRACE("[%s] leave:\n", __func__);
