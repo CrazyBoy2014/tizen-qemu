@@ -60,7 +60,13 @@ void hax_disable(int disable)
 /* Currently non-PG modes are emulated by QEMU */
 int hax_vcpu_emulation_mode(CPUArchState *env)
 {
-    return !(env->cr[0] & CR0_PG_MASK);
+    // Tcg is single-thread, so we need haxm to run smp.
+    // If the host has no UG, we always run tcg.
+
+    if (hax_enabled())
+        return 0;
+    else
+        return 1;
 }
 
 static int hax_prepare_emulation(CPUArchState *env)
@@ -168,6 +174,12 @@ static int hax_get_capability(struct hax_state *hax)
         else if (cap->winfo & HAX_CAP_FAILREASON_NX)
             dprint("NX feature is not enabled, which will cause HAX driver not working.\n");
         return -ENXIO;
+    }
+
+    if (!(cap->winfo & HAX_CAP_UG))
+    {
+    	 dprint("UG feature is not available on platform needed to support HAXM.\n");
+    	 return -ENXIO;
     }
 
     if (cap->wstatus & HAX_CAP_MEMQUOTA)
@@ -439,17 +451,14 @@ static MemoryListener hax_memory_listener = {
     .log_global_stop = hax_log_global_stop,
 };
 
-#if 0
-static void hax_handle_interrupt(CPUArchState *env, int mask)
+static void hax_handle_interrupt(CPUState *cpu, int mask)
 {
-    CPUState *cpu = ENV_GET_CPU(env);
     cpu->interrupt_request |= mask;
 
     if (!qemu_cpu_is_self(cpu)) {
         qemu_cpu_kick(cpu);
     }
 }
-#endif
 
 int hax_pre_init(uint64_t ram_size)
 {
@@ -515,6 +524,7 @@ static int hax_init(void)
     qversion.cur_version = hax_cur_version;
     qversion.least_version = hax_lest_version;
     hax_notify_qemu_version(hax->vm->fd, &qversion);
+    cpu_interrupt_handler = hax_handle_interrupt;
     hax_support = 1;
 
     return ret;
@@ -682,7 +692,18 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
         return  HAX_EMUL_EXITLOOP;
     }
 
-    
+    if (cpu->interrupt_request & CPU_INTERRUPT_INIT) {
+        fprintf(stderr, "\nhax_vcpu_hax_exec: handling INIT for %d \n", cpu->cpu_index);
+        do_cpu_init(cpu);
+        hax_vcpu_sync_state(env, 1);
+    }
+    if (cpu->interrupt_request & CPU_INTERRUPT_SIPI) {
+        fprintf(stderr, "hax_vcpu_hax_exec: handling SIPI for %d \n", cpu->cpu_index);
+        hax_vcpu_sync_state(env, 0);
+        do_cpu_sipi(cpu);
+        hax_vcpu_sync_state(env, 1);
+    }
+
     //hax_cpu_synchronize_state(env);
 
     do {
@@ -701,8 +722,9 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
 #endif
 
         hax_vcpu_interrupt(env);
-
+        qemu_mutex_unlock_iothread();
         hax_ret = hax_vcpu_run(vcpu);
+        qemu_mutex_lock_iothread();
 
         /* Simply continue the vcpu_run if system call interrupted */
         if (hax_ret == -EINTR || hax_ret == -EAGAIN) {
@@ -844,6 +866,31 @@ int hax_vcpu_exec(CPUArchState *env)
         default:
             dprint("Unknown hax vcpu exec return %x\n", next);
             abort();
+    }
+
+    return ret;
+}
+
+int hax_smp_cpu_exec(CPUArchState *env)
+{
+    CPUState *cpu = ENV_GET_CPU(env);
+    int why;
+    int ret;
+
+    while (1) {
+        if (cpu->exception_index >= EXCP_INTERRUPT) {
+            ret = cpu->exception_index;
+            cpu->exception_index = -1;
+            break;
+        }
+
+        why = hax_vcpu_hax_exec(env);
+
+        if ((why != HAX_EMUL_HLT) && (why != HAX_EMUL_EXITLOOP))
+        {
+            dprint("Unknown hax vcpu return %x\n", why);
+            abort();
+        }
     }
 
     return ret;
