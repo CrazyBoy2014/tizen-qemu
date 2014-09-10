@@ -40,6 +40,7 @@ int hax_sync_vcpus(void);
 
 int hax_init_vcpu(CPUArchState *env);
 int hax_vcpu_exec(CPUArchState *env);
+int hax_smp_cpu_exec(CPUArchState *env);
 void hax_vcpu_sync_state(CPUArchState *env, int modified);
 //extern void hax_cpu_synchronize_state(CPUArchState *env);
 //extern void hax_cpu_synchronize_post_reset(CPUArchState *env);
