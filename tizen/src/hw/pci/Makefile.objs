@@ -1,5 +1,7 @@
 obj-y += maru_brillcodec_device.o
+ifdef CONFIG_LINUX
 LIBS += -ldl
+endif
 obj-y += maru_brillcodec.o
 
 obj-y += maru_brightness.o
