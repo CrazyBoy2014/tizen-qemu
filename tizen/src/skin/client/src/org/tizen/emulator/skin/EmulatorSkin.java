@@ -1856,31 +1856,56 @@ public class EmulatorSkin {
 					try {
 						SkinUtil.openMessage(shell, null,
 								"Control Panel file does not exist in the following path.\n"
-								+ ecpFile.getCanonicalPath(),
+										+ ecpFile.getCanonicalPath(),
 								SWT.ICON_ERROR, config);
 					} catch (IOException ee) {
 						logger.log(Level.SEVERE, ee.getMessage(), ee);
 					}
 
 					return;
-                }
+				}
 
-                String emulName = SkinUtil.getVmName(config);
-                int portSdb = config.getArgInt(ArgsConstants.VM_BASE_PORT);
+				String emulName = SkinUtil.getVmName(config);
+				int basePort = config.getArgInt(ArgsConstants.VM_BASE_PORT);
+				String proxyAddr = config.getArg(ArgsConstants.PROXY_ADDR);
+				String proxyPort = config.getArg(ArgsConstants.PROXY_PORT);
 
 				ProcessBuilder procEcp = new ProcessBuilder();
 
 				// FIXME: appropriate running binary setting is necessary.
 				if (SwtUtil.isWindowsPlatform()) {
-					procEcp.command("java.exe", "-jar", ecpPath, "vmname="
-							+ emulName, "base.port=" + portSdb);
+					if (proxyAddr != null && proxyPort != null) {
+						procEcp.command("java.exe", "-Dhttp.proxyHost="
+								+ proxyAddr, "-Dhttp.proxyPort=" + proxyPort,
+								"-jar", ecpPath, "vmname=" + emulName,
+								"base.port=" + basePort);
+					} else {
+						procEcp.command("java.exe", "-jar", ecpPath, "vmname="
+								+ emulName, "base.port=" + basePort);
+					}
 				} else if (SwtUtil.isMacPlatform()) {
-					procEcp.command("java", "-jar", "-XstartOnFirstThread",
-							ecpPath, "vmname=" + emulName, "base.port="
-									+ portSdb);
+					if (proxyAddr != null && proxyPort != null) {
+						procEcp.command("java",
+								"-Dhttp.proxyHost=" + proxyAddr,
+								"-Dhttp.proxyPort=" + proxyPort, "-jar",
+								"-XstartOnFirstThread", ecpPath, "vmname="
+										+ emulName, "base.port=" + basePort);
+					} else {
+						procEcp.command("java", "-jar", "-XstartOnFirstThread",
+								ecpPath, "vmname=" + emulName, "base.port="
+										+ basePort);
+					}
 				} else { /* Linux */
-					procEcp.command("java", "-jar", ecpPath, "vmname="
-							+ emulName, "base.port=" + portSdb);
+					if (proxyAddr != null && proxyPort != null) {
+						procEcp.command("java",
+								"-Dhttp.proxyHost=" + proxyAddr,
+								"-Dhttp.proxyPort=" + proxyPort, "-jar",
+								ecpPath, "vmname=" + emulName, "base.port="
+										+ basePort);
+					} else {
+						procEcp.command("java", "-jar", ecpPath, "vmname="
+								+ emulName, "base.port=" + basePort);
+					}
 				}
 
 				logger.info(procEcp.command().toString());

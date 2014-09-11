@@ -356,3 +356,23 @@ char* get_emul_vm_name(void)
     return _emul_info.vm_name;
 }
 
+/* emualtor http proxy */
+void set_emul_http_proxy_addr(char *addr)
+{
+    strncpy(_emul_info.http_proxy_addr, addr, strlen(addr));
+}
+
+char* get_emul_http_proxy_addr(void)
+{
+    return _emul_info.http_proxy_addr;
+}
+
+void set_emul_http_proxy_port(char *port)
+{
+    strncpy(_emul_info.http_proxy_port, port, strlen(port));
+}
+
+char* get_emul_http_proxy_port(void)
+{
+    return _emul_info.http_proxy_port;
+}
