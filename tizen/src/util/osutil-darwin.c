@@ -445,8 +445,16 @@ int remove_sdcard_lock_os(char *sdcard)
         perror("file unlock error ");
         return ERR_UNLCK;
     }
-    unlink(lock_file);
+
+    if (unlink(lock_file) < 0) {
+        perror("unlink error ");
+        return ERR_UNLCK;
+    }
+
+    if (remove(lock_file) < 0) {
+        perror("remove error ");
+        return ERR_UNLCK;
+    }
     INFO("unlock success: %s\n", lock_file);
     return ERR_SUCCESS;
 }
-
