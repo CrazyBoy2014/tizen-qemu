@@ -42,6 +42,8 @@
 #include "qemu/option.h"
 #include "sysemu/sysemu.h"
 
+#define MAXLEN  512
+
 const char *prepare_maru(const gchar * const kernel_cmdline);
 void start_skin(void);
 
