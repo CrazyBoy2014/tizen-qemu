@@ -67,6 +67,8 @@ MULTI_DEBUG_CHANNEL(qemu, skin_client);
 #define OPT_INPUT_MOUSE "input.mouse"
 #define OPT_INPUT_TOUCH "input.touch"
 #define OPT_MAX_TOUCHPOINT "input.touch.maxpoint"
+#define OPT_PROXY_ADDR "proxy.addr"
+#define OPT_PROXY_PORT "proxy.port"
 
 #define OPT_BOOLEAN_TRUE "true"
 #define OPT_BOOLEAN_FALSE "false"
@@ -104,9 +106,9 @@ static void *run_skin_client(void *arg)
     int skin_server_port = get_skin_server_port();
     int vm_base_port = get_emul_vm_base_port();
 
-    char buf_skin_server_port[16];
-    char buf_uid[16];
-    char buf_vm_base_port[16];
+    char buf_skin_server_port[16] = { 0, };
+    char buf_uid[16] = { 0, };
+    char buf_vm_base_port[16] = { 0, };
     sprintf(buf_skin_server_port, "%d", skin_server_port);
     sprintf(buf_uid, "%d", uid);
     sprintf(buf_vm_base_port, "%d", vm_base_port);
@@ -121,10 +123,17 @@ static void *run_skin_client(void *arg)
 
     /* input */
     char buf_input[12] = { 0, };
-    if (is_emul_input_mouse_enable() == true)
+    if (is_emul_input_mouse_enable() == true) {
         strcpy(buf_input, OPT_INPUT_MOUSE);
-    else
+    } else {
         strcpy(buf_input, OPT_INPUT_TOUCH);
+    }
+
+    /* network */
+    char buf_proxy_addr[MAX_ADDR_LEN] = { 0, };
+    char buf_proxy_port[MAX_PORT_LEN] = { 0, };
+    sprintf(buf_proxy_addr, "%s", get_emul_http_proxy_addr());
+    sprintf(buf_proxy_port, "%s", get_emul_http_proxy_port());
 
 #ifdef CONFIG_WIN32
     /* find java path in 64bit windows */
@@ -182,7 +191,11 @@ static void *run_skin_client(void *arg)
         strlen(buf_input) + EQUAL_LEN +
             strlen(OPT_BOOLEAN_TRUE) + SPACE_LEN +
         strlen(OPT_MAX_TOUCHPOINT) + EQUAL_LEN +
-            len_maxtouchpoint + SPACE_LEN + 1 +
+            len_maxtouchpoint + SPACE_LEN +
+        strlen(OPT_PROXY_ADDR) + EQUAL_LEN +
+            strlen(buf_proxy_addr) + SPACE_LEN +
+        strlen(OPT_PROXY_PORT) + EQUAL_LEN +
+            strlen(buf_proxy_port) + SPACE_LEN + 1 +
         strlen(argv);
 
     INFO("skin command length : %d\n", cmd_len);
@@ -202,6 +215,8 @@ static void *run_skin_client(void *arg)
 %s=%s \
 %s=%s \
 %s=%d \
+%s=%s \
+%s=%s \
 %s",
         JAVA_EXEFILE_PATH, JAVA_EXEOPTION, JAVA_LIBRARY_PATH,
 #ifdef CONFIG_WIN32
@@ -216,6 +231,8 @@ static void *run_skin_client(void *arg)
         OPT_DISPLAY_SHM, buf_display_shm,
         buf_input, OPT_BOOLEAN_TRUE,
         OPT_MAX_TOUCHPOINT, maxtouchpoint,
+        OPT_PROXY_ADDR, buf_proxy_addr,
+        OPT_PROXY_PORT, buf_proxy_port,
         argv);
 
     INFO("command for swt : %s\n", cmd);

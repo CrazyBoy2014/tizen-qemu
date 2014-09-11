@@ -301,11 +301,20 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
         get_emul_resolution_width(), get_emul_resolution_height());
 
     if(strlen(http_proxy) > 0) {
-        gchar** proxy = g_strsplit(http_proxy, ":", 2);
+        gchar** proxy;
+        if(g_str_has_prefix(http_proxy, HTTP_PREFIX)) {
+            char buf_proxy[MAXLEN] = {0,};
+            remove_string(http_proxy, buf_proxy, HTTP_PREFIX);
+            proxy = g_strsplit(buf_proxy, ":", -1);
+        } else {
+            proxy = g_strsplit(http_proxy, ":", -1);
+        }
         INFO("http_proxy address: %s, port: %s\n", proxy[0], proxy[1]);
         set_emul_http_proxy_addr(proxy[0]);
         set_emul_http_proxy_port(proxy[1]);
-        g_strfreev(proxy);
+        if(proxy != NULL) {
+            g_strfreev(proxy);
+        }
     }
     g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
 

@@ -36,8 +36,8 @@
 #include "maru_common.h"
 #include "maru_finger.h"
 
-#define MAX_ADDR_LEN    128
-#define MAX_PORT_LEN    6
+#define MAX_ADDR_LEN    256
+#define MAX_PORT_LEN    256
 
 enum {
     RESET = 0,

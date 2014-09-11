@@ -310,7 +310,7 @@ char* get_emul_vm_name(void)
 /* emualtor http proxy */
 void set_emul_http_proxy_addr(char *addr)
 {
-    strcpy(_emul_info.http_proxy_addr, addr);
+    strncpy(_emul_info.http_proxy_addr, addr, strlen(addr));
 }
 
 char* get_emul_http_proxy_addr(void)
@@ -320,7 +320,7 @@ char* get_emul_http_proxy_addr(void)
 
 void set_emul_http_proxy_port(char *port)
 {
-    strcpy(_emul_info.http_proxy_port, port);
+    strncpy(_emul_info.http_proxy_port, port, strlen(port));
 }
 
 char* get_emul_http_proxy_port(void)
