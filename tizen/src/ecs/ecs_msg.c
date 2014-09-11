@@ -317,7 +317,7 @@ bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg)
             }
             TRACE("status : %s\n", data);
             send_status_injector_ntf(MSG_TYPE_SENSOR, 6, action, data);
-            msgproc_injector_ans(ccli, cmd, true);
+            //msgproc_injector_ans(ccli, cmd, true);
             return true;
         } else {
             if (msg->data.data && datalen > 0) {
@@ -376,7 +376,9 @@ injector_send:
 
     g_free(sndbuf);
 
-    msgproc_injector_ans(ccli, cmd, ret);
+    if (group != MSG_GROUP_STATUS) {
+        msgproc_injector_ans(ccli, cmd, ret);
+    }
 
     if (!ret) {
         return false;
