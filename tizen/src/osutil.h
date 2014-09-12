@@ -58,10 +58,17 @@
 #define GCONFTOOL 0
 #define GSETTINGS 1
 
-extern const char *pac_tempfile; 
+#define ERR_SUCCESS 0
+#define ERR_UNLCK 4
+#define ERR_LCK   5
+#define ERR_NOENT 6
+
+extern const char *pac_tempfile;
 
 void check_vm_lock_os(void);
 void make_vm_lock_os(void);
+bool make_sdcard_lock_os(char *sdcard);
+int remove_sdcard_lock_os(char *sdcard);
 
 void set_bin_path_os(gchar *);
 
