@@ -5,3 +5,8 @@ obj-y += virtio/
 
 #obj-y += usb/
 #obj-y += arm/
+
+ifdef CONFIG_TUNER
+maru_tuner.o-cflags := $(LIBAV_CFLAGS)
+maru_tuner_decoder.o-cflags := $(LIBAV_CFLAGS)
+endif

@@ -20,7 +20,7 @@ TARGET_EXE += util/check-hax$(EXESUF)
 endif
 
 ifdef CONFIG_LINUX
-TARGET_DSO += hw/pci/brillcodec-vaapi$(DSOSUF)
+#TARGET_DSO += hw/pci/brillcodec-vaapi$(DSOSUF)
 endif
 
 all: qemu skin_client $(TARGET_EXE) $(TARGET_DSO)

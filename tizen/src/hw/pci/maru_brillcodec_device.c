@@ -30,7 +30,6 @@
 
 //FIXME
 //#define CONFIG_VAAPI
-//#define CONFIG_DXVA2
 
 #ifdef CONFIG_VAAPI
 #include "dlfcn.h"
