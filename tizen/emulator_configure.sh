@@ -223,6 +223,7 @@ exec ./configure \
  --enable-hax \
  --disable-vnc \
  $CONFIGURE_APPEND \
+ --enable-dxva2
 ;;
 Darwin*)
 cd ..

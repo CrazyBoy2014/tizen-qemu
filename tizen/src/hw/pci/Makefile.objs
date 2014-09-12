@@ -3,6 +3,8 @@ ifdef CONFIG_LINUX
 LIBS += -ldl
 endif
 obj-y += maru_brillcodec.o
+obj-$(CONFIG_DXVA2) += maru_dxva2_plugin.o
+obj-$(CONFIG_VAAPI) += maru_brillcodec_vaapi.o
 
 obj-y += maru_brightness.o
 
@@ -12,7 +14,6 @@ obj-y += maru_camera_linux_pci.o
 LIBS += -lv4l2 -lv4lconvert
 endif
 ifdef CONFIG_WIN32
-obj-y += maru_dxva2_plugin.o
 obj-y += maru_camera_win32_pci.o
 LIBS += -lole32 -loleaut32 -luuid -lstrmiids
 endif
@@ -26,4 +27,9 @@ endif
 
 maru_brillcodec.o-cflags := $(LIBAV_CFLAGS)
 maru_brillcodec_device.o-cflags := $(LIBAV_CFLAGS)
+ifdef CONFIG_DXVA2
 maru_dxva2_plugin.o-cflags := $(LIBAV_CFLAGS)
+endif
+ifdef CONFIG_VAAPI
+maru_brillcodec_vaapi.o-cflags := $(LIBAV_CFLAGS) $(LIBVAAPI_CFLAGS)
+endif
