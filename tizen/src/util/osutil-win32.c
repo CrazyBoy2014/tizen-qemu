@@ -54,7 +54,13 @@ MULTI_DEBUG_CHANNEL (emulator, osutil);
 static HANDLE g_hMapFile;
 static char *g_pBuf;
 
+
+static qemu_timeval tv = { 0, 0 };
+static time_t ti;
+static char buf_time[64];
 extern char tizen_target_img_path[];
+HANDLE g_hFile;
+static char g_sdcard[256] = {0,};
 
 static const char *pactempfile = ".autoproxy";
 
@@ -383,7 +389,94 @@ void get_host_proxy_os(char *http_proxy, char *https_proxy, char *ftp_proxy, cha
             strcpy(socks_proxy, p);
         }
     }
+    else {
+        INFO("proxy is null\n");
+        return;
+    }
     free(real_proxy);
     free(proxyserver);
     RegCloseKey(hKey);
 }
+
+bool make_sdcard_lock_os(char *sdcard)
+{
+   char *lock_file = g_strdup_printf("%s.lck", sdcard);
+
+    HANDLE hFile = CreateFile(lock_file, GENERIC_READ,
+            0,
+            NULL,
+            CREATE_ALWAYS,
+            FILE_ATTRIBUTE_NORMAL,
+            NULL);
+
+    if (hFile == INVALID_HANDLE_VALUE) {
+        ERR("file open error : (%d)\n", GetLastError());
+        if(GetLastError() == 32) {
+            if(strcmp(g_sdcard, sdcard) == 0) {
+                INFO("try to mount same sdcard!\n");
+            }
+            return false;
+        }
+        return true;
+    }
+    g_hFile = hFile;
+	strncpy(g_sdcard, sdcard, strlen(sdcard));
+    INFO("Get file lock: %s\n", lock_file);
+    return true;
+
+}
+
+int remove_sdcard_lock_os(char *sdcard)
+{
+    char *lock_file = g_strdup_printf("%s.lck", sdcard);
+    HANDLE hFile2;
+    BOOL fSuccess;
+    hFile2 = CreateFile(lock_file, GENERIC_READ,
+            0,
+            NULL,
+            OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL,
+            NULL);
+
+    if (hFile2 == INVALID_HANDLE_VALUE) {
+        ERR("CreateFile() error : (%d)\n", GetLastError());
+        if (GetLastError() == 32) {
+            if (strncmp(g_sdcard, sdcard, strlen(sdcard)) != 0) {
+                INFO("not same sdcard!!!\n");
+                return ERR_UNLCK;
+            }
+
+            INFO("return ERR_SUCCESS\n");
+            CloseHandle(g_hFile);
+            g_sdcard[0] = '\0';
+            fSuccess = DeleteFile(lock_file);
+            if (!fSuccess) {
+                // Handle the error.
+                ERR("DeleteFile failed (%d)\n", GetLastError());
+                return ERR_UNLCK;
+            }
+
+            return ERR_SUCCESS;
+        }
+        return ERR_NOENT;
+    }
+
+    hFile2 = CreateFile(lock_file, GENERIC_READ,
+            0,
+            NULL,
+            CREATE_ALWAYS,
+            FILE_ATTRIBUTE_NORMAL,
+            NULL);
+
+    if (hFile2 == INVALID_HANDLE_VALUE) {
+        ERR("CreateFile() error : (%d)\n", GetLastError());
+        return ERR_UNLCK;
+    }
+    CloseHandle(hFile2);
+    CloseHandle(g_hFile);
+    INFO("unlock success: %s\n", lock_file);
+    return ERR_SUCCESS;
+
+}
+
+
