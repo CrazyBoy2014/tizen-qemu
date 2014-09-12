@@ -76,10 +76,9 @@ MULTI_DEBUG_CHANNEL(qemu, ecs-msg);
 static int guest_connection = 0;
 extern QemuMutex mutex_guest_connection;
 extern QemuMutex mutex_location_data;
-
 static char location_data[MAX_INJECTOR_REQ_DATA];
 /*static function define*/
-static void handle_sdcard(char* dataBuf, size_t dataLen);
+static int handle_sdcard(char* dataBuf, size_t dataLen);
 static char* get_emulator_sdcard_path(void);
 static char *get_old_tizen_sdk_data_path(void);
 
@@ -159,6 +158,46 @@ static bool send_to_single_client(ECS__Master* master, ECS_Client *ccli)
     return true;
 }
 #endif
+
+static void send_gen_injector_ntf(const char* cmd, int cmdlen, int grp, int act, char* on)
+{
+    int msglen = 0, datalen = 0;
+    type_length length  = 0;
+    type_group group = grp;
+    type_action action = act;
+
+    if (cmd == NULL || cmdlen > 10)
+        return;
+
+    if (on == NULL) {
+        msglen = 14;
+    } else {
+        datalen = strlen(on);
+        length  = (unsigned short)datalen;
+
+        msglen = datalen + 15;
+    }
+
+    char* status_msg = (char*) malloc(msglen);
+    if(!status_msg)
+        return;
+
+    memset(status_msg, 0, msglen);
+
+    memcpy(status_msg, cmd, cmdlen);
+    memcpy(status_msg + 10, &length, sizeof(unsigned short));
+    memcpy(status_msg + 12, &group, sizeof(unsigned char));
+    memcpy(status_msg + 13, &action, sizeof(unsigned char));
+
+    if (on != NULL) {
+        memcpy(status_msg + 14, on, datalen);
+    }
+
+    send_injector_ntf(status_msg, msglen);
+
+    if (status_msg)
+        free(status_msg);
+}
 
 static void send_status_injector_ntf(const char* cmd, int cmdlen, int act, char* on)
 {
@@ -292,8 +331,9 @@ bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg)
     if (!strcmp(cmd, MSG_TYPE_SDCARD)) {
         if (msg->has_data) {
             TRACE("msg(%zu) : %s\n", msg->data.len, msg->data.data);
-            handle_sdcard((char*) msg->data.data, msg->data.len);
-
+            if (handle_sdcard((char*) msg->data.data, msg->data.len) > 0) {
+                return false;
+            }
         } else {
             ERR("has no msg\n");
         }
@@ -367,11 +407,11 @@ injector_send:
     }
 
     if(strcmp(cmd, "telephony") == 0) {
-       TRACE("telephony msg >>");
-       ret = send_to_vmodem(route_ij, sndbuf, sndlen);
+        TRACE("telephony msg >>");
+        ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
-       TRACE("evdi msg >> %s", cmd);
-       ret = send_to_evdi(route_ij, sndbuf, sndlen);
+        TRACE("evdi msg >> %s", cmd);
+        ret = send_to_evdi(route_ij, sndbuf, sndlen);
     }
 
 
@@ -728,7 +768,7 @@ static bool injector_req_handle(const char* cat, type_action action)
 {
     /*SD CARD msg process*/
     if (!strcmp(cat, MSG_TYPE_SDCARD)) {
-       return false;
+        return false;
 
     } else if (!strcmp(cat, "suspend")) {
         ecs_suspend_lock_state(ecs_get_suspend_state());
@@ -911,19 +951,55 @@ bool send_nfc_ntf(struct nfc_msg_info* msg)
     return true;
 }
 
-
-static void handle_sdcard(char* dataBuf, size_t dataLen)
+static int handle_sdcard(char* dataBuf, size_t dataLen)
 {
-
+    int err_no = 0;
     char ret = 0;
-
-    if (dataBuf != NULL){
+    INFO("handle_sdcard() data: %s\n", dataBuf);
+    if (dataBuf != NULL) {
         ret = dataBuf[0];
 
         if (ret == '0' ) {
             /* umount sdcard */
-            do_hotplug(DETACH_SDCARD, NULL, 0);
-        } else if (ret == '1') {
+            //mloop_evcmd_usbdisk(NULL);
+            char sdcard_img_path[256];
+            char* sdcard_path = NULL;
+
+            sdcard_path = get_emulator_sdcard_path();
+            if (sdcard_path) {
+                g_strlcpy(sdcard_img_path, sdcard_path,
+                        sizeof(sdcard_img_path));
+
+                /* emulator_sdcard_img_path + sdcard img name */
+                char* sdcard_img_name = dataBuf+2;
+                if (dataLen > 3 && sdcard_img_name != NULL) {
+                    char* pLinechange = strchr(sdcard_img_name, '\n');
+                    if(pLinechange != NULL){
+                        sdcard_img_name = g_strndup(sdcard_img_name, pLinechange - sdcard_img_name);
+                    }
+
+                    g_strlcat(sdcard_img_path, sdcard_img_name, sizeof(sdcard_img_path));
+                    INFO("sdcard path: [%s]\n", sdcard_img_path);
+
+                    /*if using strndup than free string*/
+                    if (pLinechange != NULL && sdcard_img_name!= NULL) {
+                        free(sdcard_img_name);
+                    }
+                }
+                g_free(sdcard_path);
+
+            }
+            err_no = remove_sdcard_lock_os(sdcard_img_path);
+            INFO("umount err_no: %d\n", err_no);
+            if (errno == 0 && is_sdcard_attached()) {
+                do_hotplug(DETACH_SDCARD, NULL, 0);
+            } else {
+                ERR("failed to umount: %s\n", sdcard_img_path);
+                send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, err_no, NULL);
+                return err_no;
+            }
+        }
+        else if (ret == '1') {
             /* mount sdcard */
             char sdcard_img_path[256];
             char* sdcard_path = NULL;
@@ -935,7 +1011,7 @@ static void handle_sdcard(char* dataBuf, size_t dataLen)
 
                 /* emulator_sdcard_img_path + sdcard img name */
                 char* sdcard_img_name = dataBuf+2;
-                if(dataLen > 3 && sdcard_img_name != NULL){
+                if (dataLen > 3 && sdcard_img_name != NULL) {
                     char* pLinechange = strchr(sdcard_img_name, '\n');
                     if(pLinechange != NULL){
                         sdcard_img_name = g_strndup(sdcard_img_name, pLinechange - sdcard_img_name);
@@ -944,10 +1020,16 @@ static void handle_sdcard(char* dataBuf, size_t dataLen)
                     g_strlcat(sdcard_img_path, sdcard_img_name, sizeof(sdcard_img_path));
                     TRACE("sdcard path: [%s]\n", sdcard_img_path);
 
-                    do_hotplug(ATTACH_SDCARD, sdcard_img_path, strlen(sdcard_img_path) + 1);
-
+                    //mloop_evcmd_usbdisk(sdcard_img_path);
+                    if ( !is_sdcard_attached() && make_sdcard_lock_os(sdcard_img_path)) {
+                        do_hotplug(ATTACH_SDCARD, sdcard_img_path, strlen(sdcard_img_path) + 1);
+                        send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, 0, NULL);
+                    } else {
+                        send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, 5, NULL);
+                        return ERR_LCK;
+                    }
                     /*if using strndup than free string*/
-                    if(pLinechange != NULL && sdcard_img_name!= NULL){
+                    if (pLinechange != NULL && sdcard_img_name!= NULL) {
                         free(sdcard_img_name);
                     }
 
@@ -957,15 +1039,16 @@ static void handle_sdcard(char* dataBuf, size_t dataLen)
             } else {
                 ERR("failed to get sdcard path!!\n");
             }
-        } else if(ret == '2'){
-            TRACE("sdcard status 2 bypass" );
-        }else {
+        } else if (ret == '2') {
+            TRACE("sdcard status 2 bypass\n" );
+        } else {
             ERR("!!! unknown command : %c\n", ret);
         }
 
-    }else{
+    } else {
         ERR("!!! unknown data : %c\n", ret);
     }
+    return ERR_SUCCESS;
 }
 
 static char* get_emulator_sdcard_path(void)
