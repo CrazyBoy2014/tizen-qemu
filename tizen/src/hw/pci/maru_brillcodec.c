@@ -198,6 +198,8 @@ static void brillcodec_push_readqueue(MaruBrillCodecState *s,
         data_buf = brillcodec_store_inbuf((uint8_t *)s->vaddr, ioparam);
         break;
     case CODEC_PICTURE_COPY:
+    case CODEC_DEINIT:
+    case CODEC_FLUSH_BUFFERS:
     default:
         TRACE("no buffer from guest\n");
         break;
