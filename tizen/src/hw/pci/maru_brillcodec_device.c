@@ -32,6 +32,9 @@
 //#define CONFIG_VAAPI
 //#define CONFIG_DXVA2
 
+#define SUPPORT_MEMORY_MONOPOLIZING
+//#define ENCODE_VIDEO_USE_MEMORY_MONOPOLIZING
+
 #ifdef CONFIG_VAAPI
 #include "dlfcn.h"
 #endif
@@ -49,7 +52,10 @@ MULTI_DEBUG_CHANNEL(qemu, brillcodec);
 
 #define CODEC_DEVICE_NAME   "codec-pci"
 #define CODEC_DEVICE_THREAD "codec-workthread"
-#define CODEC_VERSION               3
+
+#define CODEC_MAJOR_VERSION         3
+#define CODEC_MINOR_VERSION         0
+
 #define CODEC_REG_SIZE              (256)
 #define DEFAULT_WORKER_THREAD_CNT   8
 
@@ -179,9 +185,11 @@ static uint64_t brillcodec_read(void *opaque,
         break;
 
     case DEVICE_CMD_GET_DEVICE_INFO:
-        // we have only version information for now...
-        ret = CODEC_VERSION;
-        TRACE("codec version: %d\n", ret);
+        ret |= CODEC_MAJOR_VERSION << 8;
+        ret |= CODEC_MINOR_VERSION << 4;
+        TRACE("codec version: %d.%d.%d\n", CODEC_MAJOR_VERSION, CODEC_MINOR_VERSION, 0);
+
+        ret |= s->memory_monopolizing << 16;
         break;
 
     case DEVICE_CMD_GET_ELEMENT:
@@ -294,6 +302,8 @@ static int brillcodec_initfn(PCIDevice *dev)
     uint8_t *pci_conf = s->dev.config;
 
     INFO("device initialization.\n");
+    INFO("version: %d.%d.%d\n", CODEC_MAJOR_VERSION, CODEC_MINOR_VERSION, 0);
+
     pci_config_set_interrupt_pin(pci_conf, 1);
 
     memory_region_init_ram(&s->vram, OBJECT(s), "maru_brill_codec.vram", CODEC_MEM_SIZE);
@@ -319,6 +329,14 @@ static int brillcodec_initfn(PCIDevice *dev)
     if ((s->hwaccel_plugin = probe_plugin())) {
         INFO("VA-API extension is enabled.\n");
     }
+
+    // configurations
+    s->memory_monopolizing = 0;
+#ifdef SUPPORT_MEMORY_MONOPOLIZING
+# ifdef ENCODE_VIDEO_USE_MEMORY_MONOPOLIZING
+    s->memory_monopolizing |= 1 << ENCODE_VIDEO;
+# endif
+#endif
 
     return 0;
 }
