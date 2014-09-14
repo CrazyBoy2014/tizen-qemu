@@ -98,8 +98,21 @@ struct MaruBrillCodecState {
     CodecContext        context[CODEC_CONTEXT_MAX];
     CodecParam          ioparam;
 
+    uint16_t             memory_monopolizing;
     CodecPlugin         *hwaccel_plugin;
 };
+
+enum codec_api_type {
+    INIT = 0,
+    DECODE_VIDEO,
+    ENCODE_VIDEO,
+    DECODE_AUDIO,
+    ENCODE_AUDIO,
+    PICTURE_COPY,
+    DEINIT,
+    FLUSH_BUFFERS,
+    DECODE_VIDEO_AND_PICTURE_COPY,
+ };
 
 typedef struct DeviceMemEntry {
     void *opaque;

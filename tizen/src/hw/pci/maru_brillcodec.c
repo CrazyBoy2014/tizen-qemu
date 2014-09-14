@@ -58,18 +58,6 @@ MULTI_DEBUG_CHANNEL(qemu, brillcodec);
 // COMMON
 //
 
-enum codec_api_type {
-    INIT = 0,
-    DECODE_VIDEO,
-    ENCODE_VIDEO,
-    DECODE_AUDIO,
-    ENCODE_AUDIO,
-    PICTURE_COPY,
-    DEINIT,
-    FLUSH_BUFFERS,
-    DECODE_VIDEO_AND_PICTURE_COPY,
- };
-
 enum codec_type {
     CODEC_TYPE_UNKNOWN = -1,
     CODEC_TYPE_DECODE,
@@ -150,30 +138,32 @@ static void default_get_data(void *dst, void *src, size_t size)
 }
 
 // queue
-static void *brillcodec_store_inbuf(uint8_t *mem_base,
-                                        CodecParam *ioparam)
+static void *brillcodec_store_inbuf(MaruBrillCodecState *s,
+                        uint8_t *mem_base, CodecParam *ioparam)
 {
     DeviceMemEntry *elem = NULL;
-    int readbuf_size, size = 0;
+    uint32_t readbuf_size = 0;
+    size_t size = sizeof(uint32_t);
     uint8_t *readbuf = NULL;
     uint8_t *device_mem = mem_base + ioparam->mem_offset;
 
     elem = g_malloc0(sizeof(DeviceMemEntry));
-
-    memcpy(&readbuf_size, device_mem, sizeof(readbuf_size));
-    size = sizeof(readbuf_size);
-
-    TRACE("readbuf size: %d\n", readbuf_size);
-    if (readbuf_size <= 0) {
-        TRACE("inbuf size is 0. api_id %d, ctx_id %d, mem_offset %x\n",
-            ioparam->api_index, ioparam->ctx_index, ioparam->mem_offset);
+    if (s->memory_monopolizing & (1 << ioparam->api_index)) {
+        readbuf = device_mem + size;
     } else {
-        readbuf = g_malloc0(readbuf_size);
-        TRACE("copy input buffer from guest. ctx_id: %d, mem_offset: %x\n",
-                ioparam->ctx_index, ioparam->mem_offset);
-        memcpy(readbuf, device_mem + size, readbuf_size);
+        memcpy(&readbuf_size, device_mem, sizeof(readbuf_size));
+
+        TRACE("readbuf size: %d\n", readbuf_size);
+        if (readbuf_size <= 0) {
+            TRACE("inbuf size is 0. api_id %d, ctx_id %d, mem_offset %x\n",
+                    ioparam->api_index, ioparam->ctx_index, ioparam->mem_offset);
+        } else {
+            readbuf = g_malloc0(readbuf_size);
+            TRACE("copy input buffer from guest. ctx_id: %d, mem_offset: %x\n",
+                    ioparam->ctx_index, ioparam->mem_offset);
+            memcpy(readbuf, device_mem + size, readbuf_size);
+        }
     }
-    // memset(device_mem, 0x00, sizeof(readbuf_size));
 
     elem->opaque = readbuf;
     elem->data_size = readbuf_size;
@@ -199,7 +189,7 @@ static void brillcodec_push_readqueue(MaruBrillCodecState *s,
     case DECODE_AUDIO:
     case ENCODE_AUDIO:
     case DECODE_VIDEO_AND_PICTURE_COPY:
-        data_buf = brillcodec_store_inbuf((uint8_t *)s->vaddr, ioparam);
+        data_buf = brillcodec_store_inbuf(s, (uint8_t *)s->vaddr, ioparam);
         break;
     case PICTURE_COPY:
     case DEINIT:
@@ -399,7 +389,8 @@ void *brillcodec_threads(void *opaque)
         elem->param_buf = NULL;
 
         if (elem->data_buf) {
-            if (elem->data_buf->opaque) {
+            if (elem->data_buf->opaque &&
+                        !(s->memory_monopolizing & (1 << api_id))) {
                 TRACE("release inbuf\n");
                 g_free(elem->data_buf->opaque);
                 elem->data_buf->opaque = NULL;
