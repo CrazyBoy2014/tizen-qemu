@@ -94,7 +94,7 @@ typedef struct DataContainer {
             AVPacket *avpkt;
         };
 
-        // for audio encoder
+        // for audio decoder
         struct {
             int32_t out_sample_fmt;
             uint8_t *outbuf;
@@ -118,27 +118,27 @@ static QTAILQ_HEAD(codec_rq, CodecDataStg) codec_rq =
    QTAILQ_HEAD_INITIALIZER(codec_rq);
 
 // codec functions
-static bool codec_init(MaruBrillCodecState *, int, void *);
-static bool codec_deinit(MaruBrillCodecState *, int, void *);
-static bool codec_decode_video(MaruBrillCodecState *, int, void *);
-static bool codec_encode_video(MaruBrillCodecState *, int, void *);
-static bool codec_decode_audio(MaruBrillCodecState *, int, void *);
-static bool codec_encode_audio(MaruBrillCodecState *, int, void *);
-static bool codec_picture_copy(MaruBrillCodecState *, int, void *);
-static bool codec_flush_buffers(MaruBrillCodecState *, int, void *);
-static bool codec_decode_video_and_picture_copy(MaruBrillCodecState *, int, void *);
+static bool init(MaruBrillCodecState *, int, void *);
+static bool deinit(MaruBrillCodecState *, int, void *);
+static bool decode_video(MaruBrillCodecState *, int, void *);
+static bool encode_video(MaruBrillCodecState *, int, void *);
+static bool decode_audio(MaruBrillCodecState *, int, void *);
+static bool encode_audio(MaruBrillCodecState *, int, void *);
+static bool picture_copy(MaruBrillCodecState *, int, void *);
+static bool flush_buffers(MaruBrillCodecState *, int, void *);
+static bool decode_video_and_picture_copy(MaruBrillCodecState *, int, void *);
 
 typedef bool (*CodecFuncEntry)(MaruBrillCodecState *, int, void *);
 static CodecFuncEntry codec_func_handler[] = {
-    codec_init,
-    codec_decode_video,
-    codec_encode_video,
-    codec_decode_audio,
-    codec_encode_audio,
-    codec_picture_copy,
-    codec_deinit,
-    codec_flush_buffers,
-    codec_decode_video_and_picture_copy,
+    init,
+    decode_video,
+    encode_video,
+    decode_audio,
+    encode_audio,
+    picture_copy,
+    deinit,
+    flush_buffers,
+    decode_video_and_picture_copy,
 };
 
 // default data handler
@@ -452,7 +452,7 @@ void brillcodec_release_context(MaruBrillCodecState *s, int32_t ctx_id)
     qemu_mutex_lock(&s->threadpool.mutex);
     if (CONTEXT(s, ctx_id)->opened_context) {
         // qemu_mutex_unlock(&s->threadpool.mutex);
-        codec_deinit(s, ctx_id, NULL);
+        deinit(s, ctx_id, NULL);
         // qemu_mutex_lock(&s->threadpool.mutex);
     }
     CONTEXT(s, ctx_id)->occupied_context = false;
@@ -601,7 +601,7 @@ int brillcodec_get_context_index(MaruBrillCodecState *s)
 // FLUSH BUFFERS
 //
 
-static bool codec_flush_buffers(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+static bool flush_buffers(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
     AVCodecContext *avctx = NULL;
     bool ret = true;
@@ -851,7 +851,7 @@ static uint32_t parse_and_decode_video(AVCodecContext *avctx, AVFrame *picture,
     return len;
 }
 
-static bool codec_decode_video_common(MaruBrillCodecState *s, int ctx_id,
+static bool decode_video_common(MaruBrillCodecState *s, int ctx_id,
                                     void *data_buf, bool copy_picture)
 {
     AVCodecContext *avctx = NULL;
@@ -909,17 +909,17 @@ static bool codec_decode_video_common(MaruBrillCodecState *s, int ctx_id,
     return true;
 }
 
-static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+static bool decode_video(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
-    return codec_decode_video_common(s, ctx_id, data_buf, false);
+    return decode_video_common(s, ctx_id, data_buf, false);
 }
 
-static bool codec_decode_video_and_picture_copy(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+static bool decode_video_and_picture_copy(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
-    return codec_decode_video_common(s, ctx_id, data_buf, true);
+    return decode_video_common(s, ctx_id, data_buf, true);
 }
 
-static bool codec_picture_copy(MaruBrillCodecState *s, int ctx_id, void *elem)
+static bool picture_copy(MaruBrillCodecState *s, int ctx_id, void *elem)
 {
     DataContainer *dc = g_malloc0(sizeof(DataContainer));
 
@@ -937,7 +937,7 @@ static bool codec_picture_copy(MaruBrillCodecState *s, int ctx_id, void *elem)
     return true;
 }
 
-static bool codec_encode_video(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+static bool encode_video(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
     AVCodecContext *avctx = NULL;
     AVFrame *pict = NULL;
@@ -1139,7 +1139,7 @@ static void copy_audio_decode_data(void *dst, void *opaque, size_t dummy)
     g_free(dc);
 }
 
-static bool codec_decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+static bool decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
     AVCodecContext *avctx;
     AVPacket avpkt;
@@ -1202,7 +1202,7 @@ static bool codec_decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
     return true;
 }
 
-static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+static bool encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
     AVCodecContext *avctx = NULL;
     AVPacket avpkt;
@@ -1691,7 +1691,7 @@ static AVCodecParserContext *maru_brill_codec_parser_init(AVCodecContext *avctx)
     return parser;
 }
 
-static bool codec_init(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+static bool init(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
     AVCodecContext *avctx = NULL;
     AVCodec *codec = NULL;
@@ -1784,7 +1784,7 @@ static bool codec_init(MaruBrillCodecState *s, int ctx_id, void *data_buf)
     return true;
 }
 
-static bool codec_deinit(MaruBrillCodecState *s, int ctx_id, void *data_buf)
+static bool deinit(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
     AVCodecContext *avctx = NULL;
     AVFrame *frame = NULL;
@@ -1813,7 +1813,6 @@ static bool codec_deinit(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 
     if (frame) {
         TRACE("free frame\n");
-        // av_free(frame);
         avcodec_free_frame(&frame);
         CONTEXT(s, ctx_id)->frame = NULL;
     }
