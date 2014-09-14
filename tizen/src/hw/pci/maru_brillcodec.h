@@ -101,17 +101,12 @@ struct MaruBrillCodecState {
     CodecPlugin         *hwaccel_plugin;
 };
 
-typedef struct DataHandler {
-    void (*get_data)(void *dst, void *src, size_t size);
-    void (*release)(void *opaque);
-} DataHandler;
-
 typedef struct DeviceMemEntry {
     void *opaque;
     uint32_t data_size;
     uint32_t ctx_id;
 
-    DataHandler *handler;
+    void (*get_data)(void *dst, void *src, size_t size);
 
     QTAILQ_ENTRY(DeviceMemEntry) node;
 } DeviceMemEntry;
