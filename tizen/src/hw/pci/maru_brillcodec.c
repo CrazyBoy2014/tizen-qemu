@@ -54,6 +54,8 @@ MULTI_DEBUG_CHANNEL(qemu, brillcodec);
 
 #define DEFAULT_VIDEO_GOP_SIZE 15
 
+//#ifdef VIDEO_ENCODE_MONOPOLIZE_MEMORY
+
 //
 // COMMON
 //
@@ -154,26 +156,32 @@ static void *brillcodec_store_inbuf(uint8_t *mem_base,
                                         CodecParam *ioparam)
 {
     DeviceMemEntry *elem = NULL;
-    int readbuf_size, size = 0;
+    uint32_t readbuf_size = 0;
+    size_t size = sizeof(uint32_t);
     uint8_t *readbuf = NULL;
     uint8_t *device_mem = mem_base + ioparam->mem_offset;
 
     elem = g_malloc0(sizeof(DeviceMemEntry));
-
-    memcpy(&readbuf_size, device_mem, sizeof(readbuf_size));
-    size = sizeof(readbuf_size);
-
-    TRACE("readbuf size: %d\n", readbuf_size);
-    if (readbuf_size <= 0) {
-        TRACE("inbuf size is 0. api_id %d, ctx_id %d, mem_offset %x\n",
-            ioparam->api_index, ioparam->ctx_index, ioparam->mem_offset);
+#ifdef VIDEO_ENCODE_MONOPOLIZE_MEMORY
+    if (ioparam->api_index == ENCODE_VIDEO) {
+        readbuf = device_mem + size;
     } else {
-        readbuf = g_malloc0(readbuf_size);
-        TRACE("copy input buffer from guest. ctx_id: %d, mem_offset: %x\n",
-                ioparam->ctx_index, ioparam->mem_offset);
-        memcpy(readbuf, device_mem + size, readbuf_size);
+#else
+    {
+#endif
+        memcpy(&readbuf_size, device_mem, sizeof(readbuf_size));
+
+        TRACE("readbuf size: %d\n", readbuf_size);
+        if (readbuf_size <= 0) {
+            TRACE("inbuf size is 0. api_id %d, ctx_id %d, mem_offset %x\n",
+                    ioparam->api_index, ioparam->ctx_index, ioparam->mem_offset);
+        } else {
+            readbuf = g_malloc0(readbuf_size);
+            TRACE("copy input buffer from guest. ctx_id: %d, mem_offset: %x\n",
+                    ioparam->ctx_index, ioparam->mem_offset);
+            memcpy(readbuf, device_mem + size, readbuf_size);
+        }
     }
-    // memset(device_mem, 0x00, sizeof(readbuf_size));
 
     elem->opaque = readbuf;
     elem->data_size = readbuf_size;
