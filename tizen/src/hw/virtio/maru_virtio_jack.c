@@ -79,6 +79,14 @@ void set_jack_usb(int online){
 int get_jack_usb(void) {
     return usb_online;
 }
+ 
+void set_jack_earjack(int online){
+    earjack_online = online;
+}
+
+int get_jack_earjack(void) {
+    return earjack_online;
+}
 
 static void set_jack_data (enum jack_types type, char* data, int len)
 {
