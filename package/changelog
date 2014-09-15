@@ -1,3 +1,6 @@
+* 2.0.26
+- Add proxy arguments for ECP
+== Munkyu Im <munkyu.im@samsung.com> 2014-09-15
 * 2.0.25
 - getting status bugs for earjack & USB are fixed.
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-09-15
