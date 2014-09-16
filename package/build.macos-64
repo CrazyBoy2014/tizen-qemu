@@ -132,6 +132,7 @@ install()
     cp -pPR src/skin/client/skins/mobile-720x1280-3btn $MOBILE_2_3_SKIN_RESOURCE_DIR/
     cp -pPR src/skin/client/skins/wearable-general-1btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
     cp -pPR src/skin/client/skins/wearable-320x320-1btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
+    cp -pPR src/skin/client/skins/wearable-360x480-1btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
 }
 
 [ "$1" = "clean" ] && clean
