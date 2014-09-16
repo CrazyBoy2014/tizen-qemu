@@ -1,3 +1,7 @@
+* 2.0.27
+- apply profile skin as default for wearable
+- added wearable-360x480-1btn skin
+== GiWoong Kim <giwoong.kim@samsung.com> 2014-09-16
 * 2.0.26
 - Add proxy arguments for ECP
 == Munkyu Im <munkyu.im@samsung.com> 2014-09-15
