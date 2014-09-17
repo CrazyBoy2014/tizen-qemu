@@ -38,6 +38,7 @@
 typedef struct CodecPlugin {
     enum PixelFormat    pix_fmt;
     enum PixelFormat    output_pix_fmt;
+    bool                (*probe)(void);
     bool                (*setup)(AVCodecContext *, int , int);
     int                 (*get_buffer)(struct AVCodecContext *, AVFrame *);
     void                (*release_buffer)(struct AVCodecContext *, AVFrame *);
