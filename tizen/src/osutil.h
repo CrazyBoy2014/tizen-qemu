@@ -69,7 +69,10 @@ void check_vm_lock_os(void);
 void make_vm_lock_os(void);
 bool make_sdcard_lock_os(char *sdcard);
 int remove_sdcard_lock_os(char *sdcard);
-
+#ifndef CONFIG_WIN32
+bool make_sdcard_lock(char *sdcard);
+int remove_sdcard_lock(char *sdcard);
+#endif
 void set_bin_path_os(gchar *);
 
 void print_system_info_os(void);

@@ -1028,7 +1028,7 @@ static bool handle_sdcard(char* dataBuf, size_t dataLen)
                     TRACE("sdcard path: [%s]\n", sdcard_img_path);
 
                     //mloop_evcmd_usbdisk(sdcard_img_path);
-                    if (make_sdcard_lock_os(sdcard_img_path) && !is_sdcard_attached) {
+                    if (!is_sdcard_attached && make_sdcard_lock_os(sdcard_img_path)) {
                         mloop_evcmd_sdcard(sdcard_img_path);
                         is_sdcard_attached = true;
                     } else {
