@@ -1,0 +1,9 @@
+Code-Review+2: Kitae Kim <kt920.kim@samsung.com>
+Code-Review+1: SeokYeon Hwang <syeon.hwang@samsung.com>
+Verified+1: SeokYeon Hwang <syeon.hwang@samsung.com>
+Code-Review+2: Sangho Park <sangho1206.park@samsung.com>
+Submitted-by: Sangho Park <sangho1206.park@samsung.com>
+Submitted-at: Wed, 17 Sep 2014 03:07:09 -0700
+Reviewed-on: https://review.tizen.org/gerrit/27484
+Project: sdk/emulator/qemu
+Branch: refs/heads/features/brillcodec_2i
