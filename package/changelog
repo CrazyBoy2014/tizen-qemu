@@ -1,3 +1,6 @@
+* 2.0.28
+- add Timer for shell closing
+== GiWoong Kim <giwoong.kim@samsung.com> 2014-09-18
 * 2.0.27
 - apply profile skin as default for wearable
 - added wearable-360x480-1btn skin
