@@ -33,9 +33,8 @@
 
 #include "stdbool.h"
 
-#define OFFSET_PICTURE_BUFFER (0x100)
-
 typedef struct CodecPlugin {
+    char const          *name;
     enum PixelFormat    pix_fmt;
     enum PixelFormat    output_pix_fmt;
     bool                (*probe)(void);
@@ -44,5 +43,38 @@ typedef struct CodecPlugin {
     void                (*release_buffer)(struct AVCodecContext *, AVFrame *);
     void                (*get_picture)(void *dst, void *src);
 } CodecPlugin;
+
+#define NUM_PLUGINS     2
+
+#ifdef CONFIG_VAAPI
+extern CodecPlugin vaapi_plugin;
+#endif
+#ifdef CONFIG_DXVA2
+extern CodecPlugin dxva_plugin;
+#endif
+
+static inline CodecPlugin *probe_plugin(void) {
+    CodecPlugin *plugins[NUM_PLUGINS] = { NULL, };
+    int i = 0;
+
+#if defined(CONFIG_VAAPI)
+    {
+        plugins[i++] = &vaapi_plugin;
+    }
+#endif
+#if defined(CONFIG_DXVA2)
+    {
+        plugins[i++] = &dxva_plugin;
+    }
+#endif
+
+    for (i = 0; i < NUM_PLUGINS; ++i) {
+        if (plugins[i] && plugins[i]->probe && plugins[i]->probe()) {
+            return plugins[i];
+        }
+    }
+
+    return NULL;
+}
 
 #endif //__MARU_BRILLCODEC_PLUGIN_H__

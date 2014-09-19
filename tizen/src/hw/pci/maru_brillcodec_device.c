@@ -28,15 +28,8 @@
  *
  */
 
-//FIXME
-//#define CONFIG_VAAPI
-
 #define SUPPORT_MEMORY_MONOPOLIZING
 //#define ENCODE_VIDEO_USE_MEMORY_MONOPOLIZING
-
-#ifdef CONFIG_VAAPI
-#include "dlfcn.h"
-#endif
 
 #include "qemu/main-loop.h"
 #include "hw/pci/pci.h"
@@ -57,10 +50,6 @@ MULTI_DEBUG_CHANNEL(qemu, brillcodec);
 
 #define CODEC_REG_SIZE              (256)
 #define DEFAULT_WORKER_THREAD_CNT   8
-
-#ifdef CONFIG_DXVA2
-extern CodecPlugin dxva_plugin;
-#endif
 
 enum device_cmd {
     DEVICE_CMD_API_INDEX             = 0,
@@ -262,39 +251,6 @@ static const MemoryRegionOps brillcodec_mmio_ops = {
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
-#define NUM_PLUGINS     2
-static CodecPlugin *probe_plugin(void) {
-    CodecPlugin *plugins[NUM_PLUGINS] = { NULL, };
-    int i = 0;
-
-#if defined(CONFIG_VAAPI)
-    {
-        void *handle;
-
-        handle = dlopen("brillcodec-vaapi.so", RTLD_NOW);
-        if (!handle) {
-            INFO("plugin load failed : %s\n", dlerror());
-            return NULL;
-        }
-
-        plugins[i++] = dlsym(handle, "vaapi_plugin");
-
-    }
-#elif defined(CONFIG_DXVA2)
-    {
-        plugins[i++] = &dxva_plugin;
-    }
-#endif
-
-    for (i = 0; i < NUM_PLUGINS; ++i) {
-        if (plugins[i] && plugins[i]->probe && plugins[i]->probe()) {
-            return plugins[i];
-        }
-    }
-
-    return NULL;
-}
-
 static int brillcodec_initfn(PCIDevice *dev)
 {
     MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
@@ -326,7 +282,7 @@ static int brillcodec_initfn(PCIDevice *dev)
 
     // register plugins
     if ((s->hwaccel_plugin = probe_plugin())) {
-        INFO("VA-API extension is enabled.\n");
+        INFO("%s extension is enabled.\n", s->hwaccel_plugin->name);
     }
 
     // configurations
