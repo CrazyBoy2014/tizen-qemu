@@ -990,8 +990,10 @@ static void extract(void *dst, void *src)
 }
 
 CodecPlugin dxva_plugin = {
+    .name = "DXVA2",
     .pix_fmt = PIX_FMT_DXVA2_VLD,
     .output_pix_fmt = PIX_FMT_YUV420P,
+    .probe = NULL;
     .setup = dxva_setup,
     .get_buffer = dxva_get_surface,
     .release_buffer = dxva_release_surface,

@@ -19,9 +19,7 @@ ifndef CONFIG_LINUX
 TARGET_EXE += util/check-hax$(EXESUF)
 endif
 
-ifdef CONFIG_LINUX
-TARGET_DSO += hw/pci/brillcodec-vaapi$(DSOSUF)
-endif
+TARGET_DSO +=
 
 all: qemu skin_client $(TARGET_EXE) $(TARGET_DSO)
 qemu: $(TARGET_EXE) $(TARGET_DSO) build_info
@@ -30,13 +28,6 @@ qemu_clean:
 	cd ../../ && $(MAKE) clean
 qemu_distclean:
 	cd ../../ && $(MAKE) distclean
-
-# Building brillcodec-vaapi
-BRILLCODEC_VAAPI_CFLAGS = -c $(DSO_CFLAGS) $(LIBAV_CFLAGS) $(GLIB_CFLAGS) -I$(SRC_PATH) -I$(SRC_PATH)/include -I. -fPIC
-hw/pci/brillcodec-vaapi$(DSOSUF): hw/pci/maru_brillcodec_vaapi.o
-	gcc $< $(LDFLAGS_SHARED) -o $@ -lva -lva-x11
-hw/pci/maru_brillcodec_vaapi.o: %.o: %.c
-	gcc $< $(BRILLCODEC_VAAPI_CFLAGS) -o $@
 
 # Building check-gl
 CHECK_GL_OBJS = util/check_gl.o util/check_gl_core.o

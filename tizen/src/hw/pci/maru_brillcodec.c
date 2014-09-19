@@ -54,6 +54,9 @@ MULTI_DEBUG_CHANNEL(qemu, brillcodec);
 
 #define DEFAULT_VIDEO_GOP_SIZE 15
 
+// misc
+#define OFFSET_PICTURE_BUFFER (0x100)
+
 //
 // COMMON
 //
