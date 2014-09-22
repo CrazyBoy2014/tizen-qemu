@@ -726,6 +726,9 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
         hax_ret = hax_vcpu_run(vcpu);
         qemu_mutex_lock_iothread();
 
+#ifdef CONFIG_DARWIN
+        current_cpu = cpu;
+#endif
         /* Simply continue the vcpu_run if system call interrupted */
         if (hax_ret == -EINTR || hax_ret == -EAGAIN) {
             dprint("io window interrupted\n");
