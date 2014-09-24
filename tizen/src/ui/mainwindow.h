@@ -42,7 +42,7 @@
 #include "skinbezelitem.h"
 #include "uiinformation.h"
 #include "skincontrollerview.h"
-#include "controllerwidget.h"
+#include "floatingcontroller.h"
 
 extern "C" {
 #include "skin/maruskin_operation.h"
@@ -76,8 +76,8 @@ public:
     UIState *getUIState(void);
     void rotate(int angle);
     void scale(int scale);
-    ControllerWidget *getController();
-    void openController(int index);
+    FloatingController *getFloatingCon();
+    void openController(int index, bool docking);
     void closeController();
     void startSwapper();
 
@@ -96,6 +96,9 @@ protected:
 
 private:
     /* windowing */
+    QHBoxLayout *winLayout;
+    QGraphicsScene *skinScene;
+    QGraphicsScene *conScene;
     ContextMenu *popupMenu;
     SkinView* skinView;
     DisplayBase *display;

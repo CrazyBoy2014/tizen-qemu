@@ -37,7 +37,7 @@
 #include "mainwindow.h"
 #include "uiinformation.h"
 #include "hardwarekey.h"
-#include "controllerwidget.h"
+#include "floatingcontroller.h"
 #include "ui/xml/emulatoruitype.h"
 
 extern "C" {
@@ -119,7 +119,7 @@ void qt5_skin_init(void)
 //    mainwindow->move(100, 100); // TODO: MRU
     mainwindow->show();
 
-    mainwindow->openController(getControlIndex());
+    mainwindow->openController(getControlIndex(), false);
 
     mainwindow->startSwapper();
 }

@@ -32,7 +32,7 @@
 UIState::UIState() :
     formAngle(0), formScale(100)
 {
-    activatedCon = NULL;
+    conState.floatingCon = NULL;
 }
 
 int UIState::getFormIndex(int angle)

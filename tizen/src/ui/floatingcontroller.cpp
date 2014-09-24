@@ -29,10 +29,10 @@
 
 #include <QtWidgets>
 
-#include "controllerwidget.h"
+#include "floatingcontroller.h"
 #include "mainwindow.h"
 
-ControllerWidget::ControllerWidget(ControllerForm *conForm,
+FloatingController::FloatingController(ControllerForm *conForm,
     QAction *menu, QWidget *parent) : QDialog(parent)
 {
     this->conForm = conForm;
@@ -55,20 +55,20 @@ ControllerWidget::ControllerWidget(ControllerForm *conForm,
     layout->addWidget(conView);
 }
 
-void ControllerWidget::showEvent(QShowEvent *event)
+void FloatingController::showEvent(QShowEvent *event)
 {
     menu->setChecked(true);
     setRegion(conForm->conImg[ControllerForm::normal]);
 }
 
-void ControllerWidget::closeEvent(QCloseEvent *event) {
+void FloatingController::closeEvent(QCloseEvent *event) {
     menu->setChecked(false);
 
     MainWindow *win = ((MainWindow *)this->parent());
-    win->getUIState()->activatedCon = NULL;
+    win->getUIState()->conState.floatingCon = NULL;
 }
 
-void ControllerWidget::setRegion(QImage baseImage)
+void FloatingController::setRegion(QImage baseImage)
 {
     //qDebug("set region");
 
@@ -81,7 +81,7 @@ void ControllerWidget::setRegion(QImage baseImage)
     setMask(QRegion(QBitmap::fromImage(region)));
 }
 
-ControllerWidget::~ControllerWidget()
+FloatingController::~FloatingController()
 {
     qDebug("destroy contoller");
 }
