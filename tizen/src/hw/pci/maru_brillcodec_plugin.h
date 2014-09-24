@@ -33,12 +33,16 @@
 
 #include "stdbool.h"
 
+extern void *get_plugin_context(AVCodecContext *avctx);
+extern void set_plugin_context(AVCodecContext *avctx, void *plugin_context);
+
 typedef struct CodecPlugin {
     char const          *name;
     enum PixelFormat    pix_fmt;
     enum PixelFormat    output_pix_fmt;
     bool                (*probe)(void);
     bool                (*setup)(AVCodecContext *, int , int);
+    void                (*cleanup)(void *);
     int                 (*get_buffer)(struct AVCodecContext *, AVFrame *);
     void                (*release_buffer)(struct AVCodecContext *, AVFrame *);
     void                (*get_picture)(void *dst, void *src);

@@ -68,6 +68,7 @@ typedef struct CodecContext {
     bool                    requested_close;
 
     bool                    is_hwaccel;
+    void                    *plugin_context;
 } CodecContext;
 
 typedef struct CodecThreadPool {
