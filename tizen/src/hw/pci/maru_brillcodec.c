@@ -1814,35 +1814,47 @@ static bool deinit(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 
     INFO("close avcontext of %d\n", ctx_id);
     avcodec_close(avctx);
-    CONTEXT(s, ctx_id)->opened_context = false;
+
+    if (CONTEXT(s, ctx_id)->is_hwaccel) {
+        CodecPlugin *plugin = CONTEXT(s, ctx_id)->state->hwaccel_plugin;
+        plugin->cleanup(get_plugin_context(avctx));
+    }
 
     if (avctx->extradata) {
         TRACE("free context extradata\n");
         av_free(avctx->extradata);
-        CONTEXT(s, ctx_id)->avctx->extradata = NULL;
     }
 
     if (frame) {
         TRACE("free frame\n");
         avcodec_free_frame(&frame);
-        CONTEXT(s, ctx_id)->frame = NULL;
     }
 
     if (avctx) {
         TRACE("free codec context\n");
         av_free(avctx);
-        CONTEXT(s, ctx_id)->avctx = NULL;
     }
 
     if (parserctx) {
         INFO("close parser context\n");
         av_parser_close(parserctx);
-        CONTEXT(s, ctx_id)->parser_ctx = NULL;
     }
+
+    memset(CONTEXT(s, ctx_id), 0x00, sizeof(CodecContext));
 
     brillcodec_push_writequeue(s, NULL, 0, ctx_id, NULL);
 
     TRACE("leave: %s\n", __func__);
 
     return true;
+}
+
+inline void set_plugin_context(AVCodecContext *avctx, void *plugin_context)
+{
+    ((CodecContext *)avctx->opaque)->plugin_context = plugin_context;
+}
+
+inline void *get_plugin_context(AVCodecContext *avctx)
+{
+    return ((CodecContext *)avctx->opaque)->plugin_context;
 }
