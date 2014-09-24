@@ -92,28 +92,20 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     //setAttribute(Qt::WA_TranslucentBackground);
     setWindowFlags(Qt::FramelessWindowHint);
 
-    QHBoxLayout *winLayout = new QHBoxLayout(this);
+    winLayout = new QHBoxLayout(this);
     winLayout->setMargin(0);
     winLayout->setSpacing(0);
 
     /* scene */
-    QGraphicsScene* skinScene = new QGraphicsScene(this);
+    skinScene = new QGraphicsScene(this);
     skinScene->setBackgroundBrush(Qt::black);
 
     /* view */
     skinView = new SkinView(skinScene, this);
     winLayout->addWidget(skinView);
 
-#if 0
-    // TODO: docked controller
-    QGraphicsScene *conScene = new QGraphicsScene(this);
-    conView = new SkinControllerView(conScene, this);
-    conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-    winLayout->addWidget(conView);
-#endif
-
+    /* display */
     QGLContext *context = NULL;
-
     if (qt5GLContext) {
         QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
 
@@ -131,7 +123,6 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
          */
         context = new QGLContext(format);
 
-        /* display */
         display = new DisplayGLWidget(uiInfo->resolution, context, skinView);
 
         context->setFormat(format);
@@ -149,7 +140,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
-            SLOT(showContextMenu(const QPoint&)));
+        SLOT(showContextMenu(const QPoint&)));
 
     /* swapper */
     swapperThread = new QThread(this);
@@ -192,14 +183,14 @@ UIState *MainWindow::getUIState()
     return &(uiInfo->uiState);
 }
 
-ControllerWidget *MainWindow::getController()
+FloatingController *MainWindow::getFloatingCon()
 {
-    return getUIState()->activatedCon;
+    return getUIState()->conState.floatingCon;
 }
 
-void MainWindow::openController(int index)
+void MainWindow::openController(int index, bool docking)
 {
-    qDebug("open controller %d", index);
+    qDebug("open %s controller %d", (docking)? "docking" : "floating", index);
 
     closeController();
 
@@ -209,20 +200,45 @@ void MainWindow::openController(int index)
     }
 
     ControllerForm *conForm = uiInfo->controllerList.at(index);
-    QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
-    getUIState()->activatedCon = new ControllerWidget(conForm, action, this);
+    if (conForm == NULL) {
+        qWarning("controller is null");
+        return;
+    }
 
-    QPoint globalPos = mapToGlobal(QPoint(0, 0));
-    getUIState()->activatedCon->move(globalPos.x() + size().width(), globalPos.y());
-    getUIState()->activatedCon->show();
+    if (docking == true) {
+        conScene = new QGraphicsScene(this);
+        conView = new SkinControllerView(conForm, conScene, this);
+        conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+
+        winLayout->addWidget(conView);
+    } else {
+        QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
+        getUIState()->conState.floatingCon = new FloatingController(conForm, action, this);
+
+        QPoint globalPos = mapToGlobal(QPoint(0, 0));
+        getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
+        getFloatingCon()->show();
+    }
 }
 
 void MainWindow::closeController()
 {
-    if (getUIState()->activatedCon != NULL) {
-        qDebug("close controller");
+    if (conView != NULL) {
+        qDebug("close docking controller");
 
-        getUIState()->activatedCon->close();
+        conView->close();
+        conScene->clear();
+
+        delete conView;
+        conView = NULL;
+        delete conScene;
+        conScene = NULL;
+    }
+
+    if (getFloatingCon() != NULL) {
+        qDebug("close floating controller");
+
+        getFloatingCon()->close();
     }
 }
 

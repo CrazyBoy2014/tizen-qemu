@@ -27,21 +27,21 @@
  *
  */
 
-#ifndef CONTROLLERWIDGET_H
-#define CONTROLLERWIDGET_H
+#ifndef FLOATINGCONTROLLER_H
+#define FLOATINGCONTROLLER_H
 
 #include <QDialog>
 
 #include "controllerform.h"
 #include "skincontrollerview.h"
 
-class ControllerWidget : public QDialog
+class FloatingController : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit ControllerWidget(ControllerForm *conForm, QAction *menu, QWidget *parent = 0);
-    ~ControllerWidget();
+    explicit FloatingController(ControllerForm *conForm, QAction *menu, QWidget *parent = 0);
+    ~FloatingController();
 
 protected:
     void showEvent(QShowEvent *event);
@@ -55,4 +55,4 @@ private:
     QAction *menu;
 };
 
-#endif // CONTROLLERWIDGET_H
+#endif // FLOATINGCONTROLLER_H

@@ -32,7 +32,13 @@
 
 #include <QtWidgets>
 
-#include "controllerwidget.h"
+#include "floatingcontroller.h"
+
+class ControllerState
+{
+public:
+    FloatingController *floatingCon;
+};
 
 class UIState
 {
@@ -47,7 +53,7 @@ public:
     int formAngle;
     int formScale; /* percentage */
 
-    ControllerWidget *activatedCon;
+    ControllerState conState;
 };
 
 #endif // UISTATE_H
