@@ -59,6 +59,7 @@ int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int direction,
 void hax_reset_vcpu_state(void *opaque);
 #include "target-i386/hax-interface.h"
 #include "target-i386/hax-i386.h"
+int hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft);
 #endif
 
 #else
