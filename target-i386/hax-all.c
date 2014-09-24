@@ -556,7 +556,7 @@ int hax_accel_init(void)
     }
 }
 
-int  hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft)
+int hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft)
 {
     uint64_t buf = 0;
     /*
@@ -683,6 +683,7 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
 {
     int ret = 0;
     CPUState *cpu = ENV_GET_CPU(env);
+    X86CPU *x86_cpu = X86_CPU(cpu);
     struct hax_vcpu_state *vcpu = cpu->hax_vcpu;
     struct hax_tunnel *ht = vcpu->tunnel;
 
@@ -694,13 +695,13 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
 
     if (cpu->interrupt_request & CPU_INTERRUPT_INIT) {
         fprintf(stderr, "\nhax_vcpu_hax_exec: handling INIT for %d \n", cpu->cpu_index);
-        do_cpu_init(cpu);
+        do_cpu_init(x86_cpu);
         hax_vcpu_sync_state(env, 1);
     }
     if (cpu->interrupt_request & CPU_INTERRUPT_SIPI) {
         fprintf(stderr, "hax_vcpu_hax_exec: handling SIPI for %d \n", cpu->cpu_index);
         hax_vcpu_sync_state(env, 0);
-        do_cpu_sipi(cpu);
+        do_cpu_sipi(x86_cpu);
         hax_vcpu_sync_state(env, 1);
     }
 
