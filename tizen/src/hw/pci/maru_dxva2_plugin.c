@@ -837,11 +837,11 @@ error:
     return false;
 }
 
-static bool dxva_setup(AVCodecContext *dec_ctx, int width, int height)
+static void *dxva_setup(AVCodecContext *dec_ctx, int width, int height)
 {
     if (DxFindVideoServiceConversion(dec_ctx->codec_id)) {
         ERR("DxFindVideoServiceConversion failed\n");
-        return false;
+        return NULL;
     }
 
     dxva_ctx->thread_count = dec_ctx->thread_count;
@@ -851,7 +851,7 @@ static bool dxva_setup(AVCodecContext *dec_ctx, int width, int height)
 
     if (DxCreateVideoDecoder(dec_ctx) < -1) {
         ERR("DxCreateVideoDecoder failed\n");
-        return false;
+        return NULL;
     }
 
     // prepare the libav hardware context
@@ -867,7 +867,7 @@ static bool dxva_setup(AVCodecContext *dec_ctx, int width, int height)
 
     DxCreateVideoConversion();
 
-    return true;
+    return dxva_ctx;
 }
 
 static int dxva_get_surface(AVCodecContext *dec_ctx, AVFrame *frame)
