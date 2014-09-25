@@ -32,7 +32,7 @@
 
 #include <QtWidgets>
 
-#include "skinform.h"
+#include "mainform.h"
 #include "uistate.h"
 #include "controllerform.h"
 
@@ -48,14 +48,14 @@ public:
 
     QString skinPath;
     QString skinName;
-    QList<SkinForm *> formList;
-    QList<ControllerForm *> controllerList;
+    QList<MainForm *> mainFormList;
+    QList<ControllerForm *> conFormList;
     QColor hoverColor;
 
     UIState uiState; /* runtime information */
 
-    SkinForm *getForm(); /* current */
-    QSize getFormSize(); /* current */
+    MainForm *getMainForm(); /* current */
+    QSize getMainFormSize(); /* current */
 };
 
 #endif // UIINFORMATION_H

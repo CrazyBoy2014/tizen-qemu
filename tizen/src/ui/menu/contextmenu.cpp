@@ -64,7 +64,7 @@ void ContextMenu::createItems() {
 #endif
 
     /* = Rotate menu = */
-    if (win->uiInfo->formList.count() > 1) {
+    if (win->uiInfo->mainFormList.count() > 1) {
         QMenu *rotateMenu = addMenu(QIcon(QPixmap(":/icons/rotate.png")), "&Rotate");
         QActionGroup *rotateGroup = new QActionGroup(this);
         rotateMapper = new QSignalMapper(this);
@@ -94,7 +94,7 @@ void ContextMenu::createItems() {
         rotateMapper->setMapping(action, 90);
         connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
 
-        action = (QAction *)rotateMapper->mapping(win->getUIState()->formAngle);
+        action = (QAction *)rotateMapper->mapping(win->getUIState()->mainFormAngle);
         action->setChecked(true);
     }
     /* =============== */
@@ -131,20 +131,20 @@ void ContextMenu::createItems() {
 
     // TODO: interpolation
 
-    action = (QAction *)scaleMapper->mapping(win->getUIState()->formScale);
+    action = (QAction *)scaleMapper->mapping(win->getUIState()->mainFormScale);
     action->setChecked(true);
     /* ============== */
 
     /* = Controller menu = */
     QMenu *controllerMenu = NULL;
-    if (win->uiInfo->controllerList.isEmpty() == false) {
+    if (win->uiInfo->conFormList.isEmpty() == false) {
         controllerMenu = addMenu("Controller");
         QActionGroup *controllerGroup = new QActionGroup(this);
         controllerMapper = new QSignalMapper(this);
         connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
 
-        for (int i = 0; i < win->uiInfo->controllerList.count(); i++) {
-            action = controllerMenu->addAction(win->uiInfo->controllerList.at(i)->name);
+        for (int i = 0; i < win->uiInfo->conFormList.count(); i++) {
+            action = controllerMenu->addAction(win->uiInfo->conFormList.at(i)->name);
             action->setActionGroup(controllerGroup);
             action->setCheckable(true);
             controllerMapper->setMapping(action, i);

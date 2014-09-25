@@ -35,39 +35,39 @@ UIInformation::UIInformation() :
     skinPath = "./";
 }
 
-SkinForm *UIInformation::getForm()
+MainForm *UIInformation::getMainForm()
 {
-    if (uiState.getFormIndex() > (formList.count() - 1)
-            || uiState.getFormIndex() < 0) {
+    if (uiState.getMainFormIndex() > (mainFormList.count() - 1)
+            || uiState.getMainFormIndex() < 0) {
         qWarning("invalid form found");
 
-        uiState.formAngle = 0;
+        uiState.mainFormAngle = 0;
     }
 
-    return formList.at(uiState.getFormIndex());
+    return mainFormList.at(uiState.getMainFormIndex());
 }
 
-QSize UIInformation::getFormSize()
+QSize UIInformation::getMainFormSize()
 {
-    SkinForm *form = getForm();
+    MainForm *form = getMainForm();
     if (form == NULL) {
         return QSize(0, 0);
     }
 
-    return form->skinImg[SkinForm::normal].size() * uiState.getScaleFactor();
+    return form->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
 }
 
 UIInformation::~UIInformation()
 {
     qDebug("destroy UI info");
 
-    for (int i = 0; i < formList.count(); i++) {
-        delete formList.at(i);
+    for (int i = 0; i < mainFormList.count(); i++) {
+        delete mainFormList.at(i);
     }
-    formList.clear();
+    mainFormList.clear();
 
-    for (int i = 0; i < controllerList.count(); i++) {
-        delete controllerList.at(i);
+    for (int i = 0; i < conFormList.count(); i++) {
+        delete conFormList.at(i);
     }
-    controllerList.clear();
+    conFormList.clear();
 }

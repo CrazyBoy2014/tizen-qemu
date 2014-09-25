@@ -47,13 +47,13 @@ class UIState
 public:
     UIState();
 
-    int getFormIndex(int angle);
-    int getFormIndex(); /* current */
+    int getMainFormIndex(int angle);
+    int getMainFormIndex(); /* current */
     qreal getScaleFactor(int scale);
     qreal getScaleFactor(); /* current */
 
-    int formAngle;
-    int formScale; /* percentage */
+    int mainFormAngle;
+    int mainFormScale; /* percentage */
 
     ControllerState conState;
 };

@@ -31,7 +31,7 @@
  */
 
 #include "mainwindow.h"
-#include "skinform.h"
+#include "mainform.h"
 #include "displayglwidget.h"
 #include "displayswwidget.h"
 
@@ -198,12 +198,12 @@ void MainWindow::openController(int index, bool docking)
 
     closeController();
 
-    if (uiInfo->controllerList.count() <= index) {
+    if (uiInfo->conFormList.count() <= index) {
         qWarning("controller index out of range");
         return;
     }
 
-    ControllerForm *conForm = uiInfo->controllerList.at(index);
+    ControllerForm *conForm = uiInfo->conFormList.at(index);
     if (conForm == NULL) {
         qWarning("controller is null");
         return;
@@ -254,12 +254,12 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize main window");
 
-    resize(uiInfo->getFormSize().width(),
-        uiInfo->getFormSize().height());
+    resize(uiInfo->getMainFormSize().width(),
+        uiInfo->getMainFormSize().height());
 
-    SkinForm *form = uiInfo->getForm();
-    if (form != NULL) {
-        setRegion(form->skinImg[SkinForm::normal]);
+    MainForm *mainForm = uiInfo->getMainForm();
+    if (mainForm != NULL) {
+        setRegion(mainForm->skinImg[MainForm::normal]);
     }
 }
 
@@ -267,10 +267,10 @@ void MainWindow::rotate(int angle)
 {
     qDebug("window rotate : %d", angle);
 
-    getUIState()->formAngle = angle;
+    getUIState()->mainFormAngle = angle;
 
     skinView->rotate();
-    display->rotate(getUIState()->formAngle);
+    display->rotate(getUIState()->mainFormAngle);
 
     adjustSize();
 }
@@ -279,10 +279,10 @@ void MainWindow::scale(int scale)
 {
     qDebug("window scale : %d", scale);
 
-    getUIState()->formScale = scale;
+    getUIState()->mainFormScale = scale;
 
     skinView->adjustSize();
-    display->scale(getUIState()->formScale);
+    display->scale(getUIState()->mainFormScale);
 
     adjustSize();
 }

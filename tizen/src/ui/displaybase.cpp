@@ -44,7 +44,7 @@ DisplayBase::DisplayBase(QSize resolution, QWidget *w)
     // TODO: compare display region with resolution
 
     MainWindow *win = ((MainWindow *)w->parent()->parent());
-    rotateAngle = win->getUIState()->formAngle;
+    rotateAngle = win->getUIState()->mainFormAngle;
     scaleFactor = win->getUIState()->getScaleFactor();
 }
 
@@ -88,7 +88,7 @@ void DisplayBase::handleResize(QResizeEvent *event)
     qDebug("resize display");
 
     MainWindow *win = ((MainWindow *)w->parent()->parent());
-    SkinForm *form = win->uiInfo->getForm();
+    MainForm *form = win->uiInfo->getMainForm();
 
     const qreal sx = scaleFactor;
     const qreal sy = scaleFactor;
