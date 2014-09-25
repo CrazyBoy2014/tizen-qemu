@@ -1,0 +1,9 @@
+Verified+1: Kitae Kim <kt920.kim@samsung.com>
+Code-Review+1: SeokYeon Hwang <syeon.hwang@samsung.com>
+Code-Review+2: Sangho Park <sangho1206.park@samsung.com>
+Code-Review+1: yucheng yu <yu-cheng.yu@intel.com>
+Submitted-by: Sangho Park <sangho1206.park@samsung.com>
+Submitted-at: Thu, 25 Sep 2014 01:32:18 -0700
+Reviewed-on: https://review.tizen.org/gerrit/28004
+Project: sdk/emulator/qemu
+Branch: refs/heads/features/smp
