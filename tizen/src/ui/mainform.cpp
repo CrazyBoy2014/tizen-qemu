@@ -27,29 +27,19 @@
  *
  */
 
-#ifndef SKINFORM_H
-#define SKINFORM_H
+#include "mainform.h"
 
-#include <QtWidgets>
-
-#include "hardwarekey.h"
-
-class SkinForm
+MainForm::MainForm() :
+    displayRegion(0, 0, 0, 0)
 {
-    Q_ENUMS(SkinImgType)
+}
 
-public:
-    SkinForm();
-    ~SkinForm();
+MainForm::~MainForm()
+{
+    qDebug("destroy main form");
 
-    QImage skinImg[2];
-    QRect displayRegion;
-    QList<HardwareKey *> keyList;
-
-    enum SkinImgType {
-        normal = 0,
-        pressed = 1
-    };
-};
-
-#endif // SKINFORM_H
+    for (int i = 0; i < keyList.count(); i++) {
+        delete keyList.at(i);
+    }
+    keyList.clear();
+}

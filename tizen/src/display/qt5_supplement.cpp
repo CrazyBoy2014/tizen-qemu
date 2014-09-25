@@ -46,8 +46,8 @@ extern "C" {
 
 //using namespace std;
 void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
-void loadSkinFormFromXML(QFile *, UIInformation *);
-void loadControllerFormFromXML(QFile *, UIInformation *);
+void loadMainFormFromXML(QFile *, UIInformation *);
+void loadConFormFromXML(QFile *, UIInformation *);
 int getControlIndex();
 int getPriority(QFile *file);
 
@@ -91,7 +91,7 @@ void qt5_skin_init(void)
     }
     uiInfo->skinName = skinName;
 
-    uiInfo->uiState.formScale = 50;
+    uiInfo->uiState.mainFormScale = 50;
 
     /* XML */
     // TODO: convert QML to XML
@@ -101,16 +101,16 @@ void qt5_skin_init(void)
     qmlRegisterType<HardwareKeyType>("EmulatorComponent", 1, 0, "Key");
     qmlRegisterType<KeyListType>("EmulatorComponent", 1, 0, "KeyList");
 
-    /* load skin form */
-    QFile skinXMLFile(uiInfo->skinPath + FORM_FILE_NAME);
-    loadSkinFormFromXML(&skinXMLFile, uiInfo);
+    /* load main form */
+    QFile mainXMLFile(uiInfo->skinPath + FORM_FILE_NAME);
+    loadMainFormFromXML(&mainXMLFile, uiInfo);
 
     /* load controller forms */
     QDir skinDir(uiInfo->skinPath + CON_FORM_SUBPATH);
     QFileInfoList entries = skinDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
     for (int i = 0; i < entries.size(); i++) {
         QFile conXMLFile(entries.at(i).filePath() + QDir::separator() + FORM_FILE_NAME);
-        loadControllerFormFromXML(&conXMLFile, uiInfo);
+        loadConFormFromXML(&conXMLFile, uiInfo);
     }
 
     /* GUI */
@@ -201,13 +201,13 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
     }
 }
 
-void loadSkinFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
+void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
         qFatal("%s is not found", qPrintable(file->fileName()));
     }
 
-    qDebug("skin form is loaded from %s", qPrintable(file->fileName()));
+    qDebug("main form is loaded from %s", qPrintable(file->fileName()));
 
     qmlRegisterType<EmulatorUIType>("EmulatorComponent", 1, 0, "EmulatorUI");
     qmlRegisterType<FormListType>("EmulatorComponent", 1, 0, "FormList");
@@ -234,14 +234,14 @@ void loadSkinFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 
         FormListType *formListType = uiType->formListType();
         for (int index = 0; index < formListType->getFormList()->count(); index++) {
-            SkinForm *form = new SkinForm(); /* dst */
+            MainForm *mainForm = new MainForm(); /* dst */
 
             formType = (FormType *)formListType->getFormList()->at(index); /* src */
 
-            form->displayRegion = formType->getDisplayRegion();
-            form->skinImg[SkinForm::normal].load(fileInfo.absolutePath()
+            mainForm->displayRegion = formType->getDisplayRegion();
+            mainForm->skinImg[MainForm::normal].load(fileInfo.absolutePath()
                 + QDir::separator() + formType->mainImageName());
-            form->skinImg[SkinForm::pressed].load(fileInfo.absolutePath()
+            mainForm->skinImg[MainForm::pressed].load(fileInfo.absolutePath()
                 + QDir::separator() + formType->pressedImageName());
 
             keyListType = formType->keyListType();
@@ -249,13 +249,13 @@ void loadSkinFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
                 for (int i = 0; i < keyListType->getKeyList()->count(); i++) {
                     hwKeyType = keyListType->getKeyList()->at(i);
                     if (hwKeyType != NULL) {
-                        form->keyList.append(new HardwareKey(hwKeyType->objectName(),
+                        mainForm->keyList.append(new HardwareKey(hwKeyType->objectName(),
                             hwKeyType->keycode(), hwKeyType->region(), hwKeyType->tooltip()));
                     }
                 }
             }
 
-            uiInfo->formList.append(form);
+            uiInfo->mainFormList.append(mainForm);
         }
 
         delete object;
@@ -265,7 +265,7 @@ void loadSkinFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     delete engine;
 }
 
-void loadControllerFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
+void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
         qWarning("%s is not found", qPrintable(file->fileName()));
@@ -292,10 +292,10 @@ void loadControllerFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
         KeyListType *keyListType = NULL;
         HardwareKeyType *hwKeyType = NULL;
 
-        ControllerForm *form = new ControllerForm(fileInfo.dir().dirName());
-        form->conImg[ControllerForm::normal].load(fileInfo.absolutePath()
+        ControllerForm *conForm = new ControllerForm(fileInfo.dir().dirName());
+        conForm->conImg[ControllerForm::normal].load(fileInfo.absolutePath()
             + QDir::separator() + formType->mainImageName());
-        form->conImg[ControllerForm::pressed].load(fileInfo.absolutePath()
+        conForm->conImg[ControllerForm::pressed].load(fileInfo.absolutePath()
             + QDir::separator() + formType->pressedImageName());
 
         keyListType = formType->keyListType();
@@ -303,13 +303,13 @@ void loadControllerFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
             for (int i = 0; i < keyListType->getKeyList()->count(); i++) {
                 hwKeyType = keyListType->getKeyList()->at(i);
                 if (hwKeyType != NULL) {
-                    form->keyList.append(new HardwareKey(hwKeyType->objectName(),
+                    conForm->keyList.append(new HardwareKey(hwKeyType->objectName(),
                         hwKeyType->keycode(), hwKeyType->region(), hwKeyType->tooltip()));
                 }
             }
         }
 
-        uiInfo->controllerList.append(form);
+        uiInfo->conFormList.append(conForm);
 
         delete object;
     }
@@ -324,8 +324,9 @@ int getControlIndex()
     int controlPriority = 0;
     int priority = CONTROL_PRIORITY_MAX;
 
-    if (!uiInfo)
+    if (!uiInfo) {
         return controlIndex;
+    }
 
     /* find high priority*/
     QString line;
