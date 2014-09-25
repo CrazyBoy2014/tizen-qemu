@@ -81,7 +81,6 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     popupMenu = NULL;
     skinView = NULL;
     display = NULL;
-    conView = NULL;
 
     /* windowing */
     setWindowTitle("Emulator");
@@ -183,6 +182,11 @@ UIState *MainWindow::getUIState()
     return &(uiInfo->uiState);
 }
 
+DockingController *MainWindow::getDockingCon()
+{
+    return getUIState()->conState.dockingCon;
+}
+
 FloatingController *MainWindow::getFloatingCon()
 {
     return getUIState()->conState.floatingCon;
@@ -206,14 +210,16 @@ void MainWindow::openController(int index, bool docking)
     }
 
     if (docking == true) {
+        QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
         conScene = new QGraphicsScene(this);
-        conView = new SkinControllerView(conForm, conScene, this);
-        conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+        getUIState()->conState.dockingCon =
+            new DockingController(conForm, conScene, action, this);
 
-        winLayout->addWidget(conView);
+        winLayout->addWidget(getDockingCon());
     } else {
         QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
-        getUIState()->conState.floatingCon = new FloatingController(conForm, action, this);
+        getUIState()->conState.floatingCon =
+            new FloatingController(conForm, action, this);
 
         QPoint globalPos = mapToGlobal(QPoint(0, 0));
         getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
@@ -223,14 +229,15 @@ void MainWindow::openController(int index, bool docking)
 
 void MainWindow::closeController()
 {
-    if (conView != NULL) {
+    if (getDockingCon() != NULL) {
         qDebug("close docking controller");
 
-        conView->close();
-        conScene->clear();
+        winLayout->removeWidget(getDockingCon());
 
-        delete conView;
-        conView = NULL;
+        getDockingCon()->close();
+        getUIState()->conState.dockingCon = NULL;
+
+        conScene->clear();
         delete conScene;
         conScene = NULL;
     }
@@ -239,6 +246,7 @@ void MainWindow::closeController()
         qDebug("close floating controller");
 
         getFloatingCon()->close();
+        getUIState()->conState.floatingCon = NULL;
     }
 }
 

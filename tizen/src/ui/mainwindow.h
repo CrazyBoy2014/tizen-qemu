@@ -42,6 +42,7 @@
 #include "skinbezelitem.h"
 #include "uiinformation.h"
 #include "skincontrollerview.h"
+#include "dockingcontroller.h"
 #include "floatingcontroller.h"
 
 extern "C" {
@@ -76,6 +77,7 @@ public:
     UIState *getUIState(void);
     void rotate(int angle);
     void scale(int scale);
+    DockingController *getDockingCon();
     FloatingController *getFloatingCon();
     void openController(int index, bool docking);
     void closeController();
@@ -99,10 +101,10 @@ private:
     QHBoxLayout *winLayout;
     QGraphicsScene *skinScene;
     QGraphicsScene *conScene;
-    ContextMenu *popupMenu;
     SkinView* skinView;
     DisplayBase *display;
-    SkinControllerView *conView;
+    ContextMenu *popupMenu;
+
     QThread *swapperThread;
     DisplaySwapper *swapper;
 };
