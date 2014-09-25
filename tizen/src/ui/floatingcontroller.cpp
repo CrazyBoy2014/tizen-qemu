@@ -83,5 +83,5 @@ void FloatingController::setRegion(QImage baseImage)
 
 FloatingController::~FloatingController()
 {
-    qDebug("destroy contoller");
+    qDebug("destroy floating contoller");
 }

@@ -32,11 +32,13 @@
 
 #include <QtWidgets>
 
+#include "dockingcontroller.h"
 #include "floatingcontroller.h"
 
 class ControllerState
 {
 public:
+    DockingController *dockingCon;
     FloatingController *floatingCon;
 };
 
