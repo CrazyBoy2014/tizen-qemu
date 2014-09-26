@@ -32,6 +32,8 @@
 UIState::UIState() :
     mainFormAngle(0), mainFormScale(100)
 {
+    conState.conFormIndex = 0;
+    conState.dockingCon = NULL;
     conState.floatingCon = NULL;
 }
 

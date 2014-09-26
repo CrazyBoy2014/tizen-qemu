@@ -38,6 +38,11 @@
 class ControllerState
 {
 public:
+    inline int getConFormIndex() {
+        return conFormIndex;
+    }
+
+    int conFormIndex;
     DockingController *dockingCon;
     FloatingController *floatingCon;
 };

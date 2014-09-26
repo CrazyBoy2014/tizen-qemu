@@ -119,7 +119,7 @@ void qt5_skin_init(void)
 //    mainwindow->move(100, 100); // TODO: MRU
     mainwindow->show();
 
-    mainwindow->openController(getControlIndex(), false);
+    mainwindow->openController(getControlIndex(), true);
 
     mainwindow->startSwapper();
 }
