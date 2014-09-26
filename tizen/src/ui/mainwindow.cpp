@@ -209,18 +209,26 @@ void MainWindow::openController(int index, bool docking)
         return;
     }
 
+    /* create */
     if (docking == true) {
         QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
         conScene = new QGraphicsScene(this);
+        conScene->setBackgroundBrush(Qt::black);
         getUIState()->conState.dockingCon =
             new DockingController(conForm, conScene, action, this);
-
-        winLayout->addWidget(getDockingCon());
     } else {
         QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
         getUIState()->conState.floatingCon =
             new FloatingController(conForm, action, this);
+    }
 
+    getUIState()->conState.conFormIndex = index;
+    adjustSize();
+
+    /* arrange */
+    if (docking == true) {
+        winLayout->addWidget(getDockingCon());
+    } else {
         QPoint globalPos = mapToGlobal(QPoint(0, 0));
         getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
         getFloatingCon()->show();
@@ -254,13 +262,17 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize main window");
 
-    resize(uiInfo->getMainFormSize().width(),
-        uiInfo->getMainFormSize().height());
+    resize(uiInfo->getMainSize().width(),
+        uiInfo->getMainSize().height());
 
-    MainForm *mainForm = uiInfo->getMainForm();
-    if (mainForm != NULL) {
-        setRegion(mainForm->skinImg[MainForm::normal]);
-    }
+    setRegion();
+}
+
+void MainWindow::setRegion()
+{
+    //qDebug("set region");
+
+    setMask(uiInfo->getMainRegion());
 }
 
 void MainWindow::rotate(int angle)
@@ -285,21 +297,6 @@ void MainWindow::scale(int scale)
     display->scale(getUIState()->mainFormScale);
 
     adjustSize();
-}
-
-void MainWindow::setRegion(QImage baseImage)
-{
-    //qDebug("set region");
-
-    if (baseImage.isNull() == true) {
-        qWarning("invalid image for region");
-        return;
-    }
-
-    QImage region = baseImage.createAlphaMask().scaled(
-                baseImage.width() * getUIState()->getScaleFactor(),
-                baseImage.height() * getUIState()->getScaleFactor());
-    setMask(QRegion(QBitmap::fromImage(region)));
 }
 
 MainWindow::~MainWindow()

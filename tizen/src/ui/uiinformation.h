@@ -55,7 +55,9 @@ public:
     UIState uiState; /* runtime information */
 
     MainForm *getMainForm(); /* current */
-    QSize getMainFormSize(); /* current */
+    ControllerForm *getConForm();
+    QSize getMainSize();
+    QRegion getMainRegion();
 };
 
 #endif // UIINFORMATION_H

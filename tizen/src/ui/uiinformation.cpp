@@ -37,24 +37,79 @@ UIInformation::UIInformation() :
 
 MainForm *UIInformation::getMainForm()
 {
-    if (uiState.getMainFormIndex() > (mainFormList.count() - 1)
-            || uiState.getMainFormIndex() < 0) {
+    int index = uiState.getMainFormIndex();
+
+    if (index > (mainFormList.count() - 1) || index < 0) {
         qWarning("invalid form found");
 
         uiState.mainFormAngle = 0;
     }
 
-    return mainFormList.at(uiState.getMainFormIndex());
+    return mainFormList.at(index);
 }
 
-QSize UIInformation::getMainFormSize()
+ControllerForm *UIInformation::getConForm()
 {
-    MainForm *form = getMainForm();
-    if (form == NULL) {
+    int index = uiState.conState.getConFormIndex();
+
+    if (index > (conFormList.count() - 1) || index < 0) {
+        qWarning("invalid form found");
+
+        uiState.conState.conFormIndex = 0;
+    }
+
+    return conFormList.at(index);
+}
+
+QSize UIInformation::getMainSize()
+{
+    MainForm *mainForm = getMainForm();
+    if (mainForm == NULL) {
+        qWarning("main form is null");
         return QSize(0, 0);
     }
 
-    return form->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
+    QSize mainSize = mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
+
+    if (uiState.conState.dockingCon != NULL) {
+        ControllerForm *conForm = getConForm();
+        if (conForm != NULL) {
+            QSize conSize = conForm->conImg[ControllerForm::normal].size();
+
+            mainSize.setWidth(mainSize.width() + conSize.width());
+        }
+    }
+
+    return mainSize;
+}
+
+QRegion UIInformation::getMainRegion()
+{
+    MainForm *mainForm = getMainForm();
+    if (mainForm == NULL) {
+        qWarning("main form is null");
+        return QRegion(0, 0, 100, 100);
+    }
+
+    QImage *mainImage = &(mainForm->skinImg[MainForm::normal]);
+
+    QImage regionImage = mainImage->scaled(
+        mainImage->width() * uiState.getScaleFactor(),
+        mainImage->height() * uiState.getScaleFactor()).createAlphaMask();
+
+    QRegion region(QBitmap::fromImage(regionImage));
+
+    if (uiState.conState.dockingCon != NULL) {
+        ControllerForm *conForm = getConForm();
+        if (conForm != NULL) {
+            QImage *conImage = &(conForm->conImg[ControllerForm::normal]);
+            QRegion regionCon(QBitmap::fromImage(conImage->createAlphaMask()));
+            regionCon.translate(regionImage.width() + 1, 0);
+            region = region.united(regionCon);
+        }
+    }
+
+    return region;
 }
 
 UIInformation::~UIInformation()
