@@ -35,6 +35,7 @@ UIState::UIState() :
     conState.conFormIndex = 0;
     conState.dockingCon = NULL;
     conState.floatingCon = NULL;
+    conState.recentlyFloatPos = QPoint(-1, -1);
 }
 
 int UIState::getMainFormIndex(int angle)

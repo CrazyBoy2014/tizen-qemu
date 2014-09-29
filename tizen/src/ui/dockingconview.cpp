@@ -27,11 +27,11 @@
  *
  */
 
-#include "skincontrollerview.h"
+#include "dockingconview.h"
 #include "mainwindow.h"
 #include "skinkeyitem.h"
 
-SkinControllerView::SkinControllerView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent) :
+DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent) :
     QGraphicsView(scene, parent)
 {
     setStyleSheet("background: transparent");
@@ -42,13 +42,14 @@ SkinControllerView::SkinControllerView(ControllerForm *conForm, QGraphicsScene *
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
-    grabWinPos = QPoint(-1, -1);
+    rubberPos = QPoint(-1, -1);
     grabPos = QPoint(-1, -1);
+    rubberBand = new QRubberBand(QRubberBand::Rectangle, NULL);
 
     createItems(conForm);
 }
 
-void SkinControllerView::createItems(ControllerForm *conForm)
+void DockingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
     SkinBezelItem *bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
@@ -67,45 +68,67 @@ void SkinControllerView::createItems(ControllerForm *conForm)
     }
 }
 
-void SkinControllerView::resizeEvent(QResizeEvent *event)
+void DockingConView::resizeEvent(QResizeEvent *event)
 {
     //qDebug("resize con view");
 
     Q_UNUSED(event)
 }
 
-void SkinControllerView::mousePressEvent(QMouseEvent *event)
+void DockingConView::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
         QWidget *win = ((QWidget *) this->parent());
-        grabWinPos = win->pos();
+
         grabPos = event->globalPos();
+        eventPos = event->pos();
+        rubberPos = win->pos() + this->pos();
+
+        if (rubberBand != NULL) {
+            rubberBand->setGeometry(QRect(rubberPos, size()));
+            rubberBand->show();
+        }
     }
 
     QGraphicsView::mousePressEvent(event);
 }
 
-void SkinControllerView::mouseReleaseEvent(QMouseEvent *event)
+void DockingConView::mouseReleaseEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
-        grabPos = QPoint(-1, -1);
+        if (grabPos != QPoint(-1, -1)) {
+            if (rubberBand != NULL) {
+                rubberBand->hide();
+            }
+
+            MainWindow *win = ((MainWindow *)this->parent());
+            win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
+            win->openController(win->getUIState()->conState.conFormIndex, false);
+
+            grabPos = QPoint(-1, -1);
+        }
     }
 
     QGraphicsView::mouseReleaseEvent(event);
 }
 
-void SkinControllerView::mouseMoveEvent(QMouseEvent *event)
+void DockingConView::mouseMoveEvent(QMouseEvent *event)
 {
-    QWidget *win = ((QWidget *)this->parent());
-
     if (grabPos != QPoint(-1, -1)) {
-        win->move(grabWinPos + (event->globalPos() - grabPos));
+        rubberBand->setGeometry(
+            QRect(rubberPos + (event->globalPos() - grabPos), size()));
     }
 
     QGraphicsView::mouseMoveEvent(event);
 }
 
-SkinControllerView::~SkinControllerView()
+DockingConView::~DockingConView()
 {
-    qDebug("destroy controller view");
+    qDebug("destroy docking controller view");
+
+    if (rubberBand != NULL) {
+        rubberBand->close();
+        delete rubberBand;
+        rubberBand = NULL;
+    }
 }

@@ -27,17 +27,19 @@
  *
  */
 
-#ifndef SKINCONTROLLERVIEW_H
-#define SKINCONTROLLERVIEW_H
+#ifndef DOCKINGCONVIEW_H
+#define DOCKINGCONVIEW_H
+
+#include <QRubberBand>
 
 #include "skinview.h"
 #include "controllerform.h"
 
-class SkinControllerView : public QGraphicsView
+class DockingConView : public QGraphicsView
 {
 public:
-    SkinControllerView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
-    ~SkinControllerView();
+    DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
+    ~DockingConView();
 
 protected:
     void resizeEvent(QResizeEvent *event);
@@ -46,11 +48,14 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
 
-    QPoint grabWinPos;
     QPoint grabPos;
+    QPoint eventPos;
+    QPoint rubberPos;
 
 private:
     void createItems(ControllerForm *conForm);
+
+    QRubberBand *rubberBand;
 };
 
-#endif // SKINCONTROLLERVIEW_H
+#endif // DOCKINGCONVIEW_H
