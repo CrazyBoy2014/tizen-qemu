@@ -33,9 +33,9 @@
 #include <QDialog>
 
 #include "controllerform.h"
-#include "skincontrollerview.h"
+#include "dockingconview.h"
 
-class DockingController : public SkinControllerView
+class DockingController : public DockingConView
 {
     Q_OBJECT
 

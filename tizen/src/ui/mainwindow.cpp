@@ -229,8 +229,14 @@ void MainWindow::openController(int index, bool docking)
     if (docking == true) {
         winLayout->addWidget(getDockingCon());
     } else {
-        QPoint globalPos = mapToGlobal(QPoint(0, 0));
-        getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
+        if (getUIState()->conState.recentlyFloatPos == QPoint(-1, -1)) {
+            QPoint globalPos = mapToGlobal(QPoint(0, 0));
+            getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
+        } else {
+            getFloatingCon()->move(getUIState()->conState.recentlyFloatPos);
+            getUIState()->conState.recentlyFloatPos = QPoint(-1, -1);
+        }
+
         getFloatingCon()->show();
     }
 }

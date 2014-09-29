@@ -33,7 +33,7 @@
 #include "mainwindow.h"
 
 DockingController::DockingController(ControllerForm *conForm, QGraphicsScene *conScene,
-    QAction *menu, QWidget *parent) : SkinControllerView(conForm, conScene, parent)
+    QAction *menu, QWidget *parent) : DockingConView(conForm, conScene, parent)
 {
     this->conForm = conForm;
     this->menu = menu;
@@ -45,7 +45,6 @@ DockingController::DockingController(ControllerForm *conForm, QGraphicsScene *co
 void DockingController::showEvent(QShowEvent *event)
 {
     menu->setChecked(true);
-    //setRegion(conForm->conImg[ControllerForm::normal]);
 }
 
 void DockingController::closeEvent(QCloseEvent *event) {

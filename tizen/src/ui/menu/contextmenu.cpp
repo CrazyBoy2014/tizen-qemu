@@ -273,7 +273,7 @@ void ContextMenu::slotController(int index)
     qDebug("controller : %d", index);
 
     MainWindow *win = ((MainWindow *)this->parent());
-    win->openController(index, false);
+    win->openController(index, true);
 }
 
 void ContextMenu::slotShell()

@@ -33,7 +33,7 @@
 #include <QDialog>
 
 #include "controllerform.h"
-#include "skincontrollerview.h"
+#include "floatingconview.h"
 
 class FloatingController : public QDialog
 {
@@ -50,7 +50,7 @@ protected:
     void setRegion(QImage baseImage);
 
 private:
-    SkinControllerView *conView;
+    FloatingConView *conView;
     ControllerForm *conForm;
     QAction *menu;
 };

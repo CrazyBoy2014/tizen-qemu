@@ -50,7 +50,7 @@ FloatingController::FloatingController(ControllerForm *conForm,
 
     QGraphicsScene *conScene = new QGraphicsScene(this);
 
-    conView = new SkinControllerView(conForm, conScene, this);
+    conView = new FloatingConView(conForm, conScene, this);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
     layout->addWidget(conView);
 }

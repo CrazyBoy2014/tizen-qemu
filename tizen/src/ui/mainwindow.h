@@ -41,7 +41,6 @@
 #include "displaybase.h"
 #include "skinbezelitem.h"
 #include "uiinformation.h"
-#include "skincontrollerview.h"
 #include "dockingcontroller.h"
 #include "floatingcontroller.h"
 
