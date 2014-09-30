@@ -65,6 +65,11 @@ MULTI_DEBUG_CHANNEL(qemu, skin_operation);
 #define DATA_DELIMITER "#" /* in detail info data */
 #define TIMEOUT_FOR_SHUTDOWN 10 /* seconds */
 
+#ifdef CONFIG_SPICE
+extern void shutdown_websocket(char* port);
+extern void shutdown_nodejs(void);
+#endif
+
 static int requested_shutdown_qemu_gracefully = 0;
 
 /* touch values */
@@ -598,6 +603,15 @@ void request_close(void)
 
 void shutdown_qemu_gracefully(void)
 {
+#ifdef CONFIG_SPICE
+    char websocket_port[16];
+    memset(websocket_port, 0, sizeof(websocket_port));
+    sprintf(websocket_port, "%d", get_emul_websocket_port());
+
+    shutdown_websocket(websocket_port);
+    shutdown_nodejs();
+#endif
+
     if (is_requested_shutdown_qemu_gracefully() != 1) {
         requested_shutdown_qemu_gracefully = 1;
 

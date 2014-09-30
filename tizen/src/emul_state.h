@@ -95,7 +95,10 @@ typedef  struct EmulatorConfigInfo {
     int vm_base_port;
     int device_serial_number;
     int ecs_port;
+#ifdef CONFIG_SPICE
     int spice_port;
+    int websocket_port;
+#endif
     char *vm_name;
     /* add here */
     int serial_port;
@@ -117,6 +120,10 @@ extern char bin_path[];
 extern char log_path[];
 #endif
 
+#ifdef CONFIG_SPICE
+extern char remote_bin_path[];
+char const *get_remote_bin_path(void);
+#endif
 char const *get_bin_path(void);
 char const *get_log_path(void);
 
@@ -150,7 +157,10 @@ int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
 int get_emul_serial_port(void);
+#ifdef CONFIG_SPICE
 int get_emul_spice_port(void);
+int get_emul_websocket_port(void);
+#endif
 
 int get_emulator_condition(void);
 short get_emul_rotation(void);
