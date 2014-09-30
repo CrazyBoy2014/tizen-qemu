@@ -206,6 +206,10 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
 
     set_base_port();
 
+#ifdef CONFIG_SPICE
+    clean_websocket_port();
+#endif
+
     check_vm_lock();
     make_vm_lock();
 
