@@ -307,10 +307,6 @@ int kvm_physical_memory_addr_from_host(KVMState *s, void *ram_addr,
 void kvm_cpu_synchronize_state(CPUState *cpu);
 void kvm_cpu_synchronize_post_reset(CPUState *cpu);
 void kvm_cpu_synchronize_post_init(CPUState *cpu);
-#ifdef CONFIG_HAX
-void hax_cpu_synchronize_post_reset(CPUArchState *env);
-void hax_cpu_synchronize_post_init(CPUArchState *env);
-#endif
 
 /* generic hooks - to be moved/refactored once there are more users */
 
@@ -326,10 +322,6 @@ static inline void cpu_synchronize_post_reset(CPUState *cpu)
     if (kvm_enabled()) {
         kvm_cpu_synchronize_post_reset(cpu);
     }
-#ifdef CONFIG_HAX
-    CPUArchState *env = cpu->env_ptr;
-    hax_cpu_synchronize_post_reset(env);
-#endif
 }
 
 static inline void cpu_synchronize_post_init(CPUState *cpu)
@@ -337,10 +329,6 @@ static inline void cpu_synchronize_post_init(CPUState *cpu)
     if (kvm_enabled()) {
         kvm_cpu_synchronize_post_init(cpu);
     }
-#ifdef CONFIG_HAX
-    CPUArchState *env = cpu->env_ptr;
-    hax_cpu_synchronize_post_init(env);
-#endif
 }
 
 int kvm_irqchip_add_msi_route(KVMState *s, MSIMessage msg);
