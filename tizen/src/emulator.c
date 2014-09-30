@@ -59,6 +59,10 @@ int thread_running = 1; /* Check if we need exit main */
 
 DECLARE_DEBUG_CHANNEL(main);
 
+#ifdef CONFIG_SPICE
+extern int enable_spice;
+#endif
+
 #define ARGS_LIMIT  128
 #define LEN_MARU_KERNEL_CMDLINE 512
 char maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
@@ -138,6 +142,17 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
     }
     reset_variables();
 
+#ifdef CONFIG_SPICE
+    if (enable_spice) {
+        char websocket_port[16];
+        memset(websocket_port, 0x00, sizeof(websocket_port));
+        sprintf(websocket_port, "%d", get_emul_websocket_port());
+
+        shutdown_websocket(websocket_port);
+        shutdown_nodejs();
+    }
+#endif
+
     LOG_INFO("Exit emulator...\n");
 }
 
@@ -205,6 +220,10 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
         dns[PROXY_BUFFER_LEN] = { 0, };
 
     set_base_port();
+
+#ifdef CONFIG_SPICE
+    clean_websocket_port();
+#endif
 
     check_vm_lock();
     make_vm_lock();
