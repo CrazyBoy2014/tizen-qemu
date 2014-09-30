@@ -31,6 +31,7 @@
 #include "sysemu/sysemu.h"
 #include "hw/acpi/acpi.h"
 #include "sysemu/kvm.h"
+#include "sysemu/hax.h"
 #include "exec/address-spaces.h"
 
 #include "hw/i386/ich9.h"
@@ -158,7 +159,7 @@ const VMStateDescription vmstate_ich9_pm = {
         VMSTATE_END_OF_LIST()
     }
 };
-extern int hax_enabled(void);
+
 static void pm_reset(void *opaque)
 {
     ICH9LPCPMRegs *pm = opaque;
