@@ -52,6 +52,14 @@ char bin_path[PATH_MAX] = { 0, };
 char log_path[PATH_MAX] = { 0, };
 #endif
 
+#ifdef CONFIG_SPICE
+char remote_bin_path[PATH_MAX] = { 0, };
+
+const char *get_remote_bin_path(void)
+{
+    return remote_bin_path;
+}
+#endif
 
 const char *get_bin_path(void)
 {
@@ -187,13 +195,23 @@ void set_emul_vm_base_port(int port)
     _emul_info.device_serial_number = port + 1;
     _emul_info.ecs_port = port + 3;
     _emul_info.serial_port = port + 4;
+#ifdef CONFIG_SPICE
     _emul_info.spice_port = port + 5;
+    _emul_info.websocket_port = port + 6;
+#endif
+}
+
+#ifdef CONFIG_SPICE
+int get_emul_websocket_port(void)
+{
+    return _emul_info.websocket_port;
 }
 
 int get_emul_spice_port(void)
 {
     return _emul_info.spice_port;
 }
+#endif
 
 void set_emul_ecs_port(int port)
 {
