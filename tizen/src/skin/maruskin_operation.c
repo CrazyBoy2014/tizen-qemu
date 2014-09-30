@@ -53,6 +53,10 @@
 #include "ecs/ecs.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 
+#ifdef CONFIG_SPICE
+#include "util/osutil.h"
+#endif
+
 #ifdef CONFIG_HAX
 #include "target-i386/hax-i386.h"
 #endif
@@ -598,6 +602,11 @@ void request_close(void)
 
 void shutdown_qemu_gracefully(void)
 {
+#ifdef CONFIG_SPICE
+    shutdown_websocket(get_emul_websocket_port());
+    shutdown_nodejs();
+#endif
+
     if (is_requested_shutdown_qemu_gracefully() != 1) {
         requested_shutdown_qemu_gracefully = 1;
 

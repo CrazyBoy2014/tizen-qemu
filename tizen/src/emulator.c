@@ -138,6 +138,11 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
     }
     reset_variables();
 
+#ifdef CONFIG_SPICE
+    shutdown_websocket(get_emul_websocket_port());
+    shutdown_nodejs();
+#endif
+
     LOG_INFO("Exit emulator...\n");
 }
 
@@ -205,6 +210,10 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
         dns[PROXY_BUFFER_LEN] = { 0, };
 
     set_base_port();
+
+#ifdef CONFIG_SPICE
+    clean_websocket_port();
+#endif
 
     check_vm_lock();
     make_vm_lock();
