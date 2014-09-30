@@ -223,8 +223,7 @@ volatile sig_atomic_t exit_request;
 static int need_handle_intr_request(CPUState *cpu)
 {
 #ifdef CONFIG_HAX
-    CPUArchState *env = cpu->env_ptr;
-    if (!hax_enabled() || hax_vcpu_emulation_mode(env))
+    if (!hax_enabled() || hax_vcpu_emulation_mode(cpu))
         return cpu->interrupt_request;
     return 0;
 #else
@@ -333,7 +332,7 @@ int cpu_exec(CPUArchState *env)
             }
 
 #ifdef CONFIG_HAX
-            if (hax_enabled() && !hax_vcpu_exec(env))
+            if (hax_enabled() && !hax_vcpu_exec(cpu))
                 longjmp(cpu->jmp_env, 1);
 #endif
 
@@ -711,7 +710,7 @@ int cpu_exec(CPUArchState *env)
                 }
                 cpu->current_tb = NULL;
 #ifdef CONFIG_HAX
-                if (hax_enabled() && hax_stop_emulation(env))
+                if (hax_enabled() && hax_stop_emulation(cpu))
                     cpu_loop_exit(cpu);
 #endif
                 /* reset soft MMU for next block (it can currently

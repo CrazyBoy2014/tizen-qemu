@@ -511,6 +511,10 @@ void cpu_synchronize_all_post_reset(void)
 
     CPU_FOREACH(cpu) {
         cpu_synchronize_post_reset(cpu);
+#ifdef CONFIG_HAX
+        if (hax_enabled())
+            hax_cpu_synchronize_post_reset(cpu);
+#endif
     }
 }
 
@@ -520,6 +524,10 @@ void cpu_synchronize_all_post_init(void)
 
     CPU_FOREACH(cpu) {
         cpu_synchronize_post_init(cpu);
+#ifdef CONFIG_HAX
+        if (hax_enabled())
+            hax_cpu_synchronize_post_init(cpu);
+#endif
     }
 }
 
@@ -837,6 +845,7 @@ static void qemu_tcg_wait_io_event(void)
     }
 }
 
+#ifdef CONFIG_HAX
 static void qemu_hax_wait_io_event(CPUState *cpu)
 {
     while (cpu_thread_is_idle(cpu)) {
@@ -845,6 +854,7 @@ static void qemu_hax_wait_io_event(CPUState *cpu)
 
     qemu_wait_io_event_common(cpu);
 }
+#endif
 
 static void qemu_kvm_wait_io_event(CPUState *cpu)
 {
@@ -975,6 +985,7 @@ static void *qemu_tcg_cpu_thread_fn(void *arg)
     return NULL;
 }
 
+#ifdef CONFIG_HAX
 static void *qemu_hax_cpu_thread_fn(void *arg)
 {
     CPUState *cpu = arg;
@@ -987,12 +998,12 @@ static void *qemu_hax_cpu_thread_fn(void *arg)
     cpu->created = true;
     current_cpu = cpu;
 
-    hax_init_vcpu(cpu->env_ptr);
+    hax_init_vcpu(cpu);
     qemu_cond_signal(&qemu_cpu_cond);
 
     while (1) {
         if (cpu_can_run(cpu)) {
-            r = hax_smp_cpu_exec(cpu->env_ptr);
+            r = hax_smp_cpu_exec(cpu);
             if (r == EXCP_DEBUG) {
                 cpu_handle_guest_debug(cpu);
             }
@@ -1001,6 +1012,7 @@ static void *qemu_hax_cpu_thread_fn(void *arg)
     }
     return NULL;
 }
+#endif
 
 static void qemu_cpu_kick_thread(CPUState *cpu)
 {
@@ -1170,8 +1182,8 @@ void resume_all_vcpus(void)
 static void qemu_tcg_init_vcpu(CPUState *cpu)
 {
 #ifdef	CONFIG_HAX
-	if (hax_enabled())
-		hax_init_vcpu(cpu->env_ptr);
+    if (hax_enabled())
+        hax_init_vcpu(cpu);
 #endif
     char thread_name[VCPU_THREAD_NAME_SIZE];
 
@@ -1200,6 +1212,7 @@ static void qemu_tcg_init_vcpu(CPUState *cpu)
     }
 }
 
+#ifdef CONFIG_HAX
 static void qemu_hax_start_vcpu(CPUState *cpu)
 {
     char thread_name[VCPU_THREAD_NAME_SIZE];
@@ -1220,6 +1233,7 @@ static void qemu_hax_start_vcpu(CPUState *cpu)
         qemu_cond_wait(&qemu_cpu_cond, &qemu_global_mutex);
     }
 }
+#endif
 
 static void qemu_kvm_start_vcpu(CPUState *cpu)
 {
@@ -1260,8 +1274,10 @@ void qemu_init_vcpu(CPUState *cpu)
     cpu->stopped = true;
     if (kvm_enabled()) {
         qemu_kvm_start_vcpu(cpu);
+#ifdef CONFIG_HAX
     } else if (hax_enabled()) {
         qemu_hax_start_vcpu(cpu);
+#endif
     } else if (tcg_enabled()) {
         qemu_tcg_init_vcpu(cpu);
     } else {
