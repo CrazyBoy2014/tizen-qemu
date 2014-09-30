@@ -57,12 +57,17 @@ FloatingController::FloatingController(ControllerForm *conForm,
 
 void FloatingController::showEvent(QShowEvent *event)
 {
-    menu->setChecked(true);
+    if (menu != NULL) {
+        menu->setChecked(true);
+    }
+
     setRegion(conForm->conImg[ControllerForm::normal]);
 }
 
 void FloatingController::closeEvent(QCloseEvent *event) {
-    menu->setChecked(false);
+    if (menu != NULL) {
+        menu->setChecked(false);
+    }
 
     MainWindow *win = ((MainWindow *)this->parent());
     win->getUIState()->conState.floatingCon = NULL;

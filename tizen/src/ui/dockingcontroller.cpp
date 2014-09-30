@@ -44,11 +44,15 @@ DockingController::DockingController(ControllerForm *conForm, QGraphicsScene *co
 
 void DockingController::showEvent(QShowEvent *event)
 {
-    menu->setChecked(true);
+    if (menu != NULL) {
+        menu->setChecked(true);
+    }
 }
 
 void DockingController::closeEvent(QCloseEvent *event) {
-    menu->setChecked(false);
+    if (menu != NULL) {
+        menu->setChecked(false);
+    }
 
     MainWindow *win = ((MainWindow *)this->parent());
     win->getUIState()->conState.dockingCon = NULL;

@@ -101,11 +101,12 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
                 rubberBand->hide();
             }
 
+            /* toggle */
             MainWindow *win = ((MainWindow *)this->parent());
             win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
-            win->openController(win->getUIState()->conState.conFormIndex, false);
 
-            grabPos = QPoint(-1, -1);
+            win->openController(win->getUIState()->conState.conFormIndex, false);
+            return;
         }
     }
 

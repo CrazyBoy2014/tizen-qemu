@@ -209,15 +209,18 @@ void MainWindow::openController(int index, bool docking)
         return;
     }
 
+    QAction *action = NULL;
+    if (popupMenu != NULL) {
+        action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
+    }
+
     /* create */
     if (docking == true) {
-        QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
         conScene = new QGraphicsScene(this);
         conScene->setBackgroundBrush(Qt::black);
         getUIState()->conState.dockingCon =
             new DockingController(conForm, conScene, action, this);
     } else {
-        QAction *action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
         getUIState()->conState.floatingCon =
             new FloatingController(conForm, action, this);
     }

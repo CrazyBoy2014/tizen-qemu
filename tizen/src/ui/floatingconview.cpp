@@ -31,6 +31,8 @@
 #include "mainwindow.h"
 #include "skinkeyitem.h"
 
+#define DOCKABLE_AREA_WIDTH 30
+
 FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent) :
     QGraphicsView(scene, parent)
 {
@@ -42,7 +44,7 @@ FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene,
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
-    winPos = QPoint(-1, -1);
+    conPos = QPoint(-1, -1);
     grabPos = QPoint(-1, -1);
 
     createItems(conForm);
@@ -77,10 +79,10 @@ void FloatingConView::resizeEvent(QResizeEvent *event)
 void FloatingConView::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
-        QWidget *win = ((QWidget *) this->parent());
+        QWidget *con = ((QWidget *) this->parent());
 
         grabPos = event->globalPos();
-        winPos = win->pos();
+        conPos = con->pos();
     }
 
     QGraphicsView::mousePressEvent(event);
@@ -92,15 +94,35 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
         grabPos = QPoint(-1, -1);
     }
 
+    QWidget *con = ((QWidget *)this->parent());
+    QRect conDockable(
+        con->pos().x() - 1,
+        con->pos().y(),
+        DOCKABLE_AREA_WIDTH,
+        size().height());
+
+    MainWindow *win = ((MainWindow *)con->parent());
+    QRect mainDockable(
+        win->pos().x() + win->uiInfo->getMainSize().width() - 1,
+        win->pos().y(),
+        DOCKABLE_AREA_WIDTH,
+        win->uiInfo->getMainSize().height());
+
+    if (conDockable.intersects(mainDockable) == true) {
+        /* toggle */
+        win->openController(win->getUIState()->conState.conFormIndex, true);
+        return;
+    }
+
     QGraphicsView::mouseReleaseEvent(event);
 }
 
 void FloatingConView::mouseMoveEvent(QMouseEvent *event)
 {
-    QWidget *win = ((QWidget *)this->parent());
+    QWidget *con = ((QWidget *)this->parent());
 
     if (grabPos != QPoint(-1, -1)) {
-        win->move(winPos + (event->globalPos() - grabPos));
+        con->move(conPos + (event->globalPos() - grabPos));
     }
 
     QGraphicsView::mouseMoveEvent(event);

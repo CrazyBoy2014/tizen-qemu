@@ -47,7 +47,7 @@ protected:
     void mouseMoveEvent(QMouseEvent *event);
 
     QPoint grabPos;
-    QPoint winPos;
+    QPoint conPos;
 
 private:
     void createItems(ControllerForm *conForm);
