@@ -1,3 +1,6 @@
+* 2.0.30
+- spice-server: added auto port setting for tizen
+== SungMin Ha <sungmin82.ha@samsung.com> 2014-10-01
 * 2.0.29
 - modified SDB shell command
 == GiWoong Kim <giwoong.kim@samsung.com> 2014-09-20
