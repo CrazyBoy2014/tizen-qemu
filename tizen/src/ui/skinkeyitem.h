@@ -34,6 +34,7 @@
 #include <QPainter>
 #include <QTimer>
 
+#include "skinbezelitem.h"
 #include "hardwarekey.h"
 
 extern "C" {
@@ -48,7 +49,7 @@ class SkinKeyItem : public QObject, public QGraphicsRectItem
     Q_OBJECT
 
 public:
-    SkinKeyItem(QImage pressedImg, HardwareKey *key, QGraphicsItem *parent = 0);
+    SkinKeyItem(QImage pressedImg, HardwareKey *key, SkinBezelItem *parent = 0);
     ~SkinKeyItem();
 
     HardwareKey *key;
@@ -69,6 +70,7 @@ protected:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);
 
 private:
+    SkinBezelItem *bezelParent;
     bool isPressed;
     QColor hoverColor;
     QPen pen;

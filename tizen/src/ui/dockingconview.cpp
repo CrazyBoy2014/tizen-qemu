@@ -35,7 +35,6 @@ DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, Q
     QGraphicsView(scene, parent)
 {
     setStyleSheet("background: transparent");
-    //setAttribute(Qt::WA_TranslucentBackground);
     setStyleSheet("border-style: none");
 
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -52,7 +51,7 @@ DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, Q
 void DockingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
-    SkinBezelItem *bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
+    bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
     scene()->addItem(bezelItem);
 
     /* HW keys */
@@ -77,6 +76,12 @@ void DockingConView::resizeEvent(QResizeEvent *event)
 
 void DockingConView::mousePressEvent(QMouseEvent *event)
 {
+    QGraphicsView::mousePressEvent(event);
+
+    if (bezelItem->isKeyHandling() == true) {
+        return;
+    }
+
     if (event->button() == Qt::LeftButton) {
         QWidget *win = ((QWidget *) this->parent());
 
@@ -89,12 +94,16 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
             rubberBand->show();
         }
     }
-
-    QGraphicsView::mousePressEvent(event);
 }
 
 void DockingConView::mouseReleaseEvent(QMouseEvent *event)
 {
+    QGraphicsView::mouseReleaseEvent(event);
+
+    if (bezelItem->isKeyHandling() == true) {
+        return;
+    }
+
     if (event->button() == Qt::LeftButton) {
         if (grabPos != QPoint(-1, -1)) {
             if (rubberBand != NULL) {
@@ -109,18 +118,20 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
             return;
         }
     }
-
-    QGraphicsView::mouseReleaseEvent(event);
 }
 
 void DockingConView::mouseMoveEvent(QMouseEvent *event)
 {
+    QGraphicsView::mouseMoveEvent(event);
+
+    if (bezelItem->isKeyHandling() == true) {
+        return;
+    }
+
     if (grabPos != QPoint(-1, -1)) {
         rubberBand->setGeometry(
             QRect(rubberPos + (event->globalPos() - grabPos), size()));
     }
-
-    QGraphicsView::mouseMoveEvent(event);
 }
 
 DockingConView::~DockingConView()

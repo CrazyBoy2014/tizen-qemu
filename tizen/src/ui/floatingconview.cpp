@@ -53,7 +53,7 @@ FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene,
 void FloatingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
-    SkinBezelItem *bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
+    bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
     scene()->addItem(bezelItem);
 
     /* HW keys */
@@ -78,18 +78,28 @@ void FloatingConView::resizeEvent(QResizeEvent *event)
 
 void FloatingConView::mousePressEvent(QMouseEvent *event)
 {
+    QGraphicsView::mousePressEvent(event);
+
+    if (bezelItem->isKeyHandling() == true) {
+        return;
+    }
+
     if (event->button() == Qt::LeftButton) {
         QWidget *con = ((QWidget *) this->parent());
 
         grabPos = event->globalPos();
         conPos = con->pos();
     }
-
-    QGraphicsView::mousePressEvent(event);
 }
 
 void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
 {
+    QGraphicsView::mouseReleaseEvent(event);
+
+    if (bezelItem->isKeyHandling() == true) {
+        return;
+    }
+
     if (event->button() == Qt::LeftButton) {
         grabPos = QPoint(-1, -1);
     }
@@ -113,19 +123,20 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
         win->openController(win->getUIState()->conState.conFormIndex, true);
         return;
     }
-
-    QGraphicsView::mouseReleaseEvent(event);
 }
 
 void FloatingConView::mouseMoveEvent(QMouseEvent *event)
 {
-    QWidget *con = ((QWidget *)this->parent());
+    QGraphicsView::mouseMoveEvent(event);
 
+    if (bezelItem->isKeyHandling() == true) {
+        return;
+    }
+
+    QWidget *con = ((QWidget *)this->parent());
     if (grabPos != QPoint(-1, -1)) {
         con->move(conPos + (event->globalPos() - grabPos));
     }
-
-    QGraphicsView::mouseMoveEvent(event);
 }
 
 FloatingConView::~FloatingConView()

@@ -33,6 +33,7 @@
 #include <QRubberBand>
 
 #include "skinview.h"
+#include "skinbezelitem.h"
 #include "controllerform.h"
 
 class DockingConView : public QGraphicsView
@@ -55,6 +56,7 @@ protected:
 private:
     void createItems(ControllerForm *conForm);
 
+    SkinBezelItem *bezelItem;
     QRubberBand *rubberBand;
 };
 

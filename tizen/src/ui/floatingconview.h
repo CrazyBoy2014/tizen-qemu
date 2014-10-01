@@ -31,6 +31,7 @@
 #define FLOATINGCONVIEW_H
 
 #include "skinview.h"
+#include "skinbezelitem.h"
 #include "controllerform.h"
 
 class FloatingConView : public QGraphicsView
@@ -51,6 +52,8 @@ protected:
 
 private:
     void createItems(ControllerForm *conForm);
+
+    SkinBezelItem *bezelItem;
 };
 
 #endif // FLOATINGCONVIEW_H

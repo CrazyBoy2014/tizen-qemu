@@ -29,14 +29,16 @@
 
 #include "skinkeyitem.h"
 
-SkinKeyItem::SkinKeyItem(QImage pressedImg, HardwareKey *key, QGraphicsItem *parent) :
-    QGraphicsRectItem(key->region, parent)
+SkinKeyItem::SkinKeyItem(QImage pressedImg, HardwareKey *key, SkinBezelItem *parent) :
+    QGraphicsRectItem(key->region, (QGraphicsItem *)parent)
 {
+    this->bezelParent = parent;
     this->pressedImg = pressedImg;
     this->key = key;
     isPressed = false;
     hoverColor = Qt::white; // TODO:
     pen.setColor(Qt::transparent);
+
     longPressTimer = new QTimer();
     longPressTimer->setInterval(3 * 1000);
     longPressTimer->setSingleShot(true);
@@ -53,6 +55,7 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
     Q_UNUSED(event)
 
     isPressed = true;
+    bezelParent->setKeyHandling(true);
     pen.setColor(Qt::transparent);
 
     update();
@@ -72,6 +75,7 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
     Q_UNUSED(event)
     int keyCode = 0;
     isPressed = false;
+    bezelParent->setKeyHandling(false);
 
     update();
 
