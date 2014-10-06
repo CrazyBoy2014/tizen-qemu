@@ -412,6 +412,17 @@ const char* get_emul_file_sharing_path(void)
     return _emul_info.file_sharing_path;
 }
 
+/* VM data path */
+void set_emul_vm_data_path(const char *path)
+{
+    _emul_info.vm_data_path = path;
+}
+
+const char* get_emul_vm_data_path(void)
+{
+    return _emul_info.vm_data_path;
+}
+
 /* sdbd */
 int get_sdbd_state(void)
 {
