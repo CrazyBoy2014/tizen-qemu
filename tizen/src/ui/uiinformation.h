@@ -45,6 +45,7 @@ public:
     QString vmName;
     QSize resolution;
     int basePort;
+    QString vmDataPath;
 
     QString skinPath;
     QString skinName;

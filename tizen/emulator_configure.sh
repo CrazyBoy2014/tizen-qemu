@@ -225,6 +225,7 @@ exec ./configure \
  --audio-drv-list=winwave \
  --enable-hax \
  --disable-vnc \
+ --enable-qt \
  $CONFIGURE_APPEND \
 ;;
 Darwin*)

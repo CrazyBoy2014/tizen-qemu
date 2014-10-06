@@ -32,6 +32,7 @@
 UIInformation::UIInformation() :
     resolution(0, 0), basePort(0)
 {
+    vmDataPath = "./";
     skinPath = "./";
 }
 
