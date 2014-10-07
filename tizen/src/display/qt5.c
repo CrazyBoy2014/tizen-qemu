@@ -117,7 +117,6 @@ void maru_qt5_display_quit(void)
         g_free(qt5_console);
         qt5_console = NULL;
     }
-    qt5_destroy();
 }
 
 void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)

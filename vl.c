@@ -136,6 +136,9 @@ int qemu_main(int argc, char **argv, char **envp);
 #include "tizen/src/display/maru_display.h"
 #include "tizen/src/skin/maruskin_operation.h"
 #include "tizen/src/ecs/ecs.h"
+#ifdef CONFIG_QT
+#include "tizen/src/display/qt5_supplement.h"
+#endif
 #endif
 
 #define DEFAULT_RAM_SIZE 128
@@ -4735,6 +4738,12 @@ int main(int argc, char **argv, char **envp)
     res_free();
 #ifdef CONFIG_TPM
     tpm_cleanup();
+#endif
+
+#if defined(CONFIG_MARU) && defined(CONFIG_QT)
+    if (display_type == DT_MARU_QT) {
+        qt5_destroy();
+    }
 #endif
 
     return 0;

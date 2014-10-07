@@ -103,7 +103,6 @@ void maru_display_init(DisplayState *ds, DisplayType display_type, int full_scre
     screenshot->ready = false;
 
     emulator_add_exit_notifier(&maru_display_exit);
-    INFO("init qemu display 3\n");
 }
 
 void maru_display_resize(void)

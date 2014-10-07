@@ -161,6 +161,12 @@ void MainWindow::startSwapper()
     QMetaObject::invokeMethod(swapper, "display", Qt::QueuedConnection);
 }
 
+void MainWindow::terminateSwapper()
+{
+    swapper->setTerminating();
+    qt5_graphic_hw_invalidate();
+}
+
 QLabel *MainWindow::getLabel()
 {
     return label;
@@ -311,9 +317,6 @@ void MainWindow::scale(int scale)
 MainWindow::~MainWindow()
 {
     qDebug("destory main window");
-
-    swapper->setTerminating();
-    qt5_graphic_hw_invalidate();
 
     swapperThread->quit();
     swapperThread->wait();

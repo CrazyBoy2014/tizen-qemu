@@ -172,7 +172,7 @@ void qt5_gui_init(void)
     qDebug("previous position value is (%d, %d)", xx, yy);
 
     if (xx == 0 && yy == 0) {
-        xx = yy = uiInfo->basePort % 100;
+        xx = yy = 80 + (uiInfo->basePort % 100);
     }
     mainwindow->move(xx, yy);
 
@@ -187,7 +187,18 @@ void qt5_destroy()
 {
     qDebug("qt5 destroy");
 
-    /* TODO : destroy mainwindow and qt5App, close controller */
+    /* write MRU information */
+    QSettings mruInfo(uiInfo->vmDataPath + SKIN_PROPERTIES_FILE_NAME,
+        QSettings::IniFormat);
+    mruInfo.setValue("window.x", mainwindow->pos().x());
+    mruInfo.setValue("window.y", mainwindow->pos().y());
+    mruInfo.setValue("window.scale", uiInfo->uiState.mainFormScale);
+
+    mainwindow->terminateSwapper();
+
+    mainwindow->closeController();
+
+    /* TODO : destroy mainwindow and qt5App */
 
     delete uiInfo;
 }

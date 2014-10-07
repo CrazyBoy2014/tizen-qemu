@@ -81,6 +81,7 @@ public:
     void openController(int index, bool docking);
     void closeController();
     void startSwapper();
+    void terminateSwapper();
 
     UIInformation *uiInfo;
     QLabel *getLabel();
