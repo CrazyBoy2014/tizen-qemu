@@ -273,7 +273,7 @@ void ContextMenu::slotController(int index)
     qDebug("controller : %d", index);
 
     MainWindow *win = ((MainWindow *)this->parent());
-    win->openController(index, true);
+    win->openController(index, Qt::AlignRight | Qt::AlignCenter);
 }
 
 void ContextMenu::slotShell()

@@ -78,7 +78,7 @@ public:
     void scale(int scale);
     DockingController *getDockingCon();
     FloatingController *getFloatingCon();
-    void openController(int index, bool docking);
+    void openController(int index, int dockPos);
     void closeController();
     void startSwapper();
     void terminateSwapper();

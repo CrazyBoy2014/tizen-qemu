@@ -37,7 +37,6 @@ FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene,
     QGraphicsView(scene, parent)
 {
     setStyleSheet("background: transparent");
-    //setAttribute(Qt::WA_TranslucentBackground);
     setStyleSheet("border-style: none");
 
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -76,6 +75,43 @@ void FloatingConView::resizeEvent(QResizeEvent *event)
     Q_UNUSED(event)
 }
 
+int FloatingConView::isDockable(QWidget *object, QWidget *subject)
+{
+    const int heightOneThird = object->size().height() / 3;
+
+    /* MainWindow */
+    QRect rectDockableRC(object->pos().x() + object->size().width() - 1,
+        object->pos().y() + heightOneThird,
+        DOCKABLE_AREA_WIDTH,
+        heightOneThird);
+
+    QRect rectDockableRT(object->pos().x() + object->size().width() - 1,
+            object->pos().y(),
+            DOCKABLE_AREA_WIDTH,
+            heightOneThird);
+
+    QRect rectDockableRB(object->pos().x() + object->size().width() - 1,
+            object->pos().y() + (heightOneThird * 2),
+            DOCKABLE_AREA_WIDTH,
+            heightOneThird);
+
+    /* ControllerWidget */
+    QRect rectTarget(subject->pos().x() - 1,
+        subject->pos().y(),
+        DOCKABLE_AREA_WIDTH,
+        subject->size().height());
+
+    if (rectTarget.intersects(rectDockableRC) == true) {
+        return Qt::AlignRight | Qt::AlignCenter;
+    } else if (rectTarget.intersects(rectDockableRT) == true) {
+        return Qt::AlignRight | Qt::AlignTop;
+    } else if (rectTarget.intersects(rectDockableRB) == true) {
+        return Qt::AlignRight | Qt::AlignBottom;
+    }
+
+    return -1;
+}
+
 void FloatingConView::mousePressEvent(QMouseEvent *event)
 {
     QGraphicsView::mousePressEvent(event);
@@ -105,22 +141,13 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
     }
 
     QWidget *con = ((QWidget *)this->parent());
-    QRect conDockable(
-        con->pos().x() - 1,
-        con->pos().y(),
-        DOCKABLE_AREA_WIDTH,
-        size().height());
+    QWidget *dst = ((QWidget *)con->parent());
 
-    MainWindow *win = ((MainWindow *)con->parent());
-    QRect mainDockable(
-        win->pos().x() + win->uiInfo->getMainSize().width() - 1,
-        win->pos().y(),
-        DOCKABLE_AREA_WIDTH,
-        win->uiInfo->getMainSize().height());
-
-    if (conDockable.intersects(mainDockable) == true) {
+    int dockPos = isDockable(dst, con);
+    if (dockPos != -1) {
         /* toggle */
-        win->openController(win->getUIState()->conState.conFormIndex, true);
+        MainWindow *win = (MainWindow *)dst;
+        win->openController(win->getUIState()->conState.conFormIndex, dockPos);
         return;
     }
 }

@@ -185,7 +185,7 @@ void qt5_gui_init(void)
 
     int conIndex = mruInfo.value(SKIN_PROPERTY_CONTROLLER_INDEX).toInt();
     if (conIndex >= 0 && conIndex < uiInfo->conFormList.count()) {
-        mainwindow->openController(conIndex, true);
+        mainwindow->openController(conIndex, Qt::AlignRight | Qt::AlignCenter);
     }
 
     mainwindow->startSwapper();

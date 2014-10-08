@@ -114,7 +114,7 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
             MainWindow *win = ((MainWindow *)this->parent());
             win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
 
-            win->openController(win->getUIState()->conState.conFormIndex, false);
+            win->openController(win->getUIState()->conState.conFormIndex, -1);
             return;
         }
     }

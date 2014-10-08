@@ -72,6 +72,7 @@ QSize UIInformation::getMainSize()
 
     QSize mainSize = mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
 
+    /* docking controller */
     if (uiState.conState.dockingCon != NULL) {
         ControllerForm *conForm = getConForm();
         if (conForm != NULL) {
@@ -100,11 +101,15 @@ QRegion UIInformation::getMainRegion()
 
     QRegion region(QBitmap::fromImage(regionImage));
 
-    if (uiState.conState.dockingCon != NULL) {
+    /* docking controller */
+    DockingController *con = uiState.conState.dockingCon;
+    if (con != NULL) {
         ControllerForm *conForm = getConForm();
         if (conForm != NULL) {
             QImage *conImage = &(conForm->conImg[ControllerForm::normal]);
             QRegion regionCon(QBitmap::fromImage(conImage->createAlphaMask()));
+
+            // TODO: height shift
             regionCon.translate(regionImage.width() + 1, 0);
             region = region.united(regionCon);
         }

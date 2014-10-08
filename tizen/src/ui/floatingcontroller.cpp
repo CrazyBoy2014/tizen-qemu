@@ -27,8 +27,6 @@
  *
  */
 
-#include <QtWidgets>
-
 #include "floatingcontroller.h"
 #include "mainwindow.h"
 

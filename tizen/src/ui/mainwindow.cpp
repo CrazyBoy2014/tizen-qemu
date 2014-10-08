@@ -198,9 +198,20 @@ FloatingController *MainWindow::getFloatingCon()
     return getUIState()->conState.floatingCon;
 }
 
-void MainWindow::openController(int index, bool docking)
+void MainWindow::openController(int index, int dockPos)
 {
-    qDebug("open %s controller %d", (docking)? "docking" : "floating", index);
+    if (dockPos == (Qt::AlignRight | Qt::AlignCenter)) {
+        qDebug("open right-center docking controller %d", index);
+    } else if (dockPos == (Qt::AlignRight | Qt::AlignTop)) {
+        qDebug("open right-top docking controller %d", index);
+    } else if (dockPos == (Qt::AlignRight | Qt::AlignBottom)) {
+        qDebug("open right-bottom docking controller %d", index);
+    } else if (dockPos == -1) {
+        qDebug("open floating controller %d", index);
+    } else {
+        qDebug("invalid dock position : %d", dockPos);
+        dockPos = -1;
+    }
 
     closeController();
 
@@ -221,23 +232,22 @@ void MainWindow::openController(int index, bool docking)
     }
 
     /* create */
-    if (docking == true) {
+    if (dockPos == -1) {
+        getUIState()->conState.floatingCon =
+            new FloatingController(conForm, action, this);
+    } else {
         conScene = new QGraphicsScene(this);
         conScene->setBackgroundBrush(Qt::black);
         getUIState()->conState.dockingCon =
-            new DockingController(conForm, conScene, action, this);
-    } else {
-        getUIState()->conState.floatingCon =
-            new FloatingController(conForm, action, this);
+            new DockingController(dockPos, conForm, conScene, action, this);
     }
 
+    /* update layout */
     getUIState()->conState.conFormIndex = index;
     adjustSize();
 
     /* arrange */
-    if (docking == true) {
-        winLayout->addWidget(getDockingCon());
-    } else {
+    if (dockPos == -1) {
         if (getUIState()->conState.recentlyFloatPos == QPoint(-1, -1)) {
             QPoint globalPos = mapToGlobal(QPoint(0, 0));
             getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
@@ -247,6 +257,9 @@ void MainWindow::openController(int index, bool docking)
         }
 
         getFloatingCon()->show();
+    } else {
+        // TODO: alignment
+        winLayout->addWidget(getDockingCon());
     }
 }
 
@@ -263,6 +276,8 @@ void MainWindow::closeController()
         conScene->clear();
         delete conScene;
         conScene = NULL;
+
+        adjustSize();
     }
 
     if (getFloatingCon() != NULL) {
