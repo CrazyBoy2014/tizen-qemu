@@ -41,8 +41,8 @@ public:
     ~FloatingConView();
 
 protected:
+    int isDockable(QWidget *object, QWidget *subject);
     void resizeEvent(QResizeEvent *event);
-
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);

@@ -40,9 +40,11 @@ class DockingController : public DockingConView
     Q_OBJECT
 
 public:
-    explicit DockingController(ControllerForm *conForm, QGraphicsScene *conScene,
-        QAction *menu, QWidget *parent = 0);
+    explicit DockingController(int dockPos, ControllerForm *conForm,
+        QGraphicsScene *conScene, QAction *menu, QWidget *parent = 0);
     ~DockingController();
+
+    int getDockPos();
 
 protected:
     void showEvent(QShowEvent *event);
@@ -51,6 +53,7 @@ protected:
     void setRegion(QImage baseImage);
 
 private:
+    int dockPos;
     ControllerForm *conForm;
     QAction *menu;
 };
