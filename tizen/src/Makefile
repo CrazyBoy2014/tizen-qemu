@@ -46,9 +46,9 @@ CHECK_GL_LDFLAGS += -mmacosx-version-min=10.4 `pkg-config --cflags --libs glib-2
 endif
 
 util/check-gl$(EXESUF): $(CHECK_GL_OBJS)
-	gcc $(CHECK_GL_OBJS) $(CHECK_GL_LDFLAGS) -o $@
+	$(CC) $(CHECK_GL_OBJS) $(CHECK_GL_LDFLAGS) -o $@
 $(CHECK_GL_OBJS): %.o: %.c
-	gcc $< $(CHECK_GL_CFLAGS) -o $@
+	$(CC) $< $(CHECK_GL_CFLAGS) -o $@
 
 # Building check-cam
 CHECK_CAM_CFLAGS = -c
