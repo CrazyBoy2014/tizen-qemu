@@ -243,7 +243,7 @@ static bool send_tethering_ntf(const char *data)
     master.type = ECS__MASTER__TYPE__TETHERING_NTF;
     master.tethering_ntf = &ntf;
 
-    send_to_ecp(&master);
+    pb_to_all_clients(&master);
 
     if (ntf.data.data && ntf.data.len > 0) {
         g_free(ntf.data.data);
