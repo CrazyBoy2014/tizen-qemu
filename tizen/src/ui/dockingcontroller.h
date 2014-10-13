@@ -35,13 +35,13 @@
 #include "controllerform.h"
 #include "dockingconview.h"
 
-class DockingController : public DockingConView
+class DockingController : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit DockingController(int dockPos, ControllerForm *conForm,
-        QGraphicsScene *conScene, QAction *menu, QWidget *parent = 0);
+    explicit DockingController(ControllerForm *conForm,
+        QAction *menu, int dockPos, QWidget *parent = 0);
     ~DockingController();
 
     int getDockPos();
@@ -53,9 +53,10 @@ protected:
     void setRegion(QImage baseImage);
 
 private:
-    int dockPos;
+    DockingConView *conView;
     ControllerForm *conForm;
     QAction *menu;
+    int dockPos;
 };
 
 #endif // DOCKINGCONTROLLER_H

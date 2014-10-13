@@ -100,7 +100,6 @@ private:
     /* windowing */
     QHBoxLayout *winLayout;
     QGraphicsScene *skinScene;
-    QGraphicsScene *conScene; /* for docking controller */
     SkinView* skinView;
     DisplayBase *display;
     ContextMenu *popupMenu;

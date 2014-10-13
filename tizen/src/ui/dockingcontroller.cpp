@@ -30,16 +30,26 @@
 #include "dockingcontroller.h"
 #include "mainwindow.h"
 
-DockingController::DockingController(int dockPos, ControllerForm *conForm,
-    QGraphicsScene *conScene, QAction *menu, QWidget *parent)
-        : DockingConView(conForm, conScene, parent)
+DockingController::DockingController(ControllerForm *conForm,
+    QAction *menu, int dockPos, QWidget *parent) : QWidget(parent)
 {
-    this->dockPos = dockPos;
     this->conForm = conForm;
     this->menu = menu;
+    this->dockPos = dockPos;
 
+    setStyleSheet("border-style: none");
     setAttribute(Qt::WA_DeleteOnClose);
-    setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setMargin(0);
+    layout->setSpacing(0);
+
+    QGraphicsScene *conScene = new QGraphicsScene(this);
+    conScene->setBackgroundBrush(Qt::black);
+
+    conView = new DockingConView(conForm, conScene, this);
+    conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+    layout->addWidget(conView);
 }
 
 int DockingController::getDockPos()
