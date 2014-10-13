@@ -70,19 +70,31 @@ QSize UIInformation::getMainSize()
         return QSize(0, 0);
     }
 
-    QSize mainSize = mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
+    return mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
+}
+
+QSize UIInformation::getConSize()
+{
+    ControllerForm *conForm = getConForm();
+    if (conForm == NULL) {
+        qWarning("controller form is null");
+        return QSize(0, 0);
+    }
+
+    return conForm->conImg[ControllerForm::normal].size();
+}
+
+QSize UIInformation::getUiSize()
+{
+    QSize uiSize = getMainSize();
 
     /* docking controller */
     if (uiState.conState.dockingCon != NULL) {
-        ControllerForm *conForm = getConForm();
-        if (conForm != NULL) {
-            QSize conSize = conForm->conImg[ControllerForm::normal].size();
-
-            mainSize.setWidth(mainSize.width() + conSize.width());
-        }
+        QSize conSize = getConSize();
+        uiSize.setWidth(uiSize.width() + conSize.width());
     }
 
-    return mainSize;
+    return uiSize;
 }
 
 QRegion UIInformation::getMainRegion()
@@ -94,28 +106,50 @@ QRegion UIInformation::getMainRegion()
     }
 
     QImage *mainImage = &(mainForm->skinImg[MainForm::normal]);
-
     QImage regionImage = mainImage->scaled(
         mainImage->width() * uiState.getScaleFactor(),
         mainImage->height() * uiState.getScaleFactor()).createAlphaMask();
 
-    QRegion region(QBitmap::fromImage(regionImage));
+    return QRegion(QBitmap::fromImage(regionImage));
+}
+
+QRegion UIInformation::getConRegion()
+{
+    ControllerForm *conForm = getConForm();
+    if (conForm == NULL) {
+        qWarning("controller form is null");
+        return QRegion(0, 0, 0, 0);
+    }
+
+    QImage *conImage = &(conForm->conImg[ControllerForm::normal]);
+
+    return QRegion(QBitmap::fromImage(conImage->createAlphaMask()));
+}
+
+QRegion UIInformation::getUiRegion()
+{
+    QRegion uiRegion = getMainRegion();
 
     /* docking controller */
     DockingController *con = uiState.conState.dockingCon;
     if (con != NULL) {
-        ControllerForm *conForm = getConForm();
-        if (conForm != NULL) {
-            QImage *conImage = &(conForm->conImg[ControllerForm::normal]);
-            QRegion regionCon(QBitmap::fromImage(conImage->createAlphaMask()));
+        QRegion conRegion = getConRegion();
 
-            // TODO: height shift
-            regionCon.translate(regionImage.width() + 1, 0);
-            region = region.united(regionCon);
+        int vShift = 0;
+        if (getMainSize().height() > getConSize().height()) {
+            if (con->getDockPos() & Qt::AlignCenter) {
+                vShift = (getMainSize().height() / 2)
+                    - (getConSize().height() / 2);
+            } else if (con->getDockPos() & Qt::AlignBottom) {
+                vShift = getMainSize().height() - getConSize().height();
+            }
         }
+
+        conRegion.translate(getMainSize().width() + 1, vShift);
+        uiRegion = uiRegion.united(conRegion);
     }
 
-    return region;
+    return uiRegion;
 }
 
 UIInformation::~UIInformation()

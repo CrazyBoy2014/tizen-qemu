@@ -36,6 +36,8 @@
 FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent)
 {
+    this->parent = (FloatingController *)parent;
+
     setStyleSheet("background: transparent");
     setStyleSheet("border-style: none");
 
@@ -121,10 +123,8 @@ void FloatingConView::mousePressEvent(QMouseEvent *event)
     }
 
     if (event->button() == Qt::LeftButton) {
-        QWidget *con = ((QWidget *) this->parent());
-
         grabPos = event->globalPos();
-        conPos = con->pos();
+        conPos = parent->pos();
     }
 }
 
@@ -140,7 +140,7 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
         grabPos = QPoint(-1, -1);
     }
 
-    QWidget *con = ((QWidget *)this->parent());
+    QWidget *con = ((QWidget *)parent);
     QWidget *dst = ((QWidget *)con->parent());
 
     int dockPos = isDockable(dst, con);
@@ -160,9 +160,8 @@ void FloatingConView::mouseMoveEvent(QMouseEvent *event)
         return;
     }
 
-    QWidget *con = ((QWidget *)this->parent());
     if (grabPos != QPoint(-1, -1)) {
-        con->move(conPos + (event->globalPos() - grabPos));
+        parent->move(conPos + (event->globalPos() - grabPos));
     }
 }
 

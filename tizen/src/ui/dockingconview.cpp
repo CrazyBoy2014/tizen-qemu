@@ -34,6 +34,8 @@
 DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent)
 {
+    this->parent = (DockingController *)parent;
+
     setStyleSheet("background: transparent");
     setStyleSheet("border-style: none");
 
@@ -83,11 +85,12 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
     }
 
     if (event->button() == Qt::LeftButton) {
-        QWidget *win = ((QWidget *)this->parent()->parent());
+        QWidget *win = ((QWidget *)parent->parent());
 
         grabPos = event->globalPos();
         eventPos = event->pos();
-        rubberPos = win->pos() + ((QWidget *)this->parent())->pos();
+        rubberPos.setX(win->pos().x() + parent->pos().x());
+        rubberPos.setY(win->pos().y() + pos().y());
 
         if (rubberBand != NULL) {
             rubberBand->setGeometry(QRect(rubberPos, size()));
@@ -111,7 +114,7 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
             }
 
             /* toggle */
-            MainWindow *win = ((MainWindow *)this->parent()->parent());
+            MainWindow *win = ((MainWindow *)parent->parent());
             win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
 
             win->openController(win->getUIState()->conState.conFormIndex, -1);
