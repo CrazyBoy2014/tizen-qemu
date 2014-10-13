@@ -36,6 +36,8 @@
 #include "skinbezelitem.h"
 #include "controllerform.h"
 
+class DockingController;
+
 class DockingConView : public QGraphicsView
 {
 public:
@@ -55,6 +57,7 @@ protected:
 private:
     void createItems(ControllerForm *conForm);
 
+    DockingController *parent;
     SkinBezelItem *bezelItem;
     QRubberBand *rubberBand;
 };

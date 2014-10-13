@@ -256,7 +256,6 @@ void MainWindow::openController(int index, int dockPos)
 
         getFloatingCon()->show();
     } else {
-        // TODO: alignment
         winLayout->addWidget(getDockingCon());
     }
 }
@@ -286,8 +285,7 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize main window");
 
-    resize(uiInfo->getMainSize().width(),
-        uiInfo->getMainSize().height());
+    resize(uiInfo->getUiSize());
 
     setRegion();
 }
@@ -296,7 +294,7 @@ void MainWindow::setRegion()
 {
     //qDebug("set region");
 
-    setMask(uiInfo->getMainRegion());
+    setMask(uiInfo->getUiRegion());
 }
 
 void MainWindow::rotate(int angle)

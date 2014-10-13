@@ -58,7 +58,11 @@ public:
     MainForm *getMainForm(); /* current */
     ControllerForm *getConForm();
     QSize getMainSize();
+    QSize getConSize();
+    QSize getUiSize(); /* size included main, docking con */
     QRegion getMainRegion();
+    QRegion getConRegion();
+    QRegion getUiRegion(); /* size included main, docking con */
 };
 
 #endif // UIINFORMATION_H

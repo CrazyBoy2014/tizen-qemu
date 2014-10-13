@@ -44,12 +44,25 @@ DockingController::DockingController(ControllerForm *conForm,
     layout->setMargin(0);
     layout->setSpacing(0);
 
+    if (dockPos & Qt::AlignCenter) {
+        layout->setAlignment(Qt::AlignCenter);
+    } else if (dockPos & Qt::AlignTop) {
+        layout->setAlignment(Qt::AlignTop);
+    } else if (dockPos & Qt::AlignBottom) {
+        layout->setAlignment(Qt::AlignBottom);
+    }
+
     QGraphicsScene *conScene = new QGraphicsScene(this);
     conScene->setBackgroundBrush(Qt::black);
 
     conView = new DockingConView(conForm, conScene, this);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
     layout->addWidget(conView);
+}
+
+DockingConView *DockingController::getConView()
+{
+    return conView;
 }
 
 int DockingController::getDockPos()
@@ -71,21 +84,6 @@ void DockingController::closeEvent(QCloseEvent *event) {
 
     MainWindow *win = ((MainWindow *)this->parent());
     win->getUIState()->conState.dockingCon = NULL;
-}
-
-void DockingController::setRegion(QImage baseImage)
-{
-    qDebug("set region");
-
-    /*
-    if (baseImage.isNull() == true) {
-        qWarning("invalid image for region");
-        return;
-    }
-
-    QImage region = baseImage.createAlphaMask();
-    setMask(QRegion(QBitmap::fromImage(region)));
-    */
 }
 
 DockingController::~DockingController()
