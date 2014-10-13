@@ -236,10 +236,8 @@ void MainWindow::openController(int index, int dockPos)
         getUIState()->conState.floatingCon =
             new FloatingController(conForm, action, this);
     } else {
-        conScene = new QGraphicsScene(this);
-        conScene->setBackgroundBrush(Qt::black);
         getUIState()->conState.dockingCon =
-            new DockingController(dockPos, conForm, conScene, action, this);
+            new DockingController(conForm, action, dockPos, this);
     }
 
     /* update layout */
@@ -272,10 +270,6 @@ void MainWindow::closeController()
 
         getDockingCon()->close();
         getUIState()->conState.dockingCon = NULL;
-
-        conScene->clear();
-        delete conScene;
-        conScene = NULL;
 
         adjustSize();
     }

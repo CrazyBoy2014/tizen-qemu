@@ -33,8 +33,8 @@
 
 #define DOCKABLE_AREA_WIDTH 30
 
-FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent) :
-    QGraphicsView(scene, parent)
+FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent)
+    : QGraphicsView(scene, parent)
 {
     setStyleSheet("background: transparent");
     setStyleSheet("border-style: none");

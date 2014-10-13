@@ -47,6 +47,7 @@ FloatingController::FloatingController(ControllerForm *conForm,
     layout->setSpacing(0);
 
     QGraphicsScene *conScene = new QGraphicsScene(this);
+    conScene->setBackgroundBrush(Qt::black);
 
     conView = new FloatingConView(conForm, conScene, this);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
