@@ -30,6 +30,8 @@
 #ifndef FLOATINGCONVIEW_H
 #define FLOATINGCONVIEW_H
 
+#include <QRubberBand>
+
 #include "skinview.h"
 #include "skinbezelitem.h"
 #include "controllerform.h"
@@ -58,6 +60,7 @@ private:
 
     FloatingController *parent;
     SkinBezelItem *bezelItem;
+    QRubberBand *rubberBand;
 };
 
 #endif // FLOATINGCONVIEW_H
