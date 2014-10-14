@@ -15,7 +15,10 @@ obj-y += vigs_fenceman.o
 obj-y += vigs_gl_pool.o
 obj-y += vigs_gl_backend.o
 obj-y += vigs_sw_backend.o
-obj-y += vigs_qt5.o
+obj-$(CONFIG_QT) += vigs_qt5.o
+ifndef CONFIG_QT
+obj-y += vigs_qt5_stub.o
+endif
 obj-y += work_queue.o
 obj-y += winsys.o
 obj-y += display.o
