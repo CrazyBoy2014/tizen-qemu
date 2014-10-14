@@ -45,6 +45,7 @@ public:
     int conFormIndex;
     DockingController *dockingCon;
     FloatingController *floatingCon;
+    int recentlyDockPos;
     QPoint recentlyFloatPos;
 };
 
