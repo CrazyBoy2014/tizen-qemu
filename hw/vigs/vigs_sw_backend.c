@@ -401,6 +401,14 @@ static bool vigs_sw_backend_composite(struct vigs_surface *surface,
     return true;
 }
 
+static bool vigs_sw_backend_capture(struct vigs_surface *surface,
+                                    void *pixels)
+{
+    vigs_sw_backend_composite(surface, NULL, false, pixels);
+
+    return true;
+}
+
 static void vigs_sw_backend_batch_end(struct vigs_backend *backend)
 {
 }
@@ -430,6 +438,7 @@ struct vigs_backend *vigs_sw_backend_create(void)
     backend->base.batch_start = &vigs_sw_backend_batch_start;
     backend->base.create_surface = &vigs_sw_backend_create_surface;
     backend->base.composite = &vigs_sw_backend_composite;
+    backend->base.capture = &vigs_sw_backend_capture;
     backend->base.batch_end = &vigs_sw_backend_batch_end;
     backend->base.display = &vigs_sw_backend_display;
     backend->base.destroy = &vigs_sw_backend_destroy;

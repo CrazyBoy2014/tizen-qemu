@@ -148,6 +148,9 @@ bool vigs_server_update_display(struct vigs_server *server, int invalidate_cnt);
 
 bool vigs_server_display(struct vigs_server *server, bool *displayed);
 
+void *vigs_server_get_capture_buffer(struct vigs_server *server,
+                                     uint32_t *width, uint32_t *height);
+
 /*
  * For internal use only.
  * @{

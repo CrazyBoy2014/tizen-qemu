@@ -40,6 +40,12 @@ void *vigs_qt5_display(void);
 
 void *vigs_qt5_gl_context_create(bool is_gl2);
 
+void vigs_qt5_register_capture_request_listener(void *listener,
+                                                void (*handler)(void *));
+void vigs_qt5_unregister_capture_request_listener(void *listener);
+void vigs_qt5_process_captured(bool captured, void *pixels,
+                               int width, int height);
+
 #ifdef __cplusplus
 };
 #endif

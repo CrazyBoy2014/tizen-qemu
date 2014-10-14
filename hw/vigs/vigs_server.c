@@ -771,6 +771,17 @@ bool vigs_server_display(struct vigs_server *server, bool *displayed)
     return server->display(server, displayed);
 }
 
+void *vigs_server_get_capture_buffer(struct vigs_server *server,
+                                     uint32_t *width, uint32_t *height)
+{
+    int index = (&server->capture_buffers[0] == server->captured) ? 1 : 0;
+
+    *width = server->capture_buffers[index].width;
+    *height = server->capture_buffers[index].height;
+
+    return server->capture_buffers[index].data;
+}
+
 bool vigs_server_process_captured(struct vigs_server *server, bool force)
 {
     bool updated = false;

@@ -138,3 +138,20 @@ void *vigs_qt5_gl_context_create(bool is_gl2)
 
     return ret;
 }
+
+void vigs_qt5_register_capture_request_listener(void *listener,
+                                                void (*handler)(void *))
+{
+    /* TODO implement: mainwin->register() */
+}
+
+void vigs_qt5_unregister_capture_request_listener(void *listener)
+{
+    /* TODO implement: mainwin->unregister() */
+}
+
+void vigs_qt5_process_captured(bool captured, void *pixels,
+                               int width, int height)
+{
+    /* TODO implement: mainwin->process() */
+}

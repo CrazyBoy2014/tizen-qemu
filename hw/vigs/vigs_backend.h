@@ -54,6 +54,9 @@ struct vigs_backend
                       bool /*planes_dirty*/,
                       uint8_t */*display_data*/);
 
+    bool (*capture)(struct vigs_surface */*surface*/,
+                    void */*pixels*/);
+
     void (*batch_end)(struct vigs_backend */*backend*/);
 
     bool (*display)(struct vigs_backend */*backend*/,

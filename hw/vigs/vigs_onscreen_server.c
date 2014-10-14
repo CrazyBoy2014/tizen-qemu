@@ -29,6 +29,30 @@
 
 #include "vigs_onscreen_server.h"
 #include "vigs_backend.h"
+#include "vigs_log.h"
+#include "work_queue.h"
+
+struct vigs_capture_work_item
+{
+    struct work_queue_item base;
+
+    struct vigs_onscreen_server *server;
+};
+
+static void vigs_onscreen_server_capture_work(struct work_queue_item *wq_item)
+{
+    struct vigs_capture_work_item *item = (struct vigs_capture_work_item*)wq_item;
+    struct vigs_onscreen_server *server = item->server;
+    uint32_t width, height;
+    bool captured;
+    void *pixels;
+
+    pixels = vigs_server_get_capture_buffer(&server->base, &width, &height);
+    captured = server->base.backend->capture(server->base.root_sfc, pixels);
+    server->capture_ops->process_captured(captured, pixels, width, height);
+
+    g_free(item);
+}
 
 static bool vigs_onscreen_server_begin_update(struct vigs_server *server,
                                               bool is_capturing,
@@ -136,10 +160,26 @@ static bool vigs_onscreen_server_display(struct vigs_server *server,
     return false;
 }
 
+static void vigs_onscreen_server_capture(void *data)
+{
+    struct vigs_onscreen_server *server = (struct vigs_onscreen_server*)data;
+    struct vigs_capture_work_item *item;
+
+    item = g_malloc(sizeof(*item));
+
+    work_queue_item_init(&item->base, &vigs_onscreen_server_capture_work);
+
+    item->server = server;
+
+    work_queue_add_item(server->capture_queue, &item->base);
+}
+
 static void vigs_onscreen_server_destroy(struct vigs_server *server)
 {
     struct vigs_onscreen_server *onscreen_server =
         (struct vigs_onscreen_server*)server;
+
+    onscreen_server->capture_ops->unregister_listener(onscreen_server);
 
     qemu_cond_destroy(&onscreen_server->cond);
     qemu_mutex_destroy(&onscreen_server->mutex);
@@ -153,6 +193,7 @@ struct vigs_server *vigs_onscreen_server_create(uint8_t *vram_ptr,
                                                 uint8_t *ram_ptr,
                                                 struct vigs_display_ops *display_ops,
                                                 void *display_user_data,
+                                                struct vigs_onscreen_server_capture_ops *capture_ops,
                                                 struct vigs_backend *backend,
                                                 struct work_queue *render_queue)
 {
@@ -174,6 +215,11 @@ struct vigs_server *vigs_onscreen_server_create(uint8_t *vram_ptr,
     server->base.finish_update = &vigs_onscreen_server_finish_update;
     server->base.display = &vigs_onscreen_server_display;
     server->base.destroy = &vigs_onscreen_server_destroy;
+
+    server->capture_queue = work_queue_create("capture_queue");
+    server->capture_ops = capture_ops;
+    server->capture_ops->register_listener(server,
+                                           vigs_onscreen_server_capture);
 
     return &server->base;
 }

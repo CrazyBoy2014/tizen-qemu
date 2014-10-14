@@ -552,6 +552,19 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
         if (!config) {
             goto fail2;
         }
+
+        if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
+                                                config,
+                                                &gl_backend_glx->read_pixels_sfc)) {
+            goto fail2;
+        }
+
+        if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
+                                                config,
+                                                gl_backend_glx->ctx,
+                                                &gl_backend_glx->read_pixels_ctx)) {
+            goto fail2;
+        }
     } else {
         config = vigs_gl_backend_glx_get_config(gl_backend_glx);
 

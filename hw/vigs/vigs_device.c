@@ -291,6 +291,23 @@ static void vigs_io_write(void *opaque, hwaddr offset,
     }
 }
 
+static void vigs_register_capture_request_listener(void *listener,
+                                                   void (*handler)(void *))
+{
+    return vigs_qt5_register_capture_request_listener(listener, handler);
+}
+
+static void vigs_unregister_capture_request_listener(void *listener)
+{
+    return vigs_qt5_unregister_capture_request_listener(listener);
+}
+
+static void vigs_process_captured(bool captured, void *pixels,
+                                  uint32_t width, uint32_t height)
+{
+    return vigs_qt5_process_captured(captured, pixels, width, height);
+}
+
 static struct GraphicHwOps vigs_hw_ops =
 {
     .invalidate = vigs_hw_invalidate,
@@ -317,6 +334,13 @@ static struct vigs_display_ops vigs_dpy_ops =
     .get_bpp = vigs_dpy_get_bpp,
     .get_data = vigs_dpy_get_data,
     .fence_ack = vigs_fence_ack,
+};
+
+static struct vigs_onscreen_server_capture_ops vigs_capture_ops =
+{
+    .register_listener = vigs_register_capture_request_listener,
+    .unregister_listener = vigs_unregister_capture_request_listener,
+    .process_captured = vigs_process_captured,
 };
 
 static int vigs_device_init(PCIDevice *dev)
@@ -457,6 +481,7 @@ static int vigs_device_init(PCIDevice *dev)
                                                 memory_region_get_ram_ptr(&s->ram_bar),
                                                 &vigs_dpy_ops,
                                                 s,
+                                                &vigs_capture_ops,
                                                 backend,
                                                 wqobj->wq);
     } else {

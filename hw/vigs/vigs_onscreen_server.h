@@ -32,6 +32,17 @@
 
 #include "vigs_server.h"
 
+struct vigs_onscreen_server_capture_ops
+{
+    void (*register_listener)(void */*listener*/,
+                              void (*handler)(void */*listener*/));
+    void (*unregister_listener)(void */*listener*/);
+    void (*process_captured)(bool /*captured*/,
+                             void */*pixels*/,
+                             uint32_t /*width*/,
+                             uint32_t /*height*/);
+};
+
 struct vigs_onscreen_server
 {
     struct vigs_server base;
@@ -43,12 +54,16 @@ struct vigs_onscreen_server
     bool dirty;
 
     int invalidate_cnt;
+
+    struct vigs_onscreen_server_capture_ops *capture_ops;
+    struct work_queue *capture_queue;
 };
 
 struct vigs_server *vigs_onscreen_server_create(uint8_t *vram_ptr,
                                                 uint8_t *ram_ptr,
                                                 struct vigs_display_ops *display_ops,
                                                 void *display_user_data,
+                                                struct vigs_onscreen_server_capture_ops *capture_ops,
                                                 struct vigs_backend *backend,
                                                 struct work_queue *render_queue);
 

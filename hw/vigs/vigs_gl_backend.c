@@ -2234,6 +2234,44 @@ out:
     return false;
 }
 
+static bool vigs_gl_backend_capture(struct vigs_surface *surface,
+                                    void *pixels)
+{
+    struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)surface->backend;
+
+    if (gl_backend->read_pixels_make_current(gl_backend, true)) {
+
+        if (!gl_backend->dpy_fb) {
+            gl_backend->GenFramebuffers(1, &gl_backend->dpy_fb);
+
+            if (!gl_backend->dpy_fb) {
+                VIGS_LOG_ERROR("cannot create capture FB");
+
+                gl_backend->read_pixels_make_current(gl_backend, false);
+
+                return false;
+            }
+
+        }
+
+        gl_backend->BindFramebuffer(GL_FRAMEBUFFER, gl_backend->dpy_fb);
+        gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                         GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
+
+        gl_backend->ReadPixels(0, 0, gl_backend->dpy_tex_width,
+                               gl_backend->dpy_tex_height,
+                               GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
+                               pixels);
+        gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
+
+        gl_backend->read_pixels_make_current(gl_backend, false);
+
+        return true;
+    }
+
+    return false;
+}
+
 static void vigs_gl_backend_batch_end(struct vigs_backend *backend)
 {
     struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)backend;
@@ -2623,6 +2661,7 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     gl_backend->base.batch_start = &vigs_gl_backend_batch_start;
     gl_backend->base.create_surface = &vigs_gl_backend_create_surface;
     gl_backend->base.composite = &vigs_gl_backend_composite;
+    gl_backend->base.capture = &vigs_gl_backend_capture;
     gl_backend->base.batch_end = &vigs_gl_backend_batch_end;
     gl_backend->base.display = &vigs_gl_backend_display;
 
