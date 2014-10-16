@@ -76,6 +76,7 @@ public:
     UIState *getUIState(void);
     void rotate(int angle);
     void scale(int scale);
+    void setTopMost(bool on);
     DockingController *getDockingCon();
     FloatingController *getFloatingCon();
     void openController(int index, int dockPos);
@@ -84,7 +85,7 @@ public:
     void terminateSwapper();
 
     UIInformation *uiInfo;
-    QLabel *getLabel();
+    QLabel *getLabel(); // TODO: delete
 
 public slots:
     void showContextMenu(const QPoint& pos);
