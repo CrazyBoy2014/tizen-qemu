@@ -85,6 +85,5 @@ void remove_string(char *, char *, const char *);
 char *get_timeofday(void);
 
 int get_number_of_processors(void);
-
 #endif // __OS_UTIL_H__
 

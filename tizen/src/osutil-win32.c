@@ -55,7 +55,6 @@ static qemu_timeval tv = { 0, 0 };
 static time_t ti;
 static char buf_time[64];
 extern char tizen_target_img_path[];
-HANDLE g_hFile;
 static char g_sdcard[256] = {0,};
 
 static const char *pactempfile = ".autoproxy";
@@ -421,10 +420,8 @@ bool make_sdcard_lock_os(char *sdcard)
         }
         return true;
     }
-    g_hFile = hFile;
     INFO("Get file lock: %s\n", lock_file);
     strncpy(g_sdcard, sdcard, strlen(sdcard));
-    CloseHandle(hFile);
     return true;
 
 }
@@ -450,7 +447,6 @@ int remove_sdcard_lock_os(char *sdcard)
             }
 
             INFO("return ERR_SUCCESS\n");
-            CloseHandle(g_hFile);
             g_sdcard[0] = '\0';
             fSuccess = DeleteFile(lock_file);
             if (!fSuccess) {
@@ -475,7 +471,12 @@ int remove_sdcard_lock_os(char *sdcard)
         return ERR_UNLCK;
     }
     CloseHandle(hFile2);
-    CloseHandle(g_hFile);
+    fSuccess = DeleteFile(lock_file);
+    if (!fSuccess) {
+        // Handle the error.
+        ERR("DeleteFile failed (%d)\n", GetLastError());
+        return ERR_UNLCK;
+    }
     INFO("unlock success: %s\n", lock_file);
     return ERR_SUCCESS;
 

@@ -44,17 +44,14 @@ MULTI_DEBUG_CHANNEL(emulator, osutil);
 
 
 const char *pac_tempfile = ".autoproxy";
-#ifndef CONFIG_WIN32
-static int g_fd;
-#endif
-inline size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
+size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
 {
     size_t written;
     written = fwrite(ptr, size, nmemb, stream);
     return written;
 }
 
-inline void download_url(char *url)
+void download_url(char *url)
 {
     CURL *curl;
     FILE *fp;
@@ -85,7 +82,7 @@ inline void download_url(char *url)
     return;
 }
 
-inline void remove_string(char *src, char *dst, const char *toremove)
+void remove_string(char *src, char *dst, const char *toremove)
 {
     int len = strlen(toremove);
     int i, j;
@@ -125,7 +122,7 @@ static int fd_unlock(int fd)
     return fcntl(fd, F_SETLK, &lock);
 }
 
-inline bool make_sdcard_lock(char *sdcard)
+bool make_sdcard_lock(char *sdcard)
 {
     char *lock_file = g_strdup_printf("%s.lck", sdcard);
     int fd = open(lock_file, O_CREAT|O_RDWR, 0666);
@@ -142,13 +139,11 @@ inline bool make_sdcard_lock(char *sdcard)
     }
 
     INFO("Get file lock: %s\n", lock_file);
-    g_fd = fd;
-    close(fd);
     return true;
 
 }
 
-inline int remove_sdcard_lock(char *sdcard)
+int remove_sdcard_lock(char *sdcard)
 {
     errno = 0;
     char *lock_file = g_strdup_printf("%s.lck", sdcard);
@@ -177,7 +172,6 @@ inline int remove_sdcard_lock(char *sdcard)
 
     INFO("unlock success: %s\n", lock_file);
     close(fd);
-    close(g_fd);
     return ERR_SUCCESS;
 }
 #endif
