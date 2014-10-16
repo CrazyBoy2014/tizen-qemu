@@ -32,6 +32,7 @@
 UIState::UIState() :
     mainFormAngle(0), mainFormScale(100)
 {
+    onTop = false;
     conState.conFormIndex = 0;
     conState.dockingCon = NULL;
     conState.floatingCon = NULL;
@@ -77,4 +78,16 @@ qreal UIState::getScaleFactor(int scale)
 qreal UIState::getScaleFactor()
 {
     return getScaleFactor(this->mainFormScale);
+}
+
+void UIState::setOnTop(bool on)
+{
+    qDebug("set on top : %d", on);
+
+    onTop = on;
+}
+
+bool UIState::isOnTop()
+{
+    return onTop;
 }

@@ -71,8 +71,8 @@ void DisplaySwapper::display()
     }
 }
 
-MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
-    QWidget(parent)
+MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
+    : QWidget(parent)
 {
     this->label = NULL;
     /* initialize */
@@ -84,7 +84,6 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     /* windowing */
     setWindowTitle("Emulator");
-    /* app icon */
     setWindowIcon(QIcon(QPixmap(":/icons/emulator_icon.ico")));
 
     //setStyleSheet("background:transparent;");
@@ -323,6 +322,11 @@ void MainWindow::scale(int scale)
     display->scale(getUIState()->mainFormScale);
 
     adjustSize();
+}
+
+void MainWindow::setTopMost(bool on)
+{
+    popupMenu->slotTopMost(on);
 }
 
 MainWindow::~MainWindow()

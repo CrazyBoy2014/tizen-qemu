@@ -30,8 +30,6 @@
 #ifndef UISTATE_H
 #define UISTATE_H
 
-#include <QtWidgets>
-
 #include "dockingcontroller.h"
 #include "floatingcontroller.h"
 
@@ -59,10 +57,16 @@ public:
     qreal getScaleFactor(int scale);
     qreal getScaleFactor(); /* current */
 
+    void setOnTop(bool on);
+    bool isOnTop();
+
     int mainFormAngle;
     int mainFormScale; /* percentage */
 
     ControllerState conState;
+
+private:
+    bool onTop;
 };
 
 #endif // UISTATE_H

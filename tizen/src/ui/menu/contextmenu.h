@@ -36,6 +36,8 @@
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
 
+class MainWindow;
+
 extern "C" {
 #include "skin/maruskin_operation.h"
 #include "skin/maruskin_server.h"
@@ -78,6 +80,8 @@ protected:
     bool eventFilter(QObject *obj, QEvent *event);
 
 private:
+    MainWindow *parent;
+
     QString vmName;
     DetailedInfoDialog *infoDialog;
     AboutDialog *aboutDialog;
@@ -86,5 +90,13 @@ private:
     QSignalMapper *rotateMapper;
     QSignalMapper *scaleMapper;
     QSignalMapper *controllerMapper;
+
+    QAction *actionDetailedInfo;
+    QAction *actionTopMost;
+    QAction *actionShell;
+    QAction *actionControlPanel;
+    QAction *actionAbout;
+    QAction *actionForceClose;
+    QAction *actionClose;
 };
 #endif // CONTEXTMENU_H
