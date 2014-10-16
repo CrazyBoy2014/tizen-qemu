@@ -183,7 +183,7 @@ else
 fi
 
 # append common flags
-CONFIGURE_APPEND="--enable-maru --enable-libav --enable-curl --disable-gtk $CONFIGURE_APPEND"
+CONFIGURE_APPEND="--enable-maru --enable-libav --enable-curl --enable-libpng --disable-gtk $CONFIGURE_APPEND"
 
 if [ -z ${PKG_CONFIG_PATH} ] ; then	# avoid pkg-config bug on Windows
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
@@ -204,7 +204,6 @@ exec ./configure \
  --disable-pie \
  --enable-virtfs \
  --disable-xen \
- --enable-png \
  $CONFIGURE_APPEND \
 ;;
 MINGW*)
@@ -213,15 +212,16 @@ echo ""
 echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 exec ./configure \
- --extra-cflags=-Werror=implicit-function-declaration \
- --extra-cflags=-Werror=implicit-int \
+ --enable-werror \
+ --extra-cflags=-Wno-error=format \
+ --extra-cflags=-Wno-error=format-extra-args \
+ --extra-cflags=-Wno-error=redundant-decls \
  --extra-ldflags=-Wl,--large-address-aware \
  --cc=gcc \
  --disable-coroutine-pool \
  --audio-drv-list=winwave \
  --enable-hax \
  --disable-vnc \
- --enable-png \
  $CONFIGURE_APPEND \
 ;;
 Darwin*)
@@ -230,6 +230,7 @@ echo ""
 echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 ./configure \
+ --enable-werror \
  --extra-cflags=-mmacosx-version-min=10.4 \
  --audio-drv-list=coreaudio \
  --enable-shm \

@@ -35,28 +35,25 @@
 #include "sysemu/sysemu.h"
 #include "hw/sysbus.h"
 
-#include "maru_common.h"
 #include "maruskin_operation.h"
-#include "hw/maru_brightness.h"
-#include "hw/maru_virtio_hwkey.h"
-#include "hw/maru_virtio_touchscreen.h"
-#include "hw/maru_virtio_sensor.h"
-#include "maru_display.h"
+#include "hw/pci/maru_brightness.h"
+#include "hw/virtio/maru_virtio_hwkey.h"
+#include "hw/virtio/maru_virtio_touchscreen.h"
+#include "hw/virtio/maru_virtio_sensor.h"
+#include "display/maru_display.h"
 #include "emulator.h"
 #include "debug_ch.h"
-#include "sdb.h"
-#include "mloop_event.h"
+#include "util/sdb.h"
 #include "emul_state.h"
 #include "maruskin_keymap.h"
 #include "maruskin_server.h"
-#include "maru_display.h"
+#include "display/maru_display.h"
 #include "hw/maru_pm.h"
+#include "util/maru_device_hotplug.h"
 #include "ecs/ecs.h"
-#include "hw/maru_virtio_evdi.h"
+#include "hw/virtio/maru_virtio_evdi.h"
 
 #ifdef CONFIG_HAX
-#include "guest_debug.h"
-
 #include "target-i386/hax-i386.h"
 #endif
 
@@ -80,6 +77,7 @@ extern pthread_cond_t cond_screenshot;
 
 static void* run_timed_shutdown_thread(void* args);
 static void send_shutdown_to_emuld(void);
+
 
 void start_display(uint64 handle_id,
     unsigned int display_width, unsigned int display_height,
@@ -123,7 +121,7 @@ void do_mouse_event(int button_type, int event_type,
         "host=(%d, %d), x=%d, y=%d, z=%d\n",
         button_type, event_type, origin_x, origin_y, x, y, z);
 
-#ifndef CONFIG_USE_SHM
+#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
     /* multi-touch */
     if (get_emul_multi_touch_state()->multitouch_enable == 1) {
         maru_finger_processing_1(event_type, origin_x, origin_y, x, y);
@@ -196,7 +194,7 @@ void do_keyboard_key_event(int event_type,
         "state_mask=%d, key_location=%d\n",
         event_type, keycode, state_mask, key_location);
 
-#ifndef CONFIG_USE_SHM
+#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
     if (get_emul_max_touch_point() > 1) {
         /* multi-touch checking */
         int state_mask_temp = state_mask & ~JAVA_KEYCODE_NO_FOCUS;
@@ -258,12 +256,10 @@ void do_keyboard_key_event(int event_type,
 #endif
 
 #if defined(TARGET_I386)
-#if 0
-    if (!mloop_evcmd_get_hostkbd_status()) {
+    if (!is_host_keyboard_attached()) {
         TRACE("ignore keyboard input because usb keyboard is dettached.\n");
         return;
     }
-#endif
 #endif
 
     scancode = javakeycode_to_scancode(event_type, keycode, state_mask, key_location);
@@ -554,7 +550,11 @@ void do_host_kbd_enable(bool on)
 #if defined(TARGET_ARM)
     mloop_evcmd_usbkbd(on);
 #elif defined(TARGET_I386)
-    mloop_evcmd_hostkbd(on);
+    if (on) {
+        do_hotplug(ATTACH_HOST_KEYBOARD, NULL, 0);
+    } else {
+        do_hotplug(DETACH_HOST_KEYBOARD, NULL, 0);
+    }
 #endif
 }
 
@@ -567,9 +567,9 @@ void do_interpolation_enable(bool on)
 
 void do_ram_dump(void)
 {
-    INFO("dump ram!\n");
-
-    mloop_evcmd_ramdump();
+    // RAM dump feature is disabled now.
+    // TODO: Physical ram dump will be supported by QMP logic soon.
+    INFO("dump ram is disabled\n");
 }
 
 
@@ -646,14 +646,15 @@ static void send_shutdown_to_emuld(void)
     int ret;
     char* sndbuf = (char*) g_malloc0(sizeof(char) * ECS_HEADER_SIZE);
     if (!sndbuf) {
-        ERR("failed to allocate buffer to send shutdown\n");
-         return;
-     }
+        LOG_SEVERE("failed to allocate buffer to send shutdown\n");
+        return;
+    }
 
     memcpy(sndbuf, "system", 6);
+
     ret = send_to_evdi(route_ij, sndbuf, ECS_HEADER_SIZE);
     if (!ret) {
-        ERR("fail to send evdi shutdown system call to emuld.\n");
+        LOG_SEVERE("fail to send evdi shutdown system call to emuld.\n");
     }
 
     g_free(sndbuf);

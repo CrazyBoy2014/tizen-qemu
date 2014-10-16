@@ -45,7 +45,8 @@
 #include "config.h"
 #include "qapi/qmp/qint.h"
 
-#include "sdb.h"
+#include "emulator.h"
+#include "util/sdb.h"
 #include "ecs.h"
 #include "emul_state.h"
 
@@ -733,7 +734,7 @@ static void* ecs_initialize(void* args) {
     return NULL;
 }
 
-int stop_ecs(void) {
+static int stop_ecs(void) {
     void *ret = NULL;
 
     INFO("ecs is closing.\n");
@@ -744,14 +745,21 @@ int stop_ecs(void) {
     ret = qemu_thread_join(&ecs_thread_id);
     if (ret) {
         ERR("ecs is failed to join thread.\n");
+        return -1;
     }
 
     return 0;
 }
 
-int start_ecs(void) {
+static void ecs_notify_exit(Notifier *notifier, void *data) {
+    stop_ecs();
+}
+static Notifier ecs_exit = { .notify = ecs_notify_exit };
 
+int start_ecs(void) {
     qemu_thread_create(&ecs_thread_id, "ecs", ecs_initialize, NULL, QEMU_THREAD_JOINABLE);
+
+    emulator_add_exit_notifier(&ecs_exit);
 
     return 0;
 }
@@ -837,12 +845,12 @@ bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
             goto fail;
         msgproc_keepalive_ans(cli, msg);
     }
-    else if (master->type == ECS__MASTER__TYPE__TETHERING_REQ)
+    else if (master->type == ECS__MASTER__TYPE__EVENTCAST_REQ)
     {
-        ECS__TetheringReq* msg = master->tethering_req;
+        ECS__EventCastReq* msg = master->eventcast_req;
         if (!msg)
             goto fail;
-        msgproc_tethering_req(cli, msg);
+        msgproc_eventcast_req(cli, msg);
     }
 
     ecs__master__free_unpacked(master, NULL);

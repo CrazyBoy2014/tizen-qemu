@@ -35,16 +35,12 @@
 #include "net/slirp.h"
 #include "fsdev/qemu-fsdev.h"
 #include "monitor/qdev.h"
-#include "mloop_event.h"
-#include "hw/maru_virtio_sensor.h"
-#include "hw/maru_virtio_nfc.h"
+#include "hw/virtio/maru_virtio_sensor.h"
+#include "hw/virtio/maru_virtio_nfc.h"
 #include "skin/maruskin_operation.h"
 #include "skin/maruskin_server.h"
-#ifndef CONFIG_USE_SHM
-#include "maru_finger.h"
-#endif
 
-#include "emulator.h"
+#include "util/maru_device_hotplug.h"
 #include "emul_state.h"
 #include "ecs.h"
 #include "debug_ch.h"
@@ -320,74 +316,6 @@ static void msgproc_device_req_nfc(ECS_Client* ccli, ECS__DeviceReq* msg)
     }
 }
 
-static bool is_hds_attached = false;
-
-#define FS_FILE_SYSTEM          "virtfs"
-#define FS_DRIVER               "virtio-9p-pci"
-#define FS_MOUNT_TAG            "fileshare"
-static bool do_virtfs_attach(const char * const file)
-{
-    QemuOpts *fsdev;
-    int ret;
-    QDict *qdict = qdict_new();
-
-    fsdev = qemu_opts_create(qemu_find_opts("fsdev"),
-                             FS_MOUNT_TAG, 0, NULL);
-    if (!fsdev) {
-        fprintf(stderr, "duplicate fsdev id: %s\n", FS_MOUNT_TAG);
-        return false;
-    }
-
-    qemu_opt_set(fsdev, "fsdriver", "local");
-    qemu_opt_set(fsdev, "path", file);
-    qemu_opt_set(fsdev, "security_model", "none");
-
-    ret = qemu_fsdev_add(fsdev);
-    if (ret != 0) {
-        ERR("qemu_fsdev_add failed. with ret: %d\n", ret);
-        return false;
-    }
-
-    qdict = qdict_new();
-    qdict_put(qdict, "driver", qstring_from_str(FS_DRIVER));
-    qdict_put(qdict, "fsdev", qstring_from_str(FS_MOUNT_TAG));
-    qdict_put(qdict, "mount_tag", qstring_from_str(FS_MOUNT_TAG));
-
-    qdict_put(qdict, "id", qstring_from_str(FS_MOUNT_TAG));
-
-    if (do_device_add(default_mon, qdict, NULL)) {
-        QDECREF(qdict);
-        return false;
-    }
-
-    QDECREF(qdict);
-
-    is_hds_attached = true;
-
-    return true;
-}
-
-bool do_virtfs_detach(void)
-{
-    INFO("try to detach hds.\n");
-
-    QDict *qdict = qdict_new();
-    qemu_fsdev_remove(FS_MOUNT_TAG);
-
-    qdict_put(qdict, "id", qstring_from_str(FS_MOUNT_TAG));
-
-    if (qmp_marshal_input_device_del(cur_mon, qdict, NULL)) {
-        QDECREF(qdict);
-        return false;
-    }
-
-    QDECREF(qdict);
-
-    is_hds_attached = false;
-
-    return true;
-}
-
 static char hds_path[PATH_MAX];
 
 static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char * cmd)
@@ -405,16 +333,17 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
     INFO("hds group: %d, action : %d\n", group, action);
     if (group == MSG_GROUP_STATUS) {
         char hds_data_send[PATH_MAX + 3];
-        if (is_hds_attached) {
+        if (is_hds_attached()) {
             sprintf(hds_data_send, "1, %s", hds_path);
         } else {
             sprintf(hds_data_send, "0, ");
         }
         make_send_device_ntf(cmd, group, 99, hds_data_send);
     } else if (group == 100 && action == 1) {
-        INFO("try attach with is_hds_attached : %d\n", is_hds_attached);
-        if (data != NULL && !is_hds_attached) {
-            if (!do_virtfs_attach(data)) {
+        INFO("try attach with is_hds_attached : %d\n", is_hds_attached());
+        if (data != NULL && !is_hds_attached()) {
+            do_hotplug(ATTACH_HDS, data, strlen(data) + 1);
+            if (!is_hds_attached()) {
                 ERR("failed to attach");
                 make_send_device_ntf(cmd, 100, 2, NULL);
             } else {
@@ -425,10 +354,10 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
             }
         } else {
             make_send_device_ntf(cmd, 100, 2, NULL);
-		}
+        }
     } else if (group == 100 && action == 2) {
-        INFO("try detach with is_hds_attached : %d\n", is_hds_attached);
-        if (is_hds_attached) {
+        INFO("try detach with is_hds_attached : %d\n", is_hds_attached());
+        if (is_hds_attached()) {
             INFO("send emuld to umount.\n");
             send_msg_to_guest(ccli, cmd, group, action, NULL, 0);
         } else {
@@ -449,7 +378,7 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
     memset(cmd, 0, 10);
     strcpy(cmd, msg->category);
 
-    TRACE(">> device_req: header = cmd = %s, length = %d, action=%d, group=%d\n", 
+    TRACE(">> device_req: header = cmd = %s, length = %d, action=%d, group=%d\n",
             cmd, msg->length, msg->action, msg->group);
 
     if (!strcmp(cmd, MSG_TYPE_SENSOR)) {

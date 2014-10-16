@@ -29,7 +29,7 @@
 
 #include "qemu-common.h"
 
-#include "hw/maru_virtio_nfc.h"
+#include "hw/virtio/maru_virtio_nfc.h"
 
 #include "ecs.h"
 
