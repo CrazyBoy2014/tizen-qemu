@@ -35,18 +35,17 @@
 
 #include "qemu-common.h"
 
-#include "maru_common.h"
 #include "maruskin_client.h"
 #include "maruskin_server.h"
 #include "emulator.h"
-#include "sdb.h"
+#include "util/sdb.h"
 #include "debug_ch.h"
 #include "emul_state.h"
 #include "maruskin_operation.h"
 
 #ifdef CONFIG_WIN32
 #include <windows.h>
-#include "maru_err_table.h"
+#include "util/maru_err_table.h"
 #endif
 
 MULTI_DEBUG_CHANNEL(qemu, skin_client);
@@ -148,13 +147,13 @@ static void *run_skin_client(void *arg)
         strcpy(JAVA_EXEFILE_PATH, "java");
     }
 
-    char* bin_dir = get_bin_path();
+    char const* bin_dir = get_bin_path();
     int bin_len = strlen(bin_dir);
     char bin_dir_win[bin_len];
     strcpy(bin_dir_win, bin_dir);
     bin_dir_win[strlen(bin_dir_win) -1] = '\0';
 #else
-    char* bin_dir = get_bin_path();
+    char const* bin_dir = get_bin_path();
 #endif
     INFO("bin directory : %s\n", bin_dir);
 
@@ -385,13 +384,13 @@ int start_simple_client(char* msg)
         strcpy(JAVA_EXEFILE_PATH, "java");
     }
 
-    char* bin_dir = get_bin_path();
+    char const* bin_dir = get_bin_path();
     int bin_dir_len = strlen(bin_dir);
     char bin_dir_win[bin_dir_len];
     strcpy(bin_dir_win, bin_dir);
     bin_dir_win[strlen(bin_dir_win) -1] = '\0';
 #else
-    char* bin_dir = get_bin_path();
+    char const* bin_dir = get_bin_path();
 #endif
     INFO("bin directory : %s\n", bin_dir);
 

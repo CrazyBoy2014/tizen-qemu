@@ -1,14 +1,12 @@
 /*
  * Emulator
  *
- * Copyright (C) 2011 - 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -31,7 +29,8 @@
  */
 
 #include <stdlib.h>
-#include <string.h>
+#include <getopt.h>
+#include <libgen.h>
 
 #include "qemu/config-file.h"
 #include "qemu/sockets.h"
@@ -39,29 +38,18 @@
 #include "build_info.h"
 #include "emulator.h"
 #include "emul_state.h"
-#include "guest_debug.h"
-#include "hw/maru_camera_common.h"
-#include "hw/maru_virtio_touchscreen.h"
-#include "check_gl.h"
-#include "maru_common.h"
-#include "maru_err_table.h"
-#include "maru_display.h"
-#include "mloop_event.h"
-#include "osutil.h"
-#include "sdb.h"
+#include "emulator_options.h"
+#include "util/check_gl.h"
+#include "util/maru_err_table.h"
+#include "util/osutil.h"
+#include "util/sdb.h"
 #include "skin/maruskin_server.h"
-#include "skin/maruskin_client.h"
-#include "debug_ch.h"
+#include "util/new_debug_ch.h"
 #include "ecs/ecs.h"
-#include "tethering/common.h"
+#include "util/maru_device_hotplug.h"
 
 #ifdef CONFIG_SDL
 #include <SDL.h>
-#endif
-#if defined(CONFIG_LINUX) || defined(CONFIG_DARWIN)
-#include <sys/ipc.h>
-#include <sys/shm.h>
-extern int g_shmid;
 #endif
 
 #ifdef CONFIG_DARWIN
@@ -69,30 +57,11 @@ extern int g_shmid;
 int thread_running = 1; /* Check if we need exit main */
 #endif
 
-MULTI_DEBUG_CHANNEL(qemu, main);
+DECLARE_DEBUG_CHANNEL(main);
 
-#define SUPPORT_LEGACY_ARGS
-
-#ifdef SUPPORT_LEGACY_ARGS
-#define QEMU_ARGS_PREFIX "--qemu-args"
-#define SKIN_ARGS_PREFIX "--skin-args"
-#define IMAGE_PATH_PREFIX   "file="
-//#define IMAGE_PATH_SUFFIX   ",if=virtio"
-#define IMAGE_PATH_SUFFIX   ",if=virtio,index=1"
-#define SDB_PORT_PREFIX     "sdb_port="
-#define LOGS_SUFFIX         "/logs/"
-#define LOGFILE             "emulator.log"
-#define DISPLAY_WIDTH_PREFIX "width="
-#define DISPLAY_HEIGHT_PREFIX "height="
-#define INPUT_TOUCH_PARAMETER "virtio-touchscreen-pci"
-#endif // SUPPORT_LEGACY_ARGS
-
-#define MIDBUF  128
+#define ARGS_LIMIT  128
 #define LEN_MARU_KERNEL_CMDLINE 512
-gchar maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
-
-gchar bin_path[PATH_MAX] = { 0, };
-gchar log_path[PATH_MAX] = { 0, };
+char maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
 
 char tizen_target_path[PATH_MAX];
 char tizen_target_img_path[PATH_MAX];
@@ -100,40 +69,21 @@ char tizen_target_img_path[PATH_MAX];
 int enable_yagl = 0;
 int enable_spice = 0;
 
-static int _skin_argc;
-static char **_skin_argv;
-static int _qemu_argc;
-static char **_qemu_argv;
+int _skin_argc;
+char **_skin_argv;
+int _qemu_argc;
+char **_qemu_argv;
 
-const gchar *get_log_path(void)
+void emulator_add_exit_notifier(Notifier *notify)
 {
-    return log_path;
+    qemu_add_exit_notifier(notify);
 }
 
-void exit_emulator(void)
-{
-    INFO("exit emulator!\n");
-
-    mloop_ev_stop();
-    shutdown_skin_server();
-    shutdown_sdb_noti_server();
-    stop_ecs();
-    disconnect_tethering_app();
-
-#if defined(CONFIG_LINUX) || defined(CONFIG_DARWIN)
-    if (shmctl(g_shmid, IPC_RMID, 0) == -1) {
-        ERR("shmctl failed\n");
-        perror("emulator.c: ");
-    }
-#endif
-
-    maru_display_fini();
-}
-
+#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
 static void construct_main_window(int skin_argc, char *skin_argv[],
                                 int qemu_argc, char *qemu_argv[])
 {
-    INFO("construct main window\n");
+    LOG_INFO("construct main window\n");
 
     start_skin_server(skin_argc, skin_argv, qemu_argc, qemu_argv);
 
@@ -148,20 +98,16 @@ static void construct_main_window(int skin_argc, char *skin_argv[],
         }
     }
 }
+#endif
 
 static void get_host_proxy(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
 {
     get_host_proxy_os(http_proxy, https_proxy, ftp_proxy, socks_proxy);
 }
 
-static void set_bin_path(gchar * exec_argv)
+static void set_bin_path(char const *const exec_argv)
 {
     set_bin_path_os(exec_argv);
-}
-
-gchar * get_bin_path(void)
-{
-    return bin_path;
 }
 
 static void check_vm_lock(void)
@@ -174,79 +120,41 @@ static void make_vm_lock(void)
     make_vm_lock_os();
 }
 
-static void set_image_and_log_path(char *qemu_argv)
+static void remove_vm_lock(void)
 {
-    int i, j = 0;
-    int name_len = 0;
-    int prefix_len = 0;
-    int suffix_len = 0;
-    int max = 0;
-    char *path = malloc(PATH_MAX);
-    name_len = strlen(qemu_argv);
-    prefix_len = strlen(IMAGE_PATH_PREFIX);
-    suffix_len = strlen(IMAGE_PATH_SUFFIX);
-    max = name_len - suffix_len;
-    for (i = prefix_len , j = 0; i < max; i++) {
-        path[j++] = qemu_argv[i];
-    }
-    path[j] = '\0';
-    if (!g_path_is_absolute(path)) {
-        strcpy(tizen_target_path, g_get_current_dir());
-    } else {
-        strcpy(tizen_target_path, g_path_get_dirname(path));
-    }
-
-    set_emul_vm_name(g_path_get_basename(tizen_target_path));
-    strcpy(tizen_target_img_path, path);
-    free(path);
-
-    strcpy(log_path, tizen_target_path);
-    strcat(log_path, LOGS_SUFFIX);
-#ifdef CONFIG_WIN32
-    if (access(g_win32_locale_filename_from_utf8(log_path), R_OK) != 0) {
-        g_mkdir(g_win32_locale_filename_from_utf8(log_path), 0755);
-    }
-#else
-    if (access(log_path, R_OK) != 0) {
-        if (g_mkdir(log_path, 0755) < 0) {
-            fprintf(stderr, "failed to create log directory %s\n", log_path);
-        }
-    }
-#endif
-    strcat(log_path, LOGFILE);
+    remove_vm_lock_os();
 }
 
-static void redir_output(void)
+static void emulator_notify_exit(Notifier *notifier, void *data)
 {
-    FILE *fp;
+    remove_vm_lock();
 
-    fp = freopen(log_path, "a+", stdout);
-    if (fp == NULL) {
-        fprintf(stderr, "log file open error\n");
+    int i;
+    for (i = 0; i < _qemu_argc; ++i) {
+        g_free(_qemu_argv[i]);
     }
+    for (i = 0; i < _skin_argc; ++i) {
+        g_free(_skin_argv[i]);
+    }
+    reset_variables();
 
-    fp = freopen(log_path, "a+", stderr);
-    if (fp == NULL) {
-        fprintf(stderr, "log file open error\n");
-    }
-    setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
-    setvbuf(stderr, NULL, _IOLBF, BUFSIZ);
+    LOG_INFO("Exit emulator...\n");
 }
+
+static Notifier emulator_exit = { .notify = emulator_notify_exit };
 
 static void print_system_info(void)
 {
-#define DIV 1024
-
-    INFO("* Board name : %s\n", build_version);
-    INFO("* Package %s\n", pkginfo_version);
-    INFO("* Package %s\n", pkginfo_maintainer);
-    INFO("* Git Head : %s\n", pkginfo_githead);
-    INFO("* %s\n", latest_gittag);
-    INFO("* User name : %s\n", g_get_real_name());
-    INFO("* Host name : %s\n", g_get_host_name());
+    LOG_INFO("* Board name : %s\n", build_version);
+    LOG_INFO("* Package %s\n", pkginfo_version);
+    LOG_INFO("* Package %s\n", pkginfo_maintainer);
+    LOG_INFO("* Git Head : %s\n", pkginfo_githead);
+    LOG_INFO("* %s\n", latest_gittag);
+    LOG_INFO("* User name : %s\n", g_get_real_name());
+    LOG_INFO("* Host name : %s\n", g_get_host_name());
 
     /* time stamp */
-    INFO("* Build date : %s\n", build_date);
+    LOG_INFO("* Build date : %s\n", build_date);
 
     qemu_timeval tval = { 0, };
     if (qemu_gettimeofday(&tval) == 0) {
@@ -255,12 +163,12 @@ static void print_system_info(void)
         time_t ti = tval.tv_sec;
         struct tm *tm_time = localtime(&ti);
         strftime(timeinfo, sizeof(timeinfo), "%Y-%m-%d %H:%M:%S", tm_time);
-        INFO("* Current time : %s\n", timeinfo);
+        LOG_INFO("* Current time : %s\n", timeinfo);
     }
 
 #ifdef CONFIG_SDL
     /* Gets the version of the dynamically linked SDL library */
-    INFO("* Host sdl version : (%d, %d, %d)\n",
+    LOG_INFO("* Host sdl version : (%d, %d, %d)\n",
             SDL_Linked_Version()->major,
             SDL_Linked_Version()->minor,
             SDL_Linked_Version()->patch);
@@ -269,24 +177,48 @@ static void print_system_info(void)
     print_system_info_os();
 }
 
+static void print_options_info(void)
+{
+    int i;
+
+    fprintf(stdout, "qemu args: =========================================\n");
+    for (i = 0; i < _qemu_argc; ++i) {
+        fprintf(stdout, "%s ", _qemu_argv[i]);
+    }
+    fprintf(stdout, "\n====================================================\n");
+
+    fprintf(stdout, "skin args: =========================================\n");
+    for (i = 0; i < _skin_argc; ++i) {
+        fprintf(stdout, "%s ", _skin_argv[i]);
+    }
+    fprintf(stdout, "\n====================================================\n");
+}
+
+#define PROXY_BUFFER_LEN  128
 #define DEFAULT_QEMU_DNS_IP "10.0.2.3"
 static void prepare_basic_features(gchar * const kernel_cmdline)
 {
-    char http_proxy[MIDBUF] ={0}, https_proxy[MIDBUF] = {0,},
-        ftp_proxy[MIDBUF] = {0,}, socks_proxy[MIDBUF] = {0,},
-        dns[MIDBUF] = {0};
+    char http_proxy[PROXY_BUFFER_LEN] ={ 0, },
+        https_proxy[PROXY_BUFFER_LEN] = { 0, },
+        ftp_proxy[PROXY_BUFFER_LEN] = { 0, },
+        socks_proxy[PROXY_BUFFER_LEN] = { 0, },
+        dns[PROXY_BUFFER_LEN] = { 0, };
 
     set_base_port();
 
+#if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
+    clean_websocket_port(SIGKILL);
+#endif
+
     check_vm_lock();
     make_vm_lock();
+
+    maru_device_hotplug_init();
 
     qemu_add_opts(&qemu_ecs_opts);
     start_ecs();
 
     start_sdb_noti_server(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
-
-    mloop_ev_init();
 
     sdb_setup();
 
@@ -311,7 +243,7 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
         }
         if(g_strv_length(proxy) > 1) {
             if(proxy[0] != NULL && proxy[1] != NULL) {
-                INFO("http_proxy information= addr: %s, port: %s\n", proxy[0], proxy[1]);
+                LOG_INFO("http_proxy information= addr: %s, port: %s\n", proxy[0], proxy[1]);
                 set_emul_http_proxy_addr(proxy[0]);
                 set_emul_http_proxy_port(proxy[1]);
             }
@@ -335,7 +267,7 @@ static void prepare_opengl_acceleration(gchar * const kernel_cmdline)
 
         if (capability_check_gl != 0) {
             enable_yagl = 0;
-            INFO("<WARNING> GL acceleration was disabled due to the fail of GL check!\n");
+            LOG_INFO("<WARNING> GL acceleration was disabled due to the fail of GL check!\n");
         }
     }
 
@@ -347,166 +279,38 @@ static void prepare_opengl_acceleration(gchar * const kernel_cmdline)
 }
 #endif
 
-const gchar *prepare_maru(const gchar * const kernel_cmdline)
+const char *prepare_maru(const gchar * const kernel_cmdline)
 {
-    INFO("Prepare maru specified feature\n");
+    LOG_INFO("Prepare maru specified feature\n");
 
     g_strlcpy(maru_kernel_cmdline, kernel_cmdline, LEN_MARU_KERNEL_CMDLINE);
 
     /* Prepare basic features */
-    INFO("Prepare_basic_features\n");
+    LOG_INFO("Prepare_basic_features\n");
     prepare_basic_features(maru_kernel_cmdline);
 
     /* Prepare GL acceleration */
 #ifdef CONFIG_YAGL
-    INFO("Prepare_opengl_acceleration\n");
+    LOG_INFO("Prepare_opengl_acceleration\n");
     prepare_opengl_acceleration(maru_kernel_cmdline);
 #endif
 
-    INFO("kernel command : %s\n", maru_kernel_cmdline);
+    LOG_INFO("kernel command : %s\n", maru_kernel_cmdline);
 
     return maru_kernel_cmdline;
 }
 
+#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
 void start_skin(void)
 {
-    INFO("Start skin\n");
+    LOG_INFO("Start skin\n");
 
     construct_main_window(_skin_argc, _skin_argv, _qemu_argc, _qemu_argv);
 }
+#endif
 
 int qemu_main(int argc, char **argv, char **envp);
-
-#ifdef SUPPORT_LEGACY_ARGS
-// deprecated
-static void extract_qemu_info(int qemu_argc, char **qemu_argv)
-{
-    int i = 0;
-
-    for (i = 0; i < qemu_argc; ++i) {
-        if (strstr(qemu_argv[i], IMAGE_PATH_PREFIX) != NULL) {
-            set_image_and_log_path(qemu_argv[i]);
-        } else if (strstr(qemu_argv[i], INPUT_TOUCH_PARAMETER) != NULL) {
-            /* touchscreen */
-            set_emul_input_touch_enable(true);
-
-            char *option = strstr(qemu_argv[i] + strlen(INPUT_TOUCH_PARAMETER), TOUCHSCREEN_OPTION_NAME);
-            if (option != NULL) {
-                option += strlen(TOUCHSCREEN_OPTION_NAME) + 1;
-
-                set_emul_max_touch_point(atoi(option));
-            }
-        }
-    }
-
-    if (is_emul_input_touch_enable() != true) {
-        set_emul_input_mouse_enable(true);
-    }
-}
-
-// deprecated
-static void extract_skin_info(int skin_argc, char **skin_argv)
-{
-    int i = 0;
-    int w = 0, h = 0;
-
-    for (i = 0; i < skin_argc; ++i) {
-        if (strstr(skin_argv[i], DISPLAY_WIDTH_PREFIX) != NULL) {
-            char *width_arg = skin_argv[i] + strlen(DISPLAY_WIDTH_PREFIX);
-            w = atoi(width_arg);
-
-            INFO("display width option : %d\n", w);
-        } else if (strstr(skin_argv[i], DISPLAY_HEIGHT_PREFIX) != NULL) {
-            char *height_arg = skin_argv[i] + strlen(DISPLAY_HEIGHT_PREFIX);
-            h = atoi(height_arg);
-
-            INFO("display height option : %d\n", h);
-        }
-
-        if (w != 0 && h != 0) {
-            set_emul_resolution(w, h);
-            break;
-        }
-    }
-}
-
-// deprecated
-static void legacy_parse_options(int argc, char *argv[], int *skin_argc,
-                        char ***skin_argv, int *qemu_argc, char ***qemu_argv)
-{
-    int i = 0;
-    int skin_args_index = 0;
-
-    if (argc <= 1) {
-        fprintf(stderr, "Arguments are not enough to launch Emulator. "
-                "Please try to use Emulator Manager.\n");
-        exit(1);
-    }
-
-    /* classification */
-    for (i = 1; i < argc; ++i) {
-        if (strstr(argv[i], SKIN_ARGS_PREFIX)) {
-            *skin_argv = &(argv[i + 1]);
-            break;
-        }
-    }
-
-    for (skin_args_index = i; skin_args_index < argc; ++skin_args_index) {
-        if (strstr(argv[skin_args_index], QEMU_ARGS_PREFIX)) {
-            *skin_argc = skin_args_index - i - 1;
-
-            *qemu_argc = argc - skin_args_index - i + 1;
-            *qemu_argv = &(argv[skin_args_index]);
-
-            argv[skin_args_index] = argv[0];
-        }
-    }
-}
-
-// deprecated
-static int legacy_emulator_main(int argc, char * argv[], char **envp)
-{
-    legacy_parse_options(argc, argv, &_skin_argc,
-                &_skin_argv, &_qemu_argc, &_qemu_argv);
-    set_bin_path(_qemu_argv[0]);
-    extract_qemu_info(_qemu_argc, _qemu_argv);
-
-    INFO("Emulator start !!!\n");
-    atexit(maru_atexit);
-
-    extract_skin_info(_skin_argc, _skin_argv);
-
-    print_system_info();
-
-    INFO("Prepare running...\n");
-    /* Redirect stdout and stderr after debug_ch is initialized. */
-    redir_output();
-    INFO("tizen_target_img_path: %s\n", tizen_target_img_path);
-    int i;
-
-    fprintf(stdout, "qemu args: =========================================\n");
-    for (i = 0; i < _qemu_argc; ++i) {
-        fprintf(stdout, "%s ", _qemu_argv[i]);
-    }
-    fprintf(stdout, "\nqemu args: =========================================\n");
-
-    fprintf(stdout, "skin args: =========================================\n");
-    for (i = 0; i < _skin_argc; ++i) {
-        fprintf(stdout, "%s ", _skin_argv[i]);
-    }
-    fprintf(stdout, "\nskin args: =========================================\n");
-
-    INFO("socket initialize\n");
-    socket_init();
-
-    INFO("qemu main start!\n");
-    qemu_main(_qemu_argc, _qemu_argv, envp);
-
-    exit_emulator();
-
-    return 0;
-}
-#endif // SUPPORT_LEGACY_ARGS
+int legacy_emulator_main(int argc, char **argv, char **envp);
 
 static int emulator_main(int argc, char *argv[], char **envp)
 {
@@ -516,6 +320,119 @@ static int emulator_main(int argc, char *argv[], char **envp)
         return legacy_emulator_main(argc, argv, envp);
     }
 #endif
+
+#ifdef CONFIG_WIN32
+    // SDL_init() routes stdout and stderr to the respective files in win32.
+    // So we revert it.
+    freopen("CON", "w", stdout);
+    freopen("CON", "w", stderr);
+#endif
+
+    gchar *profile = NULL;
+    gchar *conf = NULL;
+
+    int c = 0;
+
+    _qemu_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
+    _skin_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
+
+    // parse arguments
+    // prevent the error message for undefined options
+    opterr = 0;
+
+    while (c != -1) {
+        static struct option long_options[] = {
+            {"conf",        required_argument,  0,  'c' },
+            {"profile",     required_argument,  0,  'p' },
+            {"additional",  required_argument,  0,  'a' },
+            {0,             0,                  0,  0   }
+        };
+
+        c = getopt_long(argc, argv, "c:p:a:", long_options, NULL);
+
+        if (c == -1)
+            break;
+
+        switch (c) {
+        case '?':
+            set_variable(argv[optind - 1], argv[optind], true);
+            break;
+        case 'c':
+            set_variable("conf", optarg, true);
+            conf = g_strdup(optarg);
+            break;
+        case 'p':
+            set_variable("profile", optarg, true);
+            profile = g_strdup(optarg);
+            break;
+        case 'a':
+            // TODO: additional options should be accepted
+            set_variable("additional", optarg, true);
+            c = -1;
+            break;
+        default:
+            break;
+        }
+    }
+
+    if (!profile && !conf) {
+        fprintf(stderr, "Usage: %s {-c|--conf} conf_file ...\n"
+                        "       %s {-p|--profile} profile ...\n",
+                        basename(argv[0]), basename(argv[0]));
+
+        return -1;
+    }
+
+    // load profile configurations
+    _qemu_argc = 0;
+    _qemu_argv[_qemu_argc++] = g_strdup(argv[0]);
+
+    set_bin_path(_qemu_argv[0]);
+
+    if (!load_profile_default(conf, profile)) {
+        return -1;
+    }
+
+    // set emulator resolution
+    {
+        char *resolution = get_variable("resolution");
+        if (!resolution) {
+            fprintf(stderr, "[resolution] is required.\n");
+            return -1;
+        }
+        char **splitted = g_strsplit(resolution, "x", 2);
+        if (!splitted[0] || !splitted[1]) {
+            fprintf(stderr, "resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"\n", resolution);
+            g_strfreev(splitted);
+            return -1;
+        }
+        else {
+            set_emul_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
+                            g_ascii_strtoull(splitted[1], NULL, 0));
+        }
+        g_strfreev(splitted);
+    }
+
+    // assemble arguments for qemu and skin
+    if (!assemble_profile_args(&_qemu_argc, _qemu_argv,
+                        &_skin_argc, _skin_argv)) {
+        return -1;
+    }
+
+
+    LOG_INFO("Start emulator...\n");
+    atexit(maru_atexit);
+    emulator_add_exit_notifier(&emulator_exit);
+
+    print_system_info();
+
+    print_options_info();
+
+    LOG_INFO("socket initialize...\n");
+    socket_init();
+
+    LOG_INFO("qemu main start...\n");
+    qemu_main(_qemu_argc, _qemu_argv, envp);
 
     return 0;
 }
@@ -559,4 +476,3 @@ int main(int argc, char *argv[])
     return emulator_main(argc, argv, NULL);
 }
 #endif
-

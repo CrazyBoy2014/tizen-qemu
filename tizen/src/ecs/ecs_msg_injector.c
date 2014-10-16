@@ -29,14 +29,12 @@
 
 #include "qemu-common.h"
 
-#include "mloop_event.h"
+#include "hw/virtio/maru_virtio_vmodem.h"
+#include "hw/virtio/maru_virtio_evdi.h"
+#include "hw/virtio/maru_virtio_jack.h"
+#include "hw/virtio/maru_virtio_power.h"
 
-#include "hw/maru_virtio_vmodem.h"
-#include "hw/maru_virtio_evdi.h"
-#include "hw/maru_virtio_jack.h"
-#include "hw/maru_virtio_power.h"
-
-#include "emulator.h"
+#include "util/maru_device_hotplug.h"
 #include "emul_state.h"
 #include "ecs.h"
 #include "debug_ch.h"
@@ -48,8 +46,6 @@ static int guest_connection = 0;
 
 extern QemuMutex mutex_location_data;
 static char location_data[MAX_INJECTOR_REQ_DATA];
-
-static bool is_sdcard_attached = false;
 
 static void msgproc_injector_ans(ECS_Client* ccli, const char* category, bool succeed)
 {
@@ -222,7 +218,7 @@ static char *get_old_tizen_sdk_data_path(void)
  */
 char *get_tizen_sdk_data_path(void)
 {
-    char *emul_bin_path = NULL;
+    char const *emul_bin_path = NULL;
     char *sdk_info_file_path = NULL;
     char *tizen_sdk_data_path = NULL;
 #ifndef CONFIG_WIN32
@@ -295,96 +291,18 @@ char *get_tizen_sdk_data_path(void)
     return get_old_tizen_sdk_data_path();
 }
 
-static void send_gen_injector_ntf(const char* cmd, int cmdlen, int grp, int act, char* on)
+static void handle_sdcard(char* dataBuf, size_t dataLen)
 {
-    int msglen = 0, datalen = 0;
-    type_length length  = 0;
-    type_group group = grp;
-    type_action action = act;
 
-    if (cmd == NULL || cmdlen > 10)
-        return;
-
-    if (on == NULL) {
-        msglen = 14;
-    } else {
-        datalen = strlen(on);
-        length  = (unsigned short)datalen;
-
-        msglen = datalen + 15;
-    }
-
-    char* status_msg = (char*) malloc(msglen);
-    if(!status_msg)
-        return;
-
-    memset(status_msg, 0, msglen);
-
-    memcpy(status_msg, cmd, cmdlen);
-    memcpy(status_msg + 10, &length, sizeof(unsigned short));
-    memcpy(status_msg + 12, &group, sizeof(unsigned char));
-    memcpy(status_msg + 13, &action, sizeof(unsigned char));
-
-    if (on != NULL) {
-        memcpy(status_msg + 14, on, datalen);
-    }
-
-    send_injector_ntf(status_msg, msglen);
-
-    if (status_msg)
-        free(status_msg);
-}
-
-static bool handle_sdcard(char* dataBuf, size_t dataLen)
-{
-    int err_no = 0;
     char ret = 0;
-    INFO("handle_sdcard() data: %s\n", dataBuf);
-    if (dataBuf != NULL) {
+
+    if (dataBuf != NULL){
         ret = dataBuf[0];
 
         if (ret == '0' ) {
             /* umount sdcard */
-            //mloop_evcmd_usbdisk(NULL);
-            char sdcard_img_path[256];
-            char* sdcard_path = NULL;
-
-            sdcard_path = get_emulator_sdcard_path();
-            if (sdcard_path) {
-                g_strlcpy(sdcard_img_path, sdcard_path,
-                        sizeof(sdcard_img_path));
-
-                /* emulator_sdcard_img_path + sdcard img name */
-                char* sdcard_img_name = dataBuf+2;
-                if (dataLen > 3 && sdcard_img_name != NULL) {
-                    char* pLinechange = strchr(sdcard_img_name, '\n');
-                    if(pLinechange != NULL){
-                        sdcard_img_name = g_strndup(sdcard_img_name, pLinechange - sdcard_img_name);
-                    }
-
-                    g_strlcat(sdcard_img_path, sdcard_img_name, sizeof(sdcard_img_path));
-                    INFO("sdcard path: [%s]\n", sdcard_img_path);
-
-                    /*if using strndup than free string*/
-                    if (pLinechange != NULL && sdcard_img_name!= NULL) {
-                        free(sdcard_img_name);
-                    }
-                }
-                g_free(sdcard_path);
-
-            }
-            err_no = remove_sdcard_lock_os(sdcard_img_path);
-            INFO("umount err_no: %d\n", err_no);
-            if (errno == 0 && is_sdcard_attached) {
-                mloop_evcmd_sdcard(NULL);
-                is_sdcard_attached = false;
-            } else {
-                ERR("failed to umount: %s\n", sdcard_img_path);
-                send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, err_no, NULL);
-                return err_no;
-            }
-        }
-        else if (ret == '1') {
+            do_hotplug(DETACH_SDCARD, NULL, 0);
+        } else if (ret == '1') {
             /* mount sdcard */
             char sdcard_img_path[256];
             char* sdcard_path = NULL;
@@ -396,7 +314,7 @@ static bool handle_sdcard(char* dataBuf, size_t dataLen)
 
                 /* emulator_sdcard_img_path + sdcard img name */
                 char* sdcard_img_name = dataBuf+2;
-                if (dataLen > 3 && sdcard_img_name != NULL) {
+                if(dataLen > 3 && sdcard_img_name != NULL){
                     char* pLinechange = strchr(sdcard_img_name, '\n');
                     if(pLinechange != NULL){
                         sdcard_img_name = g_strndup(sdcard_img_name, pLinechange - sdcard_img_name);
@@ -405,16 +323,10 @@ static bool handle_sdcard(char* dataBuf, size_t dataLen)
                     g_strlcat(sdcard_img_path, sdcard_img_name, sizeof(sdcard_img_path));
                     TRACE("sdcard path: [%s]\n", sdcard_img_path);
 
-                    //mloop_evcmd_usbdisk(sdcard_img_path);
-                    if (!is_sdcard_attached && make_sdcard_lock_os(sdcard_img_path)) {
-                        mloop_evcmd_sdcard(sdcard_img_path);
-                        is_sdcard_attached = true;
-                    } else {
-                        send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, 5, NULL);
-                        return ERR_LCK;
-                    }
+                    do_hotplug(ATTACH_SDCARD, sdcard_img_path, strlen(sdcard_img_path) + 1);
+
                     /*if using strndup than free string*/
-                    if (pLinechange != NULL && sdcard_img_name!= NULL) {
+                    if(pLinechange != NULL && sdcard_img_name!= NULL){
                         free(sdcard_img_name);
                     }
 
@@ -424,30 +336,29 @@ static bool handle_sdcard(char* dataBuf, size_t dataLen)
             } else {
                 ERR("failed to get sdcard path!!\n");
             }
-        } else if (ret == '2') {
-            TRACE("sdcard status 2 bypass\n" );
-        } else {
+        } else if(ret == '2'){
+            TRACE("sdcard status 2 bypass" );
+        }else {
             ERR("!!! unknown command : %c\n", ret);
         }
 
-    } else {
+    }else{
         ERR("!!! unknown data : %c\n", ret);
     }
-    return ERR_SUCCESS;
 }
 
 static bool injector_req_sdcard(ECS_Client* ccli, ECS__InjectorReq* msg, char *cmd)
 {
     if (msg->has_data) {
         TRACE("msg(%zu) : %s\n", msg->data.len, msg->data.data);
-        if (handle_sdcard((char*) msg->data.data, msg->data.len) > 0) {
-            return false;
-        }
+        handle_sdcard((char*) msg->data.data, msg->data.len);
     } else {
         ERR("has no msg\n");
     }
 
-    return injector_send(ccli, msg, cmd);
+    injector_send(ccli, msg, cmd);
+
+    return true;
 }
 
 static void send_status_injector_ntf(const char* cmd, int cmdlen, int act, char* on)
@@ -619,7 +530,8 @@ static bool injector_req_handle(char* cat, type_action action)
                 make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
                 break;
             case 3:
-                if (!do_virtfs_detach()) {
+                do_hotplug(DETACH_HDS, NULL, 0);
+                if (!is_hds_attached()) {
                     make_send_device_ntf(cat, MSG_GROUP_HDS, 5, NULL);
                 } else {
                     make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);

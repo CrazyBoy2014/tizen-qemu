@@ -1834,6 +1834,11 @@ public class EmulatorSkin {
 					 */
 				} else { /* Linux */
 					String sdbCmd = sdbPath + " -s" + " emulator-" + portSdb + " shell";
+
+					/* Work Around :
+					 * To close a factory gnome-terminal(first instance) after the SDB session
+					 * period, suicide command should be reserved by host shell on Ubuntu.
+					 */
 					procSdb.command("/usr/bin/gnome-terminal", "--disable-factory",
 							"--title=" + SkinUtil.makeEmulatorName(config), "-x",
 							"bash", "-c", sdbCmd + "; kill -9 `ps -p $$ -o ppid=`");

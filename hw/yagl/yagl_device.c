@@ -41,8 +41,10 @@
 #include "exec/cpu-all.h"
 #include "hw/hw.h"
 #include "hw/pci/pci.h"
+#include "qemu/error-report.h"
 #include <GL/gl.h>
-#include "winsys.h"
+#include "hw/vigs/display.h"
+#include "hw/vigs/winsys.h"
 #include "yagl_gles_driver.h"
 
 #define PCI_VENDOR_ID_YAGL 0x19B1
@@ -56,8 +58,6 @@
 
 #define YAGL_MAX_USERS (YAGL_MEM_SIZE / YAGL_REGS_SIZE)
 
-struct work_queue;
-
 struct yagl_user
 {
     bool activated;
@@ -69,12 +69,9 @@ typedef struct YaGLState
 {
     PCIDevice dev;
 
-    void *display;
-
-    struct work_queue *render_queue;
-
-    struct winsys_interface *wsi;
-
+    char *display;
+    char *render_queue;
+    char *wsi;
     MemoryRegion iomem;
     struct yagl_server_state *ss;
     struct yagl_user users[YAGL_MAX_USERS];
@@ -223,9 +220,66 @@ static const MemoryRegionOps yagl_device_ops =
 static int yagl_device_init(PCIDevice *dev)
 {
     YaGLState *s = DO_UPCAST(YaGLState, dev, dev);
+    DisplayObject *dobj = NULL;
+    WorkQueueObject *wqobj = NULL;
+    WSIObject *wsiobj = NULL;
     struct yagl_egl_driver *egl_driver = NULL;
     struct yagl_egl_backend *egl_backend = NULL;
     struct yagl_gles_driver *gles_driver = NULL;
+
+    if (s->display) {
+        dobj = displayobject_find(s->display);
+
+        if (!dobj) {
+            error_report("display '%s' not found", s->display);
+            return -1;
+        }
+    } else {
+        bool ambiguous;
+
+        dobj = displayobject_create(&ambiguous);
+
+        if (ambiguous) {
+            error_report("ambiguous display, set 'display' property");
+            return -1;
+        }
+
+        if (!dobj) {
+            error_report("unable to create display");
+            return -1;
+        }
+    }
+
+    if (s->render_queue) {
+        wqobj = workqueueobject_find(s->render_queue);
+
+        if (!wqobj) {
+            error_report("work queue '%s' not found", s->render_queue);
+            return -1;
+        }
+    } else {
+        bool ambiguous;
+
+        wqobj = workqueueobject_create(&ambiguous);
+
+        if (ambiguous) {
+            error_report("ambiguous work queue, set 'render_queue' property");
+            return -1;
+        }
+
+        if (!dobj) {
+            error_report("unable to create work queue");
+            return -1;
+        }
+    }
+
+    if (s->wsi) {
+        wsiobj = wsiobject_find(s->wsi);
+        if (!wsiobj) {
+            error_report("winsys interface '%s' not found", s->wsi);
+            return -1;
+        }
+    }
 
     yagl_log_init();
 
@@ -239,7 +293,7 @@ static int yagl_device_init(PCIDevice *dev)
 
     yagl_handle_gen_init();
 
-    egl_driver = yagl_egl_driver_create(s->display);
+    egl_driver = yagl_egl_driver_create(dobj->dpy);
 
     if (!egl_driver) {
         goto fail;
@@ -252,8 +306,8 @@ static int yagl_device_init(PCIDevice *dev)
         goto fail;
     }
 
-    if (s->wsi) {
-        egl_backend = yagl_egl_onscreen_create(s->wsi,
+    if (wsiobj && wsiobj->gl_wsi) {
+        egl_backend = yagl_egl_onscreen_create(wsiobj->gl_wsi,
                                                egl_driver,
                                                gles_driver);
         gles_driver = yagl_gles_onscreen_create(gles_driver);
@@ -271,7 +325,8 @@ static int yagl_device_init(PCIDevice *dev)
     egl_driver = NULL;
 
     s->ss = yagl_server_state_create(egl_backend, gles_driver,
-                                     s->render_queue, s->wsi);
+                                     wqobj->wq,
+                                     (wsiobj ? wsiobj->gl_wsi : NULL));
 
     /*
      * Owned/destroyed by server state.
@@ -343,21 +398,9 @@ static void yagl_device_exit(PCIDevice *dev)
 }
 
 static Property yagl_properties[] = {
-    {
-        .name   = "display",
-        .info   = &qdev_prop_ptr,
-        .offset = offsetof(YaGLState, display),
-    },
-    {
-        .name   = "render_queue",
-        .info   = &qdev_prop_ptr,
-        .offset = offsetof(YaGLState, render_queue),
-    },
-    {
-        .name   = "winsys_gl_interface",
-        .info   = &qdev_prop_ptr,
-        .offset = offsetof(YaGLState, wsi),
-    },
+    DEFINE_PROP_STRING("display", YaGLState, display),
+    DEFINE_PROP_STRING("render_queue", YaGLState, render_queue),
+    DEFINE_PROP_STRING("wsi", YaGLState, wsi),
     DEFINE_PROP_END_OF_LIST(),
 };
 

@@ -203,6 +203,162 @@ static const char *g_fs_color_source_gl3 =
     "    FragColor = color;\n"
     "}\n";
 
+static const char *g_vs_nv21_source_gl2 =
+    "#version 120\n\n"
+    "attribute vec4 vertCoord;\n"
+    "uniform mat4 proj;\n"
+    "attribute vec2 texCoord;\n"
+    "varying vec2 v_texCoord;\n"
+    "void main()\n"
+    "{\n"
+    "    v_texCoord = texCoord;\n"
+    "    gl_Position = proj * vertCoord;\n"
+    "}\n";
+
+static const char *g_vs_nv21_source_gl3 =
+    "#version 140\n\n"
+    "in vec4 vertCoord;\n"
+    "uniform mat4 proj;\n"
+    "in vec2 texCoord;\n"
+    "out vec2 v_texCoord;\n"
+    "void main()\n"
+    "{\n"
+    "    v_texCoord = texCoord;\n"
+    "    gl_Position = proj * vertCoord;\n"
+    "}\n";
+
+static const char *g_fs_nv21_source_gl2 =
+    "#version 120\n\n"
+    "uniform sampler2D ytex;\n"
+    "uniform sampler2D ctex;\n"
+    "uniform vec2 size;\n"
+    "uniform vec2 ytexSize;\n"
+    "uniform vec2 ctexSize;\n"
+    "varying vec2 v_texCoord;\n"
+    "void main()\n"
+    "{\n"
+    "    float ypos = floor((1.0 - v_texCoord.y) * size.y) * size.x + floor(v_texCoord.x * size.x);\n"
+    "    float ytexPos = floor(ypos / 4);\n"
+    "    vec4 ytexColor = texture2D(ytex, vec2((mod(ytexPos, ytexSize.x) + 0.5) / ytexSize.x, 1.0 - (floor(ytexPos / ytexSize.x) + 0.5) / ytexSize.y));\n"
+    "    float y = ytexColor[3 - int(mod(ypos + 1, 4))];\n"
+    "    float cpos = floor(floor((1.0 - v_texCoord.y) * size.y) / 2) * size.x + floor(v_texCoord.x * size.x);\n"
+    "    float ctexPos = floor(cpos / 4);\n"
+    "    vec4 ctexColor = texture2D(ctex, vec2((mod(ctexPos, ctexSize.x) + 0.5) / ctexSize.x, 1.0 - (floor(ctexPos / ctexSize.x) + 0.5) / ctexSize.y));\n"
+    "    int index = 2 * int(mod(floor(cpos / 2) + 1, 2));"
+    "    float u = ctexColor[index];\n"
+    "    float v = ctexColor[3 - index];\n"
+    "    u -= 0.5;"
+    "    v -= 0.5;"
+    "    gl_FragColor = vec4(y + 1.59765625 * v, y - 0.390625 * u - 0.8125 * v, y + 2.015625 * u, 1.0);\n"
+    "}\n";
+
+static const char *g_fs_nv21_source_gl3 =
+    "#version 140\n\n"
+    "uniform sampler2D ytex;\n"
+    "uniform sampler2D ctex;\n"
+    "uniform vec2 size;\n"
+    "uniform vec2 ytexSize;\n"
+    "uniform vec2 ctexSize;\n"
+    "in vec2 v_texCoord;\n"
+    "out vec4 FragColor;\n"
+    "void main()\n"
+    "{\n"
+    "    float ypos = floor((1.0 - v_texCoord.y) * size.y) * size.x + floor(v_texCoord.x * size.x);\n"
+    "    float ytexPos = floor(ypos / 4);\n"
+    "    vec4 ytexColor = texture(ytex, vec2((mod(ytexPos, ytexSize.x) + 0.5) / ytexSize.x, 1.0 - (floor(ytexPos / ytexSize.x) + 0.5) / ytexSize.y));\n"
+    "    float y = ytexColor[3 - int(mod(ypos + 1, 4))];\n"
+    "    float cpos = floor(floor((1.0 - v_texCoord.y) * size.y) / 2) * size.x + floor(v_texCoord.x * size.x);\n"
+    "    float ctexPos = floor(cpos / 4);\n"
+    "    vec4 ctexColor = texture(ctex, vec2((mod(ctexPos, ctexSize.x) + 0.5) / ctexSize.x, 1.0 - (floor(ctexPos / ctexSize.x) + 0.5) / ctexSize.y));\n"
+    "    int index = 2 * int(mod(floor(cpos / 2) + 1, 2));"
+    "    float u = ctexColor[index];\n"
+    "    float v = ctexColor[3 - index];\n"
+    "    u -= 0.5;"
+    "    v -= 0.5;"
+    "    FragColor = vec4(y + 1.59765625 * v, y - 0.390625 * u - 0.8125 * v, y + 2.015625 * u, 1.0);\n"
+    "}\n";
+
+static const char *g_vs_yuv420_source_gl2 =
+    "#version 120\n\n"
+    "attribute vec4 vertCoord;\n"
+    "uniform mat4 proj;\n"
+    "attribute vec2 texCoord;\n"
+    "varying vec2 v_texCoord;\n"
+    "void main()\n"
+    "{\n"
+    "    v_texCoord = texCoord;\n"
+    "    gl_Position = proj * vertCoord;\n"
+    "}\n";
+
+static const char *g_vs_yuv420_source_gl3 =
+    "#version 140\n\n"
+    "in vec4 vertCoord;\n"
+    "uniform mat4 proj;\n"
+    "in vec2 texCoord;\n"
+    "out vec2 v_texCoord;\n"
+    "void main()\n"
+    "{\n"
+    "    v_texCoord = texCoord;\n"
+    "    gl_Position = proj * vertCoord;\n"
+    "}\n";
+
+static const char *g_fs_yuv420_source_gl2 =
+    "#version 120\n\n"
+    "uniform sampler2D ytex;\n"
+    "uniform sampler2D utex;\n"
+    "uniform sampler2D vtex;\n"
+    "uniform vec2 size;\n"
+    "uniform vec2 ytexSize;\n"
+    "uniform vec2 utexSize;\n"
+    "uniform vec2 vtexSize;\n"
+    "varying vec2 v_texCoord;\n"
+    "void main()\n"
+    "{\n"
+    "    float ypos = floor((1.0 - v_texCoord.y) * size.y) * size.x + floor(v_texCoord.x * size.x);\n"
+    "    float ytexPos = floor(ypos / 4);\n"
+    "    vec4 ytexColor = texture2D(ytex, vec2((mod(ytexPos, ytexSize.x) + 0.5) / ytexSize.x, 1.0 - (floor(ytexPos / ytexSize.x) + 0.5) / ytexSize.y));\n"
+    "    float y = ytexColor[3 - int(mod(ypos + 1, 4))];\n"
+    "    float uvpos = floor(floor((1.0 - v_texCoord.y) * size.y) / 2) * size.x + floor(v_texCoord.x * size.x);\n"
+    "    float uvtexPos = floor(uvpos / 8);\n"
+    "    vec4 utexColor = texture2D(utex, vec2((mod(uvtexPos, utexSize.x) + 0.5) / utexSize.x, 1.0 - (floor(uvtexPos / utexSize.x) + 0.5) / utexSize.y));\n"
+    "    vec4 vtexColor = texture2D(vtex, vec2((mod(uvtexPos, vtexSize.x) + 0.5) / vtexSize.x, 1.0 - (floor(uvtexPos / vtexSize.x) + 0.5) / vtexSize.y));\n"
+    "    int index = 3 - int(mod((uvpos / 2) + 1, 4));\n"
+    "    float u = utexColor[index];\n"
+    "    float v = vtexColor[index];\n"
+    "    u -= 0.5;\n"
+    "    v -= 0.5;\n"
+    "    gl_FragColor = vec4(y + 1.59765625 * v, y - 0.390625 * u - 0.8125 * v, y + 2.015625 * u, 1.0);\n"
+    "}\n";
+
+static const char *g_fs_yuv420_source_gl3 =
+    "#version 140\n\n"
+    "uniform sampler2D ytex;\n"
+    "uniform sampler2D utex;\n"
+    "uniform sampler2D vtex;\n"
+    "uniform vec2 size;\n"
+    "uniform vec2 ytexSize;\n"
+    "uniform vec2 utexSize;\n"
+    "uniform vec2 vtexSize;\n"
+    "in vec2 v_texCoord;\n"
+    "out vec4 FragColor;\n"
+    "void main()\n"
+    "{\n"
+    "    float ypos = floor((1.0 - v_texCoord.y) * size.y) * size.x + floor(v_texCoord.x * size.x);\n"
+    "    float ytexPos = floor(ypos / 4);\n"
+    "    vec4 ytexColor = texture(ytex, vec2((mod(ytexPos, ytexSize.x) + 0.5) / ytexSize.x, 1.0 - (floor(ytexPos / ytexSize.x) + 0.5) / ytexSize.y));\n"
+    "    float y = ytexColor[3 - int(mod(ypos + 1, 4))];\n"
+    "    float uvpos = floor(floor((1.0 - v_texCoord.y) * size.y) / 2) * size.x + floor(v_texCoord.x * size.x);\n"
+    "    float uvtexPos = floor(uvpos / 8);\n"
+    "    vec4 utexColor = texture(utex, vec2((mod(uvtexPos, utexSize.x) + 0.5) / utexSize.x, 1.0 - (floor(uvtexPos / utexSize.x) + 0.5) / utexSize.y));\n"
+    "    vec4 vtexColor = texture(vtex, vec2((mod(uvtexPos, vtexSize.x) + 0.5) / vtexSize.x, 1.0 - (floor(uvtexPos / vtexSize.x) + 0.5) / vtexSize.y));\n"
+    "    int index = 3 - int(mod((uvpos / 2) + 1, 4));\n"
+    "    float u = utexColor[index];\n"
+    "    float v = vtexColor[index];\n"
+    "    u -= 0.5;\n"
+    "    v -= 0.5;\n"
+    "    FragColor = vec4(y + 1.59765625 * v, y - 0.390625 * u - 0.8125 * v, y + 2.015625 * u, 1.0);\n"
+    "}\n";
+
 static GLuint vigs_gl_backend_alloc_tmp_texture(void *user_data,
                                                 uint32_t width,
                                                 uint32_t height,
@@ -359,10 +515,9 @@ static GLuint vigs_gl_create_program(struct vigs_gl_backend *backend,
     return program;
 }
 
-static void vigs_gl_draw_tex_prog(struct vigs_gl_backend *backend,
-                                  uint32_t count)
+static void vigs_gl_draw_update_vert_tex_buffer(struct vigs_gl_backend *backend,
+                                                uint32_t size)
 {
-    uint32_t size = count * 16;
     void *ptr;
 
     if (size > backend->vbo_size) {
@@ -392,6 +547,14 @@ static void vigs_gl_draw_tex_prog(struct vigs_gl_backend *backend,
         backend->BufferSubData(GL_ARRAY_BUFFER, (size / 2),
                                (size / 2), vigs_vector_data(&backend->v2));
     }
+}
+
+static void vigs_gl_draw_tex_prog(struct vigs_gl_backend *backend,
+                                  uint32_t count)
+{
+    uint32_t size = count * 16;
+
+    vigs_gl_draw_update_vert_tex_buffer(backend, size);
 
     backend->EnableVertexAttribArray(backend->tex_prog_vertCoord_loc);
     backend->EnableVertexAttribArray(backend->tex_prog_texCoord_loc);
@@ -449,6 +612,48 @@ static void vigs_gl_draw_color_prog(struct vigs_gl_backend *backend,
     backend->DrawArrays(GL_TRIANGLES, 0, count);
 
     backend->DisableVertexAttribArray(backend->color_prog_vertCoord_loc);
+}
+
+static void vigs_gl_draw_nv21_prog(struct vigs_gl_backend *backend,
+                                   uint32_t count)
+{
+    uint32_t size = count * 16;
+
+    vigs_gl_draw_update_vert_tex_buffer(backend, size);
+
+    backend->EnableVertexAttribArray(backend->nv21_prog_vertCoord_loc);
+    backend->EnableVertexAttribArray(backend->nv21_prog_texCoord_loc);
+
+    backend->VertexAttribPointer(backend->nv21_prog_vertCoord_loc,
+                                 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    backend->VertexAttribPointer(backend->nv21_prog_texCoord_loc,
+                                 2, GL_FLOAT, GL_FALSE, 0, NULL + (size / 2));
+
+    backend->DrawArrays(GL_TRIANGLES, 0, count);
+
+    backend->DisableVertexAttribArray(backend->nv21_prog_texCoord_loc);
+    backend->DisableVertexAttribArray(backend->nv21_prog_vertCoord_loc);
+}
+
+static void vigs_gl_draw_yuv420_prog(struct vigs_gl_backend *backend,
+                                     uint32_t count)
+{
+    uint32_t size = count * 16;
+
+    vigs_gl_draw_update_vert_tex_buffer(backend, size);
+
+    backend->EnableVertexAttribArray(backend->yuv420_prog_vertCoord_loc);
+    backend->EnableVertexAttribArray(backend->yuv420_prog_texCoord_loc);
+
+    backend->VertexAttribPointer(backend->yuv420_prog_vertCoord_loc,
+                                 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    backend->VertexAttribPointer(backend->yuv420_prog_texCoord_loc,
+                                 2, GL_FLOAT, GL_FALSE, 0, NULL + (size / 2));
+
+    backend->DrawArrays(GL_TRIANGLES, 0, count);
+
+    backend->DisableVertexAttribArray(backend->yuv420_prog_texCoord_loc);
+    backend->DisableVertexAttribArray(backend->yuv420_prog_vertCoord_loc);
 }
 
 static void vigs_gl_create_ortho(GLfloat left, GLfloat right,
@@ -566,6 +771,8 @@ static bool vigs_gl_surface_setup_framebuffer(struct vigs_gl_surface *gl_sfc,
     gl_backend->UniformMatrix4fv(proj_loc, 1, GL_FALSE, gl_sfc->ortho);
 
     gl_backend->BindFramebuffer(GL_FRAMEBUFFER, gl_sfc->fb);
+
+    gl_backend->Disable(GL_BLEND);
 
     return true;
 }
@@ -1097,6 +1304,111 @@ out:
     gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
+static void vigs_gl_surface_ga_copy(struct vigs_surface *dst,
+                                    uint32_t dst_stride,
+                                    struct vigs_surface *src,
+                                    uint8_t *src_pixels,
+                                    uint32_t src_stride,
+                                    const struct vigsp_copy *entry)
+{
+    struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)dst->backend;
+    struct vigs_gl_surface *gl_dst = (struct vigs_gl_surface*)dst;
+    struct vigs_winsys_gl_surface *ws_dst = get_ws_sfc(gl_dst);
+    GLfloat dst_w, dst_h, height;
+    GLfloat *vert_coords;
+    GLfloat *tex_coords;
+
+    if ((entry->from.x != 0) ||
+        (entry->to.x != 0) ||
+        (entry->to.y != 0)) {
+        VIGS_LOG_ERROR("not supported");
+    }
+
+    if (entry->from.y * src_stride + entry->size.w * entry->size.h >
+        src->stride * src->ws_sfc->height) {
+        VIGS_LOG_ERROR("out of bounds");
+        return;
+    }
+
+    if (!src_pixels) {
+        /*
+         * Contents were flushed to GPU, so read them back,
+         * not very pretty, but this path should be triggered
+         * very rarely.
+         */
+        vigs_vector_resize(&gl_backend->v1, src->stride * src->ws_sfc->height);
+
+        src_pixels = vigs_vector_data(&gl_backend->v1);
+
+        vigs_gl_surface_read_pixels(src, src_pixels);
+    }
+
+    if (!vigs_winsys_gl_surface_create_texture(ws_dst)) {
+        goto out;
+    }
+
+    if (!vigs_gl_surface_create_tmp_texture(gl_dst)) {
+        goto out;
+    }
+
+    if (!vigs_gl_surface_setup_framebuffer(gl_dst,
+                                           gl_backend->tex_prog_id,
+                                           gl_backend->tex_prog_proj_loc)) {
+        goto out;
+    }
+
+    height = (entry->size.w * entry->size.h + dst->stride - 1) / dst->stride;
+
+    dst_w = ws_dst->base.base.width;
+    dst_h = ws_dst->base.base.height;
+
+    gl_backend->BindTexture(GL_TEXTURE_2D, gl_dst->tmp_tex);
+
+    gl_backend->PixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    gl_backend->PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    gl_backend->PixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
+    gl_backend->PixelStorei(GL_UNPACK_SKIP_ROWS, 0);
+    gl_backend->TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
+                              dst_w, height,
+                              ws_dst->tex_format,
+                              ws_dst->tex_type,
+                              src_pixels + entry->from.y * src_stride);
+
+    vigs_vector_resize(&gl_backend->v1, 0);
+    vigs_vector_resize(&gl_backend->v2, 0);
+
+    gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                     GL_TEXTURE_2D, ws_dst->tex, 0);
+
+    vert_coords = vigs_vector_append(&gl_backend->v1,
+                                     (12 * sizeof(GLfloat)));
+    tex_coords = vigs_vector_append(&gl_backend->v2,
+                                    (12 * sizeof(GLfloat)));
+
+    vert_coords[6] = vert_coords[0] = entry->to.x;
+    vert_coords[7] = vert_coords[1] = dst_h - entry->to.y;
+    vert_coords[2] = entry->to.x + dst_w;
+    vert_coords[3] = dst_h - entry->to.y;
+    vert_coords[8] = vert_coords[4] = entry->to.x + dst_w;
+    vert_coords[9] = vert_coords[5] = dst_h - (entry->to.y + height);
+    vert_coords[10] = entry->to.x;
+    vert_coords[11] = dst_h - (entry->to.y + height);
+
+    tex_coords[6] = tex_coords[0] = (GLfloat)entry->to.x / dst_w;
+    tex_coords[7] = tex_coords[1] = (GLfloat)entry->to.y / dst_h;
+    tex_coords[2] = (GLfloat)(entry->to.x + dst_w) / dst_w;
+    tex_coords[3] = (GLfloat)entry->to.y / dst_h;
+    tex_coords[8] = tex_coords[4] = (GLfloat)(entry->to.x + dst_w) / dst_w;
+    tex_coords[9] = tex_coords[5] = (GLfloat)(entry->to.y + height) / dst_h;
+    tex_coords[10] = (GLfloat)entry->to.x / dst_w;
+    tex_coords[11] = (GLfloat)(entry->to.y + height) / dst_h;
+
+    vigs_gl_draw_tex_prog(gl_backend, 6);
+
+out:
+    gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
 static void vigs_gl_surface_destroy(struct vigs_surface *sfc)
 {
     struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)sfc->backend;
@@ -1186,6 +1498,7 @@ static struct vigs_surface *vigs_gl_backend_create_surface(struct vigs_backend *
     gl_sfc->base.draw_pixels = &vigs_gl_surface_draw_pixels;
     gl_sfc->base.copy = &vigs_gl_surface_copy;
     gl_sfc->base.solid_fill = &vigs_gl_surface_solid_fill;
+    gl_sfc->base.ga_copy = &vigs_gl_surface_ga_copy;
     gl_sfc->base.destroy = &vigs_gl_surface_destroy;
 
     return &gl_sfc->base;
@@ -1230,6 +1543,250 @@ static void vigs_gl_backend_read_pixels_work(struct work_queue_item *wq_item)
     g_free(item);
 }
 
+/*
+ * 'above_root' means we want to render only planes that are above root surface.
+ * 'bottom' means that if at least one plane is going to be rendered it'll be
+ *  bottom plane, i.e. the first one in surface stack.
+ */
+static bool vigs_gl_backend_composite_planes(struct vigs_gl_backend *gl_backend,
+                                             const struct vigs_plane **planes,
+                                             bool above_root,
+                                             bool bottom,
+                                             GLfloat ortho[16])
+{
+    uint32_t i;
+    GLfloat *vert_coords = vigs_vector_data(&gl_backend->v1);
+    GLfloat *tex_coords = vigs_vector_data(&gl_backend->v2);
+
+    for (i = 0; i < VIGS_MAX_PLANES; ++i) {
+        const struct vigs_plane *plane = planes[i];
+        GLfloat src_w, src_h;
+        GLfloat tmp_x, tmp_y;
+
+        if (!vigs_plane_enabled(plane) || ((plane->z_pos >= 0) ^ above_root)) {
+            continue;
+        }
+
+        src_w = plane->width;
+        src_h = plane->height;
+
+        vert_coords[6] = vert_coords[0] = plane->dst_x;
+        vert_coords[7] = vert_coords[1] = plane->dst_y;
+        vert_coords[2] = plane->dst_x + (int)plane->dst_size.w;
+        vert_coords[3] = plane->dst_y;
+        vert_coords[8] = vert_coords[4] = plane->dst_x + (int)plane->dst_size.w;
+        vert_coords[9] = vert_coords[5] = plane->dst_y + (int)plane->dst_size.h;
+        vert_coords[10] = plane->dst_x;
+        vert_coords[11] = plane->dst_y + (int)plane->dst_size.h;
+
+        tex_coords[6] = tex_coords[0] = (GLfloat)plane->src_rect.pos.x / src_w;
+        tex_coords[7] = tex_coords[1] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
+        tex_coords[2] = (GLfloat)(plane->src_rect.pos.x + plane->src_rect.size.w) / src_w;
+        tex_coords[3] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
+        tex_coords[8] = tex_coords[4] = (GLfloat)(plane->src_rect.pos.x + plane->src_rect.size.w) / src_w;
+        tex_coords[9] = tex_coords[5] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
+        tex_coords[10] = (GLfloat)plane->src_rect.pos.x / src_w;
+        tex_coords[11] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
+
+        if (plane->hflip) {
+            tmp_x = tex_coords[0];
+            tmp_y = tex_coords[1];
+
+            tex_coords[6] = tex_coords[0] = tex_coords[2];
+            tex_coords[7] = tex_coords[1] = tex_coords[3];
+
+            tex_coords[2] = tmp_x;
+            tex_coords[3] = tmp_y;
+
+            tmp_x = tex_coords[4];
+            tmp_y = tex_coords[5];
+
+            tex_coords[8] = tex_coords[4] = tex_coords[10];
+            tex_coords[9] = tex_coords[5] = tex_coords[11];
+
+            tex_coords[10] = tmp_x;
+            tex_coords[11] = tmp_y;
+        }
+
+        if (plane->vflip) {
+            tmp_x = tex_coords[0];
+            tmp_y = tex_coords[1];
+
+            tex_coords[6] = tex_coords[0] = tex_coords[10];
+            tex_coords[7] = tex_coords[1] = tex_coords[11];
+
+            tex_coords[10] = tmp_x;
+            tex_coords[11] = tmp_y;
+
+            tmp_x = tex_coords[4];
+            tmp_y = tex_coords[5];
+
+            tex_coords[8] = tex_coords[4] = tex_coords[2];
+            tex_coords[9] = tex_coords[5] = tex_coords[3];
+
+            tex_coords[2] = tmp_x;
+            tex_coords[3] = tmp_y;
+        }
+
+        switch (plane->rotation) {
+        case vigsp_rotation90:
+            tmp_x = tex_coords[0];
+            tmp_y = tex_coords[1];
+
+            tex_coords[6] = tex_coords[0] = tex_coords[10];
+            tex_coords[7] = tex_coords[1] = tex_coords[11];
+            tex_coords[10] = tex_coords[4];
+            tex_coords[11] = tex_coords[5];
+            tex_coords[8] = tex_coords[4] = tex_coords[2];
+            tex_coords[9] = tex_coords[5] = tex_coords[3];
+            tex_coords[2] = tmp_x;
+            tex_coords[3] = tmp_y;
+
+            break;
+        case vigsp_rotation180:
+            tmp_x = tex_coords[0];
+            tmp_y = tex_coords[1];
+
+            tex_coords[6] = tex_coords[0] = tex_coords[4];
+            tex_coords[7] = tex_coords[1] = tex_coords[5];
+            tex_coords[8] = tex_coords[4] = tmp_x;
+            tex_coords[9] = tex_coords[5] = tmp_y;
+
+            tmp_x = tex_coords[2];
+            tmp_y = tex_coords[3];
+
+            tex_coords[2] = tex_coords[10];
+            tex_coords[3] = tex_coords[11];
+
+            tex_coords[10] = tmp_x;
+            tex_coords[11] = tmp_y;
+
+            break;
+        case vigsp_rotation270:
+            tmp_x = tex_coords[0];
+            tmp_y = tex_coords[1];
+
+            tex_coords[6] = tex_coords[0] = tex_coords[2];
+            tex_coords[7] = tex_coords[1] = tex_coords[3];
+            tex_coords[2] = tex_coords[4];
+            tex_coords[3] = tex_coords[5];
+            tex_coords[8] = tex_coords[4] = tex_coords[10];
+            tex_coords[9] = tex_coords[5] = tex_coords[11];
+            tex_coords[10] = tmp_x;
+            tex_coords[11] = tmp_y;
+
+            break;
+        case vigsp_rotation0:
+        default:
+            break;
+        }
+
+        if (!bottom && (plane->format == vigsp_plane_bgra8888)) {
+            /*
+             * This is not bottom plane and it has alpha, turn on blending.
+             */
+            gl_backend->Enable(GL_BLEND);
+            gl_backend->BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        } else {
+            gl_backend->Disable(GL_BLEND);
+        }
+
+        if (plane->format == vigsp_plane_nv21) {
+            struct vigs_gl_surface *gl_sfc;
+            struct vigs_winsys_gl_surface *ws_sfc;
+
+            gl_backend->UseProgram(gl_backend->nv21_prog_id);
+
+            gl_backend->UniformMatrix4fv(gl_backend->nv21_prog_proj_loc,
+                                         1, GL_FALSE, ortho);
+
+            gl_sfc = (struct vigs_gl_surface*)plane->surfaces[1];
+            ws_sfc = get_ws_sfc(gl_sfc);
+
+            gl_backend->ActiveTexture(GL_TEXTURE1);
+            gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
+
+            gl_backend->Uniform2f(gl_backend->nv21_prog_ctexSize_loc,
+                                  ws_sfc->base.base.width,
+                                  ws_sfc->base.base.height);
+
+            gl_sfc = (struct vigs_gl_surface*)plane->surfaces[0];
+            ws_sfc = get_ws_sfc(gl_sfc);
+
+            gl_backend->ActiveTexture(GL_TEXTURE0);
+            gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
+
+            gl_backend->Uniform2f(gl_backend->nv21_prog_ytexSize_loc,
+                                  ws_sfc->base.base.width,
+                                  ws_sfc->base.base.height);
+
+            gl_backend->Uniform2f(gl_backend->nv21_prog_size_loc, src_w, src_h);
+
+            vigs_gl_draw_nv21_prog(gl_backend, 6);
+
+            gl_backend->UseProgram(gl_backend->tex_prog_id);
+        } else if (plane->format == vigsp_plane_yuv420) {
+            struct vigs_gl_surface *gl_sfc;
+            struct vigs_winsys_gl_surface *ws_sfc;
+
+            gl_backend->UseProgram(gl_backend->yuv420_prog_id);
+
+            gl_backend->UniformMatrix4fv(gl_backend->yuv420_prog_proj_loc,
+                                         1, GL_FALSE, ortho);
+
+            gl_sfc = (struct vigs_gl_surface*)plane->surfaces[2];
+            ws_sfc = get_ws_sfc(gl_sfc);
+
+            gl_backend->ActiveTexture(GL_TEXTURE2);
+            gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
+
+            gl_backend->Uniform2f(gl_backend->yuv420_prog_vtexSize_loc,
+                                  ws_sfc->base.base.width,
+                                  ws_sfc->base.base.height);
+
+            gl_sfc = (struct vigs_gl_surface*)plane->surfaces[1];
+            ws_sfc = get_ws_sfc(gl_sfc);
+
+            gl_backend->ActiveTexture(GL_TEXTURE1);
+            gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
+
+            gl_backend->Uniform2f(gl_backend->yuv420_prog_utexSize_loc,
+                                  ws_sfc->base.base.width,
+                                  ws_sfc->base.base.height);
+
+            gl_sfc = (struct vigs_gl_surface*)plane->surfaces[0];
+            ws_sfc = get_ws_sfc(gl_sfc);
+
+            gl_backend->ActiveTexture(GL_TEXTURE0);
+            gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
+
+            gl_backend->Uniform2f(gl_backend->yuv420_prog_ytexSize_loc,
+                                  ws_sfc->base.base.width,
+                                  ws_sfc->base.base.height);
+
+            gl_backend->Uniform2f(gl_backend->yuv420_prog_size_loc, src_w, src_h);
+
+            vigs_gl_draw_yuv420_prog(gl_backend, 6);
+
+            gl_backend->UseProgram(gl_backend->tex_prog_id);
+        } else {
+            struct vigs_gl_surface *gl_sfc;
+            struct vigs_winsys_gl_surface *ws_sfc;
+
+            gl_sfc = (struct vigs_gl_surface*)plane->surfaces[0];
+            ws_sfc = get_ws_sfc(gl_sfc);
+
+            gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
+
+            vigs_gl_draw_tex_prog(gl_backend, 6);
+        }
+
+        bottom = false;
+    }
+
+    return bottom;
+}
+
 static void vigs_gl_backend_composite(struct vigs_surface *surface,
                                       const struct vigs_plane *planes,
                                       vigs_composite_start_cb start_cb,
@@ -1240,22 +1797,22 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
     struct vigs_gl_surface *gl_root_sfc = (struct vigs_gl_surface*)surface;
     struct vigs_winsys_gl_surface *ws_root_sfc = get_ws_sfc(gl_root_sfc);
     uint32_t i;
+    int j;
     GLfloat *vert_coords;
     GLfloat *tex_coords;
     const struct vigs_plane *sorted_planes[VIGS_MAX_PLANES];
     uint32_t size = surface->stride * surface->ws_sfc->height;
     struct vigs_gl_backend_read_pixels_work_item *item;
+    bool bottom = true;
 
     VIGS_LOG_TRACE("enter");
 
-    if (!surface->ptr) {
-        if (!ws_root_sfc->tex) {
-            VIGS_LOG_WARN("compositing garbage (root surface) ???");
-        }
+    if (!surface->ptr && !ws_root_sfc->tex) {
+        VIGS_LOG_WARN("compositing garbage (root surface) ???");
+    }
 
-        if (!vigs_winsys_gl_surface_create_texture(ws_root_sfc)) {
-            goto out;
-        }
+    if (!vigs_winsys_gl_surface_create_texture(ws_root_sfc)) {
+        goto out;
     }
 
     if (!vigs_gl_surface_create_tmp_texture(gl_root_sfc)) {
@@ -1266,19 +1823,26 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
         struct vigs_gl_surface *gl_sfc;
         struct vigs_winsys_gl_surface *ws_sfc;
 
-        if (!planes[i].sfc) {
+        if (!vigs_plane_enabled(&planes[i])) {
             continue;
         }
 
-        gl_sfc = (struct vigs_gl_surface*)planes[i].sfc;
-        ws_sfc = get_ws_sfc(gl_sfc);
+        for (j = 0; j < 4; ++j) {
+            gl_sfc = (struct vigs_gl_surface*)planes[i].surfaces[j];
 
-        if (!ws_sfc->tex) {
-            VIGS_LOG_WARN("compositing garbage (plane %u) ???", i);
-        }
+            if (!gl_sfc) {
+                continue;
+            }
 
-        if (!vigs_winsys_gl_surface_create_texture(ws_sfc)) {
-            goto out;
+            ws_sfc = get_ws_sfc(gl_sfc);
+
+            if (!ws_sfc->tex) {
+                VIGS_LOG_WARN("compositing garbage (plane %u, sfc %d) ???", i, j);
+            }
+
+            if (!vigs_winsys_gl_surface_create_texture(ws_sfc)) {
+                goto out;
+            }
         }
     }
 
@@ -1286,6 +1850,20 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
                                            gl_backend->tex_prog_id,
                                            gl_backend->tex_prog_proj_loc)) {
         goto out;
+    }
+
+    /*
+     * Sort planes, only 2 of them now, don't bother...
+     */
+
+    assert(VIGS_MAX_PLANES == 2);
+
+    if (planes[0].z_pos <= planes[1].z_pos) {
+        sorted_planes[0] = &planes[0];
+        sorted_planes[1] = &planes[1];
+    } else {
+        sorted_planes[0] = &planes[1];
+        sorted_planes[1] = &planes[0];
     }
 
     vigs_vector_resize(&gl_backend->v1, 0);
@@ -1307,7 +1885,7 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
         gl_backend->PixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
         gl_backend->PixelStorei(GL_UNPACK_SKIP_ROWS, 0);
 
-        gl_backend->BindTexture(GL_TEXTURE_2D, gl_root_sfc->tmp_tex);
+        gl_backend->BindTexture(GL_TEXTURE_2D, ws_root_sfc->tex);
 
         gl_backend->TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
                                   ws_root_sfc->base.base.width,
@@ -1320,91 +1898,66 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
     gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                      GL_TEXTURE_2D, gl_root_sfc->tmp_tex, 0);
 
-    if (!surface->ptr) {
+    bottom = vigs_gl_backend_composite_planes(gl_backend,
+                                              sorted_planes,
+                                              false,
+                                              bottom,
+                                              gl_root_sfc->ortho);
+
+    /*
+     * Render root surface.
+     */
+
+    vert_coords[6] = vert_coords[0] = 0;
+    vert_coords[7] = vert_coords[1] = ws_root_sfc->base.base.height;
+    vert_coords[2] = ws_root_sfc->base.base.width;
+    vert_coords[3] = ws_root_sfc->base.base.height;
+    vert_coords[8] = vert_coords[4] = ws_root_sfc->base.base.width;
+    vert_coords[9] = vert_coords[5] = 0;
+    vert_coords[10] = 0;
+    vert_coords[11] = 0;
+
+    tex_coords[6] = tex_coords[0] = 0;
+    tex_coords[7] =tex_coords[1] = 0;
+    tex_coords[2] = 1;
+    tex_coords[3] = 0;
+    tex_coords[8] = tex_coords[4] = 1;
+    tex_coords[9] = tex_coords[5] = 1;
+    tex_coords[10] = 0;
+    tex_coords[11] = 1;
+
+    if (!bottom) {
         /*
-         * If root surface is not scanout then we must render
-         * it.
+         * Root surface has planes beneath it, turn on blending.
+         *
+         * Note that we DON'T check for alpha on root surface, i.e.:
+         * (surface->format == vigsp_surface_bgra8888)
+         * The reasons are:
+         * + X.Org doesn't allow having 32 depths, i.e. only bpp can
+         *   be 32, depth must be <= 24, i.e. X.Org is not underlay-aware,
+         *   but that doesn't mean we can't have them with X.Org
+         * + Since we DO have something beneath the root surface that means
+         *   root surface just got to have alpha, otherwise user won't be
+         *   able to see that "something", i.e. specifying alpha in root
+         *   surface format is not that necessary in this case
          */
-
-        vert_coords[6] = vert_coords[0] = 0;
-        vert_coords[7] = vert_coords[1] = ws_root_sfc->base.base.height;
-        vert_coords[2] = ws_root_sfc->base.base.width;
-        vert_coords[3] = ws_root_sfc->base.base.height;
-        vert_coords[8] = vert_coords[4] = ws_root_sfc->base.base.width;
-        vert_coords[9] = vert_coords[5] = 0;
-        vert_coords[10] = 0;
-        vert_coords[11] = 0;
-
-        tex_coords[6] = tex_coords[0] = 0;
-        tex_coords[7] =tex_coords[1] = 0;
-        tex_coords[2] = 1;
-        tex_coords[3] = 0;
-        tex_coords[8] = tex_coords[4] = 1;
-        tex_coords[9] = tex_coords[5] = 1;
-        tex_coords[10] = 0;
-        tex_coords[11] = 1;
-
-        gl_backend->BindTexture(GL_TEXTURE_2D, ws_root_sfc->tex);
-
-        vigs_gl_draw_tex_prog(gl_backend, 6);
-    }
-
-    /*
-     * Sort planes, only 2 of them now, don't bother...
-     */
-
-    assert(VIGS_MAX_PLANES == 2);
-
-    if (planes[0].z_pos <= planes[1].z_pos) {
-        sorted_planes[0] = &planes[0];
-        sorted_planes[1] = &planes[1];
+        gl_backend->Enable(GL_BLEND);
+        gl_backend->BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     } else {
-        sorted_planes[0] = &planes[1];
-        sorted_planes[1] = &planes[0];
+        gl_backend->Disable(GL_BLEND);
     }
 
-    /*
-     * Now render planes, respect z-order.
-     */
+    gl_backend->BindTexture(GL_TEXTURE_2D, ws_root_sfc->tex);
 
-    for (i = 0; i < VIGS_MAX_PLANES; ++i) {
-        const struct vigs_plane *plane = sorted_planes[i];
-        struct vigs_gl_surface *gl_sfc;
-        struct vigs_winsys_gl_surface *ws_sfc;
-        GLfloat src_w, src_h;
+    vigs_gl_draw_tex_prog(gl_backend, 6);
 
-        if (!plane->sfc) {
-            continue;
-        }
+    bottom = false;
 
-        gl_sfc = (struct vigs_gl_surface*)plane->sfc;
-        ws_sfc = get_ws_sfc(gl_sfc);
-
-        src_w = ws_sfc->base.base.width;
-        src_h = ws_sfc->base.base.height;
-
-        vert_coords[6] = vert_coords[0] = plane->dst_x;
-        vert_coords[7] = vert_coords[1] = plane->dst_y;
-        vert_coords[2] = plane->dst_x + (int)plane->dst_size.w;
-        vert_coords[3] = plane->dst_y;
-        vert_coords[8] = vert_coords[4] = plane->dst_x + (int)plane->dst_size.w;
-        vert_coords[9] = vert_coords[5] = plane->dst_y + (int)plane->dst_size.h;
-        vert_coords[10] = plane->dst_x;
-        vert_coords[11] = plane->dst_y + (int)plane->dst_size.h;
-
-        tex_coords[6] = tex_coords[0] = (GLfloat)plane->src_rect.pos.x / src_w;
-        tex_coords[7] = tex_coords[1] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
-        tex_coords[2] = (GLfloat)(plane->src_rect.pos.x + plane->src_rect.size.w) / src_w;
-        tex_coords[3] = (GLfloat)(src_h - plane->src_rect.pos.y) / src_h;
-        tex_coords[8] = tex_coords[4] = (GLfloat)(plane->src_rect.pos.x + plane->src_rect.size.w) / src_w;
-        tex_coords[9] = tex_coords[5] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
-        tex_coords[10] = (GLfloat)plane->src_rect.pos.x / src_w;
-        tex_coords[11] = (GLfloat)(src_h - (plane->src_rect.pos.y + plane->src_rect.size.h)) / src_h;
-
-        gl_backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
-
-        vigs_gl_draw_tex_prog(gl_backend, 6);
-    }
+    vigs_gl_backend_composite_planes(gl_backend,
+                                     sorted_planes,
+                                     true,
+                                     bottom,
+                                     gl_root_sfc->ortho);
 
     /*
      * Now schedule asynchronous glReadPixels.
@@ -1555,6 +2108,74 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     gl_backend->color_prog_vertCoord_loc = gl_backend->GetAttribLocation(gl_backend->color_prog_id, "vertCoord");
     gl_backend->color_prog_color_loc = gl_backend->GetUniformLocation(gl_backend->color_prog_id, "color");
 
+    gl_backend->nv21_prog_vs_id = vigs_gl_create_shader(gl_backend,
+        (gl_backend->is_gl_2 ? g_vs_nv21_source_gl2 : g_vs_nv21_source_gl3),
+        GL_VERTEX_SHADER);
+
+    if (!gl_backend->nv21_prog_vs_id) {
+        goto fail;
+    }
+
+    gl_backend->nv21_prog_fs_id = vigs_gl_create_shader(gl_backend,
+        (gl_backend->is_gl_2 ? g_fs_nv21_source_gl2 : g_fs_nv21_source_gl3),
+        GL_FRAGMENT_SHADER);
+
+    if (!gl_backend->nv21_prog_fs_id) {
+        goto fail;
+    }
+
+    gl_backend->nv21_prog_id = vigs_gl_create_program(gl_backend,
+                                                      gl_backend->nv21_prog_vs_id,
+                                                      gl_backend->nv21_prog_fs_id);
+
+    if (!gl_backend->nv21_prog_id) {
+        goto fail;
+    }
+
+    gl_backend->nv21_prog_proj_loc = gl_backend->GetUniformLocation(gl_backend->nv21_prog_id, "proj");
+    gl_backend->nv21_prog_vertCoord_loc = gl_backend->GetAttribLocation(gl_backend->nv21_prog_id, "vertCoord");
+    gl_backend->nv21_prog_texCoord_loc = gl_backend->GetAttribLocation(gl_backend->nv21_prog_id, "texCoord");
+    gl_backend->nv21_prog_size_loc = gl_backend->GetUniformLocation(gl_backend->nv21_prog_id, "size");
+    gl_backend->nv21_prog_ytexSize_loc = gl_backend->GetUniformLocation(gl_backend->nv21_prog_id, "ytexSize");
+    gl_backend->nv21_prog_ctexSize_loc = gl_backend->GetUniformLocation(gl_backend->nv21_prog_id, "ctexSize");
+    gl_backend->nv21_prog_ytex_loc = gl_backend->GetUniformLocation(gl_backend->nv21_prog_id, "ytex");
+    gl_backend->nv21_prog_ctex_loc = gl_backend->GetUniformLocation(gl_backend->nv21_prog_id, "ctex");
+
+    gl_backend->yuv420_prog_vs_id = vigs_gl_create_shader(gl_backend,
+        (gl_backend->is_gl_2 ? g_vs_yuv420_source_gl2 : g_vs_yuv420_source_gl3),
+        GL_VERTEX_SHADER);
+
+    if (!gl_backend->yuv420_prog_vs_id) {
+        goto fail;
+    }
+
+    gl_backend->yuv420_prog_fs_id = vigs_gl_create_shader(gl_backend,
+        (gl_backend->is_gl_2 ? g_fs_yuv420_source_gl2 : g_fs_yuv420_source_gl3),
+        GL_FRAGMENT_SHADER);
+
+    if (!gl_backend->yuv420_prog_fs_id) {
+        goto fail;
+    }
+
+    gl_backend->yuv420_prog_id = vigs_gl_create_program(gl_backend,
+                                                        gl_backend->yuv420_prog_vs_id,
+                                                        gl_backend->yuv420_prog_fs_id);
+
+    if (!gl_backend->yuv420_prog_id) {
+        goto fail;
+    }
+
+    gl_backend->yuv420_prog_proj_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "proj");
+    gl_backend->yuv420_prog_vertCoord_loc = gl_backend->GetAttribLocation(gl_backend->yuv420_prog_id, "vertCoord");
+    gl_backend->yuv420_prog_texCoord_loc = gl_backend->GetAttribLocation(gl_backend->yuv420_prog_id, "texCoord");
+    gl_backend->yuv420_prog_size_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "size");
+    gl_backend->yuv420_prog_ytexSize_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "ytexSize");
+    gl_backend->yuv420_prog_utexSize_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "utexSize");
+    gl_backend->yuv420_prog_vtexSize_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "vtexSize");
+    gl_backend->yuv420_prog_ytex_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "ytex");
+    gl_backend->yuv420_prog_utex_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "utex");
+    gl_backend->yuv420_prog_vtex_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "vtex");
+
     gl_backend->GenBuffers(1, &gl_backend->vbo);
 
     if (!gl_backend->vbo) {
@@ -1563,6 +2184,15 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     }
 
     gl_backend->BindBuffer(GL_ARRAY_BUFFER, gl_backend->vbo);
+
+    gl_backend->UseProgram(gl_backend->nv21_prog_id);
+    gl_backend->Uniform1i(gl_backend->nv21_prog_ytex_loc, 0);
+    gl_backend->Uniform1i(gl_backend->nv21_prog_ctex_loc, 1);
+
+    gl_backend->UseProgram(gl_backend->yuv420_prog_id);
+    gl_backend->Uniform1i(gl_backend->yuv420_prog_ytex_loc, 0);
+    gl_backend->Uniform1i(gl_backend->yuv420_prog_utex_loc, 1);
+    gl_backend->Uniform1i(gl_backend->yuv420_prog_vtex_loc, 2);
 
     gl_backend->UseProgram(gl_backend->tex_prog_id);
     gl_backend->cur_prog_id = gl_backend->tex_prog_id;
@@ -1604,6 +2234,20 @@ void vigs_gl_backend_cleanup(struct vigs_gl_backend *gl_backend)
     if (gl_backend->make_current(gl_backend, true)) {
         gl_backend->DeleteBuffers(1, &gl_backend->pbo);
         gl_backend->DeleteBuffers(1, &gl_backend->vbo);
+        gl_backend->DetachShader(gl_backend->yuv420_prog_id,
+                                 gl_backend->yuv420_prog_vs_id);
+        gl_backend->DetachShader(gl_backend->yuv420_prog_id,
+                                 gl_backend->yuv420_prog_fs_id);
+        gl_backend->DeleteShader(gl_backend->yuv420_prog_vs_id);
+        gl_backend->DeleteShader(gl_backend->yuv420_prog_fs_id);
+        gl_backend->DeleteProgram(gl_backend->yuv420_prog_id);
+        gl_backend->DetachShader(gl_backend->nv21_prog_id,
+                                 gl_backend->nv21_prog_vs_id);
+        gl_backend->DetachShader(gl_backend->nv21_prog_id,
+                                 gl_backend->nv21_prog_fs_id);
+        gl_backend->DeleteShader(gl_backend->nv21_prog_vs_id);
+        gl_backend->DeleteShader(gl_backend->nv21_prog_fs_id);
+        gl_backend->DeleteProgram(gl_backend->nv21_prog_id);
         gl_backend->DetachShader(gl_backend->color_prog_id,
                                  gl_backend->color_prog_vs_id);
         gl_backend->DetachShader(gl_backend->color_prog_id,
