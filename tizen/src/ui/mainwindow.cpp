@@ -81,6 +81,9 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
     skinView = NULL;
     display = NULL;
 
+    captureRequestHandler = NULL;
+    captureRequestData = NULL;
+
     /* windowing */
     setWindowTitle("Emulator");
     setWindowIcon(QIcon(QPixmap(":/icons/emulator_icon.ico")));
@@ -321,6 +324,45 @@ void MainWindow::scale(int scale)
     display->scale(getUIState()->mainFormScale);
 
     adjustSize();
+}
+
+void MainWindow::capture(void)
+{
+    qDebug("window screen capture: handler(%p), data(%p)",
+           captureRequestHandler, captureRequestData);
+
+    if (captureRequestHandler && captureRequestData) {
+        captureRequestHandler(captureRequestData);
+    }
+}
+
+void MainWindow::setCaptureRequestHandler(void *data, void (*handler)(void *))
+{
+    captureRequestHandler = handler;
+    captureRequestData = data;
+}
+
+void MainWindow::unsetCaptureRequestHandler(void *data)
+{
+    captureRequestHandler = NULL;
+    captureRequestData = NULL;
+}
+
+void MainWindow::processCaptured(bool captured, void *pixels,
+                                 int width, int height)
+{
+    qDebug("window process captured: %d %p[%dx%d]",
+           captured, pixels, width, height);
+
+    if (captured) {
+        /* TODO Perform what is needed here */
+        QString path("/tmp/screenshot.png");
+        QImage image = QImage((uchar *)pixels, width, height,
+                              QImage::Format_RGB32);
+        bool saved = image.save(path, "PNG");
+
+        qDebug() << path << " " << saved;
+    }
 }
 
 void MainWindow::setTopMost(bool on)

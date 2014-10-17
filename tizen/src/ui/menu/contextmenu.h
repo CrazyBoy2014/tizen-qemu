@@ -69,6 +69,7 @@ public slots:
     void slotCloseCon();
     void slotShell();
     void slotControlPanel();
+    void slotScreenshot();
     void slotHostKeyboard(bool on);
     void slotAbout();
     void slotForceClose();

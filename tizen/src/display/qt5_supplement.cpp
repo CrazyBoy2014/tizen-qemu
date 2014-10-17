@@ -55,6 +55,9 @@ QApplication *qt5App = NULL;
 static int argc = 0;
 static char *argv[0];
 
+static void *captureRequestListener;
+static void (*captureRequestHandler)(void *);
+
 static MainWindow *mainwindow;
 static UIInformation *uiInfo;
 
@@ -173,6 +176,7 @@ void qt5_gui_init(void)
     qDebug("start!");
 
     mainwindow = new MainWindow(uiInfo);
+    mainwindow->setCaptureRequestHandler(captureRequestListener, captureRequestHandler);
 
     /* position */
     QRect hostBounds = UIUtil::getHostScreenBounds();
@@ -286,6 +290,33 @@ void qt5_switch_internal(void)
 void qt5_refresh_internal(void)
 {
     qt5App->processEvents();
+}
+
+void qt5_register_capture_request_listener(void *listener, void (*handler)(void *))
+{
+    if (mainwindow) {
+        mainwindow->setCaptureRequestHandler(listener, handler);
+    }
+
+    captureRequestListener = listener;
+    captureRequestHandler = handler;
+}
+
+void qt5_unregister_capture_request_listener(void *listener)
+{
+    if (mainwindow) {
+        mainwindow->unsetCaptureRequestHandler(listener);
+    }
+
+    captureRequestListener = NULL;
+    captureRequestHandler = NULL;
+}
+
+void qt5_process_captured(bool captured, void *pixels, int width, int height)
+{
+    if (mainwindow) {
+        mainwindow->processCaptured(captured, pixels, width, height);
+    }
 }
 
 void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)

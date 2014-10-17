@@ -38,6 +38,12 @@ extern QApplication *qt5App;
 extern QOpenGLContext *qt5GLContext;
 extern QSurfaceFormat qt5GLFormat;
 
+extern void qt5_register_capture_request_listener(void *listener,
+                                                  void (*handler)(void *));
+extern void qt5_unregister_capture_request_listener(void *listener);
+extern void qt5_process_captured(bool captured, void *pixels,
+                                 int width, int height);
+
 bool vigs_qt5_enabled(void)
 {
     return qt5App != NULL;
@@ -142,16 +148,16 @@ void *vigs_qt5_gl_context_create(bool is_gl2)
 void vigs_qt5_register_capture_request_listener(void *listener,
                                                 void (*handler)(void *))
 {
-    /* TODO implement: mainwin->register() */
+    qt5_register_capture_request_listener(listener, handler);
 }
 
 void vigs_qt5_unregister_capture_request_listener(void *listener)
 {
-    /* TODO implement: mainwin->unregister() */
+    qt5_unregister_capture_request_listener(listener);
 }
 
 void vigs_qt5_process_captured(bool captured, void *pixels,
                                int width, int height)
 {
-    /* TODO implement: mainwin->process() */
+    qt5_process_captured(captured, pixels, width, height);
 }

@@ -181,12 +181,10 @@ void ContextMenu::createItems() {
     /* = Advanced menu = */
     QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Ad&vanced");
 
-#if 0
     /* Advanced > Screen Shot menu */
     action = advancedMenu->addAction("Screen Shot");
     action->setIcon(QIcon(QPixmap(":/icons/screen_shot.png")));
-    // TODO:
-#endif
+    connect(action, SIGNAL(triggered()), this, SLOT(slotScreenshot()));
 
     /* = Host Keyboard menu = */
     QMenu *keyboardMenu = advancedMenu->addMenu(
@@ -466,6 +464,13 @@ void ContextMenu::slotControlPanel()
 
         return;
     }
+}
+
+void ContextMenu::slotScreenshot()
+{
+    qDebug("screenshot");
+
+    parent->capture();
 }
 
 void ContextMenu::slotHostKeyboard(bool on)

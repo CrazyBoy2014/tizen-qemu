@@ -76,6 +76,10 @@ public:
     UIState *getUIState(void);
     void rotate(int angle);
     void scale(int scale);
+    void capture(void);
+    void setCaptureRequestHandler(void *data, void (*handler)(void *));
+    void unsetCaptureRequestHandler(void *data);
+    void processCaptured(bool captured, void *pixels, int width, int height);
     void setTopMost(bool on);
     DockingController *getDockingCon();
     FloatingController *getFloatingCon();
@@ -107,6 +111,9 @@ private:
 
     QThread *swapperThread;
     DisplaySwapper *swapper;
+
+    void (*captureRequestHandler)(void *data);
+    void *captureRequestData;
 };
 
 #endif // MAINWINDOW_H
