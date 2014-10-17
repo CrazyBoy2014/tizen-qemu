@@ -531,11 +531,7 @@ static bool injector_req_handle(char* cat, type_action action)
                 break;
             case 3:
                 do_hotplug(DETACH_HDS, NULL, 0);
-                if (!is_hds_attached()) {
-                    make_send_device_ntf(cat, MSG_GROUP_HDS, 5, NULL);
-                } else {
-                    make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
-                }
+                make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
                 break;
             case 4:
                 make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
@@ -545,8 +541,6 @@ static bool injector_req_handle(char* cat, type_action action)
                 break;
         }
         return true;
-    } else {
-        ERR("unknown command: %s.\n", cat);
     }
 
     return false;
