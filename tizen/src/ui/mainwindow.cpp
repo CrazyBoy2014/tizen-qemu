@@ -43,10 +43,9 @@ QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
 
 DisplaySwapper::DisplaySwapper(QGLContext* context, QObject* parent)
-: QObject(parent),
-  context(context),
-  terminating(false)
+    : QObject(parent), context(context), terminating(false)
 {
+    /* do nothing */
 }
 
 void DisplaySwapper::display()
