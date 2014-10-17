@@ -342,16 +342,12 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
     } else if (group == 100 && action == 1) {
         INFO("try attach with is_hds_attached : %d\n", is_hds_attached());
         if (data != NULL && !is_hds_attached()) {
-            do_hotplug(ATTACH_HDS, data, strlen(data) + 1);
-            if (!is_hds_attached()) {
-                ERR("failed to attach");
-                make_send_device_ntf(cmd, 100, 2, NULL);
-            } else {
-                memset(hds_path, 0, sizeof(hds_path));
-                memcpy(hds_path, data, sizeof(hds_path) - 1);
-                INFO("send emuld to mount.\n");
-                send_msg_to_guest(ccli, cmd, group, action, data, strlen(data));
-            }
+            LOG_INFO("do attach : %s\n", hds_path);
+            memset(hds_path, 0, sizeof(hds_path));
+            memcpy(hds_path, data, sizeof(hds_path) - 1);
+            do_hotplug(ATTACH_HDS, hds_path, strlen(hds_path) + 1);
+            INFO("send emuld to mount.\n");
+            send_msg_to_guest(ccli, cmd, group, action, data, strlen(data));
         } else {
             make_send_device_ntf(cmd, 100, 2, NULL);
         }

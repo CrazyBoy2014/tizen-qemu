@@ -47,6 +47,10 @@
 
 #define FS_MOUNT_TAG                "fileshare"
 
+#include "debug_ch.h"
+
+MULTI_DEBUG_CHANNEL(qemu, hotplug);
+
 struct maru_device_hotplug {
     EventNotifier notifier;
 
@@ -164,6 +168,8 @@ static bool do_hds_attach(const char * const file)
         return false;
     }
 
+    LOG_INFO("do_hds_attach - data: %s\n", file);
+
     qemu_opt_set(fsdev, "fsdriver", "local");
     qemu_opt_set(fsdev, "path", file);
     qemu_opt_set(fsdev, "security_model", "none");
@@ -212,7 +218,7 @@ static bool do_hds_detach(void)
 
 void do_hotplug(int command, void *opaque, size_t size)
 {
-    if (command == ATTACH_SDCARD) {
+    if (opaque != NULL && size > 0) {
         state->opaque = g_malloc(size);
         memcpy(state->opaque, opaque, size);
     }
@@ -234,7 +240,6 @@ static void device_hotplug_handler(EventNotifier *e)
         break;
     case ATTACH_SDCARD:
         do_sdcard_attach(state->opaque);
-        g_free(state->opaque);
         break;
     case DETACH_SDCARD:
         do_sdcard_detach();
@@ -247,6 +252,11 @@ static void device_hotplug_handler(EventNotifier *e)
         break;
     default:
         break;
+    }
+
+    if (state->opaque != NULL) {
+        g_free(state->opaque);
+        state->opaque = NULL;
     }
 }
 
