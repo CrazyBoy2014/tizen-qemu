@@ -54,10 +54,6 @@ MULTI_DEBUG_CHANNEL (emulator, osutil);
 static HANDLE g_hMapFile;
 static char *g_pBuf;
 
-
-static qemu_timeval tv = { 0, 0 };
-static time_t ti;
-static char buf_time[64];
 extern char tizen_target_img_path[];
 static char g_sdcard[256] = {0,};
 
@@ -387,10 +383,6 @@ void get_host_proxy_os(char *http_proxy, char *https_proxy, char *ftp_proxy, cha
             strcpy(ftp_proxy, p);
             strcpy(socks_proxy, p);
         }
-    }
-    else {
-        INFO("proxy is null\n");
-        return;
     }
     free(real_proxy);
     free(proxyserver);
