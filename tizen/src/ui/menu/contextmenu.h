@@ -66,6 +66,7 @@ public slots:
     void slotRotate(int angle);
     void slotScale(int scale);
     void slotController(int index);
+    void slotCloseCon();
     void slotShell();
     void slotControlPanel();
     void slotHostKeyboard(bool on);

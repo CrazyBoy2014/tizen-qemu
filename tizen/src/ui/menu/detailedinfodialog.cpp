@@ -83,7 +83,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
 
     item = new QTableWidgetItem("Ram Size");
     infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem(get_emul_ram_size());
+    item = new QTableWidgetItem(QString(get_emul_ram_size()) + " MB");
     infoTable->setItem(index++, 1, item);
 
     item = new QTableWidgetItem("Display Resolution");

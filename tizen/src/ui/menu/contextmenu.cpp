@@ -159,6 +159,12 @@ void ContextMenu::createItems() {
         controllerMapper = new QSignalMapper(this);
         connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
 
+        action = controllerMenu->addAction("None");
+        action->setActionGroup(controllerGroup);
+        action->setCheckable(true);
+        action->setChecked(true);
+        connect(action, SIGNAL(triggered()), this, SLOT(slotCloseCon()));
+
         for (int i = 0; i < win->uiInfo->conFormList.count(); i++) {
             action = controllerMenu->addAction(win->uiInfo->conFormList.at(i)->name);
             action->setActionGroup(controllerGroup);
@@ -313,6 +319,14 @@ void ContextMenu::slotController(int index)
 
     parent->openController(index,
         parent->getUIState()->conState.recentlyDockPos);
+}
+
+void ContextMenu::slotCloseCon()
+{
+    qDebug("controller : None");
+
+    parent->closeController();
+    parent->getUIState()->conState.conFormIndex = -1;
 }
 
 void ContextMenu::slotShell()
