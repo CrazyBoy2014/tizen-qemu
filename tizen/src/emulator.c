@@ -245,10 +245,33 @@ static void prepare_opengl_acceleration(gchar * const kernel_cmdline)
     if (enable_yagl) {
         capability_check_gl = check_gl();
 
-        if (capability_check_gl != 0) {
+        if (capability_check_gl == 1) {
             enable_yagl = 0;
-            LOG_INFO("<WARNING> GL acceleration was disabled due to the fail of GL check!\n");
+            LOG_INFO("<WARNING> GL acceleration was disabled "
+                     "due to the fail of GL check!\n");
+#ifndef CONFIG_LINUX
         }
+#else
+        } else if (capability_check_gl == 2) {
+            int ret = 0;
+            gchar *cmd = NULL;
+            char exec_cmd[] = "zenity --error --no-wrap --text=";
+            char err_msg[] =
+                 "\"You are using invalid graphic card driver for "
+                 "the emulator.\n"
+                 "You have to use the lastest vendor-provided graphic "
+                 "card driver.\n\nFor more information, see under ubuntu"
+                 " driver help page.\n"
+                 "https://help.ubuntu.com/community/BinaryDriverHowto/\"";
+            int cmd_len = strlen(exec_cmd) + strlen(err_msg);
+            cmd = g_malloc0(cmd_len);
+            snprintf(cmd, cmd_len + 1, "%s%s", exec_cmd, err_msg);
+            ret = system(cmd);
+            LOG_SEVERE("%s\nzenity return=%d\n", err_msg, ret);
+            g_free(cmd);
+            exit(-1);
+        }
+#endif
     }
 
     gchar * const tmp_str = g_strdup_printf(" yagl=%d", enable_yagl);
