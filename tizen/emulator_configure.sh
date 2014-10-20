@@ -221,7 +221,6 @@ exec ./configure \
  --extra-ldflags=-Wl,--large-address-aware \
  --extra-ldflags=-Wl,--export-all-symbols \
  --cc=gcc \
- --disable-coroutine-pool \
  --audio-drv-list=winwave \
  --enable-hax \
  --disable-vnc \
