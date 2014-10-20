@@ -57,3 +57,29 @@ else
 fi
 
 rm ${TMP_FILE}
+
+# run check-gl and show pop-up if using gallium driver.
+CHECK_GL_CMD=${TIZEN_SDK_INSTALL_PATH}/tools/emulator/bin/check-gl
+
+showGraphicDriverWarning()
+{
+        zenity --error --no-wrap --text="
+You are using invalid graphic card driver for
+the emulator.
+You have to use the latest vendor-provided graphic
+card driver. For more information, see under ubuntu
+driver help page.
+https://help.ubuntu.com/community/BinaryDriverHowto/ "
+}
+
+$CHECK_GL_CMD
+RET=$?
+echo "check_gl return : $RET"
+if [ "$RET" = "0" ] ; then
+        echo "check-gl ... OK."
+elif [ "$RET" = "2" ] ; then
+        # show warning dialog
+        echo "check-gl ... fail."
+        showGraphicDriverWarning
+fi
+k
