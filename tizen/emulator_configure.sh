@@ -218,7 +218,6 @@ exec ./configure \
  --extra-cflags=-Wno-error=redundant-decls \
  --extra-ldflags=-Wl,--large-address-aware \
  --cc=gcc \
- --disable-coroutine-pool \
  --audio-drv-list=winwave \
  --enable-hax \
  --disable-vnc \
