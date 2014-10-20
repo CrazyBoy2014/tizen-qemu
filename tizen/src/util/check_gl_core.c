@@ -76,7 +76,11 @@ static const GLubyte *(GLAPIENTRY *get_stringi)(GLenum, GLuint);
 static void (GLAPIENTRY *get_integerv)(GLenum, GLint*);
 static void (GLAPIENTRY *dummy)(void);
 
+#if defined(__linux__) && !defined(__APPLE__)
+static struct gl_context *check_gl_version(gl_version version, int *isGallium)
+#else
 static struct gl_context *check_gl_version(gl_version version)
+#endif
 {
     struct gl_context *ctx = NULL;
     int hw = 1;
@@ -115,6 +119,14 @@ static struct gl_context *check_gl_version(gl_version version)
     check_gl_log(gl_info, "+ GL_RENDERER = %s", (const char*)get_string(GL_RENDERER));
     check_gl_log(gl_info, "+ GL_VERSION = %s", (const char*)get_string(GL_VERSION));
 
+#if defined(__linux__) && !defined(__APPLE__)
+    if ((strstr((const char *)get_string(GL_RENDERER), "Gallium") != NULL)) {
+        *isGallium = 1;
+    } else {
+        *isGallium = 0;
+    }
+#endif
+
     if (!hw) {
         check_gl_context_destroy(ctx);
         ctx = NULL;
@@ -145,6 +157,11 @@ int check_gl(void)
     int have_es3 = 0;
     int have_es3_compatibility = 0;
     int have_es1 = 0;
+#if defined(__linux__) && !defined(__APPLE__)
+    int isGallium_2 = 0;
+    int isGallium_3_1 = 0;
+    int isGallium_3_2 = 0;
+#endif
 
     if (!check_gl_init()) {
         return 1;
@@ -156,9 +173,21 @@ int check_gl(void)
         goto out;
     }
 
+#if defined(__linux__) && !defined(__APPLE__)
+    ctx_2 = check_gl_version(gl_2, &isGallium_2);
+    ctx_3_1 = check_gl_version(gl_3_1, &isGallium_3_1);
+    ctx_3_2 = check_gl_version(gl_3_2, &isGallium_3_2);
+
+    if (isGallium_2 || isGallium_3_1 || isGallium_3_2) {
+        check_gl_log(gl_error, "Host has Gallium GL driver!");
+        res = 2;
+        goto out;
+    }
+#else
     ctx_2 = check_gl_version(gl_2);
     ctx_3_1 = check_gl_version(gl_3_1);
     ctx_3_2 = check_gl_version(gl_3_2);
+#endif
 
     if (!ctx_2 && !ctx_3_1 && !ctx_3_2) {
         check_gl_log(gl_info, "Host does not have hardware GL acceleration!");
