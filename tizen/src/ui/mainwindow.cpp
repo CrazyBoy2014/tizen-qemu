@@ -349,19 +349,21 @@ void MainWindow::unsetCaptureRequestHandler(void *data)
 }
 
 void MainWindow::processCaptured(bool captured, void *pixels,
-                                 int width, int height)
+        int width, int height)
 {
     qDebug("window process captured: %d %p[%dx%d]",
-           captured, pixels, width, height);
+            captured, pixels, width, height);
 
     if (captured) {
-        /* TODO Perform what is needed here */
-        QString path("/tmp/screenshot.png");
         QImage image = QImage((uchar *)pixels, width, height,
                               QImage::Format_RGB32);
-        bool saved = image.save(path, "PNG");
+        QPixmap pixmap = QPixmap::fromImage(image); /* deep copy the data */
 
-        qDebug() << path << " " << saved;
+        QMetaObject::invokeMethod(popupMenu, "slotShowScreenshot",
+                                  Qt::QueuedConnection,
+                                  Q_ARG(QPixmap, pixmap));
+
+        qDebug("Image saved: %p", pixels);
     }
 }
 

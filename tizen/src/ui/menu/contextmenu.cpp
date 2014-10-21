@@ -45,6 +45,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->parent = (MainWindow *)parent;
     this->infoDialog = NULL;
     this->aboutDialog = NULL;
+    this->screenshotDialog = NULL;
     this->vmName = ((MainWindow *)parent)->uiInfo->vmName + " : "
         + QString::number(get_device_serial_number());
 
@@ -182,7 +183,7 @@ void ContextMenu::createItems() {
     /* Advanced > Screen Shot menu */
     action = advancedMenu->addAction("Screen Shot");
     action->setIcon(QIcon(QPixmap(":/icons/screen_shot.png")));
-    connect(action, SIGNAL(triggered()), this, SLOT(slotScreenshot()));
+    connect(action, SIGNAL(triggered()), this, SLOT(slotRequestScreenshot()));
 
     /* = Host Keyboard menu = */
     QMenu *keyboardMenu = advancedMenu->addMenu(
@@ -468,11 +469,23 @@ void ContextMenu::slotControlPanel()
     }
 }
 
-void ContextMenu::slotScreenshot()
+void ContextMenu::slotRequestScreenshot()
 {
-    qDebug("screenshot");
+    qDebug("request screenshot");
 
     parent->capture();
+}
+
+void ContextMenu::slotShowScreenshot(const QPixmap &screenshot)
+{
+    qDebug("show screenshot");
+
+    if (screenshotDialog == NULL) {
+        screenshotDialog = new Screenshot(this, screenshot);
+    }
+
+    screenshotDialog->refresh(screenshot);
+    screenshotDialog->show();
 }
 
 void ContextMenu::slotHostKeyboard(bool on)

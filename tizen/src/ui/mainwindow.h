@@ -108,7 +108,6 @@ private:
     SkinView* skinView;
     DisplayBase *display;
     ContextMenu *popupMenu;
-
     QThread *swapperThread;
     DisplaySwapper *swapper;
 

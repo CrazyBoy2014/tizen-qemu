@@ -35,6 +35,7 @@
 
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
+#include "screenshot.h"
 
 class MainWindow;
 
@@ -57,6 +58,7 @@ public:
     QSignalMapper *getRotateMapper();
     QSignalMapper *getScaleMapper();
     QSignalMapper *getControllerMapper();
+    Screenshot *screenshotDialog;
 
 signals:
 
@@ -69,7 +71,8 @@ public slots:
     void slotCloseCon();
     void slotShell();
     void slotControlPanel();
-    void slotScreenshot();
+    void slotRequestScreenshot();
+    void slotShowScreenshot(const QPixmap &);
     void slotHostKeyboard(bool on);
     void slotAbout();
     void slotForceClose();
