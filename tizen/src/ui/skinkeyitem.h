@@ -32,6 +32,7 @@
 
 #include <QGraphicsRectItem>
 #include <QPainter>
+#include <QTimer>
 
 #include "hardwarekey.h"
 
@@ -40,18 +41,24 @@ extern "C" {
 #include "emul_state.h"
 }
 
-class SkinKeyItem : public QGraphicsRectItem
+#define LONGPRESS_KEYCODE (-999)
+
+class SkinKeyItem : public QObject, public QGraphicsRectItem
 {
+    Q_OBJECT
+
 public:
     SkinKeyItem(QImage pressedImg, HardwareKey *key, QGraphicsItem *parent = 0);
     ~SkinKeyItem();
 
     HardwareKey *key;
     QImage pressedImg;
+    QTimer *longPressTimer;
 
 signals:
 
 public slots:
+    void longPressDetected();
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent *event);
