@@ -1247,7 +1247,6 @@ static bool codec_decode_video(MaruBrillCodecState *s, int ctx_id, void *data_bu
     avpkt.data = inbuf;
     avpkt.size = inbuf_size;
 
-
     avctx = CONTEXT(s, ctx_id).avctx;
     picture = CONTEXT(s, ctx_id).frame;
     if (!avctx) {
@@ -1633,6 +1632,10 @@ static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
         TRACE("encode_audio. no input buffer\n");
     }
 
+    av_init_packet(&avpkt);
+    avpkt.data = NULL;
+    avpkt.size = 0;
+
     avctx = CONTEXT(s, ctx_id).avctx;
     if (!avctx) {
         ERR("encode_audio. %d of Context is NULL\n", ctx_id);
@@ -1669,10 +1672,6 @@ static bool codec_encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_bu
                         resample_sample_fmt);
 
                 if (resample_frame) {
-                    av_init_packet(&avpkt);
-                    avpkt.data = NULL;
-                    avpkt.size = 0;
-
                     ret = avcodec_encode_audio2(avctx, &avpkt, (const AVFrame *)resample_frame, &got_pkt);
                     TRACE("encode audio. ret %d got_pkt %d avpkt.size %d frame_number %d\n",
                         ret, got_pkt, avpkt.size, avctx->frame_number);
