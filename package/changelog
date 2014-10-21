@@ -1,3 +1,6 @@
+* 2.0.35
+- Size up location buffer
+== Munkyu Im <munkyu.im@samsung.com> 2014-10-21
 * 2.0.34
 - source clean-up and remove redundant memory usage in codec device.
 - apply upstream qemu patch that adds noinline attribute to work around gcc bug.
