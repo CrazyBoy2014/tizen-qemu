@@ -143,13 +143,17 @@ int qemu_main(int argc, char **argv, char **envp);
 #define MAX_VIRTIO_CONSOLES 1
 #define MAX_SCLP_CONSOLES 1
 
-#ifdef CONFIG_MARU
-int skin_disabled = 0;
-extern int enable_yagl;
-extern int enable_spice;
+#ifdef CONFIG_YAGL
+static int enable_yagl = 0;
 static const char *yagl_backend = NULL;
+#endif
+#ifdef CONFIG_VIGS
 static int enable_vigs = 0;
 static char *vigs_backend = NULL;
+#endif
+#ifdef CONFIG_MARU
+int skin_disabled = 0;
+extern int enable_spice;
 #if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
 extern void websocket_init(void);
 extern void nodejs_init(void);
