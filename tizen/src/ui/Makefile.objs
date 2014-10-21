@@ -15,7 +15,7 @@ obj-$(CONFIG_QT) += hardwarekey.o
 obj-$(CONFIG_QT) += mainwindow.o moc_mainwindow.o
 obj-$(CONFIG_QT) += skinbezelitem.o
 obj-$(CONFIG_QT) += skincontrollerview.o
-obj-$(CONFIG_QT) += skinkeyitem.o
+obj-$(CONFIG_QT) += skinkeyitem.o moc_skinkeyitem.o
 obj-$(CONFIG_QT) += mainform.o
 obj-$(CONFIG_QT) += keyboardhelper.o
 obj-$(CONFIG_QT) += skinview.o
@@ -41,4 +41,7 @@ $(obj)/moc_displayswwidget.cpp: $(obj)/displayswwidget.h
 	moc $< -o $@
 $(obj)/moc_mainwindow.o: $(obj)/moc_mainwindow.cpp
 $(obj)/moc_mainwindow.cpp: $(obj)/mainwindow.h
+	moc $< -o $@
+$(obj)/moc_skinkeyitem.o: $(obj)/moc_skinkeyitem.cpp
+$(obj)/moc_skinkeyitem.cpp: $(obj)/skinkeyitem.h
 	moc $< -o $@
