@@ -81,4 +81,21 @@ static inline CodecPlugin *probe_plugin(void) {
     return NULL;
 }
 
+static inline bool check_av_hw_accel(enum AVCodecID id)
+{
+    AVHWAccel *av_hw = NULL;
+    bool is_exist = false;
+
+    av_hw = av_hwaccel_next(NULL);
+    while(av_hw) {
+        if (av_hw->id == id) {
+            is_exist = true;
+            break;
+        }
+        av_hw = av_hwaccel_next(av_hw);
+    }
+
+    return is_exist;
+}
+
 #endif //__MARU_BRILLCODEC_PLUGIN_H__
