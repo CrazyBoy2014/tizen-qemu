@@ -39,6 +39,7 @@
 #include "hardwarekey.h"
 #include "floatingcontroller.h"
 #include "ui/xml/emulatoruitype.h"
+#include "uiutil.h"
 
 extern "C" {
 #include "emul_state.h"
@@ -174,14 +175,27 @@ void qt5_gui_init(void)
     mainwindow = new MainWindow(uiInfo);
 
     /* position */
-    int xx = mruInfo.value(SKIN_PROPERTY_WINDOW_X).toInt();
-    int yy = mruInfo.value(SKIN_PROPERTY_WINDOW_Y).toInt();
-    qDebug("previous position value is (%d, %d)", xx, yy);
+    QRect hostBounds = UIUtil::getHostScreenBounds();
+    qDebug() << "host geometry : " << hostBounds;
 
-    if (xx == 0 && yy == 0) {
-        xx = yy = 80 + (uiInfo->basePort % 100);
+    int defaultValueX = hostBounds.x() - 1;
+    int defaultValueY = hostBounds.y() - 1;
+    int xx = mruInfo.value(SKIN_PROPERTY_WINDOW_X, defaultValueX).toInt();
+    int yy = mruInfo.value(SKIN_PROPERTY_WINDOW_Y, defaultValueY).toInt();
+
+    if (xx == defaultValueX || yy == defaultValueY) {
+        xx = yy = 80 + (uiInfo->basePort % 100); /* default position */
+    } else {
+        qDebug("previous position value : (%d, %d)", xx, yy);
+
+        xx = qMax(xx, hostBounds.x());
+        xx = qMin(xx, hostBounds.x() + hostBounds.width() - 100);
+        yy = qMax(yy, hostBounds.y());
+        yy = qMin(yy, hostBounds.y() + hostBounds.height() - 100);
     }
+
     mainwindow->move(xx, yy);
+    qDebug("current position value : (%d, %d)", xx, yy);
 
     bool onTop = mruInfo.value(SKIN_PROPERTY_WINDOW_TOPMOST).toBool();
     if (onTop == true) {
