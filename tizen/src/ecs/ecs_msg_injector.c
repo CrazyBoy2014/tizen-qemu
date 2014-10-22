@@ -38,6 +38,7 @@
 #include "emul_state.h"
 #include "ecs.h"
 #include "debug_ch.h"
+#include "util/osutil.h"
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
@@ -46,6 +47,45 @@ static int guest_connection = 0;
 
 extern QemuMutex mutex_location_data;
 static char location_data[MAX_INJECTOR_REQ_DATA];
+static void send_gen_injector_ntf(const char* cmd, int cmdlen, int grp, int act, char* on)
+{
+    int msglen = 0, datalen = 0;
+    type_length length  = 0;
+    type_group group = grp;
+    type_action action = act;
+
+    if (cmd == NULL || cmdlen > 10)
+        return;
+
+    if (on == NULL) {
+        msglen = 14;
+    } else {
+        datalen = strlen(on);
+        length  = (unsigned short)datalen;
+
+        msglen = datalen + 15;
+    }
+
+    char* status_msg = (char*) malloc(msglen);
+    if(!status_msg)
+        return;
+
+    memset(status_msg, 0, msglen);
+
+    memcpy(status_msg, cmd, cmdlen);
+    memcpy(status_msg + 10, &length, sizeof(unsigned short));
+    memcpy(status_msg + 12, &group, sizeof(unsigned char));
+    memcpy(status_msg + 13, &action, sizeof(unsigned char));
+
+    if (on != NULL) {
+        memcpy(status_msg + 14, on, datalen);
+    }
+
+    send_injector_ntf(status_msg, msglen);
+
+    if (status_msg)
+        free(status_msg);
+}
 
 static void msgproc_injector_ans(ECS_Client* ccli, const char* category, bool succeed)
 {
@@ -291,9 +331,42 @@ char *get_tizen_sdk_data_path(void)
     return get_old_tizen_sdk_data_path();
 }
 
-static void handle_sdcard(char* dataBuf, size_t dataLen)
-{
+static char* get_sdcard_img_path(char* sdcard_img_name, size_t dataLen) {
+    char* sdcard_img_path = NULL;
+    char* sdcard_path = NULL;
+    INFO("sdcard_img_name: %s, dataLen: %d\n", sdcard_img_name, dataLen);
+    sdcard_img_path = g_malloc(DEFAULTBUFLEN);
+    sdcard_path = get_emulator_sdcard_path();
+    INFO("1sdcard path: [%s]\n", sdcard_path);
+    if (sdcard_path) {
+        g_strlcpy(sdcard_img_path, sdcard_path, DEFAULTBUFLEN);
+        INFO("1sdcard img path: [%s]\n", sdcard_img_path);
 
+        /* emulator_sdcard_img_path + sdcard img name */
+        if (dataLen > 3 && sdcard_img_name != NULL) {
+            char* pLinechange = strchr(sdcard_img_name, '\n');
+            if(pLinechange != NULL){
+                sdcard_img_name = g_strndup(sdcard_img_name, pLinechange - sdcard_img_name);
+                INFO("1sdcard_img_name: %s, dataLen: %d\n", sdcard_img_name, dataLen);
+            }
+
+            g_strlcat(sdcard_img_path, sdcard_img_name, DEFAULTBUFLEN);
+            INFO("sdcard img path: [%s]\n", sdcard_img_path);
+
+            /*if using strndup than free string*/
+            if (pLinechange != NULL && sdcard_img_name!= NULL) {
+                free(sdcard_img_name);
+            }
+        }
+        g_free(sdcard_path);
+        return sdcard_img_path;
+    }
+    return NULL;
+}
+
+static int handle_sdcard(char* dataBuf, size_t dataLen)
+{
+    int err_no = 0;
     char ret = 0;
 
     if (dataBuf != NULL){
@@ -301,57 +374,48 @@ static void handle_sdcard(char* dataBuf, size_t dataLen)
 
         if (ret == '0' ) {
             /* umount sdcard */
-            do_hotplug(DETACH_SDCARD, NULL, 0);
+            char* sdcard_img_path = get_sdcard_img_path(dataBuf + 2, dataLen);
+            err_no = remove_sdcard_lock_os(sdcard_img_path);
+            if (errno == 0 && is_sdcard_attached()) {
+                do_hotplug(DETACH_SDCARD, NULL, 0);
+            } else {
+                ERR("failed to umount: %s\n", sdcard_img_path);
+                send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, err_no, NULL);
+                return err_no;
+            }
+            free(sdcard_img_path);
         } else if (ret == '1') {
             /* mount sdcard */
-            char sdcard_img_path[256];
-            char* sdcard_path = NULL;
-
-            sdcard_path = get_emulator_sdcard_path();
-            if (sdcard_path) {
-                g_strlcpy(sdcard_img_path, sdcard_path,
-                        sizeof(sdcard_img_path));
-
-                /* emulator_sdcard_img_path + sdcard img name */
-                char* sdcard_img_name = dataBuf+2;
-                if(dataLen > 3 && sdcard_img_name != NULL){
-                    char* pLinechange = strchr(sdcard_img_name, '\n');
-                    if(pLinechange != NULL){
-                        sdcard_img_name = g_strndup(sdcard_img_name, pLinechange - sdcard_img_name);
-                    }
-
-                    g_strlcat(sdcard_img_path, sdcard_img_name, sizeof(sdcard_img_path));
-                    TRACE("sdcard path: [%s]\n", sdcard_img_path);
-
-                    do_hotplug(ATTACH_SDCARD, sdcard_img_path, strlen(sdcard_img_path) + 1);
-
-                    /*if using strndup than free string*/
-                    if(pLinechange != NULL && sdcard_img_name!= NULL){
-                        free(sdcard_img_name);
-                    }
-
-                }
-
-                g_free(sdcard_path);
+            char* sdcard_img_path = get_sdcard_img_path(dataBuf + 2, dataLen);
+            if ( !is_sdcard_attached() && make_sdcard_lock_os(sdcard_img_path)) {
+                do_hotplug(ATTACH_SDCARD, sdcard_img_path, strlen(sdcard_img_path) + 1);
+                send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, 0, NULL);
             } else {
-                ERR("failed to get sdcard path!!\n");
+                send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, 5, NULL);
+                return ERR_LCK;
             }
-        } else if(ret == '2'){
-            TRACE("sdcard status 2 bypass" );
-        }else {
-            ERR("!!! unknown command : %c\n", ret);
-        }
+            free(sdcard_img_path);
 
-    }else{
+        } else if (ret == '2') {
+            TRACE("sdcard status 2 bypass\n" );
+        } else {
+            ERR("!!! unknown command : %c\n", ret);
+            return ret;
+        }
+    } else {
         ERR("!!! unknown data : %c\n", ret);
+        return ret;
     }
+    return ERR_SUCCESS;
 }
 
 static bool injector_req_sdcard(ECS_Client* ccli, ECS__InjectorReq* msg, char *cmd)
 {
     if (msg->has_data) {
         TRACE("msg(%zu) : %s\n", msg->data.len, msg->data.data);
-        handle_sdcard((char*) msg->data.data, msg->data.len);
+        if (handle_sdcard((char*) msg->data.data, msg->data.len) > 0) {
+            return false;
+        }
     } else {
         ERR("has no msg\n");
     }
