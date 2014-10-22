@@ -42,7 +42,7 @@
 
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 
-
+static sdcard_info info;
 const char *pac_tempfile = ".autoproxy";
 size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
 {
@@ -137,10 +137,9 @@ inline bool make_sdcard_lock_posix(char *sdcard)
         close(fd);
         return false;
     }
-
+    info.fd = fd;
     INFO("Get file lock: %s\n", lock_file);
     return true;
-
 }
 
 inline int remove_sdcard_lock_posix(char *sdcard)
@@ -172,6 +171,7 @@ inline int remove_sdcard_lock_posix(char *sdcard)
 
     INFO("unlock success: %s\n", lock_file);
     close(fd);
+    close(info.fd);
     return ERR_SUCCESS;
 }
 #endif

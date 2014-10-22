@@ -56,7 +56,7 @@ static char *g_pBuf;
 
 extern char tizen_target_img_path[];
 static char g_sdcard[256] = {0,};
-
+static sdcard_info info;
 static const char *pactempfile = ".autoproxy";
 
 void check_vm_lock_os(void)
@@ -412,6 +412,7 @@ bool make_sdcard_lock_os(char *sdcard)
     }
     INFO("Get file lock: %s\n", lock_file);
     strncpy(g_sdcard, sdcard, strlen(sdcard));
+    info.handle = hFile;
     return true;
 
 }
@@ -468,6 +469,8 @@ int remove_sdcard_lock_os(char *sdcard)
         return ERR_UNLCK;
     }
     INFO("unlock success: %s\n", lock_file);
+    CloseHandle(info.handle);
+
     return ERR_SUCCESS;
 
 }
