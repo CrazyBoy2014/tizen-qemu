@@ -199,6 +199,7 @@ echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 exec ./configure \
  --enable-werror \
+ --extra-ldflags=-Wl,--export-dynamic \
  --audio-drv-list=alsa \
  --disable-vnc \
  --disable-pie \
@@ -233,6 +234,7 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
 ./configure \
  --enable-werror \
  --extra-cflags=-mmacosx-version-min=10.4 \
+ --extra-ldflags=-Wl,-export_dynamic \
  --audio-drv-list=coreaudio \
  --enable-shm \
  --enable-hax \
