@@ -1,3 +1,6 @@
+* 2.0.36
+- added pressure, ultraviolet, and hrm sensors
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-10-23
 * 2.0.35
 - Size up location buffer
 == Munkyu Im <munkyu.im@samsung.com> 2014-10-21
