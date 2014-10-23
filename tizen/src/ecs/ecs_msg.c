@@ -30,7 +30,6 @@
 #include <stdbool.h>
 #include <pthread.h>
 #include <glib.h>
-#include <arpa/inet.h>
 
 #include "hw/qdev.h"
 #include "net/net.h"
@@ -48,6 +47,10 @@
 
 #ifdef CONFIG_LINUX
 #include <sys/epoll.h>
+#endif
+
+#ifndef CONFIG_WIN32
+#include <arpa/inet.h>
 #endif
 
 #include "qemu-common.h"
