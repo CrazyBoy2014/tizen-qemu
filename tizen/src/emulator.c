@@ -66,7 +66,10 @@ char maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
 char tizen_target_path[PATH_MAX];
 char tizen_target_img_path[PATH_MAX];
 
-int enable_yagl = 0;
+#ifdef CONFIG_YAGL
+extern bool yagl_enabled(void);
+#endif /* CONFIG_YAGL */
+
 int enable_spice = 0;
 
 int _skin_argc;
@@ -241,6 +244,7 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
 static void prepare_opengl_acceleration(gchar * const kernel_cmdline)
 {
     int capability_check_gl = 0;
+    bool enable_yagl = yagl_enabled();
 
     if (enable_yagl) {
         capability_check_gl = check_gl();
