@@ -46,6 +46,9 @@ static QemuMutex gyro_mutex;
 static QemuMutex light_mutex;
 static QemuMutex proxi_mutex;
 static QemuMutex rot_mutex;
+static QemuMutex pressure_mutex;
+static QemuMutex uv_mutex;
+static QemuMutex hrm_mutex;
 
 static char accel_xyz [__MAX_BUF_SENSOR] = {'1','0','0',',','9','8','0','6','6','5',',','1','0','0'};
 static int accel_enable = 0;
@@ -74,6 +77,19 @@ static int proxi_delay = 200000000;
 static char rot_quad [__MAX_BUF_SENSOR] = {'2','3','6','2',',','-','1','4','0',',','-','8','4','7','0',',','9','9','9','9','6','1',',','4', 0};
 static int rot_enable = 0;
 static int rot_delay = 200000000;
+
+static char pressure_data [__MAX_BUF_SENSOR] = {'7','6','0',',',' ','4','2','5', 0};
+static int pressure_enable = 0;
+static int pressure_delay = 200000000;
+
+static int uv_level = 0;
+static int uv_enable = 0;
+static int uv_delay = 200000000;
+
+static int hrm_heart = 1000;
+static int hrm_rri = 600;
+static int hrm_enable = 0;
+static int hrm_delay = 200000000;
 
 VirtIOSENSOR* vsensor;
 static int sensor_capability = 0;
@@ -108,6 +124,15 @@ static type_action get_action(enum sensor_types type)
     case sensor_type_rotation_vector:
         action = ACTION_ROTATION;
         break;
+    case sensor_type_pressure:
+        action = ACTION_PRESSURE;
+        break;
+    case sensor_type_uv:
+        action = ACTION_UV;
+        break;
+    case sensor_type_hrm:
+        action = ACTION_HRM;
+        break;
     default:
         break;
     }
@@ -138,7 +163,7 @@ static void send_sensor_to_ecs(const char* data, enum sensor_types type)
     memcpy(ecs_message + 13, &action, sizeof(unsigned char));
     memcpy(ecs_message + 14, data, buf_len);
 
-    TRACE("ntf_to_injector- len: %d, group: %d, action: %d, data: %s\n", length, group, action, data);
+    LOG_TRACE("ntf_to_injector- len: %d, group: %d, action: %d, data: %s\n", length, group, action, data);
 
     send_device_ntf(ecs_message, message_len);
 
@@ -149,16 +174,16 @@ static void send_sensor_to_ecs(const char* data, enum sensor_types type)
 static void __set_sensor_data (enum sensor_types type, char* data, int len)
 {
     if (len < 0 || len > __MAX_BUF_SENSOR) {
-        ERR("sensor data size is wrong.\n");
+        LOG_SEVERE("sensor data size is wrong.\n");
         return;
     }
 
     if (data == NULL) {
-        ERR("sensor data is NULL.\n");
+        LOG_SEVERE("sensor data is NULL.\n");
         return;
     }
 
-    TRACE("set_sensor_data with type '%d' with data '%s'", type, data);
+    LOG_TRACE("set_sensor_data with type '%d' with data '%s'", type, data);
 
     switch (type) {
         case sensor_type_accel:
@@ -276,6 +301,61 @@ static void __set_sensor_data (enum sensor_types type, char* data, int len)
             qemu_mutex_lock(&geo_mutex);
             sscanf(data, "%d", &geo_delay);
             qemu_mutex_unlock(&geo_mutex);
+            break;
+        case sensor_type_pressure:
+            qemu_mutex_lock(&pressure_mutex);
+            strcpy(pressure_data, data);
+            qemu_mutex_unlock(&pressure_mutex);
+            break;
+        case sensor_type_pressure_enable:
+            qemu_mutex_lock(&pressure_mutex);
+            sscanf(data, "%d", &pressure_enable);
+            qemu_mutex_unlock(&pressure_mutex);
+            break;
+        case sensor_type_pressure_delay:
+            qemu_mutex_lock(&pressure_mutex);
+            sscanf(data, "%d", &pressure_delay);
+            qemu_mutex_unlock(&pressure_mutex);
+            break;
+        case sensor_type_uv:
+            qemu_mutex_lock(&uv_mutex);
+            sscanf(data, "%d", &uv_level);
+            qemu_mutex_unlock(&uv_mutex);
+            break;
+        case sensor_type_uv_enable:
+            qemu_mutex_lock(&uv_mutex);
+            sscanf(data, "%d", &uv_enable);
+            qemu_mutex_unlock(&uv_mutex);
+            break;
+        case sensor_type_uv_delay:
+            qemu_mutex_lock(&uv_mutex);
+            sscanf(data, "%d", &uv_delay);
+            qemu_mutex_unlock(&uv_mutex);
+            break;
+        case sensor_type_hrm:
+            qemu_mutex_lock(&hrm_mutex);
+            sscanf(data, "%d, %d", &hrm_heart, &hrm_rri);
+            qemu_mutex_unlock(&hrm_mutex);
+            break;
+        case sensor_type_hrm_heart:
+            qemu_mutex_lock(&hrm_mutex);
+            sscanf(data, "%d", &hrm_heart);
+            qemu_mutex_unlock(&hrm_mutex);
+            break;
+        case sensor_type_hrm_rri:
+            qemu_mutex_lock(&hrm_mutex);
+            sscanf(data, "%d", &hrm_rri);
+            qemu_mutex_unlock(&hrm_mutex);
+            break;
+        case sensor_type_hrm_enable:
+            qemu_mutex_lock(&hrm_mutex);
+            sscanf(data, "%d", &hrm_enable);
+            qemu_mutex_unlock(&hrm_mutex);
+            break;
+        case sensor_type_hrm_delay:
+            qemu_mutex_lock(&hrm_mutex);
+            sscanf(data, "%d", &hrm_delay);
+            qemu_mutex_unlock(&hrm_mutex);
             break;
         default:
             return;
@@ -408,6 +488,51 @@ static void __get_sensor_data(enum sensor_types type, char* msg_info)
             sprintf(msg_info, "%d", rot_delay);
             qemu_mutex_unlock(&rot_mutex);
             break;
+        case sensor_type_pressure:
+            qemu_mutex_lock(&pressure_mutex);
+            strcpy(msg_info, pressure_data);
+            qemu_mutex_unlock(&pressure_mutex);
+            break;
+        case sensor_type_pressure_enable:
+            qemu_mutex_lock(&pressure_mutex);
+            sprintf(msg_info, "%d", pressure_enable);
+            qemu_mutex_unlock(&pressure_mutex);
+            break;
+        case sensor_type_pressure_delay:
+            qemu_mutex_lock(&pressure_mutex);
+            sprintf(msg_info, "%d", pressure_delay);
+            qemu_mutex_unlock(&pressure_mutex);
+            break;
+        case sensor_type_uv:
+            qemu_mutex_lock(&uv_mutex);
+            sprintf(msg_info, "%d", uv_level);
+            qemu_mutex_unlock(&uv_mutex);
+            break;
+        case sensor_type_uv_enable:
+            qemu_mutex_lock(&uv_mutex);
+            sprintf(msg_info, "%d", uv_enable);
+            qemu_mutex_unlock(&uv_mutex);
+            break;
+        case sensor_type_uv_delay:
+            qemu_mutex_lock(&uv_mutex);
+            sprintf(msg_info, "%d", uv_delay);
+            qemu_mutex_unlock(&uv_mutex);
+            break;
+        case sensor_type_hrm:
+            qemu_mutex_lock(&hrm_mutex);
+            sprintf(msg_info, "%d, %d", hrm_heart, hrm_rri);
+            qemu_mutex_unlock(&hrm_mutex);
+            break;
+        case sensor_type_hrm_enable:
+            qemu_mutex_lock(&hrm_mutex);
+            sprintf(msg_info, "%d", hrm_enable);
+            qemu_mutex_unlock(&hrm_mutex);
+            break;
+        case sensor_type_hrm_delay:
+            qemu_mutex_lock(&hrm_mutex);
+            sprintf(msg_info, "%d", hrm_delay);
+            qemu_mutex_unlock(&hrm_mutex);
+            break;
         default:
             return;
     }
@@ -416,10 +541,10 @@ static void __get_sensor_data(enum sensor_types type, char* msg_info)
 void req_sensor_data (enum sensor_types type, enum request_cmd req, char* data, int len)
 {
     char msg_info [__MAX_BUF_SENSOR];
-    memset(msg_info, 0, __MAX_BUF_SENSOR);
+    memset(msg_info, 0, sizeof(msg_info));
 
     if (type >= sensor_type_max || (req != request_get && req != request_set)) {
-        ERR("unavailable sensor type request.\n");
+        LOG_SEVERE("unavailable sensor type request.\n");
         return;
     }
 
@@ -435,7 +560,7 @@ static void answer_sensor_data_request(int type, char* data, VirtQueueElement *e
 {
     msg_info* msginfo = (msg_info*) malloc(sizeof(msg_info));
     if (!msginfo) {
-        ERR("msginfo is NULL!\n");
+        LOG_SEVERE("msginfo is NULL!\n");
         return;
     }
 
@@ -443,7 +568,7 @@ static void answer_sensor_data_request(int type, char* data, VirtQueueElement *e
     msginfo->type = type;
     __get_sensor_data(type, msginfo->buf);
 
-    TRACE("sending message: %s, type: %d, req: %d\n", msginfo->buf, msginfo->type, msginfo->req);
+    LOG_TRACE("sending message: %s, type: %d, req: %d\n", msginfo->buf, msginfo->type, msginfo->req);
 
     memset(elem->in_sg[0].iov_base, 0, elem->in_sg[0].iov_len);
     memcpy(elem->in_sg[0].iov_base, msginfo, sizeof(struct msg_info));
@@ -457,7 +582,7 @@ static void handle_msg(struct msg_info *msg, VirtQueueElement *elem)
     unsigned int len = 0;
 
     if (msg == NULL) {
-        ERR("msg info structure is NULL.\n");
+        LOG_SEVERE("msg info structure is NULL.\n");
         return;
     }
 
@@ -480,17 +605,17 @@ static void virtio_sensor_vq(VirtIODevice *vdev, VirtQueue *vq)
     int index = 0;
 
     if (vsensor->vq == NULL) {
-        ERR("virt queue is not ready.\n");
+        LOG_SEVERE("virt queue is not ready.\n");
         return;
     }
 
     if (!virtio_queue_ready(vsensor->vq)) {
-        ERR("virtqueue is not ready.");
+        LOG_SEVERE("virtqueue is not ready.");
         return;
     }
 
     if (virtio_queue_empty(vsensor->vq)) {
-        ERR("<< virtqueue is empty.\n");
+        LOG_SEVERE("<< virtqueue is empty.\n");
         return;
     }
 
@@ -498,7 +623,7 @@ static void virtio_sensor_vq(VirtIODevice *vdev, VirtQueue *vq)
         memset(&msg, 0x00, sizeof(msg));
         memcpy(&msg, elem.out_sg[0].iov_base, elem.out_sg[0].iov_len);
 
-        TRACE("handling msg from driver: %s, len: %d, type: %d, req: %d, index: %d\n", msg.buf, strlen(msg.buf), msg.type, msg.req, index);
+        LOG_TRACE("handling msg from driver: %s, len: %d, type: %d, req: %d, index: %d\n", msg.buf, strlen(msg.buf), msg.type, msg.req, index);
 
         handle_msg(&msg, &elem);
     }
@@ -520,8 +645,14 @@ static int set_capability(char* sensor)
         return sensor_cap_rotation_vector;
     } else if (!strncmp(sensor, SENSOR_NAME_HAPTIC, 6)) {
         return sensor_cap_haptic;
+    } else if (!strncmp(sensor, SENSOR_NAME_PRESSURE, 5)) {
+        return sensor_cap_pressure;
+    } else if (!strncmp(sensor, SENSOR_NAME_UV, 2)) {
+        return sensor_cap_uv;
+    } else if (!strncmp(sensor, SENSOR_NAME_HRM, 3)) {
+        return sensor_cap_hrm;
     } else {
-        ERR("unknown sensor request: %s", sensor);
+        LOG_SEVERE("unknown sensor request: %s", sensor);
     }
 
     return 0;
@@ -543,12 +674,12 @@ static void parse_sensor_capability(char* lists)
         }
     }
 
-    INFO("sensor device capabilty enabled with %02x\n", sensor_capability);
+    LOG_INFO("sensor device capabilty enabled with %02x\n", sensor_capability);
 }
 
 static void virtio_sensor_realize(DeviceState *dev, Error **errp)
 {
-    INFO("initialize virtio-sensor device\n");
+    LOG_INFO("initialize virtio-sensor device\n");
 
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
     vsensor = VIRTIO_SENSOR(vdev);
@@ -556,7 +687,7 @@ static void virtio_sensor_realize(DeviceState *dev, Error **errp)
     virtio_init(vdev, SENSOR_DEVICE_NAME, VIRTIO_ID_SENSOR, 0);
 
     if (vsensor == NULL) {
-        ERR("failed to initialize sensor device\n");
+        LOG_SEVERE("failed to initialize sensor device\n");
         error_set(errp, QERR_DEVICE_INIT_FAILED, SENSOR_DEVICE_NAME);
         return;
     }
@@ -567,10 +698,13 @@ static void virtio_sensor_realize(DeviceState *dev, Error **errp)
     qemu_mutex_init(&light_mutex);
     qemu_mutex_init(&proxi_mutex);
     qemu_mutex_init(&rot_mutex);
+    qemu_mutex_init(&pressure_mutex);
+    qemu_mutex_init(&uv_mutex);
+    qemu_mutex_init(&hrm_mutex);
 
     vsensor->vq = virtio_add_queue(&vsensor->vdev, 64, virtio_sensor_vq);
 
-    INFO("initialized sensor type: %s\n", vsensor->sensors);
+    LOG_INFO("initialized sensor type: %s\n", vsensor->sensors);
 
     if (vsensor->sensors) {
         parse_sensor_capability(vsensor->sensors);
@@ -580,7 +714,7 @@ static void virtio_sensor_realize(DeviceState *dev, Error **errp)
 static void virtio_sensor_unrealize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    INFO("destroy sensor device\n");
+    LOG_INFO("destroy sensor device\n");
 
     qemu_mutex_destroy(&accel_mutex);
     qemu_mutex_destroy(&gyro_mutex);
@@ -588,6 +722,9 @@ static void virtio_sensor_unrealize(DeviceState *dev, Error **errp)
     qemu_mutex_destroy(&light_mutex);
     qemu_mutex_destroy(&proxi_mutex);
     qemu_mutex_destroy(&rot_mutex);
+    qemu_mutex_destroy(&pressure_mutex);
+    qemu_mutex_destroy(&uv_mutex);
+    qemu_mutex_destroy(&hrm_mutex);
 
     virtio_cleanup(vdev);
 }
@@ -595,13 +732,13 @@ static void virtio_sensor_unrealize(DeviceState *dev, Error **errp)
 
 static void virtio_sensor_reset(VirtIODevice *vdev)
 {
-    TRACE("virtio_sensor_reset.\n");
+    LOG_TRACE("virtio_sensor_reset.\n");
 }
 
 static uint32_t virtio_sensor_get_features(VirtIODevice *vdev,
                                             uint32_t request_feature)
 {
-    TRACE("virtio_sensor_get_features.\n");
+    LOG_TRACE("virtio_sensor_get_features.\n");
     return 0;
 }
 

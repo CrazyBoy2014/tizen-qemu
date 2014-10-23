@@ -30,10 +30,6 @@
 #include <stdbool.h>
 #include <glib.h>
 
-#ifdef CONFIG_LINUX
-#include <sys/epoll.h>
-#endif
-
 #include "hw/qdev.h"
 #include "net/net.h"
 #include "net/slirp.h"
@@ -47,8 +43,16 @@
 #include "qemu/queue.h"
 #include "sysemu/char.h"
 #include "qemu/main-loop.h"
+
+#ifdef CONFIG_LINUX
+#include <sys/epoll.h>
+#endif
+
+#ifndef CONFIG_WIN32
+#include <arpa/inet.h>
+#endif
+
 #include "qemu-common.h"
-#include "util/sdb.h"
 #include "ecs-json-streamer.h"
 #include "qmp-commands.h"
 

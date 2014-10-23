@@ -69,17 +69,31 @@ enum sensor_types {
     sensor_type_rotation_vector_delay,
     sensor_type_mag,
     sensor_type_tilt,
+    sensor_type_pressure,
+    sensor_type_pressure_enable,
+    sensor_type_pressure_delay,
+    sensor_type_uv,
+    sensor_type_uv_enable,
+    sensor_type_uv_delay,
+    sensor_type_hrm,
+    sensor_type_hrm_heart,
+    sensor_type_hrm_rri,
+    sensor_type_hrm_enable,
+    sensor_type_hrm_delay,
     sensor_type_max
 };
 
 enum sensor_capabilities {
-    sensor_cap_accel            = 0x01,
-    sensor_cap_geo              = 0x02,
-    sensor_cap_gyro             = 0x04,
-    sensor_cap_light            = 0x08,
-    sensor_cap_proxi            = 0x10,
-    sensor_cap_rotation_vector  = 0x20,
-    sensor_cap_haptic           = 0x40
+    sensor_cap_accel            = 0x0001,
+    sensor_cap_geo              = 0x0002,
+    sensor_cap_gyro             = 0x0004,
+    sensor_cap_light            = 0x0008,
+    sensor_cap_proxi            = 0x0010,
+    sensor_cap_rotation_vector  = 0x0020,
+    sensor_cap_haptic           = 0x0040,
+    sensor_cap_pressure         = 0x0080,
+    sensor_cap_uv               = 0x0100,
+    sensor_cap_hrm              = 0x0200
 };
 
 #define MESSAGE_TYPE_SENSOR "sensor"
@@ -92,16 +106,22 @@ enum sensor_capabilities {
 #define ACTION_LIGHT        113
 #define ACTION_PROXI        114
 #define ACTION_ROTATION     115
+#define ACTION_PRESSURE     116
+#define ACTION_UV           117
+#define ACTION_HRM          118
 
 #define ATTRIBUTE_NAME_SENSORS "sensors"
 
-#define SENSOR_NAME_ACCEL  "accel"
-#define SENSOR_NAME_GYRO   "gyro"
-#define SENSOR_NAME_GEO    "geo"
-#define SENSOR_NAME_LIGHT  "light"
-#define SENSOR_NAME_PROXI  "proxi"
-#define SENSOR_NAME_ROT    "rot"
-#define SENSOR_NAME_HAPTIC "haptic"
+#define SENSOR_NAME_ACCEL       "accel"
+#define SENSOR_NAME_GYRO        "gyro"
+#define SENSOR_NAME_GEO         "geo"
+#define SENSOR_NAME_LIGHT       "light"
+#define SENSOR_NAME_PROXI       "proxi"
+#define SENSOR_NAME_ROT         "rot"
+#define SENSOR_NAME_HAPTIC      "haptic"
+#define SENSOR_NAME_PRESSURE    "press"
+#define SENSOR_NAME_UV          "uv"
+#define SENSOR_NAME_HRM         "hrm"
 
 #define SENSOR_CAP_TOKEN "&"
 
@@ -157,6 +177,34 @@ void req_sensor_data(enum sensor_types type, enum request_cmd req, char* data, i
 
 #define set_sensor_rotation_vector(data, len)  \
     req_sensor_data(sensor_type_rotation_vector, request_set, data, len);
+
+// Pressure
+#define get_sensor_pressure()  \
+    req_sensor_data(sensor_type_pressure, request_get, NULL, 0);
+
+#define set_sensor_pressure(data, len) \
+    req_sensor_data(sensor_type_pressure, request_set, data, len);
+
+// UV
+#define get_sensor_uv()  \
+    req_sensor_data(sensor_type_uv, request_get, NULL, 0);
+
+#define set_sensor_uv(data, len) \
+    req_sensor_data(sensor_type_uv, request_set, data, len);
+
+// HRM
+#define get_sensor_hrm()  \
+    req_sensor_data(sensor_type_hrm, request_get, NULL, 0);
+
+#define set_sensor_hrm(data, len) \
+    req_sensor_data(sensor_type_hrm, request_set, data, len);
+
+#define set_sensor_hrm_heart(data, len) \
+    req_sensor_data(sensor_type_hrm_heart, request_set, data, len);
+
+#define set_sensor_hrm_rri(data, len) \
+    req_sensor_data(sensor_type_hrm_rri, request_set, data, len);
+
 
 #ifdef __cplusplus
 }
