@@ -296,6 +296,7 @@ bool load_profile_default(const char * const conf, const char * const profile)
         }
     }
 
+    fclose(file);
     return true;
 }
 
