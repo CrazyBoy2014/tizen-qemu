@@ -158,9 +158,9 @@ hax_fd hax_vcpu_get_fd(CPUArchState *env)
 }
 
 /* Current version */
-uint32_t hax_cur_version = 0x2; // ver 2.0: support fast mmio
+uint32_t hax_cur_version = 0x3; // ver 2.0: support fast mmio
 /* Least HAX kernel version */
-uint32_t hax_lest_version = 0x1;
+uint32_t hax_lest_version = 0x3;
 
 static int hax_get_capability(struct hax_state *hax)
 {
