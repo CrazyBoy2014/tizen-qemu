@@ -56,7 +56,7 @@ static void msgproc_device_ans(ECS_Client* ccli, const char* category, bool succ
     ECS__Master master = ECS__MASTER__INIT;
     ECS__DeviceAns ans = ECS__DEVICE_ANS__INIT;
 
-    TRACE("device ans - category : %s, succed : %d\n", category, succeed);
+    LOG_TRACE("device ans - category : %s, succed : %d\n", category, succeed);
 
     catlen = strlen(category);
     ans.category = (char*) g_malloc0(catlen + 1);
@@ -72,7 +72,7 @@ static void msgproc_device_ans(ECS_Client* ccli, const char* category, bool succ
             ans.data.data = g_malloc(ans.length);
             ans.data.len = ans.length;
             memcpy(ans.data.data, data, ans.length);
-            TRACE("data = %s, length = %hu\n", data, ans.length);
+            LOG_TRACE("data = %s, length = %hu\n", data, ans.length);
         }
     }
 
@@ -107,7 +107,7 @@ void send_target_image_information(ECS_Client* ccli) {
         ans.data.len = length;
         memcpy(ans.data.data, tizen_target_img_path, length);
 
-        TRACE("data = %s, length = %hu\n", tizen_target_img_path, length);
+        LOG_TRACE("data = %s, length = %hu\n", tizen_target_img_path, length);
     }
 
     master.type = ECS__MASTER__TYPE__DEVICE_ANS;
@@ -146,12 +146,18 @@ static void msgproc_device_req_sensor(ECS_Client* ccli, ECS__DeviceReq* msg, cha
             get_sensor_light();
         } else if (action == MSG_ACT_PROXI) {
             get_sensor_proxi();
+        } else if (action == MSG_ACT_PRESSURE) {
+            get_sensor_pressure();
+        } else if (action == MSG_ACT_UV) {
+            get_sensor_uv();
+        } else if (action == MSG_ACT_HRM) {
+            get_sensor_hrm();
         }
     } else {
         if (data != NULL) {
             set_injector_data(data);
         } else {
-            ERR("sensor set data is null\n");
+            LOG_SEVERE("sensor set data is null\n");
         }
     }
     msgproc_device_ans(ccli, cmd, true, NULL);
@@ -172,14 +178,14 @@ static void msgproc_device_req_network(ECS_Client* ccli, ECS__DeviceReq* msg)
     }
 
     if (data != NULL) {
-        TRACE(">>> Network msg: '%s'\n", data);
+        LOG_TRACE(">>> Network msg: '%s'\n", data);
         if(net_slirp_redir(data) < 0) {
-            ERR( "redirect [%s] fail\n", data);
+            LOG_SEVERE( "redirect [%s] fail\n", data);
         } else {
-            TRACE("redirect [%s] success\n", data);
+            LOG_TRACE("redirect [%s] success\n", data);
         }
     } else {
-        ERR("Network redirection data is null.\n");
+        LOG_SEVERE("Network redirection data is null.\n");
     }
 
     if (data) {
@@ -208,11 +214,11 @@ static void msgproc_device_req_tgesture(ECS_Client* ccli, ECS__DeviceReq* msg)
 #endif
 
     if (data == NULL) {
-        ERR("touch gesture data is NULL\n");
+        LOG_SEVERE("touch gesture data is NULL\n");
         return;
     }
 
-    TRACE("%s\n", data);
+    LOG_TRACE("%s\n", data);
 
     char token[] = "#";
 
@@ -258,10 +264,10 @@ static void msgproc_device_req_input(ECS_Client* ccli, ECS__DeviceReq* msg, char
     }
 
     // cli input
-    TRACE("receive input message [%s]\n", data);
+    LOG_TRACE("receive input message [%s]\n", data);
 
     if (group == 0) {
-        TRACE("input keycode data : [%s]\n", data);
+        LOG_TRACE("input keycode data : [%s]\n", data);
 
         char token[] = " ";
         char *section = strtok(data, token);
@@ -275,13 +281,13 @@ static void msgproc_device_req_input(ECS_Client* ccli, ECS__DeviceReq* msg, char
             do_hw_key_event(KEY_RELEASED, keycode);
 
         } else {
-            ERR("unknown action : [%d]\n", (int)action);
+            LOG_SEVERE("unknown action : [%d]\n", (int)action);
         }
     } else if (group == 1) {
         //spec out
-        TRACE("input category's group 1 is spec out\n");
+        LOG_TRACE("input category's group 1 is spec out\n");
     } else {
-        ERR("unknown group [%d]\n", (int)group);
+        LOG_SEVERE("unknown group [%d]\n", (int)group);
     }
     msgproc_device_ans(ccli, cmd, true, NULL);
 
@@ -307,7 +313,7 @@ static void msgproc_device_req_nfc(ECS_Client* ccli, ECS__DeviceReq* msg)
         if (data != NULL) {
             send_to_nfc(ccli->client_id, ccli->client_type, data, msg->data.len);
         } else {
-            ERR("nfc data is null\n");
+            LOG_SEVERE("nfc data is null\n");
         }
     }
 
@@ -330,7 +336,7 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
         memcpy(data, msg->data.data, msg->data.len);
     }
 
-    INFO("hds group: %d, action : %d\n", group, action);
+    LOG_INFO("hds group: %d, action : %d\n", group, action);
     if (group == MSG_GROUP_STATUS) {
         char hds_data_send[PATH_MAX + 3];
         if (is_hds_attached()) {
@@ -340,27 +346,27 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
         }
         make_send_device_ntf(cmd, group, 99, hds_data_send);
     } else if (group == 100 && action == 1) {
-        INFO("try attach with is_hds_attached : %d\n", is_hds_attached());
+        LOG_INFO("try attach with is_hds_attached : %d\n", is_hds_attached());
         if (data != NULL && !is_hds_attached()) {
             LOG_INFO("do attach : %s\n", hds_path);
             memset(hds_path, 0, sizeof(hds_path));
             memcpy(hds_path, data, sizeof(hds_path) - 1);
             do_hotplug(ATTACH_HDS, hds_path, strlen(hds_path) + 1);
-            INFO("send emuld to mount.\n");
+            LOG_INFO("send emuld to mount.\n");
             send_msg_to_guest(ccli, cmd, group, action, data, strlen(data));
         } else {
             make_send_device_ntf(cmd, 100, 2, NULL);
         }
     } else if (group == 100 && action == 2) {
-        INFO("try detach with is_hds_attached : %d\n", is_hds_attached());
+        LOG_INFO("try detach with is_hds_attached : %d\n", is_hds_attached());
         if (is_hds_attached()) {
-            INFO("send emuld to umount.\n");
+            LOG_INFO("send emuld to umount.\n");
             send_msg_to_guest(ccli, cmd, group, action, NULL, 0);
         } else {
-            INFO("hds is not attached. do not try detach it.\n");
+            LOG_INFO("hds is not attached. do not try detach it.\n");
         }
     } else {
-        ERR("hds unknown command: group %d action %d\n", group, action);
+        LOG_SEVERE("hds unknown command: group %d action %d\n", group, action);
     }
 
     if (data) {
@@ -374,7 +380,7 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
     memset(cmd, 0, 10);
     strcpy(cmd, msg->category);
 
-    TRACE(">> device_req: header = cmd = %s, length = %d, action=%d, group=%d\n",
+    LOG_TRACE(">> device_req: header = cmd = %s, length = %d, action=%d, group=%d\n",
             cmd, msg->length, msg->action, msg->group);
 
     if (!strcmp(cmd, MSG_TYPE_SENSOR)) {
@@ -385,7 +391,7 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         msgproc_device_req_tgesture(ccli, msg);
     } else if (!strcmp(cmd, "info")) {
         // check to emulator target image path
-        TRACE("receive info message %s\n", tizen_target_img_path);
+        LOG_TRACE("receive info message %s\n", tizen_target_img_path);
         send_target_image_information(ccli);
     } else if (!strcmp(cmd, "hds")) {
         msgproc_device_req_hds(ccli, msg, cmd);
@@ -397,7 +403,7 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
     } else if (!strcmp(cmd, "nfc")) {
         msgproc_device_req_nfc(ccli, msg);
     } else {
-        ERR("unknown cmd [%s]\n", cmd);
+        LOG_SEVERE("unknown cmd [%s]\n", cmd);
     }
 
     return true;
@@ -420,7 +426,7 @@ bool send_device_ntf(const char* data, const int len)
 
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
-    TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
+    LOG_TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__DeviceNtf ntf = ECS__DEVICE_NTF__INIT;
@@ -441,7 +447,7 @@ bool send_device_ntf(const char* data, const int len)
         ntf.data.len = length;
         memcpy(ntf.data.data, ijdata, length);
 
-        TRACE("data = %s, length = %hu\n", ijdata, length);
+        LOG_TRACE("data = %s, length = %hu\n", ijdata, length);
     }
 
     master.type = ECS__MASTER__TYPE__DEVICE_NTF;

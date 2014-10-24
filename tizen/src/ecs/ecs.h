@@ -80,6 +80,9 @@ enum message_action {
     MSG_ACT_LIGHT = 113,
     MSG_ACT_PROXI = 114,
     MSG_ACT_MOTION = 115,
+    MSG_ACT_PRESSURE = 116,
+    MSG_ACT_UV = 117,
+    MSG_ACT_HRM = 118,
     MSG_ACT_LOCATION = 120
 };
 
@@ -94,7 +97,10 @@ enum injector_level {
     level_geo = 5,
     level_battery = 8,
     level_tilt = 12,
-    level_magnetic = 13
+    level_magnetic = 13,
+    level_pressure = 20,
+    level_uv = 21,
+    level_hrm = 22,
 };
 
 #define MAX_CATEGORY_LEN        10
