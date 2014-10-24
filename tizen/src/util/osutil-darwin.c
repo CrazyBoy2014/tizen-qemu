@@ -381,3 +381,13 @@ void get_host_proxy_os(char *http_proxy, char *https_proxy, char *ftp_proxy, cha
         }
     }
 }
+
+bool make_sdcard_lock_os(char *sdcard)
+{
+    return make_sdcard_lock_posix(sdcard);
+}
+
+int remove_sdcard_lock_os(char *sdcard)
+{
+    return remove_sdcard_lock_posix(sdcard);
+}

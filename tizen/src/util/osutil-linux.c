@@ -659,3 +659,14 @@ void nodejs_init(void)
     }
 }
 #endif
+
+bool make_sdcard_lock_os(char *sdcard)
+{
+    return make_sdcard_lock_posix(sdcard);
+}
+
+
+int remove_sdcard_lock_os(char *sdcard)
+{
+    return remove_sdcard_lock_posix(sdcard);
+}
