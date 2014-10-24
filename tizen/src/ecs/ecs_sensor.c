@@ -207,7 +207,7 @@ static void _req_set_sensor_uv(int len, const char* data)
 static void _req_set_sensor_hrm(int len, const char* data)
 {
     char tmp[TEMP_BUF_SIZE];
-    int hrm, rri, index;
+    int hrm = 0, rri = 0, index = 0;
 
     // get sensor level
     len += get_parse_val(data + len, tmp);
