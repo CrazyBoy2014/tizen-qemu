@@ -105,7 +105,7 @@ typedef unsigned char   type_action;
 #define OUT_BUF_SIZE    4096
 #define READ_BUF_LEN    4096
 #define MAX_ID_SIZE     255
-#define MAX_INJECTOR_REQ_DATA 32
+#define MAX_INJECTOR_REQ_DATA 128
 typedef struct sbuf
 {
     int _netlen;
