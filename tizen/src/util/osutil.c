@@ -43,7 +43,9 @@
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 
 
+#ifndef CONFIG_WIN32
 static sdcard_info info;
+#endif
 const char *pac_tempfile = ".autoproxy";
 
 inline size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
