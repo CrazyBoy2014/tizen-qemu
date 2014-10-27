@@ -9,7 +9,7 @@ Q_OBJECT
 public:
     explicit Screenshot(QWidget *me, const QPixmap &screenshot);
     ~Screenshot();
-    void setStatusBar(QString message);
+    void setStatusBar(qreal posX, qreal poxY);
     int getSliderLevel();
     QString getRatio();
 
@@ -29,7 +29,11 @@ private:
     void makeWidgets();
     void setImage();
     void setRatio(int level);
+    void updateStatusBar();
 
+
+    QString posX;
+    QString posY;
     QGridLayout *gridlayout;
     QPixmap pixmap;
     QGraphicsView* view;
