@@ -236,6 +236,7 @@ echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 ./configure \
  --enable-werror \
+ --extra-cflags=-Wno-error=unused-variable \
  --extra-cflags=-mmacosx-version-min=10.4 \
  --extra-ldflags=-Xlinker -export_dynamic \
  --audio-drv-list=coreaudio \
