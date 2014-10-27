@@ -279,7 +279,7 @@ void maru_shm_quit(void)
 
     if (shmctl(skin_shmid, IPC_STAT, &shm_info) == -1) {
         ERR("shmctl failed\n");
-        shm_info.shm_nattch = -1;
+        shm_info.shm_nattch = 0;
     }
 
     if (shmdt(shared_memory) == -1) {
@@ -297,7 +297,7 @@ void maru_shm_quit(void)
         } else {
             INFO("shared memory was removed\n");
         }
-    } else if (shm_info.shm_nattch != -1) {
+    } else {
         INFO("number of current attaches = %d\n",
             (int)shm_info.shm_nattch);
     }
