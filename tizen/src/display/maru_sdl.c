@@ -633,7 +633,7 @@ bool maru_extract_framebuffer(void *buffer)
     maru_do_pixman_dpy_surface(dpy_surface->image);
 
     buffer_size = surface_stride(dpy_surface) * surface_height(dpy_surface);
-    INFO("extract framebuffer %d\n", buffer_size);
+    TRACE("extract framebuffer %d\n", buffer_size);
 
     memcpy(buffer, surface_data(dpy_surface), buffer_size);
     return true;

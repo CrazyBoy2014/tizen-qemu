@@ -54,7 +54,7 @@ static int eventcast_port = 0;
 
 void send_eventcast_sensor_status_ecp(void)
 {
-    LOG_INFO(">> send eventcast_event_status to ecp\n");
+    LOG_TRACE("send event_status to ecp\n");
     send_eventcast_status_ntf(ECS_EVENTCAST_MSG_GROUP_ECP,
             ECS_EVENTCAST_MSG_ACTION_SENSOR_STATUS);
 }
@@ -67,7 +67,7 @@ void send_eventcast_touch_status_ecp(void)
 
 void send_eventcast_connection_status_ecp(void)
 {
-    LOG_INFO(">> send eventcast_connection_status to ecp\n");
+    LOG_TRACE("send connection_status to ecp\n");
     send_eventcast_status_ntf(ECS_EVENTCAST_MSG_GROUP_ECP,
             ECS_EVENTCAST_MSG_ACTION_CONNECTION_STATUS);
 }
@@ -86,7 +86,7 @@ static void send_eventcast_port_ecp(void)
         return;
     }
 
-    LOG_TRACE(">> send port_num: %d\n", eventcast_port);
+    LOG_TRACE("send port_num: %d\n", eventcast_port);
     g_snprintf(data, sizeof(data) - 1, "%d", eventcast_port);
     length = strlen(data);
 
@@ -96,7 +96,7 @@ static void send_eventcast_port_ecp(void)
     memcpy(msg + 13, &action, sizeof(unsigned char));
     memcpy(msg + 14, data, length);
 
-    LOG_TRACE(">> send eventcast_ntf to ecp. action=%d, group=%d, data=%s\n",
+    LOG_TRACE("send eventcast_ntf to ecp. action=%d, group=%d, data=%s\n",
         action, group, data);
 
     send_eventcast_ntf((const char *)msg);
@@ -121,7 +121,7 @@ static void send_eventcast_connection_info(void)
         return;
     }
 
-    LOG_INFO(">> send port_num: %d\n", eventcast_port);
+    LOG_INFO("send eventcast port: %d\n", eventcast_port);
     {
         const char *ip = get_eventcast_connected_ipaddr();
         int port = get_eventcast_connected_port();
@@ -146,7 +146,7 @@ static void send_eventcast_connection_info(void)
     memcpy(msg + 13, &action, sizeof(unsigned char));
     memcpy(msg + 14, data, length);
 
-    LOG_INFO(">> send connection msg to ecp. "
+    LOG_INFO("send connection msg to ecp. "
         "action=%d, group=%d, data=%s length=%d\n",
         action, group, data, length);
 
@@ -192,7 +192,7 @@ static void send_eventcast_status_ntf(type_group group, type_action action)
     memcpy(msg + 13, &action, sizeof(unsigned char));
     memcpy(msg + 14, data, 1);
 
-    LOG_TRACE(">> send eventcast_ntf to ecp. action=%d, group=%d, data=%s\n",
+    LOG_TRACE("send eventcast_ntf to ecp. action=%d, group=%d, data=%s\n",
         action, group, data);
 
     send_eventcast_ntf((const char *)msg);
@@ -219,7 +219,7 @@ static bool send_eventcast_ntf(const char *data)
 
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
-    LOG_TRACE(">> header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
+    LOG_TRACE("header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__EventCastNtf ntf = ECS__EVENT_CAST_NTF__INIT;
@@ -291,7 +291,7 @@ bool msgproc_eventcast_req(ECS_Client* ccli, ECS__EventCastReq* msg)
 
     switch(action) {
         case ECS_EVENTCAST_MSG_ACTION_CONNECT:
-            LOG_INFO("MSG_ACTION_CONNECT\n");
+            LOG_TRACE("MSG_ACTION_CONNECT\n");
 
             if (msg->data.data && msg->data.len > 0) {
                 const gchar *data = (const gchar *)msg->data.data;
@@ -320,22 +320,22 @@ bool msgproc_eventcast_req(ECS_Client* ccli, ECS__EventCastReq* msg)
                 connect_eventcast_app(ip_address, port);
                 eventcast_port = port;
 
-                LOG_TRACE(">> port_num: %d, %d\n", port, eventcast_port);
+                LOG_TRACE("port_num: %d, %d\n", port, eventcast_port);
                 g_free(ip_address);
                 g_strfreev(server_addr);
             } else {
-                LOG_INFO("ip address and port value are null\n");
+                LOG_SEVERE("ip address and port value are null\n");
             }
             break;
         case ECS_EVENTCAST_MSG_ACTION_DISCONNECT:
-            LOG_INFO(">> MSG_ACTION_DISCONNECT\n");
+            LOG_TRACE("MSG_ACTION_DISCONNECT\n");
             disconnect_eventcast_app();
             eventcast_port = 0;
             break;
         case ECS_EVENTCAST_MSG_ACTION_CONNECTION_STATUS:
         case ECS_EVENTCAST_MSG_ACTION_SENSOR_STATUS:
         case ECS_EVENTCAST_MSG_ACTION_TOUCH_STATUS:
-            LOG_TRACE(">> get_status_action\n");
+            LOG_TRACE("get_status_action\n");
             send_eventcast_status_ntf(group, action);
             break;
         default:
