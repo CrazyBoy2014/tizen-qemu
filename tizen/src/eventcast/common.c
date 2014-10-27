@@ -50,7 +50,7 @@
 
 #include "util/new_debug_ch.h"
 
-DECLARE_DEBUG_CHANNEL(app_tethering);
+DECLARE_DEBUG_CHANNEL(app_eventcast);
 
 #define EVENTCAST_MSG_HANDSHAKE_KEY     100
 #define MSG_BUF_SIZE    255
@@ -107,6 +107,8 @@ static void set_eventcast_connection_status(int status);
 static void set_eventcast_app_state(bool state);
 static bool get_eventcast_app_state(void);
 #endif
+
+static bool is_notifier = false;
 
 // create master message
 static void *build_eventcast_msg(Eventcast__EventCastMsg* msg, int *payloadsize)
@@ -180,7 +182,7 @@ bool send_msg_to_controller(void *msg)
 
                 result = select(sockfd + 1, NULL, &writefds, NULL, &timeout);
                 if (result < 0) {
-                    LOG_INFO("not possible to send data\n");
+                    LOG_SEVERE("not possible to send data\n");
                     ret = false;
                     break;
                 }
@@ -650,6 +652,7 @@ static void end_eventcast_socket(int sockfd)
 
     LOG_TRACE("enter: %s\n", __func__);
 
+    LOG_INFO("close eventcast socket\n");
     if (closesocket(sockfd) < 0) {
         perror("closesocket failure");
         return;
@@ -657,7 +660,6 @@ static void end_eventcast_socket(int sockfd)
 
     eventcast_client->fd = -1;
 
-    LOG_INFO("close eventcast socket\n");
     set_eventcast_connection_status(DISCONNECTED);
     set_eventcast_sensor_status(status);
     set_eventcast_touch_status(status);
@@ -685,7 +687,7 @@ int get_eventcast_connection_status(void)
 
     if (!eventcast_client) {
         LOG_INFO("eventcast_client is null\n");
-        LOG_INFO("tetherging connection status: %d\n", status);
+        LOG_INFO("connection status: %d\n", status);
         return DISCONNECTED;
     }
 
@@ -693,31 +695,31 @@ int get_eventcast_connection_status(void)
     status = eventcast_client->status;
     qemu_mutex_unlock(&eventcast_client->mutex);
 
-    LOG_INFO("tetherging connection status: %d\n", status);
+    LOG_INFO("connection status: %d\n", status);
 
     return status;
 }
 
 int get_eventcast_connected_port(void)
 {
-	if (!eventcast_client) {
-		LOG_SEVERE("eventcast_client is null\n");
-		return 0;
-	}
+    if (!eventcast_client) {
+        LOG_SEVERE("eventcast_client is null\n");
+        return 0;
+    }
 
-	LOG_TRACE("connected port: %d\n", eventcast_client->port);
-	return eventcast_client->port;
+    LOG_TRACE("connected port: %d\n", eventcast_client->port);
+    return eventcast_client->port;
 }
 
 const char *get_eventcast_connected_ipaddr(void)
 {
-	if (!eventcast_client) {
-		LOG_SEVERE("eventcast client is null\n");
-		return NULL;
-	}
+    if (!eventcast_client) {
+        LOG_SEVERE("eventcast client is null\n");
+        return NULL;
+    }
 
-	LOG_TRACE("connected ip address: %s\n", eventcast_client->ipaddress);
-	return eventcast_client->ipaddress;
+    LOG_TRACE("connected ip address: %s\n", eventcast_client->ipaddress);
+    return eventcast_client->ipaddress;
 }
 
 static void set_eventcast_connection_status(int status)
@@ -787,7 +789,7 @@ int disconnect_eventcast_app(void)
 {
     int sock = 0;
 
-    LOG_INFO("disconnect app from ecp\n");
+    LOG_INFO("disconnect evencast_client from app\n");
     if (!eventcast_client) {
         LOG_SEVERE("eventcast client instance is NULL\n");
         return -1;
@@ -801,6 +803,9 @@ int disconnect_eventcast_app(void)
         send_emul_state_msg();
         end_eventcast_socket(sock);
     }
+
+    g_free(eventcast_client);
+    eventcast_client = NULL;
 
     return 0;
 }
@@ -848,13 +853,17 @@ static void *initialize_eventcast_socket(void *opaque)
     reset_eventcast_recv_buf(&recv_buf);
     send_handshake_req_msg();
 
-    emulator_add_exit_notifier(&eventcast_exit);
+    if (!is_notifier) {
+        LOG_INFO("add eventcast_exit_notifier\n");
+        emulator_add_exit_notifier(&eventcast_exit);
+        is_notifier = true;
+    }
 
     while (1) {
         qemu_mutex_lock(&client->mutex);
         if (client->status == DISCONNECTED) {
             qemu_mutex_unlock(&client->mutex);
-            LOG_INFO("disconnected socket. destroy this thread\n");
+            LOG_INFO("disconnected socket and destory this thread\n");
             break;
         }
         qemu_mutex_unlock(&client->mutex);
