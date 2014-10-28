@@ -231,6 +231,8 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
 ./configure \
  --enable-werror \
  --extra-cflags=-mmacosx-version-min=10.4 \
+ --cc=clang-mp-3.3 \
+ --cxx=clang++-mp-3.3 \
  --audio-drv-list=coreaudio \
  --enable-shm \
  --enable-hax \
