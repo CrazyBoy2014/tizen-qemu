@@ -124,7 +124,7 @@ static int fd_unlock(int fd)
     return fcntl(fd, F_SETLK, &lock);
 }
 
-inline bool make_sdcard_lock_posix(char *sdcard)
+bool make_sdcard_lock_posix(char *sdcard)
 {
     char *lock_file = g_strdup_printf("%s.lck", sdcard);
     int fd = open(lock_file, O_CREAT|O_RDWR, 0666);
@@ -144,7 +144,7 @@ inline bool make_sdcard_lock_posix(char *sdcard)
     return true;
 }
 
-inline int remove_sdcard_lock_posix(char *sdcard)
+int remove_sdcard_lock_posix(char *sdcard)
 {
     errno = 0;
     char *lock_file = g_strdup_printf("%s.lck", sdcard);
