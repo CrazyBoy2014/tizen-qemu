@@ -334,9 +334,8 @@ update_map_file:
     if (credp->fc_gid != -1) {
         gid = credp->fc_gid;
     }
-// FIXME
 #ifndef CONFIG_WIN32
-    if (credp->fc_mode != -1) {
+    if (credp->fc_mode != (mode_t)-1) {
         mode = credp->fc_mode;
     }
 #else
@@ -420,7 +419,7 @@ static int local_set_xattr(const char *path, FsCred *credp)
              return err;
          }
      }
-     if (credp->fc_mode != -1) {
+     if (credp->fc_mode != (mode_t)-1) {
          err = setxattr(path, "user.virtfs.mode", &credp->fc_mode,
                  sizeof(mode_t), 0, 0);
          if (err) {
