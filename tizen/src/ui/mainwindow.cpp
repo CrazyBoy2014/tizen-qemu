@@ -238,6 +238,7 @@ void MainWindow::openController(int index, int dockPos)
     } else {
         getUIState()->conState.dockingCon =
             new DockingController(conForm, action, dockPos, this);
+        getUIState()->conState.recentlyDockPos = dockPos;
     }
 
     /* update layout */
@@ -265,9 +266,10 @@ void MainWindow::closeController()
     if (getDockingCon() != NULL) {
         qDebug("close docking controller");
 
+        getUIState()->conState.recentlyDockPos = -1;
         winLayout->removeWidget(getDockingCon());
-
         getDockingCon()->close();
+
         getUIState()->conState.dockingCon = NULL;
 
         adjustSize();
@@ -276,7 +278,9 @@ void MainWindow::closeController()
     if (getFloatingCon() != NULL) {
         qDebug("close floating controller");
 
+        getUIState()->conState.recentlyFloatPos = getFloatingCon()->pos();
         getFloatingCon()->close();
+
         getUIState()->conState.floatingCon = NULL;
     }
 }

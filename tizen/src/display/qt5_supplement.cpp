@@ -62,6 +62,7 @@ static UIInformation *uiInfo;
 #define SKIN_PROPERTY_WINDOW_Y "window.y"
 #define SKIN_PROPERTY_WINDOW_SCALE "window.scale"
 #define SKIN_PROPERTY_CONTROLLER_INDEX "controller.index"
+#define SKIN_PROPERTY_CONTROLLER_DOCK "controller.dock"
 
 #define SKIN_INFO_FILE_NAME "info.ini"
 #define FORM_FILE_NAME "layout.qml"
@@ -117,7 +118,7 @@ void qt5_gui_init(void)
     qDebug("previous scale value is %d", scale);
 
     if (scale <= 0) {
-        scale = 50;
+        scale = 50; /* default scale */
     }
     uiInfo->uiState.mainFormScale = scale;
 
@@ -185,7 +186,12 @@ void qt5_gui_init(void)
 
     int conIndex = mruInfo.value(SKIN_PROPERTY_CONTROLLER_INDEX).toInt();
     if (conIndex >= 0 && conIndex < uiInfo->conFormList.count()) {
-        mainwindow->openController(conIndex, Qt::AlignRight | Qt::AlignCenter);
+        int conDockPos = mruInfo.value(SKIN_PROPERTY_CONTROLLER_DOCK).toInt();
+        if (conDockPos <= 0) {
+            conDockPos = Qt::AlignRight | Qt::AlignCenter;
+        }
+
+        mainwindow->openController(conIndex, conDockPos);
     }
 
     mainwindow->startSwapper();
@@ -203,6 +209,14 @@ void qt5_destroy()
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_SCALE, uiInfo->uiState.mainFormScale);
     mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_INDEX, uiInfo->uiState.conState.conFormIndex);
 
+    DockingController *con = uiInfo->uiState.conState.dockingCon;
+    if (con != NULL) {
+        mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_DOCK, con->getDockPos());
+    } else {
+        mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_DOCK, 0);
+    }
+
+    /* clean up */
     mainwindow->terminateSwapper();
 
     mainwindow->closeController();

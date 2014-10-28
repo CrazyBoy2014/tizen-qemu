@@ -35,6 +35,7 @@ UIState::UIState() :
     conState.conFormIndex = 0;
     conState.dockingCon = NULL;
     conState.floatingCon = NULL;
+    conState.recentlyDockPos = -1;
     conState.recentlyFloatPos = QPoint(-1, -1);
 }
 
