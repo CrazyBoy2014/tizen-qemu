@@ -61,6 +61,7 @@ static UIInformation *uiInfo;
 #define SKIN_PROPERTY_WINDOW_X "window.x"
 #define SKIN_PROPERTY_WINDOW_Y "window.y"
 #define SKIN_PROPERTY_WINDOW_SCALE "window.scale"
+#define SKIN_PROPERTY_WINDOW_TOPMOST "window.ontop"
 #define SKIN_PROPERTY_CONTROLLER_INDEX "controller.index"
 #define SKIN_PROPERTY_CONTROLLER_DOCK "controller.dock"
 
@@ -182,8 +183,14 @@ void qt5_gui_init(void)
     }
     mainwindow->move(xx, yy);
 
+    bool onTop = mruInfo.value(SKIN_PROPERTY_WINDOW_TOPMOST).toBool();
+    if (onTop == true) {
+        mainwindow->setTopMost(true);
+    }
+
     mainwindow->show();
 
+    /* controller */
     int conIndex = mruInfo.value(SKIN_PROPERTY_CONTROLLER_INDEX).toInt();
     if (conIndex >= 0 && conIndex < uiInfo->conFormList.count()) {
         int conDockPos = mruInfo.value(SKIN_PROPERTY_CONTROLLER_DOCK).toInt();
@@ -207,6 +214,7 @@ void qt5_destroy()
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_X, mainwindow->pos().x());
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_Y, mainwindow->pos().y());
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_SCALE, uiInfo->uiState.mainFormScale);
+    mruInfo.setValue(SKIN_PROPERTY_WINDOW_TOPMOST, uiInfo->uiState.isOnTop());
     mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_INDEX, uiInfo->uiState.conState.conFormIndex);
 
     DockingController *con = uiInfo->uiState.conState.dockingCon;
