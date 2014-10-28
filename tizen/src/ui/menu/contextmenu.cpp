@@ -66,12 +66,10 @@ void ContextMenu::createItems() {
 
     addSeparator();
 
-#ifndef CONFIG_WIN32
     /* Always On Top menu */
     action = addAction("&Always on Top");
     action->setCheckable(true);
     connect(action, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
-#endif
 
     /* = Rotate menu = */
     if (win->uiInfo->mainFormList.count() > 1) {
