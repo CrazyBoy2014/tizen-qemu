@@ -44,13 +44,12 @@ public:
         QAction *menu, int dockPos, QWidget *parent = 0);
     ~DockingController();
 
+    DockingConView *getConView();
     int getDockPos();
 
 protected:
     void showEvent(QShowEvent *event);
     void closeEvent(QCloseEvent *event);
-
-    void setRegion(QImage baseImage);
 
 private:
     DockingConView *conView;

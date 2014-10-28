@@ -43,11 +43,13 @@ public:
     explicit FloatingController(ControllerForm *conForm, QAction *menu, QWidget *parent = 0);
     ~FloatingController();
 
+    FloatingConView *getConView();
+
 protected:
     void showEvent(QShowEvent *event);
     void closeEvent(QCloseEvent *event);
 
-    void setRegion(QImage baseImage);
+    void setRegion(QImage *baseImage);
 
 private:
     FloatingConView *conView;

@@ -54,13 +54,18 @@ FloatingController::FloatingController(ControllerForm *conForm,
     layout->addWidget(conView);
 }
 
+FloatingConView *FloatingController::getConView()
+{
+    return conView;
+}
+
 void FloatingController::showEvent(QShowEvent *event)
 {
     if (menu != NULL) {
         menu->setChecked(true);
     }
 
-    setRegion(conForm->conImg[ControllerForm::normal]);
+    setRegion(&(conForm->conImg[ControllerForm::normal]));
 }
 
 void FloatingController::closeEvent(QCloseEvent *event) {
@@ -72,17 +77,16 @@ void FloatingController::closeEvent(QCloseEvent *event) {
     win->getUIState()->conState.floatingCon = NULL;
 }
 
-void FloatingController::setRegion(QImage baseImage)
+void FloatingController::setRegion(QImage *baseImage)
 {
-    //qDebug("set region");
+    qDebug("set region");
 
-    if (baseImage.isNull() == true) {
+    if (baseImage->isNull() == true) {
         qWarning("invalid image for region");
         return;
     }
 
-    QImage region = baseImage.createAlphaMask();
-    setMask(QRegion(QBitmap::fromImage(region)));
+    setMask(QRegion(QBitmap::fromImage(baseImage->createAlphaMask())));
 }
 
 FloatingController::~FloatingController()

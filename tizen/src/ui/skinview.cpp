@@ -89,8 +89,8 @@ void SkinView::resizeEvent(QResizeEvent *event)
     MainWindow *win = ((MainWindow *)this->parent());
 
     /* geometry */
-    const int width = win->uiInfo->getMainSize().width();
-    const int height = win->uiInfo->getMainSize().height();
+    const int width = win->uiInfo->getUiSize().width();
+    const int height = win->uiInfo->getUiSize().height();
     setGeometry(0, 0, width, height);
 
     /* scaling */

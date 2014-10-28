@@ -34,6 +34,8 @@
 #include "skinbezelitem.h"
 #include "controllerform.h"
 
+class FloatingController;
+
 class FloatingConView : public QGraphicsView
 {
 public:
@@ -54,6 +56,7 @@ protected:
 private:
     void createItems(ControllerForm *conForm);
 
+    FloatingController *parent;
     SkinBezelItem *bezelItem;
 };
 
