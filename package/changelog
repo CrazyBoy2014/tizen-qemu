@@ -1,3 +1,6 @@
+* 2.0.37
+- Check-gl: Modified install script.
+== minkee Lee <minkee.lee@samsung.com> 2014-10-28
 * 2.0.36
 - added pressure, ultraviolet, and hrm sensors
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-10-23
