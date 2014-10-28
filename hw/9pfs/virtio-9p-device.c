@@ -22,6 +22,7 @@
 
 #ifdef CONFIG_MARU
 #include "tizen/src/util/maru_err_table.h"
+#include "tizen/src/emul_state.h"
 #endif
 
 static uint32_t virtio_9p_get_features(VirtIODevice *vdev, uint32_t features)
@@ -145,6 +146,12 @@ static void virtio_9p_device_realize(DeviceState *dev, Error **errp)
         error_setg(errp, "share path %s is not a directory", fse->path);
         goto out;
     }
+
+#ifdef CONFIG_MARU
+    set_emul_hds_attached(true);
+    set_emul_hds_path(fse->path);
+#endif
+
     v9fs_path_free(&path);
 
     return;

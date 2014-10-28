@@ -377,3 +377,24 @@ char* get_emul_http_proxy_port(void)
 {
     return _emul_info.http_proxy_port;
 }
+
+void set_emul_hds_attached(bool attached)
+{
+    _emul_state.hds_attached = attached;
+}
+
+bool get_emul_hds_attached(void)
+{
+    return _emul_state.hds_attached;
+}
+
+void set_emul_hds_path(const char *path)
+{
+    strncpy(_emul_state.hds_path, path, sizeof(_emul_state.hds_path));
+    _emul_state.hds_path[sizeof(_emul_state.hds_path) -1] = 0;
+}
+
+char* get_emul_hds_path(void)
+{
+    return _emul_state.hds_path;
+}

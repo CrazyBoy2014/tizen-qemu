@@ -40,9 +40,7 @@
 #define MAX_ADDR_LEN    256
 #define MAX_PORT_LEN    256
 
-#define MAX_ADDR_LEN    256
-#define MAX_PORT_LEN    256
-
+#define MAX_HDS_PATH    256
 enum {
     RESET = 0,
     BOOT_COMPLETED = 1,
@@ -117,6 +115,8 @@ typedef struct EmulatorConfigState {
     int qemu_caps_lock;
     int qemu_num_lock;
     /* add here */
+    bool hds_attached;
+    char hds_path[MAX_HDS_PATH];
 } EmulatorConfigState;
 
 /* misc */
@@ -148,6 +148,8 @@ void set_emul_num_lock_state(int state);
 void set_emul_vm_name(char *vm_name);
 void set_emul_http_proxy_addr(char *addr);
 void set_emul_http_proxy_port(char *port);
+void set_emul_hds_attached(bool attached);
+void set_emul_hds_path(const char *path);
 
 /* getter */
 bool get_emul_skin_enable(void);
@@ -175,5 +177,7 @@ int get_emul_num_lock_state(void);
 char* get_emul_vm_name(void);
 char* get_emul_http_proxy_addr(void);
 char* get_emul_http_proxy_port(void);
+bool get_emul_hds_attached(void);
+char* get_emul_hds_path(void);
 
 #endif /* __EMUL_STATE_H__ */

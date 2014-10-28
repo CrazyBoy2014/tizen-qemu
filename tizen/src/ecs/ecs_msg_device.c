@@ -322,8 +322,6 @@ static void msgproc_device_req_nfc(ECS_Client* ccli, ECS__DeviceReq* msg)
     }
 }
 
-static char hds_path[PATH_MAX];
-
 static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char * cmd)
 {
     char* data = NULL;
@@ -340,24 +338,23 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
     if (group == MSG_GROUP_STATUS) {
         char hds_data_send[PATH_MAX + 3];
         if (is_hds_attached()) {
-            sprintf(hds_data_send, "1, %s", hds_path);
+            sprintf(hds_data_send, "1, %s", get_emul_hds_path());
         } else {
             sprintf(hds_data_send, "0, ");
         }
         make_send_device_ntf(cmd, group, 99, hds_data_send);
-    } else if (group == 100 && action == 1) {
+    } else if (group == MSG_GROUP_HDS && action == HDS_ACTION_MOUNT) {
         LOG_INFO("try attach with is_hds_attached : %d\n", is_hds_attached());
         if (data != NULL && !is_hds_attached()) {
-            LOG_INFO("do attach : %s\n", hds_path);
-            memset(hds_path, 0, sizeof(hds_path));
-            memcpy(hds_path, data, sizeof(hds_path) - 1);
-            do_hotplug(ATTACH_HDS, hds_path, strlen(hds_path) + 1);
+            LOG_INFO("do attach : %s\n", data);
+            set_emul_hds_path(data);
+            do_hotplug(ATTACH_HDS, data, strlen(data) + 1);
             LOG_INFO("send emuld to mount.\n");
             send_msg_to_guest(ccli, cmd, group, action, data, strlen(data));
         } else {
-            make_send_device_ntf(cmd, 100, 2, NULL);
+            make_send_device_ntf(cmd, group, 2, NULL);
         }
-    } else if (group == 100 && action == 2) {
+    } else if (group == MSG_GROUP_HDS && action == HDS_ACTION_UMOUNT) {
         LOG_INFO("try detach with is_hds_attached : %d\n", is_hds_attached());
         if (is_hds_attached()) {
             LOG_INFO("send emuld to umount.\n");

@@ -36,6 +36,7 @@
 #include "qemu/event_notifier.h"
 
 #include "emulator.h"
+#include "emul_state.h"
 #include "maru_device_hotplug.h"
 
 #define HOST_KEYBOARD_DRIVER        "virtio-keyboard-pci"
@@ -60,7 +61,6 @@ struct maru_device_hotplug {
     // FIXME: Should we query device every time ??
     bool host_keyboard_attached;
     bool sdcard_attached;
-    bool hds_attached;
 };
 
 static struct maru_device_hotplug *state;
@@ -192,7 +192,7 @@ static bool do_hds_attach(const char * const file)
 
     QDECREF(qdict);
 
-    state->hds_attached = true;
+    set_emul_hds_attached(true);
 
     return true;
 }
@@ -211,7 +211,7 @@ static bool do_hds_detach(void)
 
     QDECREF(qdict);
 
-    state->hds_attached = false;
+    set_emul_hds_attached(false);
 
     return true;
 }
@@ -291,6 +291,6 @@ bool is_sdcard_attached(void)
 
 bool is_hds_attached(void)
 {
-    return state->hds_attached;
+    return get_emul_hds_attached();
 }
 
