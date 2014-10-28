@@ -56,7 +56,6 @@ static char *g_pBuf;
 
 extern char tizen_target_img_path[];
 static char g_sdcard[256] = {0,};
-static sdcard_info info;
 
 static const char *pactempfile = ".autoproxy";
 
