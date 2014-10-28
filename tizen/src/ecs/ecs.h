@@ -57,7 +57,7 @@
 #define COMMAND_TYPE_MONITOR    "monitor"
 #define COMMAND_TYPE_DEVICE     "device"
 
-#define COMMAND_TYPE_TETHERING  "tethering"
+#define COMMAND_TYPE_TETHERING  "eventcast"
 
 #define MSG_TYPE_SENSOR         "sensor"
 #define MSG_TYPE_LOCATION       "location"
