@@ -81,6 +81,7 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
     QGraphicsView::mousePressEvent(event);
 
     if (bezelItem->isKeyHandling() == true) {
+        /* do nothing */
         return;
     }
 
@@ -104,6 +105,7 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
     QGraphicsView::mouseReleaseEvent(event);
 
     if (bezelItem->isKeyHandling() == true) {
+        /* do nothing */
         return;
     }
 
@@ -128,10 +130,11 @@ void DockingConView::mouseMoveEvent(QMouseEvent *event)
     QGraphicsView::mouseMoveEvent(event);
 
     if (bezelItem->isKeyHandling() == true) {
+        /* do nothing */
         return;
     }
 
-    if (grabPos != QPoint(-1, -1)) {
+    if (grabPos != QPoint(-1, -1) && rubberBand != NULL) {
         rubberBand->setGeometry(
             QRect(rubberPos + (event->globalPos() - grabPos), size()));
     }
