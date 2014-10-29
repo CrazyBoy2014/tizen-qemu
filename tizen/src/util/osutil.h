@@ -80,8 +80,8 @@ typedef struct sdcard_info
     HANDLE handle;
 #endif
     char* lock_file; /* reserved for future use */
-}sdcard_info;
-
+} sdcard_info;
+extern sdcard_info info;
 
 #ifndef CONFIG_WIN32
 bool make_sdcard_lock_posix(char *sdcard);
