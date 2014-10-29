@@ -35,7 +35,7 @@
 
 #ifdef CONFIG_WIN32
 #include <windows.h>
-#else
+#elif defined (CONFIG_LINUX)
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
 #endif
@@ -269,7 +269,7 @@ void ContextMenu::slotTopMost(bool on)
     HWND hWnd = (HWND)parent->winId();
     HWND hWndInsertAfter = ((on == true) ? HWND_TOPMOST : HWND_NOTOPMOST);
     SetWindowPos(hWnd, hWndInsertAfter, parent->pos().x(), parent->pos().y(), 0, 0, SWP_NOSIZE);
-#else
+#elif defined (CONFIG_LINUX)
     Display* display = XOpenDisplay(NULL);
     if (display == NULL) {
         qDebug("Error: XOpenDisplay() Failed. Always on top failed.");
@@ -293,6 +293,8 @@ void ContextMenu::slotTopMost(bool on)
     XFlush(display);
 
     XCloseDisplay(display);
+#elif defined (CONFIG_DARWIN)
+    // TODO:
 #endif
 
     actionTopMost->setChecked(on);
