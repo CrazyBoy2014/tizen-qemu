@@ -1099,7 +1099,7 @@ static bool qemu_in_vcpu_thread(void)
 
 void qemu_mutex_lock_iothread(void)
 {
-    if (hax_enabled() || !tcg_enabled()) {
+    if ((hax_enabled() && is_ug_platform()) || !tcg_enabled()) {
         qemu_mutex_lock(&qemu_global_mutex);
     } else {
         iothread_requesting_mutex = true;
@@ -1275,7 +1275,7 @@ void qemu_init_vcpu(CPUState *cpu)
     if (kvm_enabled()) {
         qemu_kvm_start_vcpu(cpu);
 #ifdef CONFIG_HAX
-    } else if (hax_enabled()) {
+    } else if (hax_enabled() && is_ug_platform()) {
         qemu_hax_start_vcpu(cpu);
 #endif
     } else if (tcg_enabled()) {

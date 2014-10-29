@@ -29,6 +29,7 @@
 
 int hax_enabled(void);
 void hax_disable(int disable);
+int is_ug_platform(void);
 int hax_pre_init(uint64_t ram_size);
 int hax_accel_init(void);
 int hax_sync_vcpus(void);
