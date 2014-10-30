@@ -165,6 +165,7 @@ extern int enable_spice;
 #if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
 extern void websocket_init(void);
 extern void nodejs_init(void);
+extern void spice_pkg_install(void);
 #endif
 #endif
 
@@ -4657,6 +4658,7 @@ int main(int argc, char **argv, char **envp)
     if (using_spice) {
         qemu_spice_display_init();
 #if defined(CONFIG_MARU) && defined(CONFIG_LINUX)
+        spice_pkg_install();
         websocket_init();
 #endif
     }
