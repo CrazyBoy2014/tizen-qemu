@@ -103,6 +103,12 @@ void execute_nodejs(void);
 void clean_websocket_port(int signal);
 void nodejs_init(void);
 void websocket_init(void);
+void spice_pkg_install(void);
+//int get_pkg_install_cnt(char const *pkg);
+//bool install_pkg(char const *pkg, char *installed_pkg);
+//void* run_daemon_thread(void *args);
+//void* run_daemon_thread2(void *args);
+//bool send_cmd(char const *cmd);
 #endif
 
 static inline int get_timeofday(char *buf, size_t size)
