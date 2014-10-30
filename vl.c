@@ -2356,19 +2356,19 @@ static DisplayType select_display(const char *p)
         exit(1);
 #endif
 #ifdef CONFIG_MARU
+# ifdef CONFIG_SDL
     } else if (strstart(p, "maru_sdl", &opts)) {
-#ifdef CONFIG_SDL
         display = DT_MARU_SDL;
-#endif
+# endif
+# ifdef CONFIG_USE_SHM
     } else if (strstart(p, "maru_shm", &opts)) {
-#ifdef CONFIG_USE_SHM
         display = DT_MARU_SHM;
-#endif
+# endif
+# ifdef CONFIG_QT
     } else if (strstart(p, "maru_qt", &opts)) {
-#ifdef CONFIG_QT
         display = DT_MARU_QT;
-#endif
-#endif
+# endif
+#endif /* CONFIG_MARU */
     } else if (strstart(p, "none", &opts)) {
         display = DT_NONE;
     } else {

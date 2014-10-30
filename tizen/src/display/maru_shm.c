@@ -41,6 +41,8 @@
 
 MULTI_DEBUG_CHANNEL(tizen, maru_shm);
 
+static DisplayChangeListener *dcl;
+
 static DisplaySurface *dpy_surface;
 static void *shared_memory = (void *) 0;
 static int skin_shmid;
@@ -228,6 +230,9 @@ static void maru_shm_quit(void)
         INFO("number of current attaches = %d\n",
             (int)shm_info.shm_nattch);
     }
+
+    unregister_displaychangelistener(dcl);
+    g_free(dcl);
 }
 
 static void maru_shm_resize(void)
@@ -288,15 +293,16 @@ static void maru_shm_init(uint64 swt_handle,
     INFO("Memory attached at 0x%X\n", (int)shared_memory);
 }
 
-
-void maru_shm_pre_init(MaruDisplayChangeListener *mdcl) {
-    DisplayChangeListener *dcl = g_malloc0(sizeof(DisplayChangeListener));
+void maru_shm_pre_init(MaruDisplayChangeListener *mdcl)
+{
+    dcl = g_malloc0(sizeof(DisplayChangeListener));
     dcl->ops = &dcl_ops;
-    register_displaychangelistener(dcl);
 
     mdcl->surface_init = maru_shm_init;
     mdcl->fini = maru_shm_quit;
 
     mdcl->resize = maru_shm_resize;
+
+    register_displaychangelistener(dcl);
 }
 
