@@ -413,7 +413,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     return 0;
 }
 
-#ifdef CONFIG_DARWIN
+#if 0
 int g_argc;
 
 static void* main_thread(void* args)
@@ -448,7 +448,9 @@ int main(int argc, char *argv[], char **envp)
 #else // WIN32
 int main(int argc, char *argv[])
 {
+#ifndef CONFIG_DARWIN
     maru_register_exception_handler();
+#endif
     return emulator_main(argc, argv, NULL);
 }
 #endif
