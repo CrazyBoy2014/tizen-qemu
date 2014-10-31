@@ -641,15 +641,15 @@ static int hax_vcpu_interrupt(CPUArchState *env)
      * Try to inject an interrupt if the guest can accept it
      * Unlike KVM, HAX kernel check for the eflags, instead of qemu
      */
-    if (ht->ready_for_interrupt_injection /*&&
-      (cpu->interrupt_request & CPU_INTERRUPT_HARD)*/)
+    if (ht->ready_for_interrupt_injection &&
+      (cpu->interrupt_request & CPU_INTERRUPT_HARD))
     {
         int irq;
 
-        cpu->interrupt_request &= ~CPU_INTERRUPT_HARD;
         irq = cpu_get_pic_interrupt(env);
         if (irq >= 0) {
             hax_inject_interrupt(env, irq);
+            cpu->interrupt_request &= ~CPU_INTERRUPT_HARD;
         }
     }
 
@@ -695,6 +695,13 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
     {
         dprint("Trying to vcpu execute at eip:%x\n", env->eip);
         return  HAX_EMUL_EXITLOOP;
+    }
+
+    cpu->halted = 0;
+
+    if (cpu->interrupt_request & CPU_INTERRUPT_POLL) {
+        cpu->interrupt_request &= ~CPU_INTERRUPT_POLL;
+        apic_poll_irq(x86_cpu->apic_state);
     }
 
     if (cpu->interrupt_request & CPU_INTERRUPT_INIT) {
