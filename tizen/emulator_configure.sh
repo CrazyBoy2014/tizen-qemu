@@ -237,13 +237,15 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
 ./configure \
  --enable-werror \
  --extra-cflags=-mmacosx-version-min=10.4 \
- --extra-ldflags="-Xlinker -export_dynamic" \
  --audio-drv-list=coreaudio \
  --enable-shm \
  --enable-hax \
  --disable-vnc \
  --disable-cocoa \
  --disable-sdl \
+ --enable-qt \
  $CONFIGURE_APPEND \
+
+# --extra-ldflags="-Xlinker -export_dynamic" \
 ;;
 esac
