@@ -1,3 +1,32 @@
+/*
+ * Qt Screenshot
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * Munkyu Im <munkyu.im@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
 #include <QtWidgets>
 #include <qtoolbutton.h>
 #include "screenshot.h"
@@ -64,9 +93,12 @@ void Screenshot::refresh(const QPixmap &pixmap) {
     ratioStr = "100%";
     slider->setValue(3);
     scene->clear();
+
+    QMatrix rm;
+    rm.rotate(getRotateAngle());
+    screenshotPixmap = screenshotPixmap.transformed(rm);
     scene->addPixmap(screenshotPixmap);
     slider->setToolTip(ratioStr);
-
 }
 
 void Screenshot::setStatusBar(qreal posX, qreal posY) {
@@ -102,6 +134,12 @@ bool Screenshot::save() {
         pixmap.save(filename);
         return true;
     }
+}
+
+int Screenshot::getRotateAngle() {
+    int rotateAngle = ((MainWindow *)(this->parent()->parent()))->getUIState()->mainFormAngle;
+    qDebug("rotaedAngle: %d", rotateAngle);
+    return rotateAngle;
 }
 
 void Screenshot::makeWidgets() {
@@ -141,6 +179,10 @@ void Screenshot::setImage() {
     scene = new QGraphicsScene(this);
 
     qDebug() << screenshotPixmap;
+
+    QMatrix rm;
+    rm.rotate(getRotateAngle());
+    screenshotPixmap = screenshotPixmap.transformed(rm);
     scene->addPixmap(screenshotPixmap);
 
     view = new ScreenshotView(scene, this);
