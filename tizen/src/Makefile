@@ -193,6 +193,7 @@ ifdef CONFIG_LINUX
 	cp -pP skin/client/native_src/clipboard.py $(EMUL_DIR)/bin
 endif
 
+ifdef 0 # remove loading path changing for MacOS
 # change loading path of dynamic shared libraries on MAC OS X
 ifdef CONFIG_DARWIN
 	install_name_tool -change /opt/local/lib/libgthread-2.0.*.dylib @loader_path/libgthread-2.0.0.dylib $(EMUL_DIR)/bin/qemu-img
@@ -222,6 +223,7 @@ ifdef CONFIG_DARWIN
 		;; \
 	esac; \
 	done
+endif
 endif
 
 # for dibs system...
