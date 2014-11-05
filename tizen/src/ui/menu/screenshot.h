@@ -40,7 +40,9 @@ public:
     ~Screenshot();
     void setStatusBar(qreal posX, qreal poxY);
     int getSliderLevel();
+    int getRotateAngle();
     QString getRatio();
+    QPixmap frameBuf;
 
 public slots:
     void refresh(const QPixmap &);
@@ -59,13 +61,10 @@ private:
     void setImage();
     void setRatio(int level);
     void updateStatusBar();
-    int getRotateAngle();
-
 
     QString posX;
     QString posY;
     QGridLayout *gridlayout;
-    QPixmap pixmap;
     QGraphicsView* view;
     int sliderLevel;
     QLabel *label;

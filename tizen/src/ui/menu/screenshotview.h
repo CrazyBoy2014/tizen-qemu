@@ -35,7 +35,7 @@
 class ScreenshotView: public QGraphicsView {
 
 public:
-    ScreenshotView(QGraphicsScene *scene, QWidget* parent);
+    ScreenshotView(QGraphicsScene *scene, QWidget *parent);
     ~ScreenshotView();
 
 protected:

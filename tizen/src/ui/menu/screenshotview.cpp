@@ -29,18 +29,71 @@
 
 #include "screenshotview.h"
 #include "screenshot.h"
+#include <QtCore/qmath.h>
 
-ScreenshotView::ScreenshotView(QGraphicsScene *scene, QWidget* parent) :
+ScreenshotView::ScreenshotView(QGraphicsScene *scene, QWidget *parent) :
         QGraphicsView(scene, parent) {
 }
 
 void ScreenshotView::mouseMoveEvent(QMouseEvent *event) {
+    int max_x;
+    int max_y;
+    Screenshot *screenshot = (Screenshot *)(this->parent());
     QPointF fixedPos = this->mapToScene(event->pos());
+    int sliderLevel = screenshot->getSliderLevel();
+
+    switch (screenshot->getRotateAngle()) {
+    case 90:
+    case 270:
+        max_x = screenshot->frameBuf.size().height();
+        max_y = screenshot->frameBuf.size().width();
+        break;
+    case 0:
+    case 180:
+    default:
+        max_x = screenshot->frameBuf.size().width();
+        max_y = screenshot->frameBuf.size().height();
+        break;
+    }
+
+    qDebug("sliderLevel: %d", sliderLevel);
+    int x;
+    int y;
+    float expo = 0;
+    switch (sliderLevel) {
+    case 0:
+        expo = 3;
+        break;
+    case 1:
+        expo = 2;
+        break;
+    case 2:
+        expo = 1;
+        break;
+    case 3:
+        expo = 0;
+        break;
+    case 4:
+        expo = -1;
+        break;
+    case 5:
+        expo = -2;
+        break;
+    default:
+        break;
+    }
+
+    x = (int)(fixedPos.x() * pow(2, expo));
+    y = (int)(fixedPos.y() * pow(2, expo));
+    if(x > max_x) {
+        x = max_x;
+    }
+    if(y > max_y) {
+        y = max_y;
+    }
+
     if (scene()->sceneRect().contains(fixedPos)) {
-        QPixmap pixmap = QPixmap();
-        //QRgb rgbval = pixmap.toImage().pixel(fixedPos.x(), fixedPos.y());
-        Screenshot *screenshot = ((Screenshot *) this->parent());
-        screenshot->setStatusBar(fixedPos.x(), fixedPos.y());
+        screenshot->setStatusBar(x, y);
     }
 }
 

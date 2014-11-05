@@ -88,9 +88,10 @@ int Screenshot::getSliderLevel() {
 void Screenshot::refresh(const QPixmap &pixmap) {
     qDebug("refresh");
 
-    screenshotPixmap = pixmap;
+    this->frameBuf = pixmap;
 
     ratioStr = "100%";
+    sliderLevel = 3;
     slider->setValue(3);
     scene->clear();
 
@@ -148,6 +149,7 @@ void Screenshot::makeWidgets() {
     slider = new QSlider(Qt::Horizontal, this);
     slider->setRange(0, 5);
     slider->setValue(3);
+    sliderLevel = 3;
     slider->setFixedWidth(100);
     slider->setToolTip("100%");
     connect(slider, SIGNAL(valueChanged(int)), this, SLOT(scaleChanged(int)));
@@ -190,7 +192,7 @@ void Screenshot::setImage() {
     view->setScene(scene);
     view->setMouseTracking(true);
 
-    QScrollArea* area = new QScrollArea(this);
+    QScrollArea *area = new QScrollArea(this);
     area->setFixedSize(screenshotPixmap.width(), screenshotPixmap.height());
     view->setCornerWidget(area);
     view->verticalScrollBar()->setValue(1);
@@ -232,5 +234,5 @@ void Screenshot::showEvent(QShowEvent *event) {
 
 Screenshot::~Screenshot() {
     qDebug("distructor");
-    ((ContextMenu*)this->parent())->screenshotDialog = NULL;
+    ((ContextMenu *)this->parent())->screenshotDialog = NULL;
 }
