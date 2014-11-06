@@ -1,3 +1,7 @@
+* 2.0.39
+- Check-gl: Modified install script.(Added handling CLI case)
+- eventcast: modified data format for light sensor. 
+== Minkee Lee <minkee.lee@samsung.com> 2014-11-06
 * 2.0.38
 - HDS: bug fixed - static & runtime HDS synchronization
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2014-10-29
