@@ -44,8 +44,6 @@
 #include "emulator_common.h"
 #include "maru_pm.h"
 
-#define MAX_IDE_BUS 2
-
 /* maru specialized device init */
 static void maru_device_init(void)
 {
