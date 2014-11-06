@@ -200,7 +200,7 @@ static void set_sensor_data(Eventcast__SensorData *data)
     {
         char tmp[255] = {0};
 
-        sprintf(tmp, "%d\n%d\n%s%s\n", level_light, 2, data->x, data->y);
+        sprintf(tmp, "%d\n%d\n%d\n%s\n", level_light, 2, 2, data->x);
         send_eventcast_sensor_data(tmp, strlen(tmp));
 
         LOG_TRACE("sensor_light x: %s\n", data->x);
