@@ -48,6 +48,7 @@ public slots:
     void slotDoubleClicked(int nRow, int nCol);
 
 private:
+    QStringList getImagePathList();
     QVBoxLayout *baseLayout;
     QHBoxLayout *upsideLayout;
     QTableWidget *infoTable;
