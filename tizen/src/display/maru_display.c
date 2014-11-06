@@ -47,6 +47,8 @@ static void maru_display_fini(void)
     if (mdcl->fini) {
         mdcl->fini();
     }
+
+    g_free(mdcl);
 }
 
 static void maru_display_notify_exit(Notifier *notifier, void *data) {
@@ -67,7 +69,6 @@ void maru_display_early_init(DisplayType display_type)
     }
 }
 
-//TODO: interface
 void maru_display_init(DisplayState *ds, DisplayType display_type, int full_screen)
 {
     INFO("init qemu display\n");
@@ -96,7 +97,6 @@ void maru_display_init(DisplayState *ds, DisplayType display_type, int full_scre
         break;
     }
 
-    //register_displaychangelistener(mdcl->dcl);
     screenshot = g_malloc0(sizeof(MaruScreenShot));
     screenshot->pixels = NULL;
     screenshot->request = false;
