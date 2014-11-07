@@ -475,6 +475,7 @@ DetailInfo* get_detail_info(int qemu_argc, char** qemu_argv)
     hax_err_len = sprintf( hax_error + hax_err_len, "%s", "hax_error=" );
 
     int error = 0;
+// FIXME: ret_hax_init is no longer exist...
     if ( !ret_hax_init ) {
         if ( -ENOSPC == ret_hax_init ) {
             error = 1;
