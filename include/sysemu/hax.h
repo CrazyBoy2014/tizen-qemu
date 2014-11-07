@@ -27,13 +27,17 @@
 // This needs to be fixed for vl.c, ich9.c, piix4.c.
 // Those files do not include config.h and will not have CONFIG_HAX defined.
 
-int hax_enabled(void);
+extern bool hax_allowed;
+
 void hax_disable(int disable);
 int hax_pre_init(uint64_t ram_size);
-int hax_accel_init(void);
+int hax_accel_init(QEMUMachine *machine);
 int hax_sync_vcpus(void);
 
 #ifdef CONFIG_HAX
+
+/* Called after hax_init */
+#define hax_enabled()           hax_allowed
 
 #define dprint	printf
 
@@ -52,6 +56,10 @@ void hax_raise_event(CPUState *cpu);
 void hax_reset_vcpu_state(void *opaque);
 #include "target-i386/hax-interface.h"
 #include "target-i386/hax-i386.h"
+
+#else
+
+#define hax_enabled()           (0)
 
 #endif
 

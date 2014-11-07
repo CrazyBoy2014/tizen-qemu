@@ -46,16 +46,9 @@ static int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int dir,
 static int hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft);
 
 struct hax_state hax_global;
-int ret_hax_init = 0;
 static int hax_disabled = 1;
 
-int hax_support = -1;
-
-/* Called after hax_init */
-int hax_enabled(void)
-{
-    return (!hax_disabled && hax_support);
-}
+bool hax_allowed;
 
 void hax_disable(int disable)
 {
@@ -386,9 +379,9 @@ int hax_pre_init(uint64_t ram_size)
 {
     struct hax_state *hax = NULL;
 
-    dprint("hax_disabled %d\n", hax_disabled);
     if (hax_disabled)
         return 0;
+
     hax = &hax_global;
     memset(hax, 0, sizeof(struct hax_state));
     hax->mem_quota = ram_size;
@@ -402,8 +395,6 @@ static int hax_init(void)
     struct hax_state *hax = NULL;
     struct hax_qemu_version qversion;
     int ret;
-
-    hax_support = 0;
 
     hax = &hax_global;
 
@@ -447,7 +438,6 @@ static int hax_init(void)
     qversion.least_version = hax_lest_version;
     hax_notify_qemu_version(hax->vm->fd, &qversion);
     cpu_interrupt_handler = hax_handle_interrupt;
-    hax_support = 1;
 
     return ret;
 error:
@@ -459,8 +449,10 @@ error:
     return ret;
 }
 
-int hax_accel_init(void)
+int hax_accel_init(QEMUMachine *machine)
 {
+    int ret_hax_init = 0;
+
     if (hax_disabled) {
         dprint("HAX is disabled and emulator runs in emulation mode.\n");
         return 0;

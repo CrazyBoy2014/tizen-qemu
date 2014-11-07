@@ -242,9 +242,6 @@ static NotifierList machine_init_done_notifiers =
 
 static bool tcg_allowed = true;
 bool xen_allowed;
-// FIXME: ??
-int hax_allowed = 0;
-//
 uint32_t xen_domid;
 enum xen_mode xen_mode = XEN_EMULATE;
 static int tcg_tb_size;
@@ -2746,10 +2743,8 @@ static MachineClass *machine_parse(const char *name)
 
 static int tcg_init(QEMUMachine *machine)
 {
-    int ret = 0;
     tcg_exec_init(tcg_tb_size * 1024 * 1024);
-    ret = hax_accel_init();
-    return ret;
+    return 0;
 }
 
 static struct {
@@ -2763,6 +2758,7 @@ static struct {
     { "xen", "Xen", xen_available, xen_init, &xen_allowed },
     { "kvm", "KVM", kvm_available, kvm_init, &kvm_allowed },
     { "qtest", "QTest", qtest_available, qtest_init_accel, &qtest_allowed },
+    { "hax", "HAX", hax_available, hax_accel_init, &hax_allowed },
 };
 
 static int configure_accelerator(QEMUMachine *machine)
@@ -3971,9 +3967,8 @@ int main(int argc, char **argv, char **envp)
                 break;
             case QEMU_OPTION_enable_hax:
                 olist = qemu_find_opts("machine");
-                //qemu_opts_reset(olist);
+                qemu_opts_parse(olist, "accel=hax", 0);
                 hax_disable(0);
-                //qemu_opts_parse(olist, "accel=hax", 0);
                 break;
             case QEMU_OPTION_add_fd:
 #ifndef _WIN32
@@ -4319,12 +4314,12 @@ int main(int argc, char **argv, char **envp)
         ram_size = DEFAULT_RAM_SIZE * 1024 * 1024;
     }
 
-    hax_pre_init(ram_size);
-
     if (qemu_opts_foreach(qemu_find_opts("device"), device_help_func, NULL, 0)
         != 0) {
         exit(0);
     }
+
+    hax_pre_init(ram_size);
 
     configure_accelerator(machine);
 
