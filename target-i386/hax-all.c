@@ -70,15 +70,12 @@ int hax_vcpu_emulation_mode(CPUState *cpu)
 
     if (hax_enabled())
         return 0;
-    else {
-        assert(0);
+    else
         return 1;
-    }
 }
 
 static int hax_prepare_emulation(CPUArchState *env)
 {
-    assert(0);
     /* Flush all emulation states */
     tlb_flush(ENV_GET_CPU(env), 1);
     tb_flush(env);
@@ -91,7 +88,6 @@ static int hax_prepare_emulation(CPUArchState *env)
  * Check whether to break the translation block loop
  * break tbloop after one MMIO emulation, or after finish emulation mode
  */
-#if 0
 static int hax_stop_tbloop(CPUArchState *env)
 {
     CPUState *cpu = ENV_GET_CPU(env);
@@ -147,7 +143,6 @@ int hax_stop_translate(CPUState *cpu)
 
     return 0;
 }
-#endif
 
 int valid_hax_tunnel_size(uint16_t size)
 {

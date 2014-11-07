@@ -1182,6 +1182,10 @@ void resume_all_vcpus(void)
 
 static void qemu_tcg_init_vcpu(CPUState *cpu)
 {
+#ifdef	CONFIG_HAX
+    if (hax_enabled())
+        hax_init_vcpu(cpu);
+#endif
     char thread_name[VCPU_THREAD_NAME_SIZE];
 
     tcg_cpu_address_space_init(cpu, cpu->as);
