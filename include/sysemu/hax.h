@@ -23,16 +23,13 @@
 #include "config-host.h"
 #include "qemu-common.h"
 
+extern bool hax_allowed;
 
-// This needs to be fixed for vl.c, ich9.c, piix4.c.
-// Those files do not include config.h and will not have CONFIG_HAX defined.
-
-int hax_enabled(void);
-void hax_disable(int disable);
 int hax_ug_platform(void);
-int hax_pre_init(uint64_t ram_size);
-int hax_accel_init(void);
+int hax_accel_init(uint64_t ram_size);
 int hax_sync_vcpus(void);
+
+#define hax_enabled()           hax_allowed
 
 #ifdef CONFIG_HAX
 
