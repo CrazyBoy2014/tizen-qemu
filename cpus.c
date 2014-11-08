@@ -512,7 +512,7 @@ void cpu_synchronize_all_post_reset(void)
     CPU_FOREACH(cpu) {
         cpu_synchronize_post_reset(cpu);
 #ifdef CONFIG_HAX
-        if (hax_enabled())
+        if (hax_enabled() && is_ug_platform())
             hax_cpu_synchronize_post_reset(cpu);
 #endif
     }
@@ -525,7 +525,7 @@ void cpu_synchronize_all_post_init(void)
     CPU_FOREACH(cpu) {
         cpu_synchronize_post_init(cpu);
 #ifdef CONFIG_HAX
-        if (hax_enabled())
+        if (hax_enabled() && is_ug_platform())
             hax_cpu_synchronize_post_init(cpu);
 #endif
     }
@@ -990,7 +990,6 @@ static void *qemu_hax_cpu_thread_fn(void *arg)
 {
     CPUState *cpu = arg;
     int r;
-
     qemu_thread_get_self(cpu->thread);
     qemu_mutex_lock(&qemu_global_mutex);
 
@@ -1033,7 +1032,8 @@ static void qemu_cpu_kick_thread(CPUState *cpu)
     if (!exit_request)
         cpu_signal(0);
 
-    cpu->exit_request = 1;
+        if (hax_enabled() && is_ug_platform())
+    	    cpu->exit_request = 1;
 #endif
 #else /* _WIN32 */
     if (!qemu_cpu_is_self(cpu)) {
@@ -1054,7 +1054,8 @@ static void qemu_cpu_kick_thread(CPUState *cpu)
         }
 
         cpu_signal(0);
-        cpu->exit_request = 1;
+        if(hax_enabled()  && is_ug_platform())
+        	cpu->exit_request = 1;
 
         if (ResumeThread(cpu->hThread) == (DWORD)-1) {
             fprintf(stderr, "qemu:%s: GetLastError:%lu\n", __func__,
@@ -1068,7 +1069,7 @@ static void qemu_cpu_kick_thread(CPUState *cpu)
 void qemu_cpu_kick(CPUState *cpu)
 {
     qemu_cond_broadcast(cpu->halt_cond);
-    if ((hax_enabled() || !tcg_enabled()) && !cpu->thread_kicked) {
+    if (((hax_enabled()  && is_ug_platform()) || !tcg_enabled()) && !cpu->thread_kicked) {
         qemu_cpu_kick_thread(cpu);
         cpu->thread_kicked = true;
     }
@@ -1100,7 +1101,7 @@ static bool qemu_in_vcpu_thread(void)
 
 void qemu_mutex_lock_iothread(void)
 {
-    if (hax_enabled() || !tcg_enabled()) {
+    if ((hax_enabled() && is_ug_platform()) || !tcg_enabled()) {
         qemu_mutex_lock(&qemu_global_mutex);
     } else {
         iothread_requesting_mutex = true;
@@ -1273,10 +1274,11 @@ void qemu_init_vcpu(CPUState *cpu)
     cpu->nr_cores = smp_cores;
     cpu->nr_threads = smp_threads;
     cpu->stopped = true;
+
     if (kvm_enabled()) {
         qemu_kvm_start_vcpu(cpu);
 #ifdef CONFIG_HAX
-    } else if (hax_enabled()) {
+    } else if (hax_enabled() && is_ug_platform()) {
         qemu_hax_start_vcpu(cpu);
 #endif
     } else if (tcg_enabled()) {
