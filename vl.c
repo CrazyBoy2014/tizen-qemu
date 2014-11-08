@@ -2747,9 +2747,10 @@ static MachineClass *machine_parse(const char *name)
 static int tcg_init(QEMUMachine *machine)
 {
     int ret = 0;
-    tcg_exec_init(tcg_tb_size * 1024 * 1024);
     ret = hax_accel_init();
-    return ret;
+    if (!(hax_enabled() && hax_ug_platform()))
+    	tcg_exec_init(tcg_tb_size * 1024 * 1024);
+	return ret;
 }
 
 static struct {
