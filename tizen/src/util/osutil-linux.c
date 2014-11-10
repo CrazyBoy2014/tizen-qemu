@@ -553,7 +553,7 @@ void execute_websocket(int port)
 void execute_nodejs(void)
 {
     char const *remote_bin_dir = get_remote_bin_path();
-    char const *relative_path = "../web-viewer/bin/emul";
+    char const *relative_path = "../web-viewer/bin/tty.js";
     char webviewer_script[strlen(remote_bin_dir) + strlen(relative_path) + 1];
     char nodejs_path[strlen(remote_bin_dir) + strlen(execution_file_node) + 1];
     int ret = -1;
