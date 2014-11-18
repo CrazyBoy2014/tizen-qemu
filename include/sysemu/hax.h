@@ -5,7 +5,7 @@
  *
  * Authors:
  *  Anthony Liguori   <aliguori@us.ibm.com>
- * 
+ *
  * Copyright (c) 2011 Intel Corporation
  *  Written by:
  *  Jiang Yunhong<yunhong.jiang@intel.com>
@@ -29,13 +29,14 @@
 
 int hax_enabled(void);
 void hax_disable(int disable);
+int hax_ug_platform(void);
 int hax_pre_init(uint64_t ram_size);
 int hax_accel_init(void);
 int hax_sync_vcpus(void);
 
 #ifdef CONFIG_HAX
 
-#define dprint	printf
+#define dprint printf
 
 #include "hw/hw.h"
 #include "qemu/bitops.h"
