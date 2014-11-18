@@ -697,7 +697,7 @@ static int hax_vcpu_hax_exec(CPUArchState *env, int ug_platform)
     {
         if (hax_vcpu_emulation_mode(cpu))
         {
-            dprint("Trying to vcpu execute at eip:%lx\n", env->eip);
+            dprint("Trying to vcpu execute at eip:" TARGET_FMT_lx "\n", env->eip);
             return  HAX_EMUL_EXITLOOP;
         }
 
@@ -712,7 +712,7 @@ static int hax_vcpu_hax_exec(CPUArchState *env, int ug_platform)
     {
         if (!hax_enabled())
         {
-            dprint("Trying to vcpu execute at eip:%lx\n", env->eip);
+            dprint("Trying to vcpu execute at eip:" TARGET_FMT_lx "\n", env->eip);
             return  HAX_EMUL_EXITLOOP;
         }
 
