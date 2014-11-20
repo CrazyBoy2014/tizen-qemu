@@ -20,33 +20,19 @@
 
 #include "sysemu/hax.h"
 
+bool hax_allowed;
+
 int hax_sync_vcpus(void)
 {
     return 0;
 }
 
-int hax_accel_init(void)
+int hax_accel_init(uint64_t ram_size)
 {
-   return 0;
-}
-
-void hax_disable(int disable)
-{
-   return;
-}
-
-int hax_pre_init(uint64_t ram_size)
-{
-   return 0;
-}
-
-int hax_enabled(void)
-{
-   return 0;
+   return -ENOSYS;
 }
 
 int hax_ug_platform(void)
 {
     return 0;
 }
-

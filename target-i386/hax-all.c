@@ -49,24 +49,12 @@ static int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int dir,
 static int hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft);
 
 struct hax_state hax_global;
-int ret_hax_init = 0;
-static int hax_disabled = 1;
 
-int hax_support = -1;
 int ug_support = 0;
 
-/* Called after hax_init */
-int hax_enabled(void)
-{
-    return (!hax_disabled && hax_support);
-}
+bool hax_allowed;
 
-void hax_disable(int disable)
-{
-    hax_disabled = disable;
-}
-
-/* Called after hax_init */
+/* Called after hax_init_internal */
 int hax_ug_platform(void)
 {
     return (ug_support);
@@ -100,7 +88,7 @@ static int hax_stop_tbloop(CPUArchState *env)
     {
     case HAX_EMULATE_STATE_MMIO:
         if (cpu->hax_vcpu->resync) {
-            hax_prepare_emulation(env);     
+            hax_prepare_emulation(env);
             cpu->hax_vcpu->resync = 0;
             return 0;
         }
@@ -466,28 +454,11 @@ static void hax_handle_interrupt(CPUState *cpu, int mask)
     }
 }
 
-int hax_pre_init(uint64_t ram_size)
-{
-    struct hax_state *hax = NULL;
-
-    dprint("hax_disabled %d\n", hax_disabled);
-    if (hax_disabled)
-        return 0;
-    hax = &hax_global;
-    memset(hax, 0, sizeof(struct hax_state));
-    hax->mem_quota = ram_size;
-    dprint("ram_size %lx\n", ram_size);
-
-    return 0;
-}
-
-static int hax_init(void)
+static int hax_init_internal(void)
 {
     struct hax_state *hax = NULL;
     struct hax_qemu_version qversion;
     int ret;
-
-    hax_support = 0;
 
     hax = &hax_global;
 
@@ -531,7 +502,6 @@ static int hax_init(void)
     qversion.least_version = hax_lest_version;
     hax_notify_qemu_version(hax->vm->fd, &qversion);
     cpu_interrupt_handler = hax_handle_interrupt;
-    hax_support = 1;
 
     return ret;
 error:
@@ -543,23 +513,29 @@ error:
     return ret;
 }
 
-int hax_accel_init(void)
+int hax_accel_init(uint64_t ram_size)
 {
-    if (hax_disabled) {
-        dprint("HAX is disabled and emulator runs in emulation mode.\n");
-        return 0;
-    }
+    struct hax_state *hax = NULL;
+    int ret = 0;
 
-    ret_hax_init = hax_init();
-    if (ret_hax_init && (ret_hax_init != -ENOSPC)) {
+    hax = &hax_global;
+    memset(hax, 0, sizeof(struct hax_state));
+    hax->mem_quota = ram_size;
+    dprint("ram_size %lx\n", ram_size);
+
+    ret = hax_init_internal();
+    // It is better to fail than to transit implicitly.
+    /*
+    if (ret && (ret != -ENOSPC)) {
         dprint("No accelerator found.\n");
-        return ret_hax_init;
     } else {
         dprint("HAX is %s and emulator runs in %s mode.\n",
-        !ret_hax_init ? "working" : "not working",
-        !ret_hax_init ? "fast virt" : "emulation");
-        return 0;
+        !ret ? "working" : "not working",
+        !ret ? "fast virt" : "emulation");
     }
+    */
+
+    return ret;
 }
 
 static int hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft)
