@@ -42,7 +42,7 @@
 
 #include "eventcast/encode_fb.h"
 
-MULTI_DEBUG_CHANNEL(tizen, maru_shm);
+MULTI_DEBUG_CHANNEL(tizen, shm);
 
 static DisplayChangeListener *dcl;
 

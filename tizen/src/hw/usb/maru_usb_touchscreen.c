@@ -32,7 +32,7 @@
 #include "maru_usb_touchscreen.h"
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(qemu, usb_touchscreen);
+MULTI_DEBUG_CHANNEL(qemu, usb_tsp);
 
 
 #define MAX_TOUCH_EVENT_CNT 128

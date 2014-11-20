@@ -41,7 +41,7 @@ static char debugchfile[MAX_FILE_LEN] = {0, };
 static int fd = STDOUT_FILENO;
 
 static const char * const debug_classes[] =
-        {"SEVERE", "WARNING", "INFO", "CONFIG", "FINE", "TRACE"};
+        {"SEVR", "WARN", "INFO", "CONF", "FINE", "TRCE"};
 
 #define MAX_DEBUG_OPTIONS 256
 
@@ -294,10 +294,12 @@ int dbg_log(enum _debug_class cls, struct _debug_channel *channel,
 
     if (!(_dbg_get_channel_flags(channel) & (1 << cls))) {
         return -1;
+    } else {
+        channel->name[MAX_NAME_LEN] = '\0';
     }
 
     ret += get_timeofday(buf_msg, sizeof(buf_msg));
-    ret += g_snprintf(buf_msg + ret, sizeof(buf_msg) - ret, "(%5d) [%s:%s] ",
+    ret += g_snprintf(buf_msg + ret, sizeof(buf_msg) - ret, "(%5d) [%4s:%10s] ",
                 qemu_get_thread_id(), debug_classes[cls], channel->name);
 
     va_start(valist, format);

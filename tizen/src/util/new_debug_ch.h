@@ -35,7 +35,7 @@
 
 #include <sys/types.h>
 
-#define MAX_NAME_LEN    15
+#define MAX_NAME_LEN    10
 // #define NO_DEBUG
 
 #ifdef __cplusplus

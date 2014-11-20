@@ -120,7 +120,7 @@ static inline int get_timeofday(char *buf, size_t size)
     ptm = localtime(&ti);
     ret = strftime(buf, size, "%H:%M:%S", ptm);
 
-    return ret + g_snprintf(buf + ret, size - ret, ".%06ld", (long)tv.tv_usec);
+    return ret + g_snprintf(buf + ret, size - ret, ".%03ld", (long)tv.tv_usec/1000);
 }
 
 int get_number_of_processors(void);

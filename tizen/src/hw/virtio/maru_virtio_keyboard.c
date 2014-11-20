@@ -33,7 +33,7 @@
 #include "debug_ch.h"
 
 
-MULTI_DEBUG_CHANNEL(qemu, virtio-kbd);
+MULTI_DEBUG_CHANNEL(qemu, keyboard);
 
 VirtIOKeyboard *vkbd;
 VirtQueueElement elem;

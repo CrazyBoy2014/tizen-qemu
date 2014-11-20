@@ -36,7 +36,7 @@
 
 #include "maru_virtio_jack.h"
 
-MULTI_DEBUG_CHANNEL(qemu, virtio-jack);
+MULTI_DEBUG_CHANNEL(qemu, jack);
 
 #define JACK_DEVICE_NAME  "jack"
 #define _MAX_BUF          1024

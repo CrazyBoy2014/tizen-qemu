@@ -39,7 +39,7 @@
 
 #include "util/new_debug_ch.h"
 
-DECLARE_DEBUG_CHANNEL(ecs_eventcast);
+DECLARE_DEBUG_CHANNEL(ecs);
 
 #define MSG_BUF_SIZE  255
 #define MSG_LEN_SIZE    4

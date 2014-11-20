@@ -45,7 +45,7 @@
 #include <SDL_syswm.h>
 #endif
 
-MULTI_DEBUG_CHANNEL(tizen, maru_sdl);
+MULTI_DEBUG_CHANNEL(tizen, sdl);
 
 static DisplayChangeListener *dcl;
 

@@ -34,7 +34,7 @@
 #include "util/new_debug_ch.h"
 #include "ecs/ecs.h"
 
-DECLARE_DEBUG_CHANNEL(virtio-vmodem);
+DECLARE_DEBUG_CHANNEL(vmodem);
 
 #define VMODEM_DEVICE_NAME "virtio-vmodem"
 

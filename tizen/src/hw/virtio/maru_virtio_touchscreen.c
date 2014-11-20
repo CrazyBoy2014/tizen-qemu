@@ -33,7 +33,7 @@
 #include "emul_state.h"
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(qemu, touchscreen);
+MULTI_DEBUG_CHANNEL(qemu, tsp);
 
 
 #define DEVICE_NAME "virtio-touchscreen"

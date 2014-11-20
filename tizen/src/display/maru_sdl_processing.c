@@ -33,7 +33,7 @@
 #include "hw/pci/maru_brightness.h"
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(tizen, sdl_processing);
+MULTI_DEBUG_CHANNEL(tizen, sdl_op);
 
 
 /* Image processing functions using the pixman library */
