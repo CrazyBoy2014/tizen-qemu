@@ -30,8 +30,6 @@
 #ifndef _MARU_CAMERA_INTERFACE_H_
 #define _MARU_CAMERA_INTERFACE_H_
 
-extern int hax_enabled(void);
-
 static const WCHAR HWCPinName[] = L"HWCInputPin\0";
 static const WCHAR HWCFilterName[] = L"HWCFilter\0";
 

@@ -29,6 +29,7 @@
 
 
 #include "qemu-common.h"
+#include "sysemu/hax.h"
 #include "maru_camera_common.h"
 #include "debug_ch.h"
 
