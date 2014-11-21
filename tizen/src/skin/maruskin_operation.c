@@ -35,30 +35,29 @@
 #include "sysemu/sysemu.h"
 #include "hw/sysbus.h"
 
-#include "maru_common.h"
 #include "maruskin_operation.h"
-#include "hw/maru_brightness.h"
-#include "hw/maru_virtio_hwkey.h"
-#include "hw/maru_virtio_touchscreen.h"
-#include "maru_display.h"
+#include "hw/pci/maru_brightness.h"
+#include "hw/virtio/maru_virtio_hwkey.h"
+#include "hw/virtio/maru_virtio_touchscreen.h"
+#include "hw/virtio/maru_virtio_sensor.h"
+#include "display/maru_display.h"
 #include "emulator.h"
 #include "debug_ch.h"
-#include "sdb.h"
-#include "mloop_event.h"
+#include "util/sdb.h"
 #include "emul_state.h"
 #include "maruskin_keymap.h"
 #include "maruskin_server.h"
-#include "maru_display.h"
+#include "display/maru_display.h"
 #include "hw/maru_pm.h"
+#include "util/maru_device_hotplug.h"
 #include "ecs/ecs.h"
+#include "hw/virtio/maru_virtio_evdi.h"
 
 #ifdef CONFIG_HAX
-#include "guest_debug.h"
-
 #include "target-i386/hax-i386.h"
 #endif
 
-MULTI_DEBUG_CHANNEL(qemu, skin_operation);
+MULTI_DEBUG_CHANNEL(qemu, skin_op);
 
 
 #define RESUME_KEY_SEND_INTERVAL 500 /* milli-seconds */
@@ -77,8 +76,7 @@ extern pthread_mutex_t mutex_screenshot;
 extern pthread_cond_t cond_screenshot;
 
 static void* run_timed_shutdown_thread(void* args);
-static void send_to_emuld(const char* request_type,
-    int request_size, const char* send_buf, int buf_size);
+static void send_shutdown_to_emuld(void);
 
 
 void start_display(uint64 handle_id,
@@ -99,13 +97,13 @@ void do_grabbing_enable(bool on)
 {
     INFO("skin grabbing enable : %d\n", on);
 
-    maru_display_invalidate(on);
+    maru_display_set_invalidate(on);
 }
 
 void do_mouse_event(int button_type, int event_type,
     int origin_x, int origin_y, int x, int y, int z)
 {
-    if (brightness_off) {
+    if (display_off) {
         if (button_type == 0) {
             INFO("auto mouse release\n");
             virtio_touchscreen_event(0, 0, 0, 0);
@@ -123,7 +121,7 @@ void do_mouse_event(int button_type, int event_type,
         "host=(%d, %d), x=%d, y=%d, z=%d\n",
         button_type, event_type, origin_x, origin_y, x, y, z);
 
-#ifndef CONFIG_USE_SHM
+#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
     /* multi-touch */
     if (get_emul_multi_touch_state()->multitouch_enable == 1) {
         maru_finger_processing_1(event_type, origin_x, origin_y, x, y);
@@ -196,7 +194,7 @@ void do_keyboard_key_event(int event_type,
         "state_mask=%d, key_location=%d\n",
         event_type, keycode, state_mask, key_location);
 
-#ifndef CONFIG_USE_SHM
+#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
     if (get_emul_max_touch_point() > 1) {
         /* multi-touch checking */
         int state_mask_temp = state_mask & ~JAVA_KEYCODE_NO_FOCUS;
@@ -258,7 +256,7 @@ void do_keyboard_key_event(int event_type,
 #endif
 
 #if defined(TARGET_I386)
-    if (!mloop_evcmd_get_hostkbd_status()) {
+    if (!is_host_keyboard_attached()) {
         TRACE("ignore keyboard input because usb keyboard is dettached.\n");
         return;
     }
@@ -314,82 +312,90 @@ void do_scale_event(double scale_factor)
 void do_rotation_event(int rotation_type)
 {
     INFO("do_rotation_event rotation_type : %d\n", rotation_type);
-
 #if 1
+    char *rotation = NULL;
+
+    static char rot_0 [] = {'2','3','6','2',',','-','1','4','0',',','-','8','4','7','0',',','9','9','9','9','6','1',',','4', 0};
+    static char rot_90 [] = {'-','9','9','4',',','-','4','2','0','8',',','-','7','0','3','2','1','1',',','9','1','8','2','7','9',',','4', 0};
+    static char rot_180 [] = {'1','6','2','2',',','5','6','5','8',',','9','9','9','9','4','5',',','8','6','2','6',',','4', 0};
+    static char rot_270 [] = {'1','4','1','6','8',',','1','6','0','4','6',',','7','0','9','8','6','0',',','7','0','4','0','1','6',',','4', 0};
+
+    switch (rotation_type) {
+        case ROTATION_PORTRAIT:
+            rotation = rot_0;
+            break;
+        case ROTATION_LANDSCAPE:
+            rotation = rot_90;
+            break;
+        case ROTATION_REVERSE_PORTRAIT:
+            rotation = rot_180;
+            break;
+        case ROTATION_REVERSE_LANDSCAPE:
+            rotation = rot_270;
+            break;
+        default:
+            ERR("Unknown rotation type: %d \n", rotation_type);
+            break;
+    }
+
+    if (rotation != NULL) {
+        set_sensor_rotation_vector(rotation, strlen(rotation));
+    }
+#endif
+
     int x = 0, y = 0, z = 0;
 
     switch (rotation_type) {
         case ROTATION_PORTRAIT:
-            x = 0;
-            y = accel_min_max(9.80665);
-            z = 0;
+            x = 100;
+            y = accel_min_max(980665);
+            z = 100;
             break;
         case ROTATION_LANDSCAPE:
-            x = accel_min_max(9.80665);
-            y = 0;
-            z = 0;
+            x = accel_min_max(980665);
+            y = 100;
+            z = 100;
             break;
         case ROTATION_REVERSE_PORTRAIT:
-            x = 0;
-            y = accel_min_max(-9.80665);
-            z = 0;
+            x = 100;
+            y = accel_min_max(-980665);
+            z = 100;
             break;
         case ROTATION_REVERSE_LANDSCAPE:
-            x = accel_min_max(-9.80665);
-            y = 0;
-            z = 0;
+            x = accel_min_max(-980665);
+            y = 100;
+            z = 100;
             break;
         default:
             break;
     }
 
     req_set_sensor_accel(x, y, z);
-#else
-    char send_buf[32] = { 0 };
-
-    switch ( rotation_type ) {
-        case ROTATION_PORTRAIT:
-            sprintf( send_buf, "1\n3\n0\n9.80665\n0\n" );
-            break;
-        case ROTATION_LANDSCAPE:
-            sprintf( send_buf, "1\n3\n9.80665\n0\n0\n" );
-            break;
-        case ROTATION_REVERSE_PORTRAIT:
-            sprintf( send_buf, "1\n3\n0\n-9.80665\n0\n" );
-            break;
-        case ROTATION_REVERSE_LANDSCAPE:
-            sprintf(send_buf, "1\n3\n-9.80665\n0\n0\n");
-            break;
-
-        default:
-            break;
-    }
-
-    send_to_emuld( "sensor\n\n\n\n", 10, send_buf, 32 );
-#endif
 }
 
-void set_maru_screenshot(DisplaySurface *surface)
+void save_screenshot(DisplaySurface *surface)
 {
     pthread_mutex_lock(&mutex_screenshot);
 
-    MaruScreenshot *maru_screenshot = get_maru_screenshot();
-    if (maru_screenshot) {
-        maru_screenshot->isReady = 1;
-        if (maru_screenshot->request_screenshot == 1) {
-            memcpy(maru_screenshot->pixel_data,
+    MaruScreenShot *screenshot = get_screenshot();
+    if (screenshot != NULL) {
+        screenshot->ready = true;
+
+        if (screenshot->request == true) {
+            memcpy(screenshot->pixels,
                    surface_data(surface),
                    surface_stride(surface) *
                    surface_height(surface));
-            maru_screenshot->request_screenshot = 0;
+            screenshot->request = false;
 
             pthread_cond_signal(&cond_screenshot);
         }
     }
+
     pthread_mutex_unlock(&mutex_screenshot);
 }
 
-QemuSurfaceInfo *request_screenshot(void)
+Framebuffer *request_screenshot(void)
 {
     const int length = get_emul_resolution_width() * get_emul_resolution_height() * 4;
     INFO("screenshot data length : %d\n", length);
@@ -398,31 +404,34 @@ QemuSurfaceInfo *request_screenshot(void)
         return NULL;
     }
 
-    QemuSurfaceInfo *info = (QemuSurfaceInfo *)g_malloc0(sizeof(QemuSurfaceInfo));
-    if (!info) {
-        ERR("Fail to malloc for QemuSurfaceInfo.\n");
+    Framebuffer *framebuffer = (Framebuffer *)g_malloc0(sizeof(Framebuffer));
+    if (framebuffer == NULL) {
+        ERR("failed to malloc for framebuffer\n");
+
         return NULL;
     }
 
-    info->pixel_data = (unsigned char *)g_malloc0(length);
-    if (!info->pixel_data) {
-        g_free(info);
-        ERR("Fail to malloc for pixel data.\n");
+    framebuffer->data = (unsigned char *)g_malloc0(length);
+    if (framebuffer->data == NULL) {
+        g_free(framebuffer);
+        ERR("failed to malloc for framebuffer data\n");
+
         return NULL;
     }
 
     /* If display has been turned off, return empty buffer.
        Because the empty buffer is seen as a black. */
-    if (brightness_off == 0) {
+    if (!display_off) {
         pthread_mutex_lock(&mutex_screenshot);
 
-        MaruScreenshot* maru_screenshot = get_maru_screenshot();
-        if (!maru_screenshot || maru_screenshot->isReady != 1) {
-            ERR("maru screenshot is NULL or not ready.\n");
-            memset(info->pixel_data, 0x00, length);
+        MaruScreenShot* screenshot = get_screenshot();
+        if (screenshot == NULL || screenshot->ready == false) {
+            WARN("screenshot is null\n");
+
+            memset(framebuffer->data, 0x00, length);
         } else {
-            maru_screenshot->pixel_data = info->pixel_data;
-            maru_screenshot->request_screenshot = 1;
+            screenshot->pixels = framebuffer->data;
+            screenshot->request = true;
             maru_display_update();
 
             // TODO : do not wait on communication thread
@@ -432,20 +441,9 @@ QemuSurfaceInfo *request_screenshot(void)
         pthread_mutex_unlock(&mutex_screenshot);
     }
 
-    info->pixel_data_length = length;
+    framebuffer->data_length = length;
 
-    return info;
-}
-
-void free_screenshot_info(QemuSurfaceInfo *info)
-{
-    if (info) {
-        if(info->pixel_data) {
-            g_free(info->pixel_data);
-        }
-
-        g_free(info);
-    }
+    return framebuffer;
 }
 
 DetailInfo* get_detail_info(int qemu_argc, char** qemu_argv)
@@ -553,7 +551,11 @@ void do_host_kbd_enable(bool on)
 #if defined(TARGET_ARM)
     mloop_evcmd_usbkbd(on);
 #elif defined(TARGET_I386)
-    mloop_evcmd_hostkbd(on);
+    if (on) {
+        do_hotplug(ATTACH_HOST_KEYBOARD, NULL, 0);
+    } else {
+        do_hotplug(DETACH_HOST_KEYBOARD, NULL, 0);
+    }
 #endif
 }
 
@@ -561,14 +563,14 @@ void do_interpolation_enable(bool on)
 {
     INFO("interpolation enable : %d\n", on);
 
-    maru_display_interpolation(on);
+    maru_display_set_interpolation(on);
 }
 
 void do_ram_dump(void)
 {
-    INFO("dump ram!\n");
-
-    mloop_evcmd_ramdump();
+    // RAM dump feature is disabled now.
+    // TODO: Physical ram dump will be supported by QMP logic soon.
+    INFO("dump ram is disabled\n");
 }
 
 
@@ -617,7 +619,7 @@ int is_requested_shutdown_qemu_gracefully(void)
 
 static void* run_timed_shutdown_thread(void* args)
 {
-    send_to_emuld("system\n\n\n\n", 10, "shutdown", 8);
+    send_shutdown_to_emuld();
 
     int sleep_interval_time = 1000; /* milli-seconds */
 
@@ -639,40 +641,22 @@ static void* run_timed_shutdown_thread(void* args)
     return NULL;
 }
 
-static void send_to_emuld(const char* request_type,
-    int request_size, const char* send_buf, int buf_size)
+#define ECS_HEADER_SIZE 14
+static void send_shutdown_to_emuld(void)
 {
-    char addr[128];
-    int s = 0;
-    int device_serial_number = get_device_serial_number();
-    snprintf(addr, 128, ":%u", (uint16_t) ( device_serial_number + SDB_TCP_EMULD_INDEX));
-
-    //TODO: Error handling
-    s = inet_connect(addr, NULL);
-
-    if ( s < 0 ) {
-        ERR( "can't create socket to emulator daemon in guest\n" );
-        ERR( "[127.0.0.1:%d/tcp] connect fail (%d:%s)\n" , device_serial_number + SDB_TCP_EMULD_INDEX , errno, strerror(errno) );
+    int ret;
+    char* sndbuf = (char*) g_malloc0(sizeof(char) * ECS_HEADER_SIZE);
+    if (!sndbuf) {
+        LOG_SEVERE("failed to allocate buffer to send shutdown\n");
         return;
     }
 
-    if(send( s, (char*)request_type, request_size, 0 ) < 0) {
-        ERR("failed to send to emuld\n");
-    }
-    if(send( s, &buf_size, 4, 0 ) < 0) {
-        ERR("failed to send to emuld\n");
-    }
-    if(send( s, (char*)send_buf, buf_size, 0 ) < 0) {
-        ERR("failed to send to emuld\n");
+    memcpy(sndbuf, "system", 6);
+
+    ret = send_to_evdi(route_ij, sndbuf, ECS_HEADER_SIZE);
+    if (!ret) {
+        LOG_SEVERE("fail to send evdi shutdown system call to emuld.\n");
     }
 
-    INFO( "send to emuld [req_type:%s, send_data:%s, send_size:%d] 127.0.0.1:%d/tcp \n",
-            request_type, send_buf, buf_size, device_serial_number + SDB_TCP_EMULD_INDEX );
-
-#ifdef CONFIG_WIN32
-    closesocket( s );
-#else
-    close( s );
-#endif
-
+    g_free(sndbuf);
 }

@@ -31,7 +31,7 @@
 #include "emul_state.h"
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(qemu, skin_keymap);
+MULTI_DEBUG_CHANNEL(qemu, skinkeymap);
 
 #ifdef KEYMAP_DEBUG
 static void trace_binary(int decimal)

@@ -31,16 +31,13 @@
 #define MARUSKIN_SERVER_H_
 
 int start_skin_server(int argc, char** argv, int qemu_argc, char** qemu_argv);
-void shutdown_skin_server(void);
 
 void notify_draw_frame(void);
 void notify_draw_blank_guide(void);
-void notify_ecs_server_start(void);
 void notify_sdb_daemon_start(void);
-void notify_sensor_daemon_start(void);
 void notify_ramdump_completed(void);
 void notify_booting_progress(unsigned int layer, int progress_value);
-void notify_brightness_state(bool on);
+void notify_display_power(bool on);
 void notify_host_kbd_state(bool on);
 void notify_multi_touch_state(bool on);
 void notify_emul_reset(void);

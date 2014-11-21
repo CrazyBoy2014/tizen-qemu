@@ -161,6 +161,7 @@ public class EmulatorSkin {
 	public boolean isKeyWindow;
 	public boolean isOnKbd;
 	private PopupMenu popupMenu;
+	private Timer closeTimer;
 
 	public Color colorVM;
 	private KeyWindowKeeper keyWindowKeeper;
@@ -200,6 +201,7 @@ public class EmulatorSkin {
 		this.isOnInterpolation = true;
 		this.isOnKbd = false;
 		this.isKeyWindow = false;
+		this.closeTimer = new Timer();
 
 		int style = SWT.NO_TRIM | SWT.DOUBLE_BUFFERED;
 		this.shell = new Shell(Display.getDefault(), style);
@@ -408,6 +410,7 @@ public class EmulatorSkin {
 				logger.info("Main Window is closed");
 
 				if (isShutdownRequested) {
+					closeTimer.cancel();
 					removeShellListeners();
 					removeCanvasListeners();
 
@@ -490,10 +493,12 @@ public class EmulatorSkin {
 
 						/* block for a while */
 						try {
-							/* In Close emulation,
-							 * 1000ms parameter was used for sleep function.
-							 * So, we need a bigger value than that.*/
-							new Timer().schedule(new TimerTask() {
+							/*
+							 * In Close emulation, 1000ms parameter was used for
+							 * sleep function. So, we need a bigger value than
+							 * that.
+							 */
+							closeTimer.schedule(new TimerTask() {
 								@Override
 								public void run() {
 									demanderFlag.set(false);
@@ -617,15 +622,17 @@ public class EmulatorSkin {
 
 		shell.addMenuDetectListener(shellMenuDetectListener);
 
-		/* keep window region while OS theme changing */
-		shell.getDisplay().addListener(SWT.Settings, new Listener() {
-			@Override
-			public void handleEvent(Event e) {
-				logger.info("operating system property has been changed");
+		if (SwtUtil.isWindowsPlatform() == false) {
+			/* keep window region while OS theme changing */
+			shell.getDisplay().addListener(SWT.Settings, new Listener() {
+				@Override
+				public void handleEvent(Event e) {
+					logger.info("operating system property has been changed");
 
-				rearrangeSkin();
-			}
-		});
+					rearrangeSkin();
+				}
+			});
+		}
 	}
 
 	private void removeShellListeners() {
@@ -1323,7 +1330,7 @@ public class EmulatorSkin {
 		});
 	}
 
-	public void updateBrightness(final boolean on) {
+	public void updateDisplayPower(final boolean on) {
 		getShell().getDisplay().asyncExec(new Runnable() {
 			@Override
 			public void run() {
@@ -1482,25 +1489,6 @@ public class EmulatorSkin {
 
 				boolean selection = item.getSelection();
 				if (!selection) {
-					return;
-				}
-
-				if (!communicator.isSensorDaemonStarted()) {
-					/* roll back a selection */
-					item.setSelection(false);
-
-					for (MenuItem m : rotationList) {
-						short rotationId = (Short) m.getData();
-						if (currentState.getCurrentRotationId() == rotationId) {
-							m.setSelection(true);
-							break;
-						}
-					}
-
-					SkinUtil.openMessage(shell, null,
-							"Rotation is not ready.\n"
-									+ "Please wait until the emulator is completely boot up.",
-							SWT.ICON_WARNING, config);
 					return;
 				}
 
@@ -1818,13 +1806,20 @@ public class EmulatorSkin {
 							"-s", "emulator-" + portSdb, "shell");
 				} else if (SwtUtil.isMacPlatform()) {
 					procSdb.command("./sdbscript", "emulator-" + portSdb);
-					/* procSdb.command( "/usr/X11/bin/uxterm", "-T",
-							"emulator-" + portSdb, "-e", sdbPath,"shell"); */
+					/*
+					 * procSdb.command( "/usr/X11/bin/uxterm", "-T", "emulator-"
+					 * + portSdb, "-e", sdbPath, "shell");
+					 */
 				} else { /* Linux */
-					procSdb.command("/usr/bin/gnome-terminal",
-							"--disable-factory",
-							"--title=" + SkinUtil.makeEmulatorName(config),
-							"-x", sdbPath, "-s", "emulator-" + portSdb, "shell");
+					String sdbCmd = sdbPath + " -s" + " emulator-" + portSdb + " shell";
+
+					/* Work Around :
+					 * To close a factory gnome-terminal(first instance) after the SDB session
+					 * period, suicide command should be reserved by host shell on Ubuntu.
+					 */
+					procSdb.command("/usr/bin/gnome-terminal", "--disable-factory",
+							"--title=" + SkinUtil.makeEmulatorName(config), "-x",
+							"bash", "-c", sdbCmd + "; kill -9 `ps -p $$ -o ppid=`");
 				}
 
 				logger.info(procSdb.command().toString());
@@ -1850,17 +1845,6 @@ public class EmulatorSkin {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
 				logger.info("Control Panel menu is selected");
-
-				if (communicator.isSdbDaemonStarted() == false) {
-//						|| communicator.isEcsServerStarted() == false) {
-					logger.warning("Control Panel is not ready.");
-
-					SkinUtil.openMessage(shell,null,
-							"Control Panel is not ready.\n"
-							+ "Please wait until the emulator is completely boot up.",
-							SWT.ICON_WARNING, config);
-					return;
-				}
 
 				String ecpPath = SkinUtil.getEcpPath();
 

@@ -130,11 +130,11 @@ public class GeneralKeyWindow extends SkinWindow {
 				imageRegistry.getKeyWindowImage(
 						GeneralKeyWindowImageName.KEYWINDOW_PATCH_RB));
 
-		this.keyMapList = keyMapList; //TODO: null
+		this.keyMapList = keyMapList;
 		this.grabPosition = new Point(0, 0);
 
 		shell.setText(parent.getText());
-		shell.setImage(parent.getImage());
+		shell.setImage(parent.getImage()); /* icon */
 
 		/* load image for HW key button */
 		imageNormal = imageRegistry.getKeyWindowImage(
@@ -145,9 +145,11 @@ public class GeneralKeyWindow extends SkinWindow {
 				GeneralKeyWindowImageName.KEYBUTTON_PUSHED);
 
 		/* calculate the key window size */
+		int cntButton = Math.min(keyMapList.size(), BUTTON_DEFAULT_CNT);
+
 		widthBase = imageNormal.getImageData().width;
-		heightBase = (imageNormal.getImageData().height * BUTTON_DEFAULT_CNT) +
-				(BUTTON_VERTICAL_SPACING * (BUTTON_DEFAULT_CNT - 1));
+		heightBase = (imageNormal.getImageData().height * cntButton) +
+				(BUTTON_VERTICAL_SPACING * (cntButton - 1));
 
 		widthScrollbar = SCROLLBAR_SIZE_WIDTH + SCROLLBAR_HORIZONTAL_SPACING;
 		int heightHeaderPart = (PAIRTAG_CIRCLE_SIZE + PAIRTAG_MARGIN_BOTTOM);
@@ -155,7 +157,7 @@ public class GeneralKeyWindow extends SkinWindow {
 
 		/* make a frame image */
 		if (keyMapList != null) {
-			this.cntHiddenButton = keyMapList.size() - BUTTON_DEFAULT_CNT;
+			this.cntHiddenButton = keyMapList.size() - cntButton;
 		}
 
 		this.imageFrame = frameMaker.getPatchedImage(
@@ -301,7 +303,7 @@ public class GeneralKeyWindow extends SkinWindow {
 		}
 	}
 
-	private static Region getTrimmedRegion(Display display, Image image) {
+	private static Region getTrimmedRegion(Image image) {
 		if (null == image) {
 			return null;
 		}
@@ -313,6 +315,7 @@ public class GeneralKeyWindow extends SkinWindow {
 		Region region = new Region();
 		region.add(new Rectangle(0, 0, width, height));
 
+		Display display = Display.getDefault();
 		int r = display.getSystemColor(SWT.COLOR_MAGENTA).getRed();
 		int g = display.getSystemColor(SWT.COLOR_MAGENTA).getGreen();
 		int b = display.getSystemColor(SWT.COLOR_MAGENTA).getBlue();
@@ -340,7 +343,7 @@ public class GeneralKeyWindow extends SkinWindow {
 	protected void trimWindow() {
 		/* make window region */
 		Region region = (SwtUtil.isLinuxPlatform() == false) ?
-				getTrimmedRegion(shell.getDisplay(), imageFrame) : /* color key */
+				getTrimmedRegion(imageFrame) : /* color key */
 				SkinUtil.getTrimmedRegion(imageFrame);
 
 		/* custom window shape */
@@ -519,13 +522,15 @@ public class GeneralKeyWindow extends SkinWindow {
 
 		shell.addMouseListener(shellMouseListener);
 
-		/* keep window region while OS theme changing */
-		shell.getDisplay().addListener(SWT.Settings, new Listener() {
-			@Override
-			public void handleEvent(Event e) {
-				trimWindow();
-			}
-		});
+		if (SwtUtil.isWindowsPlatform() == false) {
+			/* keep window region while OS theme changing */
+			shell.getDisplay().addListener(SWT.Settings, new Listener() {
+				@Override
+				public void handleEvent(Event e) {
+					trimWindow();
+				}
+			});
+		}
 	}
 
 	private void dispose() {

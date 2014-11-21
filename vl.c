@@ -130,11 +130,10 @@ int qemu_main(int argc, char **argv, char **envp);
 #include "qom/object_interfaces.h"
 
 #ifdef CONFIG_MARU
-#include "tizen/src/maru_common.h"
 #include "tizen/src/emulator.h"
-#include "tizen/src/maru_err_table.h"
+#include "tizen/src/util/maru_err_table.h"
 #include "tizen/src/emul_state.h"
-#include "tizen/src/maru_display.h"
+#include "tizen/src/display/maru_display.h"
 #include "tizen/src/skin/maruskin_operation.h"
 #include "tizen/src/ecs/ecs.h"
 #endif
@@ -144,13 +143,30 @@ int qemu_main(int argc, char **argv, char **envp);
 #define MAX_VIRTIO_CONSOLES 1
 #define MAX_SCLP_CONSOLES 1
 
+#ifdef CONFIG_YAGL
+static int enable_yagl = 0;
+static const char *yagl_backend = NULL;
+
+bool yagl_enabled(void); /* prototype to make gcc happy */
+bool yagl_enabled(void)
+{
+    return enable_yagl;
+}
+#endif /* CONFIG_YAGL */
+
+#ifdef CONFIG_VIGS
+static int enable_vigs = 0;
+static char *vigs_backend = NULL;
+#endif /* CONFIG_VIGS */
+
 #ifdef CONFIG_MARU
 int skin_disabled = 0;
-extern int enable_yagl;
 extern int enable_spice;
-const char *yagl_backend = NULL;
-int enable_vigs = 0;
-char *vigs_backend = NULL;
+#if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
+extern void websocket_init(void);
+extern void nodejs_init(void);
+extern void spice_pkg_install(void);
+#endif
 #endif
 
 static const char *data_dir[16];
@@ -2350,6 +2366,16 @@ static DisplayType select_display(const char *p)
         fprintf(stderr, "GTK support is disabled\n");
         exit(1);
 #endif
+#ifdef CONFIG_MARU
+# ifdef CONFIG_SDL
+    } else if (strstart(p, "maru_sdl", &opts)) {
+        display = DT_MARU_SDL;
+# endif
+# ifdef CONFIG_USE_SHM
+    } else if (strstart(p, "maru_shm", &opts)) {
+        display = DT_MARU_SHM;
+# endif
+#endif /* CONFIG_MARU */
     } else if (strstart(p, "none", &opts)) {
         display = DT_NONE;
     } else {
@@ -2993,9 +3019,9 @@ out:
 }
 
 #ifdef CONFIG_MARU
-int use_qemu_display = 0; //0:use tizen qemu sdl, 1:use original qemu sdl
 // W/A for preserve larger continuous heap for RAM.
-void *preallocated_ptr = 0;
+extern void *preallocated_ram_ptr;
+extern int preallocated_ram_size;
 #endif
 
 int main(int argc, char **argv, char **envp)
@@ -4080,48 +4106,17 @@ int main(int argc, char **argv, char **envp)
     }
 
 #if defined(CONFIG_MARU)
-    // W/A for preserve larger continuous heap for RAM.
-    preallocated_ptr = g_malloc(ram_size);
+    preallocated_ram_ptr = qemu_anon_ram_alloc(ram_size);
+    if (preallocated_ram_ptr) {
+        preallocated_ram_size = ram_size;
+    }
 
     kernel_cmdline = qemu_opt_get(qemu_get_machine_opts(), "append");
     // Returned variable points different address from input variable.
     kernel_cmdline = prepare_maru(kernel_cmdline);
     qemu_opt_set(qemu_get_machine_opts(), "append", kernel_cmdline);
-
-    // for VIGS/YaGL
-    if (enable_vigs) {
-        if (!vigs_backend) {
-            vigs_backend = g_strdup("gl");
-        }
-
-        if (g_strcmp0(vigs_backend, "gl") != 0 && g_strcmp0(vigs_backend, "sw") != 0) {
-            fprintf (stderr, "Error: Bad VIGS backend - %s!\n", vigs_backend);
-            exit(1);
-        }
-    }
-
-    if (enable_yagl) {
-        if (!yagl_backend) {
-            yagl_backend = "offscreen";
-        }
-
-        if (g_strcmp0(yagl_backend, "offscreen") != 0) {
-            if (g_strcmp0(yagl_backend, "vigs") == 0) {
-                if (!enable_vigs) {
-                    fprintf (stderr, "Error: Bad YaGL backend - %s, VIGS not enabled!\n", yagl_backend);
-                    exit(1);
-                }
-                if (g_strcmp0(vigs_backend, "gl") != 0) {
-                    fprintf (stderr, "Error: Bad YaGL backend - %s, VIGS is not configured with gl backend!\n", yagl_backend);
-                    exit(1);
-                }
-            } else {
-                fprintf (stderr, "Error: Bad YaGL backend - %s!\n", yagl_backend);
-                exit(1);
-            }
-        }
-    }
 #endif
+
     /* Open the logfile at this point, if necessary. We can't open the logfile
      * when encountering either of the logging options (-d or -D) because the
      * other one may be encountered later on the command line, changing the
@@ -4272,7 +4267,15 @@ int main(int argc, char **argv, char **envp)
 
     if (display_type == DT_DEFAULT && !display_remote) {
 #if defined(CONFIG_MARU)
-        display_type = DT_MARU;
+        // FIXME: for compatibility...
+        // If no display_type is specified,
+        // we use DT_MARU_SDL on Linux, Windows and
+        // use DT_MARU_SHM on MacOS.
+#if defined(CONFIG_SDL)
+        display_type = DT_MARU_SDL;
+#elif defined(CONFIG_USE_SHM)
+        display_type = DT_MARU_SHM;
+#endif
 #elif defined(CONFIG_GTK)
         display_type = DT_GTK;
 #elif defined(CONFIG_SDL) || defined(CONFIG_COCOA)
@@ -4398,6 +4401,10 @@ int main(int argc, char **argv, char **envp)
     qemu_mutex_lock_iothread();
 
 #ifdef CONFIG_SPICE
+#if defined(CONFIG_MARU) && defined(CONFIG_LINUX)
+    nodejs_init();
+#endif
+
     /* spice needs the timers to be initialized by this point */
     qemu_spice_init();
 #endif
@@ -4568,6 +4575,32 @@ int main(int argc, char **argv, char **envp)
     if (qemu_opts_foreach(qemu_find_opts("device"), device_init_func, NULL, 1) != 0)
         exit(1);
 
+#ifdef CONFIG_VIGS
+    // To support legacy VIGS options
+    if (enable_vigs) {
+        PCIBus *pci_bus = (PCIBus *) object_resolve_path_type("", TYPE_PCI_BUS, NULL);
+        PCIDevice *pci_dev = pci_create(pci_bus, -1, "vigs");
+        if (vigs_backend) {
+            qdev_prop_set_string(&pci_dev->qdev, "backend", vigs_backend);
+        } else {
+            qdev_prop_set_string(&pci_dev->qdev, "backend", "gl");
+        }
+        qdev_prop_set_string(&pci_dev->qdev, "wsi", "wsi0");
+        qdev_init_nofail(&pci_dev->qdev);
+    }
+#endif
+#ifdef CONFIG_YAGL
+    // To support legacy YaGL options
+    if (yagl_enabled()) {
+        PCIBus *pci_bus = (PCIBus *) object_resolve_path_type("", TYPE_PCI_BUS, NULL);
+        PCIDevice *pci_dev = pci_create(pci_bus, -1, "yagl");
+        if (enable_vigs) {
+            qdev_prop_set_string(&pci_dev->qdev, "wsi", "wsi0");
+        }
+        qdev_init_nofail(&pci_dev->qdev);
+    }
+#endif
+
     net_check_clients();
 
     ds = init_displaystate();
@@ -4580,18 +4613,6 @@ int main(int argc, char **argv, char **envp)
 #if defined(CONFIG_CURSES)
     case DT_CURSES:
         curses_display_init(ds, full_screen);
-        break;
-#endif
-#if defined(CONFIG_MARU)
-    case DT_MARU:
-        maru_display_init(ds);
-        if (skin_disabled == 1) {
-            /* do not start skin client process */
-            set_emul_skin_enable(false);
-        } else {
-            set_emul_skin_enable(true);
-        }
-        start_skin();
         break;
 #endif
 #if defined(CONFIG_SDL)
@@ -4607,6 +4628,21 @@ int main(int argc, char **argv, char **envp)
     case DT_GTK:
         gtk_display_init(ds, full_screen, grab_on_hover);
         break;
+#endif
+#if defined(CONFIG_MARU)
+#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+    case DT_MARU_SDL:
+    case DT_MARU_SHM:
+        maru_display_init(ds, display_type, full_screen);
+        if (skin_disabled == 1) {
+            /* do not start skin client process */
+            set_emul_skin_enable(false);
+        } else {
+            set_emul_skin_enable(true);
+        }
+        start_skin();
+        break;
+#endif
 #endif
     default:
         break;
@@ -4636,6 +4672,10 @@ int main(int argc, char **argv, char **envp)
 #ifdef CONFIG_SPICE
     if (using_spice) {
         qemu_spice_display_init();
+#if defined(CONFIG_MARU) && defined(CONFIG_LINUX)
+        spice_pkg_install();
+        websocket_init();
+#endif
     }
 #endif
 

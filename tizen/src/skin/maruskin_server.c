@@ -29,12 +29,13 @@
 
 
 #include <pthread.h>
-#include "maru_common.h"
+#include "emulator.h"
 #include "maruskin_server.h"
 #include "maruskin_operation.h"
-#include "maru_display.h"
-#include "maru_err_table.h"
+#include "display/maru_display.h"
+#include "util/maru_err_table.h"
 #include "ecs/ecs.h"
+#include "emul_state.h"
 
 #ifdef CONFIG_WIN32
 #include <windows.h>
@@ -56,7 +57,7 @@
 
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(qemu, skin_server);
+MULTI_DEBUG_CHANNEL(qemu, skinserver);
 
 
 #define MAX_REQ_ID 0x7fffffff
@@ -113,13 +114,11 @@ enum {
     SEND_DETAIL_INFO_DATA = 3,
     SEND_RAMDUMP_COMPLETED = 4,
     SEND_BOOTING_PROGRESS = 5,
-    SEND_BRIGHTNESS_STATE = 6,
+    SEND_DISPLAY_POWER = 6,
     SEND_HOST_KBD_STATE = 8,
     SEND_MULTI_TOUCH_STATE = 9,
 
-    SEND_SENSORD_STARTED = 800,
     SEND_SDBD_STARTED = 801,
-    SEND_ECS_STARTED = 802,
     SEND_DRAW_FRAME = 900,
     SEND_DRAW_BLANK_GUIDE = 901,
     SEND_EMUL_RESET = 998,
@@ -133,9 +132,7 @@ static uint16_t svr_port = 0;
 static int server_sock = 0;
 static int client_sock = 0;
 static int stop_server = 0;
-static int is_sensord_initialized = 0;
 static int is_sdbd_initialized = 0;
-static int is_ecs_initialized = 0;
 static int ready_server = 0;
 static int ignore_heartbeat = 0;
 static int is_force_close_client = 0;
@@ -147,9 +144,9 @@ static int recv_heartbeat_count = 0;
 /* 0: not drawing, 1: drawing */
 int draw_display_state = 0;
 
-static pthread_mutex_t mutex_send_data = PTHREAD_MUTEX_INITIALIZER;
-static pthread_mutex_t mutex_recv_heartbeat_count = PTHREAD_MUTEX_INITIALIZER;
-pthread_mutex_t mutex_draw_display = PTHREAD_MUTEX_INITIALIZER;
+static QemuMutex mutex_send_data;
+static QemuMutex mutex_recv_heartbeat_count;
+QemuMutex mutex_draw_display;
 pthread_mutex_t mutex_screenshot = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t cond_screenshot = PTHREAD_COND_INITIALIZER;
 
@@ -177,32 +174,7 @@ static void* do_heart_beat(void* args);
 static int start_heart_beat(void);
 static void stop_heart_beat(void);
 
-
-int start_skin_server(int argc, char** argv,
-    int qemu_argc, char** qemu_argv)
-{
-    skin_argc = argc;
-    skin_argv = argv;
-
-    parse_skinconfig_prop();
-
-    /* arguments have higher priority than '.skinconfig.properties' */
-    parse_skin_args();
-
-    INFO("ignore_heartbeat : %d\n", ignore_heartbeat);
-
-    qmu_argc = qemu_argc;
-    qmu_argv = qemu_argv;
-
-    QemuThread qemu_thread;
-
-    qemu_thread_create(&qemu_thread, "skin-server", run_skin_server,
-        NULL, QEMU_THREAD_DETACHED);
-
-    return 1;
-}
-
-void shutdown_skin_server(void)
+static void shutdown_skin_server(void)
 {
     INFO("shutdown_skin_server\n");
 
@@ -263,9 +235,44 @@ void shutdown_skin_server(void)
         }
     }
 
-    pthread_mutex_destroy(&mutex_send_data);
-    pthread_mutex_destroy(&mutex_recv_heartbeat_count);
-    pthread_mutex_destroy(&mutex_draw_display);
+    qemu_mutex_destroy(&mutex_send_data);
+    qemu_mutex_destroy(&mutex_recv_heartbeat_count);
+    qemu_mutex_destroy(&mutex_draw_display);
+}
+
+static void skin_server_notify_exit(Notifier *notifier, void *data) {
+    shutdown_skin_server();
+}
+static Notifier skin_server_exit = { .notify = skin_server_notify_exit };
+
+int start_skin_server(int argc, char** argv,
+    int qemu_argc, char** qemu_argv)
+{
+    skin_argc = argc;
+    skin_argv = argv;
+
+    parse_skinconfig_prop();
+
+    /* arguments have higher priority than '.skinconfig.properties' */
+    parse_skin_args();
+
+    INFO("ignore_heartbeat : %d\n", ignore_heartbeat);
+
+    qmu_argc = qemu_argc;
+    qmu_argv = qemu_argv;
+
+    qemu_mutex_init(&mutex_send_data);
+    qemu_mutex_init(&mutex_recv_heartbeat_count);
+    qemu_mutex_init(&mutex_draw_display);
+
+    QemuThread qemu_thread;
+
+    qemu_thread_create(&qemu_thread, "skin-server", run_skin_server,
+        NULL, QEMU_THREAD_DETACHED);
+
+    emulator_add_exit_notifier(&skin_server_exit);
+
+    return 1;
 }
 
 void notify_draw_frame(void)
@@ -300,22 +307,6 @@ void notify_draw_blank_guide(void)
     }
 }
 
-void notify_ecs_server_start(void)
-{
-    INFO("notify_ecs_server_start\n");
-
-    is_ecs_initialized = 1;
-    if (client_sock) {
-        if (0 > send_skin_header_only(
-            client_sock, SEND_ECS_STARTED, 1)) {
-
-            ERR("fail to send SEND_ECS_STARTED to skin\n");
-        }
-    } else {
-        INFO("skin client socket is not connected yet\n");
-    }
-}
-
 void notify_sdb_daemon_start(void)
 {
     INFO("notify_sdb_daemon_start\n");
@@ -326,22 +317,6 @@ void notify_sdb_daemon_start(void)
             client_sock, SEND_SDBD_STARTED, 1)) {
 
             ERR("fail to send SEND_SDBD_STARTED to skin\n");
-        }
-    } else {
-        INFO("skin client socket is not connected yet\n");
-    }
-}
-
-void notify_sensor_daemon_start(void)
-{
-    INFO("notify_sensor_daemon_start\n");
-
-    is_sensord_initialized = 1;
-    if (client_sock) {
-        if (0 > send_skin_header_only(
-            client_sock, SEND_SENSORD_STARTED, 1)) {
-
-            ERR("fail to send SEND_SENSORD_STARTED to skin\n");
         }
     } else {
         INFO("skin client socket is not connected yet\n");
@@ -388,25 +363,25 @@ void notify_booting_progress(unsigned int layer, int progress_value)
     }
 }
 
-void notify_brightness_state(bool on)
+void notify_display_power(bool on)
 {
-#define BRIGHTNESS_DATA_LENGTH 2
-    char brightness_data[BRIGHTNESS_DATA_LENGTH] = { 0, };
+#define DISPLAY_POWER_DATA_LENGTH 2
+    char power_data[DISPLAY_POWER_DATA_LENGTH] = { 0, };
 
     if (on == false) {
-        snprintf(brightness_data, BRIGHTNESS_DATA_LENGTH, "0");
+        snprintf(power_data, DISPLAY_POWER_DATA_LENGTH, "0");
     } else {
-        snprintf(brightness_data, BRIGHTNESS_DATA_LENGTH, "1");
+        snprintf(power_data, DISPLAY_POWER_DATA_LENGTH, "1");
     }
 
-    TRACE("notify brightness state : %s\n", brightness_data);
+    TRACE("notify display power : %s\n", power_data);
 
     if (client_sock) {
         if (0 > send_skin_data(client_sock,
-            SEND_BRIGHTNESS_STATE,
-            (unsigned char *)brightness_data, BRIGHTNESS_DATA_LENGTH, 0)) {
+            SEND_DISPLAY_POWER,
+            (unsigned char *)power_data, DISPLAY_POWER_DATA_LENGTH, 0)) {
 
-            ERR("fail to send SEND_BRIGHTNESS_STATE to skin\n");
+            ERR("fail to send SEND_DISPLAY_POWER to skin\n");
         }
     } else {
         INFO("skin client socket is not connected yet\n");
@@ -531,6 +506,7 @@ static void parse_skinconfig_prop(void)
     if (buf_size > read_cnt) {
         WARN("Failed to fread for %s\n", SKIN_CONFIG_PROP);
     }
+    buf[read_cnt] = '\0';
 
     fclose(fp);
 
@@ -1014,7 +990,7 @@ static void* run_skin_server(void* args)
                     maru_display_resize();
 
                     /* after display resizing */
-                    if (is_rotate == true && is_sensord_initialized == 1) {
+                    if (is_rotate == true) {
                         do_rotation_event(rotation_type);
                     }
 
@@ -1024,13 +1000,14 @@ static void* run_skin_server(void* args)
                     log_cnt += sprintf(log_buf + log_cnt, "RECV_SCREENSHOT_REQ ==\n");
                     TRACE(log_buf);
 
-                    QemuSurfaceInfo* screenshot = request_screenshot();
+                    Framebuffer* framebuffer = request_screenshot();
 
-                    if (screenshot != NULL) {
+                    if (framebuffer != NULL) {
                         send_skin_data(client_sock, SEND_SCREENSHOT_DATA,
-                            screenshot->pixel_data, screenshot->pixel_data_length, 1);
+                            framebuffer->data, framebuffer->data_length, 1);
 
-                        free_screenshot_info(screenshot);
+                        g_free(framebuffer->data);
+                        g_free(framebuffer);
                     } else {
                         ERR("Fail to get screen shot data\n");
                     }
@@ -1068,9 +1045,9 @@ static void* run_skin_server(void* args)
                     break;
                 }
                 case RECV_RESPONSE_HEART_BEAT: {
-                    pthread_mutex_lock(&mutex_recv_heartbeat_count);
+                    qemu_mutex_lock(&mutex_recv_heartbeat_count);
                     recv_heartbeat_count = 0;
-                    pthread_mutex_unlock(&mutex_recv_heartbeat_count);
+                    qemu_mutex_unlock(&mutex_recv_heartbeat_count);
 
                     log_cnt += sprintf(log_buf + log_cnt, "RECV_RESPONSE_HEART_BEAT ==\n");
 #if 0
@@ -1106,7 +1083,7 @@ static void* run_skin_server(void* args)
                         do_host_kbd_enable(true);
                     }
 
-                    send_host_keyboard_ntf((on == 0) ? 0 : 1);
+                    //send_host_keyboard_ntf((on == 0) ? 0 : 1);
                     break;
                 }
                 case RECV_INTERPOLATION_STATE: {
@@ -1131,9 +1108,9 @@ static void* run_skin_server(void* args)
                     break;
                 }
                 case RECV_RESPONSE_DRAW_FRAME: {
-                    pthread_mutex_lock(&mutex_draw_display);
+                    qemu_mutex_lock(&mutex_draw_display);
                     draw_display_state = 0; /* framebuffer has been drawn */
-                    pthread_mutex_unlock(&mutex_draw_display);
+                    qemu_mutex_unlock(&mutex_draw_display);
 
                     log_cnt += sprintf(log_buf + log_cnt, "RECV_RESPONSE_DRAW_FRAME ==\n");
 #if 0
@@ -1296,19 +1273,19 @@ char header1[SEND_HEADER_SIZE] = { 0, };
 static int send_skin_header_only(int sockfd, short send_cmd, int print_log)
 {
     /* send */
-    pthread_mutex_lock(&mutex_send_data);
+    qemu_mutex_lock(&mutex_send_data);
 
     make_header(sockfd, send_cmd, 0, header1, print_log);
 
     int header_cnt = send(sockfd, header1, SEND_HEADER_SIZE, 0);
     if (0 > header_cnt) {
         ERR("failed to send header1\n");
-        pthread_mutex_unlock(&mutex_send_data);
+        qemu_mutex_unlock(&mutex_send_data);
 
         return header_cnt;
     }
 
-    pthread_mutex_unlock(&mutex_send_data);
+    qemu_mutex_unlock(&mutex_send_data);
 
     TRACE("send header result : %d\n", header_cnt);
 
@@ -1325,21 +1302,21 @@ static int send_skin_data(int sockfd,
     }
 
     /* send */
-    pthread_mutex_lock(&mutex_send_data);
+    qemu_mutex_lock(&mutex_send_data);
 
     make_header(sockfd, send_cmd, length, header2, 1);
 
     int header_cnt = send(sockfd, header2, SEND_HEADER_SIZE, 0);
     if (0 > header_cnt) {
         ERR("failed to send header2\n");
-        pthread_mutex_unlock(&mutex_send_data);
+        qemu_mutex_unlock(&mutex_send_data);
 
         return header_cnt;
     }
 
     int data_cnt = send_n(sockfd, data, length, big_data);
 
-    pthread_mutex_unlock(&mutex_send_data);
+    qemu_mutex_unlock(&mutex_send_data);
 
     TRACE("send data result : %d\n", data_cnt);
 
@@ -1394,12 +1371,14 @@ static void* do_heart_beat(void* args)
             break;
         }
 
-        pthread_mutex_lock(&mutex_recv_heartbeat_count);
+        qemu_mutex_lock(&mutex_recv_heartbeat_count);
+
         recv_heartbeat_count++;
         if (1 < recv_heartbeat_count) {
             INFO("[HB] recv_heartbeat_count : %d\n", recv_heartbeat_count);
         }
-        pthread_mutex_unlock(&mutex_recv_heartbeat_count);
+
+        qemu_mutex_unlock(&mutex_recv_heartbeat_count);
 
         if (HEART_BEAT_EXPIRE_COUNT < recv_heartbeat_count) {
             ERR("received heart beat count is expired\n");
@@ -1449,7 +1428,9 @@ static int start_heart_beat(void)
         return 1;
     } else {
        QemuThread thread_id_heartbeat;
-       qemu_thread_create(&thread_id_heartbeat, "skin_heartbeat_thread", do_heart_beat, NULL, QEMU_THREAD_DETACHED);
+       qemu_thread_create(&thread_id_heartbeat, "skin-hb", do_heart_beat,
+           NULL, QEMU_THREAD_DETACHED);
+
        return 1;
     }
 }
