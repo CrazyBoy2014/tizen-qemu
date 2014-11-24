@@ -1,3 +1,6 @@
+* 2.0.13
+- hax: support smp feature on Windows and Mac OS X.
+== Kitae Kim <kt920.kim@samsung.com> 2014-11-24
 * 2.0.12
 - package: added install dependency for spice-protocol and spice-vdagent
 == SungMin Ha <sungmin82.ha@samsung.com> 2014-11-05
