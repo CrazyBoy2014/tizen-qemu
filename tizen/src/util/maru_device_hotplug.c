@@ -156,7 +156,7 @@ static bool do_hds_attach(const char * const file)
 {
     QemuOpts *fsdev;
     int ret;
-    QDict *qdict = qdict_new();
+    QDict *qdict;
 
     fsdev = qemu_opts_create(qemu_find_opts("fsdev"),
                              FS_MOUNT_TAG, 0, NULL);
