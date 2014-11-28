@@ -97,6 +97,7 @@ typedef  struct EmulatorConfigInfo {
     int ecs_port;
     int spice_port;
     int websocket_port;
+    bool manual_proxy_enable;
     char *vm_name;
     /* add here */
     int serial_port;
@@ -139,6 +140,7 @@ void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
 void set_emul_vm_name(char *vm_name);
+void set_emul_manual_proxy_enable(bool enable);
 
 /* getter */
 bool get_emul_skin_enable(void);
@@ -164,5 +166,6 @@ int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
 char* get_emul_vm_name(void);
+bool is_emul_manual_proxy_enable(void);
 
 #endif /* __EMUL_STATE_H__ */
