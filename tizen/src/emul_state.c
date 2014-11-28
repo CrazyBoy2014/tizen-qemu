@@ -166,6 +166,17 @@ bool is_emul_input_touch_enable(void)
     return _emul_info.input_touch_enable;
 }
 
+void set_emul_manual_proxy_enable(bool enable)
+{
+    _emul_info.manual_proxy_enable = enable;
+}
+
+bool is_emul_manual_proxy_enable(void)
+{
+    LOG_INFO("use manual proxy set by emulator-manager: %s\n", _emul_info.manual_proxy_enable);
+    return _emul_info.manual_proxy_enable;
+}
+
 /* maximum number of touch point */
 void set_emul_max_touch_point(int cnt)
 {

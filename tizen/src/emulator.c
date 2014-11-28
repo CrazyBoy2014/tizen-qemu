@@ -204,6 +204,7 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
         https_proxy[PROXY_BUFFER_LEN] = { 0, },
         ftp_proxy[PROXY_BUFFER_LEN] = { 0, },
         socks_proxy[PROXY_BUFFER_LEN] = { 0, };
+    gchar * tmp_str;
 
     set_base_port();
 
@@ -223,14 +224,18 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
 
     sdb_setup();
 
-    get_host_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
+    if (is_emul_manual_proxy_enable()) {
+        tmp_str = g_strdup_printf(" vm_resolution=%dx%d", get_emul_resolution_width(), get_emul_resolution_height());
+    } else {
+        get_host_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
 
-    gchar * const tmp_str = g_strdup_printf(" sdb_port=%d,"
-        " http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s"
-        " vm_resolution=%dx%d", get_emul_vm_base_port(),
-        http_proxy, https_proxy, ftp_proxy, socks_proxy,
-        get_emul_resolution_width(), get_emul_resolution_height());
+        tmp_str = g_strdup_printf(" sdb_port=%d,"
+                " http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s"
+                " vm_resolution=%dx%d", get_emul_vm_base_port(),
+                http_proxy, https_proxy, ftp_proxy, socks_proxy,
+                get_emul_resolution_width(), get_emul_resolution_height());
 
+    }
     g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
 
     g_free(tmp_str);

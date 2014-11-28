@@ -65,6 +65,7 @@ MULTI_DEBUG_CHANNEL(qemu, main);
 #define DISPLAY_WIDTH_PREFIX "width="
 #define DISPLAY_HEIGHT_PREFIX "height="
 #define INPUT_TOUCH_PARAMETER "virtio-touchscreen-pci"
+#define HTTP_PROXY_PARAMETER "http_proxy="
 
 #define MIDBUF  128
 #define LEN_MARU_KERNEL_CMDLINE 512
@@ -202,6 +203,7 @@ static void redir_output(void)
 static void extract_qemu_info(int qemu_argc, char **qemu_argv)
 {
     int i = 0;
+    set_emul_manual_proxy_enable(false);
 
     for (i = 0; i < qemu_argc; ++i) {
         if (strstr(qemu_argv[i], IMAGE_PATH_PREFIX) != NULL) {
@@ -216,6 +218,8 @@ static void extract_qemu_info(int qemu_argc, char **qemu_argv)
 
                 set_emul_max_touch_point(atoi(option));
             }
+        } else if (strstr(qemu_argv[i], HTTP_PROXY_PARAMETER) != NULL) {
+            set_emul_manual_proxy_enable(true);
         }
     }
 
