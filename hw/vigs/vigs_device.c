@@ -336,7 +336,7 @@ static int vigs_device_init(PCIDevice *dev)
             return -1;
         }
 
-        if (!dobj) {
+        if (!wqobj) {
             error_report("unable to create work queue");
             return -1;
         }

@@ -73,6 +73,7 @@ static int g_client_id = 1;
 
 static QemuMutex mutex_clilist;
 QemuMutex mutex_guest_connection;
+QemuMutex mutex_location_data;
 
 static QemuThread ecs_thread_id;
 
@@ -236,6 +237,7 @@ static void ecs_close(ECS_State *cs) {
 
     qemu_mutex_destroy(&mutex_clilist);
     qemu_mutex_destroy(&mutex_guest_connection);
+    qemu_mutex_destroy(&mutex_location_data);
 }
 
 #ifndef _WIN32
@@ -716,6 +718,7 @@ static void* ecs_initialize(void* args) {
 
     qemu_mutex_init(&mutex_clilist);
     qemu_mutex_init(&mutex_guest_connection);
+    qemu_mutex_init(&mutex_location_data);
 
     TRACE("ecs_loop entered.\n");
     while (cs->ecs_running) {
@@ -842,12 +845,12 @@ bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
             goto fail;
         msgproc_keepalive_ans(cli, msg);
     }
-    else if (master->type == ECS__MASTER__TYPE__TETHERING_REQ)
+    else if (master->type == ECS__MASTER__TYPE__EVENTCAST_REQ)
     {
-        ECS__TetheringReq* msg = master->tethering_req;
+        ECS__EventCastReq* msg = master->eventcast_req;
         if (!msg)
             goto fail;
-        msgproc_tethering_req(cli, msg);
+        msgproc_eventcast_req(cli, msg);
     }
 
     ecs__master__free_unpacked(master, NULL);

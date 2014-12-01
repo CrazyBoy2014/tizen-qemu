@@ -161,6 +161,7 @@ public class EmulatorSkin {
 	public boolean isKeyWindow;
 	public boolean isOnKbd;
 	private PopupMenu popupMenu;
+	private Timer closeTimer;
 
 	public Color colorVM;
 	private KeyWindowKeeper keyWindowKeeper;
@@ -200,6 +201,7 @@ public class EmulatorSkin {
 		this.isOnInterpolation = true;
 		this.isOnKbd = false;
 		this.isKeyWindow = false;
+		this.closeTimer = new Timer();
 
 		int style = SWT.NO_TRIM | SWT.DOUBLE_BUFFERED;
 		this.shell = new Shell(Display.getDefault(), style);
@@ -408,6 +410,7 @@ public class EmulatorSkin {
 				logger.info("Main Window is closed");
 
 				if (isShutdownRequested) {
+					closeTimer.cancel();
 					removeShellListeners();
 					removeCanvasListeners();
 
@@ -490,10 +493,12 @@ public class EmulatorSkin {
 
 						/* block for a while */
 						try {
-							/* In Close emulation,
-							 * 1000ms parameter was used for sleep function.
-							 * So, we need a bigger value than that.*/
-							new Timer().schedule(new TimerTask() {
+							/*
+							 * In Close emulation, 1000ms parameter was used for
+							 * sleep function. So, we need a bigger value than
+							 * that.
+							 */
+							closeTimer.schedule(new TimerTask() {
 								@Override
 								public void run() {
 									demanderFlag.set(false);
@@ -1801,12 +1806,20 @@ public class EmulatorSkin {
 							"-s", "emulator-" + portSdb, "shell");
 				} else if (SwtUtil.isMacPlatform()) {
 					procSdb.command("./sdbscript", "emulator-" + portSdb);
-					/* procSdb.command( "/usr/X11/bin/uxterm", "-T",
-							"emulator-" + portSdb, "-e", sdbPath,"shell"); */
+					/*
+					 * procSdb.command( "/usr/X11/bin/uxterm", "-T", "emulator-"
+					 * + portSdb, "-e", sdbPath, "shell");
+					 */
 				} else { /* Linux */
-					procSdb.command("/usr/bin/gnome-terminal",
-							"--title=" + SkinUtil.makeEmulatorName(config),
-							"-x", sdbPath, "-s", "emulator-" + portSdb, "shell");
+					String sdbCmd = sdbPath + " -s" + " emulator-" + portSdb + " shell";
+
+					/* Work Around :
+					 * To close a factory gnome-terminal(first instance) after the SDB session
+					 * period, suicide command should be reserved by host shell on Ubuntu.
+					 */
+					procSdb.command("/usr/bin/gnome-terminal", "--disable-factory",
+							"--title=" + SkinUtil.makeEmulatorName(config), "-x",
+							"bash", "-c", sdbCmd + "; kill -9 `ps -p $$ -o ppid=`");
 				}
 
 				logger.info(procSdb.command().toString());

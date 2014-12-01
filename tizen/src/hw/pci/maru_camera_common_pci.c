@@ -43,7 +43,7 @@
 #include "hw/maru_device_ids.h"
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(tizen, maru-camera);
+MULTI_DEBUG_CHANNEL(tizen, camera);
 
 #define MARU_PCI_CAMERA_DEVICE_NAME     "maru-camera"
 

@@ -39,7 +39,7 @@
 #include "skin/maruskin_server.h"
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(tizen, maru-brightness);
+MULTI_DEBUG_CHANNEL(tizen, brightness);
 
 #define QEMU_DEV_NAME           "maru-brightness"
 

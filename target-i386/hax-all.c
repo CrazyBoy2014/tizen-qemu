@@ -28,6 +28,7 @@
 #include "hax-i386.h"
 #include "sysemu/kvm.h"
 #include "exec/address-spaces.h"
+#include "qemu/main-loop.h"
 
 #define HAX_EMUL_ONE    0x1
 #define HAX_EMUL_REAL   0x2
@@ -39,26 +40,30 @@
 #define HAX_EMULATE_STATE_NONE  0x3
 #define HAX_EMULATE_STATE_INITIAL       0x4
 
+#define HAX_NON_UG_PLATFORM 0x0
+#define HAX_UG_PLATFORM     0x1
+
+static void hax_vcpu_sync_state(CPUArchState *env, int modified);
+static int hax_arch_get_registers(CPUArchState *env);
+static int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int dir, int size, int cnt, void *buf);
+static int hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft);
+
 struct hax_state hax_global;
-int ret_hax_init = 0;
-static int hax_disabled = 1;
 
-int hax_support = -1;
+int ug_support = 0;
 
-/* Called after hax_init */
-int hax_enabled(void)
+bool hax_allowed;
+
+/* Called after hax_init_internal */
+int hax_ug_platform(void)
 {
-    return (!hax_disabled && hax_support);
-}
-
-void hax_disable(int disable)
-{
-    hax_disabled = disable;
+    return (ug_support);
 }
 
 /* Currently non-PG modes are emulated by QEMU */
-int hax_vcpu_emulation_mode(CPUArchState *env)
+int hax_vcpu_emulation_mode(CPUState *cpu)
 {
+    CPUArchState *env = (CPUArchState *)(cpu->env_ptr);
     return !(env->cr[0] & CR0_PG_MASK);
 }
 
@@ -91,7 +96,7 @@ static int hax_stop_tbloop(CPUArchState *env)
         break;
     case HAX_EMULATE_STATE_INITIAL:
     case HAX_EMULATE_STATE_REAL:
-        if (!hax_vcpu_emulation_mode(env))
+        if (!hax_vcpu_emulation_mode(cpu))
             return 1;
         break;
     default:
@@ -103,9 +108,10 @@ static int hax_stop_tbloop(CPUArchState *env)
     return 0;
 }
 
-int hax_stop_emulation(CPUArchState *env)
+int hax_stop_emulation(CPUState *cpu)
 {
-    CPUState *cpu = ENV_GET_CPU(env);
+    CPUArchState *env = (CPUArchState *)(cpu->env_ptr);
+
     if (hax_stop_tbloop(env))
     {
         cpu->hax_vcpu->emulation_state =  HAX_EMULATE_STATE_NONE;
@@ -120,11 +126,10 @@ int hax_stop_emulation(CPUArchState *env)
     return 0;
 }
 
-int hax_stop_translate(CPUArchState *env)
+int hax_stop_translate(CPUState *cpu)
 {
-    struct hax_vcpu_state *vstate;
+    struct hax_vcpu_state *vstate = cpu->hax_vcpu;
 
-    vstate = ENV_GET_CPU(env)->hax_vcpu;
     assert(vstate->emulation_state);
     if (vstate->emulation_state == HAX_EMULATE_STATE_MMIO )
         return 1;
@@ -146,9 +151,9 @@ hax_fd hax_vcpu_get_fd(CPUArchState *env)
 }
 
 /* Current version */
-uint32_t hax_cur_version = 0x1;
+uint32_t hax_cur_version = 0x3; // ver 2.0: support fast mmio
 /* Least HAX kernel version */
-uint32_t hax_lest_version = 0x1;
+uint32_t hax_lest_version = 0x3;
 
 static int hax_get_capability(struct hax_state *hax)
 {
@@ -168,6 +173,9 @@ static int hax_get_capability(struct hax_state *hax)
             dprint("NX feature is not enabled, which will cause HAX driver not working.\n");
         return -ENXIO;
     }
+
+    if ((cap->winfo & HAX_CAP_UG))
+        ug_support = 1;
 
     if (cap->wstatus & HAX_CAP_MEMQUOTA)
     {
@@ -229,6 +237,7 @@ int hax_vcpu_create(int id)
         goto error;
     }
 
+    vcpu->vcpu_id = id;
     vcpu->fd = hax_host_open_vcpu(hax_global.vm->id, id);
     if (hax_invalid_fd(vcpu->fd))
     {
@@ -258,9 +267,9 @@ error:
     return -1;
 }
 
-int hax_vcpu_destroy(CPUArchState *env)
+int hax_vcpu_destroy(CPUState *cpu)
 {
-    struct hax_vcpu_state *vcpu = ENV_GET_CPU(env)->hax_vcpu;
+    struct hax_vcpu_state *vcpu = cpu->hax_vcpu;
 
     if (!hax_global.vm)
     {
@@ -281,10 +290,9 @@ int hax_vcpu_destroy(CPUArchState *env)
     return 0;
 }
 
-int hax_init_vcpu(CPUArchState *env)
+int hax_init_vcpu(CPUState *cpu)
 {
     int ret;
-    CPUState *cpu = ENV_GET_CPU(env);
 
     ret = hax_vcpu_create(cpu->cpu_index);
     if (ret < 0)
@@ -296,7 +304,7 @@ int hax_init_vcpu(CPUArchState *env)
     cpu->hax_vcpu = hax_global.vm->vcpus[cpu->cpu_index];
     cpu->hax_vcpu->emulation_state = HAX_EMULATE_STATE_INITIAL;
     cpu->hax_vcpu_dirty = 1;
-    qemu_register_reset(hax_reset_vcpu_state, env);
+    qemu_register_reset(hax_reset_vcpu_state, (CPUArchState *)(cpu->env_ptr));
 
     return ret;
 }
@@ -437,39 +445,20 @@ static MemoryListener hax_memory_listener = {
     .log_global_stop = hax_log_global_stop,
 };
 
-#if 0
-static void hax_handle_interrupt(CPUArchState *env, int mask)
+static void hax_handle_interrupt(CPUState *cpu, int mask)
 {
-    CPUState *cpu = ENV_GET_CPU(env);
     cpu->interrupt_request |= mask;
 
     if (!qemu_cpu_is_self(cpu)) {
         qemu_cpu_kick(cpu);
     }
 }
-#endif
 
-int hax_pre_init(uint64_t ram_size)
+static int hax_init_internal(void)
 {
     struct hax_state *hax = NULL;
-
-    dprint("hax_disabled %d\n", hax_disabled);
-    if (hax_disabled)
-        return 0;
-    hax = &hax_global;
-    memset(hax, 0, sizeof(struct hax_state));
-    hax->mem_quota = ram_size;
-    dprint("ram_size %llx\n", ram_size);
-
-    return 0;
-}
-
-static int hax_init(void)
-{
-    struct hax_state *hax = NULL;
+    struct hax_qemu_version qversion;
     int ret;
-
-    hax_support = 0;
 
     hax = &hax_global;
 
@@ -509,7 +498,10 @@ static int hax_init(void)
 
     memory_listener_register(&hax_memory_listener, &address_space_memory);
 
-    hax_support = 1;
+    qversion.cur_version = hax_cur_version;
+    qversion.least_version = hax_lest_version;
+    hax_notify_qemu_version(hax->vm->fd, &qversion);
+    cpu_interrupt_handler = hax_handle_interrupt;
 
     return ret;
 error:
@@ -521,26 +513,57 @@ error:
     return ret;
 }
 
-int hax_accel_init(void)
+int hax_accel_init(uint64_t ram_size)
 {
-    if (hax_disabled) {
-        dprint("HAX is disabled and emulator runs in emulation mode.\n");
-        return 0;
-    }
+    struct hax_state *hax = NULL;
+    int ret = 0;
 
-    ret_hax_init = hax_init();
-    if (ret_hax_init && (ret_hax_init != -ENOSPC)) {
+    hax = &hax_global;
+    memset(hax, 0, sizeof(struct hax_state));
+    hax->mem_quota = ram_size;
+    dprint("ram_size %llx\n", ram_size);
+
+    ret = hax_init_internal();
+    // It is better to fail than to transit implicitly.
+    /*
+    if (ret && (ret != -ENOSPC)) {
         dprint("No accelerator found.\n");
-        return ret_hax_init;
     } else {
         dprint("HAX is %s and emulator runs in %s mode.\n",
-        !ret_hax_init ? "working" : "not working",
-        !ret_hax_init ? "fast virt" : "emulation");
-        return 0;
+        !ret ? "working" : "not working",
+        !ret ? "fast virt" : "emulation");
     }
+    */
+
+    return ret;
 }
 
-int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int direction,
+static int hax_handle_fastmmio(CPUArchState *env, struct hax_fastmmio *hft)
+{
+    uint64_t buf = 0;
+    /*
+     * With fast MMIO, QEMU need not sync vCPU state with HAXM
+     * driver because it will only invoke MMIO handler
+     * However, some MMIO operations utilize virtual address like qemu_pipe
+     * Thus we need to sync the CR0, CR3 and CR4 so that QEMU
+     * can translate the guest virtual address to guest physical
+     * address
+     */
+    env->cr[0] = hft->_cr0;
+    env->cr[2] = hft->_cr2;
+    env->cr[3] = hft->_cr3;
+    env->cr[4] = hft->_cr4;
+
+    buf = hft->value;
+
+    cpu_physical_memory_rw(hft->gpa, (uint8_t *)&buf, hft->size, hft->direction);
+    if (hft->direction == 0)
+        hft->value = buf;
+
+    return 0;
+}
+
+static int hax_handle_io(CPUArchState *env, uint32_t df, uint16_t port, int direction,
   int size, int count, void *buffer)
 {
     uint8_t *ptr;
@@ -601,11 +624,11 @@ static int hax_vcpu_interrupt(CPUArchState *env)
     {
         int irq;
 
-        cpu->interrupt_request &= ~CPU_INTERRUPT_HARD;
-        irq = cpu_get_pic_interrupt(env);
+         irq = cpu_get_pic_interrupt(env);
         if (irq >= 0) {
             hax_inject_interrupt(env, irq);
-        }
+            cpu->interrupt_request &= ~CPU_INTERRUPT_HARD;
+         }
     }
 
     /* If we have an interrupt but the guest is not ready to receive an
@@ -619,9 +642,9 @@ static int hax_vcpu_interrupt(CPUArchState *env)
     return 0;
 }
 
-void hax_raise_event(CPUArchState *env)
+void hax_raise_event(CPUState *cpu)
 {
-    struct hax_vcpu_state *vcpu = ENV_GET_CPU(env)->hax_vcpu;
+    struct hax_vcpu_state *vcpu = cpu->hax_vcpu;
 
     if (!vcpu)
         return;
@@ -638,20 +661,59 @@ void hax_raise_event(CPUArchState *env)
  * 5. An unknown VMX exit happens
  */
 extern void qemu_system_reset_request(void);
-static int hax_vcpu_hax_exec(CPUArchState *env)
+static int hax_vcpu_hax_exec(CPUArchState *env, int ug_platform)
 {
     int ret = 0;
     CPUState *cpu = ENV_GET_CPU(env);
+    X86CPU *x86_cpu = X86_CPU(cpu);
     struct hax_vcpu_state *vcpu = cpu->hax_vcpu;
     struct hax_tunnel *ht = vcpu->tunnel;
 
-    if (hax_vcpu_emulation_mode(env))
+    if(!ug_platform)
     {
-        dprint("Trying to vcpu execute at eip:%x\n", env->eip);
-        return  HAX_EMUL_EXITLOOP;
+        if (hax_vcpu_emulation_mode(cpu))
+        {
+            dprint("Trying to vcpu execute at eip:" TARGET_FMT_lx "\n", env->eip);
+            return  HAX_EMUL_EXITLOOP;
+        }
+
+        cpu->halted = 0;
+
+        if (cpu->interrupt_request & CPU_INTERRUPT_POLL) {
+            cpu->interrupt_request &= ~CPU_INTERRUPT_POLL;
+            apic_poll_irq(x86_cpu->apic_state);
+        }
+    }
+    else  /* UG platform */
+    {
+        if (!hax_enabled())
+        {
+            dprint("Trying to vcpu execute at eip:" TARGET_FMT_lx "\n", env->eip);
+            return  HAX_EMUL_EXITLOOP;
+        }
+
+        cpu->halted = 0;
+
+        if (cpu->interrupt_request & CPU_INTERRUPT_POLL) {
+            cpu->interrupt_request &= ~CPU_INTERRUPT_POLL;
+            apic_poll_irq(x86_cpu->apic_state);
+        }
+
+        if (cpu->interrupt_request & CPU_INTERRUPT_INIT) {
+            fprintf(stderr, "\nUG hax_vcpu_hax_exec: handling INIT for %d \n", cpu->cpu_index);
+            do_cpu_init(x86_cpu);
+            hax_vcpu_sync_state(env, 1);
+        }
+
+        if (cpu->interrupt_request & CPU_INTERRUPT_SIPI) {
+            fprintf(stderr, "UG hax_vcpu_hax_exec: handling SIPI for %d \n", cpu->cpu_index);
+            hax_vcpu_sync_state(env, 0);
+            do_cpu_sipi(x86_cpu);
+            hax_vcpu_sync_state(env, 1);
+        }
     }
 
-    //hax_cpu_synchronize_state(env);
+    //hax_cpu_synchronize_state(cpu);
 
     do {
         int hax_ret;
@@ -662,15 +724,24 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
         }
 
 #if 0
-        if (env->hax_vcpu_dirty) {
+        if (cpu->hax_vcpu_dirty) {
                 hax_vcpu_sync_state(env, 1);
-                env->hax_vcpu_dirty = 0;
+                cpu->hax_vcpu_dirty = 0;
         }
 #endif
 
         hax_vcpu_interrupt(env);
-
-        hax_ret = hax_vcpu_run(vcpu);
+        if (!ug_platform)
+        {
+            hax_ret = hax_vcpu_run(vcpu);
+        }
+        else /* UG platform */
+        {
+            qemu_mutex_unlock_iothread();
+            hax_ret = hax_vcpu_run(vcpu);
+            qemu_mutex_lock_iothread();
+            current_cpu = cpu;
+        }
 
         /* Simply continue the vcpu_run if system call interrupted */
         if (hax_ret == -EINTR || hax_ret == -EAGAIN) {
@@ -694,6 +765,10 @@ static int hax_vcpu_hax_exec(CPUArchState *env)
                 break;
             case HAX_EXIT_MMIO:
                 ret = HAX_EMUL_ONE;
+                break;
+            case HAX_EXIT_FAST_MMIO:
+                ret = hax_handle_fastmmio(env,
+                        (struct hax_fastmmio *)vcpu->iobuf);
                 break;
             case HAX_EXIT_REAL:
                 ret = HAX_EMUL_REAL;
@@ -755,7 +830,7 @@ static void do_hax_cpu_synchronize_state(void *_env)
     }
 }
 
-void hax_cpu_synchronize_state(CPUState *cpu)
+static void hax_cpu_synchronize_state(CPUState *cpu)
 {
     if (!cpu->hax_vcpu_dirty) {
         run_on_cpu(cpu, do_hax_cpu_synchronize_state, cpu);
@@ -763,32 +838,34 @@ void hax_cpu_synchronize_state(CPUState *cpu)
 }
 #endif
 
-void hax_cpu_synchronize_post_reset(CPUArchState *env)
+void hax_cpu_synchronize_post_reset(CPUState *cpu)
 {
+    CPUArchState *env = (CPUArchState *)(cpu->env_ptr);
     hax_vcpu_sync_state(env, 1);
-    ENV_GET_CPU(env)->hax_vcpu_dirty = 0;
+    cpu->hax_vcpu_dirty = 0;
 }
 
-void hax_cpu_synchronize_post_init(CPUArchState *env)
+void hax_cpu_synchronize_post_init(CPUState *cpu)
 {
+    CPUArchState *env = (CPUArchState *)(cpu->env_ptr);
     hax_vcpu_sync_state(env, 1);
-    ENV_GET_CPU(env)->hax_vcpu_dirty = 0;
+    cpu->hax_vcpu_dirty = 0;
 }
 
 /*
  * return 1 when need emulate, 0 when need exit loop
  */
-int hax_vcpu_exec(CPUArchState *env)
+int hax_vcpu_exec(CPUState *cpu)
 {
     int next = 0, ret = 0;
     struct hax_vcpu_state *vcpu;
-    CPUState *cpu = ENV_GET_CPU(env);
+    CPUArchState *env = (CPUArchState *)(cpu->env_ptr);
 
     if (cpu->hax_vcpu->emulation_state != HAX_EMULATE_STATE_NONE)
         return 1;
 
     vcpu = cpu->hax_vcpu;
-    next = hax_vcpu_hax_exec(env);
+    next = hax_vcpu_hax_exec(env, HAX_NON_UG_PLATFORM);
     switch (next)
     {
         case HAX_EMUL_ONE:
@@ -808,6 +885,31 @@ int hax_vcpu_exec(CPUArchState *env)
         default:
             dprint("Unknown hax vcpu exec return %x\n", next);
             abort();
+    }
+
+    return ret;
+}
+
+int hax_smp_cpu_exec(CPUState *cpu)
+{
+    CPUArchState *env = (CPUArchState *)(cpu->env_ptr);
+    int why;
+    int ret;
+
+    while (1) {
+        if (cpu->exception_index >= EXCP_INTERRUPT) {
+            ret = cpu->exception_index;
+            cpu->exception_index = -1;
+            break;
+        }
+
+        why = hax_vcpu_hax_exec(env, HAX_UG_PLATFORM);
+
+        if ((why != HAX_EMUL_HLT) && (why != HAX_EMUL_EXITLOOP))
+        {
+            dprint("Unknown hax vcpu return %x\n", why);
+            abort();
+        }
     }
 
     return ret;
@@ -1139,7 +1241,7 @@ static int hax_set_fpu(CPUArchState *env)
     return hax_sync_fpu(env, &fpu, 1);
 }
 
-int hax_arch_get_registers(CPUArchState *env)
+static int hax_arch_get_registers(CPUArchState *env)
 {
     int ret;
 
@@ -1184,7 +1286,7 @@ static int hax_arch_set_registers(CPUArchState *env)
     return 0;
 }
 
-void hax_vcpu_sync_state(CPUArchState *env, int modified)
+static void hax_vcpu_sync_state(CPUArchState *env, int modified)
 {
     if (hax_enabled()) {
         if (modified)

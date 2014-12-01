@@ -77,7 +77,7 @@ void maru_sighandler(int sig);
 char *get_canonical_path(char const *const path)
 {
     if ((int)g_path_is_absolute(path)) {
-        return (char *)path;
+        return (char *)g_strdup(path);
     }
 
     char *canonical_path;

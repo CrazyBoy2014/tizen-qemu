@@ -57,7 +57,7 @@ extern uint64_t hostBytesPerSector;
 #endif
 
 #include "../../tizen/src/debug_ch.h"
-MULTI_DEBUG_CHANNEL(tizen, qemu_9p_test);
+MULTI_DEBUG_CHANNEL(tizen, 9pfs);
 
 int open_fd_hw;
 int total_open_fd;

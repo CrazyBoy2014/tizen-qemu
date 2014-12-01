@@ -69,6 +69,8 @@ libuser
 *.exe
 *.dll
 *.so
+*.dylib
+/.DS_Store
 *.mo
 *.fn
 *.ky

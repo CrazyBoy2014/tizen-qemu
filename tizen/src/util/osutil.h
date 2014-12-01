@@ -58,13 +58,35 @@
 #define GCONFTOOL 0
 #define GSETTINGS 1
 
+#define ERR_SUCCESS 0
+#define ERR_UNLCK 4
+#define ERR_LCK   5
+#define ERR_NOENT 6
+
 extern const char *pac_tempfile;
 
 void check_vm_lock_os(void);
 void make_vm_lock_os(void);
 void remove_vm_lock_os(void);
+bool make_sdcard_lock_os(char *sdcard);
+int remove_sdcard_lock_os(char *sdcard);
 
 void set_bin_path_os(char const *const);
+typedef struct sdcard_info
+{
+#ifndef CONFIG_WIN32
+    int fd;
+#else
+    HANDLE handle;
+#endif
+    char* lock_file; /* reserved for future use */
+} sdcard_info;
+extern sdcard_info info;
+
+#ifndef CONFIG_WIN32
+bool make_sdcard_lock_posix(char *sdcard);
+int remove_sdcard_lock_posix(char *sdcard);
+#endif
 
 void print_system_info_os(void);
 
@@ -73,6 +95,16 @@ void get_host_proxy_os(char *, char *, char *, char *);
 void download_url(char *);
 size_t write_data(void *, size_t, size_t, FILE *);
 void remove_string(char *, char *, const char *);
+
+#if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
+void get_process_id(char const *process_name, char *first_param, int *pid, int *pscount);
+void execute_websocket(int port);
+void execute_nodejs(void);
+void clean_websocket_port(int signal);
+void nodejs_init(void);
+void websocket_init(void);
+void spice_pkg_install(void);
+#endif
 
 static inline int get_timeofday(char *buf, size_t size)
 {
@@ -88,7 +120,7 @@ static inline int get_timeofday(char *buf, size_t size)
     ptm = localtime(&ti);
     ret = strftime(buf, size, "%H:%M:%S", ptm);
 
-    return ret + g_snprintf(buf + ret, size - ret, ".%06ld", (long)tv.tv_usec);
+    return ret + g_snprintf(buf + ret, size - ret, ".%03ld", (long)tv.tv_usec/1000);
 }
 
 int get_number_of_processors(void);

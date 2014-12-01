@@ -44,12 +44,6 @@
 #include "emulator_common.h"
 #include "maru_pm.h"
 
-#define MAX_IDE_BUS 2
-
-static const int ide_iobase[MAX_IDE_BUS] = { 0x1f0, 0x170 };
-static const int ide_iobase2[MAX_IDE_BUS] = { 0x3f6, 0x376 };
-static const int ide_irq[MAX_IDE_BUS] = { 14, 15 };
-
 /* maru specialized device init */
 static void maru_device_init(void)
 {

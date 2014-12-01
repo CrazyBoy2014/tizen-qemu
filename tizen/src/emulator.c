@@ -66,7 +66,10 @@ char maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
 char tizen_target_path[PATH_MAX];
 char tizen_target_img_path[PATH_MAX];
 
-int enable_yagl = 0;
+#ifdef CONFIG_YAGL
+extern bool yagl_enabled(void);
+#endif /* CONFIG_YAGL */
+
 int enable_spice = 0;
 
 int _skin_argc;
@@ -195,16 +198,18 @@ static void print_options_info(void)
 }
 
 #define PROXY_BUFFER_LEN  128
-#define DEFAULT_QEMU_DNS_IP "10.0.2.3"
 static void prepare_basic_features(gchar * const kernel_cmdline)
 {
     char http_proxy[PROXY_BUFFER_LEN] ={ 0, },
         https_proxy[PROXY_BUFFER_LEN] = { 0, },
         ftp_proxy[PROXY_BUFFER_LEN] = { 0, },
-        socks_proxy[PROXY_BUFFER_LEN] = { 0, },
-        dns[PROXY_BUFFER_LEN] = { 0, };
+        socks_proxy[PROXY_BUFFER_LEN] = { 0, };
 
     set_base_port();
+
+#if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
+    clean_websocket_port(SIGKILL);
+#endif
 
     check_vm_lock();
     make_vm_lock();
@@ -219,13 +224,11 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     sdb_setup();
 
     get_host_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
-    /* using "DNS" provided by default QEMU */
-    g_strlcpy(dns, DEFAULT_QEMU_DNS_IP, strlen(DEFAULT_QEMU_DNS_IP) + 1);
 
     gchar * const tmp_str = g_strdup_printf(" sdb_port=%d,"
         " http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s"
-        " dns1=%s vm_resolution=%dx%d", get_emul_vm_base_port(),
-        http_proxy, https_proxy, ftp_proxy, socks_proxy, dns,
+        " vm_resolution=%dx%d", get_emul_vm_base_port(),
+        http_proxy, https_proxy, ftp_proxy, socks_proxy,
         get_emul_resolution_width(), get_emul_resolution_height());
 
     g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
@@ -237,14 +240,27 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
 static void prepare_opengl_acceleration(gchar * const kernel_cmdline)
 {
     int capability_check_gl = 0;
+    bool enable_yagl = yagl_enabled();
 
     if (enable_yagl) {
         capability_check_gl = check_gl();
 
-        if (capability_check_gl != 0) {
+        if (capability_check_gl == 1) {
             enable_yagl = 0;
-            LOG_INFO("<WARNING> GL acceleration was disabled due to the fail of GL check!\n");
+            LOG_WARNING("GL acceleration was disabled "
+                        "due to the fail of GL check!\n");
+#ifndef CONFIG_LINUX
         }
+#else
+        } else if (capability_check_gl == 2) {
+            LOG_WARNING("You are using invalid graphic card driver for "
+                 "the emulator.\nIt can cause serious problems.\n"
+                 "You have to use the lastest vendor-provided "
+                 "graphic card driver.\n\nFor more information, "
+                 "see under ubuntu driver help page.\n"
+                 "https://help.ubuntu.com/community/BinaryDriverHowto/\n");
+        }
+#endif
     }
 
     gchar * const tmp_str = g_strdup_printf(" yagl=%d", enable_yagl);

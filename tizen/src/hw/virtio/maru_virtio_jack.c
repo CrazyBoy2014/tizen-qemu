@@ -36,7 +36,7 @@
 
 #include "maru_virtio_jack.h"
 
-MULTI_DEBUG_CHANNEL(qemu, virtio-jack);
+MULTI_DEBUG_CHANNEL(qemu, jack);
 
 #define JACK_DEVICE_NAME  "jack"
 #define _MAX_BUF          1024
@@ -78,6 +78,14 @@ void set_jack_usb(int online){
 
 int get_jack_usb(void) {
     return usb_online;
+}
+
+void set_jack_earjack(int online){
+    earjack_online = online;
+}
+
+int get_jack_earjack(void) {
+    return earjack_online;
 }
 
 static void set_jack_data (enum jack_types type, char* data, int len)

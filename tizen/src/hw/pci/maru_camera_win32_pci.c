@@ -29,6 +29,7 @@
 
 
 #include "qemu-common.h"
+#include "sysemu/hax.h"
 #include "maru_camera_common.h"
 #include "debug_ch.h"
 
@@ -39,7 +40,7 @@
 #include "mmsystem.h"    /* for MAKEFOURCC macro */
 #include "maru_camera_win32_interface.h"
 
-MULTI_DEBUG_CHANNEL(tizen, maru-camera);
+MULTI_DEBUG_CHANNEL(tizen, camera);
 
 /*
  * COM Interface implementations

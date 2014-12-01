@@ -33,19 +33,18 @@
 #include <sys/shm.h>
 
 #include "qemu/main-loop.h"
-#include "emul_state.h"
 #include "maru_display.h"
-#include "maru_shm.h"
+#include "emul_state.h"
 #include "hw/pci/maru_brightness.h"
 #include "skin/maruskin_server.h"
 #include "util/maru_err_table.h"
 #include "debug_ch.h"
 
-#include "tethering/touch.h"
+#include "eventcast/encode_fb.h"
 
-MULTI_DEBUG_CHANNEL(tizen, maru_shm);
+MULTI_DEBUG_CHANNEL(tizen, shm);
 
-static QEMUBH *shm_update_bh;
+static DisplayChangeListener *dcl;
 
 static DisplaySurface *dpy_surface;
 static void *shared_memory = (void *) 0;
@@ -201,24 +200,54 @@ static void qemu_ds_shm_refresh(DisplayChangeListener *dcl)
     }
 }
 
-static void maru_shm_update_bh(void *opaque)
-{
-    graphic_hw_invalidate(NULL);
-}
-
-DisplayChangeListenerOps maru_dcl_ops = {
+static DisplayChangeListenerOps dcl_ops = {
     .dpy_name          = "maru_shm",
     .dpy_refresh       = qemu_ds_shm_refresh,
     .dpy_gfx_update    = qemu_ds_shm_update,
     .dpy_gfx_switch    = qemu_ds_shm_switch,
 };
 
-void maru_shm_pre_init(void)
+static void maru_shm_quit(void)
 {
-    shm_update_bh = qemu_bh_new(maru_shm_update_bh, NULL);
+    struct shmid_ds shm_info;
+
+    INFO("maru shm quit\n");
+
+    if (shmctl(skin_shmid, IPC_STAT, &shm_info) == -1) {
+        ERR("shmctl failed\n");
+        shm_info.shm_nattch = 0;
+    }
+
+    if (shmdt(shared_memory) == -1) {
+        ERR("shmdt failed\n");
+        perror("maru_vga: ");
+        return;
+    }
+    shared_memory = NULL;
+
+    if (shm_info.shm_nattch == 1) {
+        /* remove */
+        if (shmctl(skin_shmid, IPC_RMID, 0) == -1) {
+            INFO("segment was already removed\n");
+            perror("maru_vga: ");
+        } else {
+            INFO("shared memory was removed\n");
+        }
+    } else {
+        INFO("number of current attaches = %d\n",
+            (int)shm_info.shm_nattch);
+    }
+
+    unregister_displaychangelistener(dcl);
+    g_free(dcl);
 }
 
-void maru_shm_init(uint64 swt_handle,
+static void maru_shm_resize(void)
+{
+    shm_skip_update = 0;
+}
+
+static void maru_shm_init(uint64 swt_handle,
     unsigned int display_width, unsigned int display_height,
     bool blank_guide)
 {
@@ -271,48 +300,18 @@ void maru_shm_init(uint64 swt_handle,
     INFO("Memory attached at 0x%X\n", (int)shared_memory);
 }
 
-void maru_shm_quit(void)
+
+void maru_shm_pre_init(MaruDisplayChangeListener *mdcl)
 {
-    struct shmid_ds shm_info;
+    dcl = g_malloc0(sizeof(DisplayChangeListener));
+    dcl->ops = &dcl_ops;
 
-    INFO("maru shm quit\n");
+    mdcl->surface_init = maru_shm_init;
+    mdcl->fini = maru_shm_quit;
 
-    if (shmctl(skin_shmid, IPC_STAT, &shm_info) == -1) {
-        ERR("shmctl failed\n");
-        shm_info.shm_nattch = -1;
-    }
+    mdcl->resize = maru_shm_resize;
 
-    if (shmdt(shared_memory) == -1) {
-        ERR("shmdt failed\n");
-        perror("maru_vga: ");
-        return;
-    }
-    shared_memory = NULL;
-
-    if (shm_info.shm_nattch == 1) {
-        /* remove */
-        if (shmctl(skin_shmid, IPC_RMID, 0) == -1) {
-            INFO("segment was already removed\n");
-            perror("maru_vga: ");
-        } else {
-            INFO("shared memory was removed\n");
-        }
-    } else if (shm_info.shm_nattch != -1) {
-        INFO("number of current attaches = %d\n",
-            (int)shm_info.shm_nattch);
-    }
-}
-
-void maru_shm_resize(void)
-{
-    shm_skip_update = 0;
-}
-
-void maru_shm_update(void)
-{
-    if (shm_update_bh != NULL) {
-        qemu_bh_schedule(shm_update_bh);
-    }
+    register_displaychangelistener(dcl);
 }
 
 bool maru_extract_framebuffer(void *buffer)

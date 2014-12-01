@@ -57,7 +57,7 @@
 
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(qemu, skin_server);
+MULTI_DEBUG_CHANNEL(qemu, skinserver);
 
 
 #define MAX_REQ_ID 0x7fffffff
@@ -506,6 +506,7 @@ static void parse_skinconfig_prop(void)
     if (buf_size > read_cnt) {
         WARN("Failed to fread for %s\n", SKIN_CONFIG_PROP);
     }
+    buf[read_cnt] = '\0';
 
     fclose(fp);
 
@@ -1082,7 +1083,7 @@ static void* run_skin_server(void* args)
                         do_host_kbd_enable(true);
                     }
 
-                    send_host_keyboard_ntf((on == 0) ? 0 : 1);
+                    //send_host_keyboard_ntf((on == 0) ? 0 : 1);
                     break;
                 }
                 case RECV_INTERPOLATION_STATE: {

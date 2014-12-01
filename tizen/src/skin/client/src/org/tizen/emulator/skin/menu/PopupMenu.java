@@ -278,7 +278,7 @@ public class PopupMenu {
 			int cnt = advancedSubMenu.getItemCount();
 			if (cnt > 0) {
 				MenuItem endItem = advancedSubMenu.getItem(cnt - 1);
-				if ((endItem.getStyle() & SWT.SEPARATOR) != 0) {
+				if (endItem != null && (endItem.getStyle() & SWT.SEPARATOR) != 0) {
 					logger.info("delete unnecessary separator");
 
 					endItem.dispose();
@@ -345,7 +345,7 @@ public class PopupMenu {
 		int cnt = menu.getItemCount();
 		if (cnt > 0) {
 			MenuItem endItem = menu.getItem(cnt - 1);
-			if ((endItem.getStyle() & SWT.SEPARATOR) != 0) {
+			if (endItem != null && (endItem.getStyle() & SWT.SEPARATOR) != 0) {
 				logger.info("delete unnecessary separator");
 
 				endItem.dispose();

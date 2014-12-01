@@ -32,7 +32,7 @@
 #include "maru_camera_darwin.h"
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(tizen, camera_darwin);
+MULTI_DEBUG_CHANNEL(tizen, camera);
 
 static void UYVYToYUV420(unsigned char *bufsrc, unsigned char *bufdest,
                          int width, int height);

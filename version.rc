@@ -27,4 +27,8 @@ FILESUBTYPE VFT2_UNKNOWN
   }
 }
 
+#ifdef CONFIG_MARU
+IDI_ICON1 ICON "tizen/src/skin/client/resource/icons/emulator_icon.ico"
+#else
 IDI_ICON1 ICON "pc-bios/qemu-nsis.ico"
+#endif

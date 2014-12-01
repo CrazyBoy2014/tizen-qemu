@@ -28,8 +28,31 @@
  *
  */
 
-bool msgproc_tethering_sensor_msg(void *msg);
+#ifndef __EVENTCAST_COMMON_H__
+#define __EVENTCAST_COMMON_H__
 
-int get_tethering_sensor_status(void);
+enum connection_status {
+    DISCONNECTED = 0,
+    CONNECTED,
+    CONNECTING,
+    CONNREFUSED,
+};
 
-void set_tethering_sensor_status(int status);
+enum touch_status {
+    RELEASED = 0,
+    PRESSED,
+};
+
+bool send_msg_to_controller(void *msg);
+
+int connect_eventcast_app(const char *ipaddress, int port);
+
+int disconnect_eventcast_app(void);
+
+int get_eventcast_connection_status(void);
+
+int get_eventcast_connected_port(void);
+
+const char *get_eventcast_connected_ipaddr(void);
+
+#endif /* __EVENTCAST_COMMON_H__ */

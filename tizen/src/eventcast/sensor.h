@@ -1,7 +1,7 @@
 /*
  * emulator controller client
  *
- * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
  *  Kitae Kim <kt920.kim@samsung.com>
@@ -28,9 +28,13 @@
  *
  */
 
-struct encode_mem {
-    uint8_t *buffer;
-    uint32_t length;
-};
+#ifndef __EVENTCAST_SENSOR_H__
+#define __EVENTCAST_SENSOR_H__
 
-void *encode_framebuffer(int encoder);
+bool msgproc_eventcast_sensor_msg(void *msg);
+
+int get_eventcast_sensor_status(void);
+
+void set_eventcast_sensor_status(int status);
+
+#endif /* __EVENTCAST_SENSOR_H__ */

@@ -1,7 +1,7 @@
 /*
  * emulator controller client
  *
- * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
  *  Kitae Kim <kt920.kim@samsung.com>
@@ -28,15 +28,20 @@
  *
  */
 
-enum {
-    ENCODE_WEBP = 0,
-    ENCODE_PNG,
+#ifndef __EVENTCAST_ENCODE_FB_H__
+#define __EVENTCAST_ENCODE_FB_H__
+
+struct encode_mem {
+    uint8_t *buffer;
+    uint32_t length;
 };
 
-bool msgproc_tethering_touch_msg(void *message);
+void *encode_framebuffer(int encoder);
 
-int get_tethering_touch_status(void);
-
-void set_tethering_touch_status(int status);
+bool maru_extract_framebuffer(void *buffer);
 
 void set_display_dirty(bool dirty);
+
+bool is_display_dirty(void);
+
+#endif /* __EVENTCAST_ENCODE_FB_H__ */

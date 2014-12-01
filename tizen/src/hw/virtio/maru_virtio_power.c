@@ -36,7 +36,7 @@
 
 #include "maru_virtio_power.h"
 
-MULTI_DEBUG_CHANNEL(qemu, virtio-power);
+MULTI_DEBUG_CHANNEL(qemu, power);
 
 #define POWER_DEVICE_NAME  "power_supply"
 #define _MAX_BUF           1024

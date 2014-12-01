@@ -28,34 +28,18 @@
  *
  */
 
-#include "qemu/queue.h"
+#ifndef __EVENTCAST_TOUCH_H__
+#define __EVENTCAST_TOUCH_H__
 
-typedef struct input_device_list {
-    int type;
-    void *opaque;
-
-    QTAILQ_ENTRY(input_device_list) node;
-} input_device_list;
-
-// common
-enum connection_status {
-    CONNECTED = 1,
-    DISCONNECTED,
-    CONNECTING,
-    CONNREFUSED,
+enum {
+    ENCODE_WEBP = 0,
+    ENCODE_PNG,
 };
 
-enum touch_status {
-    RELEASED = 0,
-    PRESSED,
-};
+bool msgproc_eventcast_touch_msg(void *message);
 
-bool send_msg_to_controller(void *msg);
+int get_eventcast_touch_status(void);
 
-int connect_tethering_app(const char *ipaddress, int port);
+void set_eventcast_touch_status(int status);
 
-int disconnect_tethering_app(void);
-
-int get_tethering_connection_status(void);
-
-int add_input_device(void *opaque);
+#endif /* __EVENTCAST_TOUCH_H__ */
