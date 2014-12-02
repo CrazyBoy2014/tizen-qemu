@@ -114,7 +114,6 @@ typedef struct EmulatorConfigState {
 
 /* misc */
 extern char remote_bin_path[];
-extern char bin_path[];
 #ifdef SUPPORT_LEGACY_ARGS
 extern char log_path[];
 #endif
