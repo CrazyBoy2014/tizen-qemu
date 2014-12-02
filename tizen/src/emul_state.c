@@ -47,7 +47,6 @@ static EmulatorConfigState _emul_state;
 
 /* misc */
 char remote_bin_path[PATH_MAX] = { 0, };
-char bin_path[PATH_MAX] = { 0, };
 #ifdef SUPPORT_LEGACY_ARGS
 // for compatibility
 char log_path[PATH_MAX] = { 0, };
@@ -60,6 +59,11 @@ const char *get_remote_bin_path(void)
 
 const char *get_bin_path(void)
 {
+    const char *bin_path = get_variable(KEYWORD_BIN_PATH);
+    // guarantee bin_path is not NULL
+    if (!bin_path) {
+        bin_path = "";
+    }
     return bin_path;
 }
 

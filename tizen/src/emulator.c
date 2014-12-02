@@ -103,29 +103,9 @@ static void construct_main_window(int skin_argc, char *skin_argv[],
 }
 #endif
 
-static void get_host_proxy(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    get_host_proxy_os(http_proxy, https_proxy, ftp_proxy, socks_proxy);
-}
-
-static void set_bin_path(char const *const exec_argv)
-{
-    set_bin_path_os(exec_argv);
-}
-
-static void make_vm_lock(void)
-{
-    make_vm_lock_os();
-}
-
-static void remove_vm_lock(void)
-{
-    remove_vm_lock_os();
-}
-
 static void emulator_notify_exit(Notifier *notifier, void *data)
 {
-    remove_vm_lock();
+    remove_vm_lock_os();
 
     int i;
     for (i = 0; i < _qemu_argc; ++i) {
@@ -206,7 +186,7 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     clean_websocket_port(SIGKILL);
 #endif
 
-    make_vm_lock();
+    make_vm_lock_os();
 
     maru_device_hotplug_init();
 
@@ -214,7 +194,7 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
 
     sdb_setup(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
 
-    get_host_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
+    get_host_proxy_os(http_proxy, https_proxy, ftp_proxy, socks_proxy);
 
     gchar * const tmp_str = g_strdup_printf(" sdb_port=%d,"
         " http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s"
@@ -370,7 +350,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     _qemu_argc = 0;
     _qemu_argv[_qemu_argc++] = g_strdup(argv[0]);
 
-    set_bin_path(_qemu_argv[0]);
+    set_bin_path_os(_qemu_argv[0]);
 
     if (!load_profile_default(conf, profile)) {
         return -1;

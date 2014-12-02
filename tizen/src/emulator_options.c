@@ -67,6 +67,7 @@ void set_variable(const char * const arg1, const char * const arg2,
             break;
     }
 
+    // strip quotes
     name = g_strdup(arg1 + i);
     if(!arg2) {
         value = g_strdup("");
@@ -140,7 +141,7 @@ static char *substitute_variables(char *src)
     int end_index = -1;
     char *str;
 
-    // strip ""
+    // strip quotes
     int len = strlen(src);
     if (src[0] == '"' && src[len - 1] == '"') {
         src[len - 1] = '\0';
