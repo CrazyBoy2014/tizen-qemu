@@ -80,7 +80,7 @@ static const char* gproxycmds[][2] = {
     { "gconftool-2 -g /system/proxy/socks_port", "gsettings get org.gnome.system.proxy.socks port" },
 };
 
-void check_vm_lock_os(void)
+static void check_vm_lock_os(void)
 {
     int shm_id;
     void *shm_addr;
@@ -123,6 +123,8 @@ void check_vm_lock_os(void)
 void make_vm_lock_os(void)
 {
     int base_port;
+
+    check_vm_lock_os();
 
     base_port = get_emul_vm_base_port();
 
