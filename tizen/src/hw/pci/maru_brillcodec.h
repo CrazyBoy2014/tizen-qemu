@@ -100,6 +100,8 @@ struct MaruBrillCodecState {
     CodecParam          ioparam;
 
     uint16_t             memory_monopolizing;
+
+    uint8_t             profile;
     CodecPlugin         *hwaccel_plugin;
 };
 

@@ -62,6 +62,7 @@ enum device_cmd {
     DEVICE_CMD_GET_ELEMENT,
     DEVICE_CMD_GET_CONTEXT_INDEX,
     DEVICE_CMD_GET_DEVICE_INFO,
+    DEVICE_CMD_GET_PROFILE_STATUS,
 };
 
 enum thread_state {
@@ -189,6 +190,11 @@ static uint64_t brillcodec_read(void *opaque,
         TRACE("get context index: %d\n", ret);
         break;
 
+    case DEVICE_CMD_GET_PROFILE_STATUS:
+        ret = s->profile;
+        TRACE("profile status: %d\n", s->profile);
+        break;
+
     default:
         ERR("no avaiable command for read. %d\n", addr);
     }
@@ -294,6 +300,10 @@ static int brillcodec_initfn(PCIDevice *dev)
 # endif
 #endif
 
+    if (s->profile) {
+        INFO("Profile the brillcodec.(%d)\n", s->profile);
+    }
+
     return 0;
 }
 
@@ -323,6 +333,11 @@ static void brillcodec_reset(DeviceState *d)
     memset(&s->ioparam, 0, sizeof(CodecParam));
 }
 
+static Property brillcodec_props[] = {
+    DEFINE_PROP_UINT8("profile", MaruBrillCodecState, profile, 0),
+    DEFINE_PROP_END_OF_LIST(),
+};
+
 static void brillcodec_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
@@ -334,6 +349,7 @@ static void brillcodec_class_init(ObjectClass *klass, void *data)
     k->device_id = PCI_DEVICE_ID_VIRTUAL_BRILL_CODEC;
     k->class_id = PCI_CLASS_OTHERS;
     dc->reset = brillcodec_reset;
+    dc->props = brillcodec_props;
     dc->desc = "Virtual new codec device for Tizen emulator";
 }
 
