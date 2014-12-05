@@ -443,6 +443,7 @@ static int local_post_create_passthrough(FsContext *fs_ctx, const char *path,
                                          FsCred *credp)
 {
 #ifndef CONFIG_WIN32
+    LOG_TRACE("[%d][ Enter >> %s]\n", __LINE__, __func__);
     char *buffer;
 
     buffer = rpath(fs_ctx, path);
@@ -464,8 +465,11 @@ static int local_post_create_passthrough(FsContext *fs_ctx, const char *path,
     return 0;
 err:
     g_free(buffer);
-#endif
     return -1;
+#else //CONFIG_WIN32
+    /* chown doesn't matter with the Windows environment. */
+    return 0;
+#endif
 }
 
 static ssize_t local_readlink(FsContext *fs_ctx, V9fsPath *fs_path,
