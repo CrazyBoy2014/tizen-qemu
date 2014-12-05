@@ -24,8 +24,10 @@ ifndef CONFIG_LINUX
 TARGET_EXE += util/check-hax$(EXESUF)
 endif
 
-all: qemu skin_client $(TARGET_EXE)
-qemu: $(TARGET_EXE) build_info
+TARGET_DSO +=
+
+all: qemu skin_client $(TARGET_EXE) $(TARGET_DSO)
+qemu: $(TARGET_EXE) $(TARGET_DSO) build_info
 	cd ../../ && $(MAKE)
 qemu_clean:
 	cd ../../ && $(MAKE) clean

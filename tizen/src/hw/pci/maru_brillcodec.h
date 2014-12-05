@@ -35,10 +35,12 @@
 
 #include "libavcodec/avcodec.h"
 
+#include "maru_brillcodec_plugin.h"
+
 #define CODEC_CONTEXT_MAX           1024
 #define CODEC_MEM_SIZE          (32 * 1024 * 1024)
 
-#define CONTEXT(s, id)        (s->context[id])
+#define CONTEXT(s, id)        (&s->context[id])
 
 /*
  *  Codec Device Structures
@@ -49,7 +51,12 @@ typedef struct CodecParam {
     uint32_t    mem_offset;
 } CodecParam;
 
+struct MaruBrillCodecState;
+typedef struct MaruBrillCodecState MaruBrillCodecState;
+
 typedef struct CodecContext {
+    MaruBrillCodecState     *state;
+
     AVCodecContext          *avctx;
     AVFrame                 *frame;
     AVCodecParserContext    *parser_ctx;
@@ -59,6 +66,9 @@ typedef struct CodecContext {
     bool                    occupied_thread;
     bool                    opened_context;
     bool                    requested_close;
+
+    bool                    is_hwaccel;
+    void                    *plugin_context;
 } CodecContext;
 
 typedef struct CodecThreadPool {
@@ -67,12 +77,7 @@ typedef struct CodecThreadPool {
     QemuCond            cond;
 } CodecThreadPool;
 
-typedef struct DataHandler {
-    void (*get_data)(void *dst, void *src, size_t size, enum AVPixelFormat pix_fmt);
-    void (*release)(void *opaque);
-} DataHandler;
-
-typedef struct MaruBrillCodecState {
+struct MaruBrillCodecState {
     PCIDevice           dev;
 
     uint8_t             *vaddr;
@@ -93,14 +98,29 @@ typedef struct MaruBrillCodecState {
 
     CodecContext        context[CODEC_CONTEXT_MAX];
     CodecParam          ioparam;
-} MaruBrillCodecState;
+
+    uint16_t             memory_monopolizing;
+    CodecPlugin         *hwaccel_plugin;
+};
+
+enum codec_api_type {
+    INIT = 0,
+    DECODE_VIDEO,
+    ENCODE_VIDEO,
+    DECODE_AUDIO,
+    ENCODE_AUDIO,
+    PICTURE_COPY,
+    DEINIT,
+    FLUSH_BUFFERS,
+    DECODE_VIDEO_AND_PICTURE_COPY,
+ };
 
 typedef struct DeviceMemEntry {
     void *opaque;
     uint32_t data_size;
     uint32_t ctx_id;
 
-    DataHandler *handler;
+    void (*get_data)(void *dst, void *src, size_t size);
 
     QTAILQ_ENTRY(DeviceMemEntry) node;
 } DeviceMemEntry;
@@ -110,12 +130,12 @@ extern struct codec_wq codec_wq;
 
 extern DeviceMemEntry *entry[CODEC_CONTEXT_MAX];
 
-int maru_brill_codec_query_list(MaruBrillCodecState *s);
-int maru_brill_codec_get_context_index(MaruBrillCodecState *s);
-void maru_brill_codec_wakeup_threads(MaruBrillCodecState *s, int api_index);
-void maru_brill_codec_release_context(MaruBrillCodecState *s, int32_t ctx_id);
-void maru_brill_codec_pop_writequeue(MaruBrillCodecState *s, uint32_t ctx_idx);
+int brillcodec_query_list(MaruBrillCodecState *s);
+int brillcodec_get_context_index(MaruBrillCodecState *s);
+void brillcodec_wakeup_threads(MaruBrillCodecState *s, int api_index);
+void brillcodec_release_context(MaruBrillCodecState *s, int32_t ctx_id);
+void brillcodec_pop_writequeue(MaruBrillCodecState *s, uint32_t ctx_idx);
 
-void *maru_brill_codec_threads(void *opaque);
+void *brillcodec_threads(void *opaque);
 
 #endif // __MARU_BRILLCODEC_H__
