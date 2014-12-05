@@ -113,11 +113,6 @@ static void set_bin_path(char const *const exec_argv)
     set_bin_path_os(exec_argv);
 }
 
-static void check_vm_lock(void)
-{
-    check_vm_lock_os();
-}
-
 static void make_vm_lock(void)
 {
     make_vm_lock_os();
@@ -211,17 +206,13 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     clean_websocket_port(SIGKILL);
 #endif
 
-    check_vm_lock();
     make_vm_lock();
 
     maru_device_hotplug_init();
 
-    qemu_add_opts(&qemu_ecs_opts);
     start_ecs();
 
-    start_sdb_noti_server(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
-
-    sdb_setup();
+    sdb_setup(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
 
     get_host_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
 

@@ -52,15 +52,13 @@
 #define SDB_TCP_OPENGL_INDEX  3   /* opengl server port */
 #define SDB_UDP_SENSOR_INDEX  2   /* sensor server port */
 
-void sdb_setup(void);
+void sdb_setup(int server_port);
 void set_base_port(void);
 int inet_strtoip(const char*  str, uint32_t  *ip);
 int socket_send(int fd, const void*  buf, int  buflen);
 void socket_close(int fd);
 int check_port_bind_listen(uint32_t port);
 int sdb_loopback_client(int port, int type);
-
-void start_sdb_noti_server(int server_port);
 
 #define STATE_RUNNING 0
 #define STATE_SUSPEND 1

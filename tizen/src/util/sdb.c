@@ -192,34 +192,6 @@ void set_base_port(void)
     set_emul_vm_base_port(base_port);
 }
 
-void sdb_setup(void)
-{
-    int   tries     = 10;
-    int   success   = 0;
-    char buf[64] = {0,};
-    int number;
-
-    number = get_device_serial_number();
-
-    for ( ; tries > 0; tries--, number += 10 ) {
-        sprintf(buf, "tcp:%d::%d", number, number);
-        if(net_slirp_redir((char*)buf) < 0)
-            continue;
-
-        INFO( "SDBD established on port %d\n", number);
-        success = 1;
-        break;
-    }
-
-    INFO("redirect [%s] success\n", buf);
-    if (!success) {
-        INFO( "it seems too many emulator instances are running on this machine. Aborting\n" );
-        exit(1);
-    }
-
-    INFO( "Port(%d/tcp) listen for SDB\n", number);
-}
-
 int sdb_loopback_client(int port, int type)
 {
     struct sockaddr_in addr;
@@ -600,7 +572,7 @@ static void sdb_noti_server_notify_exit(Notifier *notifier, void *data)
 
 static Notifier sdb_noti_server_exit = { .notify = sdb_noti_server_notify_exit };
 
-void start_sdb_noti_server(int server_port)
+static void start_sdb_noti_server(int server_port)
 {
     SDB_Noti_Server *server;
     int ret;
@@ -630,5 +602,35 @@ void start_sdb_noti_server(int server_port)
     INFO("success to bind port[127.0.0.1:%d/udp] for sdb noti server in host \n", server_port);
 
     emulator_add_exit_notifier(&sdb_noti_server_exit);
+}
+
+void sdb_setup(int server_port)
+{
+    int tries = 10;
+    int success = 0;
+    char buf[64] = {0,};
+    int number;
+
+    start_sdb_noti_server(server_port);
+
+    number = get_device_serial_number();
+
+    for ( ; tries > 0; tries--, number += 10 ) {
+        sprintf(buf, "tcp:%d::%d", number, number);
+        if(net_slirp_redir((char*)buf) < 0)
+            continue;
+
+        INFO( "SDBD established on port %d\n", number);
+        success = 1;
+        break;
+    }
+
+    INFO("redirect [%s] success\n", buf);
+    if (!success) {
+        INFO( "it seems too many emulator instances are running on this machine. Aborting\n" );
+        exit(1);
+    }
+
+    INFO( "Port(%d/tcp) listen for SDB\n", number);
 }
 

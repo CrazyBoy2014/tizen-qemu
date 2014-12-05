@@ -81,7 +81,7 @@ static int cfnumber_to_int(CFNumberRef num) {
     return value;
 }
 
-void check_vm_lock_os(void)
+static void check_vm_lock_os(void)
 {
     /* TODO: */
 }
@@ -90,6 +90,9 @@ void make_vm_lock_os(void)
 {
     char *shared_memory;
     int base_port;
+
+    check_vm_lock_os();
+
     base_port = get_emul_vm_base_port();
     g_shmid = shmget((key_t)base_port, getpagesize(), 0666|IPC_CREAT);
     if (g_shmid == -1) {

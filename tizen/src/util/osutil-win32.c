@@ -59,7 +59,7 @@ static char g_sdcard[256] = {0,};
 
 static const char *pactempfile = ".autoproxy";
 
-void check_vm_lock_os(void)
+static void check_vm_lock_os(void)
 {
     uint32_t port;
     char *base_port = NULL;
@@ -102,6 +102,8 @@ void make_vm_lock_os(void)
     char *port_in_use;
     char *shared_memory;
     int base_port;
+
+    check_vm_lock_os();
 
     base_port = get_emul_vm_base_port();
     shared_memory = g_strdup_printf("%s", tizen_target_img_path);
