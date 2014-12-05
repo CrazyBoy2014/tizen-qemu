@@ -57,6 +57,129 @@ MULTI_DEBUG_CHANNEL(qemu, brillcodec);
 // misc
 #define OFFSET_PICTURE_BUFFER (0x100)
 
+// for profile
+#include <glib.h>
+
+static GTimer* profile_decode_timer = NULL;
+static GTimer* profile_copy_timer = NULL;
+static gdouble elapsed_decode_time = 0;
+static gdouble elapsed_copying_time = 0;
+static int decoded_frame_cnt = 0;
+static int last_frame_cnt = 0;
+static QemuMutex profile_mutex;
+static int profile_init = 0;
+
+static gboolean
+maru_profile_cb (gpointer user_data)
+{
+    int decoding_fps = 0;
+    gdouble decoding_time = 0;
+    gdouble copying_time = 0;
+    gdouble total_latency_time = 0;
+
+    qemu_mutex_lock(&profile_mutex);
+    if (decoded_frame_cnt < 0) {
+        decoded_frame_cnt = 0;
+        last_frame_cnt = 0;
+        elapsed_decode_time = 0;
+        elapsed_copying_time = 0;
+        qemu_mutex_unlock(&profile_mutex);
+        return FALSE;
+    }
+
+    decoding_fps = decoded_frame_cnt - last_frame_cnt;
+    last_frame_cnt = decoded_frame_cnt;
+
+    decoding_time = elapsed_decode_time;
+    copying_time = elapsed_copying_time;
+    elapsed_decode_time = 0;
+    elapsed_copying_time = 0;
+    qemu_mutex_unlock(&profile_mutex);
+
+    total_latency_time = decoding_time + copying_time;
+    INFO("decoding fps=%d, latency=%f(decode=%f + get_picture=%f)\n",
+        decoding_fps, total_latency_time/decoding_fps,
+        decoding_time/decoding_fps, copying_time/decoding_fps);
+
+    return TRUE;
+}
+
+static void init_codec_profile(void)
+{
+    if (!profile_init) {
+        profile_init = 1;
+        qemu_mutex_init(&profile_mutex);
+        profile_decode_timer = g_timer_new();
+        profile_copy_timer = g_timer_new();
+    }
+}
+
+static void reset_codec_profile(void)
+{
+    qemu_mutex_lock(&profile_mutex);
+    decoded_frame_cnt = -1;
+    qemu_mutex_unlock(&profile_mutex);
+}
+
+static void begin_video_decode_profile(void)
+{
+    g_timer_start(profile_decode_timer);
+}
+
+static void begin_video_copy_profile(void)
+{
+    g_timer_start(profile_copy_timer);
+}
+
+static void end_video_decode_profile(void)
+{
+    g_timer_stop(profile_decode_timer);
+
+    qemu_mutex_lock(&profile_mutex);
+    if (decoded_frame_cnt == 0) {
+        g_timeout_add_seconds(1, maru_profile_cb, NULL);
+    }
+
+    elapsed_decode_time += g_timer_elapsed(profile_decode_timer, NULL);
+    decoded_frame_cnt++;
+    qemu_mutex_unlock(&profile_mutex);
+}
+
+static void end_video_copy_profile(void)
+{
+    g_timer_stop(profile_copy_timer);
+
+    qemu_mutex_lock(&profile_mutex);
+    elapsed_copying_time += g_timer_elapsed(profile_copy_timer, NULL);
+    qemu_mutex_unlock(&profile_mutex);
+}
+
+#define INIT_CODEC_PROFILE(s)   \
+    if ((s)->profile) {         \
+        init_codec_profile();   \
+    }
+#define RESET_CODEC_PROFILE()   \
+    if (profile_init) {         \
+        reset_codec_profile();  \
+    }
+#define BEGIN_VIDEO_DECODE_PROFILE()    \
+    if (profile_init) {                 \
+        begin_video_decode_profile();   \
+    }
+#define END_VIDEO_DECODE_PROFILE()  \
+    if (profile_init) {             \
+        end_video_decode_profile(); \
+    }
+#define BEGIN_VIDEO_COPY_PROFILE()  \
+    if (profile_init) {             \
+        begin_video_copy_profile(); \
+    }
+#define END_VIDEO_COPY_PROFILE()    \
+    if (profile_init) {             \
+        end_video_copy_profile();   \
+    }
+
+
 //
 // COMMON
 //
@@ -734,12 +857,18 @@ static void copy_video_decode_data(void *dst, void *opaque, size_t dummy)
     }
 
     if (dc->frame) {
+        // begin video copy profile
+        BEGIN_VIDEO_COPY_PROFILE();
+
         // if picture is exist...
         if (context->is_hwaccel) {
             plugin->get_picture(dst + dc->picture_buffer_offset, dc->frame);
         } else {
             default_get_picture(dst + dc->picture_buffer_offset, dc->frame, dc->avctx->pix_fmt);
         }
+
+        // end video copy profile
+        END_VIDEO_COPY_PROFILE();
     }
 
     g_free(dc);
@@ -816,8 +945,14 @@ static uint32_t parse_and_decode_video(AVCodecContext *avctx, AVFrame *picture,
             TRACE("not using parser %s\n", avctx->codec->name);
         }
 
+        // begin video decode profile
+        BEGIN_VIDEO_DECODE_PROFILE();
+
         len = avcodec_decode_video2(avctx, picture, (int *)got_picture, packet);
         TRACE("decode_video. len %d, got_picture %d\n", len, *got_picture);
+
+        // end video decode profile
+        END_VIDEO_DECODE_PROFILE();
 
         if (!pctx) {
             if (len == 0 && (*got_picture) == 0) {
@@ -1690,6 +1825,9 @@ static bool init(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 
     elem = (DeviceMemEntry *)data_buf;
 
+    // initialize profile resource
+    INIT_CODEC_PROFILE(s);
+
     // allocate AVCodecContext
     avctx = maru_brill_codec_alloc_context(s, ctx_id);
     if (!avctx) {
@@ -1818,6 +1956,9 @@ static bool deinit(MaruBrillCodecState *s, int ctx_id, void *data_buf)
     memset(CONTEXT(s, ctx_id), 0x00, sizeof(CodecContext));
 
     brillcodec_push_writequeue(s, NULL, 0, ctx_id, NULL);
+
+    // reset profile resource
+    RESET_CODEC_PROFILE();
 
     TRACE("leave: %s\n", __func__);
 
