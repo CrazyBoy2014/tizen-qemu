@@ -228,9 +228,9 @@ public class EmulatorSkin {
 	}
 
 	private void setColorVM() {
-		int portNumber = config.getArgInt(ArgsConstants.VM_BASE_PORT) % 100;
+		int portNumber = config.getArgInt(ArgsConstants.VM_BASE_PORT);
 
-		if (portNumber >= 26200) {
+		if (portNumber >= 26200 || portNumber <= 0) {
 			Random rand = new Random();
 
 			int red = rand.nextInt(255);
