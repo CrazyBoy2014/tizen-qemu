@@ -49,6 +49,7 @@ prepare()
 build()
 {
 	export PKG_CONFIG_PATH=${PKG_CONFIG_PATH}:${ROOTDIR}/remote/lib/pkgconfig:${ROOTDIR}/libav/lib/pkgconfig
+	export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${ROOTDIR}/remote/lib
 
 	cd $SRCDIR/tizen/
 	./emulator_configure.sh x86
@@ -87,6 +88,8 @@ install()
 #	mkdir -p $ARM_BIN_DIR
 	mkdir -p $COMMON_BIN_DIR
 	mkdir -p $MOBILE_3_0_SKIN_RESOURCE_DIR
+
+	export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${ROOTDIR}/remote/lib
 
 	cd $SRCDIR/tizen
 	make install_dibs
