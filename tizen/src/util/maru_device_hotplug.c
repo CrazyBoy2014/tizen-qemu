@@ -192,8 +192,6 @@ static bool do_hds_attach(const char * const file)
 
     QDECREF(qdict);
 
-    set_emul_hds_attached(true);
-
     return true;
 }
 
@@ -212,6 +210,8 @@ static bool do_hds_detach(void)
     QDECREF(qdict);
 
     set_emul_hds_attached(false);
+    set_emul_hds_path(NULL);
+    set_emul_hds_guest_path(NULL);
 
     return true;
 }

@@ -188,9 +188,8 @@ bool ntf_to_monitor(const char* data, const int len);
 
 bool send_msg_to_guest(ECS_Client* ccli, char* cmd, int group, int action,
                        char* data, int data_len);
-//TODO: clean up
+
 void make_send_device_ntf (char* cmd, int group, int action, char* data);
-bool do_virtfs_detach(void); //TODO: move it.
 
 bool pb_to_all_clients(ECS__Master* master);
 bool pb_to_single_client(ECS__Master* master, ECS_Client *clii);

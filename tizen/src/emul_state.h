@@ -117,6 +117,7 @@ typedef struct EmulatorConfigState {
     /* add here */
     bool hds_attached;
     char hds_path[MAX_HDS_PATH];
+    char hds_guest_path[MAX_HDS_PATH];
 } EmulatorConfigState;
 
 /* misc */
@@ -150,6 +151,7 @@ void set_emul_http_proxy_addr(char *addr);
 void set_emul_http_proxy_port(char *port);
 void set_emul_hds_attached(bool attached);
 void set_emul_hds_path(const char *path);
+void set_emul_hds_guest_path(const char *path);
 
 /* getter */
 bool get_emul_skin_enable(void);
@@ -179,5 +181,6 @@ char* get_emul_http_proxy_addr(void);
 char* get_emul_http_proxy_port(void);
 bool get_emul_hds_attached(void);
 char* get_emul_hds_path(void);
+char* get_emul_hds_guest_path(void);
 
 #endif /* __EMUL_STATE_H__ */

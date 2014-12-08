@@ -584,6 +584,7 @@ static bool injector_req_handle(char* cat, type_action action)
                 make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
                 break;
             case 2:
+                do_hotplug(DETACH_HDS, NULL, 0);
                 make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
                 break;
             case 3:

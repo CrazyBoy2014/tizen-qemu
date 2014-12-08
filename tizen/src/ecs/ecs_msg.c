@@ -180,7 +180,7 @@ bool send_msg_to_guest(ECS_Client* ccli, char* cmd, int group, int action, char*
         TRACE("telephony msg >>");
         ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
-        INFO("evdi msg >> %s", cmd);
+        TRACE("evdi msg >> %s", cmd);
         ret = send_to_evdi(route_ij, sndbuf, sndlen);
     }
 
