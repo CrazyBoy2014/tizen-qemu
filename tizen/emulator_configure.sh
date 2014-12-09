@@ -1,7 +1,7 @@
 #!/bin/sh
 
 if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
-	TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev
+	TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev/distrib
 fi
 
 CONFIGURE_APPEND=""
@@ -186,9 +186,9 @@ fi
 CONFIGURE_APPEND="--enable-maru --enable-libav --enable-curl --enable-libpng --disable-gtk $CONFIGURE_APPEND"
 
 if [ -z ${PKG_CONFIG_PATH} ] ; then	# avoid pkg-config bug on Windows
-export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
+export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig
 else
-export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig:${PKG_CONFIG_PATH}
+export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig:${PKG_CONFIG_PATH}
 fi
 
 case $targetos in
@@ -204,6 +204,7 @@ exec ./configure \
  --disable-pie \
  --enable-virtfs \
  --disable-xen \
+ --enable-vaapi \
  $CONFIGURE_APPEND \
 ;;
 MINGW*)
