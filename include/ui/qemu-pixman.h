@@ -16,6 +16,7 @@
 #pragma GCC diagnostic pop
 #endif
 
+#include <stdbool.h>
 #include "qemu/typedefs.h"
 
 /*
