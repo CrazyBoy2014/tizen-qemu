@@ -553,7 +553,7 @@ static int socket_initialize(ECS_State *cs, QemuOpts *opts) {
     Error *local_err = NULL;
 
     fd = inet_listen_opts(opts, 0, &local_err);
-    if (0 > fd || error_is_set(&local_err)) {
+    if (0 > fd || local_err) {
         qerror_report_err(local_err);
         error_free(local_err);
         return -1;
@@ -680,7 +680,7 @@ static void* ecs_initialize(void* args) {
     INFO("ecs starts initializing.\n");
 
     opts = qemu_opts_create(qemu_find_opts(ECS_OPTS_NAME), ECS_OPTS_NAME, 1, &local_err);
-    if (error_is_set(&local_err)) {
+    if (local_err) {
         qerror_report_err(local_err);
         error_free(local_err);
         return NULL;

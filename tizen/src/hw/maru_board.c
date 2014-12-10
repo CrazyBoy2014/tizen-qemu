@@ -50,8 +50,8 @@ static void maru_device_init(void)
     // do nothing for now...
 }
 
-extern void maru_pc_init_pci(QEMUMachineInitArgs *args);
-static void maru_x86_board_init(QEMUMachineInitArgs *args)
+extern void maru_pc_init_pci(MachineState *args);
+static void maru_x86_board_init(MachineState *args)
 {
     maru_pc_init_pci(args);
 

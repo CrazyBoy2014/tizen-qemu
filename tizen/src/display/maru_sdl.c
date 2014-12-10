@@ -133,6 +133,8 @@ static void qemu_ds_sdl_switch(DisplayChangeListener *dcl,
         surface_qemu = NULL;
     }
 
+    PixelFormat pf = qemu_pixelformat_from_pixman(dpy_surface->format);
+
     /* create surface_qemu */
     if (console_width == get_emul_resolution_width() &&
         console_height == get_emul_resolution_height()) {
@@ -144,10 +146,10 @@ static void qemu_ds_sdl_switch(DisplayChangeListener *dcl,
             console_width, console_height,
             surface_bits_per_pixel(dpy_surface),
             surface_stride(dpy_surface),
-            dpy_surface->pf.rmask,
-            dpy_surface->pf.gmask,
-            dpy_surface->pf.bmask,
-            dpy_surface->pf.amask);
+            pf.rmask,
+            pf.gmask,
+            pf.bmask,
+            pf.amask);
     } else {
         INFO("create blank screen : (%d, %d)\n",
              get_emul_resolution_width(), get_emul_resolution_height());
@@ -173,6 +175,8 @@ static SDL_Surface *get_blank_guide_image(void)
         char *guide_image_path = NULL;
         void *guide_image_data = NULL;
 
+        PixelFormat pf = qemu_pixelformat_from_pixman(dpy_surface->format);
+
         /* load png image */
         int path_len = strlen(get_bin_path()) +
             strlen(BLANK_GUIDE_IMAGE_PATH) +
@@ -189,10 +193,10 @@ static SDL_Surface *get_blank_guide_image(void)
             surface_guide = SDL_CreateRGBSurfaceFrom(
                 guide_image_data, width, height,
                 get_emul_sdl_bpp(), width * 4,
-                dpy_surface->pf.bmask,
-                dpy_surface->pf.gmask,
-                dpy_surface->pf.rmask,
-                dpy_surface->pf.amask);
+                pf.bmask,
+                pf.gmask,
+                pf.rmask,
+                pf.amask);
         } else {
             ERR("failed to draw a blank guide image\n");
         }

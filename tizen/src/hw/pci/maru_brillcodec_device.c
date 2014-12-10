@@ -267,7 +267,7 @@ static int brillcodec_initfn(PCIDevice *dev)
 
     pci_config_set_interrupt_pin(pci_conf, 1);
 
-    memory_region_init_ram(&s->vram, OBJECT(s), "maru_brill_codec.vram", CODEC_MEM_SIZE);
+    memory_region_init_ram(&s->vram, OBJECT(s), "maru_brill_codec.vram", CODEC_MEM_SIZE, &error_abort);
     s->vaddr = (uint8_t *)memory_region_get_ram_ptr(&s->vram);
 
     memory_region_init_io(&s->mmio, OBJECT(s), &brillcodec_mmio_ops, s,
@@ -317,9 +317,6 @@ static void brillcodec_exitfn(PCIDevice *dev)
     qemu_mutex_destroy(&s->ioparam_queue_mutex);
 
     qemu_bh_delete(s->codec_bh);
-
-    memory_region_destroy(&s->vram);
-    memory_region_destroy(&s->mmio);
 }
 
 static void brillcodec_reset(DeviceState *d)

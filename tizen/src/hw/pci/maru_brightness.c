@@ -160,8 +160,6 @@ static const MemoryRegionOps brightness_mmio_ops = {
 
 static void brightness_exitfn(PCIDevice *dev)
 {
-    BrightnessState *s = DO_UPCAST(BrightnessState, dev, dev);
-
     if (display_bh) {
         qemu_bh_delete(display_bh);
     }
@@ -170,7 +168,6 @@ static void brightness_exitfn(PCIDevice *dev)
         brightness_image = NULL;
     }
 
-    memory_region_destroy(&s->mmio_addr);
     INFO("finalize maru-brightness device\n");
 }
 

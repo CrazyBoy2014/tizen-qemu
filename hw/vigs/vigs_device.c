@@ -385,11 +385,11 @@ static int vigs_device_init(PCIDevice *dev)
 
     memory_region_init_ram(&s->vram_bar, OBJECT(s),
                            TYPE_VIGS_DEVICE ".vram",
-                           s->vram_size);
+                           s->vram_size, &error_abort);
 
     memory_region_init_ram(&s->ram_bar, OBJECT(s),
                            TYPE_VIGS_DEVICE ".ram",
-                           s->ram_size);
+                           s->ram_size, &error_abort);
 
     memory_region_init_io(&s->io_bar, OBJECT(s),
                           &vigs_io_ops,
@@ -459,10 +459,6 @@ fail:
         vigs_fenceman_destroy(s->fenceman);
     }
 
-    memory_region_destroy(&s->io_bar);
-    memory_region_destroy(&s->ram_bar);
-    memory_region_destroy(&s->vram_bar);
-
     vigs_log_cleanup();
 
     return -1;
@@ -493,10 +489,6 @@ static void vigs_device_exit(PCIDevice *dev)
     qemu_bh_delete(s->fence_ack_bh);
 
     vigs_fenceman_destroy(s->fenceman);
-
-    memory_region_destroy(&s->io_bar);
-    memory_region_destroy(&s->ram_bar);
-    memory_region_destroy(&s->vram_bar);
 
     VIGS_LOG_INFO("VIGS deinitialized");
 
