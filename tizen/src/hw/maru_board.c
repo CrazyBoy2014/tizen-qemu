@@ -75,7 +75,7 @@ static QEMUMachine maru_x86_machine = {
 
 static void maru_machine_init(void)
 {
-    qemu_register_machine(&maru_x86_machine);
+    qemu_register_pc_machine(&maru_x86_machine);
 }
 
 machine_init(maru_machine_init);
