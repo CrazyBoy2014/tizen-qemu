@@ -38,9 +38,9 @@
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
-#include "debug_ch.h"
 #include "maru_err_table.h"
 #include "sdb.h"
+#include "emulator_options.h"
 
 #ifndef CONFIG_LINUX
 #error
@@ -58,6 +58,7 @@
 #include "hw/virtio/maru_virtio_evdi.h"
 #endif
 
+#include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 
 static int g_shmid;
@@ -163,7 +164,8 @@ void remove_vm_lock_os(void)
 
 void set_bin_path_os(char const *const exec_argv)
 {
-    gchar link_path[PATH_MAX] = { 0, };
+    char link_path[PATH_MAX] = { 0, };
+    char bin_path[PATH_MAX] = { 0, };
     char *file_name = NULL;
 
     ssize_t len = readlink("/proc/self/exe", link_path, sizeof(link_path) - 1);
@@ -179,6 +181,8 @@ void set_bin_path_os(char const *const exec_argv)
     g_strlcpy(bin_path, link_path, strlen(link_path) - strlen(file_name) + 1);
 
     g_strlcat(bin_path, "/", PATH_MAX);
+
+    set_variable(KEYWORD_BIN_PATH, bin_path, true);
 
 #ifdef CONFIG_SPICE
     g_strlcpy(remote_bin_path, link_path, strlen(link_path) - strlen(file_name) - 2);

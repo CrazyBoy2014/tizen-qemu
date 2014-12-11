@@ -220,18 +220,15 @@ static void debug_init(void)
     char *debug = NULL;
     FILE *fp = NULL;
     char *tmp = NULL;
+    const char *bin_path = get_bin_path();
 
     if (nb_debug_options != -1) {
         return;  /* already initialized */
     }
 
     nb_debug_options = 0;
-    if (0 == strlen(bin_path)) {
-        g_strlcpy(debugchfile, "DEBUGCH", MAX_FILE_LEN);
-    } else {
-        g_strlcat(debugchfile, bin_path, MAX_FILE_LEN);
-        g_strlcat(debugchfile, "DEBUGCH", MAX_FILE_LEN);
-    }
+    g_strlcpy(debugchfile, bin_path, MAX_FILE_LEN);
+    g_strlcat(debugchfile, "DEBUGCH", MAX_FILE_LEN);
 
     fp = fopen(debugchfile, "r");
     if (fp == NULL) {

@@ -82,11 +82,6 @@ extern char **_skin_argv;
 extern int _qemu_argc;
 extern char **_qemu_argv;
 
-static void set_bin_path(gchar * exec_argv)
-{
-    set_bin_path_os(exec_argv);
-}
-
 static void print_system_info(void)
 {
 #define DIV 1024
@@ -167,14 +162,9 @@ static void set_image_and_log_path(char *qemu_argv)
     strcat(log_path, LOGFILE);
 }
 
-static void remove_vm_lock(void)
-{
-    remove_vm_lock_os();
-}
-
 static void emulator_notify_exit(Notifier *notifier, void *data)
 {
-    remove_vm_lock();
+    remove_vm_lock_os();
 
     INFO("Exit emulator...\n");
 }
@@ -290,7 +280,7 @@ int legacy_emulator_main(int argc, char * argv[], char **envp)
 {
     legacy_parse_options(argc, argv, &_skin_argc,
                 &_skin_argv, &_qemu_argc, &_qemu_argv);
-    set_bin_path(_qemu_argv[0]);
+    set_bin_path_os(_qemu_argv[0]);
     extract_qemu_info(_qemu_argc, _qemu_argv);
 
     INFO("Emulator start !!!\n");

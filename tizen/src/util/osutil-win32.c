@@ -145,8 +145,9 @@ void remove_vm_lock_os(void)
 
 void set_bin_path_os(char const *const exec_argv)
 {
-    gchar link_path[PATH_MAX] = { 0, };
-    gchar *file_name = NULL;
+    char link_path[PATH_MAX] = { 0, };
+    char bin_path[PATH_MAX] = { 0, };
+    char *file_name = NULL;
 
     if (!GetModuleFileName(NULL, link_path, PATH_MAX)) {
         return;
@@ -154,8 +155,9 @@ void set_bin_path_os(char const *const exec_argv)
 
     file_name = g_strrstr(link_path, "\\");
     g_strlcpy(bin_path, link_path, strlen(link_path) - strlen(file_name) + 1);
-
     g_strlcat(bin_path, "\\", PATH_MAX);
+
+    set_variable(KEYWORD_BIN_PATH, bin_path, true);
 }
 
 int get_number_of_processors(void)

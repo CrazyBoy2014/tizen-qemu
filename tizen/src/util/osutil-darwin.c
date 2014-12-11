@@ -127,7 +127,8 @@ void remove_vm_lock_os(void)
 
 void set_bin_path_os(char const *const exec_argv)
 {
-    gchar *file_name = NULL;
+    char *file_name = NULL;
+    char bin_path[PATH_MAX] = { 0, };
 
     if (!exec_argv) {
         return;
@@ -146,8 +147,10 @@ void set_bin_path_os(char const *const exec_argv)
     }
 
     g_strlcpy(bin_path, data, strlen(data) - strlen(file_name) + 1);
-
     g_strlcat(bin_path, "/", PATH_MAX);
+
+    set_variable(KEYWORD_BIN_PATH, bin_path, true);
+
     free(data);
 }
 
