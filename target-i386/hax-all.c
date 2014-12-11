@@ -26,7 +26,8 @@
 
 #include "strings.h"
 #include "hax-i386.h"
-#include "sysemu/kvm.h"
+#include "hw/boards.h"
+#include "sysemu/accel.h"
 #include "exec/address-spaces.h"
 #include "qemu/main-loop.h"
 
@@ -517,13 +518,11 @@ static int hax_init(MachineState *ms)
 {
     struct hax_state *hax = NULL;
     int ret = 0;
-    uint64_t ram_size =
-        qemu_opt_get_number(qemu_find_opts_singleton("memory"), "size");
 
     hax = &hax_global;
     memset(hax, 0, sizeof(struct hax_state));
-    hax->mem_quota = ram_size;
-    dprint("ram_size %llx\n", ram_size);
+    hax->mem_quota = (uint64_t)ms->ram_size;
+    dprint("ram_size %llx\n", (uint64_t)ram_size);
 
     ret = hax_init_internal();
     // It is better to fail than to transit implicitly.
