@@ -403,7 +403,6 @@ static int virtio_sensor_pci_init(VirtIOPCIProxy *vpci_dev)
 
 static Property virtio_sensor_pci_properties[] = {
     DEFINE_PROP_STRING(ATTRIBUTE_NAME_SENSORS, VirtIOSENSORPCI, vdev.sensors),
-    DEFINE_VIRTIO_COMMON_FEATURES(VirtIOPCIProxy, host_features),
     DEFINE_PROP_END_OF_LIST(),
 };
 
@@ -493,7 +492,6 @@ static int virtio_jack_pci_init(VirtIOPCIProxy *vpci_dev)
 
 static Property virtio_jack_pci_properties[] = {
     DEFINE_PROP_STRING(ATTRIBUTE_NAME_JACKS, VirtIOJACKPCI, vdev.jacks),
-    DEFINE_VIRTIO_COMMON_FEATURES(VirtIOPCIProxy, host_features),
     DEFINE_PROP_END_OF_LIST(),
 };
 
