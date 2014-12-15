@@ -28,8 +28,10 @@
  */
 
 
+#include <png.h>
 #include "emulator.h"
 #include "maru_display.h"
+#include "maru_display_processing.h"
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(tizen, display);
