@@ -33,15 +33,11 @@
 #define MARU_SDL_PROCESSING_H_
 
 #include <SDL.h>
-#include <png.h>
 #include "ui/console.h"
 
-void maru_do_pixman_dpy_surface(pixman_image_t *dst);
 SDL_Surface *maru_do_pixman_scale(SDL_Surface *src, SDL_Surface *dst, pixman_filter_t filter);
 SDL_Surface *maru_do_pixman_rotate(SDL_Surface *src, SDL_Surface *dst, int angle);
 
-png_bytep read_png_file(const char *file_name,
-    unsigned int *width_out, unsigned int *height_out);
 void draw_image(SDL_Surface *screen, SDL_Surface *image);
 
 #endif /* MARU_SDL_PROCESSING_H_ */

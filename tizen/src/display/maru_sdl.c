@@ -34,6 +34,7 @@
 #include "emulator.h"
 #include "emul_state.h"
 #include "maru_display.h"
+#include "maru_display_processing.h"
 #include "maru_sdl.h"
 #include "maru_sdl_processing.h"
 #include "hw/pci/maru_brightness.h"
@@ -314,7 +315,7 @@ static void qemu_update(void)
     }
 
     if (surface_qemu != NULL) {
-        maru_do_pixman_dpy_surface(dpy_surface->image);
+        composite_brightness_image(dpy_surface->image);
 
         save_screenshot(dpy_surface);
 
@@ -630,7 +631,7 @@ bool maru_extract_framebuffer(void *buffer)
         return false;
     }
 
-    maru_do_pixman_dpy_surface(dpy_surface->image);
+    composite_brightness_image(dpy_surface->image);
 
     buffer_size = surface_stride(dpy_surface) * surface_height(dpy_surface);
     TRACE("extract framebuffer %d\n", buffer_size);

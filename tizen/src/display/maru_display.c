@@ -28,9 +28,10 @@
  */
 
 
+#include <png.h>
 #include "emulator.h"
-#include "emulator_common.h"
 #include "maru_display.h"
+#include "maru_display_processing.h"
 #include "debug_ch.h"
 
 #ifndef CONFIG_USE_SHM

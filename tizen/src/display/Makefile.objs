@@ -1,4 +1,5 @@
-obj-y += maru_display.o
+obj-y += maru_display.o maru_display_processing.o
+
 ifdef CONFIG_USE_SHM
 obj-y += maru_shm.o
 else

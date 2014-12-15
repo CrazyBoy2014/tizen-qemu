@@ -32,9 +32,11 @@
 #include <sys/ipc.h>
 #include <sys/shm.h>
 
+#include <png.h>
 #include "qemu/main-loop.h"
 #include "emul_state.h"
 #include "maru_display.h"
+#include "maru_display_processing.h"
 #include "maru_shm.h"
 #include "hw/pci/maru_brightness.h"
 #include "skin/maruskin_server.h"
@@ -68,19 +70,6 @@ static unsigned int draw_frame;
 static unsigned int drop_frame;
 #endif
 
-/* Image processing functions using the pixman library */
-static void maru_do_pixman_dpy_surface(pixman_image_t *dst_image)
-{
-    /* apply the brightness level */
-    if (brightness_level < BRIGHTNESS_MAX) {
-        pixman_image_composite(PIXMAN_OP_OVER,
-                               brightness_image, NULL, dst_image,
-                               0, 0, 0, 0, 0, 0,
-                               pixman_image_get_width(dst_image),
-                               pixman_image_get_height(dst_image));
-    }
-}
-
 static void qemu_ds_shm_update(DisplayChangeListener *dcl,
                                int x, int y, int w, int h)
 {
@@ -93,7 +82,7 @@ static void qemu_ds_shm_update(DisplayChangeListener *dcl,
             qemu_mutex_unlock(&mutex_draw_display);
 
             if (is_fit_console_size == true) {
-                maru_do_pixman_dpy_surface(dpy_surface->image);
+                composite_brightness_image(dpy_surface->image);
 
                 save_screenshot(dpy_surface);
 
@@ -324,7 +313,7 @@ bool maru_extract_framebuffer(void *buffer)
         return false;
     }
 
-    maru_do_pixman_dpy_surface(dpy_surface->image);
+    composite_brightness_image(dpy_surface->image);
 
     buffer_size = surface_stride(dpy_surface) * surface_height(dpy_surface);
     TRACE("extract framebuffer %d\n", buffer_size);
