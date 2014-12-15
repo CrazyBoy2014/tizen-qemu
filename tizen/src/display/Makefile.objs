@@ -1,4 +1,4 @@
-obj-y += maru_display.o
+obj-y += maru_display.o maru_display_processing.o
 
 obj-$(CONFIG_USE_SHM) += maru_shm.o
 
