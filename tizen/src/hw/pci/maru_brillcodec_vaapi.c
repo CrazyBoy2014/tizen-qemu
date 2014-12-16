@@ -46,6 +46,11 @@
 
 #define DEFAULT_SURFACE_COUNT   4
 
+#include "debug_ch.h"
+
+/* define debug channel */
+MULTI_DEBUG_CHANNEL(qemu, vaapi);
+
 struct SurfaceState;
 typedef struct SurfaceState SurfaceState;
 
@@ -127,21 +132,21 @@ static bool initialize(void)
         Display *display = XOpenDisplay(NULL);
         if (!display)
         {
-            printf("Could not connect to x server\n");
+            ERR("Could not connect to x server\n");
             return false;
         }
 
         va_display = _vaGetDisplay(display);
         if (!va_display)
         {
-            printf("Could not get a VAAPI device\n");
+            ERR("Could not get a VAAPI device\n");
             return false;
         }
 
         if (_vaInitialize(va_display, &va_major_version, &va_minor_version))
         {
             va_display = NULL;
-            printf("Failed to initialize the VAAPI device\n");
+            ERR("Failed to initialize the VAAPI device\n");
             return false;
         }
     }
@@ -192,20 +197,20 @@ static bool probe(void)
 
     // we initialize vaapi now for sure...
     if (!initialize()) {
-        printf("Can not initialize VA-API\n");
+        ERR("Can not initialize VA-API\n");
         return false;
     }
 
     return true;
 
 error:
-    printf("plugin load failed : %s\n", dlerror());
+    ERR("plugin load failed : %s\n", dlerror());
 
     return false;
 }
 
-static int create_surfaces(VAPluginContext *va_ctx,
-                            int width, int height, VAProfile profile)
+static int create_surfaces(VAPluginContext *va_ctx, int width, int height,
+                            VAProfile profile, int surface_count)
 {
     assert(width > 0 && height > 0);
 
@@ -230,7 +235,8 @@ static int create_surfaces(VAPluginContext *va_ctx,
         goto error;
     }
 
-    va_ctx->surface_count = DEFAULT_SURFACE_COUNT; // FIXME
+    // va_ctx->surface_count = DEFAULT_SURFACE_COUNT; // FIXME
+    va_ctx->surface_count = surface_count;
 
     va_ctx->surface_id = g_malloc_n(va_ctx->surface_count, sizeof(VASurfaceID));
     va_ctx->surface_state = g_malloc_n(va_ctx->surface_count, sizeof(SurfaceState));
@@ -248,12 +254,13 @@ static int create_surfaces(VAPluginContext *va_ctx,
             goto error;
         }
 #else
-        printf("Can not run with VA-API version (%d, %d)\n", va_major_version, va_minor_version);
+        ERR("Can not run with VA-API version (%d, %d)\n", va_major_version, va_minor_version);
         goto error;
 #endif
     } else {
         if (((_vaCreateSurfaces6)_vaCreateSurfaces)(va_ctx->display, width, height, VA_RT_FORMAT_YUV420,
                     va_ctx->surface_count, va_ctx->surface_id)) {
+            ERR("Can not run with VA-API version (%d, %d)\n", va_major_version, va_minor_version);
             goto error;
         }
     }
@@ -284,7 +291,7 @@ static int create_surfaces(VAPluginContext *va_ctx,
 
     for (i = 0; i < fmt_count; ++i) {
         if (p_fmt[i].fourcc == VA_FOURCC_YV12) { // we support only VA_FOURCC_YV12 for now...
-            if (_vaCreateImage(va_ctx->display, &p_fmt[i], width, height, &va_ctx->image )) {
+            if (_vaCreateImage(va_ctx->display, &p_fmt[i], width, height, &va_ctx->image)) {
                 goto error;
             }
         }
@@ -296,7 +303,6 @@ static int create_surfaces(VAPluginContext *va_ctx,
     }
 
     g_free(p_fmt);
-
     return 0;
 
 error:
@@ -334,25 +340,31 @@ static void *setup(AVCodecContext *ctx, int width, int height) {
     va_ctx->display = va_display;
 
     VAProfile profile;
-
+    int surface_count = 0;
     int codec_id = ctx->codec_id;
+
     switch(codec_id)
     {
     case AV_CODEC_ID_MPEG1VIDEO:
     case AV_CODEC_ID_MPEG2VIDEO:
         profile = VAProfileMPEG2Main;
+        surface_count = 2 + 2;
         break;
     case AV_CODEC_ID_MPEG4:
         profile = VAProfileMPEG4AdvancedSimple;
+        surface_count = 2 + 1;
         break;
     case AV_CODEC_ID_WMV3:
         profile = VAProfileVC1Main;
+        surface_count = 2 + 1;
         break;
     case AV_CODEC_ID_VC1:
         profile = VAProfileVC1Advanced;
+        surface_count = 2 + 1;
         break;
     case AV_CODEC_ID_H264:
         profile = VAProfileH264High;
+        surface_count = 16 + ctx->thread_count + 2;
         break;;
     default:
         goto error;
@@ -377,15 +389,15 @@ static void *setup(AVCodecContext *ctx, int width, int height) {
         }
     }
     g_free(profiles_list);
-    if (!is_supported_profile)
-    {
-        printf("Codec and profile not supported by the VAAPI device");
+
+    if (!is_supported_profile) {
+        ERR("Codec and profile not supported by the VAAPI device");
         goto error;
     }
 
 
-    if(create_surfaces(va_ctx, width, height, profile)) {
-        printf("Failed to initialize the VAAPI device\n");
+    if (create_surfaces(va_ctx, width, height, profile, surface_count)) {
+        ERR("Failed to initialize the VAAPI device\n");
         goto error;
     }
 
@@ -502,6 +514,24 @@ static void extract(void* dst, void *src)
     return;
 }
 
+#if LIBAVCODEC_VERSION_CHECK
+static void release_surface(AVCodecContext *ctx, AVFrame *frame)
+{
+    int i;
+
+    for (i = 0; i < 4; ++i) {
+        frame->data[i] = NULL;
+    }
+
+    ((SurfaceState *)frame->opaque)->is_occupied = false;
+}
+#else
+static void release_surface(void *opaque, uint8_t *data)
+{
+    ((SurfaceState *)opaque)->is_occupied = false;
+}
+#endif
+
 static int get_surface(AVCodecContext *ctx,
                                AVFrame *frame)
 {
@@ -520,23 +550,19 @@ static int get_surface(AVCodecContext *ctx,
 
     frame->data[0] = (void *)(uintptr_t)va_ctx->surface_id[i];
     frame->data[3] = frame->data[0];
-    frame->type = FF_BUFFER_TYPE_USER;
 
     frame->opaque = (void *)&(va_ctx->surface_state[i]);
 
-    return 0;
-}
-
-static void release_surface(AVCodecContext *ctx,
-                                    AVFrame *frame)
-{
-    int i;
-
-    for (i = 0; i < 4; ++i) {
-        frame->data[i] = NULL;
+#if LIBAVCODEC_VERSION_CHECK
+    frame->type = FF_BUFFER_TYPE_USER;
+#else
+    frame->buf[0] = av_buffer_create(frame->data[0], 0, release_surface, frame->opaque, 0);
+    if (!frame->buf[0]) {
+        ERR("failed to create AVBufferRef\n");
     }
+#endif
 
-    ((SurfaceState *)frame->opaque)->is_occupied = false;
+    return 0;
 }
 
 CodecPlugin vaapi_plugin = {
@@ -547,6 +573,8 @@ CodecPlugin vaapi_plugin = {
     .setup = setup,
     .cleanup = cleanup,
     .get_buffer = get_surface,
-    .release_buffer = release_surface,
+#if LIBAVCODEC_VERSION_CHECK
+    .release_buffer = release_surface;
+#endif
     .get_picture = extract,
 };
