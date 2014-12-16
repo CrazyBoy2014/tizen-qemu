@@ -37,10 +37,10 @@
 #include "hw/maru_device_ids.h"
 #include "util/osutil.h"
 #include "maru_brillcodec.h"
-#include "debug_ch.h"
+#include "util/new_debug_ch.h"
 
 /* define debug channel */
-MULTI_DEBUG_CHANNEL(qemu, brillcodec);
+DECLARE_DEBUG_CHANNEL(brillcodec);
 
 #define CODEC_DEVICE_NAME   "codec-pci"
 #define CODEC_DEVICE_THREAD "codec-workthread"
@@ -61,7 +61,7 @@ enum device_cmd {
     DEVICE_CMD_RELEASE_CONTEXT,
     DEVICE_CMD_GET_ELEMENT,
     DEVICE_CMD_GET_CONTEXT_INDEX,
-    DEVICE_CMD_GET_DEVICE_INFO,
+    DEVICE_CMD_GET_DEVICE_LOG_INFO,
     DEVICE_CMD_GET_PROFILE_STATUS,
 };
 
@@ -75,11 +75,11 @@ static void brillcodec_threads_create(MaruBrillCodecState *s)
     int index;
     QemuThread *pthread = NULL;
 
-    TRACE("enter: %s\n", __func__);
+    LOG_TRACE("enter: %s\n", __func__);
 
     pthread = g_malloc(sizeof(QemuThread) * s->worker_thread_cnt);
     if (!pthread) {
-        ERR("failed to allocate threadpool memory.\n");
+        LOG_SEVERE("failed to allocate threadpool memory.\n");
         return;
     }
 
@@ -99,7 +99,7 @@ static void brillcodec_threads_create(MaruBrillCodecState *s)
 
     s->threadpool.threads = pthread;
 
-    TRACE("leave: %s\n", __func__);
+    LOG_TRACE("leave: %s\n", __func__);
 }
 
 static void brillcodec_get_cpu_cores(MaruBrillCodecState *s)
@@ -109,28 +109,28 @@ static void brillcodec_get_cpu_cores(MaruBrillCodecState *s)
         s->worker_thread_cnt = DEFAULT_WORKER_THREAD_CNT;
     }
 
-    TRACE("number of threads: %d\n", s->worker_thread_cnt);
+    LOG_TRACE("number of threads: %d\n", s->worker_thread_cnt);
 }
 
 static void brillcodec_bh_callback(void *opaque)
 {
     MaruBrillCodecState *s = (MaruBrillCodecState *)opaque;
 
-    TRACE("enter: %s\n", __func__);
+    LOG_TRACE("enter: %s\n", __func__);
 
     qemu_mutex_lock(&s->context_queue_mutex);
     if (!QTAILQ_EMPTY(&codec_wq)) {
         qemu_mutex_unlock(&s->context_queue_mutex);
 
-        TRACE("raise irq\n");
+        LOG_TRACE("raise irq\n");
         pci_set_irq(&s->dev, 1);
         s->irq_raised = 1;
     } else {
         qemu_mutex_unlock(&s->context_queue_mutex);
-        TRACE("codec_wq is empty!!\n");
+        LOG_TRACE("codec_wq is empty!!\n");
     }
 
-    TRACE("leave: %s\n", __func__);
+    LOG_TRACE("leave: %s\n", __func__);
 }
 
 static uint64_t brillcodec_read(void *opaque,
@@ -150,7 +150,7 @@ static uint64_t brillcodec_read(void *opaque,
         }
         qemu_mutex_unlock(&s->context_queue_mutex);
 
-        TRACE("get thread_state. ret: %d\n", ret);
+        LOG_TRACE("get thread_state. ret: %d\n", ret);
         break;
 
     case DEVICE_CMD_GET_CTX_FROM_QUEUE:
@@ -163,20 +163,20 @@ static uint64_t brillcodec_read(void *opaque,
             ret = head->ctx_id;
             QTAILQ_REMOVE(&codec_wq, head, node);
             entry[ret] = head;
-            TRACE("get a elem from codec_wq. 0x%x\n", head);
+            LOG_TRACE("get a elem from codec_wq. 0x%x\n", head);
         } else {
             ret = 0;
         }
         qemu_mutex_unlock(&s->context_queue_mutex);
 
-        TRACE("get a head from a writequeue. head: %x\n", ret);
+        LOG_TRACE("get a head from a writequeue. head: %x\n", ret);
     }
         break;
 
-    case DEVICE_CMD_GET_DEVICE_INFO:
+    case DEVICE_CMD_GET_DEVICE_LOG_INFO:
         ret |= CODEC_MAJOR_VERSION << 8;
         ret |= CODEC_MINOR_VERSION;
-        TRACE("codec version: %d.%d.%d\n", CODEC_MAJOR_VERSION, CODEC_MINOR_VERSION, 0);
+        LOG_TRACE("codec version: %d.%d.%d\n", CODEC_MAJOR_VERSION, CODEC_MINOR_VERSION, 0);
 
         ret |= s->memory_monopolizing << 16;
         break;
@@ -187,16 +187,16 @@ static uint64_t brillcodec_read(void *opaque,
 
     case DEVICE_CMD_GET_CONTEXT_INDEX:
         ret = brillcodec_get_context_index(s);
-        TRACE("get context index: %d\n", ret);
+        LOG_TRACE("get context index: %d\n", ret);
         break;
 
     case DEVICE_CMD_GET_PROFILE_STATUS:
         ret = s->profile;
-        TRACE("profile status: %d\n", s->profile);
+        LOG_TRACE("profile status: %d\n", s->profile);
         break;
 
     default:
-        ERR("no avaiable command for read. %d\n", addr);
+        LOG_SEVERE("no avaiable command for read. %d\n", addr);
     }
 
     return ret;
@@ -209,18 +209,18 @@ static void brillcodec_write(void *opaque, hwaddr addr,
 
     switch (addr >> 2) {
     case DEVICE_CMD_API_INDEX:
-        TRACE("set codec_cmd value: %d\n", value);
+        LOG_TRACE("set codec_cmd value: %d\n", value);
         s->ioparam.api_index = value;
         brillcodec_wakeup_threads(s, value);
         break;
 
     case DEVICE_CMD_CONTEXT_INDEX:
-        TRACE("set context_index value: %d\n", value);
+        LOG_TRACE("set context_index value: %d\n", value);
         s->ioparam.ctx_index = value;
         break;
 
     case DEVICE_CMD_DEVICE_MEM_OFFSET:
-        TRACE("set mem_offset value: 0x%x\n", value);
+        LOG_TRACE("set mem_offset value: 0x%x\n", value);
         s->ioparam.mem_offset = value;
         break;
 
@@ -230,7 +230,7 @@ static void brillcodec_write(void *opaque, hwaddr addr,
 
         if (CONTEXT(s, ctx_id)->occupied_thread) {
             CONTEXT(s, ctx_id)->requested_close = true;
-            INFO("make running thread to handle deinit\n");
+            LOG_INFO("make running thread to handle deinit\n");
         } else {
             brillcodec_release_context(s, ctx_id);
         }
@@ -242,7 +242,7 @@ static void brillcodec_write(void *opaque, hwaddr addr,
         break;
 
     default:
-        ERR("no available command for write. %d\n", addr);
+        LOG_SEVERE("no available command for write. %d\n", addr);
     }
 }
 
@@ -262,8 +262,8 @@ static int brillcodec_initfn(PCIDevice *dev)
     MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
     uint8_t *pci_conf = s->dev.config;
 
-    INFO("device initialization.\n");
-    INFO("version: %d.%d.%d\n", CODEC_MAJOR_VERSION, CODEC_MINOR_VERSION, 0);
+    LOG_INFO("device initialization.\n");
+    LOG_INFO("version: %d.%d.%d\n", CODEC_MAJOR_VERSION, CODEC_MINOR_VERSION, 0);
 
     pci_config_set_interrupt_pin(pci_conf, 1);
 
@@ -288,7 +288,7 @@ static int brillcodec_initfn(PCIDevice *dev)
 
     // register plugins
     if ((s->hwaccel_plugin = probe_plugin())) {
-        INFO("%s extension is enabled.\n", s->hwaccel_plugin->name);
+        LOG_INFO("%s extension is enabled.\n", s->hwaccel_plugin->name);
     }
 
     // configurations
@@ -296,12 +296,12 @@ static int brillcodec_initfn(PCIDevice *dev)
 #ifdef SUPPORT_MEMORY_MONOPOLIZING
 # ifdef ENCODE_VIDEO_USE_MEMORY_MONOPOLIZING
     s->memory_monopolizing |= 1 << ENCODE_VIDEO;
-    INFO("API [%d] use memory monopolizing.\n", ENCODE_VIDEO);
+    LOG_INFO("API [%d] use memory monopolizing.\n", ENCODE_VIDEO);
 # endif
 #endif
 
     if (s->profile) {
-        INFO("Profile the brillcodec.(%d)\n", s->profile);
+        LOG_INFO("Profile the brillcodec.(%d)\n", s->profile);
     }
 
     return 0;
@@ -310,7 +310,7 @@ static int brillcodec_initfn(PCIDevice *dev)
 static void brillcodec_exitfn(PCIDevice *dev)
 {
     MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
-    INFO("device exit\n");
+    LOG_INFO("device exit\n");
 
     qemu_mutex_destroy(&s->context_mutex);
     qemu_mutex_destroy(&s->context_queue_mutex);
@@ -325,7 +325,7 @@ static void brillcodec_exitfn(PCIDevice *dev)
 static void brillcodec_reset(DeviceState *d)
 {
     MaruBrillCodecState *s = (MaruBrillCodecState *)d;
-    INFO("device reset\n");
+    LOG_INFO("device reset\n");
 
     s->irq_raised = 0;
 

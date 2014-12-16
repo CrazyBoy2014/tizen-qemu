@@ -46,10 +46,10 @@
 
 #define DEFAULT_SURFACE_COUNT   4
 
-#include "debug_ch.h"
+#include "util/new_debug_ch.h"
 
 /* define debug channel */
-MULTI_DEBUG_CHANNEL(qemu, vaapi);
+DECLARE_DEBUG_CHANNEL(vaapi);
 
 struct SurfaceState;
 typedef struct SurfaceState SurfaceState;
@@ -132,21 +132,21 @@ static bool initialize(void)
         Display *display = XOpenDisplay(NULL);
         if (!display)
         {
-            ERR("Could not connect to x server\n");
+            LOG_SEVERE("Could not connect to x server\n");
             return false;
         }
 
         va_display = _vaGetDisplay(display);
         if (!va_display)
         {
-            ERR("Could not get a VAAPI device\n");
+            LOG_SEVERE("Could not get a VAAPI device\n");
             return false;
         }
 
         if (_vaInitialize(va_display, &va_major_version, &va_minor_version))
         {
             va_display = NULL;
-            ERR("Failed to initialize the VAAPI device\n");
+            LOG_SEVERE("Failed to initialize the VAAPI device\n");
             return false;
         }
     }
@@ -197,14 +197,14 @@ static bool probe(void)
 
     // we initialize vaapi now for sure...
     if (!initialize()) {
-        ERR("Can not initialize VA-API\n");
+        LOG_SEVERE("Can not initialize VA-API\n");
         return false;
     }
 
     return true;
 
 error:
-    ERR("plugin load failed : %s\n", dlerror());
+    LOG_SEVERE("plugin load failed : %s\n", dlerror());
 
     return false;
 }
@@ -253,13 +253,13 @@ static int create_surfaces(VAPluginContext *va_ctx,
             goto error;
         }
 #else
-        ERR("Can not run with VA-API version (%d, %d)\n", va_major_version, va_minor_version);
+        LOG_SEVERE("Can not run with VA-API version (%d, %d)\n", va_major_version, va_minor_version);
         goto error;
 #endif
     } else {
         if (((_vaCreateSurfaces6)_vaCreateSurfaces)(va_ctx->display, width, height, VA_RT_FORMAT_YUV420,
                     va_ctx->surface_count, va_ctx->surface_id)) {
-            ERR("Can not run with VA-API version (%d, %d)\n", va_major_version, va_minor_version);
+            LOG_SEVERE("Can not run with VA-API version (%d, %d)\n", va_major_version, va_minor_version);
             goto error;
         }
     }
@@ -386,13 +386,13 @@ static void *setup(AVCodecContext *ctx, int width, int height)
     g_free(profiles_list);
 
     if (!is_supported_profile) {
-        ERR("Codec and profile not supported by the VAAPI device");
+        LOG_SEVERE("Codec and profile not supported by the VAAPI device");
         goto error;
     }
 
 
     if (create_surfaces(va_ctx, width, height, profile)) {
-        ERR("Failed to initialize the VAAPI device\n");
+        LOG_SEVERE("Failed to initialize the VAAPI device\n");
         goto error;
     }
 
@@ -553,7 +553,7 @@ static int get_surface(AVCodecContext *ctx,
 #else
     frame->buf[0] = av_buffer_create(frame->data[0], 0, release_surface, frame->opaque, 0);
     if (!frame->buf[0]) {
-        ERR("failed to create AVBufferRef\n");
+        LOG_SEVERE("failed to create AVBufferRef\n");
     }
 #endif
 

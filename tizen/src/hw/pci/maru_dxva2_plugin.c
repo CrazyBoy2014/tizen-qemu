@@ -27,18 +27,6 @@
  *
  */
 
-#if 0
-#ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x600
-#else
-# if _WIN32_WINNT < 0x600
-/* dxva2 needs Vista support */
-#  undef _WIN32_WINNT
-#  define _WIN32_WINNT 0x600
-# endif
-#endif
-#endif
-
 #define DXVA2API_USE_BITFIELDS
 #define COBJMACROS
 
@@ -81,10 +69,10 @@
 #endif /* __MINGW32__ */
 
 #include "maru_brillcodec_plugin.h"
-#include "debug_ch.h"
+#include "util/new_debug_ch.h"
 
 /* define debug channel */
-MULTI_DEBUG_CHANNEL(qemu, dxva2);
+DECLARE_DEBUG_CHANNEL(dxva2);
 
 
 MS_GUID(IID_IDirectXVideoDecoderService, 0xfc51a551, 0xd5e7, 0x11d9, 0xaf,0x55,0x00,0x05,0x4e,0x43,0xff,0x02);
@@ -292,7 +280,7 @@ static int D3dCreateDevice(void)
     LPDIRECT3D9 (WINAPI *Create9)(UINT SDKVersion);
     Create9 = (void *)GetProcAddress(dxva_dev->hd3d9_dll, "Direct3DCreate9");
     if (!Create9) {
-        ERR("Cannot locate reference to Direct3DCreate9 ABI in DLL\n");
+        LOG_SEVERE("Cannot locate reference to Direct3DCreate9 ABI in DLL\n");
         return -1;
     }
 
@@ -300,7 +288,7 @@ static int D3dCreateDevice(void)
     LPDIRECT3D9 d3dobj;
     d3dobj = Create9(D3D_SDK_VERSION);
     if (!d3dobj) {
-        ERR("Direct3DCreate9 failed\n");
+        LOG_SEVERE("Direct3DCreate9 failed\n");
         return -1;
     }
     dxva_dev->d3dobj = d3dobj;
@@ -329,7 +317,7 @@ static int D3dCreateDevice(void)
                                        D3DCREATE_SOFTWARE_VERTEXPROCESSING |
                                        D3DCREATE_MULTITHREADED,
                                        &d3dpp, &d3ddev))) {
-        ERR("IDirect3D9_CreateDevice failed\n");
+        LOG_SEVERE("IDirect3D9_CreateDevice failed\n");
         return -1;
     }
     dxva_dev->d3ddev = d3ddev;
@@ -349,24 +337,24 @@ static int D3dCreateDeviceManager(void)
                              "DXVA2CreateDirect3DDeviceManager9");
 
     if (!CreateDeviceManager9) {
-        ERR("cannot load function\n");
+        LOG_SEVERE("cannot load function\n");
         return -1;
     }
 
     UINT token;
     IDirect3DDeviceManager9 *devmng;
     if (FAILED(CreateDeviceManager9(&token, &devmng))) {
-        ERR("OurDirect3DCreateDeviceManager9 failed\n");
+        LOG_SEVERE("OurDirect3DCreateDeviceManager9 failed\n");
         return -1;
     }
-    TRACE("OurDirect3DCreateDeviceManager9 Success!\n");
+    LOG_TRACE("OurDirect3DCreateDeviceManager9 Success!\n");
 
     dxva_dev->devmng = devmng;
-    TRACE("obtained IDirect3DDeviceManager9\n");
+    LOG_TRACE("obtained IDirect3DDeviceManager9\n");
 
     HRESULT hr = IDirect3DDeviceManager9_ResetDevice(devmng, dxva_dev->d3ddev, token);
     if (FAILED(hr)) {
-        ERR("IDirect3DDeviceManager9_ResetDevice failed: %08x\n", (unsigned)hr);
+        LOG_SEVERE("IDirect3DDeviceManager9_ResetDevice failed: %08x\n", (unsigned)hr);
         return -1;
     }
 
@@ -385,17 +373,17 @@ static int DxCreateVideoService(void)
       (void *)GetProcAddress(dxva_dev->hdxva2_dll, "DXVA2CreateVideoService");
 
     if (!CreateVideoService) {
-        ERR("cannot load function\n");
+        LOG_SEVERE("cannot load function\n");
         return -1;
     }
-    TRACE("DXVA2CreateVideoService Success!\n");
+    LOG_TRACE("DXVA2CreateVideoService Success!\n");
 
     HRESULT hr;
 
     HANDLE hd3ddev;
     hr = IDirect3DDeviceManager9_OpenDeviceHandle(dxva_dev->devmng, &hd3ddev);
     if (FAILED(hr)) {
-        ERR("OpenDeviceHandle failed\n");
+        LOG_SEVERE("OpenDeviceHandle failed\n");
         return -1;
     }
     dxva_dev->hd3ddev = hd3ddev;
@@ -404,7 +392,7 @@ static int DxCreateVideoService(void)
     hr = IDirect3DDeviceManager9_GetVideoService(dxva_dev->devmng, hd3ddev,
                                         &IID_IDirectXVideoDecoderService, &pv);
     if (FAILED(hr)) {
-        ERR("GetVideoService failed\n");
+        LOG_SEVERE("GetVideoService failed\n");
         return -1;
     }
     dxva_dev->vs = pv;
@@ -427,17 +415,17 @@ static int DxFindVideoServiceConversion(DXVAPluginContext *dxva_ctx, int codec_i
     if (FAILED(IDirectXVideoDecoderService_GetDecoderDeviceGuids(dxva_dev->vs,
                                                                  &decdev_count,
                                                                  &guid_decdev_list))) {
-        ERR("IDirectXVideoDecoderService_GetDecoderDeviceGuids failed\n");
+        LOG_SEVERE("IDirectXVideoDecoderService_GetDecoderDeviceGuids failed\n");
         return -1;
     }
 
-    INFO("IDirectXVideoDecoderService_GetDecoderDeviceGuids success. count=%d\n", decdev_count);
+    LOG_INFO("IDirectXVideoDecoderService_GetDecoderDeviceGuids success. count=%d\n", decdev_count);
 
     for (i = 0; i < decdev_count; i++) {
         const GUID *g = &guid_decdev_list[i];
         const dxva2_mode_t *mode = Dxva2FindMode(g);
         if (mode) {
-            INFO("- '%s' is supported by hardware\n", mode->name);
+            LOG_INFO("- '%s' is supported by hardware\n", mode->name);
         } else {
             WARN("- Unknown GUID = %08X-%04x-%04x-XXXX\n",
                      (unsigned)g->Data1, g->Data2, g->Data3);
@@ -461,24 +449,24 @@ static int DxFindVideoServiceConversion(DXVAPluginContext *dxva_ctx, int codec_i
             continue;
 
         /* */
-        INFO("Trying to use '%s' as input\n", mode->name);
+        LOG_INFO("Trying to use '%s' as input\n", mode->name);
         UINT      render_fmt_count = 0;
         D3DFORMAT *render_fmt_list = NULL;
         if (FAILED(IDirectXVideoDecoderService_GetDecoderRenderTargets(dxva_dev->vs, mode->guid,
                                                                        &render_fmt_count,
                                                                        &render_fmt_list))) {
-            ERR("IDirectXVideoDecoderService_GetDecoderRenderTargets failed\n");
+            LOG_SEVERE("IDirectXVideoDecoderService_GetDecoderRenderTargets failed\n");
             continue;
         }
         for (j = 0; j < render_fmt_count; j++) {
             const D3DFORMAT f = render_fmt_list[j];
             const d3d_format_t *format = D3dFindFormat(f);
 
-            INFO("HOST supported format %d (%4.4s)\n", f, (const char*)&f);
+            LOG_INFO("HOST supported format %d (%4.4s)\n", f, (const char*)&f);
             if (format) {
-                INFO("%s is supported for output\n", format->name);
+                LOG_INFO("%s is supported for output\n", format->name);
             } else {
-                INFO("%d is supported for output (%4.4s)\n", f, (const char*)&f);
+                LOG_INFO("%d is supported for output (%4.4s)\n", f, (const char*)&f);
             }
         }
 
@@ -496,7 +484,7 @@ static int DxFindVideoServiceConversion(DXVAPluginContext *dxva_ctx, int codec_i
                 continue;
 
             /* We have our solution */
-            INFO("Using '%s' to decode to '%s'\n", mode->name, format->name);
+            LOG_INFO("Using '%s' to decode to '%s'\n", mode->name, format->name);
             *guid_decdev = *mode->guid;
             *render_fmt = format->format;
             CoTaskMemFree(render_fmt_list);
@@ -540,7 +528,7 @@ static int DxCreateVideoDecoder(DXVAPluginContext *dxva_ctx, AVCodecContext *dec
     codec_id = dec_ctx->codec_id;
 
 
-    TRACE("DxCreateVideoDecoder id %d %dx%d\n",
+    LOG_TRACE("DxCreateVideoDecoder id %d %dx%d\n",
             codec_id, width, height);
 
     /* Allocates all surfaces needed for the decoder */
@@ -571,7 +559,7 @@ static int DxCreateVideoDecoder(DXVAPluginContext *dxva_ctx, AVCodecContext *dec
                                                          DXVA2_VideoDecoderRenderTarget,
                                                          dxva_ctx->hw_surface,
                                                          NULL))) {
-        ERR("IDirectXVideoAccelerationService_CreateSurface failed\n");
+        LOG_SEVERE("IDirectXVideoAccelerationService_CreateSurface failed\n");
         dxva_ctx->surface_count = 0;
         return -1;
     }
@@ -582,7 +570,7 @@ static int DxCreateVideoDecoder(DXVAPluginContext *dxva_ctx, AVCodecContext *dec
         dxva_ctx->surface[i].is_occupied = false;
         dxva_ctx->surface[i].dxva_ctx = dxva_ctx;
     }
-    TRACE("IDirectXVideoAccelerationService_CreateSurface succeed with %d surfaces (%dx%d)\n",
+    LOG_TRACE("IDirectXVideoAccelerationService_CreateSurface succeed with %d surfaces (%dx%d)\n",
             dxva_ctx->surface_count, width, height);
 
     /* */
@@ -616,10 +604,10 @@ static int DxCreateVideoDecoder(DXVAPluginContext *dxva_ctx, AVCodecContext *dec
                                                                     NULL,
                                                                     &cfg_count,
                                                                     &cfg_list))) {
-        ERR("IDirectXVideoDecoderService_GetDecoderConfigurations failed\n");
+        LOG_SEVERE("IDirectXVideoDecoderService_GetDecoderConfigurations failed\n");
         return -1;
     }
-    TRACE("we got %d decoder configurations\n", cfg_count);
+    LOG_TRACE("we got %d decoder configurations\n", cfg_count);
 
     /* Select the best decoder configuration */
     int cfg_score = 0;
@@ -627,7 +615,7 @@ static int DxCreateVideoDecoder(DXVAPluginContext *dxva_ctx, AVCodecContext *dec
         const DXVA2_ConfigPictureDecode *cfg = &cfg_list[i];
 
         /* */
-        TRACE("configuration[%d] ConfigBitstreamRaw %d\n",
+        LOG_TRACE("configuration[%d] ConfigBitstreamRaw %d\n",
                 i, cfg->ConfigBitstreamRaw);
 
         /* */
@@ -648,7 +636,7 @@ static int DxCreateVideoDecoder(DXVAPluginContext *dxva_ctx, AVCodecContext *dec
     }
     CoTaskMemFree(cfg_list);
     if (cfg_score <= 0) {
-        ERR("Failed to find a supported decoder configuration\n");
+        LOG_SEVERE("Failed to find a supported decoder configuration\n");
         return -1;
     }
 
@@ -661,11 +649,11 @@ static int DxCreateVideoDecoder(DXVAPluginContext *dxva_ctx, AVCodecContext *dec
                                                               dxva_ctx->hw_surface,
                                                               dxva_ctx->surface_count,
                                                               &decoder))) {
-        ERR("IDirectXVideoDecoderService_CreateVideoDecoder failed\n");
+        LOG_SEVERE("IDirectXVideoDecoderService_CreateVideoDecoder failed\n");
         return -1;
     }
     dxva_ctx->decoder = decoder;
-    TRACE("IDirectXVideoDecoderService_CreateVideoDecoder succeed\n");
+    LOG_TRACE("IDirectXVideoDecoderService_CreateVideoDecoder succeed\n");
     return 0;
 }
 
@@ -718,7 +706,7 @@ static void D3dDestroyDevice(void)
 #if 0
 static int DxResetVideoDecoder(void)
 {
-    ERR("DxResetVideoDecoder unimplemented\n");
+    LOG_SEVERE("DxResetVideoDecoder unimplemented\n");
     return -1;
 }
 #endif
@@ -802,29 +790,29 @@ static bool probe(void)
     if (dxva_dev->hd3d9_dll == NULL || dxva_dev->hdxva2_dll == NULL) {
         dxva_dev->hd3d9_dll = LoadLibrary(TEXT("D3D9.DLL"));
         if (!dxva_dev->hd3d9_dll) {
-            ERR("cannot load d3d9.dll\n");
+            LOG_SEVERE("cannot load d3d9.dll\n");
             goto error;
         }
         dxva_dev->hdxva2_dll = LoadLibrary(TEXT("DXVA2.DLL"));
         if (!dxva_dev->hdxva2_dll) {
-            ERR("cannot load dxva2.dll\n");
+            LOG_SEVERE("cannot load dxva2.dll\n");
             goto error;
         }
-        TRACE("DLLs loaded\n");
+        LOG_TRACE("DLLs loaded\n");
 
         if (D3dCreateDevice() < 0) {
-            ERR("Failed to create Direct3D device\n");
+            LOG_SEVERE("Failed to create Direct3D device\n");
             goto error;
         }
-        TRACE("D3dCreateDevice succeed\n");
+        LOG_TRACE("D3dCreateDevice succeed\n");
 
         if (D3dCreateDeviceManager() < 0) {
-            ERR("D3dCreateDeviceManager failed\n");
+            LOG_SEVERE("D3dCreateDeviceManager failed\n");
             goto error;
         }
 
         if (DxCreateVideoService() < 0) {
-            ERR("DxCreateVideoService failed\n");
+            LOG_SEVERE("DxCreateVideoService failed\n");
             goto error;
         }
     }
@@ -855,14 +843,14 @@ static void *dxva_setup(AVCodecContext *dec_ctx, int width, int height)
     DXVAPluginContext *dxva_ctx = g_malloc0(sizeof(DXVAPluginContext));
 
     if (DxFindVideoServiceConversion(dxva_ctx, dec_ctx->codec_id)) {
-        ERR("DxFindVideoServiceConversion failed\n");
+        LOG_SEVERE("DxFindVideoServiceConversion failed\n");
         return NULL;
     }
 
     dxva_ctx->thread_count = dec_ctx->thread_count;
 
     if (DxCreateVideoDecoder(dxva_ctx, dec_ctx) < -1) {
-        ERR("DxCreateVideoDecoder failed\n");
+        LOG_SEVERE("DxCreateVideoDecoder failed\n");
         return NULL;
     }
 
@@ -915,7 +903,7 @@ static int dxva_get_surface(AVCodecContext *dec_ctx, AVFrame *frame)
         if (DxResetVideoDecoder())
             return -1;
     } else if (FAILED(hr)) {
-        ERR("IDirect3DDeviceManager9_TestDevice %u\n", (unsigned)hr);
+        LOG_SEVERE("IDirect3DDeviceManager9_TestDevice %u\n", (unsigned)hr);
         return -1;
     }
 #endif
@@ -939,7 +927,7 @@ static int dxva_get_surface(AVCodecContext *dec_ctx, AVFrame *frame)
 #else
     frame->buf[0] = av_buffer_create(frame->data[0], 0, dxva_release_surface, frame->opaque, 0);
     if (!frame->buf[0]) {
-        ERR("failed to create AVBufferRef\n");
+        LOG_SEVERE("failed to create AVBufferRef\n");
     }
 #endif
 
@@ -958,7 +946,7 @@ static void extract(void *dst, void *src)
     /* */
     D3DLOCKED_RECT lock;
     if (FAILED(IDirect3DSurface9_LockRect(d3d, &lock, NULL, D3DLOCK_READONLY))) {
-        ERR("Failed to lock surface\n");
+        LOG_SEVERE("Failed to lock surface\n");
         return;
     }
 
@@ -1005,7 +993,7 @@ static void extract(void *dst, void *src)
         av_image_fill_pointers(data, PIX_FMT_YUV420P, frame->height, dst, linesizes);
         copy_nv12(data, linesizes, plane, pitch, frame->width, frame->height);
     } else {
-        ERR("Not supported format.(%x)\n", dxva_ctx->render_fmt);
+        LOG_SEVERE("Not supported format.(%x)\n", dxva_ctx->render_fmt);
         IDirect3DSurface9_UnlockRect(d3d);
         return;
     }
