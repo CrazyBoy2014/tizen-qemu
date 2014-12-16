@@ -33,6 +33,14 @@
 
 #include "stdbool.h"
 
+#ifndef LIBAVCODEC_VERSION_CHECK
+#define LIBAVCODEC_VERSION_CHECK   (LIBAVCODEC_VERSION_MAJOR < 55)
+#endif
+
+#ifndef LIBAVUTIL_VERSION_CHECK
+#define LIBAVUTIL_VERSION_CHECK   (LIBAVUTIL_VERSION_MAJOR < 53)
+#endif
+
 extern void *get_plugin_context(AVCodecContext *avctx);
 extern void set_plugin_context(AVCodecContext *avctx, void *plugin_context);
 
@@ -44,7 +52,9 @@ typedef struct CodecPlugin {
     void                *(*setup)(AVCodecContext *, int , int);
     void                (*cleanup)(void *);
     int                 (*get_buffer)(struct AVCodecContext *, AVFrame *);
+#if LIBAVCODEC_VERSION_CHECK
     void                (*release_buffer)(struct AVCodecContext *, AVFrame *);
+#endif
     void                (*get_picture)(void *dst, void *src);
 } CodecPlugin;
 
