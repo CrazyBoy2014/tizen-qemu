@@ -38,9 +38,9 @@
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
-#include "debug_ch.h"
 #include "maru_err_table.h"
 #include "sdb.h"
+#include "emulator_options.h"
 
 #ifndef CONFIG_DARWIN
 #error
@@ -52,6 +52,7 @@
 #include <sys/sysctl.h>
 #include <SystemConfiguration/SystemConfiguration.h>
 
+#include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, osutil);
 
 static int g_shmid;
