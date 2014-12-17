@@ -427,8 +427,8 @@ static int DxFindVideoServiceConversion(DXVAPluginContext *dxva_ctx, int codec_i
         if (mode) {
             LOG_INFO("- '%s' is supported by hardware\n", mode->name);
         } else {
-            WARN("- Unknown GUID = %08X-%04x-%04x-XXXX\n",
-                     (unsigned)g->Data1, g->Data2, g->Data3);
+            LOG_WARNING("- Unknown GUID = %08X-%04x-%04x-XXXX\n",
+                (unsigned)g->Data1, g->Data2, g->Data3);
         }
     }
 
