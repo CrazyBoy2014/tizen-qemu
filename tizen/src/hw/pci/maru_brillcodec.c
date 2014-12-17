@@ -1010,7 +1010,7 @@ static bool decode_video_common(MaruBrillCodecState *s, int ctx_id,
     frame = CONTEXT(s, ctx_id)->frame;
     pctx = CONTEXT(s, ctx_id)->parser_ctx;
 
-    if(!avctx || !avctx->codec || !frame) {
+    if (!avctx || !avctx->codec || !frame) {
         ERR("critical error !!!\n");
         assert(0);
     }
@@ -1284,7 +1284,11 @@ static AVFrame *resample_audio(AVCodecContext *avctx, AVFrame *sample_frame,
         return NULL;
     }
 
+#if LIBAVUTIL_VERSION_CHECK
     resample_frame = avcodec_alloc_frame();
+#else
+    resample_frame = av_frame_alloc();
+#endif
     TRACE("resample audio. nb_samples %d sample_fmt %d\n", resample_nb_samples, resample_sample_fmt);
 
     *resample_buffer_size = av_samples_get_buffer_size(NULL, avctx->channels, resample_nb_samples, resample_sample_fmt, 0);
@@ -1645,17 +1649,28 @@ end:
     return avcodec_default_get_format(avctx, pi_fmt);
 }
 
-static int get_buffer(struct AVCodecContext *avctx, AVFrame *frame) {
+#if LIBAVCODEC_VERSION_CHECK
+static int get_buffer(struct AVCodecContext *avctx, AVFrame *frame)
+#else
+static int get_buffer(struct AVCodecContext *avctx, AVFrame *frame, int flags)
+#endif
+{
     CodecContext *context = (CodecContext *)avctx->opaque;
 
     if (context->is_hwaccel) {
         return context->state->hwaccel_plugin->get_buffer(avctx, frame);
     }
 
+#if LIBAVCODEC_VERSION_CHECK
     return avcodec_default_get_buffer(avctx, frame);
+#else
+    return avcodec_default_get_buffer2(avctx, frame, flags);
+#endif
 }
 
-static void release_buffer(struct AVCodecContext *avctx, AVFrame *frame) {
+#if LIBAVCODEC_VERSION_CHECK
+static void release_buffer(struct AVCodecContext *avctx, AVFrame *frame)
+{
     CodecContext *context = (CodecContext *)avctx->opaque;
 
     if (context->is_hwaccel) {
@@ -1664,6 +1679,7 @@ static void release_buffer(struct AVCodecContext *avctx, AVFrame *frame) {
 
     return avcodec_default_release_buffer(avctx, frame);
 }
+#endif
 
 // allocate avcontext and avframe struct.
 static AVCodecContext *maru_brill_codec_alloc_context(MaruBrillCodecState *s, int ctx_id)
@@ -1676,12 +1692,21 @@ static AVCodecContext *maru_brill_codec_alloc_context(MaruBrillCodecState *s, in
 
     AVCodecContext *avctx = CONTEXT(s, ctx_id)->avctx;
     avctx->get_format = get_format;
+#if LIBAVCODEC_VERSION_CHECK
     avctx->get_buffer = get_buffer;
     avctx->reget_buffer = avcodec_default_reget_buffer;
     avctx->release_buffer = release_buffer;
+#else
+    avctx->get_buffer2 = get_buffer;
+#endif
+
+#if LIBAVUTIL_VERSION_CHECK
+    CONTEXT(s, ctx_id)->frame = avcodec_alloc_frame();
+#else
+    CONTEXT(s, ctx_id)->frame = av_frame_alloc();
+#endif
     avctx->opaque = CONTEXT(s, ctx_id);
 
-    CONTEXT(s, ctx_id)->frame = avcodec_alloc_frame();
     CONTEXT(s, ctx_id)->opened_context = false;
     CONTEXT(s, ctx_id)->state = s;
 
@@ -1792,11 +1817,11 @@ static AVCodecParserContext *maru_brill_codec_parser_init(AVCodecContext *avctx)
     }
 
     switch (avctx->codec_id) {
-    case CODEC_ID_MPEG4:
-    case CODEC_ID_VC1:
+    case AV_CODEC_ID_MPEG4:
+    case AV_CODEC_ID_VC1:
         TRACE("not using parser\n");
         break;
-    case CODEC_ID_H264:
+    case AV_CODEC_ID_H264:
         if (avctx->extradata_size == 0) {
             TRACE("H.264 with no extradata, creating parser.\n");
             parser = av_parser_init (avctx->codec_id);
@@ -1941,7 +1966,11 @@ static bool deinit(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 
     if (frame) {
         TRACE("free frame\n");
+#if LIBAVUTIL_VERSION_CHECK
         avcodec_free_frame(&frame);
+#else
+        av_frame_free(&frame);
+#endif
     }
 
     if (avctx) {

@@ -27,6 +27,7 @@
  *
  */
 
+#if 0
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x600
 #else
@@ -35,6 +36,7 @@
 #  undef _WIN32_WINNT
 #  define _WIN32_WINNT 0x600
 # endif
+#endif
 #endif
 
 #define DXVA2API_USE_BITFIELDS
@@ -82,7 +84,7 @@
 #include "debug_ch.h"
 
 /* define debug channel */
-MULTI_DEBUG_CHANNEL(qemu, dxva2_plugin);
+MULTI_DEBUG_CHANNEL(qemu, dxva2);
 
 
 MS_GUID(IID_IDirectXVideoDecoderService, 0xfc51a551, 0xd5e7, 0x11d9, 0xaf,0x55,0x00,0x05,0x4e,0x43,0xff,0x02);
@@ -880,6 +882,26 @@ static void *dxva_setup(AVCodecContext *dec_ctx, int width, int height)
     return dxva_ctx;
 }
 
+#if LIBAVCODEC_VERSION_CHECK
+static void dxva_release_surface(AVCodecContext *dec_ctx, AVFrame *frame)
+{
+    DXVAPluginSurface *surface = NULL;
+    unsigned int i;
+
+    for (i = 0; i < 4; ++i) {
+        frame->data[i] = NULL;
+    }
+
+    surface = frame->opaque;
+    surface->is_occupied = false;
+}
+#else
+static void dxva_release_surface(void *opaque, uint8_t *data)
+{
+    ((DXVAPluginSurface *)opaque)->is_occupied = false;
+}
+#endif
+
 static int dxva_get_surface(AVCodecContext *dec_ctx, AVFrame *frame)
 {
     unsigned i = 0;
@@ -909,23 +931,19 @@ static int dxva_get_surface(AVCodecContext *dec_ctx, AVFrame *frame)
 
     frame->data[0] = (void *)surface->d3d;
     frame->data[3] = frame->data[0];
-    frame->type = FF_BUFFER_TYPE_USER;
+
     frame->opaque = surface;
 
-    return 0;
-}
-
-static void dxva_release_surface(AVCodecContext *dec_ctx, AVFrame *frame)
-{
-    DXVAPluginSurface *surface = NULL;
-    unsigned int i;
-
-    for (i = 0; i < 4; ++i) {
-        frame->data[i] = NULL;
+#if LIBAVCODEC_VERSION_CHECK
+    frame->type = FF_BUFFER_TYPE_USER;
+#else
+    frame->buf[0] = av_buffer_create(frame->data[0], 0, dxva_release_surface, frame->opaque, 0);
+    if (!frame->buf[0]) {
+        ERR("failed to create AVBufferRef\n");
     }
+#endif
 
-    surface = frame->opaque;
-    surface->is_occupied = false;
+    return 0;
 }
 
 static void extract(void *dst, void *src)
@@ -1004,6 +1022,8 @@ CodecPlugin dxva_plugin = {
     .setup = dxva_setup,
     .cleanup = cleanup,
     .get_buffer = dxva_get_surface,
+#if LIBAVCODEC_VERSION_CHECK
     .release_buffer = dxva_release_surface,
+#endif
     .get_picture = extract,
 };
