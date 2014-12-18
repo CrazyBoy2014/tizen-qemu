@@ -48,6 +48,7 @@ xmlns:dbi="http://www.tizen.org/emulator/skin/dbi" elementFormDefault="qualified
 	<complexType name="displayType">
 		<all>
 			<element name="region" type="dbi:regionType" minOccurs="1" maxOccurs="1"> </element>
+			<element name="maskImage" type="string" minOccurs="0" maxOccurs="1"> </element>
 		</all>
 		<attribute name="id" type="int" use="required"> </attribute>
 	</complexType>

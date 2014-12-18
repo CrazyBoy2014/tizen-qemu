@@ -45,6 +45,7 @@ import org.tizen.emulator.skin.dbi.RotationsType;
 import org.tizen.emulator.skin.layout.rotation.Rotation;
 import org.tizen.emulator.skin.layout.rotation.SkinRotations;
 import org.tizen.emulator.skin.log.SkinLogger;
+import org.tizen.emulator.skin.util.StringUtil;
 
 public class ProfileSkinImageRegistry {
 	private static Logger logger = SkinLogger.getSkinLogger(
@@ -52,7 +53,8 @@ public class ProfileSkinImageRegistry {
 
 	public enum SkinImageType {
 		PROFILE_IMAGE_TYPE_NORMAL,
-		PROFILE_IMAGE_TYPE_PRESSED
+		PROFILE_IMAGE_TYPE_PRESSED,
+		DISPLAY_MASK_IMAGE
 	}
 
 	private Display display;
@@ -101,17 +103,29 @@ public class ProfileSkinImageRegistry {
 					continue;
 				}
 
-				String mainImage = imageList.getMainImage();
-				String keyPressedImage = imageList.getKeyPressedImage();
-
 				if (targetRotation.getName().value().equals(rotation.getName().value())) {
-					String mainKey = makeKey(id, SkinImageType.PROFILE_IMAGE_TYPE_NORMAL);
-					skinImageMap.put(mainKey,
-							new Image(display, skinPath + File.separator + mainImage));
+					if (SkinImageType.PROFILE_IMAGE_TYPE_NORMAL == imageType) {
+						String mainImage = imageList.getMainImage();
 
-					String pressedKey = makeKey(id, SkinImageType.PROFILE_IMAGE_TYPE_PRESSED);
-					skinImageMap.put(pressedKey,
-							new Image(display, skinPath + File.separator + keyPressedImage));
+						String mainKey = makeKey(id, imageType);
+						skinImageMap.put(mainKey,
+								new Image(display, skinPath + File.separator + mainImage));
+					} else if (SkinImageType.PROFILE_IMAGE_TYPE_PRESSED == imageType) {
+						String keyPressedImage = imageList.getKeyPressedImage();
+
+						String pressedKey = makeKey(id, imageType);
+						skinImageMap.put(pressedKey,
+								new Image(display, skinPath + File.separator + keyPressedImage));
+					} else if (SkinImageType.DISPLAY_MASK_IMAGE == imageType) {
+						String displayMaskImage = rotation.getDisplay().getMaskImage();
+						if (StringUtil.isEmpty(StringUtil.nvl(displayMaskImage))) {
+							return null;
+						}
+
+						String displayMaskKey = makeKey(id, imageType);
+						skinImageMap.put(displayMaskKey,
+								new Image(display, skinPath + File.separator + displayMaskImage));
+					}
 
 					break;
 				}
