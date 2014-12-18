@@ -196,6 +196,19 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 		}
 		logger.info("display bounds : " + displayBounds);
 
+		Image mask = imageRegistry.getSkinImage(rotationId, SkinImageType.DISPLAY_MASK_IMAGE);
+		if (mask != null) {
+			logger.info("display masking");
+
+			mask = SkinUtil.createScaledImage(
+					shell.getDisplay(), mask, rotationId, scale);
+			lcdCanvas.setRegion(SkinUtil.getTrimmedRegion(mask));
+
+			mask.dispose();
+		} else {
+			lcdCanvas.setRegion(null);
+		}
+
 		/* make profile skin */
 		Image originSkin = imageRegistry.getSkinImage(
 				rotationId, SkinImageType.PROFILE_IMAGE_TYPE_NORMAL);
