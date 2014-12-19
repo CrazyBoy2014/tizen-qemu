@@ -126,6 +126,7 @@ static void ecs_monitor_flush(ECS_Client *clii, Monitor *mon) {
     if (clii && 0 < clii->client_fd && mon && mon->outbuf_index != 0) {
         //ret = ecs_write(clii->client_fd, mon->outbuf, mon->outbuf_index);
         ret = send_monitor_ntf((char*)mon->outbuf, mon->outbuf_index);
+        memset(mon->outbuf, 0, sizeof(mon->outbuf));
         mon->outbuf_index = 0;
         if (ret < -1) {
             ecs_client_close(clii);
@@ -149,8 +150,10 @@ static void ecs_monitor_puts(ECS_Client *clii, Monitor *mon, const char *str) {
             mon->outbuf[mon->outbuf_index++] = '\r';
 #endif
         mon->outbuf[mon->outbuf_index++] = c;
-        if (mon->outbuf_index >= (sizeof(mon->outbuf) - 1) || c == '\n')
+        if (mon->outbuf_index >= (sizeof(mon->outbuf) - 2) || c == '\n') {
+            mon->outbuf[mon->outbuf_index++] = 0;
             ecs_monitor_flush(clii, mon);
+        }
     }
 }
 
