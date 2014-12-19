@@ -28,7 +28,6 @@
  */
 
 #include <stdbool.h>
-#include <pthread.h>
 #include <glib.h>
 
 #include "hw/qdev.h"
@@ -134,10 +133,13 @@ void make_send_device_ntf (char* cmd, int group, int action, char* data)
     if (data != NULL) {
         length = strlen(data);
     }
+
     msg_length += length;
+
     char* send_msg = (char*) malloc(msg_length);
     if(!send_msg)
         return;
+
     memcpy(send_msg, cmd, 10);
     memcpy(send_msg + 10, &length, sizeof(unsigned short));
     memcpy(send_msg + 12, &group, sizeof(unsigned char));
@@ -145,12 +147,14 @@ void make_send_device_ntf (char* cmd, int group, int action, char* data)
     if (data != NULL) {
         memcpy(send_msg + 14, data, strlen(data));
     }
+
     send_device_ntf(send_msg, msg_length);
+
     free(send_msg);
 }
 
 bool send_msg_to_guest(ECS_Client* ccli, char* cmd, int group, int action, char* data, int data_len)
- {
+{
     int sndlen = 15; // HEADER(CMD + LENGTH + GROUP + ACTION) + 1
     char* sndbuf;
     bool ret = false;
@@ -162,6 +166,7 @@ bool send_msg_to_guest(ECS_Client* ccli, char* cmd, int group, int action, char*
     if (!sndbuf) {
         return false;
     }
+
     memcpy(sndbuf, cmd, 10);
     memcpy(sndbuf + 10, &data_len, 2);
     memcpy(sndbuf + 12, &group, 1);
@@ -175,7 +180,7 @@ bool send_msg_to_guest(ECS_Client* ccli, char* cmd, int group, int action, char*
         TRACE("telephony msg >>");
         ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
-        INFO("evdi msg >> %s", cmd);
+        TRACE("evdi msg >> %s", cmd);
         ret = send_to_evdi(route_ij, sndbuf, sndlen);
     }
 
@@ -250,4 +255,3 @@ bool ntf_to_injector(const char* data, const int len) {
 
     return true;
 }
-

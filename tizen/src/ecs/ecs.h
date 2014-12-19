@@ -67,6 +67,10 @@
 #define MSG_TYPE_GUEST          "guest"
 
 #define MSG_GROUP_STATUS        15
+#define MSG_GROUP_HDS           100
+
+#define HDS_ACTION_MOUNT        1
+#define HDS_ACTION_UMOUNT       2
 
 enum message_action {
     MSG_ACT_BATTERY_LEVEL = 100,
@@ -80,6 +84,9 @@ enum message_action {
     MSG_ACT_LIGHT = 113,
     MSG_ACT_PROXI = 114,
     MSG_ACT_MOTION = 115,
+    MSG_ACT_PRESSURE = 116,
+    MSG_ACT_UV = 117,
+    MSG_ACT_HRM = 118,
     MSG_ACT_LOCATION = 120
 };
 
@@ -94,7 +101,10 @@ enum injector_level {
     level_geo = 5,
     level_battery = 8,
     level_tilt = 12,
-    level_magnetic = 13
+    level_magnetic = 13,
+    level_pressure = 20,
+    level_uv = 21,
+    level_hrm = 22,
 };
 
 #define MAX_CATEGORY_LEN        10
@@ -178,6 +188,7 @@ bool ntf_to_monitor(const char* data, const int len);
 
 bool send_msg_to_guest(ECS_Client* ccli, char* cmd, int group, int action,
                        char* data, int data_len);
+
 void make_send_device_ntf (char* cmd, int group, int action, char* data);
 
 bool pb_to_all_clients(ECS__Master* master);

@@ -360,3 +360,43 @@ char* get_emul_vm_name(void)
     return _emul_info.vm_name;
 }
 
+void set_emul_hds_attached(bool attached)
+{
+    _emul_state.hds_attached = attached;
+}
+
+bool get_emul_hds_attached(void)
+{
+    return _emul_state.hds_attached;
+}
+
+void set_emul_hds_path(const char *path)
+{
+    if (path == NULL) {
+        memset(_emul_state.hds_path, 0, sizeof(_emul_state.hds_path));
+    } else {
+        strncpy(_emul_state.hds_path, path, sizeof(_emul_state.hds_path));
+        _emul_state.hds_path[sizeof(_emul_state.hds_path) -1] = 0;
+    }
+}
+
+char* get_emul_hds_path(void)
+{
+    return _emul_state.hds_path;
+}
+
+void set_emul_hds_guest_path(const char *path)
+{
+    if (path == NULL) {
+        memset(_emul_state.hds_guest_path, 0, sizeof(_emul_state.hds_guest_path));
+    } else {
+        strncpy(_emul_state.hds_guest_path, path, sizeof(_emul_state.hds_guest_path));
+        _emul_state.hds_guest_path[sizeof(_emul_state.hds_guest_path) -1] = 0;
+    }
+}
+
+char* get_emul_hds_guest_path(void)
+{
+    return _emul_state.hds_guest_path;
+}
+

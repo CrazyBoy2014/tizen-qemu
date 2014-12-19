@@ -361,12 +361,12 @@ static int handle_sdcard(char* dataBuf, size_t dataLen)
 {
     int err_no = 0;
     char ret = 0;
-
     if (dataBuf != NULL){
         ret = dataBuf[0];
 
         if (ret == '0' ) {
             /* umount sdcard */
+            INFO("datalen: %d\n", dataLen);
             char* sdcard_img_path = get_sdcard_img_path(dataBuf + 2, dataLen);
             err_no = remove_sdcard_lock_os(sdcard_img_path);
             if (errno == 0 && is_sdcard_attached()) {
@@ -379,6 +379,7 @@ static int handle_sdcard(char* dataBuf, size_t dataLen)
             g_free(sdcard_img_path);
         } else if (ret == '1') {
             /* mount sdcard */
+            INFO("datalen: %d\n", dataLen);
             char* sdcard_img_path = get_sdcard_img_path(dataBuf + 2, dataLen);
             if ( !is_sdcard_attached() && make_sdcard_lock_os(sdcard_img_path)) {
                 do_hotplug(ATTACH_SDCARD, sdcard_img_path, strlen(sdcard_img_path) + 1);
@@ -570,10 +571,19 @@ static bool injector_req_handle(char* cat, type_action action)
     } else if (!strcmp(cat, "suspend")) {
         ecs_suspend_lock_state(ecs_get_suspend_state());
         return true;
+    } else if (!strcmp(cat, "boot")) {
+        LOG_INFO("emulator booting done.\n");
+        set_emulator_condition(BOOT_COMPLETED);
+        return true;
     } else if (!strcmp(cat, MSG_TYPE_GUEST)) {
         INFO("emuld connection is %d\n", action);
         qemu_mutex_lock(&mutex_guest_connection);
         guest_connection = action;
+        if (action == 1) {
+            set_emulator_condition(BOOT_COMPLETED);
+        } else {
+            set_emulator_condition(RESET);
+        }
         qemu_mutex_unlock(&mutex_guest_connection);
         return false;
     } else if (!strcmp(cat, "hds")) {
@@ -583,15 +593,12 @@ static bool injector_req_handle(char* cat, type_action action)
                 make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
                 break;
             case 2:
+                do_hotplug(DETACH_HDS, NULL, 0);
                 make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
                 break;
             case 3:
                 do_hotplug(DETACH_HDS, NULL, 0);
-                if (!is_hds_attached()) {
-                    make_send_device_ntf(cat, MSG_GROUP_HDS, 5, NULL);
-                } else {
-                    make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
-                }
+                make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
                 break;
             case 4:
                 make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
@@ -601,8 +608,6 @@ static bool injector_req_handle(char* cat, type_action action)
                 break;
         }
         return true;
-    } else {
-        ERR("unknown command: %s.\n", cat);
     }
 
     return false;
