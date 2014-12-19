@@ -40,6 +40,10 @@
 #include "hw/virtio/maru_virtio_power.h"
 #include "hw/virtio/maru_virtio_jack.h"
 
+#include "debug_ch.h"
+
+MULTI_DEBUG_CHANNEL(qemu, ecs);
+
 #define TEMP_BUF_SIZE   255
 #define MAX_VAL_LENGTH  40
 
@@ -69,7 +73,7 @@ static int get_parse_val (const char* buf, char* tmp)
 {
     int index = 0;
 
-    memset(tmp, 0, sizeof(TEMP_BUF_SIZE));
+    memset(tmp, 0, strlen(tmp));
 
     index = parse_val(buf, 0x0a, tmp);
     tmp[index - 1] = 0;
@@ -124,9 +128,9 @@ static void _req_set_sensor_accel(int len, const char* data)
     len += get_parse_val(data + len, tmp);
     z = _accel_min_max(tmp);
 
-    memset(tmp, 0, TEMP_BUF_SIZE);
+    memset(tmp, 0, sizeof(tmp));
 
-    sprintf(tmp, "%d, %d, %d", x, y, z);
+    sprintf(tmp, "%d,%d,%d", x, y, z);
 
     set_sensor_accel(tmp, strlen(tmp));
 }
@@ -164,6 +168,82 @@ static void _req_set_sensor_light(int len, const char* data)
     }
 }
 
+static void _req_set_sensor_pressure(int len, const char* data)
+{
+    char tmp[TEMP_BUF_SIZE];
+    int pressure, temperature;
+
+    // get sensor level
+    len += get_parse_val(data + len, tmp);
+
+    // pressure
+    len += get_parse_val(data + len, tmp);
+    pressure = atoi(tmp);
+
+    // temperature
+    len += get_parse_val(data + len, tmp);
+    temperature = atoi(tmp);
+
+    memset(tmp, 0, sizeof(tmp));
+
+    sprintf(tmp, "%d, %d", pressure, temperature);
+
+    set_sensor_pressure(tmp, strlen(tmp));
+}
+
+static void _req_set_sensor_uv(int len, const char* data)
+{
+    char tmp[TEMP_BUF_SIZE];
+
+    // get sensor level
+    len += get_parse_val(data + len, tmp);
+
+    // value
+    len += get_parse_val(data + len, tmp);
+
+    set_sensor_uv(tmp, strlen(tmp));
+}
+
+static void _req_set_sensor_hrm(int len, const char* data)
+{
+    char tmp[TEMP_BUF_SIZE];
+    int hrm = 0, rri = 0, index = 0;
+
+    // get sensor level
+    len += get_parse_val(data + len, tmp);
+
+    // get index
+    len += get_parse_val(data + len, tmp);
+    index = atoi(tmp);
+
+    if (index == 1 || index == 0) {
+        // heart rate
+        len += get_parse_val(data + len, tmp);
+        hrm = atoi(tmp);
+    }
+
+    if (index == 2 || index == 0) {
+        // RRI
+        len += get_parse_val(data + len, tmp);
+        rri = atoi(tmp);
+    }
+
+    memset(tmp, 0, sizeof(tmp));
+
+    if (index == 0) {
+        sprintf(tmp, "%d, %d", hrm, rri);
+        set_sensor_hrm(tmp, strlen(tmp));
+    } else if (index == 1) {
+        sprintf(tmp, "%d", hrm);
+        set_sensor_hrm_heart(tmp, strlen(tmp));
+    } else if (index == 2) {
+        sprintf(tmp, "%d", rri);
+        set_sensor_hrm_rri(tmp, strlen(tmp));
+    } else {
+        LOG_SEVERE("unknown index with data '%s' & index '%d'\n", data, index);
+    }
+}
+
 static void _req_set_sensor_gyro(int len, const char* data)
 {
     char tmp[TEMP_BUF_SIZE];
@@ -184,7 +264,7 @@ static void _req_set_sensor_gyro(int len, const char* data)
     len += get_parse_val(data + len, tmp);
     z = (int)atoi(tmp);
 
-    memset(tmp, 0, TEMP_BUF_SIZE);
+    memset(tmp, 0, sizeof(tmp));
 
     sprintf(tmp, "%d %d %d", x, y, z);
 
@@ -214,7 +294,7 @@ static void _req_set_sensor_geo(int len, const char* data)
     len += get_parse_val(data + len, tmp);
     accuracy = atoi(tmp);
 
-    memset(tmp, 0, TEMP_BUF_SIZE);
+    memset(tmp, 0, sizeof(tmp));
 
     sprintf(tmp, "%d %d %d %d", x, y, z, accuracy);
 
@@ -232,7 +312,7 @@ static void _req_set_sensor_geo(int len, const char* data)
     len += get_parse_val(data + len, tmp);
     t_vertical = atoi(tmp);
 
-    memset(tmp, 0, TEMP_BUF_SIZE);
+    memset(tmp, 0, sizeof(tmp));
 
     sprintf(tmp, "%d %d %d", t_north, t_east, t_vertical);
 
@@ -259,7 +339,7 @@ static void _req_set_sensor_tilt(int len, const char* data)
     len += get_parse_val(data + len, tmp);
     z = atoi(tmp);
 
-    memset(tmp, 0, TEMP_BUF_SIZE);
+    memset(tmp, 0, sizeof(tmp));
 
     sprintf(tmp, "%d %d %d %d", x, y, z, accuracy);
 
@@ -286,7 +366,7 @@ static void _req_set_sensor_mag(int len, const char* data)
     len += get_parse_val(data + len, tmp);
     z = atoi(tmp);
 
-    memset(tmp, 0, TEMP_BUF_SIZE);
+    memset(tmp, 0, sizeof(tmp));
 
     sprintf(tmp, "%d %d %d", x, y, z);
 
@@ -355,6 +435,15 @@ void set_injector_data(const char* data)
             break;
         case level_magnetic:
             _req_set_sensor_mag(len, data);
+            break;
+        case level_pressure:
+            _req_set_sensor_pressure(len, data);
+            break;
+        case level_uv:
+            _req_set_sensor_uv(len, data);
+            break;
+        case level_hrm:
+            _req_set_sensor_hrm(len, data);
             break;
         default:
             break;
