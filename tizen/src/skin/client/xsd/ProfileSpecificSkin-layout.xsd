@@ -6,6 +6,7 @@ xmlns:dbi="http://www.tizen.org/emulator/skin/dbi" elementFormDefault="qualified
 		<complexType>
 			<all>
 				<element name="dbi_version" type="float" minOccurs="1" maxOccurs="1"> </element>
+				<element name="layer" type="string" minOccurs="0" maxOccurs="1"> </element>
 				<element name="rotations" type="dbi:rotationsType" minOccurs="1" maxOccurs="1"> </element>
 				<element name="hover" type="dbi:hoverType" minOccurs="0" maxOccurs="1"> </element>
 				<element name="popupMenu" type="dbi:popupMenuType" minOccurs="0" maxOccurs="1"> </element>
