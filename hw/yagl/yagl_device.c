@@ -386,8 +386,6 @@ static void yagl_device_exit(PCIDevice *dev)
 
     YAGL_LOG_FUNC_ENTER(yagl_device_exit, NULL);
 
-    memory_region_destroy(&s->iomem);
-
     yagl_server_state_destroy(s->ss);
 
     yagl_handle_gen_cleanup();

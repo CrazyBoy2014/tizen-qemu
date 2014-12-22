@@ -26,7 +26,8 @@
 
 #include "strings.h"
 #include "hax-i386.h"
-#include "sysemu/kvm.h"
+#include "hw/boards.h"
+#include "sysemu/accel.h"
 #include "exec/address-spaces.h"
 #include "qemu/main-loop.h"
 
@@ -513,15 +514,15 @@ error:
     return ret;
 }
 
-int hax_accel_init(uint64_t ram_size)
+static int hax_init(MachineState *ms)
 {
     struct hax_state *hax = NULL;
     int ret = 0;
 
     hax = &hax_global;
     memset(hax, 0, sizeof(struct hax_state));
-    hax->mem_quota = ram_size;
-    dprint("ram_size %llx\n", ram_size);
+    hax->mem_quota = (uint64_t)ms->ram_size;
+    dprint("ram_size 0x%llx\n", (uint64_t)ms->ram_size);
 
     ret = hax_init_internal();
     // It is better to fail than to transit implicitly.
@@ -534,6 +535,12 @@ int hax_accel_init(uint64_t ram_size)
         !ret ? "fast virt" : "emulation");
     }
     */
+
+    if (!ret && !hax_ug_platform()) {
+        // TCG is used for very limited purpose under HAX.
+        // so we can allocate small TB buffer.
+        tcg_exec_init(16 * 1024 * 1024);
+    }
 
     return ret;
 }
@@ -1337,3 +1344,26 @@ void hax_reset_vcpu_state(void *opaque)
     }
 }
 
+#define TYPE_HAX_ACCEL ACCEL_CLASS_NAME("hax")
+
+static void hax_accel_class_init(ObjectClass *oc, void *data)
+{
+    AccelClass *ac = ACCEL_CLASS(oc);
+    ac->name = "HAX";
+    ac->init_machine = hax_init;
+    ac->allowed = &hax_allowed;
+}
+
+static const TypeInfo hax_accel_type = {
+    .name = TYPE_HAX_ACCEL,
+    .parent = TYPE_ACCEL,
+    .class_init = hax_accel_class_init,
+//    .instance_size = sizeof(hax_state),
+};
+
+static void hax_type_init(void)
+{
+    type_register_static(&hax_accel_type);
+}
+
+type_init(hax_type_init);

@@ -218,7 +218,8 @@ static int marucam_initfn(PCIDevice *dev)
 
     pci_config_set_interrupt_pin(pci_conf, 0x03);
 
-    memory_region_init_ram(&s->vram, OBJECT(s), "marucamera.ram", MARUCAM_MEM_SIZE);
+    memory_region_init_ram(&s->vram, OBJECT(s), "marucamera.ram", MARUCAM_MEM_SIZE,
+                            &error_abort);
     s->vaddr = memory_region_get_ram_ptr(&s->vram);
     memset(s->vaddr, 0, MARUCAM_MEM_SIZE);
 
@@ -258,9 +259,6 @@ static void marucam_exitfn(PCIDevice *pci_dev)
         g_free(s->param);
         qemu_cond_destroy(&s->thread_cond);
         qemu_mutex_destroy(&s->thread_mutex);
-
-        memory_region_destroy(&s->vram);
-        memory_region_destroy(&s->mmio);
     }
 
     INFO("finalize maru-camera device\n");
