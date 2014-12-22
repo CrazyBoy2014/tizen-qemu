@@ -75,19 +75,19 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 	private Logger logger = SkinLogger.getSkinLogger(
 			ProfileSpecificSkinComposer.class).getLogger();
 
-	private EmulatorConfig config;
-	private EmulatorSkin skin;
-	private Shell shell;
-	private Canvas lcdCanvas;
-	private EmulatorSkinState currentState;
-	private SocketCommunicator communicator;
+	protected EmulatorConfig config;
+	protected EmulatorSkin skin;
+	protected Shell shell;
+	protected Canvas lcdCanvas;
+	protected EmulatorSkinState currentState;
+	protected SocketCommunicator communicator;
 
 	private PaintListener shellPaintListener;
 	private MouseTrackListener shellMouseTrackListener;
 	private MouseMoveListener shellMouseMoveListener;
 	private MouseListener shellMouseListener;
 
-	private ProfileSkinImageRegistry imageRegistry;
+	protected ProfileSkinImageRegistry imageRegistry;
 	private HWKey currentPressedHWKey;
 	private HWKey currentHoveredHWKey;
 
@@ -109,6 +109,7 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 	@Override
 	public Canvas compose(int style) {
 		lcdCanvas = new Canvas(shell, style);
+		lcdCanvas.setBackground(shell.getDisplay().getSystemColor(SWT.COLOR_BLACK));
 
 		int x = config.getValidWindowX();
 		int y = config.getValidWindowY();

@@ -47,6 +47,7 @@ import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.graphics.Region;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
@@ -1070,5 +1071,10 @@ public class SkinUtil {
 
 		logger.info("32bit architecture : " + System.getProperty("os.arch"));
 		return setTopMost32(shell, isOnTop); /* 32bit */
+	}
+
+	public static int getAngleFromVector(Control con, int x, int y) {
+		return (int)Math.toDegrees(
+				Math.atan2(y - (con.getSize().y / 2), x - (con.getSize().x / 2)));
 	}
 }
