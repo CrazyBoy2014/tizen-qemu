@@ -97,6 +97,7 @@ import org.tizen.emulator.skin.info.EmulatorSkinState;
 import org.tizen.emulator.skin.info.SkinInformation;
 import org.tizen.emulator.skin.layout.GeneralPurposeSkinComposer;
 import org.tizen.emulator.skin.layout.ISkinComposer;
+import org.tizen.emulator.skin.layout.ProfileRotarySkinComposer;
 import org.tizen.emulator.skin.layout.ProfileSpecificSkinComposer;
 import org.tizen.emulator.skin.layout.rotation.Rotation;
 import org.tizen.emulator.skin.layout.rotation.SkinRotations;
@@ -105,6 +106,7 @@ import org.tizen.emulator.skin.menu.KeyWindowKeeper;
 import org.tizen.emulator.skin.menu.PopupMenu;
 import org.tizen.emulator.skin.screenshot.ScreenShotDialog;
 import org.tizen.emulator.skin.util.SkinUtil;
+import org.tizen.emulator.skin.util.StringUtil;
 import org.tizen.emulator.skin.util.SwtUtil;
 
 /**
@@ -284,7 +286,14 @@ public class EmulatorSkin {
 
 		/* build a skin layout */
 		if (skinInfo.isGeneralPurposeSkin() == false) {
-			skinComposer = new ProfileSpecificSkinComposer(config, this);
+			if (StringUtil.nvl(config.getDbiContents().getLayer())
+					.compareToIgnoreCase("rotary") == 0) {
+				logger.info("profile rotary skin");
+
+				skinComposer = new ProfileRotarySkinComposer(config, this);
+			} else {
+				skinComposer = new ProfileSpecificSkinComposer(config, this);
+			}
 		} else { /* general purpose skin */
 			skinComposer = new GeneralPurposeSkinComposer(config, this);
 		}
