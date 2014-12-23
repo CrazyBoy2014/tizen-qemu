@@ -369,7 +369,7 @@ static int handle_sdcard(char* dataBuf, size_t dataLen)
             INFO("datalen: %d\n", dataLen);
             char* sdcard_img_path = get_sdcard_img_path(dataBuf + 2, dataLen);
             err_no = remove_sdcard_lock_os(sdcard_img_path);
-            if (errno == 0 && is_sdcard_attached()) {
+            if (err_no == 0 && is_sdcard_attached()) {
                 do_hotplug(DETACH_SDCARD, NULL, 0);
             } else {
                 ERR("failed to umount: %s\n", sdcard_img_path);
