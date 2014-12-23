@@ -81,7 +81,6 @@ typedef struct sdcard_info
     char* lock_file; /* reserved for future use */
 } sdcard_info;
 extern sdcard_info info;
-
 #ifndef CONFIG_WIN32
 bool make_sdcard_lock_posix(char *sdcard);
 int remove_sdcard_lock_posix(char *sdcard);
