@@ -1,3 +1,6 @@
+* 2.0.16
+- Fix sdcard detach problem
+== Munkyu Im <munkyu.im@samsung.com> 2014-12-24
 * 2.0.15
 - Merge branch 'tizen_next_qemu_2.2' into tizen_next
 == SeokYeon Hwang <syeon.hwang@samsung.com> 2014-12-22
