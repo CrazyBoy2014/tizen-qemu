@@ -49,7 +49,8 @@ public class ProfileRotarySkinComposer extends ProfileSpecificSkinComposer {
 			EmulatorConfig config, EmulatorSkin skin) {
 		super(config, skin);
 
-		rotary = new Rotary(shell, SWT.DOUBLE_BUFFERED, imageRegistry);
+		rotary = new Rotary(shell, SWT.DOUBLE_BUFFERED,
+				imageRegistry, communicator);
 	}
 
 	@Override
