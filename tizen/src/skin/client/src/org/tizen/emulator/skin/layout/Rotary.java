@@ -41,6 +41,9 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Transform;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Shell;
+import org.tizen.emulator.skin.comm.ICommunicator.SendCommand;
+import org.tizen.emulator.skin.comm.sock.SocketCommunicator;
+import org.tizen.emulator.skin.comm.sock.data.RotaryEventData;
 import org.tizen.emulator.skin.image.ProfileSkinImageRegistry;
 import org.tizen.emulator.skin.image.ProfileSkinImageRegistry.SkinImageType;
 import org.tizen.emulator.skin.log.SkinLogger;
@@ -51,6 +54,8 @@ public class Rotary extends Canvas {
 
 	private Shell parent;
 	private ProfileSkinImageRegistry imageRegistry;
+	private SocketCommunicator communicator;
+
 	private Image image;
 	private int degrees; /* absolute */
 	private int angleDelta;
@@ -59,11 +64,13 @@ public class Rotary extends Canvas {
 	/**
 	 *  Constructor
 	 */
-	Rotary(final Shell parent, int style, ProfileSkinImageRegistry imageRegistry) {
+	Rotary(final Shell parent, int style,
+			ProfileSkinImageRegistry imageRegistry, SocketCommunicator communicator) {
 		super(parent, style);
 
 		this.parent = parent;
 		this.imageRegistry = imageRegistry;
+		this.communicator = communicator;
 		this.image = null;
 		this.degrees = 0;
 		this.angleDelta = 0;
@@ -143,8 +150,9 @@ public class Rotary extends Canvas {
 							delta -= 360;
 						}
 
-						// TODO: send to qemu
-						logger.info("rotary : " + delta);
+						/* send to qemu */
+						communicator.sendToQEMU(SendCommand.SEND_ROTARY_EVENT,
+								new RotaryEventData(0, delta), false);
 
 						redraw();
 					}

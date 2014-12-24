@@ -98,6 +98,7 @@ enum {
     RECV_RAM_DUMP = 18,
     RECV_GUESTMEMORY_DUMP = 19,
     RECV_INTERPOLATION_STATE = 21,
+    RECV_ROTARY_EVENT = 30,
 
     RECV_RESPONSE_HEART_BEAT = 900,
     RECV_RESPONSE_DRAW_FRAME = 901,
@@ -1105,6 +1106,32 @@ static void* run_skin_server(void* args)
                     } else {
                         do_interpolation_enable(true);
                     }
+
+                    break;
+                }
+                case RECV_ROTARY_EVENT: {
+                    log_cnt += sprintf(log_buf + log_cnt, "RECV_ROTARY_EVENT ==\n");
+                    TRACE(log_buf);
+
+                    if (0 >= length) {
+                        ERR("there is no data looking at 0 length.");
+                            continue;
+                    }
+
+                    /* keep it consistent with emulator-skin definition */
+                    int event_type = 0;
+                    int delta = 0;
+
+                    char* p = recvbuf;
+                    memcpy(&event_type, p, sizeof(event_type));
+                    p += sizeof(event_type);
+                    memcpy(&delta, p, sizeof(delta));
+
+                    event_type = ntohl(event_type);
+                    delta = ntohl(delta);
+
+                    // TODO:
+                    INFO("rotary event : %d\n", delta);
 
                     break;
                 }
