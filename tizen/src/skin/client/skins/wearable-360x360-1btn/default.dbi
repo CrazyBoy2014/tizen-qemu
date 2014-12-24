@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EmulatorUI xmlns="http://www.tizen.org/emulator/skin/dbi" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <dbi_version>2.2</dbi_version>
-    <display_type>circle</display_type>
+    <layer>rotary</layer>
     <rotations>
         <rotation name="Portrait">
             <display id="0">
                 <region left="18" top="92" width="360" height="360"/>
                 <maskImage>mask.png</maskImage>
+                <rotaryImage>rotary_default_0.png</rotaryImage>
             </display>
             <imageList>
                 <mainImage>default_0.png</mainImage>
@@ -21,28 +22,13 @@
                     </eventInfo>
                     <tooltip>Power</tooltip>
                 </keyMap>
-                <keyMap>
-                    <region left="156" top="54" width="36" height="18" update="true"/>
-                    <eventInfo>
-                        <keyCode>0</keyCode>
-                        <keyName>Rotary_Left</keyName>
-                    </eventInfo>
-                    <tooltip>Rotary Left</tooltip>
-                </keyMap>
-                <keyMap>
-                    <region left="204" top="54" width="36" height="18" update="true"/>
-                    <eventInfo>
-                        <keyCode>0</keyCode>
-                        <keyName>Rotary_Right</keyName>
-                    </eventInfo>
-                    <tooltip>Rotary Right</tooltip>
-                </keyMap>
             </keyMapList>
         </rotation>
         <rotation name="Landscape">
             <display id="0">
                 <region left="92" top="46" width="360" height="360"/>
                 <maskImage>mask.png</maskImage>
+                <rotaryImage>rotary_default_L90.png</rotaryImage>
             </display>
             <imageList>
                 <mainImage>default_L90.png</mainImage>
@@ -57,28 +43,13 @@
                     </eventInfo>
                     <tooltip>Power</tooltip>
                 </keyMap>
-                <keyMap>
-                    <region left="54" top="232" width="18" height="36" update="true"/>
-                    <eventInfo>
-                        <keyCode>0</keyCode>
-                        <keyName>Rotary_Left</keyName>
-                    </eventInfo>
-                    <tooltip>Rotary Left</tooltip>
-                </keyMap>
-                <keyMap>
-                    <region left="54" top="184" width="18" height="36" update="true"/>
-                    <eventInfo>
-                        <keyCode>0</keyCode>
-                        <keyName>Rotary_Right</keyName>
-                    </eventInfo>
-                    <tooltip>Rotary Right</tooltip>
-                </keyMap>
             </keyMapList>
         </rotation>
         <rotation name="Reverse Portrait">
             <display id="0">
                 <region left="46" top="92" width="360" height="360"/>
                 <maskImage>mask.png</maskImage>
+                <rotaryImage>rotary_default_180.png</rotaryImage>
             </display>
             <imageList>
                 <mainImage>default_180.png</mainImage>
@@ -93,28 +64,13 @@
                     </eventInfo>
                     <tooltip>Power</tooltip>
                 </keyMap>
-                <keyMap>
-                    <region left="232" top="472" width="36" height="18" update="true"/>
-                    <eventInfo>
-                        <keyCode>0</keyCode>
-                        <keyName>Rotary_Left</keyName>
-                    </eventInfo>
-                    <tooltip>Rotary Left</tooltip>
-                </keyMap>
-                <keyMap>
-                    <region left="184" top="472" width="36" height="18" update="true"/>
-                    <eventInfo>
-                        <keyCode>0</keyCode>
-                        <keyName>Rotary_Right</keyName>
-                    </eventInfo>
-                    <tooltip>Rotary Right</tooltip>
-                </keyMap>
             </keyMapList>
         </rotation>
         <rotation name="Reverse Landscape">
             <display id="0">
                 <region left="92" top="18" width="360" height="360"/>
                 <maskImage>mask.png</maskImage>
+                <rotaryImage>rotary_default_R90.png</rotaryImage>
             </display>
             <imageList>
                 <mainImage>default_R90.png</mainImage>
@@ -128,22 +84,6 @@
                         <keyName>Power</keyName>
                     </eventInfo>
                     <tooltip>Power</tooltip>
-                </keyMap>
-                <keyMap>
-                    <region left="472" top="156" width="18" height="36" update="true"/>
-                    <eventInfo>
-                        <keyCode>0</keyCode>
-                        <keyName>Rotary_Left</keyName>
-                    </eventInfo>
-                    <tooltip>Rotary Left</tooltip>
-                </keyMap>
-                <keyMap>
-                    <region left="472" top="204" width="18" height="36" update="true"/>
-                    <eventInfo>
-                        <keyCode>0</keyCode>
-                        <keyName>Rotary_Right</keyName>
-                    </eventInfo>
-                    <tooltip>Rotary Right</tooltip>
                 </keyMap>
             </keyMapList>
         </rotation>
