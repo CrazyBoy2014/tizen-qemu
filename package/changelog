@@ -1,3 +1,6 @@
+* 2.0.16
+- build: add libgnutls and change loader path of it on Mac OS X
+== Alice Liu <alice.liu@samsung.com> 2014-12-26
 * 2.0.15
 - Merge branch 'tizen_next_qemu_2.2' into tizen_next
 == SeokYeon Hwang <syeon.hwang@samsung.com> 2014-12-22
