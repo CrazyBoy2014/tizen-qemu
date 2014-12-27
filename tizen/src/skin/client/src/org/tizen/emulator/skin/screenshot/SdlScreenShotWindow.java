@@ -58,7 +58,8 @@ public class SdlScreenShotWindow extends ScreenShotDialog {
 		this.palette = palette;
 	}
 
-	protected void capture() throws ScreenShotException {
+	@Override
+	protected void capture(ImageData maskData) throws ScreenShotException {
 		logger.info("screenshot capture");
 
 		DataTranfer dataTranfer = skin.communicator.sendDataToQEMU(
@@ -75,7 +76,11 @@ public class SdlScreenShotWindow extends ScreenShotDialog {
 			imageData = getRotateImageData(imageData);
 
 			Image tempImage = imageShot;
-			imageShot = new Image(Display.getDefault(), imageData);
+			if (maskData != null) {
+				imageShot = new Image(Display.getDefault(), imageData, maskData);
+			} else {
+				imageShot = new Image(Display.getDefault(), imageData);
+			}
 
 			if (tempImage != null) {
 				tempImage.dispose();
