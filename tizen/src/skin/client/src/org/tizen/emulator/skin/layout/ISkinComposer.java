@@ -30,11 +30,12 @@ package org.tizen.emulator.skin.layout;
 
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Canvas;
+import org.tizen.emulator.skin.DisplayCanvas;
 
 public interface ISkinComposer {
-	public abstract Canvas compose(int style);
+	public abstract DisplayCanvas compose(int style);
 
-	public abstract void composeInternal(Canvas lcdCanvas,
+	public abstract void composeInternal(DisplayCanvas DisplayCanvas,
 			int x, int y, int scale, short rotationId);
 
 	public abstract void arrangeSkin(int scale, short rotationId);

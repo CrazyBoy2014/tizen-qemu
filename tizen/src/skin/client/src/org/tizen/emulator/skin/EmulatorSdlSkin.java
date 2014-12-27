@@ -99,9 +99,9 @@ public class EmulatorSdlSkin extends EmulatorSkin {
 		/* org.eclipse.swt.widgets.Widget */
 		if (SwtUtil.isLinuxPlatform()) {
 			try {
-				Field field = lcdCanvas.getClass().getField("embeddedHandle");
-				windowHandleId = field.getLong(lcdCanvas);
-				logger.info("lcdCanvas.embeddedHandle:" + windowHandleId);
+				Field field = displayCanvas.getClass().getField("embeddedHandle");
+				windowHandleId = field.getLong(displayCanvas);
+				logger.info("displayCanvas.embeddedHandle:" + windowHandleId);
 			} catch (IllegalArgumentException e) {
 				logger.log(Level.SEVERE, e.getMessage(), e);
 				shutdown();
@@ -117,9 +117,9 @@ public class EmulatorSdlSkin extends EmulatorSkin {
 			}
 		} else if (SwtUtil.isWindowsPlatform()) {
 			try {
-				Field field = lcdCanvas.getClass().getField("handle");
-				windowHandleId = field.getLong(lcdCanvas);
-				logger.info("lcdCanvas.handle:" + windowHandleId);
+				Field field = displayCanvas.getClass().getField("handle");
+				windowHandleId = field.getLong(displayCanvas);
+				logger.info("displayCanvas.handle:" + windowHandleId);
 			} catch (IllegalArgumentException e) {
 				logger.log(Level.SEVERE, e.getMessage(), e);
 				shutdown();
