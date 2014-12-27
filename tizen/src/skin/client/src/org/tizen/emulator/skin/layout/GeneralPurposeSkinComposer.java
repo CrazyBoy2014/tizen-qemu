@@ -47,6 +47,7 @@ import org.eclipse.swt.graphics.Region;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.tizen.emulator.skin.DisplayCanvas;
 import org.tizen.emulator.skin.EmulatorSkin;
 import org.tizen.emulator.skin.EmulatorSkinMain;
 import org.tizen.emulator.skin.config.EmulatorConfig;
@@ -77,7 +78,7 @@ public class GeneralPurposeSkinComposer implements ISkinComposer {
 	private EmulatorConfig config;
 	private EmulatorSkin skin;
 	private Shell shell;
-	private Canvas displayCanvas;
+	private DisplayCanvas displayCanvas;
 	private Color backgroundColor;
 	private CustomButton toggleButton;
 	private ColorTag pairTag;
@@ -115,10 +116,10 @@ public class GeneralPurposeSkinComposer implements ISkinComposer {
 	}
 
 	@Override
-	public Canvas compose(int style) {
+	public DisplayCanvas compose(int style) {
 		shell.setBackground(backgroundColor);
 
-		displayCanvas = new Canvas(shell, style);
+		displayCanvas = new DisplayCanvas(shell, style);
 
 		int x = config.getValidWindowX();
 		int y = config.getValidWindowY();
@@ -133,7 +134,7 @@ public class GeneralPurposeSkinComposer implements ISkinComposer {
 	}
 
 	@Override
-	public void composeInternal(Canvas displayCanvas,
+	public void composeInternal(DisplayCanvas displayCanvas,
 			final int x, final int y, int scale, short rotationId) {
 		shell.setLocation(x, y);
 

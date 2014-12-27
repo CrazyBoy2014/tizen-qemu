@@ -141,8 +141,8 @@ public class EmulatorShmSkin extends EmulatorSkin {
 			this.runnable = new Runnable() {
 				@Override
 				public void run() {
-					if (lcdCanvas.isDisposed() == false) {
-						lcdCanvas.redraw();
+					if (displayCanvas.isDisposed() == false) {
+						displayCanvas.redraw();
 					}
 				}
 			};
@@ -311,15 +311,15 @@ public class EmulatorShmSkin extends EmulatorSkin {
 				currentState.getCurrentResolutionWidth(),
 				currentState.getCurrentResolutionHeight());
 
-		lcdCanvas.addPaintListener(new PaintListener() {
+		displayCanvas.addPaintListener(new PaintListener() {
 			public void paintControl(PaintEvent e) {
 				/* e.gc.setAdvanced(true);
 				if (!e.gc.getAdvanced()) {
 					logger.info("Advanced graphics not supported");
 				} */
 
-				final int screen_width = lcdCanvas.getSize().x;
-				final int screen_height = lcdCanvas.getSize().y;
+				final int screen_width = displayCanvas.getSize().x;
+				final int screen_height = displayCanvas.getSize().y;
 
 				/* blank guide */
 				if (imageCover != null) {
@@ -413,7 +413,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 			public void run() {
 				imageCover = image;
 
-				lcdCanvas.redraw();
+				displayCanvas.redraw();
 			}
 		});
 	}
@@ -474,13 +474,13 @@ public class EmulatorShmSkin extends EmulatorSkin {
 			finger.maruFingerProcessing1(eventType,
 					e.x, e.y, geometry[0], geometry[1]);
 
-			lcdCanvas.redraw();
+			displayCanvas.redraw();
 			return;
 		} else if (finger.getMultiTouchEnable() == 2) {
 			finger.maruFingerProcessing2(eventType,
 					e.x, e.y, geometry[0], geometry[1]);
 
-			lcdCanvas.redraw();
+			displayCanvas.redraw();
 			return;
 		}
 
@@ -510,14 +510,14 @@ public class EmulatorShmSkin extends EmulatorSkin {
 			finger.maruFingerProcessing1(MouseEventType.RELEASE.value(),
 					e.x, e.y, geometry[0], geometry[1]);
 
-			lcdCanvas.redraw();
+			displayCanvas.redraw();
 			return;
 		} else if (finger.getMultiTouchEnable() == 2) {
 			logger.info("maruFingerProcessing 2");
 			finger.maruFingerProcessing2(MouseEventType.RELEASE.value(),
 					e.x, e.y, geometry[0], geometry[1]);
 
-			lcdCanvas.redraw();
+			displayCanvas.redraw();
 			return;
 		}
 
@@ -549,14 +549,14 @@ public class EmulatorShmSkin extends EmulatorSkin {
 			finger.maruFingerProcessing1(MouseEventType.PRESS.value(),
 					e.x, e.y, geometry[0], geometry[1]);
 
-			lcdCanvas.redraw();
+			displayCanvas.redraw();
 			return;
 		} else if (finger.getMultiTouchEnable() == 2) {
 			logger.info("maruFingerProcessing 2");
 			finger.maruFingerProcessing2(MouseEventType.PRESS.value(),
 					e.x, e.y, geometry[0], geometry[1]);
 
-			lcdCanvas.redraw();
+			displayCanvas.redraw();
 			return;
 		}
 

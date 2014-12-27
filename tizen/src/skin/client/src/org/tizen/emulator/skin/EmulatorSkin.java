@@ -65,7 +65,6 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.graphics.Region;
 import org.eclipse.swt.graphics.Transform;
-import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Listener;
@@ -146,7 +145,7 @@ public class EmulatorSkin {
 	public EmulatorConfig config;
 	protected Shell shell;
 	protected ImageRegistry imageRegistry;
-	protected Canvas lcdCanvas;
+	protected DisplayCanvas displayCanvas;
 	private int displayCanvasStyle;
 	public Transform displayTransform;
 	public SkinInformation skinInfo;
@@ -275,13 +274,13 @@ public class EmulatorSkin {
 			skinComposer = new GeneralPurposeSkinComposer(config, this);
 		}
 
-		lcdCanvas = skinComposer.compose(displayCanvasStyle);
+		displayCanvas = skinComposer.compose(displayCanvasStyle);
 
 		/* */
 		//TODO: move
 		if (config.getArgBoolean(ArgsConstants.INPUT_MOUSE, false) == true) {
-			prev_x = lcdCanvas.getSize().x / 2;
-			prev_y = lcdCanvas.getSize().y / 2;
+			prev_x = displayCanvas.getSize().x / 2;
+			prev_y = displayCanvas.getSize().y / 2;
 			logger.info("prev_x : " + prev_x + " prev_y : " + prev_y);
 			isDisplayOn = false;
 		}
@@ -293,7 +292,7 @@ public class EmulatorSkin {
 		addMainWindowListeners();
 		addCanvasListeners();
 
-		lcdCanvas.setFocus();
+		displayCanvas.setFocus();
 
 		return 0;
 	}
@@ -324,6 +323,10 @@ public class EmulatorSkin {
 	/* getters */
 	public Shell getShell() {
 		return shell;
+	}
+
+	public DisplayCanvas getDisplayCanvas() {
+		return displayCanvas;
 	}
 
 	public EmulatorSkinState getEmulatorSkinState() {
@@ -652,7 +655,7 @@ public class EmulatorSkin {
 			public void mouseMove(MouseEvent e) {
 				if (true == isDisplayDragging) {
 					int eventType = MouseEventType.DRAG.value();
-					Point canvasSize = lcdCanvas.getSize();
+					Point canvasSize = displayCanvas.getSize();
 
 					if (e.x < 0) {
 						e.x = 0;
@@ -675,18 +678,18 @@ public class EmulatorSkin {
 					}
 
 					/* filtering for display mask */
-					Region displayRegion = lcdCanvas.getRegion();
+					Region displayRegion = displayCanvas.getRegion();
 					if (displayRegion != null &&
 							displayRegion.contains(e.x, e.y) == false) {
 						logger.info("out of range touch event : " + e.x + ", " + e.y);
 
-						int angle = SkinUtil.getAngleFromVector(lcdCanvas, e.x, e.y);
+						int angle = SkinUtil.getAngleFromVector(displayCanvas, e.x, e.y);
 						if (angle < 0) {
 							angle += 360;
 						}
 
-						final int displayCenterX = lcdCanvas.getSize().x / 2;
-						final int displayCenterY = lcdCanvas.getSize().y / 2;
+						final int displayCenterX = displayCanvas.getSize().x / 2;
+						final int displayCenterY = displayCanvas.getSize().y / 2;
 
 						if (angle >= 45 && angle < 135) { /* down side */
 							do {
@@ -729,7 +732,7 @@ public class EmulatorSkin {
 		int diff_y = e.y - prev_y;
 		int final_x = e.x;
 		int final_y = e.y;
-		Point canvasSize = lcdCanvas.getSize();
+		Point canvasSize = displayCanvas.getSize();
 
 		/* caculate maximum relative point */
 		if (final_x >= canvasSize.x) {
@@ -763,7 +766,7 @@ public class EmulatorSkin {
 					int eventType = MouseEventType.MOVE.value();
 
 					if (true == isDisplayDragging) {
-						Point canvasSize = lcdCanvas.getSize();
+						Point canvasSize = displayCanvas.getSize();
 						eventType = MouseEventType.DRAG.value();
 						if (e.x < 0) {
 							e.x = 0;
@@ -932,18 +935,18 @@ public class EmulatorSkin {
 				if (menu != null) {
 					keyForceRelease(false);
 
-					lcdCanvas.setMenu(menu);
+					displayCanvas.setMenu(menu);
 					menu.setVisible(true);
 
 					e.doit = false;
 				} else {
-					lcdCanvas.setMenu(null);
+					displayCanvas.setMenu(null);
 				}
 			}
 		};
 
 		/* remove 'input method' menu item (avoid bug) */
-		lcdCanvas.addMenuDetectListener(canvasMenuDetectListener);
+		displayCanvas.addMenuDetectListener(canvasMenuDetectListener);
 
 		/* focus */
 		canvasFocusListener = new FocusListener() {
@@ -961,7 +964,7 @@ public class EmulatorSkin {
 			}
 		};
 
-		lcdCanvas.addFocusListener(canvasFocusListener);
+		displayCanvas.addFocusListener(canvasFocusListener);
 
 		/* host mouse event */
 		if (config.getArgBoolean(ArgsConstants.INPUT_MOUSE, false) == true) {
@@ -970,15 +973,15 @@ public class EmulatorSkin {
 			canvasMouseListener = makeDisplayMouseClickListener();
 
 			canvasMouseWheelListener = makeDisplayMouseWheelListener();
-			lcdCanvas.addMouseWheelListener(canvasMouseWheelListener);
+			displayCanvas.addMouseWheelListener(canvasMouseWheelListener);
 		} else {
 			/* mapping to virtual touch screen */
 			canvasMouseMoveListener = makeDisplayTouchMoveListener();
 			canvasMouseListener = makeDisplayTouchClickListener();
 		}
 
-		lcdCanvas.addMouseMoveListener(canvasMouseMoveListener);
-		lcdCanvas.addMouseListener(canvasMouseListener);
+		displayCanvas.addMouseMoveListener(canvasMouseMoveListener);
+		displayCanvas.addMouseListener(canvasMouseListener);
 
 		/* host keyboard event */
 		canvasKeyListener = new KeyListener() {
@@ -1173,7 +1176,7 @@ public class EmulatorSkin {
 			}
 		};
 
-		lcdCanvas.addKeyListener(canvasKeyListener);
+		displayCanvas.addKeyListener(canvasKeyListener);
 	}
 
 	/* for display */
@@ -1290,27 +1293,27 @@ public class EmulatorSkin {
 
 	private void removeCanvasListeners() {
 		if (null != canvasMouseMoveListener) {
-			lcdCanvas.removeMouseMoveListener(canvasMouseMoveListener);
+			displayCanvas.removeMouseMoveListener(canvasMouseMoveListener);
 		}
 
 		if (null != canvasMouseListener) {
-			lcdCanvas.removeMouseListener(canvasMouseListener);
+			displayCanvas.removeMouseListener(canvasMouseListener);
 		}
 
 		if (null != canvasKeyListener) {
-			lcdCanvas.removeKeyListener(canvasKeyListener);
+			displayCanvas.removeKeyListener(canvasKeyListener);
 		}
 
 		if (null != canvasMenuDetectListener) {
-			lcdCanvas.removeMenuDetectListener(canvasMenuDetectListener);
+			displayCanvas.removeMenuDetectListener(canvasMenuDetectListener);
 		}
 
 		if (null != canvasFocusListener) {
-			lcdCanvas.removeFocusListener(canvasFocusListener);
+			displayCanvas.removeFocusListener(canvasFocusListener);
 		}
 
 		if (null != canvasMouseWheelListener) {
-			lcdCanvas.removeMouseWheelListener(canvasMouseWheelListener);
+			displayCanvas.removeMouseWheelListener(canvasMouseWheelListener);
 		}
 	}
 
@@ -1333,24 +1336,22 @@ public class EmulatorSkin {
 			displayTransform.dispose();
 		}
 
-		displayTransform = new Transform(lcdCanvas.getDisplay());
+		displayTransform = new Transform(displayCanvas.getDisplay());
 
 		short rotationId = currentState.getCurrentRotationId();
 		displayTransform.rotate(SkinRotations.getAngle(rotationId));
 
 		if (rotationId == SkinRotations.LANDSCAPE_ID) {
 			/* landscape */
-			displayTransform.translate(
-					lcdCanvas.getSize().y * -1, 0);
+			displayTransform.translate(displayCanvas.getSize().y * -1, 0);
 		} else if (rotationId == SkinRotations.REVERSE_PORTRAIT_ID) {
 			/* reverse-portrait */
 			displayTransform.translate(
-					lcdCanvas.getSize().x * -1,
-					lcdCanvas.getSize().y * -1);
+					displayCanvas.getSize().x * -1,
+					displayCanvas.getSize().y * -1);
 		} else if (rotationId == SkinRotations.REVERSE_LANDSCAPE_ID) {
 			/* reverse-landscape */
-			displayTransform.translate(
-					0, lcdCanvas.getSize().x * -1);
+			displayTransform.translate(0, displayCanvas.getSize().x * -1);
 		}
 	}
 
