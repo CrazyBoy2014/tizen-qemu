@@ -48,6 +48,7 @@ import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.graphics.Region;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Shell;
+import org.tizen.emulator.skin.DisplayCanvas;
 import org.tizen.emulator.skin.EmulatorSkin;
 import org.tizen.emulator.skin.EmulatorSkinMain;
 import org.tizen.emulator.skin.comm.ICommunicator.KeyEventType;
@@ -78,7 +79,7 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 	protected EmulatorConfig config;
 	protected EmulatorSkin skin;
 	protected Shell shell;
-	protected Canvas lcdCanvas;
+	protected DisplayCanvas displayCanvas;
 	protected EmulatorSkinState currentState;
 	protected SocketCommunicator communicator;
 
@@ -107,24 +108,24 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 	}
 
 	@Override
-	public Canvas compose(int style) {
-		lcdCanvas = new Canvas(shell, style);
-		lcdCanvas.setBackground(shell.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+	public DisplayCanvas compose(int style) {
+		displayCanvas = new DisplayCanvas(shell, style);
+		displayCanvas.setBackground(shell.getDisplay().getSystemColor(SWT.COLOR_BLACK));
 
 		int x = config.getValidWindowX();
 		int y = config.getValidWindowY();
 		int scale = currentState.getCurrentScale();
 		short rotationId = currentState.getCurrentRotationId();
 
-		composeInternal(lcdCanvas, x, y, scale, rotationId);
+		composeInternal(displayCanvas, x, y, scale, rotationId);
 		logger.info("resolution : " + currentState.getCurrentResolution() +
 				", scale : " + scale);
 
-		return lcdCanvas;
+		return displayCanvas;
 	}
 
 	@Override
-	public void composeInternal(Canvas lcdCanvas,
+	public void composeInternal(DisplayCanvas displayCanvas,
 			int x, int y, int scale, short rotationId) {
 		shell.setLocation(x, y);
 
@@ -132,7 +133,7 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 		String emulatorName = SkinUtil.makeEmulatorName(config);
 		shell.setText(SkinUtil.EMULATOR_PREFIX + " - " + emulatorName);
 
-		lcdCanvas.setBackground(
+		displayCanvas.setBackground(
 				shell.getDisplay().getSystemColor(SWT.COLOR_BLACK));
 
 		shell.setImage(skin.getImageRegistry().getIcon(
@@ -182,7 +183,7 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 		//TODO: eject the calculation from UI thread
 
 		/* calculate display bounds */
-		Rectangle displayBounds = adjustDisplayGeometry(lcdCanvas,
+		Rectangle displayBounds = adjustDisplayGeometry(displayCanvas,
 				currentState.getCurrentResolutionWidth(),
 				currentState.getCurrentResolutionHeight(), scale, rotationId);
 
@@ -199,15 +200,17 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 
 		Image mask = imageRegistry.getSkinImage(rotationId, SkinImageType.DISPLAY_MASK_IMAGE);
 		if (mask != null) {
+			displayCanvas.setMaskImage(mask);
+
 			logger.info("display masking");
 
 			mask = SkinUtil.createScaledImage(
 					shell.getDisplay(), mask, rotationId, scale);
-			lcdCanvas.setRegion(SkinUtil.getTrimmedRegion(mask));
+			displayCanvas.setRegion(SkinUtil.getTrimmedRegion(mask));
 
 			mask.dispose();
 		} else {
-			lcdCanvas.setRegion(null);
+			displayCanvas.setRegion(null);
 		}
 
 		/* make profile skin */
@@ -251,7 +254,7 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 
 		/* arrange the display */
 		if (SwtUtil.isMacPlatform() == true) {
-			lcdCanvas.setBounds(currentState.getDisplayBounds());
+			displayCanvas.setBounds(currentState.getDisplayBounds());
 		}
 
 		/* arrange the progress bar */
@@ -367,7 +370,7 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 					logger.info("shell transform was changed");
 
 					if (SwtUtil.isMacPlatform() == false) {
-						lcdCanvas.setBounds(currentState.getDisplayBounds());
+						displayCanvas.setBounds(currentState.getDisplayBounds());
 					}
 
 					skin.setSuitableTransform();

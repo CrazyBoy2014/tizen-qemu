@@ -79,7 +79,7 @@ public class ProfileRotarySkinComposer extends ProfileSpecificSkinComposer {
 
 					/* make rotary region */
 					Region rotaryRegion = SkinUtil.getTrimmedRegion(rotaryImage);
-					Region displayRegion = lcdCanvas.getRegion();
+					Region displayRegion = displayCanvas.getRegion();
 					displayRegion.translate(offsetX, offsetY);
 					rotaryRegion.subtract(displayRegion);
 					displayRegion.translate(-offsetX, -offsetY);
