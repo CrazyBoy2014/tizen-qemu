@@ -353,7 +353,12 @@ public class ScreenShotDialog {
 	}
 
 	private void clickShutter() throws ScreenShotException {
-		capture();
+		Image maskImage = skin.getDisplayCanvas().getMaskImage();
+		if (maskImage != null) {
+			capture(SkinUtil.getMaskDataForImage(shell.getDisplay(), maskImage));
+		} else {
+			capture(null);
+		}
 
 		shell.getDisplay().asyncExec(new Runnable() {
 			@Override
@@ -363,7 +368,7 @@ public class ScreenShotDialog {
 		});
 	}
 
-	protected void capture() throws ScreenShotException {
+	protected void capture(ImageData maskData) throws ScreenShotException {
 		/* abstract */
 	}
 
