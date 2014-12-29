@@ -40,6 +40,7 @@
 #include "maru_virtio_power.h"
 #include "maru_virtio_nfc.h"
 #include "maru_virtio_vmodem.h"
+#include "maru_virtio_rotary.h"
 
 typedef struct VirtIOTouchscreenPCI VirtIOTouchscreenPCI;
 typedef struct VirtIOEVDIPCI VirtIOEVDIPCI;
@@ -51,6 +52,7 @@ typedef struct VirtIONFCPCI VirtIONFCPCI;
 typedef struct VirtIOPOWERPCI VirtIOPOWERPCI;
 typedef struct VirtIOJACKPCI VirtIOJACKPCI;
 typedef struct VirtIOVModemPCI VirtIOVModemPCI;
+typedef struct VirtIORotaryPCI VirtIORotaryPCI;
 
 /*
  * virtio-touchscreen-pci: This extends VirtioPCIProxy.
@@ -167,6 +169,17 @@ struct VirtIOPOWERPCI {
 struct VirtIOVModemPCI {
     VirtIOPCIProxy parent_obj;
     VirtIOVModem vdev;
+};
+
+/*
+ * virtio-rotary-pci: This extends VirtioPCIProxy.
+ */
+#define TYPE_VIRTIO_ROTARY_PCI "virtio-rotary-pci"
+#define VIRTIO_ROTARY_PCI(obj) \
+        OBJECT_CHECK(VirtIORotaryPCI, (obj), TYPE_VIRTIO_ROTARY_PCI)
+struct VirtIORotaryPCI {
+    VirtIOPCIProxy parent_obj;
+    VirtIORotary vdev;
 };
 
 
@@ -612,6 +625,47 @@ static TypeInfo virtio_vmodem_pci_info = {
     .class_init    = virtio_vmodem_pci_class_init,
 };
 
+/* virtio-rotary-pci */
+
+static int virtio_rotary_pci_init(VirtIOPCIProxy *vpci_dev)
+{
+    VirtIORotaryPCI *dev = VIRTIO_ROTARY_PCI(vpci_dev);
+    DeviceState *vdev = DEVICE(&dev->vdev);
+
+    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
+    if (qdev_init(vdev) < 0) {
+        return -1;
+    }
+    return 0;
+}
+
+static void virtio_rotary_pci_class_init(ObjectClass *klass, void *data)
+{
+    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
+    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
+
+    k->init = virtio_rotary_pci_init;
+    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_ROTARY;
+    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
+    pcidev_k->class_id = PCI_CLASS_OTHERS;
+}
+
+static void virtio_rotary_pci_instance_init(Object *obj)
+{
+    VirtIORotaryPCI *dev = VIRTIO_ROTARY_PCI(obj);
+    object_initialize(&dev->vdev, sizeof(dev->vdev), TYPE_VIRTIO_ROTARY);
+    object_property_add_child(obj, "virtio-backend", OBJECT(&dev->vdev), NULL);
+}
+
+static TypeInfo virtio_rotary_pci_info = {
+    .name          = TYPE_VIRTIO_ROTARY_PCI,
+    .parent        = TYPE_VIRTIO_PCI,
+    .instance_size = sizeof(VirtIORotaryPCI),
+    .instance_init = virtio_rotary_pci_instance_init,
+    .class_init    = virtio_rotary_pci_class_init,
+};
+
 static void maru_virtio_pci_register_types(void)
 {
     type_register_static(&virtio_evdi_pci_info);
@@ -624,6 +678,7 @@ static void maru_virtio_pci_register_types(void)
     type_register_static(&virtio_jack_pci_info);
     type_register_static(&virtio_power_pci_info);
     type_register_static(&virtio_vmodem_pci_info);
+    type_register_static(&virtio_rotary_pci_info);
 }
 
 type_init(maru_virtio_pci_register_types)

@@ -52,6 +52,7 @@
 #include "util/maru_device_hotplug.h"
 #include "ecs/ecs.h"
 #include "hw/virtio/maru_virtio_evdi.h"
+#include "hw/virtio/maru_virtio_rotary.h"
 
 #ifdef CONFIG_HAX
 #include "target-i386/hax-i386.h"
@@ -677,4 +678,10 @@ static void send_shutdown_to_emuld(void)
     }
 
     g_free(sndbuf);
+}
+
+void do_rotary_event(int32_t delta, int32_t type)
+{
+    TRACE("rotaty event: delta(%d), type(%d)\n", delta, type);
+    maru_rotary_event(delta, type);
 }

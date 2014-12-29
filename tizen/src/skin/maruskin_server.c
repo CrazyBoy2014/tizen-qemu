@@ -1130,8 +1130,9 @@ static void* run_skin_server(void* args)
                     event_type = ntohl(event_type);
                     delta = ntohl(delta);
 
-                    // TODO:
-                    INFO("rotary event : %d\n", delta);
+                    TRACE("rotary event: delta(%d), event_type(%d)\n",
+                            delta, event_type);
+                    do_rotary_event(delta, event_type);
 
                     break;
                 }
