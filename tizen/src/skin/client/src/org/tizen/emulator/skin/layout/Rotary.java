@@ -78,7 +78,7 @@ public class Rotary extends Canvas {
 
 		addListeners();
 
-		setBackground(parent.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+		setBackground(parent.getDisplay().getSystemColor(SWT.COLOR_GRAY));
 	}
 
 	public Image getImage() {
