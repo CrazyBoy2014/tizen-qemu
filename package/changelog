@@ -1,3 +1,8 @@
+* 2.1.0
+- added wearable-360x360-1btn skin
+- added rotary widget
+- added display masking
+== GiWoong Kim <giwoong.kim@samsung.com> 2014-12-29
 * 2.0.39
 - Check-gl: Modified install script.(Added handling CLI case)
 - eventcast: modified data format for light sensor. 
