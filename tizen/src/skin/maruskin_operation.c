@@ -185,6 +185,7 @@ void do_mouse_event(int button_type, int event_type,
     }
 }
 
+#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
 static void multitouch_toggle_key_checking(int event_type,
     int keycode, int state_mask, int key_location)
 {
@@ -248,6 +249,7 @@ static void multitouch_toggle_key_checking(int event_type,
         }
     }
 }
+#endif
 
 void do_keyboard_key_event(int event_type,
     int keycode, int state_mask, int key_location)
