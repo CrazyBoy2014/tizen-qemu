@@ -72,4 +72,5 @@ void request_close(void);
 void shutdown_qemu_gracefully(void);
 int is_requested_shutdown_qemu_gracefully(void);
 
+void do_rotary_event(int32_t delta, int32_t type);
 #endif /* MARUSKIN_OPERATION_H_ */

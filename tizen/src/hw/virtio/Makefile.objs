@@ -9,3 +9,4 @@ obj-y += maru_virtio_nfc.o
 obj-y += maru_virtio_power.o
 obj-y += maru_virtio_sensor.o
 obj-y += maru_virtio_vmodem.o
+obj-y += maru_virtio_rotary.o

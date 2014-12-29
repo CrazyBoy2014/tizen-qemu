@@ -50,6 +50,7 @@
 /* Device ID 0x1000 through 0x103F inclusive is a virtio device */
 #define PCI_DEVICE_ID_VIRTIO_TOUCHSCREEN 0x101D
 #define PCI_DEVICE_ID_VIRTIO_KEYBOARD    0x1020
+#define PCI_DEVICE_ID_VIRTIO_ROTARY      0x1022
 #define PCI_DEVICE_ID_VIRTIO_ESM         0x1024
 #define PCI_DEVICE_ID_VIRTIO_HWKEY       0x1028
 #define PCI_DEVICE_ID_VIRTIO_EVDI        0x102C
@@ -98,5 +99,6 @@
 #define VIRTIO_ID_JACK          39
 #define VIRTIO_ID_POWER         40
 #define VIRTIO_ID_VMODEM        41
+#define VIRTIO_ID_ROTARY        42
 
 #endif /* MARU_DEVICE_IDS_H_ */
