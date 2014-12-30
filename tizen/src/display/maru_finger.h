@@ -62,14 +62,17 @@ typedef struct MultiTouchState {
 
 
 void init_multi_touch_state(void);
-void set_multi_touch_enable(int enable);
+void set_multi_touch_enable(int mode);
 int get_multi_touch_enable(void);
+int get_finger_cnt(void);
+int remove_finger_point_from_slot(int index);
 FingerPoint *get_finger_point_from_slot(int index);
 FingerPoint *get_finger_point_search(int x, int y);
 int add_finger_point(int origin_x, int origin_y, int x, int y);
 
 void maru_finger_processing_1(int touch_type, int origin_x, int origin_y, int x, int y);
 void maru_finger_processing_2(int touch_type, int origin_x, int origin_y, int x, int y);
+void maru_finger_processing_3(int touch_type, int origin_x, int origin_y, int x, int y);
 int rearrange_finger_points(int lcd_w, int lcd_h, double scale_factor, int rotaton_type);
 void clear_finger_slot(bool keep_enable);
 void cleanup_multi_touch_state(void);

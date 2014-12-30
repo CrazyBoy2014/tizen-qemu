@@ -124,13 +124,21 @@ void do_mouse_event(int button_type, int event_type,
 
 #if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
     /* multi-touch */
-    if (get_emul_multi_touch_state()->multitouch_enable == 1) {
+    if (get_multi_touch_enable() == 1) {
+        /* Ctrl or Shift */
         maru_finger_processing_1(event_type, origin_x, origin_y, x, y);
 
         maru_display_update();
         return;
-    } else if (get_emul_multi_touch_state()->multitouch_enable == 2) {
+    } else if (get_multi_touch_enable() == 2) {
+        /* Ctrl + Shift */
         maru_finger_processing_2(event_type, origin_x, origin_y, x, y);
+
+        maru_display_update();
+        return;
+    } else if (get_multi_touch_enable() == 3) {
+        /* Ctrl + Alt */
+        maru_finger_processing_3(event_type, origin_x, origin_y, x, y);
 
         maru_display_update();
         return;
@@ -193,11 +201,27 @@ static void multitouch_toggle_key_checking(int event_type,
     /* multi-touch checking */
     state_mask &= ~JAVA_KEYCODE_NO_FOCUS;
 
-    if ((keycode == JAVA_KEYCODE_BIT_SHIFT && state_mask == JAVA_KEYCODE_BIT_CTRL) ||
+    if ((keycode == JAVA_KEYCODE_BIT_CTRL && state_mask == JAVA_KEYCODE_BIT_ALT) ||
+            (keycode == JAVA_KEYCODE_BIT_ALT && state_mask == JAVA_KEYCODE_BIT_CTRL))
+    {
+        if (KEY_PRESSED == event_type) {
+            /* multi-touch mode 3 supports up to 2 fingers */
+            int i = get_finger_cnt();
+            for ( ; i > 2; i--) {
+                remove_finger_point_from_slot(i - 1);
+            }
+            maru_display_update();
+
+            set_multi_touch_enable(3);
+
+            INFO("enable multi-touch mode 3\n");
+        }
+    }
+    else if ((keycode == JAVA_KEYCODE_BIT_SHIFT && state_mask == JAVA_KEYCODE_BIT_CTRL) ||
         (keycode == JAVA_KEYCODE_BIT_CTRL && state_mask == JAVA_KEYCODE_BIT_SHIFT))
     {
         if (KEY_PRESSED == event_type) {
-            get_emul_multi_touch_state()->multitouch_enable = 2;
+            set_multi_touch_enable(2);
 
             /* Before the Emulator starts multi-touch processing,
              * add a first finger if user just switches on to the multi-touch mode
@@ -216,11 +240,10 @@ static void multitouch_toggle_key_checking(int event_type,
             INFO("enable multi-touch mode 2\n");
         }
     }
-    else if (keycode == JAVA_KEYCODE_BIT_CTRL ||
-        keycode == JAVA_KEYCODE_BIT_SHIFT)
+    else if (keycode == JAVA_KEYCODE_BIT_CTRL || keycode == JAVA_KEYCODE_BIT_SHIFT)
     {
         if (KEY_PRESSED == event_type) {
-            get_emul_multi_touch_state()->multitouch_enable = 1;
+            set_multi_touch_enable(1);
 
             /* Before the Emulator starts multi-touch processing,
              * add a first finger if user just switches on to the multi-touch mode
@@ -239,8 +262,24 @@ static void multitouch_toggle_key_checking(int event_type,
             INFO("enable multi-touch mode 1\n");
         } else if (KEY_RELEASED == event_type) {
             if (state_mask == (JAVA_KEYCODE_BIT_CTRL | JAVA_KEYCODE_BIT_SHIFT)) {
-                get_emul_multi_touch_state()->multitouch_enable = 1;
+                set_multi_touch_enable(1);
                 INFO("enable multi-touch mode 2->1\n");
+            } else {
+                clear_finger_slot(false);
+                INFO("disable multi-touch\n");
+            }
+
+            maru_display_update();
+        } else {
+            WARN("invalid event type : %d\n", event_type);
+        }
+    }
+    else if (keycode == JAVA_KEYCODE_BIT_ALT)
+    {
+        if (KEY_RELEASED == event_type) {
+            if (state_mask == (JAVA_KEYCODE_BIT_CTRL | JAVA_KEYCODE_BIT_ALT)) {
+                set_multi_touch_enable(1);
+                INFO("enable multi-touch mode 3->1\n");
             } else {
                 clear_finger_slot(false);
                 INFO("disable multi-touch\n");
@@ -257,7 +296,7 @@ void do_keyboard_key_event(int event_type,
 {
     int scancode = -1;
 
-    TRACE("Keyboard Key : event_type=%d, keycode=%d,"
+    TRACE("Keyboard Key : event_type=%d, keycode=%d, "
         "state_mask=%d, key_location=%d\n",
         event_type, keycode, state_mask, key_location);
 
