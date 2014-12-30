@@ -1,3 +1,11 @@
+* 2.1.2
+- added a rotary device
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2014-12-30
+* 2.1.1
+- added install scripts for wearable-360x360-1btn skin
+- remove warning for unused function for the touch device
+- define multitouch_toggle_key_checking function for the touch device
+== GiWoong Kim <giwoong.kim@samsung.com> 2014-12-29
 * 2.1.0
 - added wearable-360x360-1btn skin
 - added rotary widget
