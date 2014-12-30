@@ -161,6 +161,9 @@ static void sdl_fill_circle(SDL_Surface *surface, int cx, int cy, int radius, Ui
 
 /* ==================================================================================================== */
 
+static int _grab_finger_id = 0;
+#define QEMU_MOUSE_PRESSED 1
+#define QEMU_MOUSE_RELEASEED 0
 
 void init_multi_touch_state(void)
 {
@@ -230,12 +233,17 @@ void init_multi_touch_state(void)
     mts->finger_point_surface = (void *)point;
 }
 
+int get_finger_cnt(void)
+{
+    return get_emul_multi_touch_state()->finger_cnt;
+}
+
 int add_finger_point(int origin_x, int origin_y, int x, int y)
 {
     MultiTouchState *mts = get_emul_multi_touch_state();
 
     if (mts->finger_cnt == mts->finger_cnt_max) {
-        WARN("support multi-touch up to %d fingers\n", mts->finger_cnt_max);
+        WARN("supports up to %d fingers\n", mts->finger_cnt_max);
         return -1;
     }
 
@@ -247,7 +255,31 @@ int add_finger_point(int origin_x, int origin_y, int x, int y)
     mts->finger_slot[mts->finger_cnt - 1].x = x;
     mts->finger_slot[mts->finger_cnt - 1].y = y;
 
-    INFO("%d finger touching\n", mts->finger_cnt);
+    INFO("id %d finger touching\n", mts->finger_cnt);
+
+    return mts->finger_cnt;
+}
+
+int remove_finger_point_from_slot(int index)
+{
+    _grab_finger_id = 0;
+
+    MultiTouchState *mts = get_emul_multi_touch_state();
+
+    FingerPoint *finger = get_finger_point_from_slot(index);
+    if (finger != NULL) {
+        INFO("id %d finger releasing\n", finger->id);
+
+        if (finger->id > 0) {
+            virtio_touchscreen_event(finger->x, finger->y,
+                finger->id - 1, QEMU_MOUSE_RELEASEED);
+        }
+
+        finger->id = 0;
+        finger->origin_x = finger->origin_y = finger->x = finger->y = -1;
+
+        mts->finger_cnt--;
+    }
 
     return mts->finger_cnt;
 }
@@ -286,11 +318,6 @@ FingerPoint *get_finger_point_search(int x, int y)
 
     return NULL;
 }
-
-
-static int _grab_finger_id = 0;
-#define QEMU_MOUSE_PRESSED 1
-#define QEMU_MOUSE_RELEASEED 0
 
 void maru_finger_processing_1(
     int touch_type, int origin_x, int origin_y, int x, int y)
@@ -336,20 +363,22 @@ void maru_finger_processing_1(
         else if (mts->finger_cnt == mts->finger_cnt_max)
         { /* Let's assume that this event is last finger touch input */
 
-            finger = get_finger_point_from_slot(mts->finger_cnt_max - 1);
+            finger = get_finger_point_from_slot(mts->finger_cnt - 1);
             if (finger != NULL) {
-#if 1 /* send release event?? */
+#if 1 /* send release event */
                 virtio_touchscreen_event(finger->x, finger->y,
-                    mts->finger_cnt_max - 1, QEMU_MOUSE_RELEASEED);
+                    mts->finger_cnt - 1, QEMU_MOUSE_RELEASEED);
 #endif
 
+                /* update position */
                 finger->origin_x = origin_x;
                 finger->origin_y = origin_y;
                 finger->x = x;
                 finger->y = y;
                 if (finger->id != 0) {
+                    INFO("%d finger touching\n", finger->id);
                     virtio_touchscreen_event(x, y,
-                        mts->finger_cnt_max - 1, QEMU_MOUSE_PRESSED);
+                        mts->finger_cnt - 1, QEMU_MOUSE_PRESSED);
                 }
             }
         }
@@ -375,19 +404,19 @@ void maru_finger_processing_2(
         if (_grab_finger_id > 0) {
             finger = get_finger_point_from_slot(_grab_finger_id - 1);
             if (finger != NULL) {
-                int origin_distance_x = origin_x - finger->origin_x;
-                int origin_distance_y = origin_y - finger->origin_y;
-                int distance_x = x - finger->x;
-                int distance_y = y - finger->y;
-
-                int current_screen_w = get_emul_resolution_width();
-                int current_screen_h = get_emul_resolution_height();
-                int temp_finger_x, temp_finger_y;
+                const int origin_distance_x = origin_x - finger->origin_x;
+                const int origin_distance_y = origin_y - finger->origin_y;
+                const int distance_x = x - finger->x;
+                const int distance_y = y - finger->y;
 
                 int i = 0;
 
                 /* bounds checking */
-                for(i = 0; i < get_emul_multi_touch_state()->finger_cnt; i++) {
+                const int current_screen_w = get_emul_resolution_width();
+                const int current_screen_h = get_emul_resolution_height();
+                int temp_finger_x, temp_finger_y;
+
+                for (i = 0; i < get_emul_multi_touch_state()->finger_cnt; i++) {
                     finger = get_finger_point_from_slot(i);
                     if (finger == NULL) {
                         continue;
@@ -396,15 +425,16 @@ void maru_finger_processing_2(
                     temp_finger_x = finger->x + distance_x;
                     temp_finger_y = finger->y + distance_y;
 
-                    if (temp_finger_x > current_screen_w || temp_finger_x < 0
-                        || temp_finger_y > current_screen_h || temp_finger_y < 0) {
-                        TRACE("id %d finger is out of bounds (%d, %d)\n",
+                    if (temp_finger_x >= current_screen_w || temp_finger_x < 0
+                        || temp_finger_y >= current_screen_h || temp_finger_y < 0) {
+                        TRACE("id %d finger is out of bounds : (%d, %d)\n",
                             i + 1, temp_finger_x, temp_finger_y);
                         return;
                     }
                 }
 
-                for(i = 0; i < get_emul_multi_touch_state()->finger_cnt; i++) {
+                /* move */
+                for (i = 0; i < get_emul_multi_touch_state()->finger_cnt; i++) {
                     finger = get_finger_point_from_slot(i);
                     if (finger == NULL) {
                         continue;
@@ -418,13 +448,13 @@ void maru_finger_processing_2(
                     if (finger->id != 0) {
                         virtio_touchscreen_event(finger->x, finger->y,
                             i, QEMU_MOUSE_PRESSED);
-                        TRACE("id %d finger multi-touch dragging = (%d, %d)\n",
+                        TRACE("id %d finger multi-touch dragging : (%d, %d)\n",
                             i + 1, finger->x, finger->y);
                     }
-#ifdef _WIN32
-                    Sleep(2);
+#ifdef CONFIG_WIN32
+                    Sleep(1);
 #else
-                    usleep(2000);
+                    usleep(1000);
 #endif
 
                 }
@@ -450,18 +480,133 @@ void maru_finger_processing_2(
             TRACE("id %d finger is grabbed\n", _grab_finger_id);
         }
         else if (mts->finger_cnt == mts->finger_cnt_max)
-        { /* Let's assume that this event is last finger touch input */
-
+        {
             /* do nothing */
+            return;
         }
         else /* one more finger */
         {
-
-            add_finger_point(origin_x, origin_y, x, y) ;
-            virtio_touchscreen_event(x, y, mts->finger_cnt - 1, QEMU_MOUSE_PRESSED);
+            add_finger_point(origin_x, origin_y, x, y);
+            virtio_touchscreen_event(x, y,
+                mts->finger_cnt - 1, QEMU_MOUSE_PRESSED);
         }
 
     } else if (touch_type == MOUSE_UP) { /* released */
+        _grab_finger_id = 0;
+    }
+}
+
+void maru_finger_processing_3(
+    int touch_type, int origin_x, int origin_y, int x, int y)
+{
+    MultiTouchState *mts = get_emul_multi_touch_state();
+    FingerPoint *finger = NULL;
+
+    if (touch_type == MOUSE_DOWN || touch_type == MOUSE_DRAG) { /* pressed */
+        if (_grab_finger_id > 0 && _grab_finger_id <= 2) {
+            FingerPoint *finger1 = get_finger_point_from_slot(0);
+            FingerPoint *finger2 = get_finger_point_from_slot(1);
+            if (finger1 != NULL && finger2 != NULL) {
+                FingerPoint *co_finger = NULL;
+
+                if (_grab_finger_id == 2) {
+                    finger = finger2;
+                    co_finger = finger1;
+                } else {
+                    finger = finger1;
+                    co_finger = finger2;
+                }
+
+                const int origin_distance_x = origin_x - finger->origin_x;
+                const int origin_distance_y = origin_y - finger->origin_y;
+                const int distance_x = x - finger->x;
+                const int distance_y = y - finger->y;
+
+                /* bounds checking */
+                if ((co_finger->x - distance_x) >= get_emul_resolution_width() ||
+                    (co_finger->x - distance_x) < 0 ||
+                    (co_finger->y - distance_y) >= get_emul_resolution_height() ||
+                    (co_finger->y - distance_y) < 0) {
+                    TRACE("id %d finger is out of bounds (%d, %d)\n",
+                        co_finger->id, co_finger->x - distance_x, co_finger->y - distance_y);
+                    return;
+                }
+
+                /* move */
+                finger->origin_x += origin_distance_x;
+                finger->origin_y += origin_distance_y;
+                finger->x += distance_x;
+                finger->y += distance_y;
+                if (finger->id != 0) {
+                    virtio_touchscreen_event(x, y,
+                        finger->id - 1, QEMU_MOUSE_PRESSED);
+                    TRACE("id %d finger multi-touch dragging : (%d, %d)\n",
+                        finger->id, x, y);
+                }
+
+                co_finger->origin_x -= origin_distance_x;
+                co_finger->origin_y -= origin_distance_y;
+                co_finger->x -= distance_x;
+                co_finger->y -= distance_y;
+                if (co_finger->id != 0) {
+                    virtio_touchscreen_event(x, y,
+                        co_finger->id - 1, QEMU_MOUSE_PRESSED);
+                    TRACE("id %d finger multi-touch dragging : (%d, %d)\n",
+                        co_finger->id, x, y);
+                }
+
+                return;
+            }
+        }
+
+        if (mts->finger_cnt == 0)
+        { /* first finger touch input */
+
+            if (add_finger_point(origin_x, origin_y, x, y) == -1) {
+                return;
+            }
+
+            virtio_touchscreen_event(x, y, 0, QEMU_MOUSE_PRESSED);
+        }
+        else if ((finger = get_finger_point_search(x, y)) != NULL)
+        { /* check the position of previous touch event */
+
+            /* finger point is selected */
+            _grab_finger_id = finger->id;
+            INFO("id %d finger is grabbed\n", _grab_finger_id);
+        }
+        else if (mts->finger_cnt >= 2) /* supports up to 2 fingers */
+        { /* Let's assume that this event is last finger touch input */
+
+            finger = get_finger_point_from_slot(1);
+            if (finger != NULL) {
+#if 1 /* send release event */
+                virtio_touchscreen_event(finger->x, finger->y,
+                    1, QEMU_MOUSE_RELEASEED);
+#endif
+
+                /* update position */
+                finger->origin_x = origin_x;
+                finger->origin_y = origin_y;
+                finger->x = x;
+                finger->y = y;
+                if (finger->id != 0) {
+                    INFO("id %d finger touching\n", finger->id);
+                    virtio_touchscreen_event(x, y, 1, QEMU_MOUSE_PRESSED);
+                }
+            };
+        }
+        else /* one more finger */
+        {
+            add_finger_point(origin_x, origin_y, x, y);
+            virtio_touchscreen_event(x, y,
+                mts->finger_cnt - 1, QEMU_MOUSE_PRESSED);
+        }
+
+    } else if (touch_type == MOUSE_UP) { /* released */
+        if (_grab_finger_id != 0) {
+            INFO("id %d finger releasing\n", _grab_finger_id);
+        }
         _grab_finger_id = 0;
     }
 }

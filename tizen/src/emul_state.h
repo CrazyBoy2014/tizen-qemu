@@ -210,7 +210,7 @@ bool get_sdb_connection(void);
 
 /* multi-touch */
 MultiTouchState *get_emul_multi_touch_state(void);
-void set_multi_touch_enable(int enable);
+void set_multi_touch_enable(int mode);
 int get_multi_touch_enable(void);
 
 #endif /* __EMUL_STATE_H__ */
