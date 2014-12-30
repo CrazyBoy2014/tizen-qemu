@@ -325,9 +325,9 @@ MultiTouchState *get_emul_multi_touch_state(void)
     return &(_emul_state.qemu_mts);
 }
 
-void set_multi_touch_enable(int enable)
+void set_multi_touch_enable(int mode)
 {
-    _emul_state.qemu_mts.multitouch_enable = enable;
+    _emul_state.qemu_mts.multitouch_enable = mode;
 }
 
 int get_multi_touch_enable(void)
