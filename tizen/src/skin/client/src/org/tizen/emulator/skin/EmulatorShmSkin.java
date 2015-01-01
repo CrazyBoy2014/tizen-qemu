@@ -102,9 +102,10 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	private Image imageCover;
 
 	private int maxTouchPoint;
-	private EmulatorFingers finger;
+	private EmulatorFingers fingers;
 	private int multiTouchKey;
-	private int multiTouchKeySub;
+	private int multiTouchKeySub1;
+	private int multiTouchKeySub2;
 
 	class BufferPainter extends Thread {
 		private Display display;
@@ -235,7 +236,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 		bufferPainter.stopRequest();
 
 		/* remove multi-touch finger points */
-		finger.cleanupMultiTouchState();
+		fingers.cleanupMultiTouchState();
 
 		super.skinFinalize();
 	}
@@ -244,15 +245,17 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	public StartData initSkin() {
 		initLayout();
 
-		finger = new EmulatorFingers(maxTouchPoint,
+		fingers = new EmulatorFingers(maxTouchPoint,
 				currentState, communicator, palette);
 
+		/* multi-touch toggle key */
 		if (SwtUtil.isMacPlatform() == true) {
 			multiTouchKey = SWT.COMMAND;
 		} else {
 			multiTouchKey = SWT.CTRL;
 		}
-		multiTouchKeySub = SWT.SHIFT;
+		multiTouchKeySub1 = SWT.SHIFT;
+		multiTouchKeySub2 = SWT.ALT;
 
 		initDisplay();
 
@@ -374,9 +377,9 @@ public class EmulatorShmSkin extends EmulatorSkin {
 					break;
 				}
 
-				if (finger != null && finger.getMultiTouchEnable() != 0) {
+				if (fingers != null && fingers.getMultiTouchEnable() != 0) {
 					/* draw points for multi-touch */
-					finger.drawFingerPoints(e.gc);
+					fingers.drawFingerPoints(e.gc);
 				}
 			}
 		});
@@ -397,8 +400,8 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	public void setSuitableTransform() {
 		super.setSuitableTransform();
 
-		if (finger != null) {
-			finger.rearrangeFingerPoints(
+		if (fingers != null) {
+			fingers.rearrangeFingerPoints(
 					currentState.getCurrentResolutionWidth(),
 					currentState.getCurrentResolutionHeight(),
 					currentState.getCurrentScale(),
@@ -469,15 +472,24 @@ public class EmulatorShmSkin extends EmulatorSkin {
 				currentState.getCurrentScale(),
 				currentState.getCurrentRotationId());
 
-		//eventType = MouseEventType.DRAG.value();
-		if (finger.getMultiTouchEnable() == 1) {
-			finger.maruFingerProcessing1(eventType,
+		/* multi-touch */
+		if (fingers.getMultiTouchEnable() == 1) {
+			/* Ctrl or Shift */
+			fingers.maruFingerProcessing1(eventType,
 					e.x, e.y, geometry[0], geometry[1]);
 
 			displayCanvas.redraw();
 			return;
-		} else if (finger.getMultiTouchEnable() == 2) {
-			finger.maruFingerProcessing2(eventType,
+		} else if (fingers.getMultiTouchEnable() == 2) {
+			/* Ctrl + Shift */
+			fingers.maruFingerProcessing2(eventType,
+					e.x, e.y, geometry[0], geometry[1]);
+
+			displayCanvas.redraw();
+			return;
+		} else if (fingers.getMultiTouchEnable() == 3) {
+			/* Ctrl + Alt */
+			fingers.maruFingerProcessing3(eventType,
 					e.x, e.y, geometry[0], geometry[1]);
 
 			displayCanvas.redraw();
@@ -505,16 +517,20 @@ public class EmulatorShmSkin extends EmulatorSkin {
 		pressingX = pressingY = -1;
 		pressingOriginX = pressingOriginY = -1;
 
-		if (finger.getMultiTouchEnable() == 1) {
-			logger.info("maruFingerProcessing 1");
-			finger.maruFingerProcessing1(MouseEventType.RELEASE.value(),
+		if (fingers.getMultiTouchEnable() == 1) {
+			fingers.maruFingerProcessing1(MouseEventType.RELEASE.value(),
 					e.x, e.y, geometry[0], geometry[1]);
 
 			displayCanvas.redraw();
 			return;
-		} else if (finger.getMultiTouchEnable() == 2) {
-			logger.info("maruFingerProcessing 2");
-			finger.maruFingerProcessing2(MouseEventType.RELEASE.value(),
+		} else if (fingers.getMultiTouchEnable() == 2) {
+			fingers.maruFingerProcessing2(MouseEventType.RELEASE.value(),
+					e.x, e.y, geometry[0], geometry[1]);
+
+			displayCanvas.redraw();
+			return;
+		} else if (fingers.getMultiTouchEnable() == 3) {
+			fingers.maruFingerProcessing3(MouseEventType.RELEASE.value(),
 					e.x, e.y, geometry[0], geometry[1]);
 
 			displayCanvas.redraw();
@@ -544,16 +560,20 @@ public class EmulatorShmSkin extends EmulatorSkin {
 		pressingOriginX = e.x;
 		pressingOriginY = e.y;
 
-		if (finger.getMultiTouchEnable() == 1) {
-			logger.info("maruFingerProcessing 1");
-			finger.maruFingerProcessing1(MouseEventType.PRESS.value(),
+		if (fingers.getMultiTouchEnable() == 1) {
+			fingers.maruFingerProcessing1(MouseEventType.PRESS.value(),
 					e.x, e.y, geometry[0], geometry[1]);
 
 			displayCanvas.redraw();
 			return;
-		} else if (finger.getMultiTouchEnable() == 2) {
-			logger.info("maruFingerProcessing 2");
-			finger.maruFingerProcessing2(MouseEventType.PRESS.value(),
+		} else if (fingers.getMultiTouchEnable() == 2) {
+			fingers.maruFingerProcessing2(MouseEventType.PRESS.value(),
+					e.x, e.y, geometry[0], geometry[1]);
+
+			displayCanvas.redraw();
+			return;
+		} else if (fingers.getMultiTouchEnable() == 3) {
+			fingers.maruFingerProcessing3(MouseEventType.PRESS.value(),
 					e.x, e.y, geometry[0], geometry[1]);
 
 			displayCanvas.redraw();
@@ -572,21 +592,30 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	@Override
 	protected void keyReleasedDelivery(int keyCode,
 			int stateMask, int keyLocation, boolean remove) {
-		if (finger.getMaxTouchPoint() > 1) {
-			/* check multi-touch */
-			if (keyCode == multiTouchKeySub || keyCode == multiTouchKey) {
-				int tempStateMask = stateMask & ~SWT.BUTTON1;
+		if (fingers.getMaxTouchPoint() > 1) {
+			final int tempStateMask = stateMask & ~SWT.BUTTON1;
 
-				if (tempStateMask == (multiTouchKeySub | multiTouchKey)) {
-					finger.setMultiTouchEnable(1);
-
-					logger.info("enable multi-touch = mode 1");
+			/* multi-touch checking */
+			if (keyCode == multiTouchKey || keyCode == multiTouchKeySub1) {
+				if (tempStateMask == (multiTouchKeySub1 | multiTouchKey)) {
+					fingers.setMultiTouchEnable(1);
+					logger.info("enable multi-touch mode 2->1");
 				} else {
-					finger.clearFingerSlot(false);
-					updateDisplay();
-
+					fingers.clearFingerSlot(false);
 					logger.info("disable multi-touch");
 				}
+
+				updateDisplay();
+			} else if (keyCode == multiTouchKeySub2) {
+				if (tempStateMask == (multiTouchKey | multiTouchKeySub2)) {
+					fingers.setMultiTouchEnable(1);
+					logger.info("enable multi-touch mode 3->1");
+				} else {
+					fingers.clearFingerSlot(false);
+					logger.info("disable multi-touch");
+				}
+
+				updateDisplay();
 			}
 		}
 
@@ -603,42 +632,69 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	@Override
 	protected void keyPressedDelivery(int keyCode,
 			int stateMask, int keyLocation, boolean add) {
-		if (finger.getMaxTouchPoint() > 1) {
+		if (fingers.getMaxTouchPoint() > 1) {
 		    /* multi-touch checking */
-			int tempStateMask = stateMask & ~SWT.BUTTON1;
+			final int tempStateMask = stateMask & ~SWT.BUTTON1;
 
-			if ((keyCode == multiTouchKeySub && (tempStateMask & multiTouchKey) != 0) ||
-					(keyCode == multiTouchKey && (tempStateMask & multiTouchKeySub) != 0))
+			if ((keyCode == multiTouchKey && tempStateMask == multiTouchKeySub2) ||
+					(keyCode == multiTouchKeySub2 && tempStateMask == multiTouchKey))
 			{
-				finger.setMultiTouchEnable(2);
+				/* multi-touch mode 3 supports up to 2 fingers */
+				int i = fingers.getFingerCnt();
+				for ( ; i > 2; i--) {
+					fingers.removeFingerPointFromSlot(i - 1);
+				}
+				updateDisplay();
 
-				/* add a finger before start the multi-touch processing
-				if already exist the pressed touch in display */
-				if (pressingX != -1 && pressingY != -1 &&
+				fingers.setMultiTouchEnable(3);
+
+				logger.info("enable multi-touch mode 3");
+			}
+			else if ((keyCode == multiTouchKey && tempStateMask == multiTouchKeySub1) ||
+					(keyCode == multiTouchKeySub1 && tempStateMask == multiTouchKey))
+			{
+				fingers.setMultiTouchEnable(2);
+
+				/* Before the Emulator starts multi-touch processing,
+				 * add a first finger if user just switches on to the multi-touch mode
+				 * while display dragging. */
+				if (fingers.getFingerCnt() == 0 && pressingX != -1 && pressingY != -1 &&
 						pressingOriginX != -1 && pressingOriginY != -1) {
-					finger.addFingerPoint(
+					fingers.addFingerPoint(
 							pressingOriginX, pressingOriginY,
 							pressingX, pressingY);
 					pressingX = pressingY = -1;
 					pressingOriginX = pressingOriginY = -1;
+
+					updateDisplay();
 				}
 
-				logger.info("enable multi-touch = mode 2");
-			} else if (keyCode == multiTouchKeySub || keyCode == multiTouchKey) {
-				finger.setMultiTouchEnable(1);
+				logger.info("enable multi-touch mode 2");
+			} else if (keyCode == multiTouchKeySub1 || keyCode == multiTouchKey) {
+				fingers.setMultiTouchEnable(1);
 
-				/* add a finger before start the multi-touch processing
-				if already exist the pressed touch in display */
-				if (pressingX != -1 && pressingY != -1 &&
+				/* Before the Emulator starts multi-touch processing,
+				 * add a first finger if user just switches on to the multi-touch mode
+				 * while display dragging. */
+				if (fingers.getFingerCnt() == 0 && pressingX != -1 && pressingY != -1 &&
 						pressingOriginX != -1 && pressingOriginY != -1) {
-					finger.addFingerPoint(
+					fingers.addFingerPoint(
 							pressingOriginX, pressingOriginY,
 							pressingX, pressingY);
 					pressingX = pressingY = -1;
 					pressingOriginX = pressingOriginY = -1;
+
+					updateDisplay();
 				}
 
-				logger.info("enable multi-touch = mode 1");
+				logger.info("enable multi-touch mode 1");
+			} else {
+				if (fingers.getMultiTouchEnable() != 0) {
+					fingers.clearFingerSlot(false);
+					logger.info("disable multi-touch");
+
+					updateDisplay();
+				}
 			}
 		}
 
