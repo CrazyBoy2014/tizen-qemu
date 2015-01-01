@@ -80,7 +80,7 @@ public class EmulatorFingers {
 		initMultiTouchState(maximum, palette);
 	}
 
-	/* one finger */
+	/* a finger */
 	static class FingerPoint {
 		private int id;
 		private int originX;
@@ -102,6 +102,30 @@ public class EmulatorFingers {
 			this.x = x;
 			this.y = y;
 		}
+	};
+
+	public int removeFingerPointFromSlot(int index) {
+		grabFingerID = 0;
+
+		FingerPoint finger = getFingerPointFromSlot(index);
+		if (finger != null) {
+			logger.info("id " + finger.id + " finger releasing");
+
+			if (finger.id > 0) {
+				MouseEventData mouseEventData = new MouseEventData(
+						MouseButtonType.LEFT.value(), MouseEventType.RELEASE.value(),
+						0, 0, finger.x, finger.y, finger.id - 1);
+				communicator.sendToQEMU(
+						SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
+			}
+
+			finger.id = 0;
+			finger.originX = finger.originY = finger.x = finger.y = -1;
+
+			fingerCnt--;
+		}
+
+		return fingerCnt;
 	}
 
 	public FingerPoint getFingerPointFromSlot(int index) {
@@ -113,20 +137,19 @@ public class EmulatorFingers {
 	}
 
 	public FingerPoint getFingerPointSearch(int x, int y) {
-		FingerPoint fingerPoint = null;
+		FingerPoint finger = null;
 		int fingerRegion = fingerPointSize + 2;
 		//logger.info("x: "+x+ "y: "+ y + " fingerRegion: " + fingerRegion);
 
 		for (int i = fingerCnt - 1; i >= 0; i--) {
-			fingerPoint = getFingerPointFromSlot(i);
+			finger = getFingerPointFromSlot(i);
 
-			if (fingerPoint != null) {
-				if (x >= (fingerPoint.x - fingerRegion) &&
-						x < (fingerPoint.x + fingerRegion) &&
-						y >= (fingerPoint.y - fingerRegion) &&
-						y < (fingerPoint.y + fingerRegion)) {
-					//logger.info("return finger point:" + fingerPoint);
-					return fingerPoint;
+			if (finger != null) {
+				if (x >= (finger.x - fingerRegion) &&
+						x < (finger.x + fingerRegion) &&
+						y >= (finger.y - fingerRegion) &&
+						y < (finger.y + fingerRegion)) {
+					return finger;
 				}
 			}
 		}
@@ -175,12 +198,16 @@ public class EmulatorFingers {
 		pointColor.dispose();
 	}
 
-	public void setMultiTouchEnable(int value) {
-		multiTouchEnable = value;
+	public void setMultiTouchEnable(int mode) {
+		multiTouchEnable = mode;
 	}
 
 	public int getMultiTouchEnable() {
 		return multiTouchEnable;
+	}
+
+	public int getFingerCnt() {
+		return fingerCnt;
 	}
 
 	protected int addFingerPoint(int originX, int originY, int x, int y) {
@@ -198,7 +225,7 @@ public class EmulatorFingers {
 		FingerPointList.get(fingerCnt - 1).x = x;
 		FingerPointList.get(fingerCnt - 1).y = y;
 
-		logger.info(fingerCnt + " finger touching");
+		logger.info("id " + fingerCnt + " finger touching");
 
 		return fingerCnt;
 	}
@@ -237,8 +264,8 @@ public class EmulatorFingers {
 					finger.y = y;
 
 					if (finger.id != 0) {
-						logger.info("id " + grabFingerID + " finger multi-touch dragging : ("
-								+ x + ", " + y + ")");
+						/* logger.info("id " + grabFingerID +
+								" finger multi-touch dragging : (" + x + ", " + y + ")"); */
 
 						mouseEventData = new MouseEventData(
 								MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
@@ -253,6 +280,8 @@ public class EmulatorFingers {
 
 			if (fingerCnt == 0)
 			{ /* first finger touch input */
+				logger.info("multi-touch mode 1 processing");
+
 				if (addFingerPoint(originX, originY, x, y) == -1) {
 					return;
 				}
@@ -271,39 +300,46 @@ public class EmulatorFingers {
 			}
 			else if (fingerCnt == getMaxTouchPoint())
 			{ /* Let's assume that this event is last finger touch input */
-				finger = getFingerPointFromSlot(getMaxTouchPoint() - 1);
+				finger = getFingerPointFromSlot(fingerCnt - 1);
 				if (finger != null) {
+					/* send release event */
 	        		mouseEventData = new MouseEventData(
 							MouseButtonType.LEFT.value(), MouseEventType.RELEASE.value(),
-							originX, originY, finger.x, finger.y, getMaxTouchPoint() - 1);
+							originX, originY, finger.x, finger.y, fingerCnt - 1);
 					communicator.sendToQEMU(
 							SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
 
+					/* update position */
 					finger.originX = originX;
 					finger.originY = originY;
 					finger.x = x;
 					finger.y = y;
 
 					if (finger.id != 0) {
+						logger.info("id " + finger.id + " finger touching");
 						mouseEventData = new MouseEventData(
 								MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
-								originX, originY, x, y, getMaxTouchPoint() - 1);
+								originX, originY, x, y, fingerCnt - 1);
 						communicator.sendToQEMU(
 								SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
 					}
 				}
 			}
-			else
-			{ /* one more finger */
-				addFingerPoint(originX, originY, x, y);
+			else /* one more finger */
+			{
+				if (addFingerPoint(originX, originY, x, y) == -1) {
+					return;
+				}
+
 				mouseEventData = new MouseEventData(
 						MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
 						originX, originY, x, y, fingerCnt - 1);
 				communicator.sendToQEMU(
 						SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
 			}
+
 		} else if (touchType == MouseEventType.RELEASE.value()) { /* released */
-			logger.info("mouse up for multi touch");
+			//logger.info("mouse up for multi touch");
 			grabFingerID = 0;
 		}
 	}
@@ -318,26 +354,26 @@ public class EmulatorFingers {
 			if (grabFingerID > 0) {
 				finger = getFingerPointFromSlot(grabFingerID - 1);
 				if (finger != null) {
-					int originDistanceX = originX - finger.originX;
-					int originDistanceY = originY - finger.originY;
-					int distanceX = x - finger.x;
-					int distanceY = y - finger.y;
-
-					int currrntScreenW = currentState.getCurrentResolutionWidth();
-					int currrntScreenH = currentState.getCurrentResolutionHeight();
-					int tempFingerX = 0, tempFingerY = 0;
+					final int originDistanceX = originX - finger.originX;
+					final int originDistanceY = originY - finger.originY;
+					final int distanceX = x - finger.x;
+					final int distanceY = y - finger.y;
 
 					int i = 0;
 
-					/* bounds checking */                                             
+					/* bounds checking */
+					final int currrntScreenW = currentState.getCurrentResolutionWidth();
+					final int currrntScreenH = currentState.getCurrentResolutionHeight();
+					int tempFingerX = 0, tempFingerY = 0;
+
 					for (i = 0; i < fingerCnt; i++) {
 						finger = getFingerPointFromSlot(i);
 						if (finger != null) {
 							tempFingerX = finger.x + distanceX;
 							tempFingerY = finger.y + distanceY;
 
-							if (tempFingerX > currrntScreenW || tempFingerX < 0 ||
-									tempFingerY > currrntScreenH || tempFingerY < 0) {
+							if (tempFingerX >= currrntScreenW || tempFingerX < 0 ||
+									tempFingerY >= currrntScreenH || tempFingerY < 0) {
 								logger.info("id " + (i + 1) + " finger is out of bounds : ("
 									+ tempFingerX + ", " + tempFingerY + ")");
 
@@ -346,6 +382,7 @@ public class EmulatorFingers {
 						}
 					}
 
+					/* move */
 					for (i = 0; i < fingerCnt; i++) {
 						finger = getFingerPointFromSlot(i);
 						if (finger != null) {
@@ -357,17 +394,17 @@ public class EmulatorFingers {
 							if (finger.id != 0) {
 								mouseEventData = new MouseEventData(
 										MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
-										originX, originY, finger.x, finger.y, i);
+										finger.originX, finger.originY, finger.x, finger.y, i);
 								communicator.sendToQEMU(
 										SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
 
 								/* logger.info(String.format(
 										"id %d finger multi-touch dragging = (%d, %d)",
-										i + 1, finger.x, finger.y));*/
+										i + 1, finger.x, finger.y)); */
 							}
 
 							try {
-								Thread.sleep(2);
+								Thread.sleep(1);
 							} catch (InterruptedException e) {
 								e.printStackTrace();
 							}
@@ -380,6 +417,8 @@ public class EmulatorFingers {
 
 			if (fingerCnt == 0)
 			{ /* first finger touch input */
+				logger.info("multi-touch mode 2 processing");
+
 				if (addFingerPoint(originX, originY, x, y) == -1) {
 					return;
 				}
@@ -397,20 +436,162 @@ public class EmulatorFingers {
 				logger.info("id " + grabFingerID + " finger is grabbed");
 			}
 			else if (fingerCnt == getMaxTouchPoint())
-			{  /* Let's assume that this event is last finger touch input */
+			{
 				/* do nothing */
+				return;
 			}
 			else /* one more finger */
 			{
-				addFingerPoint(originX, originY, x, y);
+				if (addFingerPoint(originX, originY, x, y) == -1) {
+					return;
+				}
+
 				mouseEventData = new MouseEventData(
 						MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
 						originX, originY, x, y, fingerCnt - 1);
 				communicator.sendToQEMU(
 						SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
 			}
+
 		} else if (touchType == MouseEventType.RELEASE.value()) { /* released */
-			logger.info("mouse up for multi touch");
+			//logger.info("mouse up for multi touch");
+			grabFingerID = 0;
+		}
+	}
+
+	public void maruFingerProcessing3(
+			int touchType, int originX, int originY, int x, int y) {
+		FingerPoint finger = null;
+		MouseEventData mouseEventData = null;
+
+		if (touchType == MouseEventType.PRESS.value() ||
+				touchType == MouseEventType.DRAG.value()) { /* pressed */
+			if (grabFingerID > 0) {
+				finger = getFingerPointFromSlot(grabFingerID - 1);
+				if (finger != null) {
+					final int originDistanceX = originX - finger.originX;
+					final int originDistanceY = originY - finger.originY;
+					final int distanceX = x - finger.x;
+					final int distanceY = y - finger.y;
+
+					/* move */
+					finger.originX += originDistanceX;
+					finger.originY += originDistanceY;
+					finger.x += distanceX;
+					finger.y += distanceY;
+					if (finger.id != 0) {
+						mouseEventData = new MouseEventData(
+								MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
+								finger.originX, finger.originY, finger.x, finger.y, finger.id - 1);
+						communicator.sendToQEMU(
+								SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
+
+						/* logger.info(String.format(
+								"id %d finger multi-touch dragging = (%d, %d)",
+								i + 1, finger.x, finger.y)); */
+					}
+
+					if (fingerCnt > 1) {
+						FingerPoint coFinger = getFingerPointFromSlot(
+								(grabFingerID == 2) ? 0 : 1);
+						if (coFinger != null) {
+							/* bounds checking */
+							final int currrntScreenW = currentState.getCurrentResolutionWidth();
+							final int currrntScreenH = currentState.getCurrentResolutionHeight();
+
+							if (coFinger.x - distanceX >= currrntScreenW ||
+									coFinger.x - distanceX < 0 ||
+									coFinger.y - distanceY >= currrntScreenH ||
+									coFinger.y - distanceY < 0) {
+								logger.info("id " + coFinger.id + " finger is out of bounds : ("
+									+ (coFinger.x - distanceX) + ", " + (coFinger.y - distanceY) + ")");
+								return;
+							}
+
+							/* move */
+							coFinger.originX -= originDistanceX;
+							coFinger.originY -= originDistanceY;
+							coFinger.x -= distanceX;
+							coFinger.y -= distanceY;
+							if (coFinger.id != 0) {
+								mouseEventData = new MouseEventData(
+										MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
+										coFinger.originX, coFinger.originY,
+										coFinger.x, coFinger.y, coFinger.id - 1);
+								communicator.sendToQEMU(
+										SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
+							}
+						}
+					}
+				}
+
+				return;
+			}
+
+			if (fingerCnt == 0)
+			{ /* first finger touch input */
+				logger.info("multi-touch mode 3 processing");
+
+				if (addFingerPoint(originX, originY, x, y) == -1) {
+					return;
+				}
+
+				mouseEventData = new MouseEventData(
+						MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
+						originX, originY, x, y, 0);
+				communicator.sendToQEMU(
+						SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
+			}
+			else if ((finger = getFingerPointSearch(x, y)) != null)
+			{ /* check the position of previous touch event */
+				/* finger point is selected */
+				grabFingerID = finger.id;
+				logger.info("id " + grabFingerID + " finger is grabbed");
+			}
+			else if (fingerCnt >= 2) /* supports up to 2 fingers */
+			{ /* Let's assume that this event is last finger touch input */
+				finger = getFingerPointFromSlot(1);
+				if (finger != null) {
+					/* send release event */
+					mouseEventData = new MouseEventData(
+							MouseButtonType.LEFT.value(), MouseEventType.RELEASE.value(),
+							originX, originY, finger.x, finger.y, 1);
+					communicator.sendToQEMU(
+							SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
+
+					/* update position */
+					finger.originX = originX;
+					finger.originY = originY;
+					finger.x = x;
+					finger.y = y;
+
+					if (finger.id != 0) {
+						logger.info("id " + finger.id + " finger touching");
+						mouseEventData = new MouseEventData(
+								MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
+								originX, originY, x, y, 1);
+						communicator.sendToQEMU(
+								SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
+					}
+				}
+			}
+			else /* one more finger */
+			{
+				if (addFingerPoint(originX, originY, x, y) == -1) {
+					return;
+				}
+
+				mouseEventData = new MouseEventData(
+						MouseButtonType.LEFT.value(), MouseEventType.PRESS.value(),
+						originX, originY, x, y, fingerCnt - 1);
+				communicator.sendToQEMU(
+						SendCommand.SEND_MOUSE_EVENT, mouseEventData, false);
+			}
+
+		} else if (touchType == MouseEventType.RELEASE.value()) { /* released */
+			if (grabFingerID != 0) {
+				logger.info("id " + grabFingerID + " finger releasing");
+			}
 			grabFingerID = 0;
 		}
 	}
