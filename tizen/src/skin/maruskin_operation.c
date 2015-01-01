@@ -231,8 +231,8 @@ static void multitouch_toggle_key_checking(int event_type,
             INFO("enable multi-touch mode 3\n");
         }
     }
-    else if ((keycode == JAVA_KEYCODE_BIT_SHIFT && state_mask == JAVA_KEYCODE_BIT_CTRL) ||
-        (keycode == JAVA_KEYCODE_BIT_CTRL && state_mask == JAVA_KEYCODE_BIT_SHIFT))
+    else if ((keycode == JAVA_KEYCODE_BIT_CTRL && state_mask == JAVA_KEYCODE_BIT_SHIFT) ||
+        (keycode == JAVA_KEYCODE_BIT_SHIFT && state_mask == JAVA_KEYCODE_BIT_CTRL))
     {
         if (KEY_PRESSED == event_type) {
             set_multi_touch_enable(2);
@@ -240,7 +240,7 @@ static void multitouch_toggle_key_checking(int event_type,
             /* Before the Emulator starts multi-touch processing,
              * add a first finger if user just switches on to the multi-touch mode
              * while display dragging. */
-            if (pressing_x != -1 && pressing_y != -1 &&
+            if (get_finger_cnt() == 0 && pressing_x != -1 && pressing_y != -1 &&
                 pressing_origin_x != -1 && pressing_origin_y != -1) {
                 add_finger_point(
                     pressing_origin_x, pressing_origin_y,
@@ -262,7 +262,7 @@ static void multitouch_toggle_key_checking(int event_type,
             /* Before the Emulator starts multi-touch processing,
              * add a first finger if user just switches on to the multi-touch mode
              * while display dragging. */
-            if (pressing_x != -1 && pressing_y != -1 &&
+            if (get_finger_cnt() == 0 && pressing_x != -1 && pressing_y != -1 &&
                 pressing_origin_x != -1 && pressing_origin_y != -1) {
                 add_finger_point(
                     pressing_origin_x, pressing_origin_y,
@@ -298,6 +298,15 @@ static void multitouch_toggle_key_checking(int event_type,
                 clear_finger_slot(false);
                 INFO("disable multi-touch\n");
             }
+
+            maru_display_update();
+        }
+    }
+    else
+    {
+        if (get_multi_touch_enable() != 0) {
+            clear_finger_slot(false);
+            INFO("disable multi-touch\n");
 
             maru_display_update();
         }
