@@ -267,7 +267,7 @@ public class SkinUtil {
 		}
 
 		ImageData maskData = new ImageData(srcImageData.width, srcImageData.height, 1,
-				new PaletteData(new RGB[] { new RGB(0, 0, 0) , new RGB(255, 255, 255) }));
+				new PaletteData(new RGB[] { new RGB(0, 0, 0), new RGB(255, 255, 255) }));
 		maskData.setPixels(0, 0, srcImageData.width * srcImageData.height, maskArray, 0);
 
 		return maskData;

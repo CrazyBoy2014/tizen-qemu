@@ -245,8 +245,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	public StartData initSkin() {
 		initLayout();
 
-		fingers = new EmulatorFingers(maxTouchPoint,
-				currentState, communicator, palette);
+		fingers = new EmulatorFingers(this, palette, maxTouchPoint);
 
 		/* multi-touch toggle key */
 		if (SwtUtil.isMacPlatform() == true) {
