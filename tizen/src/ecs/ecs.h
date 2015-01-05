@@ -65,6 +65,8 @@
 #define MSG_TYPE_SIMUL_NFC      "simul_nfc"
 #define MSG_TYPE_SDCARD         "sdcard"
 #define MSG_TYPE_GUEST          "guest"
+#define MSG_TYPE_HDS            "hds"
+#define MSG_TYPE_PACKAGE        "package"
 
 #define MSG_GROUP_STATUS        15
 #define MSG_GROUP_HDS           100
@@ -186,7 +188,7 @@ bool ntf_to_injector(const char* data, const int len);
 bool ntf_to_control(const char* data, const int len);
 bool ntf_to_monitor(const char* data, const int len);
 
-bool send_msg_to_guest(ECS_Client* ccli, char* cmd, int group, int action,
+bool send_msg_to_guest(const char* cmd, int group, int action,
                        char* data, int data_len);
 
 void make_send_device_ntf (char* cmd, int group, int action, char* data);

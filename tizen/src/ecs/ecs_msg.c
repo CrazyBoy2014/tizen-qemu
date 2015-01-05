@@ -153,7 +153,7 @@ void make_send_device_ntf (char* cmd, int group, int action, char* data)
     free(send_msg);
 }
 
-bool send_msg_to_guest(ECS_Client* ccli, char* cmd, int group, int action, char* data, int data_len)
+bool send_msg_to_guest(const char* cmd, int group, int action, char* data, int data_len)
 {
     int sndlen = 15; // HEADER(CMD + LENGTH + GROUP + ACTION) + 1
     char* sndbuf;

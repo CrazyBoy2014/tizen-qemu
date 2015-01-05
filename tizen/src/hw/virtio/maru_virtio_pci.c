@@ -360,6 +360,12 @@ static TypeInfo virtio_hwkey_pci_info = {
 
 /* virtio-evdi-pci */
 
+static Property virtio_evdi_pci_properties[] = {
+    DEFINE_PROP_STRING(ATTRIBUTE_NAME_EVDI, VirtIOEVDIPCI, vdev.profile),
+    DEFINE_VIRTIO_COMMON_FEATURES(VirtIOPCIProxy, host_features),
+    DEFINE_PROP_END_OF_LIST(),
+};
+
 static int virtio_evdi_pci_init(VirtIOPCIProxy *vpci_dev)
 {
     VirtIOEVDIPCI *dev = VIRTIO_EVDI_PCI(vpci_dev);
@@ -374,7 +380,7 @@ static int virtio_evdi_pci_init(VirtIOPCIProxy *vpci_dev)
 
 static void virtio_evdi_pci_class_init(ObjectClass *klass, void *data)
 {
-//    DeviceClass *dc = DEVICE_CLASS(klass);
+    DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
     PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
 
@@ -383,6 +389,7 @@ static void virtio_evdi_pci_class_init(ObjectClass *klass, void *data)
     pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_EVDI;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
+    dc->props = virtio_evdi_pci_properties;
 }
 
 static void virtio_evdi_pci_instance_init(Object *obj)
