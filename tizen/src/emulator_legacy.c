@@ -204,7 +204,8 @@ static void extract_qemu_info(int qemu_argc, char **qemu_argv)
     int i = 0;
 
     for (i = 0; i < qemu_argc; ++i) {
-        if (strstr(qemu_argv[i], IMAGE_PATH_PREFIX) != NULL) {
+        if (strstr(qemu_argv[i], IMAGE_PATH_PREFIX) != NULL &&
+                strstr(qemu_argv[i], IMAGE_PATH_SUFFIX) != NULL) {
             set_image_and_log_path(qemu_argv[i]);
         } else if (strstr(qemu_argv[i], INPUT_TOUCH_PARAMETER) != NULL) {
             /* touchscreen */
