@@ -38,6 +38,7 @@
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
+#include "debug_ch.h"
 #include "maru_err_table.h"
 #include "sdb.h"
 #include "emulator_options.h"
@@ -58,30 +59,14 @@
 #include "hw/virtio/maru_virtio_evdi.h"
 #endif
 
-#include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 
 static int g_shmid;
 static char *g_shared_memory;
-static int gproxytool = GSETTINGS;
 
 extern char tizen_target_img_path[];
 
-/* Getting proxy commands */
-static const char* gproxycmds[][2] = {
-    { "gconftool-2 -g /system/proxy/mode" , "gsettings get org.gnome.system.proxy mode" },
-    { "gconftool-2 -g /system/proxy/autoconfig_url", "gsettings get org.gnome.system.proxy autoconfig-url" },
-    { "gconftool-2 -g /system/http_proxy/host", "gsettings get org.gnome.system.proxy.http host" },
-    { "gconftool-2 -g /system/http_proxy/port", "gsettings get org.gnome.system.proxy.http port"},
-    { "gconftool-2 -g /system/proxy/secure_host", "gsettings get org.gnome.system.proxy.https host" },
-    { "gconftool-2 -g /system/proxy/secure_port", "gsettings get org.gnome.system.proxy.https port" },
-    { "gconftool-2 -g /system/proxy/ftp_host", "gsettings get org.gnome.system.proxy.ftp host" },
-    { "gconftool-2 -g /system/proxy/ftp_port", "gsettings get org.gnome.system.proxy.ftp port" },
-    { "gconftool-2 -g /system/proxy/socks_host", "gsettings get org.gnome.system.proxy.socks host" },
-    { "gconftool-2 -g /system/proxy/socks_port", "gsettings get org.gnome.system.proxy.socks port" },
-};
-
-static void check_vm_lock_os(void)
+void check_vm_lock_os(void)
 {
     int shm_id;
     void *shm_addr;
@@ -262,203 +247,6 @@ void print_system_info_os(void)
                 returns error !", buffer);
     }
     g_free(buffer);
-}
-
-static void process_string(char *buf)
-{
-    char tmp_buf[DEFAULTBUFLEN];
-
-    /* remove single quotes of strings gotten by gsettings */
-    if (gproxytool == GSETTINGS) {
-        remove_string(buf, tmp_buf, "\'");
-        memset(buf, 0, DEFAULTBUFLEN);
-        strncpy(buf, tmp_buf, strlen(tmp_buf)-1);
-    }
-}
-
-static int get_auto_proxy(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    char type[DEFAULTBUFLEN];
-    char proxy[DEFAULTBUFLEN];
-    char line[DEFAULTBUFLEN];
-    FILE *fp_pacfile;
-    char *p = NULL;
-    FILE *output;
-    char buf[DEFAULTBUFLEN];
-
-    output = popen(gproxycmds[GNOME_PROXY_AUTOCONFIG_URL][gproxytool], "r");
-    if (fscanf(output, "%s", buf) > 0) {
-        process_string(buf);
-        INFO("pac address: %s\n", buf);
-        download_url(buf);
-    }
-
-    pclose(output);
-    fp_pacfile = fopen(pac_tempfile, "r");
-    if (fp_pacfile != NULL) {
-        while (fgets(line, DEFAULTBUFLEN, fp_pacfile) != NULL) {
-            if ((strstr(line, "return") != NULL) && (strstr(line, "if") == NULL)) {
-                INFO("line found %s", line);
-                sscanf(line, "%*[^\"]\"%s %s", type, proxy);
-            }
-        }
-
-        if (g_str_has_prefix(type, DIRECT)) {
-            INFO("auto proxy is set to direct mode\n");
-            fclose(fp_pacfile);
-        } else if (g_str_has_prefix(type, PROXY)) {
-            INFO("auto proxy is set to proxy mode\n");
-            INFO("type: %s, proxy: %s\n", type, proxy);
-
-            p = strtok(proxy, "\";");
-            if (p != NULL) {
-                INFO("auto proxy to set: %s\n",p);
-                strcpy(http_proxy, p);
-                strcpy(https_proxy, p);
-                strcpy(ftp_proxy, p);
-                strcpy(socks_proxy, p);
-            }
-            fclose(fp_pacfile);
-        } else {
-            ERR("pac file is not wrong! It could be the wrong pac address or pac file format\n");
-            fclose(fp_pacfile);
-        }
-    } else {
-        ERR("fail to get pacfile fp\n");
-        return -1;
-    }
-
-    if (remove(pac_tempfile) < 0) {
-        WARN("fail to remove the temporary pacfile\n");
-    }
-
-    return 0;
-}
-
-static void get_proxy(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    char buf[DEFAULTBUFLEN] = {0,};
-    char buf_port[MAXPORTLEN] = {0,};
-    char buf_proxy[DEFAULTBUFLEN] = {0,};
-    char *buf_proxy_bak;
-    char *proxy;
-    FILE *output;
-    int MAXPROXYLEN = DEFAULTBUFLEN + MAXPORTLEN;
-
-    output = popen(gproxycmds[GNOME_PROXY_HTTP_HOST][gproxytool], "r");
-    if(fscanf(output, "%s", buf) > 0) {
-        process_string(buf);
-        snprintf(buf_proxy, DEFAULTBUFLEN, "%s", buf);
-    }
-    pclose(output);
-
-    output = popen(gproxycmds[GNOME_PROXY_HTTP_PORT][gproxytool], "r");
-    if(fscanf(output, "%s", buf_port) <= 0) {
-        //for abnormal case: if can't find the key of http port, get from environment value.
-        buf_proxy_bak = getenv("http_proxy");
-        INFO("http_proxy from env: %s\n", buf_proxy_bak);
-        if(buf_proxy_bak != NULL) {
-            proxy = malloc(DEFAULTBUFLEN);
-            remove_string(buf_proxy_bak, proxy, HTTP_PREFIX);
-            strncpy(http_proxy, proxy, strlen(proxy)-1);
-            INFO("final http_proxy value: %s\n", http_proxy);
-            free(proxy);
-        }
-        else {
-            INFO("http_proxy is not set on env.\n");
-            pclose(output);
-            return;
-        }
-
-    }
-    else {
-        snprintf(http_proxy, MAXPROXYLEN, "%s:%s", buf_proxy, buf_port);
-        memset(buf_proxy, 0, DEFAULTBUFLEN);
-        INFO("http_proxy: %s\n", http_proxy);
-    }
-    pclose(output);
-
-    memset(buf, 0, DEFAULTBUFLEN);
-
-    output = popen(gproxycmds[GNOME_PROXY_HTTPS_HOST][gproxytool], "r");
-    if(fscanf(output, "%s", buf) > 0) {
-        process_string(buf);
-        snprintf(buf_proxy, DEFAULTBUFLEN, "%s", buf);
-    }
-    pclose(output);
-
-    output = popen(gproxycmds[GNOME_PROXY_HTTPS_PORT][gproxytool], "r");
-    if(fscanf(output, "%s", buf) > 0) {
-        snprintf(https_proxy, MAXPROXYLEN, "%s:%s", buf_proxy, buf);
-    }
-    pclose(output);
-    memset(buf, 0, DEFAULTBUFLEN);
-    memset(buf_proxy, 0, DEFAULTBUFLEN);
-    INFO("https_proxy : %s\n", https_proxy);
-
-    output = popen(gproxycmds[GNOME_PROXY_FTP_HOST][gproxytool], "r");
-    if(fscanf(output, "%s", buf) > 0) {
-        process_string(buf);
-        snprintf(buf_proxy, DEFAULTBUFLEN, "%s", buf);
-    }
-    pclose(output);
-
-    output = popen(gproxycmds[GNOME_PROXY_FTP_PORT][gproxytool], "r");
-    if(fscanf(output, "%s", buf) > 0) {
-        snprintf(ftp_proxy, MAXPROXYLEN, "%s:%s", buf_proxy, buf);
-    }
-    pclose(output);
-    memset(buf, 0, DEFAULTBUFLEN);
-    memset(buf_proxy, 0, DEFAULTBUFLEN);
-    INFO("ftp_proxy : %s\n", ftp_proxy);
-
-    output = popen(gproxycmds[GNOME_PROXY_SOCKS_HOST][gproxytool], "r");
-    if(fscanf(output, "%s", buf) > 0) {
-        process_string(buf);
-        snprintf(buf_proxy, DEFAULTBUFLEN, "%s", buf);
-    }
-    pclose(output);
-
-    output = popen(gproxycmds[GNOME_PROXY_SOCKS_PORT][gproxytool], "r");
-    if(fscanf(output, "%s", buf) > 0) {
-        snprintf(socks_proxy, MAXPROXYLEN, "%s:%s", buf_proxy, buf);
-    }
-    pclose(output);
-    INFO("socks_proxy : %s\n", socks_proxy);
-}
-
-
-void get_host_proxy_os(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    char buf[DEFAULTBUFLEN];
-    FILE *output;
-    int ret;
-
-    output = popen(gproxycmds[GNOME_PROXY_MODE][gproxytool], "r");
-    ret = fscanf(output, "%s", buf);
-    if (ret <= 0) {
-        pclose(output);
-        INFO("Try to use gsettings to get proxy\n");
-        gproxytool = GSETTINGS;
-        output = popen(gproxycmds[GNOME_PROXY_MODE][gproxytool], "r");
-        ret = fscanf(output, "%s", buf);
-    }
-    if (ret > 0) {
-        process_string(buf);
-        //priority : auto > manual > none
-        if (strcmp(buf, "auto") == 0) {
-            INFO("AUTO PROXY MODE\n");
-            get_auto_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
-        }
-        else if (strcmp(buf, "manual") == 0) {
-            INFO("MANUAL PROXY MODE\n");
-            get_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
-        }
-        else if (strcmp(buf, "none") == 0) {
-            INFO("DIRECT PROXY MODE\n");
-        }
-    }
-    pclose(output);
 }
 
 #ifdef CONFIG_SPICE

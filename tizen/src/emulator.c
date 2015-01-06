@@ -175,10 +175,7 @@ static void print_options_info(void)
 #define PROXY_BUFFER_LEN  128
 static void prepare_basic_features(gchar * const kernel_cmdline)
 {
-    char http_proxy[PROXY_BUFFER_LEN] ={ 0, },
-        https_proxy[PROXY_BUFFER_LEN] = { 0, },
-        ftp_proxy[PROXY_BUFFER_LEN] = { 0, },
-        socks_proxy[PROXY_BUFFER_LEN] = { 0, };
+    gchar * tmp_str;
 
     set_base_port();
 
@@ -192,15 +189,13 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
 
     start_ecs();
 
-    sdb_setup(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
+    start_sdb_noti_server(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
 
-    get_host_proxy_os(http_proxy, https_proxy, ftp_proxy, socks_proxy);
+    sdb_setup();
 
-    gchar * const tmp_str = g_strdup_printf(" sdb_port=%d,"
-        " http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s"
-        " vm_resolution=%dx%d", get_emul_vm_base_port(),
-        http_proxy, https_proxy, ftp_proxy, socks_proxy,
-        get_emul_resolution_width(), get_emul_resolution_height());
+    tmp_str = g_strdup_printf(" sdb_port=%d,"
+            " vm_resolution=%dx%d", get_emul_vm_base_port(),
+            get_emul_resolution_width(), get_emul_resolution_height());
 
     g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
 

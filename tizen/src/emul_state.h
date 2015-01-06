@@ -85,6 +85,10 @@ enum {
     HOST_NUMLOCK_KEY = 2,
 };
 
+enum {
+    EMULD_NOT_RUNNING = 0,
+    EMULD_RUNNING = 1,
+};
 
 typedef  struct EmulatorConfigInfo {
     bool skin_enable;
@@ -97,6 +101,9 @@ typedef  struct EmulatorConfigInfo {
     int vm_base_port;
     int device_serial_number;
     int ecs_port;
+    bool tap_enable;
+    char guest_ip[16];
+
     int spice_port;
     int websocket_port;
     char *vm_name;
@@ -106,6 +113,7 @@ typedef  struct EmulatorConfigInfo {
 
 typedef struct EmulatorConfigState {
     int emulator_condition; //TODO : enum
+    int emuld_condition;
     double scale_factor;
     short rotation_type;
     MultiTouchState qemu_mts;
@@ -137,12 +145,14 @@ void set_emul_input_touch_enable(bool on);
 void set_emul_max_touch_point(int cnt);
 void set_emul_vm_base_port(int port);
 void set_emul_ecs_port(int port);
+void set_emul_guest_ip(char *ip);
+void set_emul_vm_name(char *vm_name);
 
 void set_emulator_condition(int state);
 void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
-void set_emul_vm_name(char *vm_name);
+void set_emul_tap_enable(bool enable);
 void set_emul_hds_attached(bool attached);
 void set_emul_hds_path(const char *path);
 void set_emul_hds_guest_path(const char *path);
@@ -160,6 +170,7 @@ int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
 int get_emul_serial_port(void);
+char* get_emul_vm_name(void);
 int get_emul_spice_port(void);
 int get_emul_websocket_port(void);
 
@@ -170,7 +181,11 @@ int get_host_lock_key_state(int key);
 int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
-char* get_emul_vm_name(void);
+int get_emuld_condition(void);
+void set_emuld_condition(int condition);
+char* get_emul_guest_ip(void);
+bool is_emul_tap_enable(void);
+
 bool get_emul_hds_attached(void);
 char* get_emul_hds_path(void);
 char* get_emul_hds_guest_path(void);

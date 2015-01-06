@@ -161,6 +161,9 @@ int check_port_bind_listen(uint32_t port)
     return ret;
 }
 
+#define ECS_INDEX 3
+#define SDB_GUEST_PORT 26101
+#define GDB_GUEST_PORT 26102
 void set_base_port(void)
 {
     int   tries     = 10;
@@ -170,10 +173,10 @@ void set_base_port(void)
 
     base_port = get_emul_vm_base_port();
 
-    if(base_port == 0){
+    if (base_port == 0) {
 
         for ( ; tries > 0; tries--, port += 10 ) {
-            if(check_port_bind_listen(port + 1) < 0 )
+            if (check_port_bind_listen(port + ECS_INDEX) < 0)
                 continue;
 
             success = 1;
@@ -186,10 +189,45 @@ void set_base_port(void)
         }
 
         base_port = port;
-        INFO( "sdb port is %d\n", base_port);
+        INFO( "emulator base port is %d\n", base_port);
     }
 
     set_emul_vm_base_port(base_port);
+}
+
+void sdb_setup(void)
+{
+    if (is_emul_tap_enable()) {
+        return;
+    }
+
+    int   tries     = 10;
+    int   success   = 0;
+    char buf_sdb[64] = {0,};
+    char buf_gdb[64] = {0,};
+    int number;
+
+    number = get_device_serial_number();
+
+    for ( ; tries > 0; tries--, number += 10 ) {
+        sprintf(buf_sdb, "tcp:%d::%d", number, SDB_GUEST_PORT);
+        sprintf(buf_gdb, "tcp:%d::%d", number + 1, GDB_GUEST_PORT);
+        if(net_slirp_redir((char*)buf_sdb) < 0 || net_slirp_redir((char*)buf_gdb) < 0)
+            continue;
+
+        INFO( "SDBD established on port %d\n", number);
+        success = 1;
+        break;
+    }
+
+    INFO("redirect [%s] success\n", buf_sdb);
+    INFO("redirect [%s] success\n", buf_gdb);
+    if (!success) {
+        INFO( "it seems too many emulator instances are running on this machine. Aborting\n" );
+        exit(1);
+    }
+
+    INFO( "Port(%d/tcp) listen for SDB\n", number);
 }
 
 int sdb_loopback_client(int port, int type)
@@ -258,7 +296,7 @@ static void send_to_sdb_client(SDB_Client* client, int state)
     struct sockaddr_in sock_addr;
     int s, slen = sizeof(sock_addr);
     int serial_len = 0;
-    char buf [32];
+    char buf [64];
 
     if ((s = socket(AF_INET, SOCK_STREAM, 0)) == -1){
           INFO("socket creation error! %d\n", errno);
@@ -526,7 +564,7 @@ static int create_UDP_server(SDB_Noti_Server *server, int port)
 
     memset(&server_addr, '\0', sizeof(server_addr));
     server_addr.sin_family = PF_INET;
-    server_addr.sin_addr.s_addr = inet_addr("127.0.0.1");
+    server_addr.sin_addr.s_addr = INADDR_ANY;
     server_addr.sin_port = htons(port);
 
     qemu_set_nonblock(server->server_fd);
@@ -572,7 +610,7 @@ static void sdb_noti_server_notify_exit(Notifier *notifier, void *data)
 
 static Notifier sdb_noti_server_exit = { .notify = sdb_noti_server_notify_exit };
 
-static void start_sdb_noti_server(int server_port)
+void start_sdb_noti_server(int server_port)
 {
     SDB_Noti_Server *server;
     int ret;
@@ -602,35 +640,5 @@ static void start_sdb_noti_server(int server_port)
     INFO("success to bind port[127.0.0.1:%d/udp] for sdb noti server in host \n", server_port);
 
     emulator_add_exit_notifier(&sdb_noti_server_exit);
-}
-
-void sdb_setup(int server_port)
-{
-    int tries = 10;
-    int success = 0;
-    char buf[64] = {0,};
-    int number;
-
-    start_sdb_noti_server(server_port);
-
-    number = get_device_serial_number();
-
-    for ( ; tries > 0; tries--, number += 10 ) {
-        sprintf(buf, "tcp:%d::%d", number, number);
-        if(net_slirp_redir((char*)buf) < 0)
-            continue;
-
-        INFO( "SDBD established on port %d\n", number);
-        success = 1;
-        break;
-    }
-
-    INFO("redirect [%s] success\n", buf);
-    if (!success) {
-        INFO( "it seems too many emulator instances are running on this machine. Aborting\n" );
-        exit(1);
-    }
-
-    INFO( "Port(%d/tcp) listen for SDB\n", number);
 }
 

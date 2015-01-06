@@ -65,6 +65,7 @@
 #define MSG_TYPE_SIMUL_NFC      "simul_nfc"
 #define MSG_TYPE_SDCARD         "sdcard"
 #define MSG_TYPE_GUEST          "guest"
+#define MSG_TYPE_GUESTIP        "guest_ip"
 
 #define MSG_GROUP_STATUS        15
 #define MSG_GROUP_HDS           100

@@ -1,0 +1,206 @@
+/*
+ * Check proxy
+ *
+ * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
+ *
+ * Contact:
+ * MunKyu Im <munkyu.im@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA  02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#include "check_proxy.h"
+#include <windows.h>
+
+static const char *pactempfile = ".autoproxy";
+
+static int get_auto_proxy(BYTE *url)
+{
+    char type[DEFAULTBUFLEN];
+    char proxy[DEFAULTBUFLEN];
+    char line[DEFAULTBUFLEN];
+    FILE *fp_pacfile;
+    char *p = NULL;
+
+    fprintf(stdout, "MODE:Auto\n");
+    fprintf(stdout, "pac address: %s\n", (char *)url);
+    download_url((char *)url);
+
+    fp_pacfile = fopen(pactempfile, "r");
+    if (fp_pacfile != NULL) {
+        while (fgets(line, DEFAULTBUFLEN, fp_pacfile) != NULL) {
+            if ( (strstr(line, "return") != NULL) && (strstr(line, "if") == NULL)) {
+                fprintf(stderr, "line found %s", line);
+                sscanf(line, "%*[^\"]\"%s %s", type, proxy);
+            }
+        }
+
+        if (g_str_has_prefix(type, DIRECT)) {
+            fprintf(stdout, "http_proxy= https_proxy= ftp_proxy= socks_proxy=");
+            fclose(fp_pacfile);
+        } else if (g_str_has_prefix(type, PROXY)) {
+            fprintf(stderr, "auto proxy is set to proxy mode\n");
+            fprintf(stderr, "type: %s, proxy: %s\n", type, proxy);
+            p = strtok(proxy, "\";");
+            if (p != NULL) {
+                fprintf(stdout, "http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s", p, p, p, p);
+            }
+            fclose(fp_pacfile);
+        } else {
+            fprintf(stderr, "pac file is not wrong! It could be the wrong pac address or pac file format\n");
+            fclose(fp_pacfile);
+        }
+    } else {
+        fprintf(stderr, "fail to get pacfile fp\n");
+        return -1;
+    }
+
+    remove(pactempfile);
+
+    return 0;
+}
+
+void get_host_proxy_os(void)
+{
+    HKEY hKey;
+    int nRet;
+    LONG lRet;
+    BYTE *proxyenable, *proxyserver;
+    char *p;
+    BYTE *url = NULL;
+    char http_proxy[DEFAULTBUFLEN] = {0,};
+    char https_proxy[DEFAULTBUFLEN] = {0,};
+    char ftp_proxy[DEFAULTBUFLEN] = {0,};
+    char socks_proxy[DEFAULTBUFLEN] = {0,};
+
+    DWORD dwLength = 0;
+    nRet = RegOpenKeyEx(HKEY_CURRENT_USER,
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+            0, KEY_QUERY_VALUE, &hKey);
+    if (nRet != ERROR_SUCCESS) {
+        fprintf(stderr, "Failed to open registry from %s\n",
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings");
+        return;
+    }
+    //check auto proxy key exists
+    lRet = RegQueryValueEx(hKey, "AutoConfigURL", 0, NULL, NULL, &dwLength);
+    if (lRet != ERROR_SUCCESS && dwLength == 0) {
+        fprintf(stderr, "Failed to query value from %s\n",
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\AutoConfigURL");
+    } else {
+        //if exists
+        url = (BYTE *)malloc(dwLength);
+        if (url == NULL) {
+            fprintf(stderr, "Failed to allocate a buffer\n");
+        } else {
+            memset(url, 0x00, dwLength);
+            lRet = RegQueryValueEx(hKey, "AutoConfigURL", 0, NULL, url, &dwLength);
+            if (lRet == ERROR_SUCCESS && dwLength != 0) {
+                get_auto_proxy(url);
+                free(url);
+                RegCloseKey(hKey);
+                return;
+            }
+        }
+        free(url);
+    }
+    //check manual proxy key exists
+    lRet = RegQueryValueEx(hKey, "ProxyEnable", 0, NULL, NULL, &dwLength);
+    if (lRet != ERROR_SUCCESS && dwLength == 0) {
+        fprintf(stderr, "Failed to query value from %s\n",
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\ProxyEnable");
+        RegCloseKey(hKey);
+        return;
+    }
+    proxyenable = (BYTE*)malloc(dwLength);
+    if (proxyenable == NULL) {
+        fprintf(stderr, "Failed to allocate a buffer\n");
+        RegCloseKey(hKey);
+        return;
+    }
+
+    lRet = RegQueryValueEx(hKey, "ProxyEnable", 0, NULL, proxyenable, &dwLength);
+    if (lRet != ERROR_SUCCESS) {
+        free(proxyenable);
+        fprintf(stderr, "Failed to query value from %s\n",
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\ProxyEnable");
+        RegCloseKey(hKey);
+        return;
+    }
+    if (*(char *)proxyenable == 0) {
+        fprintf(stdout, "MODE:None\n");
+        free(proxyenable);
+        RegCloseKey(hKey);
+        return;
+    }
+
+    dwLength = 0;
+    lRet = RegQueryValueEx(hKey, "ProxyServer", 0, NULL, NULL, &dwLength);
+    if (lRet != ERROR_SUCCESS && dwLength == 0) {
+        fprintf(stderr, "Failed to query value from from %s\n",
+                "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings");
+        RegCloseKey(hKey);
+        return;
+    }
+
+    proxyserver = (BYTE*)malloc(dwLength);
+    if (proxyserver == NULL) {
+        fprintf(stderr, "Failed to allocate a buffer\n");
+        RegCloseKey(hKey);
+        return;
+    }
+
+    memset(proxyserver, 0x00, dwLength);
+    lRet = RegQueryValueEx(hKey, "ProxyServer", 0, NULL, proxyserver, &dwLength);
+    if (lRet != ERROR_SUCCESS) {
+        free(proxyserver);
+        fprintf(stderr, "Failed to query value from from %s\n",
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings");
+        RegCloseKey(hKey);
+        return;
+    }
+
+    //fprintf(stdout, "proxy value: %s\n", (char *)proxyserver);
+
+    fprintf(stdout, "MODE:Manual\n");
+    for (p = strtok((char *)proxyserver, ";"); p; p = strtok(NULL, ";")) {
+        if (strstr(p, HTTP_PROTOCOL)) {
+            remove_string(p, http_proxy, HTTP_PROTOCOL);
+        } else if (strstr(p, HTTPS_PROTOCOL)) {
+            remove_string(p, https_proxy, HTTPS_PROTOCOL);
+        } else if (strstr(p, FTP_PROTOCOL)) {
+            remove_string(p, ftp_proxy, FTP_PROTOCOL);
+        } else if (strstr(p, SOCKS_PROTOCOL)) {
+            remove_string(p, socks_proxy, SOCKS_PROTOCOL);
+        } else {
+            fprintf(stdout, "http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s", p, p, p, p);
+            free(p);
+            free(proxyserver);
+            RegCloseKey(hKey);
+            return;
+        }
+    }
+    free(p);
+    fprintf(stdout, "http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s", http_proxy, https_proxy, ftp_proxy, socks_proxy);
+    free(proxyserver);
+    RegCloseKey(hKey);
+}
+

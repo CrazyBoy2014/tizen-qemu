@@ -369,7 +369,7 @@ static int handle_sdcard(char* dataBuf, size_t dataLen)
             INFO("datalen: %d\n", dataLen);
             char* sdcard_img_path = get_sdcard_img_path(dataBuf + 2, dataLen);
             err_no = remove_sdcard_lock_os(sdcard_img_path);
-            if (err_no == 0 && is_sdcard_attached()) {
+            if (errno == 0 && is_sdcard_attached()) {
                 do_hotplug(DETACH_SDCARD, NULL, 0);
             } else {
                 ERR("failed to umount: %s\n", sdcard_img_path);
@@ -579,9 +579,12 @@ static bool injector_req_handle(char* cat, type_action action)
         INFO("emuld connection is %d\n", action);
         qemu_mutex_lock(&mutex_guest_connection);
         guest_connection = action;
+        set_emuld_condition(guest_connection);
         if (action == 1) {
+            LOG_INFO("emulator booting done.\n");
             set_emulator_condition(BOOT_COMPLETED);
         } else {
+            LOG_INFO("emulator closed.\n");
             set_emulator_condition(RESET);
         }
         qemu_mutex_unlock(&mutex_guest_connection);
@@ -635,7 +638,16 @@ bool send_injector_ntf(const char* data, const int len)
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
     TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
-
+    if (!strcmp(cat, MSG_TYPE_GUESTIP)) {
+        if (length > 0) {
+            INFO("guest ip: %s\n", (char*)ijdata);
+            set_emul_guest_ip((char*)ijdata);
+            return true;
+        } else {
+            ERR("guest ip is null!\n");
+            return false;
+        }
+    }
     ECS__Master master = ECS__MASTER__INIT;
     ECS__InjectorNtf ntf = ECS__INJECTOR_NTF__INIT;
 
