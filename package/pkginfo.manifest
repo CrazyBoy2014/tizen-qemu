@@ -31,7 +31,7 @@ Description: Common binaries for Tizen Emulator
 Package: emulator-qemu-x86
 OS: ubuntu-32
 Build-host-os: ubuntu-32
-Build-dependency: emulator-lib, libav-dev
+Build-dependency: emulator-lib-dev, emulator-lib, libav-dev
 Install-dependency: emulator-kernel-x86, libav
 Description: Tizen x86 Emulator
 
@@ -45,7 +45,7 @@ Description: Tizen x86 Emulator
 Package: emulator-qemu-x86
 OS: ubuntu-64
 Build-host-os: ubuntu-64
-Build-dependency: emulator-lib, libav-dev
+Build-dependency: emulator-lib-dev, emulator-lib, libav-dev
 Install-dependency: emulator-kernel-x86, libav
 Description: Tizen x86 Emulator
 
