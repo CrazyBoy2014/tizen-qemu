@@ -38,6 +38,7 @@
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
+#include "debug_ch.h"
 #include "maru_err_table.h"
 #include "sdb.h"
 #include "emulator_options.h"
@@ -50,39 +51,14 @@
 #include <unistd.h>
 #include <sys/shm.h>
 #include <sys/sysctl.h>
-#include <SystemConfiguration/SystemConfiguration.h>
 
-#include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, osutil);
 
 static int g_shmid;
-static CFDictionaryRef proxySettings;
 
 extern char tizen_target_img_path[];
 
-static char *cfstring_to_cstring(CFStringRef str) {
-    if (str == NULL) {
-        return NULL;
-    }
-
-    CFIndex length = CFStringGetLength(str);
-    CFIndex maxSize = CFStringGetMaximumSizeForEncoding(length, kCFStringEncodingUTF8);
-    char *buffer = (char *)malloc(maxSize);
-    if (CFStringGetCString(str, buffer, maxSize, kCFStringEncodingUTF8))
-        return buffer;
-    return NULL;
-}
-
-static int cfnumber_to_int(CFNumberRef num) {
-    if (!num)
-        return 0;
-
-    int value;
-    CFNumberGetValue(num, kCFNumberIntType, &value);
-    return value;
-}
-
-static void check_vm_lock_os(void)
+void check_vm_lock_os(void)
 {
     /* TODO: */
 }
@@ -91,9 +67,6 @@ void make_vm_lock_os(void)
 {
     char *shared_memory;
     int base_port;
-
-    check_vm_lock_os();
-
     base_port = get_emul_vm_base_port();
     g_shmid = shmget((key_t)base_port, getpagesize(), 0666|IPC_CREAT);
     if (g_shmid == -1) {
@@ -238,154 +211,6 @@ void print_system_info_os(void)
     if(system(lspci_cmd) < 0) {
         INFO("system function command '%s' \
             returns error !", lspci_cmd);
-    }
-}
-
-static int get_auto_proxy(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    char type[DEFAULTBUFLEN];
-    char proxy[DEFAULTBUFLEN];
-    char line[DEFAULTBUFLEN];
-    FILE *fp_pacfile;
-    char *p = NULL;
-
-    CFStringRef pacURL = (CFStringRef)CFDictionaryGetValue(proxySettings,
-                    kSCPropNetProxiesProxyAutoConfigURLString);
-    if (pacURL) {
-        char url[DEFAULTBUFLEN] = {};
-        CFStringGetCString(pacURL, url, sizeof url, kCFStringEncodingASCII);
-                INFO("pac address: %s\n", (char*)url);
-        download_url(url);
-        }
-
-    fp_pacfile = fopen(pac_tempfile, "r");
-    if(fp_pacfile != NULL) {
-        while(fgets(line, DEFAULTBUFLEN, fp_pacfile) != NULL) {
-            if( (strstr(line, "return") != NULL) && (strstr(line, "if") == NULL)) {
-                INFO("line found %s", line);
-                sscanf(line, "%*[^\"]\"%s %s", type, proxy);
-            }
-        }
-
-        if(g_str_has_prefix(type, DIRECT)) {
-            INFO("auto proxy is set to direct mode\n");
-            fclose(fp_pacfile);
-        }
-        else if(g_str_has_prefix(type, PROXY)) {
-            INFO("auto proxy is set to proxy mode\n");
-            INFO("type: %s, proxy: %s\n", type, proxy);
-            p = strtok(proxy, "\";");
-            if(p != NULL) {
-                INFO("auto proxy to set: %s\n",p);
-                strcpy(http_proxy, p);
-                strcpy(https_proxy, p);
-                strcpy(ftp_proxy, p);
-                strcpy(socks_proxy, p);
-            }
-            fclose(fp_pacfile);
-        }
-        else
-        {
-            ERR("pac file is not wrong! It could be the wrong pac address or pac file format\n");
-            fclose(fp_pacfile);
-        }
-    }
-    else {
-        ERR("fail to get pacfile fp\n");
-    return -1;
-    }
-
-    remove(pac_tempfile);
-    return 0;
-}
-
-static void get_proxy(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    char *hostname;
-    int port;
-    CFNumberRef isEnable;
-    CFStringRef proxyHostname;
-    CFNumberRef proxyPort;
-    CFDictionaryRef proxySettings;
-    proxySettings = SCDynamicStoreCopyProxies(NULL);
-
-    isEnable  = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesHTTPEnable);
-    if (cfnumber_to_int(isEnable)) {
-        // Get proxy hostname
-        proxyHostname = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesHTTPProxy);
-        hostname = cfstring_to_cstring(proxyHostname);
-        // Get proxy port
-        proxyPort = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesHTTPPort);
-        port = cfnumber_to_int(proxyPort);
-        // Save hostname & port
-        snprintf(http_proxy, DEFAULTBUFLEN, "%s:%d", hostname, port);
-
-        free(hostname);
-    } else {
-        INFO("http proxy is null\n");
-    }
-
-    isEnable  = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesHTTPSEnable);
-    if (cfnumber_to_int(isEnable)) {
-        // Get proxy hostname
-        proxyHostname = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesHTTPSProxy);
-        hostname = cfstring_to_cstring(proxyHostname);
-        // Get proxy port
-        proxyPort = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesHTTPSPort);
-        port = cfnumber_to_int(proxyPort);
-        // Save hostname & port
-        snprintf(https_proxy, DEFAULTBUFLEN, "%s:%d", hostname, port);
-
-        free(hostname);
-    } else {
-        INFO("https proxy is null\n");
-    }
-
-    isEnable  = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesFTPEnable);
-    if (cfnumber_to_int(isEnable)) {
-        // Get proxy hostname
-        proxyHostname = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesFTPProxy);
-        hostname = cfstring_to_cstring(proxyHostname);
-        // Get proxy port
-        proxyPort = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesFTPPort);
-        port = cfnumber_to_int(proxyPort);
-        // Save hostname & port
-        snprintf(ftp_proxy, DEFAULTBUFLEN, "%s:%d", hostname, port);
-
-        free(hostname);
-    } else {
-        INFO("ftp proxy is null\n");
-    }
-
-    isEnable  = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesSOCKSEnable);
-    if (cfnumber_to_int(isEnable)) {
-        // Get proxy hostname
-        proxyHostname = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesSOCKSProxy);
-        hostname = cfstring_to_cstring(proxyHostname);
-        // Get proxy port
-        proxyPort = CFDictionaryGetValue(proxySettings, kSCPropNetProxiesSOCKSPort);
-        port = cfnumber_to_int(proxyPort);
-        // Save hostname & port
-        snprintf(socks_proxy, DEFAULTBUFLEN, "%s:%d", hostname, port);
-
-        free(hostname);
-    } else {
-        INFO("socks proxy is null\n");
-    }
-    CFRelease(proxySettings);
-}
-
-void get_host_proxy_os(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    int ret;
-    proxySettings = SCDynamicStoreCopyProxies(NULL);
-    if(proxySettings) {
-        INFO("AUTO PROXY MODE\n");
-        ret = get_auto_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
-        if(strlen(http_proxy) == 0 && ret < 0) {
-            INFO("MANUAL PROXY MODE\n");
-            get_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
-        }
     }
 }
 

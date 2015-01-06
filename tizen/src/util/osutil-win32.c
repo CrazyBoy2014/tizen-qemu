@@ -58,9 +58,8 @@ static char *g_pBuf;
 extern char tizen_target_img_path[];
 static char g_sdcard[256] = {0,};
 static sdcard_info info;
-static const char *pactempfile = ".autoproxy";
 
-static void check_vm_lock_os(void)
+void check_vm_lock_os(void)
 {
     uint32_t port;
     char *base_port = NULL;
@@ -214,193 +213,13 @@ void print_system_info_os(void)
             memInfo.ullTotalPhys / 1024, memInfo.ullAvailPhys / 1024);
 }
 
-static int get_auto_proxy(BYTE *url, char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    char type[DEFAULTBUFLEN];
-    char proxy[DEFAULTBUFLEN];
-    char line[DEFAULTBUFLEN];
-    FILE *fp_pacfile;
-    char *p = NULL;
-
-    INFO("pac address: %s\n", (char *)url);
-    download_url((char *)url);
-
-    fp_pacfile = fopen(pactempfile, "r");
-    if (fp_pacfile != NULL) {
-        while(fgets(line, DEFAULTBUFLEN, fp_pacfile) != NULL) {
-            if ( (strstr(line, "return") != NULL) && (strstr(line, "if") == NULL)) {
-                INFO("line found %s", line);
-                sscanf(line, "%*[^\"]\"%s %s", type, proxy);
-            }
-        }
-
-        if (g_str_has_prefix(type, DIRECT)) {
-            INFO("auto proxy is set to direct mode\n");
-            fclose(fp_pacfile);
-        } else if (g_str_has_prefix(type, PROXY)) {
-            INFO("auto proxy is set to proxy mode\n");
-            INFO("type: %s, proxy: %s\n", type, proxy);
-            p = strtok(proxy, "\";");
-            if (p != NULL) {
-                INFO("auto proxy to set: %s\n",p);
-                strcpy(http_proxy, p);
-                strcpy(https_proxy, p);
-                strcpy(ftp_proxy, p);
-                strcpy(socks_proxy, p);
-            }
-            fclose(fp_pacfile);
-        } else {
-            ERR("pac file is not wrong! It could be the wrong pac address or pac file format\n");
-            fclose(fp_pacfile);
-        }
-    } else {
-        ERR("fail to get pacfile fp\n");
-        return -1;
-    }
-
-    remove(pactempfile);
-
-    return 0;
-}
-
-void get_host_proxy_os(char *http_proxy, char *https_proxy, char *ftp_proxy, char *socks_proxy)
-{
-    HKEY hKey;
-    int nRet;
-    LONG lRet;
-    BYTE *proxyenable, *proxyserver;
-    char *p;
-    char *real_proxy;
-    BYTE *url = NULL;
-
-    DWORD dwLength = 0;
-    nRet = RegOpenKeyEx(HKEY_CURRENT_USER,
-            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
-            0, KEY_QUERY_VALUE, &hKey);
-    if (nRet != ERROR_SUCCESS) {
-        ERR("Failed to open registry from %s\n",
-            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings");
-        return;
-    }
-    //check auto proxy key exists
-    lRet = RegQueryValueEx(hKey, "AutoConfigURL", 0, NULL, NULL, &dwLength);
-    if (lRet != ERROR_SUCCESS && dwLength == 0) {
-        ERR("Failed to query value from %s\n",
-            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\AutoConfigURL");
-    } else {
-        //if exists
-        url = (BYTE *)malloc(dwLength);
-        if (url == NULL) {
-            ERR("Failed to allocate a buffer\n");
-        } else {
-            memset(url, 0x00, dwLength);
-            lRet = RegQueryValueEx(hKey, "AutoConfigURL", 0, NULL, url, &dwLength);
-            if (lRet == ERROR_SUCCESS && dwLength != 0) {
-                get_auto_proxy(url, http_proxy, https_proxy, ftp_proxy, socks_proxy);
-                free(url);
-                RegCloseKey(hKey);
-                return;
-            }
-        }
-        free(url);
-    }
-    //check manual proxy key exists
-    lRet = RegQueryValueEx(hKey, "ProxyEnable", 0, NULL, NULL, &dwLength);
-    if (lRet != ERROR_SUCCESS && dwLength == 0) {
-        ERR("Failed to query value from %s\n",
-            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\ProxyEnable");
-        RegCloseKey(hKey);
-        return;
-    }
-    proxyenable = (BYTE*)malloc(dwLength);
-    if (proxyenable == NULL) {
-        ERR("Failed to allocate a buffer\n");
-        RegCloseKey(hKey);
-        return;
-    }
-
-    lRet = RegQueryValueEx(hKey, "ProxyEnable", 0, NULL, proxyenable, &dwLength);
-    if (lRet != ERROR_SUCCESS) {
-        free(proxyenable);
-        ERR("Failed to query value from %s\n",
-            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\ProxyEnable");
-        RegCloseKey(hKey);
-        return;
-    }
-    if (*(char *)proxyenable == 0) {
-        free(proxyenable);
-        RegCloseKey(hKey);
-        return;
-    }
-
-    dwLength = 0;
-    lRet = RegQueryValueEx(hKey, "ProxyServer", 0, NULL, NULL, &dwLength);
-    if (lRet != ERROR_SUCCESS && dwLength == 0) {
-        ERR("Failed to query value from from %s\n",
-                "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings");
-        RegCloseKey(hKey);
-        return;
-    }
-
-    proxyserver = (BYTE*)malloc(dwLength);
-    if (proxyserver == NULL) {
-        ERR("Failed to allocate a buffer\n");
-        RegCloseKey(hKey);
-        return;
-    }
-
-    memset(proxyserver, 0x00, dwLength);
-    lRet = RegQueryValueEx(hKey, "ProxyServer", 0, NULL, proxyserver, &dwLength);
-    if (lRet != ERROR_SUCCESS) {
-        free(proxyserver);
-        ERR("Failed to query value from from %s\n",
-            "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings");
-        RegCloseKey(hKey);
-        return;
-    }
-
-    INFO("proxy value: %s\n", (char *)proxyserver);
-    real_proxy = malloc(DEFAULTBUFLEN);
-    if (real_proxy == NULL) {
-        ERR("Failed to allocate a buffer\n");
-        free(proxyserver);
-        RegCloseKey(hKey);
-        return;
-    }
-
-    for (p = strtok((char *)proxyserver, ";"); p; p = strtok(NULL, ";")) {
-        if (strstr(p, HTTP_PROTOCOL)) {
-            remove_string(p, real_proxy, HTTP_PROTOCOL);
-            strcpy(http_proxy, real_proxy);
-        } else if (strstr(p, HTTPS_PROTOCOL)) {
-            remove_string(p, real_proxy, HTTPS_PROTOCOL);
-            strcpy(https_proxy, real_proxy);
-        } else if (strstr(p, FTP_PROTOCOL)) {
-            remove_string(p, real_proxy, FTP_PROTOCOL);
-            strcpy(ftp_proxy, real_proxy);
-        } else if (strstr(p, SOCKS_PROTOCOL)) {
-            remove_string(p, real_proxy, SOCKS_PROTOCOL);
-            strcpy(socks_proxy, real_proxy);
-        } else {
-            INFO("all protocol uses the same proxy server: %s\n", p);
-            strcpy(http_proxy, p);
-            strcpy(https_proxy, p);
-            strcpy(ftp_proxy, p);
-            strcpy(socks_proxy, p);
-        }
-    }
-    free(real_proxy);
-    free(proxyserver);
-    RegCloseKey(hKey);
-}
-
 bool make_sdcard_lock_os(char *sdcard)
 {
     char *lock_file = g_strdup_printf("%s.lck", sdcard);
 
     HANDLE hFile = CreateFile(lock_file, GENERIC_READ,
             FILE_SHARE_READ | FILE_SHARE_DELETE,
-            NULL,
+            0,
             CREATE_ALWAYS,
             FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE,
             NULL);
@@ -434,7 +253,7 @@ int remove_sdcard_lock_os(char *sdcard)
             NULL);
     /* to check if previous lock exists */
     if (hFile2 == INVALID_HANDLE_VALUE) {
-        INFO("CreateFile() return : (%d)\n", GetLastError());
+        ERR("CreateFile() error : (%d)\n", GetLastError());
         if (GetLastError() == ERROR_SHARING_VIOLATION) {
             if (strncmp(g_sdcard, sdcard, strlen(sdcard)) != 0) {
                 INFO("not same sdcard!!!\n");
@@ -444,12 +263,13 @@ int remove_sdcard_lock_os(char *sdcard)
             INFO("unlock success: %s\n", lock_file);
             g_sdcard[0] = '\0';
             CloseHandle(info.handle);
+            return ERR_SUCCESS;
         } else {
             return ERR_UNLCK;
         }
     } else {
         ERR("lockfile exists but, it is not locked.\n");
         CloseHandle(hFile2);
+        return ERR_UNLCK;
     }
-    return ERR_SUCCESS;
 }

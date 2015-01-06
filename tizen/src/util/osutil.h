@@ -33,31 +33,8 @@
 #define __OSUTIL_H__
 
 #include "qemu-common.h"
-#include "emulator_common.h"
 
-#define HTTP_PROTOCOL "http="
-#define HTTP_PREFIX "http://"
-#define HTTPS_PROTOCOL "https="
-#define FTP_PROTOCOL "ftp="
-#define SOCKS_PROTOCOL "socks="
-#define DIRECT "DIRECT"
-#define PROXY "PROXY"
-#define MAXPORTLEN 6
 #define DEFAULTBUFLEN 512
-
-#define GNOME_PROXY_MODE 0
-#define GNOME_PROXY_AUTOCONFIG_URL 1
-#define GNOME_PROXY_HTTP_HOST 2
-#define GNOME_PROXY_HTTP_PORT 3
-#define GNOME_PROXY_HTTPS_HOST 4
-#define GNOME_PROXY_HTTPS_PORT 5
-#define GNOME_PROXY_FTP_HOST 6
-#define GNOME_PROXY_FTP_PORT 7
-#define GNOME_PROXY_SOCKS_HOST 8
-#define GNOME_PROXY_SOCKS_PORT 9
-#define GCONFTOOL 0
-#define GSETTINGS 1
-
 #define ERR_SUCCESS 0
 #define ERR_UNLCK 4
 #define ERR_LCK   5
@@ -65,6 +42,7 @@
 
 extern const char *pac_tempfile;
 
+void check_vm_lock_os(void);
 void make_vm_lock_os(void);
 void remove_vm_lock_os(void);
 bool make_sdcard_lock_os(char *sdcard);
@@ -86,12 +64,6 @@ int remove_sdcard_lock_posix(char *sdcard);
 #endif
 
 void print_system_info_os(void);
-
-void get_host_proxy_os(char *, char *, char *, char *);
-
-void download_url(char *);
-size_t write_data(void *, size_t, size_t, FILE *);
-void remove_string(char *, char *, const char *);
 
 #if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
 void get_process_id(char const *process_name, char *first_param, int *pid, int *pscount);

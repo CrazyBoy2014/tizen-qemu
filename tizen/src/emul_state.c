@@ -170,6 +170,27 @@ bool is_emul_input_touch_enable(void)
     return _emul_info.input_touch_enable;
 }
 
+bool is_emul_tap_enable(void)
+{
+    return _emul_info.tap_enable;
+}
+
+void set_emul_tap_enable(bool enable)
+{
+    _emul_info.tap_enable = enable;
+}
+
+void set_emul_guest_ip(char *ip)
+{
+    strncpy(_emul_info.guest_ip, ip, strlen(ip));
+}
+
+char* get_emul_guest_ip(void)
+{
+    LOG_INFO("guest ip: %s\n", _emul_info.guest_ip);
+    return _emul_info.guest_ip;
+}
+
 /* maximum number of touch point */
 void set_emul_max_touch_point(int cnt)
 {
@@ -193,7 +214,11 @@ int get_emul_max_touch_point(void)
 void set_emul_vm_base_port(int port)
 {
     _emul_info.vm_base_port = port;
-    _emul_info.device_serial_number = port + 1;
+    if (is_emul_tap_enable()) {
+        _emul_info.device_serial_number = 26101;
+    } else {
+        _emul_info.device_serial_number = port + 1;
+    }
     _emul_info.ecs_port = port + 3;
     _emul_info.serial_port = port + 4;
     _emul_info.spice_port = port + 5;
@@ -296,6 +321,15 @@ MultiTouchState *get_emul_multi_touch_state(void)
     return &(_emul_state.qemu_mts);
 }
 
+void set_emuld_condition(int condition)
+{
+   _emul_state.emuld_condition = condition;
+}
+
+int get_emuld_condition(void)
+{
+    return _emul_state.emuld_condition;
+}
 /* retrieves the status of the host lock key */
 int get_host_lock_key_state(int key)
 {

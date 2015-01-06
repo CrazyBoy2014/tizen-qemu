@@ -40,65 +40,11 @@
 #include <curl/curl.h>
 #include <string.h>
 
-MULTI_DEBUG_CHANNEL(emulator, osutil);
-
-
-sdcard_info info;
-const char *pac_tempfile = ".autoproxy";
-
-inline size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
-{
-    size_t written;
-    written = fwrite(ptr, size, nmemb, stream);
-    return written;
-}
-
-void download_url(char *url)
-{
-    CURL *curl;
-    FILE *fp;
-    CURLcode res;
-
-    curl = curl_easy_init();
-    if (curl) {
-        fp = fopen(pac_tempfile, "wb");
-        if(fp == NULL) {
-            ERR("failed to fopen(): %s\n", pac_tempfile);
-            return;
-        }
-        curl_easy_setopt(curl, CURLOPT_URL, url);
-        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
-        /* just in case network does not work */
-        curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, 3000);
-        curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
-
-        res = curl_easy_perform(curl);
-        if (res != 0) {
-            ERR("Fail to download pac file: %s\n", url);
-        }
-
-        curl_easy_cleanup(curl);
-        fclose(fp);
-    }
-
-    return;
-}
-
-inline void remove_string(char *src, char *dst, const char *toremove)
-{
-    int len = strlen(toremove);
-    int i, j;
-    int max_len = strlen(src);
-
-    for(i = len, j = 0; i < max_len; i++)
-    {
-        dst[j++] = src[i];
-    }
-
-    dst[j] = '\0';
-}
 
 #ifndef CONFIG_WIN32
+MULTI_DEBUG_CHANNEL(emulator, osutil);
+static sdcard_info info;
+
 static int fd_lock(int fd)
 {
     struct flock lock;
