@@ -475,8 +475,7 @@ static void maru_sdl_resize_bh(void *opaque)
         surface_qemu->format->Amask);
 
     /* rearrange multi-touch finger points */
-    if (get_emul_multi_touch_state()->multitouch_enable == 1 ||
-            get_emul_multi_touch_state()->multitouch_enable == 2) {
+    if (get_emul_multi_touch_state()->multitouch_enable != 0) {
         rearrange_finger_points(get_emul_resolution_width(), get_emul_resolution_height(),
             current_scale_factor, rotaton_type);
     }
