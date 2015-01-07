@@ -1,12 +1,11 @@
 /*
- * Multi-touch processing
+ * Multi-touch point drawing
  *
- * Copyright (C) 2011, 2012 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2011 - 2014 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
+ * SangHo Park <sangho1206.park@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -65,17 +64,15 @@ void init_multi_touch_state(void);
 void set_multi_touch_enable(int mode);
 int get_multi_touch_enable(void);
 int get_finger_cnt(void);
-int remove_finger_point_from_slot(int index);
+
+int update_finger_point(int index, int origin_x, int origin_y, int x, int y);
+int add_new_finger_point(int index, int origin_x, int origin_y, int x, int y);
+int remove_finger_point(int index);
+
 FingerPoint *get_finger_point_from_slot(int index);
-FingerPoint *get_finger_point_search(int x, int y);
-int add_finger_point(int origin_x, int origin_y, int x, int y);
 
-void maru_finger_processing_1(int touch_type, int origin_x, int origin_y, int x, int y);
-void maru_finger_processing_2(int touch_type, int origin_x, int origin_y, int x, int y);
-void maru_finger_processing_3(int touch_type, int origin_x, int origin_y, int x, int y);
 int rearrange_finger_points(int lcd_w, int lcd_h, double scale_factor, int rotaton_type);
-void clear_finger_slot(bool keep_enable);
+void clear_finger_slot(void);
 void cleanup_multi_touch_state(void);
-
 
 #endif /* __MARU_FINGER_H__ */

@@ -476,7 +476,8 @@ static void maru_sdl_resize_bh(void *opaque)
 
     /* rearrange multi-touch finger points */
     if (get_emul_multi_touch_state()->multitouch_enable != 0) {
-        rearrange_finger_points(get_emul_resolution_width(), get_emul_resolution_height(),
+        rearrange_finger_points(
+            get_emul_resolution_width(), get_emul_resolution_height(),
             current_scale_factor, rotaton_type);
     }
 

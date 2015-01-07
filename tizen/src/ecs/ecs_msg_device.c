@@ -205,13 +205,7 @@ static void msgproc_device_req_tgesture(ECS_Client* ccli, ECS__DeviceReq* msg)
     }
 
     /* release multi-touch */
-#ifndef CONFIG_USE_SHM
-    if (get_multi_touch_enable() != 0) {
-        clear_finger_slot(false);
-    }
-#else
     // TODO:
-#endif
 
     if (data == NULL) {
         LOG_SEVERE("touch gesture data is NULL\n");
