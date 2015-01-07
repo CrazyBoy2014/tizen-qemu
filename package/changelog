@@ -1,3 +1,6 @@
+* 2.1.5
+- refactoring for multi-touch processing on maru_sdl
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-01-07
 * 2.1.4
 - added extra packages auto installation
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-01-06
