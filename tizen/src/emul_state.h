@@ -39,6 +39,7 @@
 #define SUPPORT_LEGACY_ARGS
 
 #define MAX_HDS_PATH    256
+#define MAX_PROFILE     256
 
 enum {
     RESET = 0,
@@ -115,6 +116,9 @@ typedef struct EmulatorConfigState {
     bool hds_attached;
     char hds_path[MAX_HDS_PATH];
     char hds_guest_path[MAX_HDS_PATH];
+    char emulator_profile[MAX_PROFILE];
+    bool emuld_connection;
+    bool sdb_connection;
 } EmulatorConfigState;
 
 /* misc */
@@ -146,6 +150,9 @@ void set_emul_vm_name(char *vm_name);
 void set_emul_hds_attached(bool attached);
 void set_emul_hds_path(const char *path);
 void set_emul_hds_guest_path(const char *path);
+void set_emul_profile(const char *profile);
+void set_emuld_connection(bool connected);
+void set_sdb_connection(bool connected);
 
 /* getter */
 bool get_emul_skin_enable(void);
@@ -174,5 +181,8 @@ char* get_emul_vm_name(void);
 bool get_emul_hds_attached(void);
 char* get_emul_hds_path(void);
 char* get_emul_hds_guest_path(void);
+char* get_emul_profile(void);
+bool get_emuld_connection(void);
+bool get_sdb_connection(void);
 
 #endif /* __EMUL_STATE_H__ */
