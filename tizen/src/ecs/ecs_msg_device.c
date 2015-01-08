@@ -367,7 +367,7 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
             do_hotplug(ATTACH_HDS, host, strlen(host) + 1);
             LOG_INFO("send emuld to mount: %s, %d.\n", guest, strlen(guest));
             set_emul_hds_guest_path(guest);
-            send_msg_to_guest(ccli, cmd, group, action, guest, strlen(guest) + 1);
+            send_msg_to_guest(cmd, group, action, guest, strlen(guest) + 1);
         } else {
             make_send_device_ntf(cmd, group, 2, NULL);
         }
@@ -380,7 +380,7 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
                 guest_path = get_emul_hds_guest_path();
             }
             LOG_INFO("send emuld to umount.%s\n", guest_path);
-            send_msg_to_guest(ccli, cmd, group, action, guest_path, strlen(guest_path) + 1);
+            send_msg_to_guest(cmd, group, action, guest_path, strlen(guest_path) + 1);
         } else {
             LOG_INFO("hds is not attached. do not try detach it.\n");
             make_send_device_ntf(cmd, group, 4, NULL);
