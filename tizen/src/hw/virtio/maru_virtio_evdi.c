@@ -31,7 +31,9 @@
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_evdi.h"
 #include "debug_ch.h"
+#include "emul_state.h"
 #include "ecs/ecs.h"
+#include "util/extra_pkgs_install.h"
 
 MULTI_DEBUG_CHANNEL(qemu, evdi);
 
@@ -89,7 +91,6 @@ bool send_to_evdi(const uint32_t route, char* data, const uint32_t len)
 
     if (unlikely(!virtio_queue_ready(vio_evdi->rvq))) {
         ERR("virtio queue is not ready\n");
-        return false;
     }
 
     while (left > 0)
@@ -125,6 +126,11 @@ bool send_to_evdi(const uint32_t route, char* data, const uint32_t len)
 static void flush_evdi_recv_queue(void)
 {
     int index;
+
+    if (!get_emuld_connection()) {
+        INFO("emuld is not ready.\n");
+        return;
+    }
 
     if (unlikely(!virtio_queue_ready(vio_evdi->rvq))) {
         INFO("virtio queue is not ready\n");
@@ -240,6 +246,10 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
 
     vio_evdi->bh = qemu_bh_new(maru_evdi_bh, vio_evdi);
 
+    if (vio_evdi->profile) {
+        set_emul_profile(vio_evdi->profile);
+        epi_init();
+    }
 }
 
 static void virtio_evdi_unrealize(DeviceState *dev, Error **errp)
@@ -260,10 +270,16 @@ static void virtio_evdi_reset(VirtIODevice *vdev)
     TRACE("virtio_evdi_reset.\n");
 }
 
+static Property virtio_evdi_properties[] = {
+    DEFINE_PROP_STRING(ATTRIBUTE_NAME_EVDI, VirtIOEVDI, profile),
+    DEFINE_PROP_END_OF_LIST(),
+};
 
 static void virtio_evdi_class_init(ObjectClass *klass, void *data)
 {
+    DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
+    dc->props = virtio_evdi_properties;
     vdc->realize = virtio_evdi_realize;
     vdc->unrealize = virtio_evdi_unrealize;
     vdc->get_features = virtio_evdi_get_features;

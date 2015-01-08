@@ -321,15 +321,6 @@ MultiTouchState *get_emul_multi_touch_state(void)
     return &(_emul_state.qemu_mts);
 }
 
-void set_emuld_condition(int condition)
-{
-   _emul_state.emuld_condition = condition;
-}
-
-int get_emuld_condition(void)
-{
-    return _emul_state.emuld_condition;
-}
 /* retrieves the status of the host lock key */
 int get_host_lock_key_state(int key)
 {
@@ -432,5 +423,37 @@ void set_emul_hds_guest_path(const char *path)
 char* get_emul_hds_guest_path(void)
 {
     return _emul_state.hds_guest_path;
+}
+
+void set_emul_profile(const char *profile)
+{
+    LOG_INFO("EMULATOR_PROFILE: %s\n", profile);
+    strncpy(_emul_state.emulator_profile, profile, sizeof(_emul_state.emulator_profile));
+    _emul_state.emulator_profile[sizeof(_emul_state.emulator_profile) -1] = 0;
+}
+
+char* get_emul_profile(void)
+{
+    return _emul_state.emulator_profile;
+}
+
+void set_emuld_connection(bool connected)
+{
+    _emul_state.emuld_connection = connected;
+}
+
+bool get_emuld_connection(void)
+{
+    return _emul_state.emuld_connection;
+}
+
+void set_sdb_connection(bool connected)
+{
+    _emul_state.sdb_connection = connected;
+}
+
+bool get_sdb_connection(void)
+{
+    return _emul_state.sdb_connection;
 }
 

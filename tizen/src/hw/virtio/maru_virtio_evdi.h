@@ -16,27 +16,29 @@ extern "C" {
 
 /* device protocol */
 
-#define __MAX_BUF_SIZE	1024
+#define __MAX_BUF_SIZE  1024
+
+#define ATTRIBUTE_NAME_EVDI "profile"
 
 enum
 {
-	route_qemu = 0,
-	route_control_server = 1,
-	route_monitor = 2,
-	route_ij = 3
+    route_qemu = 0,
+    route_control_server = 1,
+    route_monitor = 2,
+    route_ij = 3
 };
 
 typedef unsigned int CSCliSN;
 
 typedef struct msg_info {
-	char buf[__MAX_BUF_SIZE];
+    char buf[__MAX_BUF_SIZE];
 
-	uint32_t route;
-	uint32_t use;
-	uint16_t count;
-	uint16_t index;
+    uint32_t route;
+    uint32_t use;
+    uint16_t count;
+    uint16_t index;
 
-	CSCliSN cclisn;
+    CSCliSN cclisn;
 }msg_info;
 
 /* device protocol */
@@ -44,13 +46,13 @@ typedef struct msg_info {
 typedef struct VirtIOEVDI{
     VirtIODevice    vdev;
     VirtQueue       *rvq;
-    VirtQueue		*svq;
+    VirtQueue       *svq;
     DeviceState     *qdev;
 
     QEMUBH *bh;
+
+    char            *profile;
 } VirtIOEVDI;
-
-
 
 #define TYPE_VIRTIO_EVDI "virtio-evdi-device"
 #define VIRTIO_EVDI(obj) \

@@ -470,6 +470,7 @@ static void command_handler(char* readbuf, struct sockaddr_in* client_addr)
         notify_sdb_daemon_start();
     } else if (strcmp(command, "5\n") == 0) {
         register_sdb_server(readbuf, client_addr);
+        set_sdb_connection(true);
     } else if (strcmp(command, "6\n") == 0) {
         wakeup_guest();
     } else if (strcmp(command, "7\n") == 0) {

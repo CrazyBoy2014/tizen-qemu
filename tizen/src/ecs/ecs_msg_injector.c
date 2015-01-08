@@ -27,6 +27,9 @@
  *
  */
 
+#include <string.h>
+#include <stdlib.h>
+
 #include "qemu-common.h"
 
 #include "hw/virtio/maru_virtio_vmodem.h"
@@ -40,10 +43,16 @@
 #include "debug_ch.h"
 #include "util/osutil.h"
 
+#include "skin/maruskin_client.h"
+
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
-extern QemuMutex mutex_guest_connection;
-static int guest_connection = 0;
+#define MAX_PKGS_LIST       1024
+#define MAX_SDB_TRIAL       10
+#define SLEEP_WAIT_SDB      500 // ms
+#define SLEEP_CONNECT_SDB   1000 // ms
+
+static QemuThread sdb_thread_id;
 
 extern QemuMutex mutex_location_data;
 static char location_data[MAX_INJECTOR_REQ_DATA];
@@ -503,11 +512,7 @@ static bool injector_req_sensor(ECS_Client* ccli, ECS__InjectorReq* msg, char *c
 
 static bool injector_req_guest(void)
 {
-    int value = 0;
-    qemu_mutex_lock(&mutex_guest_connection);
-    value = guest_connection;
-    qemu_mutex_unlock(&mutex_guest_connection);
-    send_status_injector_ntf(MSG_TYPE_GUEST, 5, value, NULL);
+    send_status_injector_ntf(MSG_TYPE_GUEST, 5, get_emuld_connection(), NULL);
     return true;
 }
 
@@ -563,12 +568,191 @@ void ecs_suspend_lock_state(int state)
 }
 
 #define MSG_GROUP_HDS   100
-static bool injector_req_handle(char* cat, type_action action)
+static void do_hds(char* cat, type_action action)
 {
-    /*SD CARD msg process*/
-    if (!strcmp(cat, MSG_TYPE_SDCARD)) {
+    INFO("hds status is %d\n", action);
+    switch (action) {
+        case 1:
+            make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
+            break;
+        case 2:
+            do_hotplug(DETACH_HDS, NULL, 0);
+            make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
+            break;
+        case 3:
+            do_hotplug(DETACH_HDS, NULL, 0);
+            make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
+            break;
+        case 4:
+            make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
+            break;
+        default:
+            ERR("unknown action: %s.\n", action);
+            break;
+    }
+}
+
+static bool do_push_package(char* cmd)
+{
+    char buf[MAX_PKGS_LIST];
+    FILE* fp = popen(cmd, "r");
+    if (fp == NULL) {
+        LOG_SEVERE("Failed to popen push packages");
         return false;
-    } else if (!strcmp(cat, "suspend")) {
+    }
+
+    memset(buf, 0, sizeof(buf));
+    while(fgets(buf, sizeof(buf), fp) != NULL) {
+        LOG_INFO("[pkgs]%s", buf);
+        if (!strncmp(buf, "error", 5)){
+            pclose(fp);
+            return false;
+        }
+        memset(buf, 0, sizeof(buf));
+    }
+
+    pclose(fp);
+    return true;
+}
+
+static bool push_package(const char* data)
+{
+    int index = 0;
+    int ret = 0;
+    char cmd[MAX_PKGS_LIST];
+    char token[] = ", ";
+#ifndef CONFIG_WIN32
+    const char* sdb_path = "../../sdb";
+    const char* platform_path = "../../../platforms/";
+    const char* addon_path = "/emulator-images/add-ons/";
+#else
+    const char* sdb_path = "..\\..\\sdb.exe";
+    const char* platform_path = "..\\..\\..\\platforms\\";
+    const char* addon_path = "\\emulator-images\\add-ons\\";
+#endif
+    const char* bin_dir = get_bin_path();
+
+    memset(cmd, 0, sizeof(cmd));
+
+    char* addon = strtok((char*)data, token);
+
+    ret = sprintf(cmd, "%s%s -s emulator-%d push %s%s%s%s%s /opt/usr/apps/tmp/sdk_tools/%s 2>&1",
+            bin_dir, sdb_path, get_device_serial_number(),
+            bin_dir, platform_path, get_emul_profile(), addon_path, addon,
+            addon);
+    if (ret < 0) {
+        LOG_SEVERE("SDB push command is wrong: %s\n", cmd);
+        return false;
+    }
+
+    LOG_INFO("[pkgs] SDB push command: %s\n", cmd);
+
+    if (do_push_package(cmd)) {
+        LOG_INFO("[pkgs] SDB push SUCCESS\n");
+        return true;
+    }
+
+    /*
+     * FIXME: unnecessary sdb connection waiting sleep.
+     *        If SDB runs faster, it should be changed/removed.
+     */
+    while(!get_sdb_connection() && index != MAX_SDB_TRIAL) {
+        LOG_INFO("[pkgs] Waiting SDB connection...%d\n", index + 1);
+#ifdef CONFIG_WIN32
+        Sleep(SLEEP_WAIT_SDB);
+#else
+        usleep(SLEEP_WAIT_SDB * 1000);
+#endif
+        index++;
+    }
+
+    index = 0;
+#ifdef CONFIG_WIN32
+    Sleep(SLEEP_WAIT_SDB);
+#else
+    usleep(SLEEP_WAIT_SDB * 1000);
+#endif
+
+    while(index != MAX_SDB_TRIAL) {
+        if (do_push_package(cmd)) {
+            LOG_INFO("[pkgs] SDB push SUCCESS.\n");
+            return true;
+        }
+        LOG_INFO("[pkgs] Try to send package ...%d\n", index + 1);
+        index++;
+#ifdef CONFIG_WIN32
+        Sleep(SLEEP_CONNECT_SDB);
+#else
+        usleep(SLEEP_CONNECT_SDB * 1000);
+#endif
+    }
+
+    return false;
+}
+
+static void show_error_popup(char* data)
+{
+    char fail_msg[MAX_PKGS_LIST];
+    char token[] = ", ";
+    char* addon = strtok(data, token);
+
+    memset(fail_msg, 0, sizeof(fail_msg));
+    strcpy(fail_msg, "Extra package installation is failed.\n");
+    strcat(fail_msg, addon);
+    strcat(fail_msg, " must be installed MANUALLY!");
+
+    start_simple_client(fail_msg);
+}
+
+static void* push_pkgs_thread(void* args)
+{
+    char* pkg_data = strdup((char*)args);
+    char* data = strdup(pkg_data);
+    if (pkg_data == NULL || data == NULL) {
+        LOG_SEVERE("pkg data strdup is failed.\n");
+        return NULL;
+    }
+
+    if (!push_package(pkg_data)) {
+        LOG_SEVERE("file upload is failed. %s\n", data);
+        show_error_popup(data);
+        free(pkg_data);
+        free(data);
+        return NULL;
+    }
+
+    // request to install rpms
+    LOG_INFO("[pkgs] Request to install : %s\n", data);
+    send_msg_to_guest(MSG_TYPE_PACKAGE, 0, 2, data, strlen(data) + 1);
+
+    free(pkg_data);
+    free(data);
+
+    return NULL;
+}
+
+static void do_package(char* cat, type_action action, const char* data)
+{
+    if (action == 1) {
+        LOG_INFO("[pkgs] Already installed: %s\n", data);
+    } else if (action == 2) {
+        LOG_INFO("[pkgs] Needed to install: %s\n", data);
+        char pkgs[MAX_PKGS_LIST];
+        strcpy(pkgs, data);
+        qemu_thread_create(&sdb_thread_id, "sdb_push", push_pkgs_thread, (void*)pkgs, QEMU_THREAD_DETACHED);
+    } else if (action == 3) {
+        LOG_INFO("[pkgs] Package Installation Success: %s\n", data);
+    } else if (action == 4) {
+        LOG_INFO("[pkgs] Package Installation Failed: %s\n", data);
+        show_error_popup((char*)data);
+    } else {
+        LOG_SEVERE("unknown pkgs action: %d\n", action);
+    }
+}
+
+static bool injector_req_handle(char* cat, type_action action, const char* data)
+{
+    if (!strcmp(cat, "suspend")) {
         ecs_suspend_lock_state(ecs_get_suspend_state());
         return true;
     } else if (!strcmp(cat, "boot")) {
@@ -577,39 +761,12 @@ static bool injector_req_handle(char* cat, type_action action)
         return true;
     } else if (!strcmp(cat, MSG_TYPE_GUEST)) {
         INFO("emuld connection is %d\n", action);
-        qemu_mutex_lock(&mutex_guest_connection);
-        guest_connection = action;
-        set_emuld_condition(guest_connection);
-        if (action == 1) {
-            LOG_INFO("emulator booting done.\n");
-            set_emulator_condition(BOOT_COMPLETED);
-        } else {
-            LOG_INFO("emulator closed.\n");
-            set_emulator_condition(RESET);
-        }
-        qemu_mutex_unlock(&mutex_guest_connection);
-        return false;
+        set_emuld_connection(action);
     } else if (!strcmp(cat, "hds")) {
-        INFO("hds status is %d\n", action);
-        switch (action) {
-            case 1:
-                make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
-                break;
-            case 2:
-                do_hotplug(DETACH_HDS, NULL, 0);
-                make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
-                break;
-            case 3:
-                do_hotplug(DETACH_HDS, NULL, 0);
-                make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
-                break;
-            case 4:
-                make_send_device_ntf(cat, MSG_GROUP_HDS, action, NULL);
-                break;
-            default:
-                ERR("unknown action: %s.\n", action);
-                break;
-        }
+        do_hds(cat, action);
+        return true;
+    } else if (!strcmp(cat, MSG_TYPE_PACKAGE)) {
+        do_package(cat, action, data);
         return true;
     }
 
@@ -631,11 +788,11 @@ bool send_injector_ntf(const char* data, const int len)
     read_val_char(data + catsize + 2, &group);
     read_val_char(data + catsize + 2 + 1, &action);
 
-    if (injector_req_handle(cat, action)) {
+    const char* ijdata = (data + catsize + 2 + 1 + 1);
+
+    if (injector_req_handle(cat, action, ijdata)) {
         return true;
     }
-
-    const char* ijdata = (data + catsize + 2 + 1 + 1);
 
     TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
     if (!strcmp(cat, MSG_TYPE_GUESTIP)) {
