@@ -758,6 +758,10 @@ static bool injector_req_handle(char* cat, type_action action, const char* data)
     if (!strcmp(cat, "suspend")) {
         ecs_suspend_lock_state(ecs_get_suspend_state());
         return true;
+    } else if (!strcmp(cat, "boot")) {
+        LOG_INFO("emulator booting done.\n");
+        set_emulator_condition(BOOT_COMPLETED);
+        return true;
     } else if (!strcmp(cat, MSG_TYPE_GUEST)) {
         INFO("emuld connection is %d\n", action);
         set_emuld_connection(action);
