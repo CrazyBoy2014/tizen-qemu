@@ -33,7 +33,6 @@ import java.util.logging.Logger;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.PaletteData;
-import org.eclipse.swt.widgets.Display;
 import org.tizen.emulator.skin.EmulatorSdlSkin;
 import org.tizen.emulator.skin.comm.ICommunicator.SendCommand;
 import org.tizen.emulator.skin.comm.sock.SocketCommunicator.DataTranfer;
@@ -77,9 +76,9 @@ public class SdlScreenShotWindow extends ScreenShotDialog {
 
 			Image tempImage = imageShot;
 			if (maskData != null) {
-				imageShot = new Image(Display.getDefault(), imageData, maskData);
+				imageShot = new Image(shell.getDisplay(), imageData, maskData);
 			} else {
-				imageShot = new Image(Display.getDefault(), imageData);
+				imageShot = new Image(shell.getDisplay(), imageData);
 			}
 
 			if (tempImage != null) {
