@@ -247,6 +247,24 @@ public class SkinUtil {
 		return false;
 	}
 
+	public static void setColorKeyFromMask(Display display,
+			int colorKey, int fakeKey, ImageData srcData, ImageData dstData) {
+		if (srcData == null || dstData == null) {
+			return;
+		}
+
+		int j = 0;
+		for (int i = 0; i < dstData.width; i++) {
+			for (j = 0; j < dstData.height; j++) {
+				if (srcData.getAlpha(i, j) == 0) {
+					dstData.setPixel(i, j, colorKey);
+				} else if (srcData.getPixel(i, j) == colorKey) {
+					dstData.setPixel(i, j, fakeKey);
+				}
+			}
+		}
+	}
+
 	public static ImageData getMaskDataForImage(Display display, Image srcImage) {
 		if (srcImage == null || srcImage.isDisposed() == true) {
 			return null;
