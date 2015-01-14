@@ -29,6 +29,7 @@
 
 #include "vigs_gl_backend.h"
 #include "vigs_log.h"
+#include "vigs_qt5.h"
 #include <GL/glx.h>
 #include <dlfcn.h>
 
@@ -85,6 +86,7 @@ struct vigs_gl_backend_glx
     PFNGLXMAKECONTEXTCURRENTPROC glXMakeContextCurrent;
     PFNGLXGETCURRENTCONTEXTPROC glXGetCurrentContext;
     PFNGLXCREATENEWCONTEXTPROC glXCreateNewContext;
+    PFNGLXQUERYCONTEXTPROC glXQueryContext;
 
     /* GLX_ARB_create_context */
     PFNGLXCREATECONTEXTATTRIBSARBPROC glXCreateContextAttribsARB;
@@ -94,6 +96,16 @@ struct vigs_gl_backend_glx
     GLXContext ctx;
     GLXPbuffer read_pixels_sfc;
     GLXContext read_pixels_ctx;
+};
+
+static const char *gl_3_2_check_funcs[] =
+{
+    "glGenTransformFeedbacks",
+    "glBindTransformFeedback",
+    "glPauseTransformFeedback",
+    "glResumeTransformFeedback",
+    "glDeleteTransformFeedbacks",
+    "glVertexAttribDivisor"
 };
 
 static bool vigs_gl_backend_glx_check_gl_version(struct vigs_gl_backend_glx *gl_backend_glx,
@@ -126,6 +138,7 @@ static bool vigs_gl_backend_glx_check_gl_version(struct vigs_gl_backend_glx *gl_
     int n = 0;
     GLXFBConfig *configs = NULL;
     GLXContext ctx = NULL;
+    unsigned int i;
 
     tmp = getenv("GL_VERSION");
 
@@ -178,6 +191,19 @@ static bool vigs_gl_backend_glx_check_gl_version(struct vigs_gl_backend_glx *gl_
         VIGS_LOG_INFO("glXCreateContextAttribsARB failed, using OpenGL 2.1");
     }
 
+    if (*is_gl_2 == false) {
+        for (i = 0;
+             i < sizeof(gl_3_2_check_funcs)/sizeof(gl_3_2_check_funcs[0]);
+             ++i) {
+            if (!gl_backend_glx->glXGetProcAddress((const GLubyte *)
+                                                   gl_3_2_check_funcs[i])) {
+                VIGS_LOG_INFO("Failed to find function \"%s\", "
+                              "using OpenGL 2.1", gl_3_2_check_funcs[i]);
+                *is_gl_2 = true;
+            }
+        }
+    }
+
 out:
     if (ctx) {
         gl_backend_glx->glXMakeContextCurrent(gl_backend_glx->dpy, 0, 0, NULL);
@@ -192,28 +218,50 @@ out:
 
 static GLXFBConfig vigs_gl_backend_glx_get_config(struct vigs_gl_backend_glx *gl_backend_glx)
 {
-    int config_attribs[] =
-    {
-        GLX_DOUBLEBUFFER, True,
-        GLX_RED_SIZE, 8,
-        GLX_GREEN_SIZE, 8,
-        GLX_BLUE_SIZE, 8,
-        GLX_ALPHA_SIZE, 8,
-        GLX_BUFFER_SIZE, 32,
-        GLX_DEPTH_SIZE, 24,
-        GLX_STENCIL_SIZE, 8,
-        GLX_RENDER_TYPE, GLX_RGBA_BIT,
-        GLX_DRAWABLE_TYPE, GLX_PBUFFER_BIT,
-        None
-    };
     int n = 0;
     GLXFBConfig *glx_configs;
     GLXFBConfig best_config = NULL;
 
-    glx_configs = gl_backend_glx->glXChooseFBConfig(gl_backend_glx->dpy,
-                                                    DefaultScreen(gl_backend_glx->dpy),
-                                                    config_attribs,
-                                                    &n);
+    if (vigs_qt5_onscreen_enabled()) {
+        int config_attribs[] =
+        {
+            GLX_FBCONFIG_ID, 0,
+            None
+        };
+
+        if (gl_backend_glx->glXQueryContext(gl_backend_glx->dpy,
+                                            gl_backend_glx->ctx,
+                                            GLX_FBCONFIG_ID,
+                                            &config_attribs[1]) != Success) {
+            VIGS_LOG_CRITICAL("Unable to get context's GLX config");
+            return NULL;
+        }
+
+        glx_configs = gl_backend_glx->glXChooseFBConfig(gl_backend_glx->dpy,
+                                                        DefaultScreen(gl_backend_glx->dpy),
+                                                        config_attribs,
+                                                        &n);
+    } else {
+        int config_attribs[] =
+        {
+            GLX_DOUBLEBUFFER, True,
+            GLX_RED_SIZE, 8,
+            GLX_GREEN_SIZE, 8,
+            GLX_BLUE_SIZE, 8,
+            GLX_ALPHA_SIZE, 8,
+            GLX_BUFFER_SIZE, 32,
+            GLX_DEPTH_SIZE, 24,
+            GLX_STENCIL_SIZE, 8,
+            GLX_RENDER_TYPE, GLX_RGBA_BIT,
+            GLX_DRAWABLE_TYPE, GLX_PBUFFER_BIT,
+            None
+        };
+
+        glx_configs = gl_backend_glx->glXChooseFBConfig(gl_backend_glx->dpy,
+                                                        DefaultScreen(gl_backend_glx->dpy),
+                                                        config_attribs,
+                                                        &n);
+    }
 
     if (n > 0) {
         int tmp;
@@ -357,14 +405,18 @@ static void vigs_gl_backend_glx_destroy(struct vigs_backend *backend)
 
     vigs_gl_backend_cleanup(&gl_backend_glx->base);
 
-    gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
-                                      gl_backend_glx->read_pixels_ctx);
-
-    gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
-                                      gl_backend_glx->ctx);
-
-    gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
-                                      gl_backend_glx->read_pixels_sfc);
+    if (gl_backend_glx->read_pixels_sfc) {
+        gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
+                                          gl_backend_glx->read_pixels_sfc);
+    }
+    if (!vigs_qt5_onscreen_enabled() && gl_backend_glx->ctx) {
+        gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
+                                          gl_backend_glx->ctx);
+    }
+    if (gl_backend_glx->read_pixels_ctx) {
+        gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
+                                          gl_backend_glx->read_pixels_ctx);
+    }
 
     gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
                                       gl_backend_glx->sfc);
@@ -418,6 +470,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GLX_GET_PROC(PFNGLXGETCURRENTCONTEXTPROC, glXGetCurrentContext);
     VIGS_GLX_GET_PROC(PFNGLXCREATENEWCONTEXTPROC, glXCreateNewContext);
     VIGS_GLX_GET_PROC(PFNGLXCREATECONTEXTATTRIBSARBPROC, glXCreateContextAttribsARB);
+    VIGS_GLX_GET_PROC(PFNGLXQUERYCONTEXTPROC, glXQueryContext);
 
     VIGS_GL_GET_PROC(GenTextures, glGenTextures);
     VIGS_GL_GET_PROC(DeleteTextures, glDeleteTextures);
@@ -470,6 +523,8 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GL_GET_PROC(VertexAttribPointer, glVertexAttribPointer);
     VIGS_GL_GET_PROC(Uniform4fv, glUniform4fv);
     VIGS_GL_GET_PROC(UniformMatrix4fv, glUniformMatrix4fv);
+    VIGS_GL_GET_PROC(Uniform2fv, glUniform2fv);
+    VIGS_GL_GET_PROC(Uniform1f, glUniform1f);
     VIGS_GL_GET_PROC(Uniform1i, glUniform1i);
     VIGS_GL_GET_PROC(Uniform2f, glUniform2f);
     VIGS_GL_GET_PROC(ActiveTexture, glActiveTexture);
@@ -508,36 +563,64 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
         VIGS_GL_GET_PROC(DeleteVertexArrays, glDeleteVertexArrays);
     }
 
-    config = vigs_gl_backend_glx_get_config(gl_backend_glx);
+    if (vigs_qt5_onscreen_enabled()) {
+        gl_backend_glx->ctx =
+            (GLXContext)vigs_qt5_gl_context_create(gl_backend_glx->base.is_gl_2);
 
-    if (!config) {
-        goto fail2;
+        if (!gl_backend_glx->ctx) {
+            goto fail2;
+        }
+
+        config = vigs_gl_backend_glx_get_config(gl_backend_glx);
+
+        if (!config) {
+            goto fail2;
+        }
+
+        if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
+                                                config,
+                                                &gl_backend_glx->read_pixels_sfc)) {
+            goto fail2;
+        }
+
+        if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
+                                                config,
+                                                gl_backend_glx->ctx,
+                                                &gl_backend_glx->read_pixels_ctx)) {
+            goto fail2;
+        }
+    } else {
+        config = vigs_gl_backend_glx_get_config(gl_backend_glx);
+
+        if (!config) {
+            goto fail2;
+        }
+
+        if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
+                                                config,
+                                                &gl_backend_glx->read_pixels_sfc)) {
+            goto fail2;
+        }
+
+        if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
+                                                config,
+                                                NULL,
+                                                &gl_backend_glx->ctx)) {
+            goto fail2;
+        }
+
+        if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
+                                                config,
+                                                gl_backend_glx->ctx,
+                                                &gl_backend_glx->read_pixels_ctx)) {
+            goto fail2;
+        }
     }
 
     if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
                                             config,
                                             &gl_backend_glx->sfc)) {
         goto fail2;
-    }
-
-    if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
-                                            config,
-                                            &gl_backend_glx->read_pixels_sfc)) {
-        goto fail3;
-    }
-
-    if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
-                                            config,
-                                            NULL,
-                                            &gl_backend_glx->ctx)) {
-        goto fail4;
-    }
-
-    if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
-                                            config,
-                                            gl_backend_glx->ctx,
-                                            &gl_backend_glx->read_pixels_ctx)) {
-        goto fail5;
     }
 
     gl_backend_glx->base.base.destroy = &vigs_gl_backend_glx_destroy;
@@ -547,26 +630,29 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     gl_backend_glx->base.ws_info.context = gl_backend_glx->ctx;
 
     if (!vigs_gl_backend_init(&gl_backend_glx->base)) {
-        goto fail6;
+        goto fail3;
     }
 
     VIGS_LOG_DEBUG("created");
 
     return &gl_backend_glx->base.base;
 
-fail6:
-    gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
-                                      gl_backend_glx->read_pixels_ctx);
-fail5:
-    gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
-                                      gl_backend_glx->ctx);
-fail4:
-    gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
-                                      gl_backend_glx->read_pixels_sfc);
 fail3:
     gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
                                       gl_backend_glx->sfc);
 fail2:
+    if (gl_backend_glx->read_pixels_sfc) {
+        gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
+                                          gl_backend_glx->read_pixels_sfc);
+    }
+    if (!vigs_qt5_onscreen_enabled() && gl_backend_glx->ctx) {
+        gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
+                                          gl_backend_glx->ctx);
+    }
+    if (gl_backend_glx->read_pixels_ctx) {
+        gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
+                                          gl_backend_glx->read_pixels_ctx);
+    }
     dlclose(gl_backend_glx->handle);
 fail1:
     vigs_backend_cleanup(&gl_backend_glx->base.base);

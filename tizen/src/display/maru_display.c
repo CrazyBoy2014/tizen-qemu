@@ -36,7 +36,7 @@
 
 MULTI_DEBUG_CHANNEL(tizen, display);
 
-MaruScreenShot* screenshot = NULL;
+MaruScreenShot *screenshot;
 
 static MaruDisplayChangeListener *mdcl;
 
@@ -53,16 +53,32 @@ static void maru_display_fini(void)
     g_free(mdcl);
 }
 
-static void maru_display_notify_exit(Notifier *notifier, void *data) {
+static void maru_display_notify_exit(Notifier *notifier, void *data)
+{
     maru_display_fini();
 }
+
 static Notifier maru_display_exit = { .notify = maru_display_notify_exit };
 
-void maru_display_init(DisplayState *ds, DisplayType display_type, int full_screen)
+void maru_display_early_init(DisplayType display_type)
+{
+    switch (display_type) {
+#ifdef CONFIG_QT
+    case DT_MARU_QT:
+        maru_qt5_display_early_init();
+        break;
+#endif
+    default:
+        break;
+    }
+}
+
+void maru_display_init(DisplayState *ds, DisplayType display_type,
+                       int full_screen)
 {
     INFO("init qemu display\n");
 
-    mdcl = g_malloc0(sizeof(MaruDisplayChangeListener));
+    mdcl = g_new0(MaruDisplayChangeListener, 1);
 
     switch (display_type) {
 #ifdef CONFIG_SDL
@@ -75,13 +91,18 @@ void maru_display_init(DisplayState *ds, DisplayType display_type, int full_scre
         maru_shm_pre_init(mdcl);
         break;
 #endif
+#ifdef CONFIG_QT
+    case DT_MARU_QT:
+        maru_qt5_display_init(mdcl, full_screen);
+        break;
+#endif
     default:
         ERR("can not enter here.\n");
-        // can not enter here...
+        /* can not enter here... */
         break;
     }
 
-    screenshot = g_malloc0(sizeof(MaruScreenShot));
+    screenshot = g_new0(MaruScreenShot, 1);
     screenshot->pixels = NULL;
     screenshot->request = false;
     screenshot->ready = false;
@@ -118,12 +139,13 @@ void maru_display_set_interpolation(bool on)
 }
 
 void maru_ds_surface_init(uint64 swt_handle,
-    unsigned int display_width, unsigned int display_height,
-    bool blank_guide)
+                          unsigned int display_width,
+                          unsigned int display_height,
+                          bool blank_guide)
 {
     if (mdcl->surface_init) {
         mdcl->surface_init(swt_handle, display_width,
-                display_height, blank_guide);
+                           display_height, blank_guide);
     }
 }
 

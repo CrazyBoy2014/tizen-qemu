@@ -2198,13 +2198,26 @@ static DisplayType select_display(const char *p)
         exit(1);
 #endif
 #ifdef CONFIG_MARU
-# ifdef CONFIG_SDL
     } else if (strstart(p, "maru_sdl", &opts)) {
+# ifdef CONFIG_SDL
         display = DT_MARU_SDL;
+# else
+        fprintf(stderr, "maru_sdl support is disabled\n");
+        exit(1);
 # endif
-# ifdef CONFIG_USE_SHM
     } else if (strstart(p, "maru_shm", &opts)) {
+# ifdef CONFIG_USE_SHM
         display = DT_MARU_SHM;
+# else
+        fprintf(stderr, "maru_shm is disabled\n");
+        exit(1);
+# endif
+    } else if (strstart(p, "maru_qt", &opts)) {
+# ifdef CONFIG_QT
+        display = DT_MARU_QT;
+# else
+        fprintf(stderr, "maru_qt is disabled\n");
+        exit(1);
 # endif
 #endif /* CONFIG_MARU */
     } else if (strstart(p, "none", &opts)) {
@@ -3278,6 +3291,10 @@ int main(int argc, char **argv, char **envp)
                             "'%s' option", slots_str ? "maxmem" : "slots");
                     exit(EXIT_FAILURE);
                 }
+
+#ifdef CONFIG_MARU
+                set_emul_ram_size(optarg);
+#endif
                 break;
             }
 #ifdef CONFIG_TPM
@@ -3471,6 +3488,10 @@ int main(int argc, char **argv, char **envp)
                              qemu_opt_get(opts, "mount_tag"));
                 qemu_opt_set(device, "mount_tag",
                              qemu_opt_get(opts, "mount_tag"));
+
+#ifdef CONFIG_MARU
+                set_emul_file_sharing_path(qemu_opt_get(opts, "path"));
+#endif
                 break;
             }
             case QEMU_OPTION_virtfs_synth: {
@@ -3596,6 +3617,9 @@ int main(int argc, char **argv, char **envp)
            case QEMU_OPTION_enable_yagl:
 #if defined(CONFIG_YAGL)
                 enable_yagl = 1;
+#ifdef CONFIG_MARU
+                set_emul_gpu_accel(true);
+#endif
 #else
                 fprintf(stderr, "YaGL openGLES passthrough support is disabled,"
                     " ignoring -enable-yagl\n");
@@ -3974,6 +3998,10 @@ int main(int argc, char **argv, char **envp)
         exit(1);
     }
 
+#ifdef CONFIG_MARU
+    maru_display_early_init(display_type);
+#endif
+
     current_machine = MACHINE(object_new(object_class_get_name(
                           OBJECT_CLASS(machine_class))));
     object_property_add_child(object_get_root(), "machine",
@@ -4166,6 +4194,8 @@ int main(int argc, char **argv, char **envp)
         display_type = DT_MARU_SDL;
 #elif defined(CONFIG_USE_SHM)
         display_type = DT_MARU_SHM;
+#elif defined(CONFIG_QT)
+        display_type = DT_MARU_QT;
 #endif
 #elif defined(CONFIG_GTK)
         display_type = DT_GTK;
@@ -4518,6 +4548,11 @@ int main(int argc, char **argv, char **envp)
             set_emul_skin_enable(true);
         }
         start_skin();
+        break;
+#endif
+#if defined(CONFIG_QT)
+    case DT_MARU_QT:
+        maru_display_init(ds, display_type, full_screen);
         break;
 #endif
 #endif

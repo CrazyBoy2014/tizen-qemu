@@ -289,7 +289,6 @@ static void maru_shm_init(uint64 swt_handle,
     INFO("Memory attached at 0x%X\n", (int)shared_memory);
 }
 
-
 void maru_shm_pre_init(MaruDisplayChangeListener *mdcl)
 {
     dcl = g_malloc0(sizeof(DisplayChangeListener));

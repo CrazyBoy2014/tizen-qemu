@@ -75,7 +75,6 @@ struct gl_context *check_gl_context_create(struct gl_context *share_ctx,
         kCGLPFAAlphaSize, 8,
         kCGLPFADepthSize, 24,
         kCGLPFAStencilSize, 8,
-        kCGLPFANoRecovery,
         kCGLPFAPBuffer,
         0
     };
@@ -88,7 +87,6 @@ struct gl_context *check_gl_context_create(struct gl_context *share_ctx,
         kCGLPFAAlphaSize, 8,
         kCGLPFADepthSize, 24,
         kCGLPFAStencilSize, 8,
-        kCGLPFANoRecovery,
         kCGLPFAOpenGLProfile, kCGLOGLPVersion_3_2_Core,
         0
     };

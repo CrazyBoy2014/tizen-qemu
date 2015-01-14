@@ -67,6 +67,17 @@ struct vigs_display_ops
                       uint32_t /*fence_seq*/);
 };
 
+struct vigs_capture_ops
+{
+    void (*register_listener)(void */*listener*/,
+                              void (*handler)(void */*listener*/));
+    void (*unregister_listener)(void */*listener*/);
+    void (*process_captured)(bool /*captured*/,
+                             void */*pixels*/,
+                             uint32_t /*width*/,
+                             uint32_t /*height*/);
+};
+
 struct vigs_server
 {
     struct winsys_interface wsi;
@@ -74,11 +85,15 @@ struct vigs_server
     uint8_t *vram_ptr;
 
     struct vigs_display_ops *display_ops;
+    struct vigs_capture_ops *capture_ops;
+
     void *display_user_data;
 
     struct vigs_backend *backend;
 
     struct work_queue *render_queue;
+
+    struct work_queue *capture_queue;
 
     struct vigs_comm *comm;
 
@@ -110,21 +125,39 @@ struct vigs_server
         uint32_t stride;
         vigsp_surface_format format;
         bool dirty;
-    } captured;
+    } capture_buffers[3], *captured;
 
     /*
      * @}
      */
+
+    bool (*begin_update)(struct vigs_server */*server*/,
+                         bool /*is_capturing*/,
+                         bool /*force*/);
+
+    void (*finish_update)(struct vigs_server */*server*/,
+                          bool /*composited*/,
+                          bool /*dirty*/);
+
+    bool (*display)(struct vigs_server */*server*/, bool */*displayed*/);
+
+    bool (*capture)(struct vigs_server */*server*/,
+                    struct vigs_surface */*sfc*/,
+                    void */*pixels*/);
+
+    void (*destroy)(struct vigs_server */*server*/);
 };
 
-struct vigs_server *vigs_server_create(uint8_t *vram_ptr,
-                                       uint8_t *ram_ptr,
-                                       struct vigs_display_ops *display_ops,
-                                       void *display_user_data,
-                                       struct vigs_backend *backend,
-                                       struct work_queue *render_queue);
+bool vigs_server_init(struct vigs_server *server,
+                      uint8_t *vram_ptr,
+                      uint8_t *ram_ptr,
+                      struct vigs_display_ops *display_ops,
+                      struct vigs_capture_ops *capture_ops,
+                      void *display_user_data,
+                      struct vigs_backend *backend,
+                      struct work_queue *render_queue);
 
-void vigs_server_destroy(struct vigs_server *server);
+void vigs_server_cleanup(struct vigs_server *server);
 
 void vigs_server_reset(struct vigs_server *server);
 
@@ -132,5 +165,23 @@ void vigs_server_dispatch(struct vigs_server *server,
                           uint32_t ram_offset);
 
 bool vigs_server_update_display(struct vigs_server *server, int invalidate_cnt);
+
+bool vigs_server_display(struct vigs_server *server, bool *displayed);
+
+void *vigs_server_get_capture_buffer(struct vigs_server *server,
+                                     struct vigs_surface *sfc);
+
+/*
+ * For internal use only.
+ * @{
+ */
+
+bool vigs_server_process_captured(struct vigs_server *server, bool force);
+
+void vigs_server_finish_update_display(struct vigs_server *server, bool dirty);
+
+/*
+ * @}
+ */
 
 #endif
