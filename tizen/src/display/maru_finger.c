@@ -230,16 +230,6 @@ void init_multi_touch_state(void)
     mts->finger_point_surface = (void *)point;
 }
 
-void set_multi_touch_enable(int enable)
-{
-    get_emul_multi_touch_state()->multitouch_enable = enable;
-}
-
-int get_multi_touch_enable(void)
-{
-    return get_emul_multi_touch_state()->multitouch_enable;
-}
-
 int add_finger_point(int origin_x, int origin_y, int x, int y)
 {
     MultiTouchState *mts = get_emul_multi_touch_state();

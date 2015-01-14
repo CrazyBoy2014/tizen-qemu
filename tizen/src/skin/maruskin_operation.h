@@ -51,6 +51,7 @@ void start_display(uint64_t handle_id,
 void do_grabbing_enable(bool on);
 void do_mouse_event(int button_type, int event_type,
     int origin_x, int origin_y, int x, int y, int z);
+void do_qt_keyboard_key_event(int event_type, int keycode);
 void do_keyboard_key_event(int event_type,
     int keycode, int state_mask, int key_location);
 void do_hw_key_event(int event_type, int keycode);

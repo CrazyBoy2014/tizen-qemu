@@ -438,6 +438,36 @@ static void vigs_server_work(struct work_queue_item *wq_item)
     g_free(item);
 }
 
+static void vigs_server_capture_work(struct work_queue_item *wq_item)
+{
+    struct vigs_server_work_item *item = (struct vigs_server_work_item*)wq_item;
+    struct vigs_server *server = item->server;
+    struct vigs_surface *root_sfc = server->root_sfc;
+    bool captured = false;
+    void *pixels;
+
+    if (!root_sfc) {
+        return;
+    }
+
+    qemu_mutex_lock(&server->capture_mutex);
+
+    pixels = vigs_server_get_capture_buffer(server, root_sfc);
+
+    if (pixels) {
+        captured = server->capture(server, root_sfc, pixels);
+    }
+
+    server->capture_ops->process_captured(captured,
+                                          pixels,
+                                          root_sfc->ws_sfc->width,
+                                          root_sfc->ws_sfc->height);
+
+    qemu_mutex_unlock(&server->capture_mutex);
+
+    g_free(item);
+}
+
 static void vigs_server_set_root_surface_work(struct work_queue_item *wq_item)
 {
     struct vigs_server_set_root_surface_work_item *item =
@@ -486,111 +516,52 @@ out:
     g_free(item);
 }
 
-static uint8_t *vigs_server_update_display_start_cb(void *user_data,
-                                                    uint32_t width,
-                                                    uint32_t height,
-                                                    uint32_t stride,
-                                                    vigsp_surface_format format)
-{
-    struct vigs_server *server = user_data;
-
-    qemu_mutex_lock(&server->capture_mutex);
-
-    if ((server->captured.stride != stride) ||
-        (server->captured.height != height)) {
-        g_free(server->captured.data);
-        server->captured.data = g_malloc(stride * height);
-    }
-
-    server->captured.width = width;
-    server->captured.height = height;
-    server->captured.stride = stride;
-    server->captured.format = format;
-
-    return server->captured.data;
-}
-
-static void vigs_server_update_display_end_cb(void *user_data,
-                                              bool was_started,
-                                              bool dirty)
-{
-    struct vigs_server *server = user_data;
-    uint32_t capture_fence_seq;
-
-    if (!was_started) {
-        qemu_mutex_lock(&server->capture_mutex);
-    }
-
-    if (dirty) {
-        server->captured.dirty = true;
-    }
-
-    server->is_capturing = false;
-    capture_fence_seq = server->capture_fence_seq;
-    server->capture_fence_seq = 0;
-
-    qemu_mutex_unlock(&server->capture_mutex);
-
-    if (capture_fence_seq) {
-        server->display_ops->fence_ack(server->display_user_data,
-                                       capture_fence_seq);
-    }
-}
-
 static void vigs_server_update_display_work(struct work_queue_item *wq_item)
 {
     struct vigs_server_work_item *item = (struct vigs_server_work_item*)wq_item;
     struct vigs_server *server = item->server;
     struct vigs_surface *root_sfc = server->root_sfc;
-    int i;
-    bool planes_on = false;
     bool planes_dirty = false;
+    bool dirty = false;
+    bool composited = false;
+    int i, index;
 
     if (!root_sfc) {
         /*
          * If no root surface then this is a no-op.
          * TODO: Can planes be enabled without a root surface ?
          */
-        vigs_server_update_display_end_cb(server, false, false);
         goto out;
     }
 
     for (i = 0; i < VIGS_MAX_PLANES; ++i) {
-        if (!planes_dirty) {
-            planes_dirty = vigs_plane_dirty(&server->planes[i]);
-        }
-
-        if (!planes_on) {
-            planes_on = vigs_plane_enabled(&server->planes[i]);
-        }
+        planes_dirty |= vigs_plane_dirty(&server->planes[i]);
     }
 
-    if (root_sfc->ptr && !root_sfc->is_dirty && !planes_on) {
-        /*
-         * Root surface is scanout, it's not dirty and planes not on,
-         * finish immediately.
-         */
-        uint8_t *buff = vigs_server_update_display_start_cb(server,
-                                                            root_sfc->ws_sfc->width,
-                                                            root_sfc->ws_sfc->height,
-                                                            root_sfc->stride,
-                                                            root_sfc->format);
-
-        memcpy(buff,
-               root_sfc->ptr,
-               root_sfc->stride * root_sfc->ws_sfc->height);
-
-        vigs_server_update_display_end_cb(server, true, true);
-    } else if (root_sfc->ptr || root_sfc->is_dirty || planes_dirty) {
+    if (root_sfc->ptr || root_sfc->is_dirty || planes_dirty) {
         /*
          * Composite root surface and planes.
          */
+        composited = true;
+
+        index = (&server->capture_buffers[0] == server->captured) ? 1 : 0;
+
+        if ((server->capture_buffers[index].stride != root_sfc->stride) ||
+            (server->capture_buffers[index].height != root_sfc->ws_sfc->height)) {
+            g_free(server->capture_buffers[index].data);
+            server->capture_buffers[index].data = g_malloc(root_sfc->stride * root_sfc->ws_sfc->height);
+        }
+
+        server->capture_buffers[index].width = root_sfc->ws_sfc->width;
+        server->capture_buffers[index].height = root_sfc->ws_sfc->height;
+        server->capture_buffers[index].stride = root_sfc->stride;
+        server->capture_buffers[index].format = root_sfc->format;
+
         server->backend->batch_start(server->backend);
-        server->backend->composite(root_sfc,
-                                   &server->planes[0],
-                                   &vigs_server_update_display_start_cb,
-                                   &vigs_server_update_display_end_cb,
-                                   server);
+        dirty = server->backend->composite(root_sfc,
+                                           &server->planes[0],
+                                           planes_dirty,
+                                           server->capture_buffers[index].data);
         server->backend->batch_end(server->backend);
 
         root_sfc->is_dirty = false;
@@ -598,14 +569,11 @@ static void vigs_server_update_display_work(struct work_queue_item *wq_item)
         for (i = 0; i < VIGS_MAX_PLANES; ++i) {
             vigs_plane_reset_dirty(&server->planes[i]);
         }
-    } else {
-        /*
-         * No changes, no-op.
-         */
-        vigs_server_update_display_end_cb(server, false, false);
     }
 
 out:
+    server->finish_update(server, composited, dirty);
+
     g_free(item);
 }
 
@@ -725,23 +693,36 @@ static struct vigs_comm_ops vigs_server_dispatch_ops =
     .batch = &vigs_server_dispatch_batch
 };
 
-struct vigs_server *vigs_server_create(uint8_t *vram_ptr,
-                                       uint8_t *ram_ptr,
-                                       struct vigs_display_ops *display_ops,
-                                       void *display_user_data,
-                                       struct vigs_backend *backend,
-                                       struct work_queue *render_queue)
+static void vigs_server_capture(void *data)
 {
-    struct vigs_server *server = NULL;
+    struct vigs_server *server = (struct vigs_server*)data;
+    struct vigs_server_work_item *item;
 
-    server = g_malloc0(sizeof(*server));
+    item = g_malloc(sizeof(*item));
 
+    work_queue_item_init(&item->base, &vigs_server_capture_work);
+
+    item->server = server;
+
+    work_queue_add_item(server->capture_queue, &item->base);
+}
+
+bool vigs_server_init(struct vigs_server *server,
+                      uint8_t *vram_ptr,
+                      uint8_t *ram_ptr,
+                      struct vigs_display_ops *display_ops,
+                      struct vigs_capture_ops *capture_ops,
+                      void *display_user_data,
+                      struct vigs_backend *backend,
+                      struct work_queue *render_queue)
+{
     server->wsi.ws_info = backend->ws_info;
     server->wsi.acquire_surface = &vigs_server_acquire_surface;
     server->wsi.fence_ack = &vigs_server_fence_ack;
 
     server->vram_ptr = vram_ptr;
     server->display_ops = display_ops;
+    server->capture_ops = capture_ops;
     server->display_user_data = display_user_data;
     server->backend = backend;
     server->render_queue = render_queue;
@@ -749,7 +730,7 @@ struct vigs_server *vigs_server_create(uint8_t *vram_ptr,
     server->comm = vigs_comm_create(ram_ptr);
 
     if (!server->comm) {
-        goto fail;
+        return false;
     }
 
     server->surfaces = g_hash_table_new_full(g_direct_hash,
@@ -759,24 +740,28 @@ struct vigs_server *vigs_server_create(uint8_t *vram_ptr,
 
     qemu_mutex_init(&server->capture_mutex);
 
-    return server;
+    server->captured = &server->capture_buffers[0];
 
-fail:
-    g_free(server);
+    server->capture_queue = work_queue_create("capture_queue");
+    server->capture_ops->register_listener(server,
+                                           vigs_server_capture);
 
-    return NULL;
+    return true;
 }
 
-void vigs_server_destroy(struct vigs_server *server)
+void vigs_server_cleanup(struct vigs_server *server)
 {
     vigs_server_reset(server);
+
+    server->capture_ops->unregister_listener(server);
 
     g_hash_table_destroy(server->surfaces);
     vigs_comm_destroy(server->comm);
     server->backend->destroy(server->backend);
     qemu_mutex_destroy(&server->capture_mutex);
-    g_free(server->captured.data);
-    g_free(server);
+    g_free(server->capture_buffers[0].data);
+    g_free(server->capture_buffers[1].data);
+    g_free(server->capture_buffers[2].data);
 }
 
 void vigs_server_reset(struct vigs_server *server)
@@ -813,75 +798,11 @@ void vigs_server_dispatch(struct vigs_server *server,
 
 bool vigs_server_update_display(struct vigs_server *server, int invalidate_cnt)
 {
-    bool updated = false;
-    uint32_t sfc_bpp;
-    uint32_t display_stride, display_bpp;
-    uint8_t *display_data;
+    bool is_capturing = server->is_capturing;
 
-    qemu_mutex_lock(&server->capture_mutex);
+    bool updated = server->begin_update(server, is_capturing, (invalidate_cnt > 0));
 
-    if (!server->captured.data ||
-        (!server->captured.dirty && invalidate_cnt <= 0)) {
-        goto out;
-    }
-
-    server->captured.dirty = false;
-    updated = true;
-
-    sfc_bpp = vigs_format_bpp(server->captured.format);
-
-    server->display_ops->resize(server->display_user_data,
-                                server->captured.width,
-                                server->captured.height);
-
-    display_stride = server->display_ops->get_stride(server->display_user_data);
-    display_bpp = server->display_ops->get_bpp(server->display_user_data);
-    display_data = server->display_ops->get_data(server->display_user_data);
-
-    if (sfc_bpp != display_bpp) {
-        VIGS_LOG_CRITICAL("bpp mismatch");
-        assert(false);
-        exit(1);
-    }
-
-    if (display_stride == server->captured.stride) {
-        switch (server->captured.format) {
-        case vigsp_surface_bgrx8888:
-        case vigsp_surface_bgra8888:
-            memcpy(display_data,
-                   server->captured.data,
-                   server->captured.height * display_stride);
-            break;
-        default:
-            assert(false);
-            VIGS_LOG_CRITICAL("unknown format: %d", server->captured.format);
-            exit(1);
-        }
-    } else {
-        uint32_t i;
-        uint8_t *src = server->captured.data;
-        uint8_t *dst = display_data;
-
-        for (i = 0; i < server->captured.height; ++i) {
-            switch (server->captured.format) {
-            case vigsp_surface_bgrx8888:
-            case vigsp_surface_bgra8888:
-                memcpy(dst, src, server->captured.width * sfc_bpp);
-                break;
-            default:
-                assert(false);
-                VIGS_LOG_CRITICAL("unknown format: %d", server->captured.format);
-                exit(1);
-            }
-            src += server->captured.stride;
-            dst += display_stride;
-        }
-    }
-
-out:
-    qemu_mutex_unlock(&server->capture_mutex);
-
-    if (!server->is_capturing) {
+    if (!is_capturing) {
         struct vigs_server_work_item *item;
 
         item = g_malloc(sizeof(*item));
@@ -896,4 +817,94 @@ out:
     }
 
     return updated;
+}
+
+bool vigs_server_display(struct vigs_server *server, bool *displayed)
+{
+    return server->display(server, displayed);
+}
+
+void *vigs_server_get_capture_buffer(struct vigs_server *server,
+                                     struct vigs_surface *sfc)
+{
+    const int index = 2;
+
+    if ((server->capture_buffers[index].stride != sfc->stride) ||
+        (server->capture_buffers[index].height != sfc->ws_sfc->height)) {
+        g_free(server->capture_buffers[index].data);
+        server->capture_buffers[index].data = g_malloc(sfc->stride * sfc->ws_sfc->height);
+    }
+
+    server->capture_buffers[index].width = sfc->ws_sfc->width;
+    server->capture_buffers[index].height = sfc->ws_sfc->height;
+    server->capture_buffers[index].stride = sfc->stride;
+    server->capture_buffers[index].format = sfc->format;
+
+    return server->capture_buffers[index].data;
+}
+
+bool vigs_server_process_captured(struct vigs_server *server, bool force)
+{
+    bool updated = false;
+    uint32_t display_stride, display_bpp;
+    uint8_t *display_data;
+
+    qemu_mutex_lock(&server->capture_mutex);
+
+    if (!server->captured->data ||
+        (!server->captured->dirty && !force)) {
+        goto out;
+    }
+
+    server->captured->dirty = false;
+
+    server->display_ops->resize(server->display_user_data,
+                                server->captured->width,
+                                server->captured->height);
+
+    display_stride = server->display_ops->get_stride(server->display_user_data);
+    display_bpp = server->display_ops->get_bpp(server->display_user_data);
+    display_data = server->display_ops->get_data(server->display_user_data);
+
+    if ((vigs_format_bpp(server->captured->format) != display_bpp) ||
+        (server->captured->stride != display_stride)) {
+        VIGS_LOG_CRITICAL("bpp/format mismatch");
+        assert(false);
+        goto out;
+    }
+
+    memcpy(display_data,
+           server->captured->data,
+           server->captured->stride * server->captured->height);
+
+    updated = true;
+
+out:
+    qemu_mutex_unlock(&server->capture_mutex);
+
+    return updated;
+}
+
+void vigs_server_finish_update_display(struct vigs_server *server, bool dirty)
+{
+    uint32_t capture_fence_seq = 0;
+
+    qemu_mutex_lock(&server->capture_mutex);
+
+    if (dirty) {
+        int index = (&server->capture_buffers[0] == server->captured) ? 1 : 0;
+        server->capture_buffers[index].dirty = true;
+        server->captured = &server->capture_buffers[index];
+    }
+
+    server->is_capturing = false;
+    capture_fence_seq = server->capture_fence_seq;
+    server->capture_fence_seq = 0;
+
+    qemu_mutex_unlock(&server->capture_mutex);
+
+    if (capture_fence_seq) {
+        server->display_ops->fence_ack(server->display_user_data,
+                                       capture_fence_seq);
+    }
 }

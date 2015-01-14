@@ -37,7 +37,6 @@
 #include <GL/glext.h>
 #include "winsys_gl.h"
 
-struct work_queue;
 struct vigs_gl_pool;
 
 struct vigs_gl_backend
@@ -121,6 +120,8 @@ struct vigs_gl_backend
     void (GLAPIENTRY* VertexAttribPointer)(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const GLvoid* pointer);
     void (GLAPIENTRY* Uniform4fv)(GLint location, GLsizei count, const GLfloat* value);
     void (GLAPIENTRY* UniformMatrix4fv)(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value);
+    void (GLAPIENTRY* Uniform2fv)(GLint location, GLsizei count, const GLfloat* value);
+    void (GLAPIENTRY* Uniform1f)(GLint location, GLfloat v0);
     void (GLAPIENTRY* Uniform1i)(GLint location, GLint v0);
     void (GLAPIENTRY* Uniform2f)(GLint location, GLfloat v0, GLfloat v1);
     void (GLAPIENTRY* ActiveTexture)(GLenum texture);
@@ -163,7 +164,8 @@ struct vigs_gl_backend
      */
 
     /*
-     * Other.
+     * Rendering thread related.
+     * @{
      */
 
     GLuint vao;
@@ -213,10 +215,46 @@ struct vigs_gl_backend
 
     GLuint cur_prog_id;
 
-    struct work_queue *read_pixels_queue;
+    /*
+     * @}
+     * Display thread related.
+     * @{
+     */
 
-    GLuint pbo;
-    uint32_t pbo_size;
+    struct vigs_vector dpy_v1;
+    struct vigs_vector dpy_v2;
+
+    GLuint dpy_vao;
+
+    GLuint dpy_tex_prog_vs_id;
+    GLuint dpy_tex_prog_fs_id;
+    GLuint dpy_tex_prog_id;
+    GLint dpy_tex_prog_proj_loc;
+    GLint dpy_tex_prog_vertCoord_loc;
+    GLint dpy_tex_prog_texCoord_loc;
+    GLint dpy_tex_prog_brightness_loc;
+
+    GLuint dpy_scale_prog_vs_id;
+    GLuint dpy_scale_prog_fs_id;
+    GLuint dpy_scale_prog_id;
+    GLint dpy_scale_prog_proj_loc;
+    GLint dpy_scale_prog_vertCoord_loc;
+    GLint dpy_scale_prog_texCoord_loc;
+    GLint dpy_scale_prog_texSize_loc;
+    GLint dpy_scale_prog_brightness_loc;
+
+    GLuint dpy_vbo;
+    uint32_t dpy_vbo_size;
+
+    GLuint dpy_tex;
+    GLuint dpy_fb;
+    GLfloat dpy_tex_ortho[16];
+    uint32_t dpy_tex_width;
+    uint32_t dpy_tex_height;
+
+    /*
+     * @}
+     */
 };
 
 bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend);

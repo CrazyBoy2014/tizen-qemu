@@ -1,0 +1,168 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#include "uiinformation.h"
+
+UIInformation::UIInformation() :
+    resolution(0, 0), basePort(0)
+{
+    vmDataPath = "./";
+    skinPath = "./";
+}
+
+MainForm *UIInformation::getMainForm()
+{
+    int index = uiState.getMainFormIndex();
+
+    if (index > (mainFormList.count() - 1) || index < 0) {
+        qWarning("invalid form found");
+
+        uiState.mainFormAngle = 0;
+    }
+
+    return mainFormList.at(index);
+}
+
+ControllerForm *UIInformation::getConForm()
+{
+    int index = uiState.conState.getConFormIndex();
+
+    if (index > (conFormList.count() - 1) || index < 0) {
+        qWarning("invalid form found");
+
+        uiState.conState.conFormIndex = 0;
+    }
+
+    return conFormList.at(index);
+}
+
+QSize UIInformation::getMainSize()
+{
+    MainForm *mainForm = getMainForm();
+    if (mainForm == NULL) {
+        qWarning("main form is null");
+        return QSize(0, 0);
+    }
+
+    return mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
+}
+
+QSize UIInformation::getConSize()
+{
+    ControllerForm *conForm = getConForm();
+    if (conForm == NULL) {
+        qWarning("controller form is null");
+        return QSize(0, 0);
+    }
+
+    return conForm->conImg[ControllerForm::normal].size();
+}
+
+QSize UIInformation::getUiSize()
+{
+    QSize uiSize = getMainSize();
+
+    /* docking controller */
+    if (uiState.conState.dockingCon != NULL) {
+        QSize conSize = getConSize();
+        uiSize.setWidth(uiSize.width() + conSize.width());
+    }
+
+    return uiSize;
+}
+
+QRegion UIInformation::getMainRegion()
+{
+    MainForm *mainForm = getMainForm();
+    if (mainForm == NULL) {
+        qWarning("main form is null");
+        return QRegion(0, 0, 100, 100);
+    }
+
+    QImage *mainImage = &(mainForm->skinImg[MainForm::normal]);
+    QImage regionImage = mainImage->scaled(
+        mainImage->width() * uiState.getScaleFactor(),
+        mainImage->height() * uiState.getScaleFactor()).createAlphaMask();
+
+    return QRegion(QBitmap::fromImage(regionImage));
+}
+
+QRegion UIInformation::getConRegion()
+{
+    ControllerForm *conForm = getConForm();
+    if (conForm == NULL) {
+        qWarning("controller form is null");
+        return QRegion(0, 0, 0, 0);
+    }
+
+    QImage *conImage = &(conForm->conImg[ControllerForm::normal]);
+
+    return QRegion(QBitmap::fromImage(conImage->createAlphaMask()));
+}
+
+QRegion UIInformation::getUiRegion()
+{
+    QRegion uiRegion = getMainRegion();
+
+    /* docking controller */
+    DockingController *con = uiState.conState.dockingCon;
+    if (con != NULL) {
+        QRegion conRegion = getConRegion();
+
+        int vShift = 0;
+        if (getMainSize().height() > getConSize().height()) {
+            if (con->getDockPos() & Qt::AlignCenter) {
+                vShift = (getMainSize().height() / 2)
+                    - (getConSize().height() / 2);
+            } else if (con->getDockPos() & Qt::AlignBottom) {
+                vShift = getMainSize().height() - getConSize().height();
+            }
+        }
+
+        conRegion.translate(getMainSize().width() + 1, vShift);
+        uiRegion = uiRegion.united(conRegion);
+    }
+
+    return uiRegion;
+}
+
+UIInformation::~UIInformation()
+{
+    qDebug("destroy UI info");
+
+    for (int i = 0; i < mainFormList.count(); i++) {
+        delete mainFormList.at(i);
+    }
+    mainFormList.clear();
+
+    for (int i = 0; i < conFormList.count(); i++) {
+        delete conFormList.at(i);
+    }
+    conFormList.clear();
+}

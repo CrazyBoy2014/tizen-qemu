@@ -52,7 +52,9 @@ typedef struct MaruScreenShot {
     bool ready;
 } MaruScreenShot;
 
-void maru_display_init(DisplayState *ds, DisplayType display_type, int full_screen);
+void maru_display_early_init(DisplayType display_type);
+void maru_display_init(DisplayState *ds, DisplayType display_type,
+                       int full_screen);
 void maru_display_resize(void);
 void maru_display_update(void);
 void maru_display_set_invalidate(bool on);
@@ -65,10 +67,16 @@ void maru_ds_surface_init(uint64 swt_handle,
 MaruScreenShot *get_screenshot(void);
 void save_screenshot(DisplaySurface *surface);
 
-// maru_sdl
+/* maru_sdl */
 void maru_sdl_pre_init(MaruDisplayChangeListener *mdcl);
 
-// maru_shm
+/* maru_shm */
 void maru_shm_pre_init(MaruDisplayChangeListener *mdcl);
 
+/* maru_qt */
+void maru_qt5_display_early_init(void);
+
+void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen);
+
+void maru_qt5_display_quit(void);
 #endif /* __MARU_DISPLAY_H__ */

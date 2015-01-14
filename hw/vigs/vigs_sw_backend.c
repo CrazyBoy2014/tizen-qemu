@@ -377,37 +377,46 @@ static struct vigs_surface *vigs_sw_backend_create_surface(struct vigs_backend *
     return &sw_sfc->base;
 }
 
-static void vigs_sw_backend_composite(struct vigs_surface *surface,
+static bool vigs_sw_backend_composite(struct vigs_surface *surface,
                                       const struct vigs_plane *planes,
-                                      vigs_composite_start_cb start_cb,
-                                      vigs_composite_end_cb end_cb,
-                                      void *user_data)
+                                      bool planes_dirty,
+                                      uint8_t *display_data)
 {
     struct vigs_sw_surface *sw_sfc = (struct vigs_sw_surface*)surface;
-    uint8_t *buff;
 
     /*
      * TODO: Render planes.
      */
 
-    buff = start_cb(user_data, surface->ws_sfc->width, surface->ws_sfc->height,
-                    surface->stride, surface->format);
-
     if (surface->ptr) {
-        memcpy(buff,
+        memcpy(display_data,
                surface->ptr,
                surface->stride * surface->ws_sfc->height);
-    } else if (surface->is_dirty) {
-        memcpy(buff,
+    } else {
+        memcpy(display_data,
                sw_sfc->data,
                surface->stride * surface->ws_sfc->height);
     }
 
-    end_cb(user_data, true, true);
+    return true;
+}
+
+static bool vigs_sw_backend_capture(struct vigs_surface *surface,
+                                    void *pixels)
+{
+    vigs_sw_backend_composite(surface, NULL, false, pixels);
+
+    return true;
 }
 
 static void vigs_sw_backend_batch_end(struct vigs_backend *backend)
 {
+}
+
+static bool vigs_sw_backend_display(struct vigs_backend *backend,
+                                    uint8_t *display_data)
+{
+    return false;
 }
 
 static void vigs_sw_backend_destroy(struct vigs_backend *backend)
@@ -429,7 +438,9 @@ struct vigs_backend *vigs_sw_backend_create(void)
     backend->base.batch_start = &vigs_sw_backend_batch_start;
     backend->base.create_surface = &vigs_sw_backend_create_surface;
     backend->base.composite = &vigs_sw_backend_composite;
+    backend->base.capture = &vigs_sw_backend_capture;
     backend->base.batch_end = &vigs_sw_backend_batch_end;
+    backend->base.display = &vigs_sw_backend_display;
     backend->base.destroy = &vigs_sw_backend_destroy;
 
     return &backend->base;

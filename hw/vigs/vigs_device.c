@@ -28,10 +28,12 @@
  */
 
 #include "vigs_log.h"
-#include "vigs_server.h"
+#include "vigs_onscreen_server.h"
+#include "vigs_offscreen_server.h"
 #include "vigs_backend.h"
 #include "vigs_regs.h"
 #include "vigs_fenceman.h"
+#include "vigs_qt5.h"
 #include "display.h"
 #include "work_queue.h"
 #include "winsys.h"
@@ -143,6 +145,29 @@ static void vigs_hw_update(void *opaque)
         s->reg_int |= VIGS_REG_INT_VBLANK_PENDING;
         vigs_update_irq(s);
     }
+}
+
+static void vigs_hw_display(void *opaque, console_ch_t *text)
+{
+    VIGSState *s = opaque;
+    DisplaySurface *ds = qemu_console_surface(s->con);
+    bool displayed;
+
+    if (!surface_data(ds)) {
+        return;
+    }
+
+    if (vigs_server_display(s->server, &displayed)) {
+        /*
+         * 'vigs_server_display' could have updated the surface,
+         * so fetch it again.
+         */
+        ds = qemu_console_surface(s->con);
+
+        dpy_gfx_update(s->con, 0, 0, surface_width(ds), surface_height(ds));
+    }
+
+    *text = displayed;
 }
 
 static void vigs_hw_invalidate(void *opaque)
@@ -266,10 +291,33 @@ static void vigs_io_write(void *opaque, hwaddr offset,
     }
 }
 
+static void vigs_register_capture_request_listener(void *listener,
+                                                   void (*handler)(void *))
+{
+    return vigs_qt5_register_capture_request_listener(listener, handler);
+}
+
+static void vigs_unregister_capture_request_listener(void *listener)
+{
+    return vigs_qt5_unregister_capture_request_listener(listener);
+}
+
+static void vigs_process_captured(bool captured, void *pixels,
+                                  uint32_t width, uint32_t height)
+{
+    return vigs_qt5_process_captured(captured, pixels, width, height);
+}
+
 static struct GraphicHwOps vigs_hw_ops =
 {
     .invalidate = vigs_hw_invalidate,
-    .gfx_update = vigs_hw_update
+    .gfx_update = vigs_hw_update,
+    /*
+     * Hack. use 'graphic_hw_text_update' to do displaying, but
+     * we have no choice, that's the only way to direct-to-window
+     * rendering from Qt5.
+     */
+    .text_update = vigs_hw_display,
 };
 
 static const MemoryRegionOps vigs_io_ops =
@@ -286,6 +334,13 @@ static struct vigs_display_ops vigs_dpy_ops =
     .get_bpp = vigs_dpy_get_bpp,
     .get_data = vigs_dpy_get_data,
     .fence_ack = vigs_fence_ack,
+};
+
+static struct vigs_capture_ops capture_ops =
+{
+    .register_listener = vigs_register_capture_request_listener,
+    .unregister_listener = vigs_unregister_capture_request_listener,
+    .process_captured = vigs_process_captured,
 };
 
 static int vigs_device_init(PCIDevice *dev)
@@ -421,12 +476,23 @@ static int vigs_device_init(PCIDevice *dev)
         goto fail;
     }
 
-    s->server = vigs_server_create(memory_region_get_ram_ptr(&s->vram_bar),
-                                   memory_region_get_ram_ptr(&s->ram_bar),
-                                   &vigs_dpy_ops,
-                                   s,
-                                   backend,
-                                   wqobj->wq);
+    if (vigs_qt5_onscreen_enabled()) {
+        s->server = vigs_onscreen_server_create(memory_region_get_ram_ptr(&s->vram_bar),
+                                                memory_region_get_ram_ptr(&s->ram_bar),
+                                                &vigs_dpy_ops,
+                                                &capture_ops,
+                                                s,
+                                                backend,
+                                                wqobj->wq);
+    } else {
+        s->server = vigs_offscreen_server_create(memory_region_get_ram_ptr(&s->vram_bar),
+                                                 memory_region_get_ram_ptr(&s->ram_bar),
+                                                 &vigs_dpy_ops,
+                                                 &capture_ops,
+                                                 s,
+                                                 backend,
+                                                 wqobj->wq);
+    }
 
     if (!s->server) {
         goto fail;
@@ -484,7 +550,7 @@ static void vigs_device_exit(PCIDevice *dev)
 {
     VIGSState *s = DO_UPCAST(VIGSState, dev, dev);
 
-    vigs_server_destroy(s->server);
+    s->server->destroy(s->server);
 
     qemu_bh_delete(s->fence_ack_bh);
 

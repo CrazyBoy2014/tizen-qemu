@@ -64,6 +64,7 @@ MULTI_DEBUG_CHANNEL(qemu, main);
 #define LOGFILE             "emulator.log"
 #define DISPLAY_WIDTH_PREFIX "width="
 #define DISPLAY_HEIGHT_PREFIX "height="
+#define SKIN_PATH_PREFIX "skin.path="
 #define INPUT_TOUCH_PARAMETER "virtio-touchscreen-pci"
 
 #define MIDBUF  128
@@ -142,7 +143,9 @@ static void set_image_and_log_path(char *qemu_argv)
         strcpy(tizen_target_path, g_path_get_dirname(path));
     }
 
+    set_emul_vm_data_path(tizen_target_path);
     set_emul_vm_name(g_path_get_basename(tizen_target_path));
+
     strcpy(tizen_target_img_path, path);
     free(path);
 
@@ -232,11 +235,14 @@ static void extract_skin_info(int skin_argc, char **skin_argv)
             h = atoi(height_arg);
 
             INFO("display height option : %d\n", h);
+        } else if (strstr(skin_argv[i], SKIN_PATH_PREFIX) != NULL) {
+            char *path = skin_argv[i] + strlen(SKIN_PATH_PREFIX);
+
+            set_emul_skin_path(path);
         }
 
         if (w != 0 && h != 0) {
             set_emul_resolution(w, h);
-            break;
         }
     }
 }

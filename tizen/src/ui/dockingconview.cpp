@@ -1,0 +1,152 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#include "dockingconview.h"
+#include "mainwindow.h"
+#include "skinkeyitem.h"
+
+DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent)
+    : QGraphicsView(scene, parent)
+{
+    this->parent = (DockingController *)parent;
+
+    setStyleSheet("background: transparent");
+    setStyleSheet("border-style: none");
+
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    rubberPos = QPoint(-1, -1);
+    grabPos = QPoint(-1, -1);
+    rubberBand = new QRubberBand(QRubberBand::Rectangle, NULL);
+
+    createItems(conForm);
+}
+
+void DockingConView::createItems(ControllerForm *conForm)
+{
+    /* bezel */
+    bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
+    scene()->addItem(bezelItem);
+
+    /* HW keys */
+    QList<HardwareKey *> keyList = conForm->keyList;
+
+    HardwareKey *hwKey = NULL;
+    for (int i = 0; i < keyList.count(); i++) {
+        hwKey = keyList.at(i);
+        if (hwKey != NULL) {
+            new SkinKeyItem(conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
+                    hwKey, bezelItem);
+        }
+    }
+}
+
+void DockingConView::resizeEvent(QResizeEvent *event)
+{
+    //qDebug("resize con view");
+
+    Q_UNUSED(event)
+}
+
+void DockingConView::mousePressEvent(QMouseEvent *event)
+{
+    QGraphicsView::mousePressEvent(event);
+
+    if (bezelItem->isKeyHandling() == true) {
+        /* do nothing */
+        return;
+    }
+
+    if (event->button() == Qt::LeftButton) {
+        QWidget *win = ((QWidget *)parent->parent());
+
+        grabPos = event->globalPos();
+        eventPos = event->pos();
+        rubberPos.setX(win->pos().x() + parent->pos().x());
+        rubberPos.setY(win->pos().y() + pos().y());
+
+        if (rubberBand != NULL) {
+            rubberBand->setGeometry(QRect(rubberPos, size()));
+            rubberBand->show();
+        }
+    }
+}
+
+void DockingConView::mouseReleaseEvent(QMouseEvent *event)
+{
+    QGraphicsView::mouseReleaseEvent(event);
+
+    if (bezelItem->isKeyHandling() == true) {
+        /* do nothing */
+        return;
+    }
+
+    if (event->button() == Qt::LeftButton) {
+        if (grabPos != QPoint(-1, -1)) {
+            if (rubberBand != NULL) {
+                rubberBand->hide();
+            }
+
+            /* toggle */
+            MainWindow *win = ((MainWindow *)parent->parent());
+            win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
+
+            win->openController(win->getUIState()->conState.conFormIndex, -1);
+            return;
+        }
+    }
+}
+
+void DockingConView::mouseMoveEvent(QMouseEvent *event)
+{
+    QGraphicsView::mouseMoveEvent(event);
+
+    if (bezelItem->isKeyHandling() == true) {
+        /* do nothing */
+        return;
+    }
+
+    if (grabPos != QPoint(-1, -1) && rubberBand != NULL) {
+        rubberBand->setGeometry(
+            QRect(rubberPos + (event->globalPos() - grabPos), size()));
+    }
+}
+
+DockingConView::~DockingConView()
+{
+    qDebug("destroy docking controller view");
+
+    if (rubberBand != NULL) {
+        rubberBand->close();
+        delete rubberBand;
+        rubberBand = NULL;
+    }
+}

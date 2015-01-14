@@ -36,8 +36,12 @@
 
 #if defined(CONFIG_LINUX)
 #include <X11/XKBlib.h>
-#elif defined (CONFIG_WIN32)
+extern bool kvm_allowed;
+#elif defined(CONFIG_WIN32)
 #include <windows.h>
+extern bool hax_allowed;
+#elif defined(CONFIG_DARWIN)
+extern bool hax_allowed;
 #endif
 
 DECLARE_DEBUG_CHANNEL(emul_state);
@@ -330,6 +334,17 @@ int get_emuld_condition(void)
 {
     return _emul_state.emuld_condition;
 }
+
+void set_multi_touch_enable(int enable)
+{
+    _emul_state.qemu_mts.multitouch_enable = enable;
+}
+
+int get_multi_touch_enable(void)
+{
+    return _emul_state.qemu_mts.multitouch_enable;
+}
+
 /* retrieves the status of the host lock key */
 int get_host_lock_key_state(int key)
 {
@@ -434,3 +449,77 @@ char* get_emul_hds_guest_path(void)
     return _emul_state.hds_guest_path;
 }
 
+/* emualtor skin path */
+void set_emul_skin_path(char *path)
+{
+    _emul_info.skin_path = path;
+
+    LOG_INFO("skin path : %s\n", _emul_info.skin_path);
+}
+
+char* get_emul_skin_path(void)
+{
+    return _emul_info.skin_path;
+}
+
+/* GPU virtualization */
+void set_emul_gpu_accel(bool enable)
+{
+    _emul_info.gpu_accel_enable = enable;
+}
+
+bool get_emul_gpu_accel(void)
+{
+    return _emul_info.gpu_accel_enable;
+}
+
+/* CPU virtualization */
+bool get_emul_cpu_accel(void)
+{
+#ifdef CONFIG_LINUX
+    return kvm_allowed;
+#else
+    return hax_allowed;
+#endif
+
+    return false;
+}
+
+/* VM ram size */
+void set_emul_ram_size(const char *size)
+{
+    _emul_info.vm_ram_size = size;
+}
+
+const char* get_emul_ram_size(void)
+{
+    return _emul_info.vm_ram_size;
+}
+
+/* file sharing path */
+void set_emul_file_sharing_path(const char *path)
+{
+    _emul_info.file_sharing_path = path;
+}
+
+const char* get_emul_file_sharing_path(void)
+{
+    return _emul_info.file_sharing_path;
+}
+
+/* VM data path */
+void set_emul_vm_data_path(const char *path)
+{
+    _emul_info.vm_data_path = path;
+}
+
+const char* get_emul_vm_data_path(void)
+{
+    return _emul_info.vm_data_path;
+}
+
+/* sdbd */
+int get_sdbd_state(void)
+{
+    return is_sdbd_initialized;
+}

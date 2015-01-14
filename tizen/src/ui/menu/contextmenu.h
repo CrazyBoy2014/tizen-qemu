@@ -1,0 +1,109 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * SungMin Ha <sungmin82.ha@samsung.com>
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#ifndef CONTEXTMENU_H
+#define CONTEXTMENU_H
+
+#include <QtWidgets>
+
+#include "detailedinfodialog.h"
+#include "aboutdialog.h"
+#include "screenshot.h"
+
+class MainWindow;
+
+extern "C" {
+#include "skin/maruskin_operation.h"
+#include "skin/maruskin_server.h"
+#include "emul_state.h"
+}
+
+#define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */
+
+class ContextMenu : public QMenu
+{
+    Q_OBJECT
+
+public:
+    explicit ContextMenu(QWidget *parent = 0);
+    ~ContextMenu();
+
+    QSignalMapper *getRotateMapper();
+    QSignalMapper *getScaleMapper();
+    QSignalMapper *getControllerMapper();
+    Screenshot *screenshotDialog;
+
+signals:
+
+public slots:
+    void slotDetailedInfo();
+    void slotTopMost(bool on);
+    void slotRotate(int angle);
+    void slotScale(int scale);
+    void slotController(int index);
+    void slotCloseCon();
+    void slotShell();
+    void slotControlPanel();
+    void slotRequestScreenshot();
+    void slotShowScreenshot(const QPixmap &);
+    void slotHostKeyboard(bool on);
+    void slotAbout();
+    void slotForceClose();
+    void slotForceCloseSelected(QAbstractButton *);
+    void slotClose();
+    void slotPwkeyRelease();
+
+protected:
+    void createItems();
+    bool eventFilter(QObject *obj, QEvent *event);
+
+private:
+    MainWindow *parent;
+
+    QString vmName;
+    DetailedInfoDialog *infoDialog;
+    AboutDialog *aboutDialog;
+    QTimer *longPressTimer;
+
+    QSignalMapper *rotateMapper;
+    QSignalMapper *scaleMapper;
+    QSignalMapper *controllerMapper;
+
+    QAction *actionDetailedInfo;
+    QAction *actionTopMost;
+    QAction *actionShell;
+    QAction *actionControlPanel;
+    QAction *actionAbout;
+    QAction *actionForceClose;
+    QAction *actionClose;
+
+    void showPopup(QString msg);
+};
+#endif // CONTEXTMENU_H

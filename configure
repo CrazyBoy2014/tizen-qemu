@@ -337,6 +337,8 @@ libav="no"
 libpng="no"
 dxva2="no"
 vaapi="no"
+qt="no"
+qtabi="5.0"
 #
 glusterfs=""
 glusterfs_discard="no"
@@ -1144,6 +1146,10 @@ for opt do
   ;;
   --enable-vaapi) vaapi="yes"
   ;;
+  --disable-qt) qt="no"
+  ;;
+  --enable-qt) qt="yes"
+  ;;
 #
   --disable-glusterfs) glusterfs="no"
   ;;
@@ -1337,6 +1343,8 @@ Advanced options (experts only):
   --disable-gtk            disable gtk UI
   --enable-gtk             enable gtk UI
   --with-gtkabi            select preferred GTK ABI 2.0 or 3.0
+  --disable-qt             disable Qt5 UI
+  --enable-qt              enable Qt5 UI
   --disable-virtfs         disable VirtFS
   --enable-virtfs          enable VirtFS
   --disable-vnc            disable VNC
@@ -2174,6 +2182,42 @@ if test "$vte" != "no"; then
         fi
     else
         vte="no"
+    fi
+fi
+
+##########################################
+# Qt probe
+
+qtversion=""
+if test "$qt" != "no"; then
+    if test "$qtabi" = "5.0" ; then
+        qtpackage="Qt5Widgets Qt5Qml Qt5OpenGL Qt5Gui"
+        qtversion="5.0.0"
+
+        if $pkg_config --exists "$qtpackage >= $qtversion"; then
+            qt_cflags=`$pkg_config --cflags $qtpackage`
+            qt_libs=`$pkg_config --libs $qtpackage`
+            libs_softmmu="$qt_libs $libs_softmmu"
+
+            qt_cflags_private=`pkg-config --modversion Qt5Gui`
+            if test "$darwin" = "yes" ; then
+                qt_cflags_private=`pkg-config --cflags Qt5Gui | sed "s,QtGui.framework/Headers,&/$qt_cflags_private/QtGui,g"`
+            else
+                qt_cflags_private=`pkg-config --cflags Qt5Gui | sed "s,QtGui,&/$qt_cflags_private/QtGui,g"`
+            fi
+
+            qt_cflags="$qt_cflags $qt_cflags_private"
+            if test "$mingw32" = "no" ; then
+                qt_cflags="$qt_cflags -fPIC"
+            fi
+            qt="yes"
+        elif test "$qt" = "yes"; then
+            feature_not_found "qt" "Install qt devel"
+        else
+            qt="no"
+        fi
+    else
+        qt="no"
     fi
 fi
 
@@ -4499,6 +4543,7 @@ fi
 echo "pixman            $pixman"
 echo "SDL support       $sdl"
 echo "GTK support       $gtk"
+echo "Qt support        $qt"
 echo "VTE support       $vte"
 echo "curses support    $curses"
 echo "curl support      $curl"
@@ -4862,6 +4907,10 @@ fi
 if test "$vte" = "yes" ; then
   echo "CONFIG_VTE=y" >> $config_host_mak
   echo "VTE_CFLAGS=$vte_cflags" >> $config_host_mak
+fi
+if test "$qt" = "yes" ; then
+  echo "CONFIG_QT=y" >> $config_host_mak
+  echo "QT_CFLAGS=$qt_cflags" >> $config_host_mak
 fi
 if test "$xen" = "yes" ; then
   echo "CONFIG_XEN_BACKEND=y" >> $config_host_mak

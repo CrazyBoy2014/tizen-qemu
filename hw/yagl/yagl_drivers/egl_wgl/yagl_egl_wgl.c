@@ -126,6 +126,16 @@ static inline HWND yagl_egl_wgl_dummy_win_create(void)
         WS_DISABLED | WS_POPUP, 0, 0, 1, 1, NULL, NULL, 0, 0);
 }
 
+static const char *gl_3_2_check_funcs[] =
+{
+    "glGenTransformFeedbacks",
+    "glBindTransformFeedback",
+    "glPauseTransformFeedback",
+    "glResumeTransformFeedback",
+    "glDeleteTransformFeedbacks",
+    "glVertexAttribDivisor"
+};
+
 static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
                                         yagl_gl_version *version)
 {
@@ -178,6 +188,7 @@ static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
     const GLubyte *(GLAPIENTRY *GetStringi)(GLenum, GLuint) = NULL;
     void (GLAPIENTRY *GetIntegerv)(GLenum, GLint*) = NULL;
     GLint i, num_extensions = 0;
+    unsigned int j;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_get_gl_version, NULL);
 
@@ -273,6 +284,19 @@ static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
     if (!egl_wgl->wglMakeCurrent(pbuffer_dc, ctx)) {
         YAGL_LOG_ERROR("wglMakeCurrent failed");
         goto out6;
+    }
+
+    for (j = 0;
+         j < sizeof(gl_3_2_check_funcs)/sizeof(gl_3_2_check_funcs[0]);
+         ++j) {
+        if (!yagl_dyn_lib_get_ogl_procaddr(egl_wgl->base.dyn_lib,
+                                           gl_3_2_check_funcs[j])) {
+            YAGL_LOG_INFO("Failed to find function \"%s\", using OpenGL 2.1",
+                          gl_3_2_check_funcs[j]);
+            *version = yagl_gl_2;
+            res = true;
+            goto out7;
+        }
     }
 
     GetStringi = yagl_dyn_lib_get_ogl_procaddr(egl_wgl->base.dyn_lib,

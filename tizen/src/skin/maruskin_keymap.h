@@ -85,7 +85,6 @@ enum JAVA_KEYCODE {
     JAVA_KEY_DELETE = 127
 };
 
-
 #define KEY_MAX 0777
 
 #define KEY_F0 0410
@@ -102,8 +101,9 @@ enum JAVA_KEYCODE {
 
 #define KEY_BTAB 0541
 
-
 #define SHIFT 0
+
+/* for Java skin*/
 static const int vkkey2scancode[KEY_MAX] = {
     [0 ... (KEY_MAX - 1)] = -1,
 
