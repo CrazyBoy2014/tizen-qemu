@@ -34,25 +34,16 @@
 #include "vigs_log.h"
 #include "vigs_utils.h"
 #include "vigs_ref.h"
+#include "vigs_qt5.h"
 #include "winsys_gl.h"
-#include "work_queue.h"
+#include "hw/pci/maru_brightness.h"
+#include <math.h>
+
+extern uint32_t qt5_window_width;
+extern uint32_t qt5_window_height;
+extern int qt5_window_angle;
 
 struct vigs_gl_surface;
-
-struct vigs_gl_backend_read_pixels_work_item
-{
-    struct work_queue_item base;
-
-    struct vigs_gl_backend *backend;
-
-    vigs_composite_start_cb start_cb;
-    vigs_composite_end_cb end_cb;
-    void *user_data;
-    uint32_t width;
-    uint32_t height;
-    uint32_t stride;
-    vigsp_surface_format format;
-};
 
 struct vigs_winsys_gl_surface
 {
@@ -202,6 +193,136 @@ static const char *g_fs_color_source_gl3 =
     "{\n"
     "    FragColor = color;\n"
     "}\n";
+
+static const char *g_fs_dpy_source_gl2 =
+    "#version 120\n\n"
+    "uniform sampler2D tex;\n"
+    "uniform float brightness;\n"
+    "varying vec2 v_texCoord;\n"
+    "void main()\n"
+    "{\n"
+    "    gl_FragColor = texture2D(tex, v_texCoord) * brightness;\n"
+    "}\n";
+
+static const char *g_fs_dpy_source_gl3 =
+    "#version 140\n\n"
+    "uniform sampler2D tex;\n"
+    "uniform float brightness;\n"
+    "in vec2 v_texCoord;\n"
+    "out vec4 FragColor;\n"
+    "void main()\n"
+    "{\n"
+    "    FragColor = texture(tex, v_texCoord) * brightness;\n"
+    "}\n";
+
+static const char *g_fs_scale_source_gl2 =
+"#version 120\n\
+\n\
+uniform sampler2D tex;\n\
+uniform float brightness;\n\
+uniform vec2 texSize;\n\
+varying vec2 v_texCoord;\n\
+vec4 cubic(float x)\n\
+{\n\
+    float x2 = x * x;\n\
+    float x3 = x2 * x;\n\
+    vec4 w;\n\
+    w.x = -x3 + 3*x2 - 3*x + 1;\n\
+    w.y = 3*x3 - 6*x2 + 4;\n\
+    w.z = -3*x3 + 3*x2 + 3*x + 1;\n\
+    w.w = x3;\n\
+    return w / 6.f;\n\
+}\n\
+void main()\n\
+{\n\
+    vec2 texscale = vec2(1.0 / texSize.x, 1.0 / texSize.y);\n\
+    vec2 texcoord = vec2(v_texCoord.x * texSize.x, v_texCoord.y * texSize.y);\n\
+    float fx = fract(texcoord.x);\n\
+    float fy = fract(texcoord.y);\n\
+    texcoord.x -= fx;\n\
+    texcoord.y -= fy;\n\
+\n\
+    vec4 xcubic = cubic(fx);\n\
+    vec4 ycubic = cubic(fy);\n\
+\n\
+    vec4 c = vec4(texcoord.x - 0.5, texcoord.x + 1.5, texcoord.y -\n\
+0.5, texcoord.y + 1.5);\n\
+    vec4 s = vec4(xcubic.x + xcubic.y, xcubic.z + xcubic.w, ycubic.x +\n\
+ycubic.y, ycubic.z + ycubic.w);\n\
+    vec4 offset = c + vec4(xcubic.y, xcubic.w, ycubic.y, ycubic.w) /\n\
+s;\n\
+\n\
+    vec4 sample0 = texture2D(tex, vec2(offset.x, offset.z) *\n\
+texscale);\n\
+    vec4 sample1 = texture2D(tex, vec2(offset.y, offset.z) *\n\
+texscale);\n\
+    vec4 sample2 = texture2D(tex, vec2(offset.x, offset.w) *\n\
+texscale);\n\
+    vec4 sample3 = texture2D(tex, vec2(offset.y, offset.w) *\n\
+texscale);\n\
+\n\
+    float sx = s.x / (s.x + s.y);\n\
+    float sy = s.z / (s.z + s.w);\n\
+\n\
+    gl_FragColor = mix(\n\
+        mix(sample3, sample2, sx),\n\
+        mix(sample1, sample0, sx), sy) * brightness;\n\
+}";
+
+static const char *g_fs_scale_source_gl3 =
+"#version 140\n\
+\n\
+uniform sampler2D tex;\n\
+uniform float brightness;\n\
+uniform vec2 texSize;\n\
+in vec2 v_texCoord;\n\
+out vec4 FragColor;\n\
+vec4 cubic(float x)\n\
+{\n\
+    float x2 = x * x;\n\
+    float x3 = x2 * x;\n\
+    vec4 w;\n\
+    w.x = -x3 + 3*x2 - 3*x + 1;\n\
+    w.y = 3*x3 - 6*x2 + 4;\n\
+    w.z = -3*x3 + 3*x2 + 3*x + 1;\n\
+    w.w = x3;\n\
+    return w / 6.f;\n\
+}\n\
+void main()\n\
+{\n\
+    vec2 texscale = vec2(1.0 / texSize.x, 1.0 / texSize.y);\n\
+    vec2 texcoord = vec2(v_texCoord.x * texSize.x, v_texCoord.y * texSize.y);\n\
+    float fx = fract(texcoord.x);\n\
+    float fy = fract(texcoord.y);\n\
+    texcoord.x -= fx;\n\
+    texcoord.y -= fy;\n\
+\n\
+    vec4 xcubic = cubic(fx);\n\
+    vec4 ycubic = cubic(fy);\n\
+\n\
+    vec4 c = vec4(texcoord.x - 0.5, texcoord.x + 1.5, texcoord.y -\n\
+0.5, texcoord.y + 1.5);\n\
+    vec4 s = vec4(xcubic.x + xcubic.y, xcubic.z + xcubic.w, ycubic.x +\n\
+ycubic.y, ycubic.z + ycubic.w);\n\
+    vec4 offset = c + vec4(xcubic.y, xcubic.w, ycubic.y, ycubic.w) /\n\
+s;\n\
+\n\
+    vec4 sample0 = texture(tex, vec2(offset.x, offset.z) *\n\
+texscale);\n\
+    vec4 sample1 = texture(tex, vec2(offset.y, offset.z) *\n\
+texscale);\n\
+    vec4 sample2 = texture(tex, vec2(offset.x, offset.w) *\n\
+texscale);\n\
+    vec4 sample3 = texture(tex, vec2(offset.y, offset.w) *\n\
+texscale);\n\
+\n\
+    float sx = s.x / (s.x + s.y);\n\
+    float sy = s.z / (s.z + s.w);\n\
+\n\
+    FragColor = mix(\n\
+        mix(sample3, sample2, sx),\n\
+        mix(sample1, sample0, sx), sy) * brightness;\n\
+}";
 
 static const char *g_vs_nv21_source_gl2 =
     "#version 120\n\n"
@@ -614,6 +735,102 @@ static void vigs_gl_draw_color_prog(struct vigs_gl_backend *backend,
     backend->DisableVertexAttribArray(backend->color_prog_vertCoord_loc);
 }
 
+static void vigs_gl_draw_dpy_tex_prog(struct vigs_gl_backend *backend,
+                                      uint32_t count)
+{
+    uint32_t size = count * 16;
+    void *ptr;
+
+    if (size > backend->dpy_vbo_size) {
+        backend->dpy_vbo_size = size;
+        backend->BufferData(GL_ARRAY_BUFFER,
+                            size,
+                            0,
+                            GL_STREAM_DRAW);
+    }
+
+    if (backend->MapBufferRange) {
+        ptr = backend->MapBufferRange(GL_ARRAY_BUFFER, 0, size,
+                                      GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
+
+        if (ptr) {
+            memcpy(ptr, vigs_vector_data(&backend->dpy_v1), size / 2);
+            memcpy(ptr + (size / 2), vigs_vector_data(&backend->dpy_v2), size / 2);
+
+            backend->UnmapBuffer(GL_ARRAY_BUFFER);
+        } else {
+            VIGS_LOG_ERROR("glMapBufferRange failed");
+        }
+    } else {
+        backend->Finish();
+        backend->BufferSubData(GL_ARRAY_BUFFER, 0,
+                               (size / 2), vigs_vector_data(&backend->dpy_v1));
+        backend->BufferSubData(GL_ARRAY_BUFFER, (size / 2),
+                               (size / 2), vigs_vector_data(&backend->dpy_v2));
+    }
+
+    backend->EnableVertexAttribArray(backend->dpy_tex_prog_vertCoord_loc);
+    backend->EnableVertexAttribArray(backend->dpy_tex_prog_texCoord_loc);
+
+    backend->VertexAttribPointer(backend->dpy_tex_prog_vertCoord_loc,
+                                 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    backend->VertexAttribPointer(backend->dpy_tex_prog_texCoord_loc,
+                                 2, GL_FLOAT, GL_FALSE, 0, NULL + (size / 2));
+
+    backend->DrawArrays(GL_TRIANGLES, 0, count);
+
+    backend->DisableVertexAttribArray(backend->dpy_tex_prog_texCoord_loc);
+    backend->DisableVertexAttribArray(backend->dpy_tex_prog_vertCoord_loc);
+}
+
+static void vigs_gl_draw_dpy_scale_prog(struct vigs_gl_backend *backend,
+                                        uint32_t count)
+{
+    uint32_t size = count * 16;
+    void *ptr;
+
+    if (size > backend->dpy_vbo_size) {
+        backend->dpy_vbo_size = size;
+        backend->BufferData(GL_ARRAY_BUFFER,
+                            size,
+                            0,
+                            GL_STREAM_DRAW);
+    }
+
+    if (backend->MapBufferRange) {
+        ptr = backend->MapBufferRange(GL_ARRAY_BUFFER, 0, size,
+                                      GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
+
+        if (ptr) {
+            memcpy(ptr, vigs_vector_data(&backend->dpy_v1), size / 2);
+            memcpy(ptr + (size / 2), vigs_vector_data(&backend->dpy_v2), size / 2);
+
+            backend->UnmapBuffer(GL_ARRAY_BUFFER);
+        } else {
+            VIGS_LOG_ERROR("glMapBufferRange failed");
+        }
+    } else {
+        backend->Finish();
+        backend->BufferSubData(GL_ARRAY_BUFFER, 0,
+                               (size / 2), vigs_vector_data(&backend->dpy_v1));
+        backend->BufferSubData(GL_ARRAY_BUFFER, (size / 2),
+                               (size / 2), vigs_vector_data(&backend->dpy_v2));
+    }
+
+    backend->EnableVertexAttribArray(backend->dpy_scale_prog_vertCoord_loc);
+    backend->EnableVertexAttribArray(backend->dpy_scale_prog_texCoord_loc);
+
+    backend->VertexAttribPointer(backend->dpy_scale_prog_vertCoord_loc,
+                                 2, GL_FLOAT, GL_FALSE, 0, NULL);
+    backend->VertexAttribPointer(backend->dpy_scale_prog_texCoord_loc,
+                                 2, GL_FLOAT, GL_FALSE, 0, NULL + (size / 2));
+
+    backend->DrawArrays(GL_TRIANGLES, 0, count);
+
+    backend->DisableVertexAttribArray(backend->dpy_scale_prog_texCoord_loc);
+    backend->DisableVertexAttribArray(backend->dpy_scale_prog_vertCoord_loc);
+}
+
 static void vigs_gl_draw_nv21_prog(struct vigs_gl_backend *backend,
                                    uint32_t count)
 {
@@ -670,6 +887,28 @@ static void vigs_gl_create_ortho(GLfloat left, GLfloat right,
     ortho[15] = 1.0f;
 }
 
+static void vigs_gl_rotate_ortho(const GLfloat ortho[16],
+                                 GLfloat angle,
+                                 GLfloat res[16])
+{
+    GLfloat rot[4][4] = {
+        { cos(angle), sin(angle), 0, 0 },
+        { -sin(angle), cos(angle), 0, 0 },
+        { 0, 0, 1, 0 },
+        { 0, 0, 0, 1 }
+    };
+    int i, j, k;
+
+    for (i = 0; i < 4; ++i) {
+        for (j = 0; j < 4; ++j) {
+            res[i * 4 + j] = 0.0f;
+            for (k = 0; k < 4; ++k) {
+                res[i * 4 + j] += ortho[i * 4 + k] * rot[k][j];
+            }
+        }
+    }
+}
+
 static void vigs_gl_translate_color(vigsp_color color,
                                     vigsp_surface_format format,
                                     GLfloat res[4])
@@ -694,20 +933,20 @@ static void vigs_gl_translate_color(vigsp_color color,
 
 static bool vigs_winsys_gl_surface_create_texture(struct vigs_winsys_gl_surface *ws_sfc)
 {
-    GLuint cur_tex = 0;
+    GLuint cur_tex = 0, tmp_tex = 0;
 
     if (ws_sfc->tex) {
         return true;
     }
 
-    ws_sfc->backend->GenTextures(1, &ws_sfc->tex);
+    ws_sfc->backend->GenTextures(1, &tmp_tex);
 
-    if (!ws_sfc->tex) {
+    if (!tmp_tex) {
         return false;
     }
 
     ws_sfc->backend->GetIntegerv(GL_TEXTURE_BINDING_2D, (GLint*)&cur_tex);
-    ws_sfc->backend->BindTexture(GL_TEXTURE_2D, ws_sfc->tex);
+    ws_sfc->backend->BindTexture(GL_TEXTURE_2D, tmp_tex);
 
     /*
      * Workaround for problem in "Mesa DRI Intel(R) Ivybridge Desktop x86/MMX/SSE2, version 9.0.3":
@@ -722,6 +961,8 @@ static bool vigs_winsys_gl_surface_create_texture(struct vigs_winsys_gl_surface 
                                 ws_sfc->tex_format, ws_sfc->tex_type,
                                 NULL);
     ws_sfc->backend->BindTexture(GL_TEXTURE_2D, cur_tex);
+
+    ws_sfc->tex = tmp_tex;
 
     return true;
 }
@@ -773,6 +1014,55 @@ static bool vigs_gl_surface_setup_framebuffer(struct vigs_gl_surface *gl_sfc,
     gl_backend->BindFramebuffer(GL_FRAMEBUFFER, gl_sfc->fb);
 
     gl_backend->Disable(GL_BLEND);
+
+    return true;
+}
+
+static bool vigs_gl_update_dpy_texture(struct vigs_gl_backend *gl_backend,
+                                       uint32_t width, uint32_t height,
+                                       GLfloat ortho[16])
+{
+    GLuint cur_tex = 0;
+
+    gl_backend->GetIntegerv(GL_TEXTURE_BINDING_2D, (GLint*)&cur_tex);
+
+    if (gl_backend->dpy_tex) {
+        if ((gl_backend->dpy_tex_width == width) &&
+            (gl_backend->dpy_tex_height == height)) {
+            return true;
+        }
+        gl_backend->BindTexture(GL_TEXTURE_2D, gl_backend->dpy_tex);
+    } else {
+        GLuint tmp_tex = 0;
+
+        gl_backend->GenTextures(1, &tmp_tex);
+
+        if (!tmp_tex) {
+            return false;
+        }
+
+        gl_backend->dpy_tex = tmp_tex;
+
+        gl_backend->BindTexture(GL_TEXTURE_2D, tmp_tex);
+
+        gl_backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        gl_backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        gl_backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        gl_backend->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    }
+
+    gl_backend->TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8,
+                           width, height, 0,
+                           GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
+                           NULL);
+
+    gl_backend->BindTexture(GL_TEXTURE_2D, cur_tex);
+
+    memcpy(gl_backend->dpy_tex_ortho,
+           ortho,
+           sizeof(gl_backend->dpy_tex_ortho));
+    gl_backend->dpy_tex_width = width;
+    gl_backend->dpy_tex_height = height;
 
     return true;
 }
@@ -1504,43 +1794,23 @@ static struct vigs_surface *vigs_gl_backend_create_surface(struct vigs_backend *
     return &gl_sfc->base;
 }
 
-static void vigs_gl_backend_read_pixels_work(struct work_queue_item *wq_item)
+static inline void
+vigs_gl_backend_sort_planes(const struct vigs_plane *planes,
+                            const struct vigs_plane **sorted_planes)
 {
-    struct vigs_gl_backend_read_pixels_work_item *item = (struct vigs_gl_backend_read_pixels_work_item*)wq_item;
-    struct vigs_gl_backend *backend = item->backend;
-    uint8_t *dst = NULL;
+    /*
+     * Sort planes, only 2 of them now, don't bother...
+     */
 
-    VIGS_LOG_TRACE("enter");
+    assert(VIGS_MAX_PLANES == 2);
 
-    if (backend->read_pixels_make_current(backend, true)) {
-        uint8_t *src;
-
-        backend->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, backend->pbo);
-
-        src = backend->MapBuffer(GL_PIXEL_PACK_BUFFER_ARB, GL_READ_ONLY);
-
-        if (src) {
-            dst = item->start_cb(item->user_data,
-                                 item->width, item->height,
-                                 item->stride, item->format);
-
-            memcpy(dst, src, item->stride * item->height);
-
-            if (!backend->UnmapBuffer(GL_PIXEL_PACK_BUFFER_ARB)) {
-                VIGS_LOG_CRITICAL("glUnmapBuffer failed");
-            }
-        } else {
-            VIGS_LOG_CRITICAL("glMapBuffer failed");
-        }
-
-        backend->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, 0);
-
-        backend->read_pixels_make_current(backend, false);
+    if (planes[0].z_pos <= planes[1].z_pos) {
+        sorted_planes[0] = &planes[0];
+        sorted_planes[1] = &planes[1];
+    } else {
+        sorted_planes[0] = &planes[1];
+        sorted_planes[1] = &planes[0];
     }
-
-    item->end_cb(item->user_data, (dst != NULL), true);
-
-    g_free(item);
 }
 
 /*
@@ -1566,6 +1836,17 @@ static bool vigs_gl_backend_composite_planes(struct vigs_gl_backend *gl_backend,
         if (!vigs_plane_enabled(plane) || ((plane->z_pos >= 0) ^ above_root)) {
             continue;
         }
+
+        VIGS_LOG_DEBUG("plane[%u]: %ux%u format = %d, z_pos = %d, hflip = %d,"
+                       " vflip = %d, rotation = %d ",
+                       i,
+                       plane->width,
+                       plane->height,
+                       plane->format,
+                       plane->z_pos,
+                       plane->hflip,
+                       plane->vflip,
+                       plane->rotation);
 
         src_w = plane->width;
         src_h = plane->height;
@@ -1787,11 +2068,10 @@ static bool vigs_gl_backend_composite_planes(struct vigs_gl_backend *gl_backend,
     return bottom;
 }
 
-static void vigs_gl_backend_composite(struct vigs_surface *surface,
+static bool vigs_gl_backend_composite(struct vigs_surface *surface,
                                       const struct vigs_plane *planes,
-                                      vigs_composite_start_cb start_cb,
-                                      vigs_composite_end_cb end_cb,
-                                      void *user_data)
+                                      bool planes_dirty,
+                                      uint8_t *display_data)
 {
     struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)surface->backend;
     struct vigs_gl_surface *gl_root_sfc = (struct vigs_gl_surface*)surface;
@@ -1801,13 +2081,18 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
     GLfloat *vert_coords;
     GLfloat *tex_coords;
     const struct vigs_plane *sorted_planes[VIGS_MAX_PLANES];
-    uint32_t size = surface->stride * surface->ws_sfc->height;
-    struct vigs_gl_backend_read_pixels_work_item *item;
     bool bottom = true;
 
     VIGS_LOG_TRACE("enter");
 
-    if (!surface->ptr && !ws_root_sfc->tex) {
+    if (surface->ptr) {
+        if (!vigs_qt5_onscreen_enabled() && !planes_dirty) {
+            memcpy(display_data,
+                   surface->ptr,
+                   surface->stride * surface->ws_sfc->height);
+            return true;
+        }
+    } else if (!ws_root_sfc->tex) {
         VIGS_LOG_WARN("compositing garbage (root surface) ???");
     }
 
@@ -1815,7 +2100,10 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
         goto out;
     }
 
-    if (!vigs_gl_surface_create_tmp_texture(gl_root_sfc)) {
+    if (!vigs_gl_update_dpy_texture(gl_backend,
+                                    surface->ws_sfc->width,
+                                    surface->ws_sfc->height,
+                                    gl_root_sfc->ortho)) {
         goto out;
     }
 
@@ -1852,19 +2140,7 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
         goto out;
     }
 
-    /*
-     * Sort planes, only 2 of them now, don't bother...
-     */
-
-    assert(VIGS_MAX_PLANES == 2);
-
-    if (planes[0].z_pos <= planes[1].z_pos) {
-        sorted_planes[0] = &planes[0];
-        sorted_planes[1] = &planes[1];
-    } else {
-        sorted_planes[0] = &planes[1];
-        sorted_planes[1] = &planes[0];
-    }
+    vigs_gl_backend_sort_planes(planes, sorted_planes);
 
     vigs_vector_resize(&gl_backend->v1, 0);
     vigs_vector_resize(&gl_backend->v2, 0);
@@ -1896,7 +2172,7 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
     }
 
     gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                                     GL_TEXTURE_2D, gl_root_sfc->tmp_tex, 0);
+                                     GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
 
     bottom = vigs_gl_backend_composite_planes(gl_backend,
                                               sorted_planes,
@@ -1917,14 +2193,25 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
     vert_coords[10] = 0;
     vert_coords[11] = 0;
 
-    tex_coords[6] = tex_coords[0] = 0;
-    tex_coords[7] =tex_coords[1] = 0;
-    tex_coords[2] = 1;
-    tex_coords[3] = 0;
-    tex_coords[8] = tex_coords[4] = 1;
-    tex_coords[9] = tex_coords[5] = 1;
-    tex_coords[10] = 0;
-    tex_coords[11] = 1;
+    if (!surface->ptr) {
+        tex_coords[6] = tex_coords[0] = 0;
+        tex_coords[7] = tex_coords[1] = 0;
+        tex_coords[2] = 1;
+        tex_coords[3] = 0;
+        tex_coords[8] = tex_coords[4] = 1;
+        tex_coords[9] = tex_coords[5] = 1;
+        tex_coords[10] = 0;
+        tex_coords[11] = 1;
+    } else {
+        tex_coords[6] = tex_coords[0] = 0;
+        tex_coords[7] = tex_coords[1] = 1;
+        tex_coords[2] = 1;
+        tex_coords[3] = 1;
+        tex_coords[8] = tex_coords[4] = 1;
+        tex_coords[9] = tex_coords[5] = 0;
+        tex_coords[10] = 0;
+        tex_coords[11] = 0;
+    }
 
     if (!bottom) {
         /*
@@ -1959,55 +2246,48 @@ static void vigs_gl_backend_composite(struct vigs_surface *surface,
                                      bottom,
                                      gl_root_sfc->ortho);
 
-    /*
-     * Now schedule asynchronous glReadPixels.
-     */
-
-    gl_backend->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, gl_backend->pbo);
-
-    if (size > gl_backend->pbo_size) {
-        gl_backend->pbo_size = size;
-        gl_backend->BufferData(GL_PIXEL_PACK_BUFFER_ARB,
-                               size,
-                               0,
-                               GL_STREAM_READ);
-    }
-
-    gl_backend->PixelStorei(GL_PACK_ALIGNMENT, 1);
-    gl_backend->ReadPixels(0, 0,
-                           surface->ws_sfc->width, surface->ws_sfc->height,
-                           ws_root_sfc->tex_format, ws_root_sfc->tex_type,
-                           NULL);
-
-    gl_backend->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, 0);
-
-    /*
-     * That's a tricky one, if we don't do this then it's not
-     * guaranteed that PBO will actually be updated by the time
-     * 'vigs_gl_backend_read_pixels_work' runs and since
-     * 'vigs_gl_backend_read_pixels_work' uses another OpenGL context
-     * we might get old results.
-     */
-    gl_backend->Finish();
-
-    item = g_malloc(sizeof(*item));
-
-    work_queue_item_init(&item->base, &vigs_gl_backend_read_pixels_work);
-
-    item->backend = gl_backend;
-
-    item->start_cb = start_cb;
-    item->end_cb = end_cb;
-    item->user_data = user_data;
-    item->width = surface->ws_sfc->width;
-    item->height = surface->ws_sfc->height;
-    item->stride = surface->stride;
-    item->format = surface->format;
-
-    work_queue_add_item(gl_backend->read_pixels_queue, &item->base);
-
 out:
     gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    return false;
+}
+
+static bool vigs_gl_backend_capture(struct vigs_surface *surface,
+                                    void *pixels)
+{
+    struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)surface->backend;
+
+    if (gl_backend->read_pixels_make_current(gl_backend, true)) {
+
+        if (!gl_backend->dpy_fb) {
+            gl_backend->GenFramebuffers(1, &gl_backend->dpy_fb);
+
+            if (!gl_backend->dpy_fb) {
+                VIGS_LOG_ERROR("cannot create capture FB");
+
+                gl_backend->read_pixels_make_current(gl_backend, false);
+
+                return false;
+            }
+
+        }
+
+        gl_backend->BindFramebuffer(GL_FRAMEBUFFER, gl_backend->dpy_fb);
+        gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                         GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
+
+        gl_backend->ReadPixels(0, 0, gl_backend->dpy_tex_width,
+                               gl_backend->dpy_tex_height,
+                               GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
+                               pixels);
+        gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
+
+        gl_backend->read_pixels_make_current(gl_backend, false);
+
+        return true;
+    }
+
+    return false;
 }
 
 static void vigs_gl_backend_batch_end(struct vigs_backend *backend)
@@ -2016,6 +2296,142 @@ static void vigs_gl_backend_batch_end(struct vigs_backend *backend)
 
     gl_backend->Finish();
     gl_backend->make_current(gl_backend, false);
+}
+
+static bool vigs_gl_backend_display(struct vigs_backend *backend,
+                                    uint8_t *display_data)
+{
+    struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)backend;
+
+    VIGS_LOG_TRACE("enter");
+
+    if (vigs_qt5_onscreen_enabled()) {
+        GLfloat *vert_coords;
+        GLfloat *tex_coords;
+        bool scale;
+        GLfloat rotated_ortho[16];
+        GLfloat *ortho;
+        float brightness = (float)(255 - brightness_tbl[brightness_level]) / 255.0f;
+
+        if (display_off) {
+            brightness = 0.0f;
+        }
+
+        if (!gl_backend->is_gl_2 && !gl_backend->dpy_vao) {
+            gl_backend->GenVertexArrays(1, &gl_backend->dpy_vao);
+
+            if (!gl_backend->dpy_vao) {
+                VIGS_LOG_CRITICAL("cannot create VAO");
+                exit(1);
+            }
+
+            gl_backend->BindVertexArray(gl_backend->dpy_vao);
+        }
+
+        gl_backend->BindBuffer(GL_ARRAY_BUFFER, gl_backend->dpy_vbo);
+        gl_backend->Disable(GL_DEPTH_TEST);
+        gl_backend->Disable(GL_BLEND);
+
+        if (qt5_window_angle == 0) {
+            ortho = gl_backend->dpy_tex_ortho;
+        } else {
+            vigs_gl_rotate_ortho(gl_backend->dpy_tex_ortho,
+                                 (float)(360.0f - qt5_window_angle) * M_PI / 180.0f,
+                                 rotated_ortho);
+            ortho = rotated_ortho;
+        }
+
+        scale = (qt5_window_width != gl_backend->dpy_tex_width) ||
+                (qt5_window_height != gl_backend->dpy_tex_height);
+
+        gl_backend->Viewport(0, 0,
+                             qt5_window_width,
+                             qt5_window_height);
+
+        if (scale) {
+            float texSize[2];
+
+            gl_backend->UseProgram(gl_backend->dpy_scale_prog_id);
+            gl_backend->UniformMatrix4fv(gl_backend->dpy_scale_prog_proj_loc, 1, GL_FALSE,
+                                         ortho);
+
+            texSize[0] = gl_backend->dpy_tex_width;
+            texSize[1] = gl_backend->dpy_tex_height;
+
+            gl_backend->Uniform2fv(gl_backend->dpy_scale_prog_texSize_loc, 1, texSize);
+            gl_backend->Uniform1f(gl_backend->dpy_scale_prog_brightness_loc, brightness);
+        } else {
+            gl_backend->UseProgram(gl_backend->dpy_tex_prog_id);
+            gl_backend->UniformMatrix4fv(gl_backend->dpy_tex_prog_proj_loc, 1, GL_FALSE,
+                                         ortho);
+            gl_backend->Uniform1f(gl_backend->dpy_tex_prog_brightness_loc, brightness);
+        }
+
+        gl_backend->BindTexture(GL_TEXTURE_2D, gl_backend->dpy_tex);
+
+        vigs_vector_resize(&gl_backend->dpy_v1, 0);
+        vigs_vector_resize(&gl_backend->dpy_v2, 0);
+
+        vert_coords = vigs_vector_append(&gl_backend->dpy_v1,
+                                         (12 * sizeof(GLfloat)));
+        tex_coords = vigs_vector_append(&gl_backend->dpy_v2,
+                                        (12 * sizeof(GLfloat)));
+
+        vert_coords[6] = vert_coords[0] = 0;
+        vert_coords[7] = vert_coords[1] = gl_backend->dpy_tex_height;
+        vert_coords[2] = gl_backend->dpy_tex_width;
+        vert_coords[3] = gl_backend->dpy_tex_height;
+        vert_coords[8] = vert_coords[4] = gl_backend->dpy_tex_width;
+        vert_coords[9] = vert_coords[5] = 0;
+        vert_coords[10] = 0;
+        vert_coords[11] = 0;
+
+        tex_coords[6] = tex_coords[0] = 0;
+        tex_coords[7] = tex_coords[1] = 0;
+        tex_coords[2] = 1;
+        tex_coords[3] = 0;
+        tex_coords[8] = tex_coords[4] = 1;
+        tex_coords[9] = tex_coords[5] = 1;
+        tex_coords[10] = 0;
+        tex_coords[11] = 1;
+
+        if (scale) {
+            vigs_gl_draw_dpy_scale_prog(gl_backend, 6);
+        } else {
+            vigs_gl_draw_dpy_tex_prog(gl_backend, 6);
+        }
+
+        gl_backend->Finish();
+
+        return true;
+    } else {
+        if (gl_backend->read_pixels_make_current(gl_backend, true)) {
+            if (!gl_backend->dpy_fb) {
+                gl_backend->GenFramebuffers(1, &gl_backend->dpy_fb);
+
+                if (!gl_backend->dpy_fb) {
+                    VIGS_LOG_CRITICAL("cannot create FB");
+                    exit(1);
+                }
+
+                gl_backend->BindFramebuffer(GL_FRAMEBUFFER, gl_backend->dpy_fb);
+            }
+
+            gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                             GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
+
+            gl_backend->ReadPixels(0, 0, gl_backend->dpy_tex_width,
+                                   gl_backend->dpy_tex_height,
+                                   GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
+                                   display_data);
+
+            gl_backend->read_pixels_make_current(gl_backend, false);
+
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 
 bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
@@ -2177,9 +2593,10 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     gl_backend->yuv420_prog_vtex_loc = gl_backend->GetUniformLocation(gl_backend->yuv420_prog_id, "vtex");
 
     gl_backend->GenBuffers(1, &gl_backend->vbo);
+    gl_backend->GenBuffers(1, &gl_backend->dpy_vbo);
 
-    if (!gl_backend->vbo) {
-        VIGS_LOG_CRITICAL("cannot create VBO");
+    if (!gl_backend->vbo || !gl_backend->dpy_vbo) {
+        VIGS_LOG_CRITICAL("cannot create VBOs");
         goto fail;
     }
 
@@ -2197,12 +2614,64 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     gl_backend->UseProgram(gl_backend->tex_prog_id);
     gl_backend->cur_prog_id = gl_backend->tex_prog_id;
 
-    gl_backend->GenBuffers(1, &gl_backend->pbo);
+    gl_backend->dpy_tex_prog_vs_id = vigs_gl_create_shader(gl_backend,
+        (gl_backend->is_gl_2 ? g_vs_tex_source_gl2 : g_vs_tex_source_gl3),
+        GL_VERTEX_SHADER);
 
-    if (!gl_backend->pbo) {
-        VIGS_LOG_CRITICAL("cannot create read_pixels PBO");
+    if (!gl_backend->dpy_tex_prog_vs_id) {
         goto fail;
     }
+
+    gl_backend->dpy_tex_prog_fs_id = vigs_gl_create_shader(gl_backend,
+        (gl_backend->is_gl_2 ? g_fs_dpy_source_gl2 : g_fs_dpy_source_gl3),
+        GL_FRAGMENT_SHADER);
+
+    if (!gl_backend->dpy_tex_prog_fs_id) {
+        goto fail;
+    }
+
+    gl_backend->dpy_tex_prog_id = vigs_gl_create_program(gl_backend,
+                                                         gl_backend->dpy_tex_prog_vs_id,
+                                                         gl_backend->dpy_tex_prog_fs_id);
+
+    if (!gl_backend->dpy_tex_prog_id) {
+        goto fail;
+    }
+
+    gl_backend->dpy_tex_prog_proj_loc = gl_backend->GetUniformLocation(gl_backend->dpy_tex_prog_id, "proj");
+    gl_backend->dpy_tex_prog_vertCoord_loc = gl_backend->GetAttribLocation(gl_backend->dpy_tex_prog_id, "vertCoord");
+    gl_backend->dpy_tex_prog_texCoord_loc = gl_backend->GetAttribLocation(gl_backend->dpy_tex_prog_id, "texCoord");
+    gl_backend->dpy_tex_prog_brightness_loc = gl_backend->GetUniformLocation(gl_backend->dpy_tex_prog_id, "brightness");
+
+    gl_backend->dpy_scale_prog_vs_id = vigs_gl_create_shader(gl_backend,
+        (gl_backend->is_gl_2 ? g_vs_tex_source_gl2 : g_vs_tex_source_gl3),
+        GL_VERTEX_SHADER);
+
+    if (!gl_backend->dpy_scale_prog_vs_id) {
+        goto fail;
+    }
+
+    gl_backend->dpy_scale_prog_fs_id = vigs_gl_create_shader(gl_backend,
+        (gl_backend->is_gl_2 ? g_fs_scale_source_gl2 : g_fs_scale_source_gl3),
+        GL_FRAGMENT_SHADER);
+
+    if (!gl_backend->dpy_scale_prog_fs_id) {
+        goto fail;
+    }
+
+    gl_backend->dpy_scale_prog_id = vigs_gl_create_program(gl_backend,
+                                                           gl_backend->dpy_scale_prog_vs_id,
+                                                           gl_backend->dpy_scale_prog_fs_id);
+
+    if (!gl_backend->dpy_scale_prog_id) {
+        goto fail;
+    }
+
+    gl_backend->dpy_scale_prog_proj_loc = gl_backend->GetUniformLocation(gl_backend->dpy_scale_prog_id, "proj");
+    gl_backend->dpy_scale_prog_vertCoord_loc = gl_backend->GetAttribLocation(gl_backend->dpy_scale_prog_id, "vertCoord");
+    gl_backend->dpy_scale_prog_texCoord_loc = gl_backend->GetAttribLocation(gl_backend->dpy_scale_prog_id, "texCoord");
+    gl_backend->dpy_scale_prog_texSize_loc = gl_backend->GetUniformLocation(gl_backend->dpy_scale_prog_id, "texSize");
+    gl_backend->dpy_scale_prog_brightness_loc = gl_backend->GetUniformLocation(gl_backend->dpy_scale_prog_id, "brightness");
 
     gl_backend->Disable(GL_DEPTH_TEST);
     gl_backend->Disable(GL_BLEND);
@@ -2210,14 +2679,16 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     gl_backend->base.batch_start = &vigs_gl_backend_batch_start;
     gl_backend->base.create_surface = &vigs_gl_backend_create_surface;
     gl_backend->base.composite = &vigs_gl_backend_composite;
+    gl_backend->base.capture = &vigs_gl_backend_capture;
     gl_backend->base.batch_end = &vigs_gl_backend_batch_end;
+    gl_backend->base.display = &vigs_gl_backend_display;
 
     gl_backend->make_current(gl_backend, false);
 
     vigs_vector_init(&gl_backend->v1, 0);
     vigs_vector_init(&gl_backend->v2, 0);
-
-    gl_backend->read_pixels_queue = work_queue_create("vigs_work_queue");
+    vigs_vector_init(&gl_backend->dpy_v1, 0);
+    vigs_vector_init(&gl_backend->dpy_v2, 0);
 
     return true;
 
@@ -2229,10 +2700,25 @@ fail:
 
 void vigs_gl_backend_cleanup(struct vigs_gl_backend *gl_backend)
 {
-    work_queue_destroy(gl_backend->read_pixels_queue);
-
     if (gl_backend->make_current(gl_backend, true)) {
-        gl_backend->DeleteBuffers(1, &gl_backend->pbo);
+        if (gl_backend->dpy_tex) {
+            gl_backend->DeleteTextures(1, &gl_backend->dpy_tex);
+        }
+        gl_backend->DeleteBuffers(1, &gl_backend->dpy_vbo);
+        gl_backend->DetachShader(gl_backend->dpy_scale_prog_id,
+                                 gl_backend->dpy_scale_prog_vs_id);
+        gl_backend->DetachShader(gl_backend->dpy_scale_prog_id,
+                                 gl_backend->dpy_scale_prog_fs_id);
+        gl_backend->DeleteShader(gl_backend->dpy_scale_prog_vs_id);
+        gl_backend->DeleteShader(gl_backend->dpy_scale_prog_fs_id);
+        gl_backend->DeleteProgram(gl_backend->dpy_scale_prog_id);
+        gl_backend->DetachShader(gl_backend->dpy_tex_prog_id,
+                                 gl_backend->dpy_tex_prog_vs_id);
+        gl_backend->DetachShader(gl_backend->dpy_tex_prog_id,
+                                 gl_backend->dpy_tex_prog_fs_id);
+        gl_backend->DeleteShader(gl_backend->dpy_tex_prog_vs_id);
+        gl_backend->DeleteShader(gl_backend->dpy_tex_prog_fs_id);
+        gl_backend->DeleteProgram(gl_backend->dpy_tex_prog_id);
         gl_backend->DeleteBuffers(1, &gl_backend->vbo);
         gl_backend->DetachShader(gl_backend->yuv420_prog_id,
                                  gl_backend->yuv420_prog_vs_id);
@@ -2273,6 +2759,8 @@ void vigs_gl_backend_cleanup(struct vigs_gl_backend *gl_backend)
         gl_backend->make_current(gl_backend, false);
     }
 
+    vigs_vector_cleanup(&gl_backend->dpy_v2);
+    vigs_vector_cleanup(&gl_backend->dpy_v1);
     vigs_vector_cleanup(&gl_backend->v2);
     vigs_vector_cleanup(&gl_backend->v1);
 }

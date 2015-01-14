@@ -1,0 +1,77 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ * Stanislav Vorobiov
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#ifndef DISPLAYBASE_H
+#define DISPLAYBASE_H
+
+#include <QWidget>
+
+extern "C" {
+void qt5_graphic_hw_invalidate(void);
+}
+
+enum {
+    TOUCH_PRESS = 1,
+    TOUCH_RELEASE = 2,
+};
+
+class DisplayBase
+{
+public:
+    void rotate(int angle);
+    void scale(int scale);
+    void update();
+
+protected:
+    DisplayBase(QSize resolution, QWidget *w);
+    virtual ~DisplayBase();
+
+    void setRotate(int angle);
+    void setScale(int scale);
+
+    void handlePaint(QPaintEvent *event);
+    void handleResize(QResizeEvent *event);
+
+    void handleMousePress(QMouseEvent *event);
+    void handleMouseRelease(QMouseEvent *event);
+    void handleMouseMove(QMouseEvent *event);
+
+private:
+    void sendTouchEvent(int eventType, int clientX, int clientY);
+
+    QSize resolution;
+    QWidget *widget;
+    int rotateAngle;
+    qreal scaleFactor;
+
+    bool isDragging;
+};
+
+#endif

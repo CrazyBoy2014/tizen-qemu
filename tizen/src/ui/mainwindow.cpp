@@ -1,0 +1,406 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * Hyunjin Lee <hyunjin816.lee@samsung.com>
+ * SungMin Ha <sungmin82.ha@samsung.com>
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ * Stanislav Vorobiov
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#include "mainwindow.h"
+#include "mainform.h"
+#include "displayglwidget.h"
+#include "displayswwidget.h"
+
+extern "C" {
+int qt5_graphic_hw_display(void);
+}
+
+QOpenGLContext *qt5GLContext = NULL;
+QSurfaceFormat qt5GLFormat;
+
+DisplaySwapper::DisplaySwapper(QGLContext* context, QObject* parent)
+    : QObject(parent), context(context), terminating(false)
+{
+    /* do nothing */
+}
+
+void DisplaySwapper::display()
+{
+    /*
+     * TODO: Currently qt5 skin doesn't terminate properly,
+     * check this once proper termination is implemented.
+     */
+
+    if (context) {
+        while (!terminating) {
+            context->makeCurrent();
+            if (qt5_graphic_hw_display()) {
+                context->swapBuffers();
+            }
+            context->doneCurrent();
+        }
+    } else {
+        while (!terminating) {
+            qt5_graphic_hw_display();
+        }
+    }
+}
+
+MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
+    : QWidget(parent)
+{
+    /* initialize */
+    this->uiInfo = uiInfo;
+    this->popupMenu = NULL;
+    this->skinView = NULL;
+    this->display = NULL;
+    this->screenWidget = NULL;
+
+    captureRequestHandler = NULL;
+    captureRequestData = NULL;
+
+    /* windowing */
+    setWindowTitle("Emulator");
+    setWindowIcon(QIcon(QPixmap(":/icons/emulator_icon.ico")));
+
+    //setStyleSheet("background:transparent;");
+    //setAttribute(Qt::WA_TranslucentBackground);
+    setWindowFlags(Qt::FramelessWindowHint);
+
+    winLayout = new QHBoxLayout(this);
+    winLayout->setMargin(0);
+    winLayout->setSpacing(0);
+
+    /* scene */
+    skinScene = new QGraphicsScene(this);
+    skinScene->setBackgroundBrush(Qt::black);
+
+    /* view */
+    skinView = new SkinView(skinScene, this);
+    winLayout->addWidget(skinView);
+
+    /* display */
+    QGLContext *context = NULL;
+    if (qt5GLContext) { /* on-screen rendering */
+        QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
+
+        /*
+         * Qt5 bug, wrapperContext->requestedFormat() doesn't return
+         * originating format, it returns actual format, this may result
+         * in wrong OpenGL context version here.
+         */
+
+        QGLFormat format = QGLFormat::fromSurfaceFormat(qt5GLFormat);
+
+        /*
+         * Qt5 bug, format set here doesn't always have effect, must
+         * set it after QGLWidget is created.
+         */
+        context = new QGLContext(format);
+
+        display = new DisplayGLWidget(uiInfo->resolution, context, skinView);
+
+        context->setFormat(format);
+
+        context->create(wrapperContext);
+    } else { /* off-screen rendering */
+        DisplaySWWidget *w = new DisplaySWWidget(uiInfo->resolution, skinView);
+
+        display = w;
+        screenWidget = w;
+    }
+
+    /* popup menu */
+    popupMenu = new ContextMenu(this);
+
+    setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
+        SLOT(showContextMenu(const QPoint&)));
+
+    /* swapper */
+    swapperThread = new QThread(this);
+
+    if (context) {
+        context->doneCurrent();
+        context->moveToThread(swapperThread);
+    }
+
+    swapper = new DisplaySwapper(context);
+    swapper->moveToThread(swapperThread);
+    connect(swapperThread, &QThread::finished, swapper, &QObject::deleteLater);
+
+    swapperThread->start();
+}
+
+void MainWindow::startSwapper()
+{
+    QMetaObject::invokeMethod(swapper, "display", Qt::QueuedConnection);
+}
+
+void MainWindow::terminateSwapper()
+{
+    swapper->setTerminating();
+    qt5_graphic_hw_invalidate();
+}
+
+QLabel *MainWindow::getScreenWidget()
+{
+    return screenWidget;
+}
+
+void MainWindow::showContextMenu(const QPoint& pos)
+{
+    QAction* selectedItem = 0;
+    popupMenu->popup(mapToGlobal(pos), selectedItem);
+    if (selectedItem) {
+        //qDebug("%s", selectedItem->text().toLocal8Bit().data());
+    } else {
+        qDebug("do nothing");
+    }
+}
+
+UIState *MainWindow::getUIState()
+{
+    return &(uiInfo->uiState);
+}
+
+DockingController *MainWindow::getDockingCon()
+{
+    return getUIState()->conState.dockingCon;
+}
+
+FloatingController *MainWindow::getFloatingCon()
+{
+    return getUIState()->conState.floatingCon;
+}
+
+void MainWindow::openController(int index, int dockPos)
+{
+    if (dockPos == (Qt::AlignRight | Qt::AlignCenter)) {
+        qDebug("open right-center docking controller %d", index);
+    } else if (dockPos == (Qt::AlignRight | Qt::AlignTop)) {
+        qDebug("open right-top docking controller %d", index);
+    } else if (dockPos == (Qt::AlignRight | Qt::AlignBottom)) {
+        qDebug("open right-bottom docking controller %d", index);
+    } else if (dockPos == -1) {
+        qDebug("open floating controller %d", index);
+    } else {
+        qDebug("invalid dock position : %d", dockPos);
+        dockPos = -1;
+    }
+
+    closeController();
+
+    if (uiInfo->conFormList.count() <= index) {
+        qWarning("controller index out of range");
+        return;
+    }
+
+    ControllerForm *conForm = uiInfo->conFormList.at(index);
+    if (conForm == NULL) {
+        qWarning("controller is null");
+        return;
+    }
+
+    QAction *action = NULL;
+    if (popupMenu != NULL) {
+        action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
+    }
+
+    /* create */
+    if (dockPos == -1) {
+        getUIState()->conState.floatingCon =
+            new FloatingController(conForm, action, this);
+    } else {
+        getUIState()->conState.dockingCon =
+            new DockingController(conForm, action, dockPos, this);
+        getUIState()->conState.recentlyDockPos = dockPos;
+    }
+
+    /* update layout */
+    getUIState()->conState.conFormIndex = index;
+    adjustSize();
+
+    /* arrange */
+    if (dockPos == -1) {
+        if (getUIState()->conState.recentlyFloatPos == QPoint(-1, -1)) {
+            QPoint globalPos = mapToGlobal(QPoint(0, 0));
+            getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
+        } else {
+            getFloatingCon()->move(getUIState()->conState.recentlyFloatPos);
+            getUIState()->conState.recentlyFloatPos = QPoint(-1, -1);
+        }
+
+        getFloatingCon()->show();
+    } else {
+        winLayout->addWidget(getDockingCon());
+    }
+
+    /* Some part of QGLWidget's surface might be lost on Windows when view changing.
+     * So, we need an additional updating for display. */
+    display->update();
+}
+
+void MainWindow::closeController()
+{
+    if (getDockingCon() != NULL) {
+        qDebug("close docking controller");
+
+        getUIState()->conState.recentlyDockPos = -1;
+        winLayout->removeWidget(getDockingCon());
+        getDockingCon()->close();
+
+        getUIState()->conState.dockingCon = NULL;
+
+        adjustSize();
+    }
+
+    if (getFloatingCon() != NULL) {
+        qDebug("close floating controller");
+
+        getUIState()->conState.recentlyFloatPos = getFloatingCon()->pos();
+        getFloatingCon()->close();
+
+        getUIState()->conState.floatingCon = NULL;
+    }
+
+    /* Some part of QGLWidget's surface might be lost on Windows when view changing.
+     * So, we need an additional updating for display. */
+    display->update();
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    qDebug("resize main window");
+
+    resize(uiInfo->getUiSize());
+
+    setRegion();
+}
+
+void MainWindow::setRegion()
+{
+    //qDebug("set region");
+
+    setMask(uiInfo->getUiRegion());
+}
+
+void MainWindow::rotate(int angle)
+{
+    qDebug("window rotate : %d", angle);
+
+    getUIState()->mainFormAngle = angle;
+
+    skinView->rotate();
+    display->rotate(getUIState()->mainFormAngle);
+
+    adjustSize();
+}
+
+void MainWindow::scale(int scale)
+{
+    qDebug("window scale : %d", scale);
+
+    getUIState()->mainFormScale = scale;
+
+    skinView->adjustSize();
+    display->scale(getUIState()->mainFormScale);
+
+    adjustSize();
+}
+
+void MainWindow::capture(void)
+{
+    qDebug("window screen capture: handler(%p), data(%p)",
+           captureRequestHandler, captureRequestData);
+
+    if (captureRequestHandler && captureRequestData) {
+        captureRequestHandler(captureRequestData);
+    }
+}
+
+void MainWindow::setCaptureRequestHandler(void *data, void (*handler)(void *))
+{
+    captureRequestHandler = handler;
+    captureRequestData = data;
+}
+
+void MainWindow::unsetCaptureRequestHandler(void *data)
+{
+    captureRequestHandler = NULL;
+    captureRequestData = NULL;
+}
+
+void MainWindow::processCaptured(bool captured, void *pixels,
+        int width, int height)
+{
+    qDebug("window process captured: %d pixel: %p [%dx%d]",
+            captured, pixels, width, height);
+
+    if (captured) {
+        QImage image = QImage((uchar *)pixels, width, height, QImage::Format_RGB32);
+        QPixmap pixmap = QPixmap::fromImage(image); /* deep copy the data */
+
+        QMetaObject::invokeMethod(popupMenu, "slotShowScreenshot",
+                                      Qt::QueuedConnection,
+                                      Q_ARG(QPixmap, pixmap));
+        qDebug("Image saved: %p", pixels);
+    } else {
+        QPixmap pixmap(uiInfo->resolution.width(),  uiInfo->resolution.height());
+        QMetaObject::invokeMethod(popupMenu, "slotShowScreenshot", Qt::QueuedConnection, Q_ARG(QPixmap, pixmap));
+        qDebug("Blank Image saved");
+    }
+
+}
+
+void MainWindow::setTopMost(bool on)
+{
+    popupMenu->slotTopMost(on);
+}
+
+MainWindow::~MainWindow()
+{
+    qDebug("destory main window");
+
+    swapperThread->quit();
+    swapperThread->wait();
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    int r = QMessageBox::warning(this,
+                                 "Emulator",
+                                 "Do you really want to quit this program?",
+                                 QMessageBox::Yes | QMessageBox::Default,
+                                 QMessageBox::No);
+    if (r == QMessageBox::Yes) {
+        /* force close */
+        shutdown_qemu_gracefully();
+    } else {
+        event->ignore();
+    }
+}

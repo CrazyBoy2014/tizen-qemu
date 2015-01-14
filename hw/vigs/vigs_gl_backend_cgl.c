@@ -29,6 +29,7 @@
 
 #include "vigs_gl_backend.h"
 #include "vigs_log.h"
+#include "vigs_qt5.h"
 #include <OpenGL/OpenGL.h>
 #include <dlfcn.h>
 
@@ -61,7 +62,6 @@ static const CGLPixelFormatAttribute pixel_format_legacy_attrs[] =
     kCGLPFAAlphaSize, 8,
     kCGLPFADepthSize, 24,
     kCGLPFAStencilSize, 8,
-    kCGLPFANoRecovery,
     kCGLPFAPBuffer,
     0
 };
@@ -74,7 +74,6 @@ static const CGLPixelFormatAttribute pixel_format_3_2_core_attrs[] =
     kCGLPFAAlphaSize, 8,
     kCGLPFADepthSize, 24,
     kCGLPFAStencilSize, 8,
-    kCGLPFANoRecovery,
     kCGLPFAOpenGLProfile, kCGLOGLPVersion_3_2_Core,
     0
 };
@@ -257,6 +256,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     CGLError error;
     CGLPixelFormatObj pixel_format;
     int n;
+    CGLContextObj qt5_ctx = NULL;
 
     gl_backend_cgl = g_malloc0(sizeof(*gl_backend_cgl));
 
@@ -321,6 +321,8 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GL_GET_PROC(VertexAttribPointer, glVertexAttribPointer);
     VIGS_GL_GET_PROC(Uniform4fv, glUniform4fv);
     VIGS_GL_GET_PROC(UniformMatrix4fv, glUniformMatrix4fv);
+    VIGS_GL_GET_PROC(Uniform2fv, glUniform2fv);
+    VIGS_GL_GET_PROC(Uniform1f, glUniform1f);
     VIGS_GL_GET_PROC(Uniform1i, glUniform1i);
     VIGS_GL_GET_PROC(Uniform2f, glUniform2f);
     VIGS_GL_GET_PROC(ActiveTexture, glActiveTexture);
@@ -375,9 +377,16 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
         goto fail2;
     }
 
+    if (vigs_qt5_onscreen_enabled()) {
+        qt5_ctx = (CGLContextObj)vigs_qt5_gl_context_create(gl_backend_cgl->base.is_gl_2);
+        if (!qt5_ctx) {
+            goto fail2;
+        }
+    }
+
     if (!vigs_gl_backend_cgl_create_context(gl_backend_cgl,
                                             pixel_format,
-                                            NULL,
+                                            qt5_ctx,
                                             &gl_backend_cgl->context)) {
         goto fail3;
     }

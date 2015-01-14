@@ -279,7 +279,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     }
 #endif
 
-#ifdef CONFIG_WIN32
+#if defined(CONFIG_WIN32) && defined(CONFIG_SDL)
     // SDL_init() routes stdout and stderr to the respective files in win32.
     // So we revert it.
     freopen("CON", "w", stdout);
@@ -395,7 +395,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     return 0;
 }
 
-#ifdef CONFIG_DARWIN
+#if defined(CONFIG_DARWIN) && !defined(CONFIG_QT)
 int g_argc;
 
 static void* main_thread(void* args)
@@ -430,7 +430,9 @@ int main(int argc, char *argv[], char **envp)
 #else // WIN32
 int main(int argc, char *argv[])
 {
+#ifndef CONFIG_DARWIN
     maru_register_exception_handler();
+#endif
     return emulator_main(argc, argv, NULL);
 }
 #endif

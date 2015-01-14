@@ -1,0 +1,68 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#ifndef UIINFORMATION_H
+#define UIINFORMATION_H
+
+#include <QtWidgets>
+
+#include "mainform.h"
+#include "uistate.h"
+#include "controllerform.h"
+
+class UIInformation
+{
+public:
+    UIInformation();
+    ~UIInformation();
+
+    QString vmName;
+    QSize resolution;
+    int basePort;
+    QString vmDataPath;
+
+    QString skinPath;
+    QString skinName;
+    QList<MainForm *> mainFormList;
+    QList<ControllerForm *> conFormList;
+    QColor hoverColor;
+
+    UIState uiState; /* runtime information */
+
+    MainForm *getMainForm(); /* current */
+    ControllerForm *getConForm();
+    QSize getMainSize();
+    QSize getConSize();
+    QSize getUiSize(); /* size included main, docking con */
+    QRegion getMainRegion();
+    QRegion getConRegion();
+    QRegion getUiRegion(); /* size included main, docking con */
+};
+
+#endif // UIINFORMATION_H

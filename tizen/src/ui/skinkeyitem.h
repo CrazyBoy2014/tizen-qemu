@@ -1,0 +1,80 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#ifndef SKINKEYITEM_H
+#define SKINKEYITEM_H
+
+#include <QGraphicsRectItem>
+#include <QPainter>
+#include <QTimer>
+
+#include "skinbezelitem.h"
+#include "hardwarekey.h"
+
+extern "C" {
+#include "skin/maruskin_operation.h"
+#include "emul_state.h"
+}
+
+#define LONGPRESS_KEYCODE (-999)
+
+class SkinKeyItem : public QObject, public QGraphicsRectItem
+{
+    Q_OBJECT
+
+public:
+    SkinKeyItem(QImage pressedImg, HardwareKey *key, SkinBezelItem *parent = 0);
+    ~SkinKeyItem();
+
+    HardwareKey *key;
+    QImage pressedImg;
+    QTimer *longPressTimer;
+
+signals:
+
+public slots:
+    void longPressDetected();
+
+protected:
+    void mousePressEvent(QGraphicsSceneMouseEvent *event);
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event);
+    void hoverEnterEvent(QGraphicsSceneHoverEvent *event);
+    void hoverLeaveEvent(QGraphicsSceneHoverEvent *event);
+
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);
+
+private:
+    SkinBezelItem *bezelParent;
+    bool isPressed;
+    QColor hoverColor;
+    QPen pen;
+    QBrush brush;
+};
+
+#endif // SKINKEYITEM_H

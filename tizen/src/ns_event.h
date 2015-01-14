@@ -3,4 +3,8 @@
 
 void ns_event_loop(int* keepRunning);
 
+void ns_run_in_event_loop(void (*func)());
+
+void set_application_icon(char *path);
+
 #endif /* _NS_EVENT_H_ */

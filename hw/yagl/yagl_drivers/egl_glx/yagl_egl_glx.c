@@ -123,6 +123,16 @@ struct yagl_egl_glx
     PFNGLXCREATECONTEXTATTRIBSARBPROC glXCreateContextAttribsARB;
 };
 
+static const char *gl_3_2_check_funcs[] =
+{
+    "glGenTransformFeedbacks",
+    "glBindTransformFeedback",
+    "glPauseTransformFeedback",
+    "glResumeTransformFeedback",
+    "glDeleteTransformFeedbacks",
+    "glVertexAttribDivisor"
+};
+
 static bool yagl_egl_glx_get_gl_version(struct yagl_egl_glx *egl_glx,
                                         yagl_gl_version *version)
 {
@@ -172,6 +182,7 @@ static bool yagl_egl_glx_get_gl_version(struct yagl_egl_glx *egl_glx,
     const GLubyte *(GLAPIENTRY *GetStringi)(GLenum, GLuint) = NULL;
     void (GLAPIENTRY *GetIntegerv)(GLenum, GLint*) = NULL;
     GLint i, num_extensions = 0;
+    unsigned int j;
 
     YAGL_EGL_GLX_ENTER(yagl_egl_glx_get_gl_version, NULL);
 
@@ -237,6 +248,19 @@ static bool yagl_egl_glx_get_gl_version(struct yagl_egl_glx *egl_glx,
                                         pbuffer, pbuffer, ctx)) {
         YAGL_LOG_ERROR("glXMakeContextCurrent failed");
         goto out;
+    }
+
+    for (j = 0;
+         j < sizeof(gl_3_2_check_funcs)/sizeof(gl_3_2_check_funcs[0]);
+         ++j) {
+        if (!yagl_dyn_lib_get_ogl_procaddr(egl_glx->base.dyn_lib,
+                                           gl_3_2_check_funcs[j])) {
+            YAGL_LOG_INFO("Failed to find function \"%s\", using OpenGL 2.1",
+                          gl_3_2_check_funcs[j]);
+            *version = yagl_gl_2;
+            res = true;
+            goto out;
+        }
     }
 
     GetStringi = yagl_dyn_lib_get_ogl_procaddr(egl_glx->base.dyn_lib,
