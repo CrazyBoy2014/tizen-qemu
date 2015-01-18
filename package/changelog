@@ -1,3 +1,6 @@
+* 2.0.17
+- remote: added required package libgstreamer-vaapi1.0-dev
+== Alice Liu <alice.liu@intel.com> 2015-01-18
 * 2.0.16
 - disable quorum feature to remove dependency on gnutls.
 - Fix sdcard detach problem
