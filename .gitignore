@@ -129,5 +129,5 @@ check-cam
 check-cam.exe
 check-gl
 check-gl.exe
-check-proxy
-check-proxy.exe
+check-net
+check-net.exe

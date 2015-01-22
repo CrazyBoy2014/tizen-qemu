@@ -1,5 +1,5 @@
 /*
- * Check proxy
+ * Check Network status
  *
  * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
  *
@@ -27,8 +27,8 @@
  *
  */
 
-#ifndef __CHECK_PROXY_H__
-#define __CHECK_PROXY_H__
+#ifndef __CHECK_NET_H__
+#define __CHECK_NET_H__
 
 #include <string.h>
 #include <stddef.h>
@@ -62,9 +62,16 @@
 #define GCONFTOOL 0
 #define GSETTINGS 1
 
+#define ARG_PROXY   "--proxy"
+#define ARG_INTERFACE_ALL   "--interface-all"
+#define ARG_BRIDGE   "--bridge"
+#define PATH_IFCONFIG "/sbin/ifconfig"
+
 extern const char *pac_tempfile;
 
 void get_host_proxy_os(void);
+void get_host_interface_all_os(void);
+void get_host_bridge_os(void);
 
 void download_url(char *);
 size_t write_data(void *, size_t, size_t, FILE *);

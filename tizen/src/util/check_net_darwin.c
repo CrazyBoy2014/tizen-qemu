@@ -1,5 +1,5 @@
 /*
- * Check proxy
+ * Check Network status
  *
  * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
  *
@@ -27,7 +27,7 @@
  *
  */
 
-#include "check_proxy.h"
+#include "check_net.h"
 #include <SystemConfiguration/SystemConfiguration.h>
 
 static CFDictionaryRef proxySettings;
@@ -193,3 +193,22 @@ void get_host_proxy_os(void)
     }
 }
 
+void get_host_interface_all_os(void)
+{
+    if (access(PATH_IFCONFIG, F_OK) != -1) {
+        system("/sbin/ifconfig -a");
+    } else {
+        fprintf(stderr, "ifconfig does not exist!\n");
+        exit(1);
+    }
+}
+
+void get_host_bridge_os(void)
+{
+    if (access(PATH_IFCONFIG, F_OK) != -1) {
+        system("/sbin/ifconfig br-tizen-vm-1");
+    } else {
+        fprintf(stderr, "ifconfig does not exist!\n");
+        exit(1);
+    }
+}

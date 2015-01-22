@@ -1,5 +1,5 @@
 /*
- * Check proxy
+ * Check Network status
  *
  * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
  *
@@ -26,9 +26,18 @@
  * - S-Core Co., Ltd
  *
  */
-
-#include "check_proxy.h"
+#define _WIN32_WINNT 0x0601
+#include "check_net.h"
 #include <windows.h>
+#include <winsock2.h>
+#include <iphlpapi.h>
+
+#define ALL_INTERFACE 0
+#define BRIDGE_ONLY 1
+#define MALLOC(x) HeapAlloc(GetProcessHeap(), 0, (x))
+#define FREE(x) HeapFree(GetProcessHeap(), 0, (x))
+#define WORKING_BUFFER_SIZE 15000
+#define MAX_TRIES 3
 
 static const char *pactempfile = ".autoproxy";
 
@@ -204,3 +213,142 @@ void get_host_proxy_os(void)
     RegCloseKey(hKey);
 }
 
+static print_interface(PIP_ADAPTER_INFO pAdapter, PIP_ADAPTER_ADDRESSES pAddresses)
+{
+    int i;
+    IP_ADAPTER_DNS_SERVER_ADDRESS *pDnServer = NULL;
+    struct sockaddr_in *pAddr;
+
+    fprintf(stdout, "Adapter Desc: %s\n", pAdapter->Description);
+    fprintf(stdout, "Index: %d\n", pAdapter->Index);
+    fprintf(stdout, "ClassID: %s\n", pAdapter->AdapterName);
+    /*
+       typedef enum  {
+       IfOperStatusUp = 1,
+       IfOperStatusDown,
+       IfOperStatusTesting,
+       IfOperStatusUnknown,
+       IfOperStatusDormant,
+       IfOperStatusNotPresent,
+       IfOperStatusLowerLayerDown
+       } IF_OPER_STATUS;
+     */
+    fprintf(stdout, "Operating Status: %d\n", pAddresses->OperStatus);
+    fprintf(stdout, "Ethernet Address: ");
+    for (i = 0; i < pAdapter->AddressLength; i++) {
+        if (i == (pAdapter->AddressLength - 1))
+            fprintf(stdout, "%.2X\n", (int) pAdapter->Address[i]);
+        else
+            fprintf(stdout, "%.2X-", (int) pAdapter->Address[i]);
+    }
+    if (pAdapter->DhcpEnabled) {
+        fprintf(stdout, "Use DHCP Server: Yes\n");
+        //      fprintf(stdout, "DHCP Server Address: %s\n", pAdapter->DhcpServer.IpAddress.String);
+    } else {
+        fprintf(stdout, "Use DHCP Server: No\n");
+        fprintf(stdout, "IP Address: %s\n", pAdapter->IpAddressList.IpAddress.String);
+        fprintf(stdout, "IP Mask: %s\n", pAdapter->IpAddressList.IpMask.String);
+        fprintf(stdout, "Gateway: %s\n", pAdapter->GatewayList.IpAddress.String);
+
+    }
+
+    pDnServer = pAddresses->FirstDnsServerAddress;
+    if (pDnServer) {
+        pAddr = (struct sockaddr_in*)pDnServer->Address.lpSockaddr;
+        fprintf(stdout, "DNS server address: %s\n", inet_ntoa(pAddr->sin_addr));
+    } else {
+        fprintf(stdout, "DNS server address: No\n");
+    }
+    //  fprintf(stdout, "Friendly name: %wS\n", pAddresses->FriendlyName);
+    fprintf(stdout, "\n");
+}
+
+static void get_host_interface(int value)
+{
+    PIP_ADAPTER_ADDRESSES pAddresses = NULL;
+    PIP_ADAPTER_ADDRESSES pCurrAddresses = NULL;
+    DWORD dwRetAddressVal = 0;
+    ULONG flags = 0;
+
+    PIP_ADAPTER_INFO pAdapterInfo;
+    PIP_ADAPTER_INFO pCurrAdapter = NULL;
+    DWORD dwRetVal = 0;
+    UINT i;
+    ULONG Iterations = 0;
+
+    ULONG outBufLen = 0;
+    outBufLen = WORKING_BUFFER_SIZE;
+
+    do {
+
+        pAddresses = (IP_ADAPTER_ADDRESSES *) MALLOC(outBufLen);
+        if (pAddresses == NULL) {
+            fprintf(stderr, "Memory allocation failed for IP_ADAPTER_ADDRESSES struct\n");
+            exit(1);
+        }
+
+        dwRetAddressVal = GetAdaptersAddresses(AF_INET, flags, NULL, pAddresses, &outBufLen);
+
+        if (dwRetAddressVal == ERROR_BUFFER_OVERFLOW) {
+            FREE(pAddresses);
+            pAddresses = NULL;
+        } else {
+            break;
+        }
+
+        Iterations++;
+
+    } while ((dwRetAddressVal == ERROR_BUFFER_OVERFLOW) && (Iterations < MAX_TRIES));
+
+
+    ULONG ulOutBufLen = sizeof (IP_ADAPTER_INFO);
+    pAdapterInfo = (IP_ADAPTER_INFO *) MALLOC(sizeof (IP_ADAPTER_INFO));
+    if (pAdapterInfo == NULL) {
+        fprintf(stderr, "Error allocating memory needed to call GetAdaptersinfo\n");
+        exit(1);
+    }
+    if (GetAdaptersInfo(pAdapterInfo, &ulOutBufLen) == ERROR_BUFFER_OVERFLOW) {
+        FREE(pAdapterInfo);
+        pAdapterInfo = (IP_ADAPTER_INFO *) MALLOC(ulOutBufLen);
+        if (pAdapterInfo == NULL) {
+            fprintf(stderr, "Error allocating memory needed to call GetAdaptersinfo\n");
+            exit(1);
+        }
+    }
+    dwRetVal = GetAdaptersInfo(pAdapterInfo, &ulOutBufLen);
+    if (dwRetVal == NO_ERROR && dwRetAddressVal == NO_ERROR) {
+        pCurrAdapter = pAdapterInfo;
+        pCurrAddresses = pAddresses;
+        while (pCurrAdapter && pCurrAddresses) {
+            if (pCurrAdapter->Type == MIB_IF_TYPE_ETHERNET) {
+                if (value == ALL_INTERFACE) {
+                    print_interface(pCurrAdapter, pCurrAddresses);
+                } else if (value == BRIDGE_ONLY) {
+                    if (strcmp(pCurrAdapter->Description, "MAC Bridge Miniport") == 0 || strcmp(pCurrAdapter->Description, "Microsoft Network Adapter Multiplexor Driver") == 0) {
+                        print_interface(pCurrAdapter, pCurrAddresses);
+                        break;
+                    }
+                }
+            }
+            pCurrAdapter = pCurrAdapter->Next;
+            pCurrAddresses = pCurrAddresses->Next;
+        }
+    } else {
+        fprintf(stderr, "GetAdaptersInfo failed with error: %d\n", dwRetVal);
+        exit(1);
+    }
+    if (pAdapterInfo)
+        FREE(pAdapterInfo);
+
+    exit(0);
+}
+
+void get_host_interface_all_os(void)
+{
+    get_host_interface(ALL_INTERFACE);
+}
+
+void get_host_bridge_os(void)
+{
+    get_host_interface(BRIDGE_ONLY);
+}
