@@ -189,8 +189,8 @@ endif
 
 # Enable HW Virtualization on Linux
 ifdef CONFIG_LINUX
-	cp -pP ../distrib/initscript/tizen-kvm $(EMUL_DIR)/etc
-	cp -pP ../distrib/initscript/45-tizen-kvm.rules $(EMUL_DIR)/etc
+	cp -pP ../supplements/SDK/tizen-kvm $(EMUL_DIR)/etc
+	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(EMUL_DIR)/etc
 endif
 
 # check HW Virtualization on Windows and MAC OS X.
@@ -276,16 +276,14 @@ endif
 endif
 
 # check capabilities of OpenGL, Webcam and proxy
-	cp -pP util/check-proxy$(EXESUF) $(DIBS_COMMON_DIR)/bin
 	cp -pP util/check-gl$(EXESUF) $(DIBS_COMMON_DIR)/bin
 	cp -pP util/check-cam$(EXESUF) $(DIBS_COMMON_DIR)/bin
-
+	cp -pP util/check-proxy$(EXESUF) $(DIBS_COMMON_DIR)/bin
 
 # Enable HW Virtualization on Linux
 ifdef CONFIG_LINUX
-	echo "Copying tizen-kvm to $(DIBS_X86_DIR)/etc"
-	cp -pP ../distrib/initscript/tizen-kvm $(DIBS_X86_DIR)/etc
-	cp -pP ../distrib/initscript/45-tizen-kvm.rules $(DIBS_X86_DIR)/etc
+	cp -pP ../supplements/SDK/tizen-kvm $(DIBS_X86_DIR)/etc
+	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(DIBS_X86_DIR)/etc
 endif
 
 # check HW Virtualization on Windows and MAC OS X.
