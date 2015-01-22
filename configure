@@ -4221,7 +4221,9 @@ if test "$dxva2" != "no" ; then
 		error_exit "DXVA2 is supported only on Windows"
 	fi
 else
-	check_dxva2
+	if test "$mingw32" != "no" ; then
+		check_dxva2
+	fi
 fi
 
 ########################################
@@ -4258,7 +4260,9 @@ if test "$vaapi" != "no" ; then
 		error_exit "VAAPI is supported only on Linux"
 	fi
 else
-	check_vappi
+	if test "$linux" != "no" ; then
+		check_vappi
+	fi
 fi
 
 ##########################################
@@ -4274,7 +4278,7 @@ libavresample_package="libavresample"
 libavresample_version="1.0.1"
 
 check_libav() {
-echo "check $1"
+# echo "check $1"
 
 if $pkg_config --exists "$1 >= $2" ; then
 	libav_cflags=`$pkg_config --cflags $1`
