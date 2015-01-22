@@ -1,5 +1,5 @@
 /*
- * Check proxy
+ * Check Network status
  *
  * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
  *
@@ -27,7 +27,7 @@
  *
  */
 
-#include "check_proxy.h"
+#include "check_net.h"
 
 #include <curl/curl.h>
 #include <string.h>
@@ -88,5 +88,17 @@ inline void remove_string(char *src, char *dst, const char *toremove)
 
 void main(int argc, char *argv[])
 {
-    get_host_proxy_os();
+    if (argc != 2) {
+        fprintf(stderr, " Usage: check-net --proxy\n");
+        fprintf(stderr, "        check-net --interface-all\n");
+        fprintf(stderr, "        check-net --bridge\n");
+        exit(1);
+    }
+    if (strcmp(argv[1], ARG_PROXY) == 0) {
+        get_host_proxy_os();
+    } else if (strcmp(argv[1], ARG_INTERFACE_ALL) == 0) {
+        get_host_interface_all_os();
+    } else if (strcmp(argv[1], ARG_BRIDGE) == 0) {
+        get_host_bridge_os();
+    }
 }
