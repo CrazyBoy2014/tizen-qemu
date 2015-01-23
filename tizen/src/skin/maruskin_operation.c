@@ -610,6 +610,8 @@ void request_close(void)
 #endif
 
     do_hw_key_event(KEY_RELEASED, HARD_KEY_POWER);
+
+    maru_display_update();
 }
 
 void shutdown_qemu_gracefully(void)
