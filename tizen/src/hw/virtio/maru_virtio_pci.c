@@ -349,7 +349,6 @@ static TypeInfo virtio_hwkey_pci_info = {
 
 static Property virtio_evdi_pci_properties[] = {
     DEFINE_PROP_STRING(ATTRIBUTE_NAME_EVDI, VirtIOEVDIPCI, vdev.profile),
-    DEFINE_VIRTIO_COMMON_FEATURES(VirtIOPCIProxy, host_features),
     DEFINE_PROP_END_OF_LIST(),
 };
 
