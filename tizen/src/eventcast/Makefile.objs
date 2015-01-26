@@ -1,4 +1,4 @@
-obj-y += genmsg/eventcast.pb-c.o # protobuf-c.o
+obj-y += genmsg/eventcast.pb-c.o
 obj-y += common.o
 obj-y += sensor.o
 obj-y += touch.o

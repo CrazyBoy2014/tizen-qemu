@@ -14,6 +14,9 @@ obj-y += ui/
 # maru display
 obj-y += display/
 
+# protobuf
+obj-y += distrib/protobuf/protobuf-c.o
+
 # ECS
 obj-y += ecs/
 
