@@ -38,6 +38,7 @@
 #include "uiinformation.h"
 #include "hardwarekey.h"
 #include "floatingcontroller.h"
+#include "xmllayoutparser.h"
 #include "ui/xml/emulatoruitype.h"
 #include "uiutil.h"
 
@@ -47,6 +48,8 @@ extern "C" {
 
 //using namespace std;
 void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
+void loadMainFormFromQML(QFile *, UIInformation *);
+void loadConFormFromQML(QFile *, UIInformation *);
 void loadMainFormFromXML(QFile *, UIInformation *);
 void loadConFormFromXML(QFile *, UIInformation *);
 
@@ -70,7 +73,7 @@ static UIInformation *uiInfo;
 #define SKIN_PROPERTY_CONTROLLER_DOCK "controller.dock"
 
 #define SKIN_INFO_FILE_NAME "info.ini"
-#define FORM_FILE_NAME "layout.qml"
+#define FORM_FILE_NAME "layout.xml"
 #define CON_FORM_SUBPATH "controller"
 
 class ConFile {
@@ -372,7 +375,7 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
     }
 }
 
-void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
+void loadMainFormFromQML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
         qFatal("%s is not found", qPrintable(file->fileName()));
@@ -436,7 +439,7 @@ void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     delete engine;
 }
 
-void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
+void loadConFormFromQML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
         qWarning("%s is not found", qPrintable(file->fileName()));
@@ -490,6 +493,114 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 
     delete component;
     delete engine;
+}
+
+void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
+{
+    if (file->exists() == false) {
+        qFatal("%s is not found", qPrintable(file->fileName()));
+        return;
+    }
+
+    if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qFatal("Couldn't open %s file", qPrintable(file->fileName()));
+        return;
+    }
+
+    qDebug("main form is loaded from %s", qPrintable(file->fileName()));
+
+    /* read xml */
+    QFileInfo fileInfo(*file);
+    QXmlStreamReader xml(file);
+
+    XmlLayoutParser parser;
+    QXmlStreamReader::TokenType token;
+    while (xml.atEnd() == false && xml.hasError() == false) {
+        token = xml.readNext();
+        /* If token is just StartDocument, go to next.*/
+        if(token == QXmlStreamReader::StartDocument) {
+            continue;
+        }
+
+        if (token == QXmlStreamReader::StartElement) {
+            if (xml.name() == "EmulatorUI") {
+                continue;
+            }
+
+            if (xml.name() == "version") {
+                qDebug() << "xml version :" << xml.readElementText();
+                continue;
+            } else if (xml.name() == "form") { // TODO: formList
+                MainForm *form = parser.parseMainForm(xml, fileInfo.absolutePath());
+                if (form != NULL) {
+                    uiInfo->mainFormList.append(form);
+                }
+            }
+        }
+    }
+
+    const bool hasError = xml.hasError();
+    xml.clear();
+    file->close();
+
+    if (hasError == true) {
+        qFatal("Invalid xml format");
+        return;
+    }
+}
+
+void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
+{
+    if (file->exists() == false) {
+        qWarning("%s is not found", qPrintable(file->fileName()));
+        return;
+    }
+
+    if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qFatal("Couldn't open %s file", qPrintable(file->fileName()));
+        return;
+    }
+
+    qDebug("controller form is loaded from %s", qPrintable(file->fileName()));
+
+    /* read xml */
+    QFileInfo fileInfo(*file);
+    QXmlStreamReader xml(file);
+
+    XmlLayoutParser parser;
+    QXmlStreamReader::TokenType token;
+    while (xml.atEnd() == false && xml.hasError() == false) {
+        token = xml.readNext();
+        /* If token is just StartDocument, go to next.*/
+        if(token == QXmlStreamReader::StartDocument) {
+            continue;
+        }
+
+        if (token == QXmlStreamReader::StartElement) {
+            if (xml.name() == "ControllerUI") {
+                continue;
+            }
+
+            if (xml.name() == "version") {
+                qDebug() << "xml version :" << xml.readElementText();
+                continue;
+            } else if (xml.name() == "form") {
+                ControllerForm *form = parser.parseControllerForm(xml, fileInfo.absolutePath());
+                if (form != NULL) {
+                    uiInfo->conFormList.append(form);
+                }
+            }
+        }
+    }
+
+    const bool hasError = xml.hasError();
+    xml.clear();
+    file->close();
+
+    if (hasError == true) {
+        qFatal("Invalid xml format");
+        return;
+    }
 }
 
 #if 0

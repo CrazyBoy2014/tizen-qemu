@@ -42,6 +42,7 @@ public:
     MainForm();
     ~MainForm();
 
+    QString name;
     QImage skinImg[2];
     QRect displayRegion;
     QList<HardwareKey *> keyList;
