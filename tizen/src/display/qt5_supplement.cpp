@@ -29,9 +29,6 @@
  */
 
 #include <QApplication>
-#include <QQmlComponent>
-#include <QQmlEngine>
-#include <QQmlProperty>
 
 #include "qt5_supplement.h"
 #include "mainwindow.h"
@@ -39,7 +36,6 @@
 #include "hardwarekey.h"
 #include "floatingcontroller.h"
 #include "xmllayoutparser.h"
-#include "ui/xml/emulatoruitype.h"
 #include "uiutil.h"
 
 extern "C" {
@@ -48,8 +44,6 @@ extern "C" {
 
 //using namespace std;
 void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
-void loadMainFormFromQML(QFile *, UIInformation *);
-void loadConFormFromQML(QFile *, UIInformation *);
 void loadMainFormFromXML(QFile *, UIInformation *);
 void loadConFormFromXML(QFile *, UIInformation *);
 
@@ -130,20 +124,13 @@ void qt5_gui_init(void)
     }
     uiInfo->uiState.mainFormScale = scale;
 
-    /* XML */
-    // TODO: convert QML to XML
-
-    /* Register custom QML elements */
-    qmlRegisterType<RegionType>("EmulatorComponent", 1, 0, "Region");
-    qmlRegisterType<HardwareKeyType>("EmulatorComponent", 1, 0, "Key");
-    qmlRegisterType<KeyListType>("EmulatorComponent", 1, 0, "KeyList");
-
-    /* load main form */
+    /* XML layout */
     QFile mainXMLFile(uiInfo->skinPath + FORM_FILE_NAME);
+    /* load main form */
     loadMainFormFromXML(&mainXMLFile, uiInfo);
 
-    /* load controller forms */
     QDir skinDir(uiInfo->skinPath + CON_FORM_SUBPATH);
+    /* load controller forms */
     QFileInfoList entries = skinDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
 
     if (entries.isEmpty() == false) {
@@ -375,126 +362,6 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
     }
 }
 
-void loadMainFormFromQML(QFile *file, UIInformation *uiInfo/* out */)
-{
-    if (file->exists() == false) {
-        qFatal("%s is not found", qPrintable(file->fileName()));
-    }
-
-    qDebug("main form is loaded from %s", qPrintable(file->fileName()));
-
-    qmlRegisterType<EmulatorUIType>("EmulatorComponent", 1, 0, "EmulatorUI");
-    qmlRegisterType<FormListType>("EmulatorComponent", 1, 0, "FormList");
-    qmlRegisterType<FormType>("EmulatorComponent", 1, 0, "Form");
-
-    /* QML */
-    QQmlEngine *engine = new QQmlEngine();
-    QQmlComponent *component = new QQmlComponent(engine);
-
-    component->loadUrl(QUrl::fromLocalFile(file->fileName()));
-    if (!component->isReady()) {
-        qWarning("%s", qPrintable(component->errorString()));
-    }
-
-    QObject *object = component->create();
-    if (object != NULL) {
-        QFileInfo fileInfo(*file);
-        qDebug() << "xml version :" << QQmlProperty::read(object, "version").toString();
-
-        EmulatorUIType *uiType = (EmulatorUIType *)object;
-        FormType *formType = NULL;
-        KeyListType *keyListType = NULL;
-        HardwareKeyType *hwKeyType = NULL;
-
-        FormListType *formListType = uiType->formListType();
-        for (int index = 0; index < formListType->getFormList()->count(); index++) {
-            MainForm *mainForm = new MainForm(); /* dst */
-
-            formType = (FormType *)formListType->getFormList()->at(index); /* src */
-
-            mainForm->displayRegion = formType->getDisplayRegion();
-            mainForm->skinImg[MainForm::normal].load(fileInfo.absolutePath()
-                + QDir::separator() + formType->mainImageName());
-            mainForm->skinImg[MainForm::pressed].load(fileInfo.absolutePath()
-                + QDir::separator() + formType->pressedImageName());
-
-            keyListType = formType->keyListType();
-            if (keyListType != NULL) {
-                for (int i = 0; i < keyListType->getKeyList()->count(); i++) {
-                    hwKeyType = keyListType->getKeyList()->at(i);
-                    if (hwKeyType != NULL) {
-                        mainForm->keyList.append(new HardwareKey(hwKeyType->objectName(),
-                            hwKeyType->keycode(), hwKeyType->region(), hwKeyType->tooltip()));
-                    }
-                }
-            }
-
-            uiInfo->mainFormList.append(mainForm);
-        }
-
-        delete object;
-    }
-
-    delete component;
-    delete engine;
-}
-
-void loadConFormFromQML(QFile *file, UIInformation *uiInfo/* out */)
-{
-    if (file->exists() == false) {
-        qWarning("%s is not found", qPrintable(file->fileName()));
-        return;
-    }
-
-    qDebug("controller form is loaded from %s", qPrintable(file->fileName()));
-
-    /* QML */
-    QQmlEngine *engine = new QQmlEngine();
-    QQmlComponent *component = new QQmlComponent(engine);
-
-    component->loadUrl(QUrl::fromLocalFile(file->fileName()));
-    if (!component->isReady()) {
-        qWarning("%s", qPrintable(component->errorString()));
-    }
-
-    QObject *object = component->create();
-    if (object != NULL) {
-        QFileInfo fileInfo(*file);
-        qDebug() << "xml version :" << QQmlProperty::read(object, "version").toString();
-
-        FormType *formType = (FormType *)object;
-        KeyListType *keyListType = NULL;
-        HardwareKeyType *hwKeyType = NULL;
-
-        QString conName = QQmlProperty::read(object, "name").toString();
-        ControllerForm *conForm = new ControllerForm(
-            conName.isEmpty() ? fileInfo.dir().dirName() : conName);
-
-        conForm->conImg[ControllerForm::normal].load(fileInfo.absolutePath()
-            + QDir::separator() + formType->mainImageName());
-        conForm->conImg[ControllerForm::pressed].load(fileInfo.absolutePath()
-            + QDir::separator() + formType->pressedImageName());
-
-        keyListType = formType->keyListType();
-        if (keyListType != NULL) {
-            for (int i = 0; i < keyListType->getKeyList()->count(); i++) {
-                hwKeyType = keyListType->getKeyList()->at(i);
-                if (hwKeyType != NULL) {
-                    conForm->keyList.append(new HardwareKey(hwKeyType->objectName(),
-                        hwKeyType->keycode(), hwKeyType->region(), hwKeyType->tooltip()));
-                }
-            }
-        }
-
-        uiInfo->conFormList.append(conForm);
-
-        delete object;
-    }
-
-    delete component;
-    delete engine;
-}
-
 void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
@@ -606,56 +473,3 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
         return;
     }
 }
-
-#if 0
-#define CONTROL_PRIORITY_MAX 10
-
-int getControlIndex()
-{
-    int controlIndex = 0;
-    int controlPriority = 0;
-    int priority = CONTROL_PRIORITY_MAX;
-
-    if (!uiInfo) {
-        return controlIndex;
-    }
-
-    /* find high priority*/
-    QString line;
-    QDir skinDir(uiInfo->skinPath + CON_FORM_SUBPATH);
-    QFileInfoList entries = skinDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
-    for (int i = 0; i < entries.size(); i++) {
-        QFile iniFile(entries.at(i).filePath() + QDir::separator() + "info.ini");
-        if (iniFile.exists()) {
-            controlPriority = getPriority(&iniFile);
-            if (controlPriority < priority) {
-                controlIndex = i;
-                priority = controlPriority;
-            }
-        }
-    }
-
-    return controlIndex;
-}
-
-int getPriority(QFile *file)
-{
-    int priority = CONTROL_PRIORITY_MAX;
-    QRegExp rx("=");
-
-    /* read priority in info.ini file */
-    if (file->open(QFile::ReadOnly)) {
-        QTextStream in(file);
-        do {
-            QString line = in.readLine();
-            QStringList list = line.split(rx, QString::SkipEmptyParts);
-            if (QString::compare(list.at(0), "priority",  Qt::CaseInsensitive) == 0) {
-                priority = list.at(1).toInt();
-            }
-        } while(!in.atEnd());
-        file->close();
-    }
-
-    return priority;
-}
-#endif
