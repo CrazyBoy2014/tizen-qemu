@@ -42,7 +42,8 @@ public:
     ControllerForm(QString name);
     ~ControllerForm();
 
-    QString name;
+    QString getName();
+
     QImage conImg[2];
     QList<HardwareKey *> keyList;
 
@@ -50,6 +51,9 @@ public:
         normal = 0,
         pressed = 1
     };
+
+private:
+    QString name;
 };
 
 #endif // CONTROLLERFORM_H

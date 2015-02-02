@@ -42,19 +42,17 @@ SkinView::SkinView(QGraphicsScene *scene, QWidget *parent) :
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
-    grabWinPos = QPoint(-1, -1);
-    grabPos = QPoint(-1, -1);
+    this->win = ((MainWindow *)parent);
+    this->grabWinPos = QPoint(-1, -1);
+    this->grabPos = QPoint(-1, -1);
 
-    createItems();
+    createItems(win->uiInfo->getMainForm());
 
     kbd = new KeyboardHelper();
 }
 
-void SkinView::createItems()
+void SkinView::createItems(MainForm *form)
 {
-    MainWindow *win = ((MainWindow *)this->parent());
-    MainForm *form = win->uiInfo->getMainForm();
-
     /* bezel */
     SkinBezelItem *bezelItem = new SkinBezelItem(form->skinImg[MainForm::normal]);
     scene()->addItem(bezelItem);
@@ -72,10 +70,11 @@ void SkinView::createItems()
     }
 }
 
-void SkinView::rotate()
+void SkinView::update()
 {
     scene()->clear();
-    createItems();
+
+    createItems(win->uiInfo->getMainForm());
 
     adjustSize();
 }
@@ -85,8 +84,6 @@ void SkinView::resizeEvent(QResizeEvent *event)
     Q_UNUSED(event)
 
     qDebug("resize skin view");
-
-    MainWindow *win = ((MainWindow *)this->parent());
 
     /* geometry */
     const int width = win->uiInfo->getUiSize().width();
@@ -132,8 +129,6 @@ void SkinView::mouseReleaseEvent(QMouseEvent *event)
 
 void SkinView::mouseMoveEvent(QMouseEvent *event)
 {
-    QWidget *win = ((QWidget *)this->parent());
-
     if (grabPos != QPoint(-1, -1)) {
         win->move(grabWinPos + (event->globalPos() - grabPos));
     }
@@ -144,17 +139,17 @@ void SkinView::mouseMoveEvent(QMouseEvent *event)
 void SkinView::focusOutEvent(QFocusEvent *event)
 {
     qDebug() << "focus out!";
-    this->kbd->autoKeyRelease();
+    kbd->autoKeyRelease();
 }
 
 void SkinView::keyPressEvent(QKeyEvent *event)
 {
-    this->kbd->keyPressed(event);
+    kbd->keyPressed(event);
 }
 
 void SkinView::keyReleaseEvent(QKeyEvent *event)
 {
-    this->kbd->keyReleased(event);
+    kbd->keyReleased(event);
 }
 
 SkinView::~SkinView()

@@ -3,8 +3,9 @@
     <dbi_version>2.4</dbi_version>
     <formList>
         <form name="Portrait">
-            <display id="0">
+            <display>
                 <region left="67" top="116" width="720" height="1280"/>
+                <angle>0</angle>
             </display>
             <normalImage>default_0.png</normalImage>
             <pressedImage>default_0_p.png</pressedImage>
@@ -42,8 +43,9 @@
             </keyList>
         </form>
         <form name="Landscape">
-            <display id="0">
+            <display>
                 <region left="116" top="78" width="1280" height="720"/>
+                <angle>270</angle>
             </display>
             <normalImage>default_L90.png</normalImage>
             <pressedImage>default_L90_p.png</pressedImage>
@@ -81,8 +83,9 @@
             </keyList>
         </form>
         <form name="Reverse Portrait">
-            <display id="0">
+            <display>
                 <region left="78" top="117" width="720" height="1280"/>
+                <angle>180</angle>
             </display>
             <normalImage>default_180.png</normalImage>
             <pressedImage>default_180_p.png</pressedImage>
@@ -120,8 +123,9 @@
             </keyList>
         </form>
         <form name="Reverse Landscape">
-            <display id="0">
+            <display>
                 <region left="117" top="67" width="1280" height="720"/>
+                <angle>90</angle>
             </display>
             <normalImage>default_R90.png</normalImage>
             <pressedImage>default_R90_p.png</pressedImage>

@@ -309,19 +309,19 @@ void MainWindow::setRegion()
     setMask(uiInfo->getUiRegion());
 }
 
-void MainWindow::rotate(int angle)
+void MainWindow::switchForm(int index)
 {
-    qDebug("window rotate : %d", angle);
+    qDebug("window switch : %d", index);
 
-    getUIState()->mainFormAngle = angle;
+    getUIState()->mainFormIndex = index;
 
-    skinView->rotate();
-    display->rotate(getUIState()->mainFormAngle);
+    skinView->update();
+    display->rotate(uiInfo->getMainFormDisplayType()->getAngle());
 
     adjustSize();
 }
 
-void MainWindow::scale(int scale)
+void MainWindow::scaleForm(int scale)
 {
     qDebug("window scale : %d", scale);
 

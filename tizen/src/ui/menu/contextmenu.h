@@ -55,7 +55,7 @@ public:
     explicit ContextMenu(QWidget *parent = 0);
     ~ContextMenu();
 
-    QSignalMapper *getRotateMapper();
+    QSignalMapper *getSwitchMapper();
     QSignalMapper *getScaleMapper();
     QSignalMapper *getControllerMapper();
     Screenshot *screenshotDialog;
@@ -65,7 +65,7 @@ signals:
 public slots:
     void slotDetailedInfo();
     void slotTopMost(bool on);
-    void slotRotate(int angle);
+    void slotSwitch(int index);
     void slotScale(int scale);
     void slotController(int index);
     void slotCloseCon();
@@ -92,7 +92,7 @@ private:
     AboutDialog *aboutDialog;
     QTimer *longPressTimer;
 
-    QSignalMapper *rotateMapper;
+    QSignalMapper *switchMapper;
     QSignalMapper *scaleMapper;
     QSignalMapper *controllerMapper;
 

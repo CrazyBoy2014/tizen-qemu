@@ -52,7 +52,6 @@ class UIState
 public:
     UIState();
 
-    int getMainFormIndex(int angle);
     int getMainFormIndex(); /* current */
     qreal getScaleFactor(int scale);
     qreal getScaleFactor(); /* current */
@@ -60,7 +59,7 @@ public:
     void setOnTop(bool on);
     bool isOnTop();
 
-    int mainFormAngle;
+    int mainFormIndex;
     int mainFormScale; /* percentage */
 
     ControllerState conState;

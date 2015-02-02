@@ -75,8 +75,8 @@ public:
 
     UIState *getUIState(void);
     QLabel *getScreenWidget();
-    void rotate(int angle);
-    void scale(int scale);
+    void switchForm(int angle);
+    void scaleForm(int scale);
     void capture(void);
     void setCaptureRequestHandler(void *data, void (*handler)(void *));
     void unsetCaptureRequestHandler(void *data);

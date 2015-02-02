@@ -30,7 +30,7 @@
 #include "uistate.h"
 
 UIState::UIState() :
-    mainFormAngle(0), mainFormScale(100)
+    mainFormIndex(0), mainFormScale(100)
 {
     onTop = false;
     conState.conFormIndex = 0;
@@ -40,34 +40,9 @@ UIState::UIState() :
     conState.recentlyFloatPos = QPoint(-1, -1);
 }
 
-int UIState::getMainFormIndex(int angle)
-{
-    // TODO: map
-
-    int index = 0;
-
-    switch(angle) {
-    case 90: /* Reverse Landscape */
-        index = 3;
-        break;
-    case 180: /* Reverse Portrait */
-        index = 2;
-        break;
-    case 270: /* Landscape */
-        index = 1;
-        break;
-    case 0:
-    default:
-        index = 0;
-        break;
-    }
-
-    return index;
-}
-
 int UIState::getMainFormIndex()
 {
-    return getMainFormIndex(mainFormAngle);
+    return mainFormIndex;
 }
 
 qreal UIState::getScaleFactor(int scale)

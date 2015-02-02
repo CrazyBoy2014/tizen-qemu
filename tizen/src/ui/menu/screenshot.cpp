@@ -27,25 +27,54 @@
  *
  */
 
-#include <QtWidgets>
 #include <qtoolbutton.h>
+
 #include "screenshot.h"
 #include "screenshotview.h"
 #include "mainwindow.h"
 
-void Screenshot::copy() {
+Screenshot::Screenshot(QWidget *parent, const QPixmap &pixmap) :
+    QDialog(parent), screenshotPixmap(pixmap)
+{
+    this->win = (MainWindow *)parent->parent();
+
+    QString vmname = win->uiInfo->vmName + " : "
+        + QString::number(get_device_serial_number());
+    resize(win->uiInfo->getMainSize());
+    setWindowTitle("Screen Shot - " + vmname);
+
+    createItems();
+
+    setImage();
+
+    toolbar->addAction(saveAct);
+    toolbar->addAction(copyAct);
+    toolbar->addAction(refreshAct);
+    toolbar->addWidget(slider);
+    gridlayout->addWidget(toolbar, 0, 0);
+    gridlayout->addWidget(view, 1, 0);
+    gridlayout->addWidget(statusBar, 2, 0);
+
+    this->setLayout(gridlayout);
+}
+
+void Screenshot::copy()
+{
     qDebug("copy");
+
     QClipboard* clipboard = QApplication::clipboard();
     QPixmap pixmap(screenshotPixmap);
     clipboard->clear();
     clipboard->setPixmap(pixmap);
 }
 
-QString Screenshot::getRatio() {
+QString Screenshot::getRatio()
+{
     return ratioStr;
 }
 
-void Screenshot::setRatio(int level) {
+void Screenshot::setRatio(int level)
+{
     switch (level) {
     case 0:
         ratio = 0.125;
@@ -69,23 +98,28 @@ void Screenshot::setRatio(int level) {
     ratioStr = QString::number(ratio * 100).append("%");
 }
 
-void Screenshot::scaleChanged(int level) {
+void Screenshot::scaleChanged(int level)
+{
     qDebug("scale changed: %d", level);
+
     sliderLevel = level;
     QPixmap pixmap(screenshotPixmap);
     setRatio(level);
     scene->clear();
-    scene->addPixmap(pixmap.scaled(pixmap.size() * ratio, Qt::KeepAspectRatio, Qt::FastTransformation));
+    scene->addPixmap(pixmap.scaled(pixmap.size() * ratio,
+        Qt::KeepAspectRatio, Qt::FastTransformation));
     slider->setToolTip(ratioStr);
 
     updateStatusBar();
 }
 
-int Screenshot::getSliderLevel() {
+int Screenshot::getSliderLevel()
+{
     return sliderLevel;
 }
 
-void Screenshot::refresh(const QPixmap &pixmap) {
+void Screenshot::refresh(const QPixmap &pixmap)
+{
     qDebug("refresh");
 
     this->frameBuf = pixmap;
@@ -95,6 +129,7 @@ void Screenshot::refresh(const QPixmap &pixmap) {
     slider->setValue(3);
     scene->clear();
 
+    // TODO: once
     QMatrix rm;
     rm.rotate(getRotateAngle());
     screenshotPixmap = screenshotPixmap.transformed(rm);
@@ -102,31 +137,34 @@ void Screenshot::refresh(const QPixmap &pixmap) {
     slider->setToolTip(ratioStr);
 }
 
-void Screenshot::setStatusBar(qreal posX, qreal posY) {
-    this->posX = QString::number(posX);
-    this->posY = QString::number(posY);
+void Screenshot::setStatusBar(qreal xx, qreal yy)
+{
+    posX = QString::number(xx);
+    posY = QString::number(yy);
 
-    statusBar->showMessage("x: " + this->posX + ", y:" + this->posY
-                           + " (Resolution: " +  QString::number(screenshotPixmap.width()) + "x" + QString::number(screenshotPixmap.height())
-                           + ", " + qPrintable(getRatio()) + ")");
+    updateStatusBar();
 }
 
-void Screenshot::updateStatusBar() {
-    statusBar->showMessage("x: " + this->posX + ", y:" + this->posY
-                           + " (Resolution: " +  QString::number(screenshotPixmap.width()) + "x" + QString::number(screenshotPixmap.height())
-                           + ", " + qPrintable(getRatio()) + ")");
+void Screenshot::updateStatusBar()
+{
+    statusBar->showMessage("x: " + posX + ", y:" + posY +
+        " (" + QString::number(screenshotPixmap.width()) +
+        "x" + QString::number(screenshotPixmap.height()) +
+        ", " + qPrintable(getRatio()) + ")");
 }
 
-bool Screenshot::save() {
+bool Screenshot::save()
+{
     qDebug("save");
-    QString vmname = ((MainWindow *) this->parent()->parent())->uiInfo->vmName;
+
+    QString vmname = win->uiInfo->vmName;
     QDateTime currentDateTime = QDateTime::currentDateTime();
     QString date = currentDateTime.toString("yyyy-MM-dd-HHmmss");
     QString defaultFile = QDir::homePath() + QDir::separator() + vmname + "-" + date + ".png";
     QString filterName = "Image files (*.png *.jpg *.jpeg *.bmp)";
     QString filename = QFileDialog::getSaveFileName(this, "Save Image", defaultFile, filterName);
 
-    if(filename.isEmpty()) {
+    if (filename.isEmpty()) {
         qDebug("can not have file");
         return false;
     } else {
@@ -137,15 +175,14 @@ bool Screenshot::save() {
     }
 }
 
-int Screenshot::getRotateAngle() {
-    int rotateAngle = ((MainWindow *)(this->parent()->parent()))->getUIState()->mainFormAngle;
-    // Too many logs are printed while mouse is moved.
-    // Thus comment out this line.
-    //qDebug("rotatedAngle: %d", rotateAngle);
-    return rotateAngle;
+int Screenshot::getRotateAngle()
+{
+    return win->uiInfo->getMainFormDisplayType()->getAngle();
 }
 
-void Screenshot::makeWidgets() {
+void Screenshot::createItems()
+{
+    statusBar = new QStatusBar();
     toolbar = new QToolBar(this);
 
     slider = new QSlider(Qt::Horizontal, this);
@@ -179,7 +216,8 @@ void Screenshot::makeWidgets() {
             SLOT(slotRequestScreenshot()));
 }
 
-void Screenshot::setImage() {
+void Screenshot::setImage()
+{
     scene = new QGraphicsScene(this);
 
     qDebug() << screenshotPixmap;
@@ -201,40 +239,19 @@ void Screenshot::setImage() {
     view->horizontalScrollBar()->setValue(1);
 }
 
-Screenshot::Screenshot(QWidget *parent, const QPixmap &pixmap) :
-    QDialog(parent), screenshotPixmap(pixmap) {
-    QString vmname = ((MainWindow *) parent->parent())->uiInfo->vmName + " : "
-        + QString::number(get_device_serial_number());
-    MainWindow *mainWindow = (MainWindow *) parent->parent();
-    this->resize(mainWindow->uiInfo->getMainSize());
-    setWindowTitle("Screen Shot - " + vmname);
-
-    makeWidgets();
-
-    setImage();
-
-    statusBar = new QStatusBar;
-
-    toolbar->addAction(saveAct);
-    toolbar->addAction(copyAct);
-    toolbar->addAction(refreshAct);
-    toolbar->addWidget(slider);
-    gridlayout->addWidget(toolbar, 0, 0);
-    gridlayout->addWidget(view, 1, 0);
-    gridlayout->addWidget(statusBar, 2, 0);
-
-    this->setLayout(gridlayout);
-}
-
-void Screenshot::showEvent(QShowEvent *event) {
+void Screenshot::showEvent(QShowEvent *event)
+{
     Q_UNUSED(event)
 
+    // TODO:
     QWidget *win = ((QWidget *) this->parent());
     move(win->geometry().center().x(),
             win->geometry().center().y() - (geometry().size().height() / 2));
 }
 
-Screenshot::~Screenshot() {
+Screenshot::~Screenshot()
+{
     qDebug("distructor");
+
     ((ContextMenu *)this->parent())->screenshotDialog = NULL;
 }

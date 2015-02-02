@@ -32,7 +32,10 @@
 
 #include <QGraphicsView>
 
+#include "mainform.h"
 #include "keyboardhelper.h"
+
+class MainWindow;
 
 class SkinView : public QGraphicsView
 {
@@ -40,7 +43,7 @@ public:
     SkinView(QGraphicsScene *scene, QWidget *parent = 0);
     ~SkinView();
 
-    void rotate();
+    void update();
 
 protected:
     void resizeEvent(QResizeEvent *event);
@@ -52,12 +55,13 @@ protected:
     void keyReleaseEvent(QKeyEvent *event);
     void focusOutEvent(QFocusEvent *event);
 
+    MainWindow *win;
     QPoint grabWinPos;
     QPoint grabPos;
     KeyboardHelper *kbd;
 
 private:
-    void createItems();
+    void createItems(MainForm *form);
 };
 
 #endif // SKINVIEW_H

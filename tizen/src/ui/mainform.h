@@ -32,6 +32,7 @@
 
 #include <QtWidgets>
 
+#include "displaytype.h"
 #include "hardwarekey.h"
 
 class MainForm
@@ -39,18 +40,22 @@ class MainForm
     Q_ENUMS(SkinImgType)
 
 public:
-    MainForm();
+    MainForm(QString name);
     ~MainForm();
 
-    QString name;
+    QString getName();
+
+    DisplayType *displayType;
     QImage skinImg[2];
-    QRect displayRegion;
     QList<HardwareKey *> keyList;
 
     enum SkinImgType {
         normal = 0,
         pressed = 1
     };
+
+private:
+    QString name;
 };
 
 #endif // MAINFORM_H

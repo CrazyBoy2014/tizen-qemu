@@ -41,6 +41,7 @@ public:
     XmlLayoutParser();
 
     QRect parseRegion(QXmlStreamReader &xml);
+    DisplayType *parseDisplay(QXmlStreamReader &xml);
     HardwareKey *parseKey(QXmlStreamReader &xml);
     int parseKeyList(QXmlStreamReader &xml, QList<HardwareKey *> &list);
     MainForm *parseMainForm(QXmlStreamReader &xml, QString skinPath);

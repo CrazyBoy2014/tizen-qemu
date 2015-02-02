@@ -32,16 +32,21 @@
 
 #include <QtWidgets>
 
-class Screenshot: public QDialog {
-Q_OBJECT
+class MainWindow;
+
+class Screenshot : public QDialog
+{
+    Q_OBJECT
 
 public:
     explicit Screenshot(QWidget *me, const QPixmap &screenshot);
     ~Screenshot();
-    void setStatusBar(qreal posX, qreal poxY);
+
+    void setStatusBar(qreal xx, qreal yy);
     int getSliderLevel();
     int getRotateAngle();
     QString getRatio();
+
     QPixmap frameBuf;
 
 public slots:
@@ -51,24 +56,20 @@ protected:
     void showEvent(QShowEvent *event);
     QGraphicsScene* scene;
 
-private slots:
-    bool save();
-    void copy();
-    void scaleChanged(int level);
-
 private:
-    void makeWidgets();
+    void createItems();
     void setImage();
     void setRatio(int level);
     void updateStatusBar();
 
+    MainWindow *win;
     QString posX;
     QString posY;
     QGridLayout *gridlayout;
     QGraphicsView* view;
     int sliderLevel;
     QLabel *label;
-    QSlider* slider;
+    QSlider *slider;
     QPixmap screenshotPixmap;
     QToolBar *toolbar;
 
@@ -82,6 +83,11 @@ private:
     QAction *saveAct;
     QAction *copyAct;
     QAction *refreshAct;
+
+private slots:
+    bool save();
+    void copy();
+    void scaleChanged(int level);
 };
 
-#endif
+#endif // SCREENSHOT_H

@@ -34,6 +34,11 @@ ControllerForm::ControllerForm(QString name)
     this->name = name;
 }
 
+QString ControllerForm::getName()
+{
+    return name;
+}
+
 ControllerForm::~ControllerForm()
 {
     qDebug("destroy con layout");
