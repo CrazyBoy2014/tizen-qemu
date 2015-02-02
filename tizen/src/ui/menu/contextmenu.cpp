@@ -81,37 +81,22 @@ void ContextMenu::createItems() {
     connect(actionTopMost, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
 
     /* = Rotate menu = */
-    if (win->uiInfo->mainFormList.count() > 1) {
-        QMenu *rotateMenu = addMenu(QIcon(QPixmap(":/icons/rotate.png")), "&Rotate");
-        QActionGroup *rotateGroup = new QActionGroup(this);
-        rotateMapper = new QSignalMapper(this);
-        connect(rotateMapper, SIGNAL(mapped(int)), this, SLOT(slotRotate(int)));
+    if (win->uiInfo->mainFormList.isEmpty() == false) {
+        QMenu *switchMenu = addMenu(QIcon(QPixmap(":/icons/rotate.png")), "&Rotate");
+        QActionGroup *switchGroup = new QActionGroup(this);
+        switchMapper = new QSignalMapper(this);
+        connect(switchMapper, SIGNAL(mapped(int)), this, SLOT(slotSwitch(int)));
 
-        action = rotateMenu->addAction("Portrait");
-        action->setActionGroup(rotateGroup);
-        action->setCheckable(true);
-        rotateMapper->setMapping(action, 0);
-        connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
+        for (int i = 0; i < win->uiInfo->mainFormList.count(); i++) {
+            action = switchMenu->addAction(win->uiInfo->mainFormList.at(i)->getName());
+            action->setActionGroup(switchGroup);
+            action->setCheckable(true);
+            switchMapper->setMapping(action, i);
+            connect(action, SIGNAL(triggered()), switchMapper, SLOT(map()));
+        }
 
-        action = rotateMenu->addAction("Landscape");
-        action->setActionGroup(rotateGroup);
-        action->setCheckable(true);
-        rotateMapper->setMapping(action, 270);
-        connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
-
-        action = rotateMenu->addAction("Reverse Portrait");
-        action->setActionGroup(rotateGroup);
-        action->setCheckable(true);
-        rotateMapper->setMapping(action, 180);
-        connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
-
-        action = rotateMenu->addAction("Reverse Landscape");
-        action->setActionGroup(rotateGroup);
-        action->setCheckable(true);
-        rotateMapper->setMapping(action, 90);
-        connect(action, SIGNAL(triggered()), rotateMapper, SLOT(map()));
-
-        action = (QAction *)rotateMapper->mapping(win->getUIState()->mainFormAngle);
+        action = (QAction *)switchMapper->mapping(
+            win->uiInfo->getMainFormDisplayType()->getAngle());
         action->setChecked(true);
     }
     /* =============== */
@@ -153,9 +138,8 @@ void ContextMenu::createItems() {
     /* ============== */
 
     /* = Controller menu = */
-    QMenu *controllerMenu = NULL;
     if (win->uiInfo->conFormList.isEmpty() == false) {
-        controllerMenu = addMenu("Controller");
+        QMenu *controllerMenu = addMenu("Controller");
         QActionGroup *controllerGroup = new QActionGroup(this);
         controllerMapper = new QSignalMapper(this);
         connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
@@ -167,7 +151,7 @@ void ContextMenu::createItems() {
         connect(action, SIGNAL(triggered()), this, SLOT(slotCloseCon()));
 
         for (int i = 0; i < win->uiInfo->conFormList.count(); i++) {
-            action = controllerMenu->addAction(win->uiInfo->conFormList.at(i)->name);
+            action = controllerMenu->addAction(win->uiInfo->conFormList.at(i)->getName());
             action->setActionGroup(controllerGroup);
             action->setCheckable(true);
             controllerMapper->setMapping(action, i);
@@ -306,18 +290,18 @@ void ContextMenu::slotTopMost(bool on)
     parent->getUIState()->setOnTop(on);
 }
 
-void ContextMenu::slotRotate(int angle)
+void ContextMenu::slotSwitch(int index)
 {
-    qDebug("rotate : %d", angle);
+    qDebug("switch : %d", index);
 
-    parent->rotate(angle);
+    parent->switchForm(index);
 }
 
 void ContextMenu::slotScale(int scale)
 {
     qDebug("scale : %d", scale);
 
-    parent->scale(scale);
+    parent->scaleForm(scale);
 }
 
 void ContextMenu::slotController(int index)
@@ -640,9 +624,9 @@ void ContextMenu::slotClose()
     longPressTimer->start();
 }
 
-QSignalMapper *ContextMenu::getRotateMapper()
+QSignalMapper *ContextMenu::getSwitchMapper()
 {
-    return rotateMapper;
+    return switchMapper;
 }
 
 QSignalMapper *ContextMenu::getScaleMapper()

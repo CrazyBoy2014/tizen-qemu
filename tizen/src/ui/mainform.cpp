@@ -29,14 +29,24 @@
 
 #include "mainform.h"
 
-MainForm::MainForm() :
-    displayRegion(0, 0, 0, 0)
+MainForm::MainForm(QString name)
 {
+    this->name = name;
+    this->displayType = NULL;
+}
+
+QString MainForm::getName()
+{
+    return name;
 }
 
 MainForm::~MainForm()
 {
     qDebug("destroy main form");
+
+    if (displayType != NULL) {
+        delete displayType;
+    }
 
     for (int i = 0; i < keyList.count(); i++) {
         delete keyList.at(i);

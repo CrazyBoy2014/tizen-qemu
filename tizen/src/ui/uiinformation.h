@@ -56,6 +56,7 @@ public:
     UIState uiState; /* runtime information */
 
     MainForm *getMainForm(); /* current */
+    DisplayType *getMainFormDisplayType();
     ControllerForm *getConForm();
     QSize getMainSize();
     QSize getConSize();

@@ -36,6 +36,7 @@ UIInformation::UIInformation() :
     skinPath = "./";
 }
 
+/* form */
 MainForm *UIInformation::getMainForm()
 {
     int index = uiState.getMainFormIndex();
@@ -43,10 +44,15 @@ MainForm *UIInformation::getMainForm()
     if (index > (mainFormList.count() - 1) || index < 0) {
         qWarning("invalid form found");
 
-        uiState.mainFormAngle = 0;
+        uiState.mainFormIndex = 0;
     }
 
     return mainFormList.at(index);
+}
+
+DisplayType *UIInformation::getMainFormDisplayType()
+{
+    return getMainForm()->displayType;
 }
 
 ControllerForm *UIInformation::getConForm()
@@ -62,6 +68,7 @@ ControllerForm *UIInformation::getConForm()
     return conFormList.at(index);
 }
 
+/* size */
 QSize UIInformation::getMainSize()
 {
     MainForm *mainForm = getMainForm();
@@ -97,6 +104,7 @@ QSize UIInformation::getUiSize()
     return uiSize;
 }
 
+/* region */
 QRegion UIInformation::getMainRegion()
 {
     MainForm *mainForm = getMainForm();

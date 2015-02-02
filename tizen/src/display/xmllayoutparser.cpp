@@ -59,6 +59,35 @@ QRect XmlLayoutParser::parseRegion(QXmlStreamReader &xml)
     return QRect(left, top, width, height);
 }
 
+DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
+{
+    QRect displayRegion;
+    int angle = 0;
+
+    QXmlStreamReader::TokenType token = xml.readNext();
+
+    while (xml.atEnd() == false && (xml.name() == "display" &&
+        token == QXmlStreamReader::EndElement) == false) /* ~ </display> */
+    {
+        if (token == QXmlStreamReader::StartElement) {
+            if (xml.name() == "region") {
+                /* region */
+                displayRegion = parseRegion(xml);
+                qDebug("- display : (%d,%d %dx%d)",
+                    displayRegion.x(), displayRegion.y(),
+                    displayRegion.width(), displayRegion.height());
+            } else if (xml.name() == "angle") {
+                /* angle */
+                angle = xml.readElementText().toInt();
+            }
+        }
+
+        token = xml.readNext();
+    }
+
+    return new DisplayType(displayRegion, angle);
+}
+
 HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
 {
     QString keyName;
@@ -79,6 +108,7 @@ HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
     {
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == "region") {
+                /* region */
                 keyRegion = parseRegion(xml);
             } else if (xml.name() == "keycode") {
                 /* keycode */
@@ -122,13 +152,15 @@ int XmlLayoutParser::parseKeyList(
 MainForm *XmlLayoutParser::parseMainForm(
     QXmlStreamReader &xml, QString skinPath)
 {
-    MainForm *form = new MainForm();
+    QString formName = "";
 
     /* attribute */
     QXmlStreamAttributes attributes = xml.attributes();
     if (attributes.hasAttribute("name")) {
-        form->name = attributes.value("name").toString();
+        formName = attributes.value("name").toString();
     }
+
+    MainForm *form = new MainForm(formName);
 
     QXmlStreamReader::TokenType token = xml.readNext();
 
@@ -137,13 +169,8 @@ MainForm *XmlLayoutParser::parseMainForm(
     {
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == "display") {
-                xml.readNextStartElement();
-
-                /* region */
-                form->displayRegion = parseRegion(xml);
-                qDebug("- display : (%d,%d %dx%d)",
-                    form->displayRegion.x(), form->displayRegion.y(),
-                    form->displayRegion.width(), form->displayRegion.height());
+                /* display */
+                form->displayType = parseDisplay(xml);
             } else if (xml.name() == "normalImage") {
                 /* normal image */
                 QString normalImageFileName = xml.readElementText();
@@ -178,6 +205,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(
 {
     QString formName = "";
 
+    /* attribute */
     QXmlStreamAttributes attributes = xml.attributes();
     if (attributes.hasAttribute("name")) {
         formName = attributes.value("name").toString();

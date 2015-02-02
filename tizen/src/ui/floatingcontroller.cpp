@@ -40,7 +40,7 @@ FloatingController::FloatingController(ControllerForm *conForm,
     setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
     setAttribute(Qt::WA_DeleteOnClose);
 
-    setWindowTitle(conForm->name);
+    setWindowTitle(conForm->getName());
 
     QHBoxLayout *layout = new QHBoxLayout(this);
     layout->setMargin(0);

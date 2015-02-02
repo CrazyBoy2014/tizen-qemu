@@ -36,15 +36,13 @@ uint32_t qt5_window_height = 0;
 int qt5_window_angle = 0;
 
 DisplayBase::DisplayBase(QSize resolution, QWidget *w)
-: resolution(resolution),
-  widget(w),
-  isDragging(false)
+    : resolution(resolution), widget(w), isDragging(false)
 {
     /* initialize */
     // TODO: compare display region with resolution
 
     MainWindow *win = ((MainWindow *)w->parent()->parent());
-    rotateAngle = win->getUIState()->mainFormAngle;
+    rotateAngle = win->uiInfo->getMainFormDisplayType()->getAngle();
     scaleFactor = win->getUIState()->getScaleFactor();
 }
 
@@ -98,10 +96,10 @@ void DisplayBase::handleResize(QResizeEvent *event)
     const qreal sx = scaleFactor;
     const qreal sy = scaleFactor;
 
-    widget->setGeometry(form->displayRegion.x() * sx,
-                   form->displayRegion.y() * sy,
-                   form->displayRegion.width() * sx,
-                   form->displayRegion.height() * sy);
+    widget->setGeometry(form->displayType->region.x() * sx,
+        form->displayType->region.y() * sy,
+        form->displayType->region.width() * sx,
+        form->displayType->region.height() * sy);
 
     qt5_window_width = widget->width();
     qt5_window_height = widget->height();
