@@ -29,9 +29,9 @@
 
 #include "xmllayoutparser.h"
 
-XmlLayoutParser::XmlLayoutParser()
+XmlLayoutParser::XmlLayoutParser(QString path)
 {
-    /* do nothing */
+    xmlPath = path;
 }
 
 QRect XmlLayoutParser::parseRegion(QXmlStreamReader &xml)
@@ -149,8 +149,7 @@ int XmlLayoutParser::parseKeyList(
     return list.count();
 }
 
-MainForm *XmlLayoutParser::parseMainForm(
-    QXmlStreamReader &xml, QString skinPath)
+MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
 {
     QString formName = "";
 
@@ -177,14 +176,14 @@ MainForm *XmlLayoutParser::parseMainForm(
                 qDebug() << "- normalImage :" << normalImageFileName;
 
                 form->skinImg[MainForm::normal].load(
-                    skinPath + QDir::separator() + normalImageFileName);
+                    xmlPath + QDir::separator() + normalImageFileName);
             } else if (xml.name() == "pressedImage") {
                 /* key pressed image */
                 QString pressedImageFileName = xml.readElementText();
                 qDebug() << "- pressedImage :" << pressedImageFileName;
 
                 form->skinImg[MainForm::pressed].load(
-                    skinPath + QDir::separator() + pressedImageFileName);
+                    xmlPath + QDir::separator() + pressedImageFileName);
             } else if (xml.name() == "keyList") {
                 /* HW keys */
                 int cnt = parseKeyList(xml, form->keyList);
@@ -200,8 +199,31 @@ MainForm *XmlLayoutParser::parseMainForm(
     return form;
 }
 
-ControllerForm *XmlLayoutParser::parseControllerForm(
-    QXmlStreamReader &xml, QString skinPath)
+int XmlLayoutParser::parseMainFormList(
+    QXmlStreamReader &xml, QList<MainForm *> &list)
+{
+    MainForm *form = NULL;
+    QXmlStreamReader::TokenType token = xml.readNext();
+
+    while (xml.atEnd() == false && (xml.name() == "formList" &&
+        token == QXmlStreamReader::EndElement) == false) /* ~ </formList> */
+    {
+        if (token == QXmlStreamReader::StartElement) {
+            if (xml.name() == "form") {
+                form = parseMainForm(xml);
+                if (form != NULL) {
+                    list.append(form);
+                }
+            }
+        }
+
+        token = xml.readNext();
+    }
+
+    return list.count();
+}
+
+ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
 {
     QString formName = "";
 
@@ -212,7 +234,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(
     }
 
     ControllerForm *form = new ControllerForm(
-        formName.isEmpty() ? skinPath.section(QDir::separator(), -1) : formName);
+        formName.isEmpty() ? xmlPath.section(QDir::separator(), -1) : formName);
 
     QXmlStreamReader::TokenType token = xml.readNext();
 
@@ -226,14 +248,14 @@ ControllerForm *XmlLayoutParser::parseControllerForm(
                 qDebug() << "- normalImage :" << normalImageFileName;
 
                 form->conImg[ControllerForm::normal].load(
-                    skinPath + QDir::separator() + normalImageFileName);
+                    xmlPath + QDir::separator() + normalImageFileName);
             } else if (xml.name() == "pressedImage") {
                 /* key pressed image */
                 QString pressedImageFileName = xml.readElementText();
                 qDebug() << "- pressedImage :" << pressedImageFileName;
 
                 form->conImg[ControllerForm::pressed].load(
-                    skinPath + QDir::separator() + pressedImageFileName);
+                    xmlPath + QDir::separator() + pressedImageFileName);
             } else if (xml.name() == "keyList") {
                 /* HW keys */
                 int cnt = parseKeyList(xml, form->keyList);

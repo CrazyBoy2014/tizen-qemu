@@ -69,9 +69,8 @@ void ContextMenu::createItems() {
     QAction *action = NULL;
 
     /* Detailed Info menu */
-    actionDetailedInfo = addAction(vmName);
-    actionDetailedInfo->setIcon(QIcon(QPixmap(":/icons/detailed_info.png")));
-    connect(actionDetailedInfo, SIGNAL(triggered()), this, SLOT(slotDetailedInfo()));
+    actionDetailedInfo = addGeneralAction(this, vmName,
+        QIcon(QPixmap(":/icons/detailed_info.png")), SLOT(slotDetailedInfo()));
 
     addSeparator();
 
@@ -138,7 +137,7 @@ void ContextMenu::createItems() {
 
     /* = Controller menu = */
     if (win->uiInfo->conFormList.isEmpty() == false) {
-        QMenu *controllerMenu = addMenu("Controller");
+        QMenu *controllerMenu = addMenu("Con&troller");
         QActionGroup *controllerGroup = new QActionGroup(this);
         controllerMapper = new QSignalMapper(this);
         connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
@@ -164,9 +163,8 @@ void ContextMenu::createItems() {
     QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Ad&vanced");
 
     /* Advanced > Screen Shot menu */
-    action = advancedMenu->addAction("Screen Shot");
-    action->setIcon(QIcon(QPixmap(":/icons/screen_shot.png")));
-    connect(action, SIGNAL(triggered()), this, SLOT(slotRequestScreenshot()));
+    action = addGeneralAction(advancedMenu, "&Screen Shot",
+        QIcon(QPixmap(":/icons/screen_shot.png")), SLOT(slotRequestScreenshot()));
 
     /* = Host Keyboard menu = */
     QMenu *keyboardMenu = advancedMenu->addMenu(
@@ -186,32 +184,37 @@ void ContextMenu::createItems() {
     advancedMenu->addSeparator();
 
     /* Advanced > About menu */
-    actionAbout = advancedMenu->addAction("&About");
-    actionAbout->setIcon(QIcon(QPixmap(":/icons/about.png")));
-    connect(actionAbout, SIGNAL(triggered()), this, SLOT(slotAbout()));
+    actionAbout = addGeneralAction(advancedMenu, "&About",
+        QIcon(QPixmap(":/icons/about.png")), SLOT(slotAbout()));
 
     /* Advanced > Force Close menu */
-    actionForceClose = advancedMenu->addAction("&Force Close");
-    actionForceClose->setIcon(QIcon(QPixmap(":/icons/force_close.png")));
-    connect(actionForceClose, SIGNAL(triggered()), this, SLOT(slotForceClose()));
+    actionForceClose = addGeneralAction(advancedMenu, "&Force Close",
+        QIcon(QPixmap(":/icons/force_close.png")), SLOT(slotForceClose()));
     /* ================= */
 
     /* Shell menu */
-    actionShell = addAction("S&hell");
-    actionShell->setIcon(QIcon(QPixmap(":/icons/shell.png")));
-    connect(actionShell, SIGNAL(triggered()), this, SLOT(slotShell()));
+    actionShell = addGeneralAction(this, "S&hell",
+        QIcon(QPixmap(":/icons/shell.png")), SLOT(slotShell()));
 
     /* Control Panel menu */
-    actionControlPanel = addAction("Control &Panel");
-    actionControlPanel->setIcon(QIcon(QPixmap(":/icons/control_panel.png")));
-    connect(actionControlPanel, SIGNAL(triggered()), this, SLOT(slotControlPanel()));
+    actionControlPanel = addGeneralAction(this, "Control &Panel",
+        QIcon(QPixmap(":/icons/control_panel.png")), SLOT(slotControlPanel()));
 
     addSeparator();
 
     /* Close menu */
-    actionClose = addAction("&Close");
-    actionClose->setIcon(QIcon(QPixmap(":/icons/close.png")));
-    connect(actionClose, SIGNAL(triggered()), this, SLOT(slotClose()));
+    actionClose = addGeneralAction(this, "&Close",
+        QIcon(QPixmap(":/icons/close.png")), SLOT(slotClose()));
+}
+
+QAction *ContextMenu::addGeneralAction(QMenu *menu,
+    const QString &text, const QIcon &icon, const char *slot)
+{
+    QAction *action = menu->addAction(text);
+    action->setIcon(icon);
+    connect(action, SIGNAL(triggered()), this, slot);
+
+    return action;
 }
 
 bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
@@ -380,7 +383,7 @@ void ContextMenu::slotShell()
 
     try {
         QProcess::startDetached(command, arguments);
-    } catch (QString error) {
+    } catch (QString &error) {
         QString msg = "Failed to open Shell : " + error;
         qDebug() << msg;
 
@@ -535,7 +538,7 @@ void ContextMenu::slotControlPanel()
 
     try {
         QProcess::startDetached(command, arguments);
-    } catch (QString error) {
+    } catch (QString &error) {
         showPopup("Failed to open Control Panel : " + error);
         return;
     }

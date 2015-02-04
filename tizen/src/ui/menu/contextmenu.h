@@ -58,6 +58,7 @@ public:
     QSignalMapper *getSwitchMapper();
     QSignalMapper *getScaleMapper();
     QSignalMapper *getControllerMapper();
+
     Screenshot *screenshotDialog;
 
 signals:
@@ -85,8 +86,11 @@ protected:
     bool eventFilter(QObject *obj, QEvent *event);
 
 private:
-    MainWindow *parent;
+    QAction *addGeneralAction(QMenu *menu,
+        const QString &text, const QIcon &icon, const char *slot);
+    void showPopup(QString msg);
 
+    MainWindow *parent;
     QString vmName;
     DetailedInfoDialog *infoDialog;
     AboutDialog *aboutDialog;
@@ -103,7 +107,5 @@ private:
     QAction *actionAbout;
     QAction *actionForceClose;
     QAction *actionClose;
-
-    void showPopup(QString msg);
 };
 #endif // CONTEXTMENU_H

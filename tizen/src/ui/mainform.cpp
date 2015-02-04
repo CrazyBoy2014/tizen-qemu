@@ -29,7 +29,7 @@
 
 #include "mainform.h"
 
-MainForm::MainForm(QString name)
+MainForm::MainForm(const QString &name)
 {
     this->name = name;
     this->displayType = NULL;

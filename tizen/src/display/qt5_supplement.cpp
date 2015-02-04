@@ -380,9 +380,8 @@ void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     QFileInfo fileInfo(*file);
     QXmlStreamReader xml(file);
 
-    XmlLayoutParser parser;
+    XmlLayoutParser parser(fileInfo.absolutePath());
 
-    MainForm *form = NULL;
     QXmlStreamReader::TokenType token;
     while (xml.atEnd() == false && xml.hasError() == false) {
         token = xml.readNext();
@@ -399,11 +398,9 @@ void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
             if (xml.name() == "version") {
                 qDebug() << "xml version :" << xml.readElementText();
                 continue;
-            } else if (xml.name() == "form") { // TODO: formList
-                form = parser.parseMainForm(xml, fileInfo.absolutePath());
-                if (form != NULL) {
-                    uiInfo->mainFormList.append(form);
-                }
+            } else if (xml.name() == "formList") {
+                int cnt = parser.parseMainFormList(xml, uiInfo->mainFormList);
+                qDebug("- formList : %d", cnt);
             }
         }
     }
@@ -436,7 +433,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     QFileInfo fileInfo(*file);
     QXmlStreamReader xml(file);
 
-    XmlLayoutParser parser;
+    XmlLayoutParser parser(fileInfo.absolutePath());
 
     ControllerForm *form = NULL;
     QXmlStreamReader::TokenType token;
@@ -456,7 +453,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
                 qDebug() << "xml version :" << xml.readElementText();
                 continue;
             } else if (xml.name() == "form") {
-                form = parser.parseControllerForm(xml, fileInfo.absolutePath());
+                form = parser.parseControllerForm(xml);
                 if (form != NULL) {
                     uiInfo->conFormList.append(form);
                 }

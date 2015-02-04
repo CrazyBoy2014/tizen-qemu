@@ -38,17 +38,18 @@
 class XmlLayoutParser
 {
 public:
-    XmlLayoutParser();
+    XmlLayoutParser(QString path);
 
     QRect parseRegion(QXmlStreamReader &xml);
     DisplayType *parseDisplay(QXmlStreamReader &xml);
     HardwareKey *parseKey(QXmlStreamReader &xml);
     int parseKeyList(QXmlStreamReader &xml, QList<HardwareKey *> &list);
-    MainForm *parseMainForm(QXmlStreamReader &xml, QString skinPath);
-    ControllerForm *parseControllerForm(QXmlStreamReader &xml, QString skinPath);
+    MainForm *parseMainForm(QXmlStreamReader &xml);
+    int parseMainFormList(QXmlStreamReader &xml, QList<MainForm *> &list);
+    ControllerForm *parseControllerForm(QXmlStreamReader &xml);
 
 private:
-
+    QString xmlPath;
 };
 
 #endif // XMLLAYOUTPARSER_H

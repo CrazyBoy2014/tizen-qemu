@@ -29,7 +29,7 @@
 
 #include "controllerform.h"
 
-ControllerForm::ControllerForm(QString name)
+ControllerForm::ControllerForm(const QString &name)
 {
     this->name = name;
 }

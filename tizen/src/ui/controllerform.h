@@ -39,7 +39,7 @@ class ControllerForm
     Q_ENUMS(ConImgType)
 
 public:
-    ControllerForm(QString name);
+    ControllerForm(const QString &name);
     ~ControllerForm();
 
     QString getName();

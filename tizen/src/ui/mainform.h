@@ -40,7 +40,7 @@ class MainForm
     Q_ENUMS(SkinImgType)
 
 public:
-    MainForm(QString name);
+    MainForm(const QString &name);
     ~MainForm();
 
     QString getName();
