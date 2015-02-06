@@ -2792,10 +2792,7 @@ EOF
   if compile_prog "$curl_cflags" "$curl_libs" ; then
     curl=yes
   else
-    if test "$curl" = "yes" ; then
-      feature_not_found "curl" "Install libcurl devel"
-    fi
-    curl=no
+    feature_not_found "curl" "Install libcurl4 devel"
   fi
 fi # test "$curl"
 
