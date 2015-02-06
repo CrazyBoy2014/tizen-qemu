@@ -173,4 +173,9 @@ UIInformation::~UIInformation()
         delete conFormList.at(i);
     }
     conFormList.clear();
+
+    for (int i = 0; i < menuList.count(); i++) {
+        delete menuList.at(i);
+    }
+    menuList.clear();
 }

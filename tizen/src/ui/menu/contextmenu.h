@@ -36,6 +36,7 @@
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
 #include "screenshot.h"
+#include "menu/menuitem.h"
 
 class MainWindow;
 
@@ -82,7 +83,22 @@ public slots:
     void slotPwkeyRelease();
 
 protected:
-    void createItems();
+    void createItems(QMenu *menu, QList<MenuItem *> &list);
+    void createSeparator(QMenu *menu);
+    void createAdvancedItem(QMenu *menu, MenuItem *item);
+
+    void createInfoItem(QMenu *menu, MenuItem *item);
+    void createOnTopItem(QMenu *menu, MenuItem *item);
+    void createSwitchItem(QMenu *menu, MenuItem *item);
+    void createScaleItem(QMenu *menu, MenuItem *item);
+    void createControllerItem(QMenu *menu, MenuItem *item);
+    void createHostKeyboardItem(QMenu *menu, MenuItem *item);
+    void createShellItem(QMenu *menu, MenuItem *item);
+    void createControlPanelItem(QMenu *menu, MenuItem *item);
+    void createScreenShotItem(QMenu *menu, MenuItem *item);
+    void createAboutItem(QMenu *menu, MenuItem *item);
+    void createForceCloseItem(QMenu *menu, MenuItem *item);
+    void createCloseItem(QMenu *menu, MenuItem *item);
     bool eventFilter(QObject *obj, QEvent *event);
 
 private:
@@ -96,16 +112,22 @@ private:
     AboutDialog *aboutDialog;
     QTimer *longPressTimer;
 
-    QSignalMapper *switchMapper;
-    QSignalMapper *scaleMapper;
-    QSignalMapper *controllerMapper;
+    QMenu *advancedMenu;
+    QMenu *switchMenu;
+    QMenu *scaleMenu;
+    QMenu *controllerMenu;
 
     QAction *actionDetailedInfo;
     QAction *actionTopMost;
     QAction *actionShell;
     QAction *actionControlPanel;
+    QAction *actionScreenShot;
     QAction *actionAbout;
     QAction *actionForceClose;
     QAction *actionClose;
+
+    QSignalMapper *switchMapper;
+    QSignalMapper *scaleMapper;
+    QSignalMapper *controllerMapper;
 };
 #endif // CONTEXTMENU_H

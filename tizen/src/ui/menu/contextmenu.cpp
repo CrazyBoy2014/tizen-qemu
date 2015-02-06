@@ -32,6 +32,8 @@
 
 #include "contextmenu.h"
 #include "mainwindow.h"
+#include "menu/advancedmenuitem.h"
+#include "menu/scalemenuitem.h"
 
 #ifdef CONFIG_WIN32
 #include <windows.h>
@@ -46,132 +48,222 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->infoDialog = NULL;
     this->aboutDialog = NULL;
     this->screenshotDialog = NULL;
-    this->vmName = ((MainWindow *)parent)->uiInfo->vmName + " : "
+    this->vmName = this->parent->uiInfo->vmName + " : "
         + QString::number(get_device_serial_number());
+
+    advancedMenu = NULL;
+    switchMenu = NULL;
+    scaleMenu = NULL;
+    controllerMenu = NULL;
 
     actionDetailedInfo = NULL;
     actionTopMost = NULL;
     actionShell = NULL;
     actionControlPanel = NULL;
+    actionScreenShot = NULL;
     actionAbout = NULL;
     actionForceClose = NULL;
     actionClose = NULL;
 
     longPressTimer = new QTimer(this);
 
-    createItems();
+    createItems(this, this->parent->uiInfo->menuList);
 
     installEventFilter(this);
 }
 
-void ContextMenu::createItems() {
-    MainWindow *win = parent;
-    QAction *action = NULL;
+void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
+{
+    MenuItem *item = NULL;
 
-    /* Detailed Info menu */
-    actionDetailedInfo = addGeneralAction(this, vmName,
+    for (int i = 0; i < list.count(); i++) {
+        item = list.at(i);
+
+        switch (item->getType()) {
+        case MenuItemType::separator:
+            createSeparator(menu);
+            break;
+        case MenuItemType::advancedItem:
+            /* Advanced menu */
+            createAdvancedItem(menu, item);
+            break;
+        case MenuItemType::infoItem:
+            /* Detailed Info menu */
+            createInfoItem(menu, item);
+            break;
+        case MenuItemType::onTopItem:
+            /* Always On Top menu */
+            createOnTopItem(menu, item);
+            break;
+        case MenuItemType::switchItem:
+            /* Rotate menu */
+            createSwitchItem(menu, item);
+            break;
+        case MenuItemType::scaleItem:
+            /* Scale menu */
+            createScaleItem(menu, item);
+            break;
+        case MenuItemType::controllerItem:
+            /* Controller menu */
+            createControllerItem(menu, item);
+            break;
+        case MenuItemType::hostKeyboardItem:
+            /* Host Keyboard menu */
+            createHostKeyboardItem(menu, item);
+            break;
+        case MenuItemType::shellItem:
+            /* Shell menu */
+            createShellItem(menu, item);
+            break;
+        case MenuItemType::controlPanelItem:
+            /* Control Panel menu */
+            createControlPanelItem(menu, item);
+            break;
+        case MenuItemType::screenShotItem:
+            /* Screen Shot menu */
+            createScreenShotItem(menu, item);
+            break;
+        case MenuItemType::aboutItem:
+            /* About menu */
+            createAboutItem(menu, item);
+            break;
+        case MenuItemType::forceCloseItem:
+            /* Force Close menu */
+            createForceCloseItem(menu, item);
+            break;
+        case MenuItemType::closeItem:
+            /* Close menu */
+            createCloseItem(menu, item);
+            break;
+        default:
+            qWarning("unknown menu item type : %d", item->getType());
+        }
+    }
+}
+
+void ContextMenu::createSeparator(QMenu *menu)
+{
+    menu->addSeparator();
+}
+
+void ContextMenu::createAdvancedItem(QMenu *menu, MenuItem *item)
+{
+    QString menuName = item->getName();
+    advancedMenu = menu->addMenu(QIcon(QPixmap(":/icons/advanced.png")),
+        menuName.isEmpty() ? "Advanced" : menuName);
+
+    createItems(advancedMenu, ((AdvancedMenuItem *)item)->getMenuList());
+}
+
+void ContextMenu::createInfoItem(QMenu *menu, MenuItem *item)
+{
+    QString menuName = item->getName();
+    actionDetailedInfo = addGeneralAction(menu, menuName.isEmpty() ? vmName : menuName,
         QIcon(QPixmap(":/icons/detailed_info.png")), SLOT(slotDetailedInfo()));
+}
 
-    addSeparator();
-
-    /* Always On Top menu */
-    actionTopMost = addAction("&Always on Top");
+void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
+{
+    actionTopMost = menu->addAction(item->getName());
     actionTopMost->setCheckable(true);
     connect(actionTopMost, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
+}
 
-    /* = Rotate menu = */
-    if (win->uiInfo->mainFormList.isEmpty() == false) {
-        QMenu *switchMenu = addMenu(QIcon(QPixmap(":/icons/rotate.png")), "&Rotate");
+void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
+{
+    QList<MainForm *> mainFormList = parent->uiInfo->mainFormList;
+
+    if (mainFormList.isEmpty() == false) {
+        switchMenu = menu->addMenu(
+            QIcon(QPixmap(":/icons/rotate.png")), item->getName());
         QActionGroup *switchGroup = new QActionGroup(this);
         switchMapper = new QSignalMapper(this);
         connect(switchMapper, SIGNAL(mapped(int)), this, SLOT(slotSwitch(int)));
 
-        for (int i = 0; i < win->uiInfo->mainFormList.count(); i++) {
-            action = switchMenu->addAction(win->uiInfo->mainFormList.at(i)->getName());
+        QAction *action = NULL;
+        for (int i = 0; i < mainFormList.count(); i++) {
+            action = switchMenu->addAction(mainFormList.at(i)->getName());
             action->setActionGroup(switchGroup);
             action->setCheckable(true);
             switchMapper->setMapping(action, i);
             connect(action, SIGNAL(triggered()), switchMapper, SLOT(map()));
         }
 
-        action = (QAction *)switchMapper->mapping(win->getUIState()->getMainFormIndex());
+        action = (QAction *) switchMapper->mapping(
+            parent->getUIState()->getMainFormIndex());
         action->setChecked(true);
+    } else {
+        qWarning("cannot create a switchItem");
     }
-    /* =============== */
+}
 
-    /* = Scale menu = */
-    QMenu *scaleMenu = addMenu(QIcon(QPixmap(":/icons/scale.png")), "&Scale");
-    QActionGroup *scaleGroup = new QActionGroup(this);
-    scaleMapper = new QSignalMapper(this);
-    connect(scaleMapper, SIGNAL(mapped(int)), this, SLOT(slotScale(int)));
+void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
+{
+    QList<int> factorList = ((ScaleMenuItem *)item)->getFactorList();
 
-    action = scaleMenu->addAction("1x");
-    action->setActionGroup(scaleGroup);
-    action->setCheckable(true);
-    scaleMapper->setMapping(action, 100);
-    connect(action, SIGNAL(triggered()), scaleMapper, SLOT(map()));
+    if (factorList.isEmpty() == false) {
+        scaleMenu = menu->addMenu(
+            QIcon(QPixmap(":/icons/scale.png")), item->getName());
+        QActionGroup *scaleGroup = new QActionGroup(this);
+        scaleMapper = new QSignalMapper(this);
+        connect(scaleMapper, SIGNAL(mapped(int)), this, SLOT(slotScale(int)));
 
-    action = scaleMenu->addAction("3/4x");
-    action->setActionGroup(scaleGroup);
-    action->setCheckable(true);
-    scaleMapper->setMapping(action, 75);
-    connect(action, SIGNAL(triggered()), scaleMapper, SLOT(map()));
+        QAction *action = NULL;
+        for (int i = 0; i < factorList.count(); i++) {
+            action = scaleMenu->addAction(QString::number(factorList.at(i)) + "%");
+            action->setActionGroup(scaleGroup);
+            action->setCheckable(true);
+            scaleMapper->setMapping(action, factorList.at(i));
+            connect(action, SIGNAL(triggered()), scaleMapper, SLOT(map()));
+        }
 
-    action = scaleMenu->addAction("1/2x");
-    action->setActionGroup(scaleGroup);
-    action->setCheckable(true);
-    scaleMapper->setMapping(action, 50);
-    connect(action, SIGNAL(triggered()), scaleMapper, SLOT(map()));
+        // TODO: interpolation
 
-    action = scaleMenu->addAction("1/4x");
-    action->setActionGroup(scaleGroup);
-    action->setCheckable(true);
-    scaleMapper->setMapping(action, 25);
-    connect(action, SIGNAL(triggered()), scaleMapper, SLOT(map()));
+        action = (QAction *) scaleMapper->mapping(
+            parent->getUIState()->mainFormScale);
+        action->setChecked(true);
+    } else {
+        qWarning("cannot create a scaleItem");
+    }
+}
 
-    // TODO: interpolation
+void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
+{
+    QList<ControllerForm *> conFormList = parent->uiInfo->conFormList;
 
-    action = (QAction *)scaleMapper->mapping(win->getUIState()->mainFormScale);
-    action->setChecked(true);
-    /* ============== */
-
-    /* = Controller menu = */
-    if (win->uiInfo->conFormList.isEmpty() == false) {
-        QMenu *controllerMenu = addMenu("Con&troller");
+    if (conFormList.isEmpty() == false) {
+        controllerMenu = menu->addMenu(item->getName());
         QActionGroup *controllerGroup = new QActionGroup(this);
         controllerMapper = new QSignalMapper(this);
-        connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
+        connect(controllerMapper, SIGNAL(mapped(int)), this,
+            SLOT(slotController(int)));
 
+        QAction *action = NULL;
         action = controllerMenu->addAction("None");
         action->setActionGroup(controllerGroup);
         action->setCheckable(true);
         action->setChecked(true);
         connect(action, SIGNAL(triggered()), this, SLOT(slotCloseCon()));
 
-        for (int i = 0; i < win->uiInfo->conFormList.count(); i++) {
-            action = controllerMenu->addAction(win->uiInfo->conFormList.at(i)->getName());
+        for (int i = 0; i < conFormList.count(); i++) {
+            action = controllerMenu->addAction(conFormList.at(i)->getName());
             action->setActionGroup(controllerGroup);
             action->setCheckable(true);
             controllerMapper->setMapping(action, i);
             connect(action, SIGNAL(triggered()), controllerMapper, SLOT(map()));
         }
+    } else {
+        qWarning("cannot create a controllerItem");
     }
+}
 
-    addSeparator();
-
-    /* = Advanced menu = */
-    QMenu *advancedMenu = addMenu(QIcon(QPixmap(":/icons/advanced.png")), "Ad&vanced");
-
-    /* Advanced > Screen Shot menu */
-    action = addGeneralAction(advancedMenu, "&Screen Shot",
-        QIcon(QPixmap(":/icons/screen_shot.png")), SLOT(slotRequestScreenshot()));
-
-    /* = Host Keyboard menu = */
-    QMenu *keyboardMenu = advancedMenu->addMenu(
-        QIcon(QPixmap(":/icons/host_keyboard.png")), "&Host Keyboard");
+void ContextMenu::createHostKeyboardItem(QMenu *menu, MenuItem *item)
+{
+    QMenu *keyboardMenu = menu->addMenu(
+        QIcon(QPixmap(":/icons/host_keyboard.png")), item->getName());
     QActionGroup *keyboardGroup = new QActionGroup(this);
 
-    action = keyboardMenu->addAction("On");
+    QAction *action = keyboardMenu->addAction("On");
     action->setActionGroup(keyboardGroup);
     action->setCheckable(true);
     connect(action, SIGNAL(toggled(bool)), this, SLOT(slotHostKeyboard(bool)));
@@ -180,30 +272,42 @@ void ContextMenu::createItems() {
     action->setActionGroup(keyboardGroup);
     action->setCheckable(true);
     action->setChecked(true);
+}
 
-    advancedMenu->addSeparator();
-
-    /* Advanced > About menu */
-    actionAbout = addGeneralAction(advancedMenu, "&About",
-        QIcon(QPixmap(":/icons/about.png")), SLOT(slotAbout()));
-
-    /* Advanced > Force Close menu */
-    actionForceClose = addGeneralAction(advancedMenu, "&Force Close",
-        QIcon(QPixmap(":/icons/force_close.png")), SLOT(slotForceClose()));
-    /* ================= */
-
-    /* Shell menu */
-    actionShell = addGeneralAction(this, "S&hell",
+void ContextMenu::createShellItem(QMenu *menu, MenuItem *item)
+{
+    actionShell = addGeneralAction(menu, item->getName(),
         QIcon(QPixmap(":/icons/shell.png")), SLOT(slotShell()));
+}
 
-    /* Control Panel menu */
-    actionControlPanel = addGeneralAction(this, "Control &Panel",
+void ContextMenu::createControlPanelItem(QMenu *menu, MenuItem *item)
+{
+    actionControlPanel = addGeneralAction(menu, item->getName(),
         QIcon(QPixmap(":/icons/control_panel.png")), SLOT(slotControlPanel()));
+}
 
-    addSeparator();
+void ContextMenu::createScreenShotItem(QMenu *menu, MenuItem *item)
+{
+    actionScreenShot = addGeneralAction(menu, item->getName(),
+        QIcon(QPixmap(":/icons/screen_shot.png")),
+        SLOT(slotRequestScreenshot()));
+}
 
-    /* Close menu */
-    actionClose = addGeneralAction(this, "&Close",
+void ContextMenu::createAboutItem(QMenu *menu, MenuItem *item)
+{
+    actionAbout = addGeneralAction(menu, item->getName(),
+        QIcon(QPixmap(":/icons/about.png")), SLOT(slotAbout()));
+}
+
+void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
+{
+    actionForceClose = addGeneralAction(menu, item->getName(),
+        QIcon(QPixmap(":/icons/force_close.png")), SLOT(slotForceClose()));
+}
+
+void ContextMenu::createCloseItem(QMenu *menu, MenuItem *item)
+{
+    actionClose = addGeneralAction(menu, item->getName(),
         QIcon(QPixmap(":/icons/close.png")), SLOT(slotClose()));
 }
 
@@ -224,7 +328,7 @@ bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
     if (menu != NULL &&
         (event->type() == QEvent::MouseButtonPress ||
             event->type() == QEvent::MouseButtonRelease)) {
-        QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent*>(event);
+        QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent *>(event);
 
         if (mouseEvent != NULL && mouseEvent->button() == Qt::RightButton) {
             mouseEvent->ignore(); /* filtering */
@@ -486,9 +590,8 @@ void ContextMenu::slotControlPanel()
 {
     qDebug("Control Panel");
 
-    MainWindow *win = (MainWindow *)parent;
-    QString basePortOpt = "base.port=" + QString::number(win->uiInfo->basePort);
-    QString vmNameOpt = "vmname=" + win->uiInfo->vmName;
+    QString basePortOpt = "base.port=" + QString::number(parent->uiInfo->basePort);
+    QString vmNameOpt = "vmname=" + parent->uiInfo->vmName;
 
     QString ecpPath = QCoreApplication::applicationDirPath();
 #ifdef CONFIG_WIN32
