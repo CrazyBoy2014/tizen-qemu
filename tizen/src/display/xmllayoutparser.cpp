@@ -28,10 +28,13 @@
  */
 
 #include "xmllayoutparser.h"
+#include "menu/advancedmenuitem.h"
+#include "menu/scalemenuitem.h"
 
-XmlLayoutParser::XmlLayoutParser(QString path)
+XmlLayoutParser::XmlLayoutParser(QString path, UIInformation *uiInfo)
 {
-    xmlPath = path;
+    this->xmlPath = path;
+    this->uiInfo = uiInfo;
 }
 
 QRect XmlLayoutParser::parseRegion(QXmlStreamReader &xml)
@@ -223,6 +226,163 @@ int XmlLayoutParser::parseMainFormList(
     return list.count();
 }
 
+/* menu */
+int XmlLayoutParser::parseFactorList(
+    QXmlStreamReader &xml, QList<int> &list)
+{
+    int factor = 0;
+    QXmlStreamReader::TokenType token = xml.readNext();
+
+    while (xml.atEnd() == false && (xml.name() == "factorList" &&
+        token == QXmlStreamReader::EndElement) == false) /* ~ </factorList> */
+    {
+        if (token == QXmlStreamReader::StartElement) {
+            if (xml.name() == "factor") {
+                factor = xml.readElementText().toInt();
+                if (factor > 0) {
+                    list.append(factor);
+                }
+            }
+        }
+
+        token = xml.readNext();
+    }
+
+    return list.count();
+}
+
+MenuItem *XmlLayoutParser::parseMenuItem(QXmlStreamReader &xml, int menuType)
+{
+    QString menuName = "";
+
+    /* attribute */
+    QXmlStreamAttributes attributes = xml.attributes();
+    if (attributes.hasAttribute("name")) {
+        menuName = attributes.value("name").toString();
+    }
+
+    // TODO: shortcut
+
+    switch (menuType) {
+    case MenuItemType::advancedItem:
+        return (MenuItem *)new AdvancedMenuItem(menuName);
+    case MenuItemType::scaleItem:
+        return (MenuItem *)new ScaleMenuItem(menuName);
+    }
+
+    return new MenuItem(menuType, menuName);
+}
+
+int XmlLayoutParser::parseMenuListItems(QXmlStreamReader &xml,
+    const QString &keyword, QList<MenuItem *> &list)
+{
+    MenuItem *item = NULL;
+    QXmlStreamReader::TokenType token = xml.readNext();
+
+    while (xml.atEnd() == false && (xml.name().compare(keyword) == 0 &&
+        token == QXmlStreamReader::EndElement) == false)
+    {
+        if (token == QXmlStreamReader::StartElement) {
+            if (xml.name() == "separator") {
+                item = new MenuItem(MenuItemType::separator, NULL);
+                list.append(item);
+
+                item = NULL;
+            } else if (xml.name() == "advancedList") {
+                item = parseMenuItem(xml, MenuItemType::advancedItem);
+                if (item != NULL) {
+                    list.append(item);
+
+                    int cnt = parseAdvancedMenuList(xml,
+                        ((AdvancedMenuItem *)item)->getMenuList());
+                    qDebug("- advanced menuList : %d", cnt);
+                }
+            } else if (xml.name() == "infoItem") {
+                item = parseMenuItem(xml, MenuItemType::infoItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "onTopItem") {
+                item = parseMenuItem(xml, MenuItemType::onTopItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "switchItem") {
+                item = parseMenuItem(xml, MenuItemType::switchItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "scaleItem") {
+                item = parseMenuItem(xml, MenuItemType::scaleItem);
+                if (item != NULL) {
+                    list.append(item);
+
+                    int cnt = parseFactorList(xml,
+                        ((ScaleMenuItem *)item)->getFactorList());
+                    qDebug("- scale factorList : %d", cnt);
+                }
+            } else if (xml.name() == "controllerItem") {
+                item = parseMenuItem(xml, MenuItemType::controllerItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "hostKeyboardItem") {
+                item = parseMenuItem(xml, MenuItemType::hostKeyboardItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "shellItem") {
+                item = parseMenuItem(xml, MenuItemType::shellItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "controlPanelItem") {
+                item = parseMenuItem(xml, MenuItemType::controlPanelItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "screenShotItem") {
+                item = parseMenuItem(xml, MenuItemType::screenShotItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "aboutItem") {
+                item = parseMenuItem(xml, MenuItemType::aboutItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "forceCloseItem") {
+                item = parseMenuItem(xml, MenuItemType::forceCloseItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            } else if (xml.name() == "closeItem") {
+                item = parseMenuItem(xml, MenuItemType::closeItem);
+                if (item != NULL) {
+                    list.append(item);
+                }
+            }
+        }
+
+        token = xml.readNext();
+    }
+
+    return list.count();
+}
+
+int XmlLayoutParser::parseAdvancedMenuList(
+    QXmlStreamReader &xml, QList<MenuItem *> &list)
+{
+    return parseMenuListItems(xml, "advancedList", list);
+}
+
+int XmlLayoutParser::parseMenuList(
+    QXmlStreamReader &xml, QList<MenuItem *> &list)
+{
+    return parseMenuListItems(xml, "menuList", list);
+}
+
+/* controller */
 ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
 {
     QString formName = "";

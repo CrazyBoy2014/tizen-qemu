@@ -35,6 +35,7 @@
 #include "mainform.h"
 #include "uistate.h"
 #include "controllerform.h"
+#include "menu/menuitem.h"
 
 class UIInformation
 {
@@ -51,6 +52,7 @@ public:
     QString skinName;
     QList<MainForm *> mainFormList;
     QList<ControllerForm *> conFormList;
+    QList<MenuItem *> menuList;
     QColor hoverColor;
 
     UIState uiState; /* runtime information */

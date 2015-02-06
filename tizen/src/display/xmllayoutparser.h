@@ -34,22 +34,34 @@
 
 #include "mainform.h"
 #include "controllerform.h"
+#include "menu/menuitem.h"
+#include "uiinformation.h"
 
 class XmlLayoutParser
 {
 public:
-    XmlLayoutParser(QString path);
+    XmlLayoutParser(QString path, UIInformation *uiInfo /* out */);
 
+    int parseMainFormList(QXmlStreamReader &xml, QList<MainForm *> &list);
+    int parseMenuList(QXmlStreamReader &xml, QList<MenuItem *> &list);
+    ControllerForm *parseControllerForm(QXmlStreamReader &xml);
+
+private:
     QRect parseRegion(QXmlStreamReader &xml);
     DisplayType *parseDisplay(QXmlStreamReader &xml);
     HardwareKey *parseKey(QXmlStreamReader &xml);
     int parseKeyList(QXmlStreamReader &xml, QList<HardwareKey *> &list);
     MainForm *parseMainForm(QXmlStreamReader &xml);
-    int parseMainFormList(QXmlStreamReader &xml, QList<MainForm *> &list);
-    ControllerForm *parseControllerForm(QXmlStreamReader &xml);
 
-private:
+    int parseFactorList(QXmlStreamReader &xml, QList<int> &list);
+    MenuItem *parseMenuItem(QXmlStreamReader &xml, int menuType);
+    int parseMenuListItems(QXmlStreamReader &xml,
+        const QString &keyword, QList<MenuItem *> &list);
+    int parseAdvancedMenuList(
+        QXmlStreamReader &xml, QList<MenuItem *> &list);
+
     QString xmlPath;
+    UIInformation *uiInfo;
 };
 
 #endif // XMLLAYOUTPARSER_H
