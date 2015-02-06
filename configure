@@ -2791,12 +2791,12 @@ EOF
   curl_libs=`$curlconfig --libs 2>/dev/null`
   if compile_prog "$curl_cflags" "$curl_libs" ; then
     curl=yes
-  else
+ else
     if test "$curl" = "yes" ; then
-      feature_not_found "curl" "Install libcurl devel"
+        feature_not_found "curl" "Install libcurl devel"
     fi
     curl=no
-  fi
+    fi
 fi # test "$curl"
 
 ##########################################

@@ -4,7 +4,7 @@ if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
 	TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev
 fi
 
-CONFIGURE_APPEND=""
+CONFIGURE_APPEND="--enable-curl"
 EMUL_TARGET_LIST=""
 YAGL_EN=""
 YAGL_STATS_EN=""
