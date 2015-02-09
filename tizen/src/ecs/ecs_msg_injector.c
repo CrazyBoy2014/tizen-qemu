@@ -47,8 +47,6 @@
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
-extern QemuMutex mutex_guest_connection;
-
 extern QemuMutex mutex_location_data;
 static char location_data[MAX_INJECTOR_REQ_DATA];
 
@@ -753,7 +751,7 @@ static void do_package(char* cat, type_action action, const char* data)
     }
 }
 
-static bool injector_req_handle(char* cat, type_action action, const char* data)
+static bool injector_req_handle(char* cat, type_group group, type_action action, const char* data)
 {
     if (!strcmp(cat, "suspend")) {
         ecs_suspend_lock_state(ecs_get_suspend_state());
@@ -763,7 +761,12 @@ static bool injector_req_handle(char* cat, type_action action, const char* data)
         set_emulator_condition(BOOT_COMPLETED);
         return true;
     } else if (!strcmp(cat, MSG_TYPE_GUEST)) {
-        INFO("emuld connection is %d\n", action);
+        char* prof = get_emul_profile();
+        INFO("emuld connection is %d, with sender %d, profile %s\n", action, group, prof);
+        if (prof != NULL && !strncmp(prof, "wearable", 8) && group != 0) {
+            INFO("ignored emuld connection message from kernel in wearable: %s.\n", prof);
+            return true; // FIXME: WA - wearable profile
+        }
         set_emuld_connection(action);
     } else if (!strcmp(cat, MSG_TYPE_HDS)) {
         do_hds(cat, action);
@@ -793,7 +796,7 @@ bool send_injector_ntf(const char* data, const int len)
 
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
-    if (injector_req_handle(cat, action, ijdata)) {
+    if (injector_req_handle(cat, group, action, ijdata)) {
         return true;
     }
 
