@@ -27,10 +27,9 @@
  *
  */
 #define _WIN32_WINNT 0x0601
-#include "check_net.h"
-#include <windows.h>
 #include <winsock2.h>
 #include <iphlpapi.h>
+#include "check_net.h"
 
 #define ALL_INTERFACE 0
 #define BRIDGE_ONLY 1
