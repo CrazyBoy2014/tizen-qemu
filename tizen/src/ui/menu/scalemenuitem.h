@@ -30,20 +30,20 @@
 #ifndef SCALEMENUITEM_H
 #define SCALEMENUITEM_H
 
-#include <QList>
+#include <QMap>
 
 #include "menu/menuitem.h"
 
-class ScaleMenuItem : MenuItem
+class ScaleMenuItem : public MenuItem
 {
 public:
     ScaleMenuItem(QString name);
     ~ScaleMenuItem();
 
-    QList<int> &getFactorList();
+    QMap<int, QString> &getFactorMap();
 
 private:
-    QList<int> factorList;
+    QMap<int, QString> factorMap;
 };
 
 #endif // SCALEMENUITEM_H

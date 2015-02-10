@@ -63,4 +63,42 @@
             </keyList>
         </form>
     </formList>
+
+    <menuList>
+        <infoItem>
+            <shortcut>Ctrl+F1</shortcut>
+        </infoItem>
+        <separator/>
+        <onTopItem name="Always on Top">
+            <shortcut>Ctrl+F2</shortcut>
+        </onTopItem>
+        <switchItem name="Rotate">
+            <shortcut property="prev">Ctrl+Num7</shortcut>
+            <shortcut property="next">Ctrl+Num9</shortcut>
+        </switchItem>
+        <separator/>
+        <advancedItem>
+            <menuList>
+                <screenShotItem name="Screen Shot">
+                    <shortcut>Ctrl+F7</shortcut>
+                </screenShotItem>
+                <separator/>
+                <aboutItem name="About"/>
+                <forceCloseItem name="Force Close">
+                    <shortcut>Ctrl+F4</shortcut>
+                </forceCloseItem>
+            </menuList>
+        </advancedItem>
+        <shellItem name="Shell">
+            <shortcut>Ctrl+F5</shortcut>
+        </shellItem>
+        <controlPanelItem name="Control Panel">
+            <shortcut>Ctrl+F6</shortcut>
+        </controlPanelItem>
+        <separator/>
+        <closeItem name="Close">
+            <shortcut>F4</shortcut>
+        </closeItem>
+    </menuList>
+
 </EmulatorUI>

@@ -103,7 +103,7 @@ protected:
 
 private:
     QAction *addGeneralAction(QMenu *menu,
-        const QString &text, const QIcon &icon, const char *slot);
+        const QIcon &icon, const QString &text, const char *slot);
     void showPopup(QString msg);
 
     MainWindow *parent;

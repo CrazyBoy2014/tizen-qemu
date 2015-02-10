@@ -173,36 +173,41 @@
             <shortcut>Ctrl+F2</shortcut>
         </onTopItem>
         <switchItem name="Rotate">
-            <shortcut property="up">Ctrl+Num7</shortcut>
-            <shortcut property="down">Ctrl+Num9</shortcut>
+            <shortcut property="prev">Ctrl+Num7</shortcut>
+            <shortcut property="next">Ctrl+Num9</shortcut>
         </switchItem>
         <scaleItem name="Scale">
-            <shortcut property="up">Ctrl+F9</shortcut>
-            <shortcut property="down">Ctrl+F10</shortcut>
+            <shortcut property="prev">Ctrl+F9</shortcut>
+            <shortcut property="next">Ctrl+F10</shortcut>
             <factorList>
-                <factor>100</factor>
-                <factor>75</factor>
-                <factor>50</factor>
-                <factor>25</factor>
+                <factor name="1x">100</factor>
+                <factor name="3/4x">75</factor>
+                <factor name="1/2x">50</factor>
+                <factor name="1/4x">25</factor>
             </factorList>
         </scaleItem>
         <separator/>
-        <advancedList>
-            <screenShotItem name="Screen Shot">
-                <shortcut>Ctrl+F7</shortcut>
-            </screenShotItem>
-            <separator/>
-            <aboutItem name="About"/>
-            <forceCloseItem name="Force Close">
-                <shortcut>Ctrl+F4</shortcut>
-            </forceCloseItem>
-        </advancedList>
+        <advancedItem>
+            <menuList>
+                <screenShotItem name="Screen Shot">
+                    <shortcut>Ctrl+F7</shortcut>
+                </screenShotItem>
+                <hostKeyboardItem name="Host Keyboard">
+                </hostKeyboardItem>
+                <separator/>
+                <aboutItem name="About"/>
+                <forceCloseItem name="Force Close">
+                    <shortcut>Ctrl+F4</shortcut>
+                </forceCloseItem>
+            </menuList>
+        </advancedItem>
         <shellItem name="Shell">
             <shortcut>Ctrl+F5</shortcut>
         </shellItem>
         <controlPanelItem name="Control Panel">
             <shortcut>Ctrl+F6</shortcut>
         </controlPanelItem>
+        <separator/>
         <closeItem name="Close">
             <shortcut>F4</shortcut>
         </closeItem>

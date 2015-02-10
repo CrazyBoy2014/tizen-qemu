@@ -35,14 +35,14 @@ ScaleMenuItem::ScaleMenuItem(QString name) :
     /* do nothing */
 }
 
-QList<int> &ScaleMenuItem::getFactorList()
+QMap<int, QString> &ScaleMenuItem::getFactorMap()
 {
-    return factorList;
+    return factorMap;
 }
 
 ScaleMenuItem::~ScaleMenuItem()
 {
     qDebug("destroy a scale menu item");
 
-    factorList.clear();
+    factorMap.clear();
 }

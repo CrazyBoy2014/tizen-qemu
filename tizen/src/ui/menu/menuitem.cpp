@@ -45,6 +45,11 @@ QString MenuItem::getName()
     return name;
 }
 
+QMap<QString, QString> &MenuItem::getShortcutMap()
+{
+    return shortcutMap;
+}
+
 MenuItem::~MenuItem()
 {
     /* do nothing */

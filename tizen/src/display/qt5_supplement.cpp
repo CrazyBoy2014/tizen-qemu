@@ -170,7 +170,7 @@ void qt5_gui_init(void)
 
     /* position */
     QRect hostBounds = UIUtil::getHostScreenBounds();
-    qDebug() << "host geometry : " << hostBounds;
+    qDebug() << "host geometry :" << hostBounds;
 
     int defaultValueX = hostBounds.x() - 1;
     int defaultValueY = hostBounds.y() - 1;
@@ -380,33 +380,10 @@ void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     QFileInfo fileInfo(*file);
     QXmlStreamReader xml(file);
 
+    /* parse xml */
     XmlLayoutParser parser(fileInfo.absolutePath(), uiInfo);
-
-    QXmlStreamReader::TokenType token;
-    while (xml.atEnd() == false && xml.hasError() == false) {
-        token = xml.readNext();
-        /* If token is just StartDocument, go to next.*/
-        if(token == QXmlStreamReader::StartDocument) {
-            continue;
-        }
-
-        if (token == QXmlStreamReader::StartElement) {
-            if (xml.name() == "EmulatorUI") {
-                continue;
-            }
-
-            if (xml.name() == "layoutVersion") {
-                qDebug() << "layout version :" << xml.readElementText();
-                continue;
-            } else if (xml.name() == "formList") {
-                int cnt = parser.parseMainFormList(xml, uiInfo->mainFormList);
-                qDebug("- formList : %d", cnt);
-            } else if (xml.name() == "menuList") {
-                int cnt = parser.parseMenuList(xml, uiInfo->menuList);
-                qDebug("- menuList : %d", cnt);
-            }
-        }
-    }
+    QString version = parser.parseEmulatorUI(xml);
+    qDebug() << "layout version :" << version;
 
     const bool hasError = xml.hasError();
     xml.clear();
@@ -436,33 +413,10 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     QFileInfo fileInfo(*file);
     QXmlStreamReader xml(file);
 
+    /* parse xml */
     XmlLayoutParser parser(fileInfo.absolutePath(), uiInfo);
-
-    ControllerForm *form = NULL;
-    QXmlStreamReader::TokenType token;
-    while (xml.atEnd() == false && xml.hasError() == false) {
-        token = xml.readNext();
-        /* If token is just StartDocument, go to next.*/
-        if(token == QXmlStreamReader::StartDocument) {
-            continue;
-        }
-
-        if (token == QXmlStreamReader::StartElement) {
-            if (xml.name() == "ControllerUI") {
-                continue;
-            }
-
-            if (xml.name() == "layoutVersion") {
-                qDebug() << "layout version :" << xml.readElementText();
-                continue;
-            } else if (xml.name() == "form") {
-                form = parser.parseControllerForm(xml);
-                if (form != NULL) {
-                    uiInfo->conFormList.append(form);
-                }
-            }
-        }
-    }
+    QString version = parser.parseControllerUI(xml);
+    qDebug() << "layout version :" << version;
 
     const bool hasError = xml.hasError();
     xml.clear();

@@ -35,6 +35,8 @@
 #include "uiinformation.h"
 #include "mainform.h"
 #include "menu/menuitem.h"
+#include "menu/advancedmenuitem.h"
+#include "menu/scalemenuitem.h"
 #include "controllerform.h"
 
 class XmlLayoutParser
@@ -42,9 +44,8 @@ class XmlLayoutParser
 public:
     XmlLayoutParser(QString path, UIInformation *uiInfo /* out */);
 
-    int parseMainFormList(QXmlStreamReader &xml, QList<MainForm *> &list);
-    int parseMenuList(QXmlStreamReader &xml, QList<MenuItem *> &list);
-    ControllerForm *parseControllerForm(QXmlStreamReader &xml);
+    QString parseEmulatorUI(QXmlStreamReader &xml);
+    QString parseControllerUI(QXmlStreamReader &xml);
 
 private:
     QRect parseRegion(QXmlStreamReader &xml);
@@ -52,13 +53,16 @@ private:
     HardwareKey *parseKey(QXmlStreamReader &xml);
     int parseKeyList(QXmlStreamReader &xml, QList<HardwareKey *> &list);
     MainForm *parseMainForm(QXmlStreamReader &xml);
+    int parseMainFormList(QXmlStreamReader &xml, QList<MainForm *> &list);
 
-    int parseFactorList(QXmlStreamReader &xml, QList<int> &list);
-    MenuItem *parseMenuItem(QXmlStreamReader &xml, int menuType);
-    int parseMenuListItems(QXmlStreamReader &xml,
-        const QString &keyword, QList<MenuItem *> &list);
-    int parseAdvancedMenuList(
-        QXmlStreamReader &xml, QList<MenuItem *> &list);
+    int parseFactorList(QXmlStreamReader &xml, QMap<int, QString> &map);
+    int parseShortcut(QXmlStreamReader &xml, QMap<QString, QString> &map);
+    AdvancedMenuItem *parseAdvancedMenuItem(QXmlStreamReader &xml);
+    ScaleMenuItem *parseScaleMenuItem(QXmlStreamReader &xml);
+    MenuItem *parseGeneralMenuItem(QXmlStreamReader &xml, int menuType);
+    int parseMenuList(QXmlStreamReader &xml, QList<MenuItem *> &list);
+
+    ControllerForm *parseControllerForm(QXmlStreamReader &xml);
 
     QString xmlPath;
     UIInformation *uiInfo;
