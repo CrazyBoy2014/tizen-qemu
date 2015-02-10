@@ -34,7 +34,7 @@
 
 #include "menu/menuitem.h"
 
-class ScaleMenuItem : MenuItem
+class ScaleMenuItem : public MenuItem
 {
 public:
     ScaleMenuItem(QString name);

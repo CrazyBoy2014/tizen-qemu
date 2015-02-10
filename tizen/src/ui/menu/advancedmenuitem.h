@@ -34,7 +34,7 @@
 
 #include "menu/menuitem.h"
 
-class AdvancedMenuItem : MenuItem
+class AdvancedMenuItem : public MenuItem
 {
 public:
     AdvancedMenuItem(QString name);
