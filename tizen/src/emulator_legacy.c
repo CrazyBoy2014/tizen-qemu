@@ -66,6 +66,7 @@ MULTI_DEBUG_CHANNEL(qemu, main);
 #define DISPLAY_HEIGHT_PREFIX "height="
 #define SKIN_PATH_PREFIX "skin.path="
 #define INPUT_TOUCH_PARAMETER "virtio-touchscreen-pci"
+#define TAP_PARAMETER "tap,"
 
 #define MIDBUF  128
 #define LEN_MARU_KERNEL_CMDLINE 512
@@ -210,6 +211,8 @@ static void extract_qemu_info(int qemu_argc, char **qemu_argv)
 
                 set_emul_max_touch_point(atoi(option));
             }
+        } else if (strstr(qemu_argv[i], TAP_PARAMETER) != NULL) {
+            set_emul_tap_enable(true);
         }
     }
 
