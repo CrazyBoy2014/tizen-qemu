@@ -400,6 +400,11 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
     if (!strcmp(cmd, MSG_TYPE_SENSOR)) {
         msgproc_device_req_sensor(ccli, msg, cmd);
     } else if (!strcmp(cmd, "Network")) {
+        if(msg->action == MSG_ACT_NETBRIDGE) {
+            bool tap_enabled = is_emul_tap_enable();
+            make_send_device_ntf(cmd, tap_enabled, msg->action, NULL);
+            return true;
+        }
         msgproc_device_req_network(ccli, msg);
     } else if (!strcmp(cmd, "TGesture")) {
         msgproc_device_req_tgesture(ccli, msg);
