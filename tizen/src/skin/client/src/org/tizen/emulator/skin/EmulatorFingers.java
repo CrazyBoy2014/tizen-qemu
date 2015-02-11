@@ -37,6 +37,7 @@ import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.PaletteData;
+import org.eclipse.swt.graphics.Region;
 import org.eclipse.swt.widgets.Display;
 import org.tizen.emulator.skin.comm.ICommunicator.MouseButtonType;
 import org.tizen.emulator.skin.comm.ICommunicator.MouseEventType;
@@ -55,6 +56,10 @@ public class EmulatorFingers {
 	private Logger logger =
 			SkinLogger.getSkinLogger(EmulatorFingers.class).getLogger();
 
+	private EmulatorShmSkin skin;
+	protected SocketCommunicator communicator;
+	private EmulatorSkinState currentState;
+
 	private int multiTouchEnable;
 	private int maxTouchPoint;
 	protected int fingerCnt;
@@ -66,16 +71,13 @@ public class EmulatorFingers {
 	protected int fingerPointSizeHalf;
 	protected Image fingerPointImage;
 
-	protected SocketCommunicator communicator;
-	private EmulatorSkinState currentState;
-
 	/**
 	 *  Constructor
 	 */
-	EmulatorFingers(int maximum, EmulatorSkinState currentState,
-			SocketCommunicator communicator, PaletteData palette) {
-		this.currentState = currentState;
-		this.communicator = communicator;
+	EmulatorFingers(EmulatorShmSkin skin, PaletteData palette, int maximum) {
+		this.skin = skin;
+		this.currentState = skin.currentState;
+		this.communicator = skin.communicator;
 
 		initMultiTouchState(maximum, palette);
 	}
@@ -138,17 +140,17 @@ public class EmulatorFingers {
 
 	public FingerPoint getFingerPointSearch(int x, int y) {
 		FingerPoint finger = null;
-		int fingerRegion = fingerPointSize + 2;
-		//logger.info("x: "+x+ "y: "+ y + " fingerRegion: " + fingerRegion);
+		int fingerArea = (fingerPointSize / 2) +
+				2 + ((100 - skin.currentState.getCurrentScale()) * 4 / 100);
 
 		for (int i = fingerCnt - 1; i >= 0; i--) {
 			finger = getFingerPointFromSlot(i);
 
 			if (finger != null) {
-				if (x >= (finger.x - fingerRegion) &&
-						x < (finger.x + fingerRegion) &&
-						y >= (finger.y - fingerRegion) &&
-						y < (finger.y + fingerRegion)) {
+				if (x >= (finger.x - fingerArea) &&
+						x < (finger.x + fingerArea) &&
+						y >= (finger.y - fingerArea) &&
+						y < (finger.y + fingerArea)) {
 					return finger;
 				}
 			}
@@ -362,22 +364,38 @@ public class EmulatorFingers {
 					int i = 0;
 
 					/* bounds checking */
-					final int currrntScreenW = currentState.getCurrentResolutionWidth();
-					final int currrntScreenH = currentState.getCurrentResolutionHeight();
-					int tempFingerX = 0, tempFingerY = 0;
+					Region maskRegion = skin.getDisplayCanvas().getRegion();
+					if (maskRegion == null) {
+						final int currrntScreenW = currentState.getCurrentResolutionWidth();
+						final int currrntScreenH = currentState.getCurrentResolutionHeight();
 
-					for (i = 0; i < fingerCnt; i++) {
-						finger = getFingerPointFromSlot(i);
-						if (finger != null) {
-							tempFingerX = finger.x + distanceX;
-							tempFingerY = finger.y + distanceY;
-
-							if (tempFingerX >= currrntScreenW || tempFingerX < 0 ||
-									tempFingerY >= currrntScreenH || tempFingerY < 0) {
-								logger.info("id " + (i + 1) + " finger is out of bounds : ("
-									+ tempFingerX + ", " + tempFingerY + ")");
-
-								return;
+						for (i = 0; i < fingerCnt; i++) {
+							finger = getFingerPointFromSlot(i);
+							if (finger != null) {
+								if (finger.x + distanceX >= currrntScreenW ||
+										finger.x + distanceX < 0 ||
+										finger.y + distanceY >= currrntScreenH ||
+										finger.y + distanceY < 0) {
+									logger.info("id " + (i + 1) + " finger is out of bounds : (" +
+											(finger.x + distanceX) + ", " +
+											(finger.y + distanceY) + ")");
+									/* do nothing */
+									return;
+								}
+							}
+						}
+					} else {
+						for (i = 0; i < fingerCnt; i++) {
+							finger = getFingerPointFromSlot(i);
+							if (finger != null) {
+								if (maskRegion.contains(finger.x + distanceX,
+										finger.y + distanceY) == false) {
+									logger.info("id " + (i + 1) + " finger is out of bounds : (" +
+											(finger.x + distanceX) + ", " +
+											(finger.y + distanceY) + ")");
+									/* do nothing */
+									return;
+								}
 							}
 						}
 					}
@@ -496,16 +514,30 @@ public class EmulatorFingers {
 								(grabFingerID == 2) ? 0 : 1);
 						if (coFinger != null) {
 							/* bounds checking */
-							final int currrntScreenW = currentState.getCurrentResolutionWidth();
-							final int currrntScreenH = currentState.getCurrentResolutionHeight();
+							Region maskRegion = skin.getDisplayCanvas().getRegion();
+							if (maskRegion == null) {
+								final int currrntScreenW = currentState.getCurrentResolutionWidth();
+								final int currrntScreenH = currentState.getCurrentResolutionHeight();
 
-							if (coFinger.x - distanceX >= currrntScreenW ||
-									coFinger.x - distanceX < 0 ||
-									coFinger.y - distanceY >= currrntScreenH ||
-									coFinger.y - distanceY < 0) {
-								logger.info("id " + coFinger.id + " finger is out of bounds : ("
-									+ (coFinger.x - distanceX) + ", " + (coFinger.y - distanceY) + ")");
-								return;
+								if (coFinger.x - distanceX >= currrntScreenW ||
+										coFinger.x - distanceX < 0 ||
+										coFinger.y - distanceY >= currrntScreenH ||
+										coFinger.y - distanceY < 0) {
+									logger.info("id " + coFinger.id + " finger is out of bounds : (" +
+											(coFinger.x - distanceX) + ", " +
+											(coFinger.y - distanceY) + ")");
+									/* do nothing */
+									return;
+								}
+							} else {
+								if (maskRegion.contains(coFinger.x - distanceX,
+										coFinger.y - distanceY) == false) {
+									logger.info("id " + coFinger.id + " finger is out of bounds : (" +
+											(coFinger.x - distanceX) + ", " +
+											(coFinger.y - distanceY) + ")");
+									/* do nothing */
+									return;
+								}
 							}
 
 							/* move */
