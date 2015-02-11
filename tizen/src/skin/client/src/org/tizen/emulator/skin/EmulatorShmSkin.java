@@ -42,11 +42,9 @@ import org.eclipse.swt.graphics.PaletteData;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
-import org.tizen.emulator.skin.comm.ICommunicator.KeyEventType;
 import org.tizen.emulator.skin.comm.ICommunicator.MouseButtonType;
 import org.tizen.emulator.skin.comm.ICommunicator.MouseEventType;
 import org.tizen.emulator.skin.comm.ICommunicator.SendCommand;
-import org.tizen.emulator.skin.comm.sock.data.KeyEventData;
 import org.tizen.emulator.skin.comm.sock.data.MouseEventData;
 import org.tizen.emulator.skin.comm.sock.data.StartData;
 import org.tizen.emulator.skin.config.EmulatorConfig;
@@ -63,11 +61,7 @@ import org.tizen.emulator.skin.util.SwtUtil;
 
 public class EmulatorShmSkin extends EmulatorSkin {
 	public static final String JNI_LIBRARY_FILE = "shared";
-	public static final int DISPLAY_COLOR_DEPTH = 24; /* no need to Alpha channel */
-
-	/* touch values */
-	protected static int pressingX = -1, pressingY = -1;
-	protected static int pressingOriginX = -1, pressingOriginY = -1;
+	public static final int DISPLAY_COLOR_DEPTH = 24; /* no need to get Alpha channel */
 
 	private static Logger logger = SkinLogger.getSkinLogger(
 			EmulatorShmSkin.class).getLogger();
@@ -101,7 +95,10 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	private BufferPainter bufferPainter;
 	private Image imageCover;
 
-	private int maxTouchPoint;
+	/* touch values */
+	protected static int pressingX = -1, pressingY = -1;
+	protected static int pressingOriginX = -1, pressingOriginY = -1;
+
 	private EmulatorFingers fingers;
 	private int multiTouchKey;
 	private int multiTouchKeySub1;
@@ -225,18 +222,16 @@ public class EmulatorShmSkin extends EmulatorSkin {
 
 		/* ARGB */
 		this.palette = new PaletteData(0x00FF0000, 0x0000FF00, 0x000000FF);
-
-		/* get MaxTouchPoint from startup argument */
-		this.maxTouchPoint = config.getArgInt(
-				ArgsConstants.INPUT_TOUCH_MAXPOINT);
 	}
 
 	@Override
 	protected void skinFinalize() {
 		bufferPainter.stopRequest();
 
-		/* remove multi-touch finger points */
-		fingers.cleanupMultiTouchState();
+		/* remove multi-touch points */
+		if (fingers != null) {
+			fingers.cleanupMultiTouchState();
+		}
 
 		super.skinFinalize();
 	}
@@ -244,8 +239,6 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	@Override
 	public StartData initSkin() {
 		initLayout();
-
-		fingers = new EmulatorFingers(this, palette, maxTouchPoint);
 
 		/* multi-touch toggle key */
 		if (SwtUtil.isMacPlatform() == true) {
@@ -255,6 +248,9 @@ public class EmulatorShmSkin extends EmulatorSkin {
 		}
 		multiTouchKeySub1 = SWT.SHIFT;
 		multiTouchKeySub2 = SWT.ALT;
+
+		fingers = new EmulatorFingers(this, palette,
+				config.getArgInt(ArgsConstants.INPUT_TOUCH_MAXPOINT));
 
 		initDisplay();
 
@@ -471,7 +467,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 				currentState.getCurrentScale(),
 				currentState.getCurrentRotationId());
 
-		/* multi-touch */
+		/* filtering for multi-touch */
 		if (fingers.getMultiTouchEnable() == 1) {
 			/* Ctrl or Shift */
 			fingers.maruFingerProcessing1(eventType,
@@ -516,6 +512,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 		pressingX = pressingY = -1;
 		pressingOriginX = pressingOriginY = -1;
 
+		/* filtering for multi-touch */
 		if (fingers.getMultiTouchEnable() == 1) {
 			fingers.maruFingerProcessing1(MouseEventType.RELEASE.value(),
 					e.x, e.y, geometry[0], geometry[1]);
@@ -559,6 +556,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 		pressingOriginX = e.x;
 		pressingOriginY = e.y;
 
+		/* filtering for multi-touch */
 		if (fingers.getMultiTouchEnable() == 1) {
 			fingers.maruFingerProcessing1(MouseEventType.PRESS.value(),
 					e.x, e.y, geometry[0], geometry[1]);
@@ -592,9 +590,9 @@ public class EmulatorShmSkin extends EmulatorSkin {
 	protected void keyReleasedDelivery(int keyCode,
 			int stateMask, int keyLocation, boolean remove) {
 		if (fingers.getMaxTouchPoint() > 1) {
+			/* multi-touch checking */
 			final int tempStateMask = stateMask & ~SWT.BUTTON1;
 
-			/* multi-touch checking */
 			if (keyCode == multiTouchKey || keyCode == multiTouchKeySub1) {
 				if (tempStateMask == (multiTouchKeySub1 | multiTouchKey)) {
 					fingers.setMultiTouchEnable(1);
@@ -604,7 +602,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 					logger.info("disable multi-touch");
 				}
 
-				updateDisplay();
+				displayCanvas.redraw();
 			} else if (keyCode == multiTouchKeySub2) {
 				if (tempStateMask == (multiTouchKey | multiTouchKeySub2)) {
 					fingers.setMultiTouchEnable(1);
@@ -614,18 +612,11 @@ public class EmulatorShmSkin extends EmulatorSkin {
 					logger.info("disable multi-touch");
 				}
 
-				updateDisplay();
+				displayCanvas.redraw();
 			}
 		}
 
-		KeyEventData keyEventData = new KeyEventData(
-				KeyEventType.RELEASED.value(), keyCode, stateMask, keyLocation);
-		communicator.sendToQEMU(
-				SendCommand.SEND_KEYBOARD_KEY_EVENT, keyEventData, false);
-
-		if (remove == true) {
-			removePressedKeyFromList(keyEventData);
-		}
+		super.keyReleasedDelivery(keyCode, stateMask, keyLocation, remove);
 	}
 
 	@Override
@@ -643,7 +634,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 				for ( ; i > 2; i--) {
 					fingers.removeFingerPointFromSlot(i - 1);
 				}
-				updateDisplay();
+				displayCanvas.redraw();
 
 				fingers.setMultiTouchEnable(3);
 
@@ -653,20 +644,6 @@ public class EmulatorShmSkin extends EmulatorSkin {
 					(keyCode == multiTouchKeySub1 && tempStateMask == multiTouchKey))
 			{
 				fingers.setMultiTouchEnable(2);
-
-				/* Before the Emulator starts multi-touch processing,
-				 * add a first finger if user just switches on to the multi-touch mode
-				 * while display dragging. */
-				if (fingers.getFingerCnt() == 0 && pressingX != -1 && pressingY != -1 &&
-						pressingOriginX != -1 && pressingOriginY != -1) {
-					fingers.addFingerPoint(
-							pressingOriginX, pressingOriginY,
-							pressingX, pressingY);
-					pressingX = pressingY = -1;
-					pressingOriginX = pressingOriginY = -1;
-
-					updateDisplay();
-				}
 
 				logger.info("enable multi-touch mode 2");
 			} else if (keyCode == multiTouchKeySub1 || keyCode == multiTouchKey) {
@@ -683,7 +660,7 @@ public class EmulatorShmSkin extends EmulatorSkin {
 					pressingX = pressingY = -1;
 					pressingOriginX = pressingOriginY = -1;
 
-					updateDisplay();
+					displayCanvas.redraw();
 				}
 
 				logger.info("enable multi-touch mode 1");
@@ -692,19 +669,12 @@ public class EmulatorShmSkin extends EmulatorSkin {
 					fingers.clearFingerSlot(false);
 					logger.info("disable multi-touch");
 
-					updateDisplay();
+					displayCanvas.redraw();
 				}
 			}
 		}
 
-		KeyEventData keyEventData = new KeyEventData(
-				KeyEventType.PRESSED.value(), keyCode, stateMask, keyLocation);
-		communicator.sendToQEMU(
-				SendCommand.SEND_KEYBOARD_KEY_EVENT, keyEventData, false);
-
-		if (add == true) {
-			addPressedKeyToList(keyEventData);
-		}
+		super.keyPressedDelivery(keyCode, stateMask, keyLocation, add);
 	}
 
 	@Override

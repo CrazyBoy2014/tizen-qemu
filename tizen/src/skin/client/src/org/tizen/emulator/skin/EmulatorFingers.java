@@ -38,7 +38,6 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.PaletteData;
 import org.eclipse.swt.graphics.Region;
-import org.eclipse.swt.widgets.Display;
 import org.tizen.emulator.skin.comm.ICommunicator.MouseButtonType;
 import org.tizen.emulator.skin.comm.ICommunicator.MouseEventType;
 import org.tizen.emulator.skin.comm.ICommunicator.SendCommand;
@@ -56,7 +55,7 @@ public class EmulatorFingers {
 	private Logger logger =
 			SkinLogger.getSkinLogger(EmulatorFingers.class).getLogger();
 
-	private EmulatorShmSkin skin;
+	private EmulatorSkin skin;
 	protected SocketCommunicator communicator;
 	private EmulatorSkinState currentState;
 
@@ -74,10 +73,11 @@ public class EmulatorFingers {
 	/**
 	 *  Constructor
 	 */
-	EmulatorFingers(EmulatorShmSkin skin, PaletteData palette, int maximum) {
+	EmulatorFingers(EmulatorSkin skin, PaletteData palette, int maximum) {
 		this.skin = skin;
 		this.currentState = skin.currentState;
 		this.communicator = skin.communicator;
+		this.fingerPointImage = null;
 
 		initMultiTouchState(maximum, palette);
 	}
@@ -85,14 +85,14 @@ public class EmulatorFingers {
 	/* a finger */
 	static class FingerPoint {
 		private int id;
-		private int originX;
+		private int originX; /* host position */
 		private int originY;
-		private int x;
+		private int x; /* guest position */
 		private int y;
 
 		FingerPoint(int originX, int originY, int x, int y) {
 			this.originX = originX;
-			this.originY = -originY;
+			this.originY = originY;
 			this.x = x;
 			this.y = y;
 		}
@@ -100,7 +100,7 @@ public class EmulatorFingers {
 		FingerPoint(int id, int originX, int originY, int x, int y) {
 			this.id = id;
 			this.originX = originX;
-			this.originY = -originY;
+			this.originY = originY;
 			this.x = x;
 			this.y = y;
 		}
@@ -131,7 +131,7 @@ public class EmulatorFingers {
 	}
 
 	public FingerPoint getFingerPointFromSlot(int index) {
-		if (index < 0 || index > getMaxTouchPoint()) {
+		if (index < 0 || index >= getMaxTouchPoint()) {
 			return null;
 		}
 
@@ -140,8 +140,8 @@ public class EmulatorFingers {
 
 	public FingerPoint getFingerPointSearch(int x, int y) {
 		FingerPoint finger = null;
-		int fingerArea = (fingerPointSize / 2) +
-				2 + ((100 - skin.currentState.getCurrentScale()) * 4 / 100);
+		int fingerArea = fingerPointSizeHalf + 2 +
+				((100 - skin.currentState.getCurrentScale()) * 4 / 100);
 
 		for (int i = fingerCnt - 1; i >= 0; i--) {
 			finger = getFingerPointFromSlot(i);
@@ -172,32 +172,36 @@ public class EmulatorFingers {
 		fingerCnt = 0;
 
 		FingerPointList = new ArrayList<FingerPoint>();
-		for (int i = 0; i <= getMaxTouchPoint(); i++) {
+		for (int i = 0; i < getMaxTouchPoint(); i++) {
 			FingerPointList.add(new FingerPoint(-1, -1, -1, -1));
-		} 
+		}
 
-		this.fingerPointSize = FINGER_POINT_SIZE;
-		this.fingerPointSizeHalf = fingerPointSize / 2;
+		fingerPointSize = FINGER_POINT_SIZE;
+		fingerPointSizeHalf = fingerPointSize / 2;
 
-		Color pointOutlineColor = new Color(Display.getCurrent(), 0xDD, 0xDD, 0xDD);
-		Color pointColor = new Color(Display.getCurrent(), 0x0F, 0x0F, 0x0F);
+		if (palette != null) {
+			Color pointOutlineColor = new Color(skin.getShell().getDisplay(),
+					0xDD, 0xDD, 0xDD);
+			Color pointColor = new Color(skin.getShell().getDisplay(),
+					0x0F, 0x0F, 0x0F);
 
-		ImageData imageData = new ImageData(
-				fingerPointSize + 4, fingerPointSize + 4, 32, palette);
-		imageData.transparentPixel = 0;
-		this.fingerPointImage = new Image(Display.getCurrent(), imageData);
+			ImageData imageData = new ImageData(
+					fingerPointSize + 4, fingerPointSize + 4, 32, palette);
+			imageData.transparentPixel = 0;
+			fingerPointImage = new Image(skin.getShell().getDisplay(), imageData);
 
-		/* draw point image */
-		GC gc = new GC(fingerPointImage);
+			/* draw point image */
+			GC gc = new GC(fingerPointImage);
 
-		gc.setBackground(pointColor);
-		gc.fillOval(2, 2, fingerPointSize, fingerPointSize);
-		gc.setForeground(pointOutlineColor);
-		gc.drawOval(0, 0, fingerPointSize + 2, fingerPointSize + 2);
+			gc.setBackground(pointColor);
+			gc.fillOval(2, 2, fingerPointSize, fingerPointSize);
+			gc.setForeground(pointOutlineColor);
+			gc.drawOval(0, 0, fingerPointSize + 2, fingerPointSize + 2);
 
-		gc.dispose();
-		pointOutlineColor.dispose();
-		pointColor.dispose();
+			gc.dispose();
+			pointOutlineColor.dispose();
+			pointColor.dispose();
+		}
 	}
 
 	public void setMultiTouchEnable(int mode) {
@@ -388,11 +392,11 @@ public class EmulatorFingers {
 						for (i = 0; i < fingerCnt; i++) {
 							finger = getFingerPointFromSlot(i);
 							if (finger != null) {
-								if (maskRegion.contains(finger.x + distanceX,
-										finger.y + distanceY) == false) {
+								if (maskRegion.contains(finger.originX + originDistanceX,
+										finger.originY + originDistanceY) == false) {
 									logger.info("id " + (i + 1) + " finger is out of bounds : (" +
-											(finger.x + distanceX) + ", " +
-											(finger.y + distanceY) + ")");
+											(finger.originX + originDistanceX) + ", " +
+											(finger.originY + originDistanceY) + ")");
 									/* do nothing */
 									return;
 								}
@@ -530,11 +534,11 @@ public class EmulatorFingers {
 									return;
 								}
 							} else {
-								if (maskRegion.contains(coFinger.x - distanceX,
-										coFinger.y - distanceY) == false) {
+								if (maskRegion.contains(coFinger.originX - originDistanceX,
+										coFinger.originY - originDistanceY) == false) {
 									logger.info("id " + coFinger.id + " finger is out of bounds : (" +
-											(coFinger.x - distanceX) + ", " +
-											(coFinger.y - distanceY) + ")");
+											(coFinger.originX - originDistanceX) + ", " +
+											(coFinger.originY - originDistanceY) + ")");
 									/* do nothing */
 									return;
 								}
