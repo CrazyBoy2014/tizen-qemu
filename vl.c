@@ -163,6 +163,7 @@ static char *vigs_backend = NULL;
 #ifdef CONFIG_MARU
 int skin_disabled = 0;
 extern int enable_spice;
+#define TAP_PARAMETER "tap,"
 #if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
 extern void websocket_init(void);
 extern void nodejs_init(void);
@@ -3169,6 +3170,11 @@ int main(int argc, char **argv, char **envp)
                 if (net_client_parse(qemu_find_opts("net"), optarg) == -1) {
                     exit(1);
                 }
+#ifdef CONFIG_MARU
+                if (strstr(optarg, TAP_PARAMETER) != NULL) {
+                    set_emul_tap_enable(true);
+                }
+#endif
                 break;
 #ifdef CONFIG_LIBISCSI
             case QEMU_OPTION_iscsi:

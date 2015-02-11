@@ -500,7 +500,12 @@ void ContextMenu::slotShell()
     }
 
     QString sdbPort = QString::number(get_device_serial_number());
-    QString sdbSerialName = "emulator-" + sdbPort;
+    QString sdbSerialName;
+    if (is_emul_tap_enable()) {
+        sdbSerialName = QString(get_emul_guest_ip());
+    } else {
+        sdbSerialName = "emulator-" + sdbPort;
+    }
 
     QString sdbPath = QCoreApplication::applicationDirPath();
 #ifdef CONFIG_WIN32
@@ -668,7 +673,6 @@ void ContextMenu::slotControlPanel()
     arguments << "-XstartOnFirstThread";
 #endif
     arguments << "-jar" << ecpPath << vmNameOpt << basePortOpt;
-
     qDebug() << command << arguments;
 
     try {
