@@ -40,6 +40,12 @@
 #include <X11/Xatom.h>
 #endif
 
+extern "C" {
+#include "emul_state.h"
+char* get_emul_guest_ip(void);
+bool is_emul_tap_enable(void);
+};
+
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
     this->parent = (MainWindow *)parent;
@@ -322,7 +328,6 @@ void ContextMenu::slotCloseCon()
 void ContextMenu::slotShell()
 {
     qDebug("SDB shell");
-
     if (is_sdbd_initialized == 0) {
         QString msg = "SDB is not ready.\nPlease wait until the emulator is completely boot up.";
         qDebug() << msg;
@@ -337,7 +342,12 @@ void ContextMenu::slotShell()
     }
 
     QString sdbPort = QString::number(get_device_serial_number());
-    QString sdbSerialName = "emulator-" + sdbPort;
+    QString sdbSerialName;
+    if (is_emul_tap_enable()) {
+        sdbSerialName = QString(get_emul_guest_ip());
+    } else {
+        sdbSerialName = "emulator-" + sdbPort;
+    }
 
     QString sdbPath = QCoreApplication::applicationDirPath();
 #ifdef CONFIG_WIN32
@@ -530,7 +540,9 @@ void ContextMenu::slotControlPanel()
     arguments << "-XstartOnFirstThread";
 #endif
     arguments << "-jar" << ecpPath << vmNameOpt << basePortOpt;
-
+    if (is_emul_tap_enable()) {
+        arguments << "net.bridge=on";
+    }
     qDebug() << command << arguments;
 
     try {
