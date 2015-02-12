@@ -17,8 +17,6 @@
 		</and>
 	</condition>
 
-	<property name="doNotUseSHM" value="${doNotUseSHM}" />
-
 	<property environment="env" />
 	<property name="jar.file" value="emulator-skin.jar" />
 	<property name="mainclass" value="org.tizen.emulator.skin.EmulatorSkinMain" />
@@ -90,7 +88,14 @@
 		<delete dir="build" />
 	</target>
 
-	<target name="create-native-linux" if="isLinux" unless="doNotUseSHM">
+	<condition property="isLinuxSHM">
+		<and>
+			<isTrue value="${isLinux}" />
+			<isTrue value="${useSHM}" />
+		</and>
+	</condition>
+
+	<target name="create-native-linux" if="${isLinuxSHM}">
 		<echo message="create native shared library on linux..." />
 		<javah destdir="native_src">
 			<classpath refid="classpath" />
