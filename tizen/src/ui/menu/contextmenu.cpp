@@ -31,6 +31,7 @@
 #include <QtWidgets>
 
 #include "contextmenu.h"
+#include "emulator_common.h"
 #include "mainwindow.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"

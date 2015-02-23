@@ -227,7 +227,7 @@ void MainWindow::openController(int index, int dockPos)
     }
 
     QAction *action = NULL;
-    if (popupMenu != NULL) {
+    if (popupMenu != NULL && popupMenu->getControllerMapper() != NULL) {
         action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
     }
 
