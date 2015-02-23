@@ -106,8 +106,7 @@ void SkinView::mousePressEvent(QMouseEvent *event)
     if (event->button() == Qt::LeftButton) {
         //qDebug("grab");
 
-        QWidget *win = ((QWidget *) this->parent());
-        grabWinPos = win->pos();
+        grabWinPos = parentWidget()->pos();
         grabPos = event->globalPos();
     }
 

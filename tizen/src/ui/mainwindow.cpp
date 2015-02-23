@@ -263,6 +263,10 @@ void MainWindow::openController(int index, int dockPos)
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
      * So, we need an additional updating for display. */
     display->update();
+
+#ifdef CONFIG_LINUX
+    popupMenu->slotTopMost(getUIState()->isOnTop());
+#endif
 }
 
 void MainWindow::closeController()
