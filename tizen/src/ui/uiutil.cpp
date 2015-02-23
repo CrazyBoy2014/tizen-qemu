@@ -39,3 +39,48 @@ QRect UIUtil::getHostScreenBounds()
     return QApplication::screens().at(
         QApplication::desktop()->primaryScreen())->virtualGeometry();
 }
+
+void UIUtil::setTopMost(QWidget *widget, bool on)
+{
+    if (widget == NULL) {
+        return;
+    }
+
+#ifdef CONFIG_WIN32
+    HWND hWnd = (HWND)widget->winId();
+    HWND hWndInsertAfter = ((on == true) ? HWND_TOPMOST : HWND_NOTOPMOST);
+    SetWindowPos(hWnd, hWndInsertAfter, widget->pos().x(), widget->pos().y(), 0, 0, SWP_NOSIZE);
+#elif defined(CONFIG_LINUX)
+    Display* display = XOpenDisplay(NULL);
+    if (display == NULL) {
+        qDebug("Error: XOpenDisplay() Failed. Always on top failed.");
+        return;
+    }
+
+    XClientMessageEvent event;
+    memset(&event, 0, sizeof(event));
+    event.type = ClientMessage;
+    event.window = widget->winId();
+    event.message_type = XInternAtom(display, "_NET_WM_STATE", False);
+    event.format = 32;
+    event.data.l[0] = on ? 1 : 0; /* 1:_NET_WM_STATE_ADD, 0:_NET_WM_STATE_REMOVE */
+    event.data.l[1] = XInternAtom(display, "_NET_WM_STATE_ABOVE", False);
+    event.data.l[2] = 0; /* unused */
+    event.data.l[3] = 0;
+    event.data.l[4] = 0;
+
+    XSendEvent(display, DefaultRootWindow(display), False,
+        SubstructureRedirectMask | SubstructureNotifyMask, (XEvent *)&event);
+    XFlush(display);
+
+    XCloseDisplay(display);
+#elif defined(CONFIG_DARWIN)
+    if (on == true) {
+        widget->setWindowFlags(widget->windowFlags() | Qt::WindowStaysOnTopHint);
+    } else {
+        widget->setWindowFlags(widget->windowFlags() & ~(Qt::WindowStaysOnTopHint));
+    }
+
+    widget->show();
+#endif
+}

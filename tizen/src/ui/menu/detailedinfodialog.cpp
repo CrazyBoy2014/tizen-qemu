@@ -221,7 +221,7 @@ void DetailedInfoDialog::showEvent(QShowEvent *event)
 {
     Q_UNUSED(event)
 
-    QWidget *win = ((QWidget *)this->parent());
+    QWidget *win = parentWidget();
     move(win->geometry().center().x() - (geometry().size().width() / 2),
         win->geometry().center().y() - (geometry().size().height() / 2));
 }

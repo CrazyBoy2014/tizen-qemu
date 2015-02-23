@@ -86,7 +86,7 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
     }
 
     if (event->button() == Qt::LeftButton) {
-        QWidget *win = ((QWidget *)parent->parent());
+        QWidget *win = parent->parentWidget();
 
         grabPos = event->globalPos();
         eventPos = event->pos();

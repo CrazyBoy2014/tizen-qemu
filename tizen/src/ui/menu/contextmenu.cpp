@@ -33,15 +33,9 @@
 #include "contextmenu.h"
 #include "emulator_common.h"
 #include "mainwindow.h"
+#include "uiutil.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
-
-#ifdef CONFIG_WIN32
-#include <windows.h>
-#elif defined (CONFIG_LINUX)
-#include <X11/Xlib.h>
-#include <X11/Xatom.h>
-#endif
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
@@ -422,49 +416,31 @@ void ContextMenu::slotDetailedInfo()
     }
 
     infoDialog->show();
+
+#ifdef CONFIG_LINUX
+    slotTopMost(parent->getUIState()->isOnTop());
+#endif
 }
 
 void ContextMenu::slotTopMost(bool on)
 {
     qDebug("stays on top : %s", on? "on" : "off");
 
-#ifdef CONFIG_WIN32
-    HWND hWnd = (HWND)parent->winId();
-    HWND hWndInsertAfter = ((on == true) ? HWND_TOPMOST : HWND_NOTOPMOST);
-    SetWindowPos(hWnd, hWndInsertAfter, parent->pos().x(), parent->pos().y(), 0, 0, SWP_NOSIZE);
-#elif defined(CONFIG_LINUX)
-    Display* display = XOpenDisplay(NULL);
-    if (display == NULL) {
-        qDebug("Error: XOpenDisplay() Failed. Always on top failed.");
-        return;
+#ifdef CONFIG_LINUX
+    /* On Ubuntu, all of the child windows which are higher than parent window in z-order
+     * should be getting a "ABOVE" state. */
+
+    QWidgetList list = QApplication::topLevelWidgets();
+    QWidget *widget = NULL;
+    for (int i = 0; i < list.count(); i++) {
+        widget = list.at(i);
+        if (widget->isWindow() && widget->parentWidget() == parent) {
+            UIUtil::setTopMost(widget, on);
+        }
     }
-
-    XClientMessageEvent event;
-    memset(&event, 0, sizeof(event));
-    event.type = ClientMessage;
-    event.window = parent->winId();
-    event.message_type = XInternAtom(display, "_NET_WM_STATE", False);
-    event.format = 32;
-    event.data.l[0] = on ? 1 : 0; /* 1:_NET_WM_STATE_ADD, 0:_NET_WM_STATE_REMOVE */
-    event.data.l[1] = XInternAtom(display, "_NET_WM_STATE_ABOVE", False);
-    event.data.l[2] = 0; /* unused */
-    event.data.l[3] = 0;
-    event.data.l[4] = 0;
-
-    XSendEvent(display, DefaultRootWindow(display), False,
-        SubstructureRedirectMask | SubstructureNotifyMask, (XEvent *)&event);
-    XFlush(display);
-
-    XCloseDisplay(display);
-#elif defined(CONFIG_DARWIN)
-    if (on == true) {
-        parent->setWindowFlags(parent->windowFlags() | Qt::WindowStaysOnTopHint);
-    } else {
-        parent->setWindowFlags(parent->windowFlags() & ~(Qt::WindowStaysOnTopHint));
-    }
-
-    parent->show();
 #endif
+
+    UIUtil::setTopMost(parent, on);
 
     actionTopMost->setChecked(on);
     parent->getUIState()->setOnTop(on);
@@ -756,6 +732,10 @@ void ContextMenu::slotAbout()
     }
 
     aboutDialog->show();
+
+#ifdef CONFIG_LINUX
+    slotTopMost(parent->getUIState()->isOnTop());
+#endif
 }
 
 void ContextMenu::slotForceClose()

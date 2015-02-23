@@ -35,12 +35,22 @@
 #include <QScreen>
 #include <QRect>
 
+#include "emulator_common.h"
+
+#ifdef CONFIG_WIN32
+#include <windows.h>
+#elif defined (CONFIG_LINUX)
+#include <X11/Xlib.h>
+#include <X11/Xatom.h>
+#endif
+
 class UIUtil
 {
 public:
     UIUtil();
 
     static QRect getHostScreenBounds();
+    static void setTopMost(QWidget *widget, bool on);
 };
 
 #endif // UIUTIL_H

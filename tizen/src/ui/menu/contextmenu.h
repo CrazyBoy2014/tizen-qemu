@@ -33,6 +33,7 @@
 
 #include <QtWidgets>
 
+#include "emulator_common.h"
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
 #include "screenshotdialog.h"
