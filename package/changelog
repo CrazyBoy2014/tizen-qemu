@@ -1,3 +1,6 @@
+* 2.1.11
+- disable parser APIs because of seeking issue
+== Sooyoung Ha <yoosah.ha@samsung.com> 2015-02-27
 * 2.1.10
 - qHD skin packaging
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-02-24
