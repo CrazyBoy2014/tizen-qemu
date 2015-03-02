@@ -228,14 +228,11 @@ void DetailedInfoDialog::showEvent(QShowEvent *event)
 
 DetailedInfoDialog::~DetailedInfoDialog()
 {
-    QTableWidgetItem *item;
+    qDebug("destroy detailed info dialog");
 
     for (int i = 0; i < infoTable->rowCount(); i++) {
         for (int j = 0; j < infoTable->columnCount(); j++) {
-            item = infoTable->item(i, j);
-            delete item;
+            delete infoTable->item(i, j);
         }
     }
-
-    qDebug("destroy detailed info dialog");
 }

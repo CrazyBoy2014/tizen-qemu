@@ -188,6 +188,11 @@ UIState *MainWindow::getUIState()
     return &(uiInfo->uiState);
 }
 
+ContextMenu *MainWindow::getPopupMenu()
+{
+    return popupMenu;
+}
+
 DockingController *MainWindow::getDockingCon()
 {
     return getUIState()->conState.dockingCon;
@@ -362,19 +367,20 @@ void MainWindow::processCaptured(bool captured, void *pixels,
             captured, pixels, width, height);
 
     if (captured) {
+        qDebug("save captured image : %p", pixels);
+
         QImage image = QImage((uchar *)pixels, width, height, QImage::Format_RGB32);
         QPixmap pixmap = QPixmap::fromImage(image); /* deep copy the data */
 
         QMetaObject::invokeMethod(popupMenu, "slotShowScreenshot",
-                                      Qt::QueuedConnection,
-                                      Q_ARG(QPixmap, pixmap));
-        qDebug("Image saved: %p", pixels);
+            Qt::QueuedConnection, Q_ARG(QPixmap, pixmap));
     } else {
-        QPixmap pixmap(uiInfo->resolution.width(),  uiInfo->resolution.height());
-        QMetaObject::invokeMethod(popupMenu, "slotShowScreenshot", Qt::QueuedConnection, Q_ARG(QPixmap, pixmap));
-        qDebug("Blank Image saved");
-    }
+        qDebug("save blank image");
 
+        QPixmap pixmap(uiInfo->resolution.width(), uiInfo->resolution.height());
+        QMetaObject::invokeMethod(popupMenu, "slotShowScreenshot",
+            Qt::QueuedConnection, Q_ARG(QPixmap, pixmap));
+    }
 }
 
 void MainWindow::setTopMost(bool on)

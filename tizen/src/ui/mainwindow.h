@@ -74,6 +74,7 @@ public:
     ~MainWindow();
 
     UIState *getUIState(void);
+    ContextMenu *getPopupMenu();
     QLabel *getScreenWidget();
     void switchForm(int angle);
     void scaleForm(int scale);

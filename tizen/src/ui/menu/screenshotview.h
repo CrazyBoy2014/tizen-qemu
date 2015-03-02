@@ -32,14 +32,14 @@
 
 #include <QtWidgets>
 
-class ScreenshotView: public QGraphicsView {
-
+class ScreenshotView: public QGraphicsView
+{
 public:
     ScreenshotView(QGraphicsScene *scene, QWidget *parent);
     ~ScreenshotView();
 
 protected:
     void mouseMoveEvent(QMouseEvent *event);
-
 };
-#endif
+
+#endif // SCREENSHOTVIEW_H

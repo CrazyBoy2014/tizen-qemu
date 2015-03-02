@@ -36,12 +36,11 @@
 Screenshot::Screenshot(QWidget *parent, const QPixmap &pixmap) :
     QDialog(parent), screenshotPixmap(pixmap)
 {
-    this->win = (MainWindow *)parent->parent();
+    this->win = (MainWindow *)parent;
 
-    QString vmname = win->uiInfo->vmName + " : "
-        + QString::number(get_device_serial_number());
-    resize(win->uiInfo->getMainSize());
-    setWindowTitle("Screen Shot - " + vmname);
+    setWindowTitle("Screen Shot - " + win->uiInfo->vmName +
+        " : " + QString::number(get_device_serial_number()));
+    setWindowIcon(QIcon(":/icons/screen_shot.png"));
 
     createItems();
 
@@ -50,17 +49,20 @@ Screenshot::Screenshot(QWidget *parent, const QPixmap &pixmap) :
     toolbar->addAction(saveAct);
     toolbar->addAction(copyAct);
     toolbar->addAction(refreshAct);
+    toolbar->addSeparator();
     toolbar->addWidget(slider);
     gridlayout->addWidget(toolbar, 0, 0);
     gridlayout->addWidget(view, 1, 0);
     gridlayout->addWidget(statusBar, 2, 0);
 
-    this->setLayout(gridlayout);
+    setLayout(gridlayout);
+
+    resize(win->uiInfo->getMainSize());
 }
 
-void Screenshot::copy()
+void Screenshot::slotCopy()
 {
-    qDebug("copy");
+    qDebug("copy to clipboard");
 
     QClipboard* clipboard = QApplication::clipboard();
     QPixmap pixmap(screenshotPixmap);
@@ -98,7 +100,7 @@ void Screenshot::setRatio(int level)
     ratioStr = QString::number(ratio * 100).append("%");
 }
 
-void Screenshot::scaleChanged(int level)
+void Screenshot::slotScaleChanged(int level)
 {
     qDebug("scale changed: %d", level);
 
@@ -118,7 +120,7 @@ int Screenshot::getSliderLevel()
     return sliderLevel;
 }
 
-void Screenshot::refresh(const QPixmap &pixmap)
+void Screenshot::slotRefresh(const QPixmap &pixmap)
 {
     qDebug("refresh");
 
@@ -153,16 +155,17 @@ void Screenshot::updateStatusBar()
         ", " + qPrintable(getRatio()) + ")");
 }
 
-bool Screenshot::save()
+bool Screenshot::slotSave()
 {
     qDebug("save");
 
     QString vmname = win->uiInfo->vmName;
     QDateTime currentDateTime = QDateTime::currentDateTime();
     QString date = currentDateTime.toString("yyyy-MM-dd-HHmmss");
-    QString defaultFile = QDir::homePath() + QDir::separator() + vmname + "-" + date + ".png";
-    QString filterName = "Image files (*.png *.jpg *.jpeg *.bmp)";
-    QString filename = QFileDialog::getSaveFileName(this, "Save Image", defaultFile, filterName);
+    QString filePath = QDir::homePath() + QDir::separator() + vmname + "-" + date + ".png";
+    QString filterName = "Image files (*.png *.jpg *.jpeg *.bmp *.ppm *.xbm *.xpm);;"
+        "All files (*.*)";
+    QString filename = QFileDialog::getSaveFileName(this, "Save Image", filePath, filterName);
 
     if (filename.isEmpty()) {
         qDebug("can not have file");
@@ -171,8 +174,9 @@ bool Screenshot::save()
         QPixmap pixmap(screenshotPixmap);
         qDebug() << filename;
         pixmap.save(filename);
-        return true;
     }
+
+    return true;
 }
 
 int Screenshot::getRotateAngle()
@@ -182,38 +186,39 @@ int Screenshot::getRotateAngle()
 
 void Screenshot::createItems()
 {
-    statusBar = new QStatusBar();
+    statusBar = new QStatusBar(this);
     toolbar = new QToolBar(this);
 
     slider = new QSlider(Qt::Horizontal, this);
+    slider->setTickPosition(QSlider::TicksAbove);
     slider->setRange(0, 5);
     slider->setValue(3);
     sliderLevel = 3;
     slider->setFixedWidth(100);
     slider->setToolTip("100%");
-    connect(slider, SIGNAL(valueChanged(int)), this, SLOT(scaleChanged(int)));
+    connect(slider, SIGNAL(valueChanged(int)), this, SLOT(slotScaleChanged(int)));
 
-    gridlayout = new QGridLayout;
+    gridlayout = new QGridLayout(this);
     gridlayout->setContentsMargins(0, 0, 0, 0);
 
     saveAct = new QAction(tr("&Save"), this);
     saveAct->setShortcuts(QKeySequence::Save);
     saveAct->setIcon(QIcon(":/icons/save_screenshot_dialog.png"));
     saveAct->setToolTip("Save to file");
-    connect(saveAct, SIGNAL(triggered()), this, SLOT(save()));
+    connect(saveAct, SIGNAL(triggered()), this, SLOT(slotSave()));
 
     copyAct = new QAction(tr("&Copy"), this);
     copyAct->setShortcuts(QKeySequence::Copy);
     copyAct->setIcon(QIcon(":/icons/copy_screenshot_dialog.png"));
     copyAct->setToolTip("Copy to clipboard");
-    connect(copyAct, SIGNAL(triggered()), this, SLOT(copy()));
+    connect(copyAct, SIGNAL(triggered()), this, SLOT(slotCopy()));
 
     refreshAct = new QAction(tr("&Refresh"), this);
     refreshAct->setShortcuts(QKeySequence::Refresh);
     refreshAct->setIcon(QIcon(":/icons/refresh_screenshot_dialog.png"));
     refreshAct->setToolTip("Refresh Image");
-    connect(refreshAct, SIGNAL(triggered()), this->parent(),
-            SLOT(slotRequestScreenshot()));
+    connect(refreshAct, SIGNAL(triggered()),
+        win->getPopupMenu(), SLOT(slotRequestScreenshot()));
 }
 
 void Screenshot::setImage()
@@ -244,14 +249,13 @@ void Screenshot::showEvent(QShowEvent *event)
     Q_UNUSED(event)
 
     // TODO:
-    QWidget *win = ((QWidget *) this->parent());
     move(win->geometry().center().x(),
-            win->geometry().center().y() - (geometry().size().height() / 2));
+        win->geometry().center().y() - (geometry().size().height() / 2));
 }
 
 Screenshot::~Screenshot()
 {
-    qDebug("distructor");
+    qDebug("destroy screenshot dialog");
 
-    ((ContextMenu *)this->parent())->screenshotDialog = NULL;
+    win->getPopupMenu()->screenshotDialog = NULL;
 }

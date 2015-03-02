@@ -27,15 +27,19 @@
  *
  */
 
-#include "screenshotview.h"
-#include "screenshot.h"
 #include <QtCore/qmath.h>
 
+#include "screenshotview.h"
+#include "screenshot.h"
+
 ScreenshotView::ScreenshotView(QGraphicsScene *scene, QWidget *parent) :
-        QGraphicsView(scene, parent) {
+    QGraphicsView(scene, parent)
+{
+    setBackgroundRole(QPalette::Dark);
 }
 
-void ScreenshotView::mouseMoveEvent(QMouseEvent *event) {
+void ScreenshotView::mouseMoveEvent(QMouseEvent *event)
+{
     int max_x;
     int max_y;
     Screenshot *screenshot = (Screenshot *)(this->parent());
@@ -87,10 +91,10 @@ void ScreenshotView::mouseMoveEvent(QMouseEvent *event) {
 
     x = (int)(fixedPos.x() * pow(2, expo));
     y = (int)(fixedPos.y() * pow(2, expo));
-    if(x > max_x) {
+    if (x > max_x) {
         x = max_x;
     }
-    if(y > max_y) {
+    if (y > max_y) {
         y = max_y;
     }
 
@@ -99,5 +103,7 @@ void ScreenshotView::mouseMoveEvent(QMouseEvent *event) {
     }
 }
 
-ScreenshotView::~ScreenshotView() {
+ScreenshotView::~ScreenshotView()
+{
+    /* do nothing */
 }

@@ -39,7 +39,7 @@ class Screenshot : public QDialog
     Q_OBJECT
 
 public:
-    explicit Screenshot(QWidget *me, const QPixmap &screenshot);
+    explicit Screenshot(QWidget *parent, const QPixmap &screenshot);
     ~Screenshot();
 
     void setStatusBar(qreal xx, qreal yy);
@@ -50,7 +50,7 @@ public:
     QPixmap frameBuf;
 
 public slots:
-    void refresh(const QPixmap &);
+    void slotRefresh(const QPixmap &);
 
 protected:
     void showEvent(QShowEvent *event);
@@ -85,9 +85,9 @@ private:
     QAction *refreshAct;
 
 private slots:
-    bool save();
-    void copy();
-    void scaleChanged(int level);
+    bool slotSave();
+    void slotCopy();
+    void slotScaleChanged(int level);
 };
 
 #endif // SCREENSHOT_H

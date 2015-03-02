@@ -733,10 +733,10 @@ void ContextMenu::slotShowScreenshot(const QPixmap &screenshot)
     qDebug("show screenshot");
 
     if (screenshotDialog == NULL) {
-        screenshotDialog = new Screenshot(this, screenshot);
+        screenshotDialog = new Screenshot(parent, screenshot);
     }
 
-    screenshotDialog->refresh(screenshot);
+    screenshotDialog->slotRefresh(screenshot);
     screenshotDialog->show();
 }
 
