@@ -2,19 +2,40 @@
 
 TIZEN_SDK_INSTALL_PATH=`echo $INSTALLED_PATH`
 OLD_SHMMAXSIZE=`sysctl -n kern.sysv.shmmax`
-COCOASUDOPATH="./cocoasudo"
 SYSCTL_FILE=sysctl.conf
 TMP_DIR=~/.installmanager
 TIZEN_BIN_PATH=$TIZEN_SDK_INSTALL_PATH/tools/emulator/bin
 #TIZEN_BIN_PATH=./
 TMP_FILE=$TMP_DIR/setshmmax.sh
+TMP_INSTALL_TAP_FILE=$TMP_DIR/install-tap.sh
 NEW_SHMMAXSIZE=83886080
-
 if [ -z $TIZEN_SDK_INSTALL_PATH ]
 then
    echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
 #   exit 2;
 fi
+
+function install_tap {
+    echo 'make new install-tap.sh file'
+
+    if [ ! -d $TMP_DIR ]
+    then
+            mkdir $TMP_DIR
+    fi
+    cat << 'EOF' >> $TMP_INSTALL_TAP_FILE
+#!/bin/sh
+mkdir -p /Library/Extensions
+cp -pR tap.kext /Library/Extensions/
+chown -R root:wheel /Library/Extensions/tap.kext
+mkdir -p /Library/LaunchDaemons
+cp /Library/Extensions/tap.kext/Contents/net.sf.tuntaposx.tap.plist /Library/LaunchDaemons
+/sbin/kextload /Library/Extensions/tap.kext
+EOF
+    /bin/chmod +x $TMP_INSTALL_TAP_FILE
+    echo 'launch install-tap.sh'
+    $TIZEN_BIN_PATH/cocoasudo "--prompt=Installing tun/tap driver requires that you type your password." sh -x $TMP_INSTALL_TAP_FILE
+    rm -f $TMP_INSTALL_TAP_FILE
+}
 
 function remove_tmp_file {
     if [ -e $TMP_FILE ]
@@ -24,7 +45,7 @@ function remove_tmp_file {
     fi
 }
 
-function remove_sysctl_file { 
+function remove_sysctl_file {
     if [ -e $TMP_DIR/$SYSCTL_FILE ]
     then
         echo 'delete ~/tmp/sysctl.conf'
@@ -50,7 +71,7 @@ function makesysctl {
 
 }
 
-if [ $OLD_SHMMAXSIZE -lt $NEW_SHMMAXSIZE ] 
+if [ $OLD_SHMMAXSIZE -lt $NEW_SHMMAXSIZE ]
 then
 	if [ -e /etc/$SYSCTL_FILE ]
 	then
@@ -67,18 +88,17 @@ then
 		    echo "cp -f $TMP_DIR/$SYSCTL_FILE /etc/." >> $TMP_FILE
 		    echo "sysctl -w kern.sysv.shmmax=$NEW_SHMMAXSIZE" >> $TMP_FILE
 		    chmod +x $TMP_FILE
-		    $TIZEN_BIN_PATH/cocoasudo "--prompt=Make a new /etc/sysctl.conf file requires that you type your password." sh -x $TMP_FILE	
+		    $TIZEN_BIN_PATH/cocoasudo "--prompt=Make a new /etc/sysctl.conf file requires that you type your password." sh -x $TMP_FILE
 	fi
 fi
 
 remove_tmp_file;
 remove_sysctl_file;
-
+install_tap;
 CURRENT_SHMMAXSIZE=`sysctl -n kern.sysv.shmmax`
 
 if [ ! $OLD_SHMMAXSIZE -eq $CURRENT_SHMMAXSIZE ]
 then
-		
 	echo 'need reboot'
 	exit 99
 fi
