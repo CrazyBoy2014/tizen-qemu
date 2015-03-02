@@ -34,6 +34,8 @@
 
 extern int ret_hax_init;
 
+#define TIMEOUT_FOR_SHUTDOWN 10 /* seconds */
+
 typedef struct Framebuffer {
     unsigned char* data;
     unsigned int data_length;
@@ -70,7 +72,7 @@ void do_ram_dump(void);
 void do_guestmemory_dump(void);
 
 void request_close(void);
-void shutdown_qemu_gracefully(void);
+void shutdown_qemu_gracefully(unsigned int sec);
 int is_requested_shutdown_qemu_gracefully(void);
 
 #endif /* MARUSKIN_OPERATION_H_ */

@@ -597,7 +597,7 @@ static void* run_skin_server(void* args)
         perror("create listen socket error : ");
 
         print_fail_log();
-        shutdown_qemu_gracefully();
+        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
 
         return NULL;
     }
@@ -622,7 +622,7 @@ static void* run_skin_server(void* args)
         }
 
         print_fail_log();
-        shutdown_qemu_gracefully();
+        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
 
         return NULL;
     }
@@ -650,7 +650,7 @@ static void* run_skin_server(void* args)
         }
 
         print_fail_log();
-        shutdown_qemu_gracefully();
+        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
 
         return NULL;
     }
@@ -1157,7 +1157,7 @@ static void* run_skin_server(void* args)
 
     if (shutdown_qemu) {
         print_fail_log();
-        shutdown_qemu_gracefully();
+        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
     }
 
     return NULL;
@@ -1413,7 +1413,7 @@ static void* do_heart_beat(void* args)
         ERR("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
 
         maru_register_exit_msg(MARU_EXIT_HB_TIME_EXPIRED, NULL);
-        shutdown_qemu_gracefully();
+        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
     }
 
     return NULL;
