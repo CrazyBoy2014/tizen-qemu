@@ -399,7 +399,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
                                  QMessageBox::No);
     if (r == QMessageBox::Yes) {
         /* force close */
-        shutdown_qemu_gracefully();
+        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
     } else {
         event->ignore();
     }

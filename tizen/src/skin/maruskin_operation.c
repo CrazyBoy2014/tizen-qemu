@@ -63,7 +63,6 @@ MULTI_DEBUG_CHANNEL(qemu, skin_op);
 #define RESUME_KEY_SEND_INTERVAL 500 /* milli-seconds */
 #define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */
 #define DATA_DELIMITER "#" /* in detail info data */
-#define TIMEOUT_FOR_SHUTDOWN 10 /* seconds */
 
 static int requested_shutdown_qemu_gracefully = 0;
 
@@ -621,15 +620,15 @@ void request_close(void)
     maru_display_update();
 }
 
-void shutdown_qemu_gracefully(void)
+void shutdown_qemu_gracefully(unsigned int sec)
 {
     if (is_requested_shutdown_qemu_gracefully() != 1) {
         requested_shutdown_qemu_gracefully = 1;
 
         INFO("shutdown_qemu_gracefully was called\n");
         QemuThread thread_id;
-        qemu_thread_create(&thread_id, "shutdown_thread", run_timed_shutdown_thread,
-                           NULL, QEMU_THREAD_DETACHED);
+        qemu_thread_create(&thread_id, "shutdown_thread",
+            run_timed_shutdown_thread, (void *)sec, QEMU_THREAD_DETACHED);
     } else {
         INFO("shutdown_qemu_gracefully was called twice\n");
         qemu_system_shutdown_request();
@@ -645,10 +644,11 @@ static void* run_timed_shutdown_thread(void* args)
 {
     send_shutdown_to_emuld();
 
-    int sleep_interval_time = 1000; /* milli-seconds */
+    const int sleep_interval_time = 1000; /* milli-seconds */
+    const int timeout_for_shutdown = (const int)args;
 
     int i;
-    for (i = 0; i < TIMEOUT_FOR_SHUTDOWN; i++) {
+    for (i = 0; i < timeout_for_shutdown; i++) {
 #ifdef CONFIG_WIN32
         Sleep(sleep_interval_time);
 #else
