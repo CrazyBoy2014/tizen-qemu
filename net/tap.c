@@ -44,6 +44,7 @@
 
 #include "net/vhost_net.h"
 
+#include "tizen/src/emul_state.h"
 typedef struct TAPState {
     NetClientState nc;
     int fd;
@@ -359,7 +360,13 @@ static TAPState *net_tap_fd_init(NetClientState *peer,
 static int launch_script(const char *setup_script, const char *ifname, int fd)
 {
     int pid, status;
+#if defined(CONFIG_DARWIN) && defined(CONFIG_MARU)
+    char *args[5];
+    const gchar* cocoasudo_path = g_strdup_printf("%scocoasudo", get_bin_path());
+    const char* message = "--prompt=Emulator needs privileged mode to setup bridged network.";
+#elif
     char *args[3];
+#endif
     char **parg;
 
     /* try to launch network script */
@@ -373,10 +380,18 @@ static int launch_script(const char *setup_script, const char *ifname, int fd)
             }
         }
         parg = args;
+#if defined(CONFIG_DARWIN) && defined(CONFIG_MARU)
+        *parg++ = (char *)cocoasudo_path;
+        *parg++ = (char *)message;
+#endif
         *parg++ = (char *)setup_script;
         *parg++ = (char *)ifname;
         *parg = NULL;
+#if defined(CONFIG_DARWIN) && defined(CONFIG_MARU)
+        execv(cocoasudo_path, args);
+#elif
         execv(setup_script, args);
+#endif
         _exit(1);
     } else if (pid > 0) {
         while (waitpid(pid, &status, 0) != pid) {
