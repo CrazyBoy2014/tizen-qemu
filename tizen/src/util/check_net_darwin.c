@@ -206,7 +206,7 @@ void get_host_interface_all_os(void)
 void get_host_bridge_os(void)
 {
     if (access(PATH_IFCONFIG, F_OK) != -1) {
-        system("/sbin/ifconfig br-tizen-vm-1");
+        system("/sbin/ifconfig bridge1");
     } else {
         fprintf(stderr, "ifconfig does not exist!\n");
         exit(1);
