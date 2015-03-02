@@ -878,7 +878,7 @@ static int net_client_init1(const void *object, int is_netdev, Error **errp)
         /* missing optional values have been initialized to "all bits zero" */
         name = u.net->has_id ? u.net->id : u.net->name;
     }
-
+    fprintf(stderr, "!!!! :%d", opts->kind);
     if (net_client_init_fun[opts->kind]) {
         NetClientState *peer = NULL;
 
