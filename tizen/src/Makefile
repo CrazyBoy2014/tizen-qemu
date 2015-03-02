@@ -199,6 +199,7 @@ endif
 # give a title name for sdb terminal.
 ifdef CONFIG_DARWIN
 	cp -pP scripts/sdbscript $(EMUL_DIR)/bin
+	cp -pP scripts/emulator-ifup.sh $(EMUL_DIR)/bin
 endif
 
 # use shared memory for display framebuffer
