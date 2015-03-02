@@ -278,7 +278,7 @@ static void *run_skin_client(void *arg)
         if (dwRet != 0) {
             /* child process is terminated with some problem.
             So qemu process will terminate, too. immediately. */
-            shutdown_qemu_gracefully();
+            shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
         }
 
         if (CloseHandle(pi.hProcess) != 0) {
@@ -304,7 +304,7 @@ static void *run_skin_client(void *arg)
         if (ret != 0) {
             /* child process is terminated with some problem.
             So qemu process will terminate, too. immediately. */
-            shutdown_qemu_gracefully();
+            shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
         }
     }
 

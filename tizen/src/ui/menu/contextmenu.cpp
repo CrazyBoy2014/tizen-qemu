@@ -761,7 +761,7 @@ void ContextMenu::slotForceCloseSelected(QAbstractButton *btn)
     if (btn->text().compare("&Yes") == 0) {
         qDebug() << "exit!";
         /* force close */
-        shutdown_qemu_gracefully();
+        shutdown_qemu_gracefully(1);
     } else {
         qDebug() << "cancel";
     }
