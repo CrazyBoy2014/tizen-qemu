@@ -40,15 +40,15 @@ class ScreenShotDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit ScreenShotDialog(QWidget *parent, const QPixmap &screenshot);
+    explicit ScreenShotDialog(QWidget *parent);
     ~ScreenShotDialog();
 
-    int getRotateAngle();
-    QString getRatio();
+    int getDisplayAngle();
+    QString getRatioInfo();
+    QPixmap &getShotData();
     int getSliderLevel();
-    void setStatusBar(qreal xx, qreal yy);
-
-    QPixmap frameBuf;
+    void updateMousePosition(int xx, int yy);
+    void updateStatusBar();
 
 public slots:
     bool slotSave();
@@ -58,38 +58,31 @@ public slots:
 protected:
     void showEvent(QShowEvent *event);
 
-    QGraphicsScene *scene;
-
 private:
-    void createItems();
-    void setImage();
-    void setRatio(int level);
-    void updateStatusBar();
+    void createItems(QGridLayout *layout);
+    void updateRatio(int level);
+    void updateScreenShot(QPixmap &shotData);
 
     MainWindow *win;
+    QGridLayout *dialogLayout;
+    QGraphicsScene *scene;
+    QGraphicsView *view;
+
+    /* state */
+    QPixmap shotData; /* framebuffer */
+    float ratio;
     QString posX;
     QString posY;
-    QGridLayout *gridlayout;
-    QGraphicsView *view;
-    int sliderLevel;
-    QLabel *label;
-    QSlider *slider;
-    QPixmap screenshotPixmap;
-    QToolBar *toolbar;
 
-    QStatusBar *statusBar;
-    QMenu *fileMenu;
-    QMenu *editMenu;
-    QMenu *helpMenu;
     QToolBar *toolBar;
-    float ratio;
-    QString ratioStr;
-    QAction *saveAct;
-    QAction *copyAct;
-    QAction *refreshAct;
+    QAction *actionSave;
+    QAction *actionCopy;
+    QAction *actionRefresh;
+    QSlider *slider;
+    QStatusBar *statusBar;
 
 private slots:
-    void slotScaleChanged(int level);
+    void slotSliderChanged(int level);
 };
 
 #endif // SCREENSHOT_H
