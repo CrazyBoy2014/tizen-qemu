@@ -1,5 +1,5 @@
 obj-$(CONFIG_QT) += aboutdialog.o moc_aboutdialog.o
-obj-$(CONFIG_QT) += screenshot.o moc_screenshot.o
+obj-$(CONFIG_QT) += screenshotdialog.o moc_screenshotdialog.o
 obj-$(CONFIG_QT) += detailedinfodialog.o moc_detailedinfodialog.o
 obj-$(CONFIG_QT) += contextmenu.o moc_contextmenu.o
 obj-$(CONFIG_QT) += menuitem.o
@@ -16,6 +16,6 @@ $(obj)/moc_detailedinfodialog.cpp: $(obj)/detailedinfodialog.h
 $(obj)/moc_contextmenu.o: $(obj)/moc_contextmenu.cpp
 $(obj)/moc_contextmenu.cpp: $(obj)/contextmenu.h
 	moc $< -o $@
-$(obj)/moc_screenshot.o: $(obj)/moc_screenshot.cpp
-$(obj)/moc_screenshot.cpp: $(obj)/screenshot.h
+$(obj)/moc_screenshotdialog.o: $(obj)/moc_screenshotdialog.cpp
+$(obj)/moc_screenshotdialog.cpp: $(obj)/screenshotdialog.h
 	moc $< -o $@

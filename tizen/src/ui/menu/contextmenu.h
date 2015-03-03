@@ -35,7 +35,7 @@
 
 #include "detailedinfodialog.h"
 #include "aboutdialog.h"
-#include "screenshot.h"
+#include "screenshotdialog.h"
 #include "menu/menuitem.h"
 
 class MainWindow;
@@ -60,7 +60,7 @@ public:
     QSignalMapper *getScaleMapper();
     QSignalMapper *getControllerMapper();
 
-    Screenshot *screenshotDialog;
+    ScreenShotDialog *screenshotDialog;
 
 signals:
 

@@ -30,19 +30,19 @@
 #include <QtCore/qmath.h>
 
 #include "screenshotview.h"
-#include "screenshot.h"
+#include "screenshotdialog.h"
 
-ScreenshotView::ScreenshotView(QGraphicsScene *scene, QWidget *parent) :
+ScreenShotView::ScreenShotView(QGraphicsScene *scene, QWidget *parent) :
     QGraphicsView(scene, parent)
 {
     setBackgroundRole(QPalette::Dark);
 }
 
-void ScreenshotView::mouseMoveEvent(QMouseEvent *event)
+void ScreenShotView::mouseMoveEvent(QMouseEvent *event)
 {
     int max_x;
     int max_y;
-    Screenshot *screenshot = (Screenshot *)(this->parent());
+    ScreenShotDialog *screenshot = (ScreenShotDialog *)(this->parent());
     QPointF fixedPos = this->mapToScene(event->pos());
     int sliderLevel = screenshot->getSliderLevel();
 
@@ -103,7 +103,7 @@ void ScreenshotView::mouseMoveEvent(QMouseEvent *event)
     }
 }
 
-ScreenshotView::~ScreenshotView()
+ScreenShotView::~ScreenShotView()
 {
     /* do nothing */
 }
