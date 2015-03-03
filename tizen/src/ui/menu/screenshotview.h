@@ -30,7 +30,7 @@
 #ifndef SCREENSHOTVIEW_H
 #define SCREENSHOTVIEW_H
 
-#include <QtWidgets>
+#include <QGraphicsView>
 
 class ScreenShotView: public QGraphicsView
 {

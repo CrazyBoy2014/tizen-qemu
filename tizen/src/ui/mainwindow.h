@@ -100,13 +100,14 @@ protected:
     void closeEvent(QCloseEvent *);
 
     void setRegion();
+
     QLabel *screenWidget;
 
 private:
     /* windowing */
     QHBoxLayout *winLayout;
     QGraphicsScene *skinScene;
-    SkinView* skinView;
+    SkinView *skinView;
     DisplayBase *display;
     ContextMenu *popupMenu;
     QThread *swapperThread;
