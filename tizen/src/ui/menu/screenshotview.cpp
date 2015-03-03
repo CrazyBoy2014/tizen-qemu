@@ -36,33 +36,35 @@ ScreenShotView::ScreenShotView(QGraphicsScene *scene, QWidget *parent) :
     QGraphicsView(scene, parent)
 {
     setBackgroundRole(QPalette::Dark);
+
+    setMouseTracking(true);
 }
 
 void ScreenShotView::mouseMoveEvent(QMouseEvent *event)
 {
+    ScreenShotDialog *screenshot = (ScreenShotDialog *)parent();
+
     int max_x;
     int max_y;
-    ScreenShotDialog *screenshot = (ScreenShotDialog *)(this->parent());
-    QPointF fixedPos = this->mapToScene(event->pos());
+
+    // TODO: radian
+    QPointF fixedPos = mapToScene(event->pos());
     int sliderLevel = screenshot->getSliderLevel();
 
-    switch (screenshot->getRotateAngle()) {
+    switch (screenshot->getDisplayAngle()) {
     case 90:
     case 270:
-        max_x = screenshot->frameBuf.size().height();
-        max_y = screenshot->frameBuf.size().width();
+        max_x = screenshot->getShotData().size().height();
+        max_y = screenshot->getShotData().size().width();
         break;
     case 0:
     case 180:
     default:
-        max_x = screenshot->frameBuf.size().width();
-        max_y = screenshot->frameBuf.size().height();
+        max_x = screenshot->getShotData().size().width();
+        max_y = screenshot->getShotData().size().height();
         break;
     }
 
-    // Too many logs are printed while mouse is moved.
-    // Thus comment out this line.
-    //qDebug("sliderLevel: %d", sliderLevel);
     int x;
     int y;
     float expo = 0;
@@ -99,7 +101,7 @@ void ScreenShotView::mouseMoveEvent(QMouseEvent *event)
     }
 
     if (scene()->sceneRect().contains(fixedPos)) {
-        screenshot->setStatusBar(x, y);
+        screenshot->updateMousePosition(x, y);
     }
 }
 
