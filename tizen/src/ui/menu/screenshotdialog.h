@@ -5,6 +5,7 @@
  *
  * Contact:
  * Munkyu Im <munkyu.im@samsung.com>
+ * GiWoong Kim <giwoong.kim@samsung.com>
  * Sangho Park <sangho1206.park@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
@@ -34,13 +35,13 @@
 
 class MainWindow;
 
-class Screenshot : public QDialog
+class ScreenShotDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit Screenshot(QWidget *parent, const QPixmap &screenshot);
-    ~Screenshot();
+    explicit ScreenShotDialog(QWidget *parent, const QPixmap &screenshot);
+    ~ScreenShotDialog();
 
     void setStatusBar(qreal xx, qreal yy);
     int getSliderLevel();

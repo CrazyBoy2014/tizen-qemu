@@ -5,6 +5,7 @@
  *
  * Contact:
  * Munkyu Im <munkyu.im@samsung.com>
+ * GiWoong Kim <giwoong.kim@samsung.com>
  * Sangho Park <sangho1206.park@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
@@ -29,11 +30,11 @@
 
 #include <qtoolbutton.h>
 
-#include "screenshot.h"
+#include "screenshotdialog.h"
 #include "screenshotview.h"
 #include "mainwindow.h"
 
-Screenshot::Screenshot(QWidget *parent, const QPixmap &pixmap) :
+ScreenShotDialog::ScreenShotDialog(QWidget *parent, const QPixmap &pixmap) :
     QDialog(parent), screenshotPixmap(pixmap)
 {
     this->win = (MainWindow *)parent;
@@ -60,7 +61,7 @@ Screenshot::Screenshot(QWidget *parent, const QPixmap &pixmap) :
     resize(win->uiInfo->getMainSize());
 }
 
-void Screenshot::slotCopy()
+void ScreenShotDialog::slotCopy()
 {
     qDebug("copy to clipboard");
 
@@ -70,12 +71,12 @@ void Screenshot::slotCopy()
     clipboard->setPixmap(pixmap);
 }
 
-QString Screenshot::getRatio()
+QString ScreenShotDialog::getRatio()
 {
     return ratioStr;
 }
 
-void Screenshot::setRatio(int level)
+void ScreenShotDialog::setRatio(int level)
 {
     switch (level) {
     case 0:
@@ -100,7 +101,7 @@ void Screenshot::setRatio(int level)
     ratioStr = QString::number(ratio * 100).append("%");
 }
 
-void Screenshot::slotScaleChanged(int level)
+void ScreenShotDialog::slotScaleChanged(int level)
 {
     qDebug("scale changed: %d", level);
 
@@ -115,12 +116,12 @@ void Screenshot::slotScaleChanged(int level)
     updateStatusBar();
 }
 
-int Screenshot::getSliderLevel()
+int ScreenShotDialog::getSliderLevel()
 {
     return sliderLevel;
 }
 
-void Screenshot::slotRefresh(const QPixmap &pixmap)
+void ScreenShotDialog::slotRefresh(const QPixmap &pixmap)
 {
     qDebug("refresh");
 
@@ -139,7 +140,7 @@ void Screenshot::slotRefresh(const QPixmap &pixmap)
     slider->setToolTip(ratioStr);
 }
 
-void Screenshot::setStatusBar(qreal xx, qreal yy)
+void ScreenShotDialog::setStatusBar(qreal xx, qreal yy)
 {
     posX = QString::number(xx);
     posY = QString::number(yy);
@@ -147,7 +148,7 @@ void Screenshot::setStatusBar(qreal xx, qreal yy)
     updateStatusBar();
 }
 
-void Screenshot::updateStatusBar()
+void ScreenShotDialog::updateStatusBar()
 {
     statusBar->showMessage("x: " + posX + ", y:" + posY +
         " (" + QString::number(screenshotPixmap.width()) +
@@ -155,7 +156,7 @@ void Screenshot::updateStatusBar()
         ", " + qPrintable(getRatio()) + ")");
 }
 
-bool Screenshot::slotSave()
+bool ScreenShotDialog::slotSave()
 {
     qDebug("save");
 
@@ -179,12 +180,12 @@ bool Screenshot::slotSave()
     return true;
 }
 
-int Screenshot::getRotateAngle()
+int ScreenShotDialog::getRotateAngle()
 {
     return win->uiInfo->getMainFormDisplayType()->getAngle();
 }
 
-void Screenshot::createItems()
+void ScreenShotDialog::createItems()
 {
     statusBar = new QStatusBar(this);
     toolbar = new QToolBar(this);
@@ -221,7 +222,7 @@ void Screenshot::createItems()
         win->getPopupMenu(), SLOT(slotRequestScreenshot()));
 }
 
-void Screenshot::setImage()
+void ScreenShotDialog::setImage()
 {
     scene = new QGraphicsScene(this);
 
@@ -232,7 +233,7 @@ void Screenshot::setImage()
     screenshotPixmap = screenshotPixmap.transformed(rm);
     scene->addPixmap(screenshotPixmap);
 
-    view = new ScreenshotView(scene, this);
+    view = new ScreenShotView(scene, this);
     ratioStr = "100%";
     view->setScene(scene);
     view->setMouseTracking(true);
@@ -244,7 +245,7 @@ void Screenshot::setImage()
     view->horizontalScrollBar()->setValue(1);
 }
 
-void Screenshot::showEvent(QShowEvent *event)
+void ScreenShotDialog::showEvent(QShowEvent *event)
 {
     Q_UNUSED(event)
 
@@ -253,7 +254,7 @@ void Screenshot::showEvent(QShowEvent *event)
         win->geometry().center().y() - (geometry().size().height() / 2));
 }
 
-Screenshot::~Screenshot()
+ScreenShotDialog::~ScreenShotDialog()
 {
     qDebug("destroy screenshot dialog");
 
