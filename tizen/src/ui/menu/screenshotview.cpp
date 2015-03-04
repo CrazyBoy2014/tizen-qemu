@@ -44,64 +44,10 @@ void ScreenShotView::mouseMoveEvent(QMouseEvent *event)
 {
     ScreenShotDialog *screenshot = (ScreenShotDialog *)parent();
 
-    int max_x;
-    int max_y;
-
-    // TODO: radian
-    QPointF fixedPos = mapToScene(event->pos());
-    int sliderLevel = screenshot->getSliderLevel();
-
-    switch (screenshot->getDisplayAngle()) {
-    case 90:
-    case 270:
-        max_x = screenshot->getShotData().size().height();
-        max_y = screenshot->getShotData().size().width();
-        break;
-    case 0:
-    case 180:
-    default:
-        max_x = screenshot->getShotData().size().width();
-        max_y = screenshot->getShotData().size().height();
-        break;
-    }
-
-    int x;
-    int y;
-    float expo = 0;
-    switch (sliderLevel) {
-    case 0:
-        expo = 3;
-        break;
-    case 1:
-        expo = 2;
-        break;
-    case 2:
-        expo = 1;
-        break;
-    case 3:
-        expo = 0;
-        break;
-    case 4:
-        expo = -1;
-        break;
-    case 5:
-        expo = -2;
-        break;
-    default:
-        break;
-    }
-
-    x = (int)(fixedPos.x() * pow(2, expo));
-    y = (int)(fixedPos.y() * pow(2, expo));
-    if (x > max_x) {
-        x = max_x;
-    }
-    if (y > max_y) {
-        y = max_y;
-    }
-
-    if (scene()->sceneRect().contains(fixedPos)) {
-        screenshot->updateMousePosition(x, y);
+    QPointF shotPos = mapToScene(event->pos());
+    if (scene()->sceneRect().contains(shotPos)) {
+        screenshot->updateMousePosition(
+            shotPos.toPoint() / screenshot->getRatio());
     }
 }
 
