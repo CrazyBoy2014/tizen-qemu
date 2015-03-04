@@ -70,6 +70,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
 {
     MenuItem *item = NULL;
+    KeyboardShortcut *keyboardShortcut = parent->getKeyboardShortcut();
 
     for (int i = 0; i < list.count(); i++) {
         item = list.at(i);
@@ -133,6 +134,15 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
         default:
             qWarning("unknown menu item type : %d", item->getType());
         }
+
+        QMap<QString, QString> shortcutMap = item->getShortcutMap();
+        if (!shortcutMap.isEmpty()) {
+            QMap<QString, QString>::iterator iter;
+            for (iter = shortcutMap.begin(); iter != shortcutMap.end(); iter++) {
+                keyboardShortcut->setKeyboardShortcutContextMenu(item,
+                                                        iter.key(), iter.value());
+            }
+        }
     }
 }
 
@@ -193,7 +203,7 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
         QString menuName = item->getName();
         switchMenu = menu->addMenu(
             QIcon(QPixmap(":/icons/rotate.png")), menuName.isEmpty() ? "Switch" : menuName);
-        QActionGroup *switchGroup = new QActionGroup(this);
+        switchGroup = new QActionGroup(this);
         switchMapper = new QSignalMapper(this);
         connect(switchMapper, SIGNAL(mapped(int)), this, SLOT(slotSwitch(int)));
 
@@ -226,7 +236,7 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
         QString menuName = item->getName();
         scaleMenu = menu->addMenu(
             QIcon(QPixmap(":/icons/scale.png")), menuName.isEmpty() ? "Scale" : menuName);
-        QActionGroup *scaleGroup = new QActionGroup(this);
+        scaleGroup = new QActionGroup(this);
         scaleMapper = new QSignalMapper(this);
         connect(scaleMapper, SIGNAL(mapped(int)), this, SLOT(slotScale(int)));
 
@@ -267,7 +277,7 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
     if (conFormList.isEmpty() == false) {
         QString menuName = item->getName();
         controllerMenu = menu->addMenu(menuName.isEmpty() ? "Controller" : menuName);
-        QActionGroup *controllerGroup = new QActionGroup(this);
+        controllerGroup = new QActionGroup(this);
         controllerMapper = new QSignalMapper(this);
         connect(controllerMapper, SIGNAL(mapped(int)), this,
             SLOT(slotController(int)));
@@ -300,14 +310,14 @@ void ContextMenu::createHostKeyboardItem(QMenu *menu, MenuItem *item)
     QString menuName = item->getName();
     QMenu *keyboardMenu = menu->addMenu(QIcon(QPixmap(":/icons/host_keyboard.png")),
         menuName.isEmpty() ? "Host keyboard" : menuName);
-    QActionGroup *keyboardGroup = new QActionGroup(this);
+    keyboardGroup = new QActionGroup(this);
 
-    QAction *action = keyboardMenu->addAction("On");
+    QAction *action = keyboardMenu->addAction(KEYBOARD_ON);
     action->setActionGroup(keyboardGroup);
     action->setCheckable(true);
     connect(action, SIGNAL(toggled(bool)), this, SLOT(slotHostKeyboard(bool)));
 
-    action = keyboardMenu->addAction("Off");
+    action = keyboardMenu->addAction(KEYBOARD_OFF);
     action->setActionGroup(keyboardGroup);
     action->setCheckable(true);
     action->setChecked(true);
@@ -451,6 +461,11 @@ void ContextMenu::slotSwitch(int index)
     qDebug("switch : %d", index);
 
     parent->switchForm(index);
+
+    /* reset HwKey shortcut */
+    KeyboardShortcut *keyboardShortcut = parent->getKeyboardShortcut();
+    keyboardShortcut->removeHwKeyShortcut();
+    keyboardShortcut->setKeyboardShortcutHwKey();
 }
 
 void ContextMenu::slotScale(int scale)
@@ -800,6 +815,11 @@ QSignalMapper *ContextMenu::getScaleMapper()
 QSignalMapper *ContextMenu::getControllerMapper()
 {
     return controllerMapper;
+}
+
+QAction *ContextMenu::getActionTopMost()
+{
+    return actionTopMost;
 }
 
 ContextMenu::~ContextMenu()

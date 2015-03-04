@@ -104,6 +104,7 @@ HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
     QRect keyRegion;
     int keycode = 0;
     QString keyTooptip;
+    QString keySequence;
 
     /* attribute */
     QString keyName = xml.attributes().value(NAME_ATTR_KEYWORD).toString();
@@ -123,13 +124,16 @@ HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
             } else if (xml.name() == "tooltip") {
                 /* tooltip */
                 keyTooptip = xml.readElementText();
+            } else if (xml.name() == "shortcut") {
+                /* shortcut */
+                keySequence = xml.readElementText();
             }
         }
 
         token = xml.readNext();
     }
 
-    return new HardwareKey(keyName, keycode, keyRegion, keyTooptip);
+    return new HardwareKey(keyName, keycode, keyRegion, keyTooptip, keySequence);
 }
 
 int XmlLayoutParser::parseKeyList(

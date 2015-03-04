@@ -43,6 +43,7 @@ class DockingConView : public QGraphicsView
 public:
     DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
     ~DockingConView();
+    QList<HardwareKey *> getKeyList();
 
 protected:
     void resizeEvent(QResizeEvent *event);
@@ -60,6 +61,7 @@ private:
     DockingController *parent;
     SkinBezelItem *bezelItem;
     QRubberBand *rubberBand;
+    QList<HardwareKey *> keyList;
 };
 
 #endif // DOCKINGCONVIEW_H
