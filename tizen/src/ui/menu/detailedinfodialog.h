@@ -33,6 +33,8 @@
 #include <QtWidgets>
 #include <QDialog>
 
+#include "keyboardshortcut.h"
+
 class DetailedInfoDialog : public QDialog
 {
     Q_OBJECT
@@ -40,6 +42,11 @@ class DetailedInfoDialog : public QDialog
 public:
     explicit DetailedInfoDialog(QWidget *parent = 0);
     ~DetailedInfoDialog();
+
+    QTableWidget *getShortcutInfoTable();
+    void setShortcutInfoTable(QMap<QString, QString> map);
+    void setDataTable(QTableWidget* table, QString key, QString value, int index);
+    void removeDataTable(QTableWidget* table, int startIndex, int lastIndex);
 
 protected:
     void showEvent(QShowEvent *event);
@@ -51,7 +58,8 @@ private:
     QStringList getImagePathList();
     QVBoxLayout *baseLayout;
     QHBoxLayout *upsideLayout;
-    QTableWidget *infoTable;
+    QTableWidget *vmInfoTable;
+    QTableWidget *shortcutInfoTable;
     QTableWidgetItem *item;
     QHBoxLayout *downsideLayout;
     QPushButton *okBtn;

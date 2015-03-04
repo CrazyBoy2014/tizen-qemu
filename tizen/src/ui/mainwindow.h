@@ -43,6 +43,7 @@
 #include "uiinformation.h"
 #include "dockingcontroller.h"
 #include "floatingcontroller.h"
+#include "keyboardshortcut.h"
 
 extern "C" {
 #include "skin/maruskin_operation.h"
@@ -75,6 +76,7 @@ public:
 
     UIState *getUIState(void);
     ContextMenu *getPopupMenu();
+    KeyboardShortcut *getKeyboardShortcut();
     QLabel *getScreenWidget();
     void switchForm(int angle);
     void scaleForm(int scale);
@@ -112,6 +114,7 @@ private:
     ContextMenu *popupMenu;
     QThread *swapperThread;
     DisplaySwapper *swapper;
+    KeyboardShortcut *keyboardShortcut;
 
     void (*captureRequestHandler)(void *data);
     void *captureRequestData;

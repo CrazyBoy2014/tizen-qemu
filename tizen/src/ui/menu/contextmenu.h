@@ -38,6 +38,7 @@
 #include "aboutdialog.h"
 #include "screenshotdialog.h"
 #include "menu/menuitem.h"
+#include "keyboardshortcut.h"
 
 class MainWindow;
 
@@ -48,6 +49,8 @@ extern "C" {
 }
 
 #define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */
+#define KEYBOARD_ON "On"
+#define KEYBOARD_OFF "Off"
 
 class ContextMenu : public QMenu
 {
@@ -61,6 +64,13 @@ public:
     QSignalMapper *getScaleMapper();
     QSignalMapper *getControllerMapper();
 
+    QActionGroup *scaleGroup;
+    QActionGroup *keyboardGroup;
+    QActionGroup *controllerGroup;
+    QActionGroup *switchGroup;
+
+    QAction *getActionTopMost();
+    DetailedInfoDialog *getInfoDialog();
     ScreenShotDialog *screenshotDialog;
 
 signals:
