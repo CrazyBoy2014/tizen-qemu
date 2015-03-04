@@ -134,6 +134,10 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
         screenWidget = w;
     }
 
+    /* set HwKey shortcut */
+    keyboardShortcut = new KeyboardShortcut(this);
+    keyboardShortcut->setKeyboardShortcutHwKey();
+
     /* popup menu */
     popupMenu = new ContextMenu(this);
 
@@ -269,6 +273,9 @@ void MainWindow::openController(int index, int dockPos)
      * So, we need an additional updating for display. */
     display->update();
 
+    /* set controller shortcut */
+    keyboardShortcut->setKeyboardShortcutController();
+
 #ifdef CONFIG_LINUX
     popupMenu->slotTopMost(getUIState()->isOnTop());
 #endif
@@ -300,6 +307,9 @@ void MainWindow::closeController()
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
      * So, we need an additional updating for display. */
     display->update();
+
+    /* remove controller shortcut */
+    keyboardShortcut->removeControllerShortcut();
 }
 
 void MainWindow::resizeEvent(QResizeEvent *event)
@@ -390,6 +400,11 @@ void MainWindow::processCaptured(bool captured, void *pixels,
 void MainWindow::setTopMost(bool on)
 {
     popupMenu->slotTopMost(on);
+}
+
+KeyboardShortcut *MainWindow::getKeyboardShortcut()
+{
+    return keyboardShortcut;
 }
 
 MainWindow::~MainWindow()

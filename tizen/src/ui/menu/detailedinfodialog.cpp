@@ -52,102 +52,93 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     upsideLayout->setMargin(0);
     upsideLayout->setSpacing(0);
 
-    /* VM information table */
-    infoTable = new QTableWidget(this);
-    infoTable->setRowCount(11);
-    infoTable->setColumnCount(2);
-    infoTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    infoTable->setAlternatingRowColors(true);
+    /* tab */
+    QTabWidget *tabWidget = new QTabWidget(this);
+    QWidget *vmInfo = new QWidget;
+    QWidget *shortcutInfo = new QWidget;
+    tabWidget->addTab(vmInfo, tr("VM Info"));
+    tabWidget->addTab(shortcutInfo, tr("Shortcut Info"));
 
-    infoTable->verticalHeader()->hide();
-    infoTable->resizeRowsToContents();
-    infoTable->horizontalHeader()->setStretchLastSection(true);
-    infoTable->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    /* VM information table */
+    vmInfoTable = new QTableWidget(vmInfo);
+    vmInfoTable->setColumnCount(2);
+    vmInfoTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    vmInfoTable->setAlternatingRowColors(true);
+
+    vmInfoTable->verticalHeader()->hide();
+    vmInfoTable->resizeRowsToContents();
+    vmInfoTable->horizontalHeader()->setStretchLastSection(true);
+    vmInfoTable->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 
     QStringList header;
     header << "Feature" << "Value";
-    infoTable->setHorizontalHeaderLabels(header);
+    vmInfoTable->setHorizontalHeaderLabels(header);
 
     /* table items */
     int index = 0;
-    item = new QTableWidgetItem("VM Name");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem(win->uiInfo->vmName);
-    infoTable->setItem(index++, 1, item);
-
-    item = new QTableWidgetItem("Skin Name");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem(win->uiInfo->skinName);
-    infoTable->setItem(index++, 1, item);
-
-    item = new QTableWidgetItem("CPU");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem("x86");
-    infoTable->setItem(index++, 1, item);
-
-    item = new QTableWidgetItem("Ram Size");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem(QString(get_emul_ram_size()) + " MB");
-    infoTable->setItem(index++, 1, item);
-
-    item = new QTableWidgetItem("Display Resolution");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem(QString::number(win->uiInfo->resolution.width())
-        + "x" + QString::number(win->uiInfo->resolution.height()));
-    infoTable->setItem(index++, 1, item);
-
+    setDataTable(vmInfoTable, "VM Name", win->uiInfo->vmName, index++);
+    setDataTable(vmInfoTable, "Skin Name", win->uiInfo->skinName, index++);
+    setDataTable(vmInfoTable, "CPU", "x86", index++);
+    setDataTable(vmInfoTable, "Ram Size", QString(get_emul_ram_size()) + " MB", index++);
+    setDataTable(vmInfoTable, "Display Resolution",
+                                        QString::number(win->uiInfo->resolution.width()) + "x" +
+                                        QString::number(win->uiInfo->resolution.height()), index++);
 #if 0
-    item = new QTableWidgetItem("Display Density");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem("0"); // TODO:
-    infoTable->setItem(index++, 1, item);
+    setDataTable(vmInfoTable, "Display Density", "0"/* TODO: */, index++);
 #endif
 
-    item = new QTableWidgetItem("File Sharing Path");
-    infoTable->setItem(index, 0, item);
     QString sharingPath(get_emul_file_sharing_path());
-    item = new QTableWidgetItem((sharingPath.isEmpty()) ? "None" : sharingPath);
-    infoTable->setItem(index++, 1, item);
-
-    item = new QTableWidgetItem("CPU Virtualization");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem((get_emul_cpu_accel()) ? "Enabled" : "Disabled");
-    infoTable->setItem(index++, 1, item);
-
-    item = new QTableWidgetItem("GPU Virtualization");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem((get_emul_gpu_accel()) ? "Enabled" : "Disabled");
-    infoTable->setItem(index++, 1, item);
+    setDataTable(vmInfoTable, "File Sharing Path", (sharingPath.isEmpty()) ? "None" : sharingPath, index++);
+    setDataTable(vmInfoTable, "CPU Virtualization", (get_emul_cpu_accel()) ? "Enabled" : "Disabled", index++);
+    setDataTable(vmInfoTable, "GPU Virtualization", (get_emul_gpu_accel()) ? "Enabled" : "Disabled", index++);
 
     for (int i = 0; i < imagePathList.size(); i++) {
-        item = new QTableWidgetItem("Image Path " + QString::number(i + 1));
-        infoTable->setItem(index, 0, item);
-        item = new QTableWidgetItem(imagePathList[i]);
+        setDataTable(vmInfoTable, "Image Path " + QString::number(i + 1),
+                        imagePathList[i], index++);
+
         item->setToolTip(imagePathList[i]);
-        infoTable->setItem(index++, 1, item);
     }
-    item = new QTableWidgetItem("Log Path");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem(get_log_path());
+    setDataTable(vmInfoTable, "Log Path", get_log_path(), index++);
     item->setToolTip(get_log_path());
-    infoTable->setItem(index++, 1, item);
 
     /* temp */
-    item = new QTableWidgetItem("Logging Telnet Port");
-    infoTable->setItem(index, 0, item);
-    item = new QTableWidgetItem(QString::number(get_emul_serial_port()));
-    infoTable->setItem(index++, 1, item);
+    setDataTable(vmInfoTable, "Logging Telnet Port", QString::number(get_emul_serial_port()), index++);
 
     /* add double click event listener */
-    connect(infoTable, SIGNAL(cellDoubleClicked(int, int)), this, SLOT(slotDoubleClicked(int, int)));
+    connect(vmInfoTable, SIGNAL(cellDoubleClicked(int, int)), this, SLOT(slotDoubleClicked(int, int)));
 
-    int tableHeight = infoTable->horizontalHeader()->height();
-    for (int i = 0; i < infoTable->rowCount(); i++) {
-            tableHeight += infoTable->rowHeight(i);
+    int tableHeight = vmInfoTable->horizontalHeader()->height();
+    for (int i = 0; i < vmInfoTable->rowCount(); i++) {
+            tableHeight += vmInfoTable->rowHeight(i);
     }
-    infoTable->setMinimumWidth(200);
-    infoTable->setMinimumHeight(tableHeight + 2/*border*/);
-    upsideLayout->addWidget(infoTable);
+    vmInfoTable->setMinimumWidth(200);
+    vmInfoTable->setMinimumHeight(tableHeight + 2/*border*/);
+
+    /* shortcut info table */
+    shortcutInfoTable = new QTableWidget(shortcutInfo);
+    shortcutInfoTable->setColumnCount(2);
+    shortcutInfoTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    shortcutInfoTable->setAlternatingRowColors(true);
+
+    shortcutInfoTable->verticalHeader()->hide();
+    shortcutInfoTable->horizontalHeader()->setStretchLastSection(true);
+    shortcutInfoTable->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    shortcutInfoTable->setMinimumHeight(tableHeight + 2);
+
+    header.clear();
+    header << "Function" << "Key sequence";
+    shortcutInfoTable->setHorizontalHeaderLabels(header);
+
+    tabWidget->setMinimumWidth(vmInfoTable->width() + 60);
+    tabWidget->setMinimumHeight(vmInfoTable->height() + 30);
+
+    /* insert shortcut info */
+    KeyboardShortcut *keyboardShortcut = win->getKeyboardShortcut();
+    setShortcutInfoTable(keyboardShortcut->getPopupMenuShortcutMap());
+    setShortcutInfoTable(keyboardShortcut->getHwKeyShortcutMap());
+    setShortcutInfoTable(keyboardShortcut->getControllerShortcutMap());
+
+    upsideLayout->addWidget(tabWidget);
 
     baseLayout->addLayout(upsideLayout);
 
@@ -161,6 +152,32 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     downsideLayout->addWidget(okBtn);
 
     baseLayout->addLayout(downsideLayout);
+}
+
+void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map)
+{
+    int row = shortcutInfoTable->rowCount();
+    QMap<QString, QString>::const_iterator mapIter = map.constBegin();
+    while (mapIter != map.constEnd()) {
+        setDataTable(shortcutInfoTable, mapIter.key(), mapIter.value(), row++);
+        ++mapIter;
+    }
+}
+
+void DetailedInfoDialog::setDataTable(QTableWidget* table, QString key, QString value, int index)
+{
+    table->insertRow(index);
+    item = new QTableWidgetItem(key);
+    table->setItem(index, 0, item);
+    item = new QTableWidgetItem(value);
+    table->setItem(index, 1, item);
+}
+
+void DetailedInfoDialog::removeDataTable(QTableWidget* table, int startIndex, int lastIndex)
+{
+    for (int cnt = startIndex; cnt < lastIndex; cnt++) {
+        table->removeRow(startIndex);
+    }
 }
 
 QStringList DetailedInfoDialog::getImagePathList()
@@ -188,12 +205,12 @@ void DetailedInfoDialog::slotDoubleClicked(int nRow, int nCol)
     if (nCol == 0)
         return;
 
-    item = infoTable->item(nRow, 0);
+    item = vmInfoTable->item(nRow, 0);
     if (item->text().compare("File Sharing Path", Qt::CaseInsensitive) == 0 ||
-            item->text().compare("Image Path", Qt::CaseInsensitive) == 0 ||
+            item->text().startsWith("Image Path") == true ||
             item->text().compare("Log Path", Qt::CaseInsensitive) == 0) {
         /* get path name */
-        item = infoTable->item(nRow, nCol);
+        item = vmInfoTable->item(nRow, nCol);
         if (item->text().compare("None", Qt::CaseInsensitive) == 0 ||
                 item->text().compare("", Qt::CaseInsensitive) == 0) {
             /* ignore this event */
@@ -226,13 +243,24 @@ void DetailedInfoDialog::showEvent(QShowEvent *event)
         win->geometry().center().y() - (geometry().size().height() / 2));
 }
 
+QTableWidget *DetailedInfoDialog::getShortcutInfoTable()
+{
+    return shortcutInfoTable;
+}
+
 DetailedInfoDialog::~DetailedInfoDialog()
 {
     qDebug("destroy detailed info dialog");
 
-    for (int i = 0; i < infoTable->rowCount(); i++) {
-        for (int j = 0; j < infoTable->columnCount(); j++) {
-            delete infoTable->item(i, j);
+    for (int i = 0; i < vmInfoTable->rowCount(); i++) {
+        for (int j = 0; j < vmInfoTable->columnCount(); j++) {
+            delete vmInfoTable->item(i, j);
+        }
+    }
+
+    for (int i = 0; i < shortcutInfoTable->rowCount(); i++) {
+        for (int j = 0; j < shortcutInfoTable->columnCount(); j++) {
+            delete shortcutInfoTable->item(i, j);
         }
     }
 }
