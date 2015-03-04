@@ -714,6 +714,10 @@ void ContextMenu::slotShowScreenshot(const QPixmap &screenshot)
 
     screenshotDialog->slotRefresh(screenshot);
     screenshotDialog->show();
+
+#ifdef CONFIG_LINUX
+    slotTopMost(parent->getUIState()->isOnTop());
+#endif
 }
 
 void ContextMenu::slotHostKeyboard(bool on)
