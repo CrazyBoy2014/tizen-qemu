@@ -14,6 +14,7 @@
                     <region left="372" top="116" width="12" height="80"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
+                    <shortcut>F3</shortcut>
                 </key>
             </keyList>
         </form>
@@ -29,6 +30,7 @@
                     <region left="116" top="0" width="80" height="12"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
+                    <shortcut>F3</shortcut>
                 </key>
             </keyList>
         </form>
@@ -44,6 +46,7 @@
                     <region left="0" top="244" width="12" height="80"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
+                    <shortcut>F3</shortcut>
                 </key>
             </keyList>
         </form>
@@ -59,6 +62,7 @@
                     <region left="244" top="372" width="80" height="12"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
+                    <shortcut>F3</shortcut>
                 </key>
             </keyList>
         </form>
@@ -73,8 +77,8 @@
             <shortcut>Ctrl+F2</shortcut>
         </onTopItem>
         <switchItem name="Rotate">
-            <shortcut property="prev">Ctrl+Num7</shortcut>
-            <shortcut property="next">Ctrl+Num9</shortcut>
+            <shortcut property="prev">Ctrl+Num+7</shortcut>
+            <shortcut property="next">Ctrl+Num+9</shortcut>
         </switchItem>
         <separator/>
         <advancedItem>

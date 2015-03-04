@@ -57,7 +57,7 @@ void DockingConView::createItems(ControllerForm *conForm)
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    QList<HardwareKey *> keyList = conForm->keyList;
+    keyList = conForm->keyList;
 
     HardwareKey *hwKey = NULL;
     for (int i = 0; i < keyList.count(); i++) {
@@ -138,6 +138,11 @@ void DockingConView::mouseMoveEvent(QMouseEvent *event)
         rubberBand->setGeometry(
             QRect(rubberPos + (event->globalPos() - grabPos), size()));
     }
+}
+
+QList<HardwareKey *> DockingConView::getKeyList()
+{
+    return keyList;
 }
 
 DockingConView::~DockingConView()

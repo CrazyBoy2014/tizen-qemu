@@ -35,13 +35,14 @@
 class HardwareKey
 {
 public:
-    HardwareKey(QString name, int keycode, QRect region, QString tooltip);
+    HardwareKey(QString name, int keycode, QRect region, QString tooltip, QString keySequence);
     ~HardwareKey();
 
     QString name;
     int keycode;
     QRect region;
     QString tooltip;
+    QString keySequence;
 };
 
 #endif // HARDWAREKEY_H
