@@ -59,7 +59,7 @@ void FloatingConView::createItems(ControllerForm *conForm)
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    QList<HardwareKey *> keyList = conForm->keyList;
+    keyList = conForm->keyList;
 
     HardwareKey *hwKey = NULL;
     for (int i = 0; i < keyList.count(); i++) {
@@ -215,6 +215,11 @@ void FloatingConView::mouseMoveEvent(QMouseEvent *event)
 
         parent->move(conPos + (event->globalPos() - grabPos));
     }
+}
+
+QList<HardwareKey *> FloatingConView::getKeyList()
+{
+    return keyList;
 }
 
 FloatingConView::~FloatingConView()

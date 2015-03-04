@@ -43,6 +43,7 @@ class FloatingConView : public QGraphicsView
 public:
     FloatingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
     ~FloatingConView();
+    QList<HardwareKey *> getKeyList();
 
 protected:
     void resizeEvent(QResizeEvent *event);
@@ -61,6 +62,7 @@ private:
     FloatingController *parent;
     SkinBezelItem *bezelItem;
     QRubberBand *rubberBand;
+    QList<HardwareKey *> keyList;
 };
 
 #endif // FLOATINGCONVIEW_H
