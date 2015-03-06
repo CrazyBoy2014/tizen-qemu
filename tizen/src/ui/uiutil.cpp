@@ -51,7 +51,7 @@ void UIUtil::setTopMost(QWidget *widget, bool on)
     HWND hWndInsertAfter = ((on == true) ? HWND_TOPMOST : HWND_NOTOPMOST);
     SetWindowPos(hWnd, hWndInsertAfter, widget->pos().x(), widget->pos().y(), 0, 0, SWP_NOSIZE);
 #elif defined(CONFIG_LINUX)
-    Display* display = XOpenDisplay(NULL);
+    Display *display = XOpenDisplay(NULL);
     if (display == NULL) {
         qDebug("Error: XOpenDisplay() Failed. Always on top failed.");
         return;

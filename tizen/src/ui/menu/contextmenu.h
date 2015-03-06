@@ -105,7 +105,7 @@ protected:
 private:
     QAction *addGeneralAction(QMenu *menu,
         const QIcon &icon, const QString &text, const char *slot);
-    void showPopup(QString msg);
+    QMessageBox *showMsgBox(int iconType, const QString &text, int buttons = 0);
 
     MainWindow *parent;
     QString vmName;
