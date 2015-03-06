@@ -1,3 +1,10 @@
+* 2.0.18
+- shortcut: added keyboard shortcut
+- VIGS: add new plane for cursor support
+- configure: improve configure for libav, vaapi and dxva2.
+- Direct Rendering: New feature added
+- display: added maru_display_processing
+== SungMin Ha <sungmin82.ha@samsung.com> 2015-03-06
 * 2.0.17
 - remote: added required package libgstreamer-vaapi1.0-dev
 == Alice Liu <alice.liu@intel.com> 2015-01-18
