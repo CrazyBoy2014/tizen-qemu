@@ -44,11 +44,10 @@ public:
     ~ScreenShotDialog();
 
     int getDisplayAngle();
+    float getRatio();
     QString getRatioInfo();
     QPixmap &getShotData();
-    int getSliderLevel();
-    void updateMousePosition(int xx, int yy);
-    void updateStatusBar();
+    void updateMousePosition(const QPoint &pos);
 
 public slots:
     bool slotSave();
@@ -60,13 +59,17 @@ protected:
 
 private:
     void createItems(QGridLayout *layout);
+    int getSliderLevel();
     void updateRatio(int level);
     void updateScreenShot(QPixmap &shotData);
+    void updateStatusBar();
 
     MainWindow *win;
     QGridLayout *dialogLayout;
     QGraphicsScene *scene;
     QGraphicsView *view;
+
+    QList<float> ratioList;
 
     /* state */
     QPixmap shotData; /* framebuffer */

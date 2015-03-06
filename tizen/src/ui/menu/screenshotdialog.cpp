@@ -41,6 +41,14 @@ ScreenShotDialog::ScreenShotDialog(QWidget *parent) :
     this->ratio = 1;
     this->posX = "0";
     this->posY = "0";
+    this->ratioList <<
+        0.25 <<
+        0.5 <<
+        0.75 <<
+        1.0 <<
+        2.0 <<
+        3.0 <<
+        4.0;
 
     setWindowTitle("Screen Shot - " + win->uiInfo->vmName +
         " : " + QString::number(get_device_serial_number()));
@@ -95,9 +103,9 @@ void ScreenShotDialog::createItems(QGridLayout *layout)
     slider = new QSlider(Qt::Horizontal, this);
     slider->setFixedWidth(100);
     slider->setTickPosition(QSlider::TicksAbove);
-    slider->setRange(0, 5);
+    slider->setRange(0, ratioList.count() - 1);
 
-    slider->setValue(3); /* default */
+    slider->setValue((ratioList.count() - 1) / 2 ); /* default */
     updateRatio(getSliderLevel());
 
     connect(slider, SIGNAL(valueChanged(int)), this, SLOT(slotSliderChanged(int)));
@@ -120,9 +128,14 @@ int ScreenShotDialog::getDisplayAngle()
     return win->uiInfo->getMainFormDisplayType()->getAngle();
 }
 
+float ScreenShotDialog::getRatio()
+{
+    return ratio;
+}
+
 QString ScreenShotDialog::getRatioInfo()
 {
-    return QString::number(ratio * 100).append("%");
+    return QString::number(getRatio() * 100).append("%");
 }
 
 QPixmap &ScreenShotDialog::getShotData()
@@ -194,32 +207,14 @@ void ScreenShotDialog::slotSliderChanged(int level)
 
     /* draw a screenshot */
     updateScreenShot(shotData);
-
-    updateStatusBar();
 }
 
 void ScreenShotDialog::updateRatio(int level)
 {
-    // TODO: enum
-    switch (level) {
-    case 0:
-        ratio = 0.125;
-        break;
-    case 1:
-        ratio = 0.25;
-        break;
-    case 2:
-        ratio = 0.50;
-        break;
-    case 3:
-        ratio = 1;
-        break;
-    case 4:
-        ratio = 2;
-        break;
-    case 5:
-        ratio = 4;
-        break;
+    ratio = ratioList.at(level);
+    if (ratio <= 0) {
+        qWarning() << "invalid screenshot ratio :" << ratio;
+        return;
     }
 
     slider->setToolTip(getRatioInfo());
@@ -239,12 +234,14 @@ void ScreenShotDialog::updateScreenShot(QPixmap &shotData)
     /* update */
     scene->setSceneRect(0, 0, shotImage.width(), shotImage.height());
     scene->addPixmap(shotImage);
+
+    updateStatusBar();
 }
 
-void ScreenShotDialog::updateMousePosition(int xx, int yy)
+void ScreenShotDialog::updateMousePosition(const QPoint &pos)
 {
-    posX = QString::number(xx);
-    posY = QString::number(yy);
+    posX = QString::number(pos.x());
+    posY = QString::number(pos.y());
 
     updateStatusBar();
 }
@@ -253,8 +250,8 @@ void ScreenShotDialog::updateStatusBar()
 {
     if (statusBar != NULL) {
         statusBar->showMessage("x: " + posX + ", y:" + posY +
-            " (" + QString::number(shotData.width()) +
-            "x" + QString::number(shotData.height()) +
+            " (" + QString::number(scene->sceneRect().width() / getRatio()) +
+            "x" + QString::number(scene->sceneRect().height() / getRatio()) +
             ", " + getRatioInfo() + ")");
     }
 }
@@ -262,8 +259,6 @@ void ScreenShotDialog::updateStatusBar()
 void ScreenShotDialog::showEvent(QShowEvent *event)
 {
     Q_UNUSED(event)
-
-    updateStatusBar();
 
     // TODO:
     move(win->geometry().center().x(),
