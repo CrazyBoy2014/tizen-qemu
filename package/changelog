@@ -1,3 +1,6 @@
+* 2.0.18
+- shortcut: added keyboard shortcut
+== SungMin Ha <sungmin82.ha@samsung.com> 2015-03-06
 * 2.0.17
 - remote: added required package libgstreamer-vaapi1.0-dev
 == Alice Liu <alice.liu@intel.com> 2015-01-18
