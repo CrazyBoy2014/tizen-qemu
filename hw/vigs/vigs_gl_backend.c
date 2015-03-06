@@ -1800,9 +1800,10 @@ vigs_gl_backend_sort_planes(const struct vigs_plane *planes,
 {
     /*
      * Sort planes, only 2 of them now, don't bother...
+     * The 3rd plane is for HW cursor (should always be on top).
      */
 
-    assert(VIGS_MAX_PLANES == 2);
+    assert(VIGS_MAX_PLANES == 3);
 
     if (planes[0].z_pos <= planes[1].z_pos) {
         sorted_planes[0] = &planes[0];
@@ -1811,6 +1812,8 @@ vigs_gl_backend_sort_planes(const struct vigs_plane *planes,
         sorted_planes[0] = &planes[1];
         sorted_planes[1] = &planes[0];
     }
+
+    sorted_planes[2] = &planes[2];
 }
 
 /*
