@@ -195,13 +195,15 @@ public class EmulatorShmSkin extends EmulatorSkin {
 			dataFramebuffer.setPixels(0, 0,
 					sizeFramebuffer, arrayFramebuffer, 0);
 
-			display.asyncExec(new Runnable() {
-				@Override
-				public void run() {
-					imageFramebuffer.dispose();
-					imageFramebuffer = new Image(display, dataFramebuffer);
-				}
-			});
+			if (display.isDisposed() == false) {
+				display.asyncExec(new Runnable() {
+					@Override
+					public void run() {
+						imageFramebuffer.dispose();
+						imageFramebuffer = new Image(display, dataFramebuffer);
+					}
+				});
+			}
 		}
 
 		public void stopRequest() {

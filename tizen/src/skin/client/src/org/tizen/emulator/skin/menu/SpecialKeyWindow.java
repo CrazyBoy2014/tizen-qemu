@@ -231,7 +231,9 @@ public class SpecialKeyWindow extends SkinWindow {
 				logger.info("activate");
 
 				if (SwtUtil.isMacPlatform() == true) {
-					parent.moveAbove(shell);
+					if (parent.isDisposed() == false) {
+						parent.moveAbove(shell);
+					}
 				} else {
 					shell.getDisplay().asyncExec(new Runnable() {
 						@Override

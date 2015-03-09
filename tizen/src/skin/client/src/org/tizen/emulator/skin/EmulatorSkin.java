@@ -227,6 +227,21 @@ public class EmulatorSkin {
 		setColorVM(); /* generate a identity color */
 
 		this.keyWindowKeeper = new KeyWindowKeeper(this);
+
+		if (SwtUtil.isMacPlatform() == true) {
+			shell.getDisplay().addListener(SWT.Close, new Listener() {
+				@Override
+				public void handleEvent(Event e) {
+					if (pressedKeyEventList.size() == 1) {
+						KeyEventData data = pressedKeyEventList.get(0);
+						if (data.keycode == SWT.COMMAND && data.stateMask == 0) {
+							logger.info("COMMAND terminated!");
+							EmulatorSkinMain.terminateImmediately(-1);
+						}
+					}
+				}
+			});
+		}
 	}
 
 	public void setCommunicator(SocketCommunicator communicator) {
