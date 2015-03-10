@@ -1,6 +1,8 @@
 <RCC>
     <qresource prefix="/">
-        <file>about.png</file>
+        <file>images/tizen_sdk.png</file>
+        <file>images/display_off_guide.png</file>
+
         <file>icons/emulator_icon.ico</file>
         <file>icons/shell.png</file>
         <file>icons/about.png</file>
