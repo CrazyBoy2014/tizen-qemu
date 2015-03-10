@@ -2,7 +2,6 @@ EMUL_DIR=../emulator
 DIBS_X86_DIR=../x86
 DIBS_ARM_DIR=../arm
 DIBS_COMMON_DIR=../common
-DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)/tools/emulator/bin
 
 ifeq ($(CC),"")
 	@echo "cc does not exist"
@@ -57,6 +56,13 @@ util/check-net$(EXESUF): $(CHECK_NET_OBJS)
 	$(CC) $(CHECK_NET_OBJS) $(CHECK_NET_LDFLAGS) -o $@
 $(CHECK_NET_OBJS): %.o: %.c
 	$(CC) $< $(CHECK_NET_CFLAGS) -o $@
+
+# DIBS classpath for emulator-skin.jar
+ifdef CONFIG_WIN32
+DIBS_SWT_DIR=-Dclasspath.dibs=$(MSYS_ROOTDIR)/tools/emulator/bin
+else
+DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)/tools/emulator/bin
+endif
 
 # Building check-gl
 CHECK_GL_OBJS = util/check_gl.o util/check_gl_core.o
