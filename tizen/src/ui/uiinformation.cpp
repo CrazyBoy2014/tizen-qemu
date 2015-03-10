@@ -74,7 +74,17 @@ QSize UIInformation::getMainSize()
     MainForm *mainForm = getMainForm();
     if (mainForm == NULL) {
         qWarning("main form is null");
-        return QSize(0, 0);
+        return QSize(100, 100);
+    }
+
+    if (mainForm->skinImg[MainForm::normal].size() == QSize(0, 0)) {
+        qWarning("invalid normal image size");
+
+        if (mainForm->displayType->region.size() == QSize(0, 0)) {
+            return QSize(100, 100);
+        } else {
+            return mainForm->displayType->region.size() * uiState.getScaleFactor();
+        }
     }
 
     return mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
@@ -110,7 +120,7 @@ QRegion UIInformation::getMainRegion()
     MainForm *mainForm = getMainForm();
     if (mainForm == NULL) {
         qWarning("main form is null");
-        return QRegion(0, 0, 100, 100);
+        return QRegion(0, 0, 0, 0);
     }
 
     QImage *mainImage = &(mainForm->skinImg[MainForm::normal]);
