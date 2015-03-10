@@ -41,7 +41,7 @@ Description: Tizen x86 Emulator
 #Build-dependency: emulator-lib [ ubuntu-32 ]
 #Install-dependency: emulator-kernel-arm [ ubuntu-32 ]
 #Description: Tizen ARM Emulator
-
+#
 Package: emulator-qemu-x86
 OS: ubuntu-64
 Build-host-os: ubuntu-64
@@ -55,7 +55,7 @@ Description: Tizen x86 Emulator
 #Build-dependency: emulator-lib [ ubuntu-64 ]
 #Install-dependency: emulator-kernel-arm [ ubuntu-64 ]
 #Description: Tizen ARM Emulator
-
+#
 Package: emulator-qemu-x86
 OS: windows-32, windows-64
 Build-host-os: windows-32
@@ -69,7 +69,7 @@ Description: Tizen x86 Emulator
 #Build-dependency: emulator-lib-dev [ windows-32 ], emulator-lib [ windows-32 ]
 #Install-dependency: emulator-kernel-arm [ windows-32 ]
 #Description: Tizen ARM Emulator
-
+#
 Package: emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
@@ -83,7 +83,7 @@ Description: Tizen x86 Emulator
 #Build-dependency: emulator-lib [ macos-64 ]
 #Install-dependency: emulator-kernel-arm [ macos-64 ]
 #Description: Tizen ARM Emulator
-
+#
 Package: mobile-3.0-emulator-qemu-skins
 OS: ubuntu-32
 Build-host-os: ubuntu-32
