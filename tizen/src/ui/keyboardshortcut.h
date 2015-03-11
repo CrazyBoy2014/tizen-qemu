@@ -77,7 +77,7 @@ public slots:
 
 private:
     void registShortcutKey(QShortcut *shortcut, QString item);
-    int getHwKeyCode(const char *item);
+    int getHwKeyCode(QString item);
     void doHwKeyEvent(int keyCode);
 
     MainWindow *parent;
