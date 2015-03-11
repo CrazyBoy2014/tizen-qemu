@@ -1,4 +1,4 @@
-Version: 2.0.17
+Version: 2.0.18
 Maintainer: Yeong-Kyoon Lee<yeongkyoon.lee@samsung.com>
 Source: emulator
 
@@ -60,7 +60,7 @@ Package: emulator-qemu-x86
 OS: windows-32, windows-64
 Build-host-os: windows-32
 Build-dependency: emulator-lib-dev [ windows-32 ], emulator-lib [ windows-32 ], libav-dev [ windows-32 ]
-Install-dependency: emulator-kernel-x86, libav [ windows-32 ]
+Install-dependency: emulator-kernel-x86, libav
 Description: Tizen x86 Emulator
 
 #Package: emulator-qemu-arm
