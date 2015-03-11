@@ -72,7 +72,6 @@ void execute_nodejs(void);
 void clean_websocket_port(int signal);
 void nodejs_init(void);
 void websocket_init(void);
-void spice_pkg_install(void);
 #endif
 
 static inline int get_timeofday(char *buf, size_t size)
