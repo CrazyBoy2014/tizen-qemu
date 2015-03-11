@@ -32,8 +32,8 @@ prepare()
         echo "and then set installed Python/bin path into PATH system variable on your PC!"
 		exit 1
 	fi
-	
-	PURIFIED_ROOTDIR=`TEMP=\`echo "${ROOTDIR}" | cut -c-2 | sed "s/[:/]//g" | awk {'print tolower ($_)'}\`; echo \`echo "${ROOTDIR}" | sed "s/^../\/${TEMP}/"\``
+
+	PURIFIED_ROOTDIR=${MSYS_ROOTDIR}
 	PATH=$PATH:$PURIFIED_ROOTDIR/bin:$PURIFIED_ROOTDIR/apache-ant_1.9.2/bin:$PURIFIED_ROOTDIR/SDL_1.2.15/bin:$PURIFIED_ROOTDIR/pixman_0.30.0/bin:$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/bin:$PURIFIED_ROOTDIR/libcurl-4_1.0.1/bin
 	export PATH
 
@@ -48,6 +48,7 @@ prepare()
 	echo $PKG_CONFIG_PATH
 	BUILD_CFLAGS+=--extra-cflags="-I$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/include "
 	BUILD_LDFLAGS+=--extra-ldflags="-L$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/lib "
+	echo $PURIFIED_ROOTDIR
 }
 
 # build
@@ -74,10 +75,13 @@ install()
 
 	X86_BIN_DIR=$SRCDIR/package/emulator-qemu-x86.package.${TARGET_OS}/data/tools
 	COMMON_BIN_DIR=$SRCDIR/package/emulator-qemu-common.package.${TARGET_OS}/data/tools
-	MOBILE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/mobile-3.0/emulator-resources/skins
+	MOBILE_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-2.4-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/mobile-2.4/emulator-resources/skins
+	WEARABLE_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-2.4-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/wearable-2.4/emulator-resources/skins
+
 	mkdir -p $X86_BIN_DIR
 	mkdir -p $COMMON_BIN_DIR
-	mkdir -p $MOBILE_3_0_SKIN_RESOURCE_DIR
+	mkdir -p $MOBILE_2_4_SKIN_RESOURCE_DIR
+	mkdir -p $WEARABLE_2_4_SKIN_RESOURCE_DIR
 
 	cd $SRCDIR/tizen
 	make install_dibs
@@ -86,9 +90,14 @@ install()
 	mv common $COMMON_BIN_DIR/emulator
 
 	#profile skins
-	cp -pPR src/skin/client/skins/mobile-general-3btn $MOBILE_3_0_SKIN_RESOURCE_DIR/
-	cp -pPR src/skin/client/skins/mobile-480x800-3btn $MOBILE_3_0_SKIN_RESOURCE_DIR/
-	cp -pPR src/skin/client/skins/mobile-720x1280-3btn $MOBILE_3_0_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/mobile-general-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/mobile-320x480-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/mobile-480x800-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/mobile-540x960-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/mobile-720x1280-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/wearable-general-1btn $WEARABLE_2_4_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/wearable-320x320-1btn $WEARABLE_2_4_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/wearable-360x480-1btn $WEARABLE_2_4_SKIN_RESOURCE_DIR/
 }
 
 [ "$1" = "clean" ] && clean
