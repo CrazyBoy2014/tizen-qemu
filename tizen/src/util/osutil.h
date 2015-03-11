@@ -65,15 +65,6 @@ int remove_sdcard_lock_posix(char *sdcard);
 
 void print_system_info_os(void);
 
-#if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
-void get_process_id(char const *process_name, char *first_param, int *pid, int *pscount);
-void execute_websocket(int port);
-void execute_nodejs(void);
-void clean_websocket_port(int signal);
-void nodejs_init(void);
-void websocket_init(void);
-#endif
-
 static inline int get_timeofday(char *buf, size_t size)
 {
     qemu_timeval tv;

@@ -101,7 +101,6 @@ typedef  struct EmulatorConfigInfo {
     char guest_ip[16];
 
     int spice_port;
-    int websocket_port;
     char *vm_name;
     char *skin_path;
     bool gpu_accel_enable;
@@ -130,12 +129,10 @@ typedef struct EmulatorConfigState {
 } EmulatorConfigState;
 
 /* misc */
-extern char remote_bin_path[];
 #ifdef SUPPORT_LEGACY_ARGS
 extern char log_path[];
 #endif
 
-char const *get_remote_bin_path(void);
 char const *get_bin_path(void);
 char const *get_log_path(void);
 
@@ -184,7 +181,6 @@ int get_emul_ecs_port(void);
 int get_emul_serial_port(void);
 char* get_emul_vm_name(void);
 int get_emul_spice_port(void);
-int get_emul_websocket_port(void);
 char* get_emul_skin_path(void);
 bool get_emul_gpu_accel(void);
 bool get_emul_cpu_accel(void);
