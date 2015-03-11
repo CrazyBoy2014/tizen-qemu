@@ -1,3 +1,6 @@
+* 2.2.1
+- package: version up
+== SungMin Ha <sungmin82.ha@samsung.com> 2015-03-11
 * 2.0.17
 - remote: added required package libgstreamer-vaapi1.0-dev
 == Alice Liu <alice.liu@intel.com> 2015-01-18
