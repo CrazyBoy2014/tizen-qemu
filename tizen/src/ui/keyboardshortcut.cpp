@@ -390,12 +390,12 @@ void KeyboardShortcut::slotShortcutHostKeyboard()
     keyboardStatusList.at(index)->setChecked(true);
 }
 
-int KeyboardShortcut::getHwKeyCode(const char *item)
+int KeyboardShortcut::getHwKeyCode(QString item)
 {
     int index = 0, keyCode = 0;
 
     for (index = 0; index < hwKeyList.count(); index++) {
-        if (strcmp(hwKeyList.at(index)->name.toLocal8Bit().data(), item) == 0) {
+        if (hwKeyList.at(index)->name.compare(item) == 0) {
             keyCode = hwKeyList.at(index)->keycode;
             break;
         }
@@ -416,7 +416,7 @@ void KeyboardShortcut::doHwKeyEvent(int keyCode)
 
 void KeyboardShortcut::slotShortcutHwKey(const QString &name)
 {
-    int keyCode = getHwKeyCode(name.toLocal8Bit().data());
+    int keyCode = getHwKeyCode(name);
     doHwKeyEvent(keyCode);
 }
 
