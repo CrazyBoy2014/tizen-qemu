@@ -172,6 +172,40 @@ static void print_options_info(void)
     fprintf(stdout, "\n====================================================\n");
 }
 
+static void http_proxy_setup(gchar * const kernel_cmdline)
+{
+    char *buf = strstr(kernel_cmdline, HTTP_PROXY_PREFIX);
+    gchar** proxy;
+    if (buf) {
+        char http_proxy[MAXLEN] = {0,};
+        int len = strlen(HTTP_PROXY_PREFIX);
+        int i, j;
+        int max_len = strlen(buf);
+        for(i = len, j = 0; i < max_len; i++) {
+            if (buf[i] == ' ')
+                break;
+            http_proxy[j++] = buf[i];
+        }
+
+        http_proxy[j] = '\0';
+        proxy = g_strsplit(http_proxy, ":", -1);
+        if (g_strv_length(proxy) > 1) {
+            if (proxy[0] != NULL && proxy[1] != NULL) {
+                LOG_INFO("http_proxy information= addr: %s, port: %s\n", proxy[0], proxy[1]);
+                set_emul_http_proxy_addr(proxy[0]);
+                set_emul_http_proxy_port(proxy[1]);
+            }
+        } else {
+            LOG_INFO("http proxy is NULL\n");
+        }
+
+        if (proxy != NULL) {
+            g_strfreev(proxy);
+        }
+    }
+
+}
+
 #define PROXY_BUFFER_LEN  128
 static void prepare_basic_features(gchar * const kernel_cmdline)
 {
@@ -196,6 +230,8 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     tmp_str = g_strdup_printf(" sdb_port=%d,"
             " vm_resolution=%dx%d", get_emul_vm_base_port(),
             get_emul_resolution_width(), get_emul_resolution_height());
+
+    http_proxy_setup(kernel_cmdline);
 
     g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
 
