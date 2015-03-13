@@ -3,6 +3,18 @@
         <file>images/tizen_sdk.png</file>
         <file>images/display_off_guide.png</file>
 
+        <file>images/main-skin/arrow_normal.png</file>
+        <file>images/main-skin/arrow_hover.png</file>
+        <file>images/main-skin/arrow_pushed.png</file>
+        <file>images/main-skin/LT.png</file>
+        <file>images/main-skin/LC.png</file>
+        <file>images/main-skin/LB.png</file>
+        <file>images/main-skin/TC.png</file>
+        <file>images/main-skin/BC.png</file>
+        <file>images/main-skin/RT.png</file>
+        <file>images/main-skin/RC.png</file>
+        <file>images/main-skin/RB.png</file>
+
         <file>icons/emulator_icon.ico</file>
         <file>icons/shell.png</file>
         <file>icons/about.png</file>
