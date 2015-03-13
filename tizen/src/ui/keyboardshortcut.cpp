@@ -34,6 +34,7 @@
 KeyboardShortcut::KeyboardShortcut(QWidget *parent) : QWidget(parent)
 {
     this->parent = (MainWindow *)parent;
+    this->hide();
 }
 
 void KeyboardShortcut::removeControllerShortcut()
