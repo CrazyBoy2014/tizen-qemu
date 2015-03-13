@@ -1,5 +1,5 @@
 Version: 2.2.2
-Maintainer: Yeong-Kyoon Lee<yeongkyoon.lee@samsung.com>
+Maintainer: Sangho Park <sangho1206.park@samsung.com>
 Source: emulator
 
 Package: emulator-qemu-common
