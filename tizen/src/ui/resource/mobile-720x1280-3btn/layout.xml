@@ -199,7 +199,7 @@
         <scaleItem name="Scale">
             <shortcut property="prev">Ctrl+F9</shortcut>
             <shortcut property="next">Ctrl+F10</shortcut>
-            <factorList>
+            <factorList default="50">
                 <factor name="1x">100</factor>
                 <factor name="3/4x">75</factor>
                 <factor name="1/2x">50</factor>
