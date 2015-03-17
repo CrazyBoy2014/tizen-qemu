@@ -54,7 +54,7 @@ void SkinPainter::drawSkinPatch(QString patchPath,
     QImage RC(patchPath + "RC.png");
     QImage RB(patchPath + "RB.png");
 
-    displayRect.setRect(LT.width(), LT.height(), displayWidth, displayHeight);
+    centerRect.setRect(LT.width(), LT.height(), displayWidth, displayHeight);
 
     skin = new QPixmap(displayWidth + (LT.width() * 2), displayHeight + (LT.height() * 2));
     skin->fill(Qt::transparent);
@@ -68,7 +68,7 @@ void SkinPainter::drawSkinPatch(QString patchPath,
 
     /* middle side */
     painter.drawImage(QRect(0, LT.height(), LT.width(), displayHeight), LC);
-    painter.fillRect(displayRect, Qt::SolidPattern);
+    painter.fillRect(centerRect, Qt::SolidPattern);
     painter.drawImage(QRect(displayWidth + LT.width(), LT.height(), RT.width(), displayHeight), RC);
 
     /* bottom side */
@@ -82,7 +82,7 @@ QImage SkinPainter::getSkinImage()
     return skin->toImage();
 }
 
-QRect SkinPainter::getDisplayRect()
+QRect SkinPainter::getCenterRect()
 {
-    return displayRect;
+    return centerRect;
 }
