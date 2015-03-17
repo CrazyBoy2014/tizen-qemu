@@ -30,20 +30,19 @@
 #ifndef MAINFORM_H
 #define MAINFORM_H
 
-#include <QtWidgets>
+#include <QWidget>
 
+#include "layoutform.h"
 #include "displaytype.h"
 #include "hardwarekey.h"
 
-class MainForm
+class MainForm : public LayoutForm
 {
     Q_ENUMS(SkinImgType)
 
 public:
     MainForm(const QString &name);
     ~MainForm();
-
-    QString getName();
 
     DisplayType *displayType;
     QImage skinImg[2];
@@ -53,9 +52,6 @@ public:
         normal = 0,
         pressed = 1
     };
-
-private:
-    QString name;
 };
 
 #endif // MAINFORM_H

@@ -41,14 +41,14 @@ public:
         unsigned int displayWidth, unsigned int displayHeight);
 
     QImage getSkinImage();
-    QRect getDisplayRect();
+    QRect getCenterRect();
 
 private:
     void drawSkinPatch(QString patchPath,
         unsigned int displayWidth, unsigned int displayHeight);
 
     QPixmap *skin;
-    QRect displayRect;
+    QRect centerRect;
 };
 
 #endif // SKINPAINTER_H

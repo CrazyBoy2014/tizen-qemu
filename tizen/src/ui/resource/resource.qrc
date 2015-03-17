@@ -15,6 +15,15 @@
         <file>images/main-skin/RC.png</file>
         <file>images/main-skin/RB.png</file>
 
+        <file>images/controller-skin/LT.png</file>
+        <file>images/controller-skin/LC.png</file>
+        <file>images/controller-skin/LB.png</file>
+        <file>images/controller-skin/TC.png</file>
+        <file>images/controller-skin/BC.png</file>
+        <file>images/controller-skin/RT.png</file>
+        <file>images/controller-skin/RC.png</file>
+        <file>images/controller-skin/RB.png</file>
+
         <file>icons/emulator_icon.ico</file>
         <file>icons/shell.png</file>
         <file>icons/about.png</file>
