@@ -29,14 +29,9 @@
 
 #include "controllerform.h"
 
-ControllerForm::ControllerForm(const QString &name)
+ControllerForm::ControllerForm(const QString &name) : LayoutForm(name)
 {
-    this->name = name;
-}
-
-QString ControllerForm::getName()
-{
-    return name;
+    /* do nothing */
 }
 
 ControllerForm::~ControllerForm()

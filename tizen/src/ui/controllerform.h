@@ -32,17 +32,16 @@
 
 #include <QWidget>
 
+#include "layoutform.h"
 #include "hardwarekey.h"
 
-class ControllerForm
+class ControllerForm : public LayoutForm
 {
     Q_ENUMS(ConImgType)
 
 public:
     ControllerForm(const QString &name);
     ~ControllerForm();
-
-    QString getName();
 
     QImage conImg[2];
     QList<HardwareKey *> keyList;
@@ -51,9 +50,6 @@ public:
         normal = 0,
         pressed = 1
     };
-
-private:
-    QString name;
 };
 
 #endif // CONTROLLERFORM_H
