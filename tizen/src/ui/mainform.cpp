@@ -29,15 +29,9 @@
 
 #include "mainform.h"
 
-MainForm::MainForm(const QString &name)
+MainForm::MainForm(const QString &name) : LayoutForm(name)
 {
-    this->name = name;
     this->displayType = NULL;
-}
-
-QString MainForm::getName()
-{
-    return name;
 }
 
 MainForm::~MainForm()

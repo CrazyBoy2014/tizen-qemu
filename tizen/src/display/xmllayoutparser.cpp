@@ -233,10 +233,11 @@ int XmlLayoutParser::parseMainFormList(
                     if (form->skinImg[MainForm::normal].size() == QSize(0, 0)) {
                         qDebug("general purpose skin form");
 
-                        SkinPainter skinPainter("main-skin",
+                        SkinPainter painter("main-skin",
                             form->displayType->region.width(), form->displayType->region.height());
-                        form->skinImg[MainForm::normal] = skinPainter.getSkinImage();
-                        form->displayType->region.translate(skinPainter.getDisplayRect().topLeft());
+                        form->skinImg[MainForm::normal] = painter.getSkinImage();
+                        form->displayType->region.translate(painter.getCenterRect().topLeft());
+                        form->setGeneralPurpose(true);
                     }
 
                     list.append(form);
@@ -565,6 +566,12 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
             } else if (xml.name() == FORM_KEYWORD) {
                 form = parseControllerForm(xml);
                 if (form != NULL) {
+                    if (form->conImg[ControllerForm::normal].size() == QSize(0, 0)) {
+                        qDebug("general purpose con form");
+
+                        // TODO:
+                    }
+
                     uiInfo->conFormList.append(form);
                 }
             }
