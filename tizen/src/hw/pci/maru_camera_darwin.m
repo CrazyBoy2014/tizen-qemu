@@ -5,8 +5,8 @@
  *
  * Contact:
  * Jun Tian <jun.j.tian@intel.com>
- * JinHyung Jo <jinhyung.jo@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
+ * Jinhyung Jo <jinhyung.jo@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -34,23 +34,13 @@
 
 #include <pthread.h>
 #include "qemu-common.h"
-#include "maru_camera_common.h"
-#include "maru_camera_darwin.h"
+#include "maru_camera.h"
+#include "maru_camera_convert.h"
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(tizen, camera);
 
 #define MARUCAM_THREAD_NAME    "marucam_worker_thread"
-
-/* V4L2 defines copy from videodev2.h */
-#define V4L2_CTRL_FLAG_SLIDER       0x0020
-
-#define V4L2_CTRL_CLASS_USER        0x00980000
-#define V4L2_CID_BASE               (V4L2_CTRL_CLASS_USER | 0x900)
-#define V4L2_CID_BRIGHTNESS         (V4L2_CID_BASE + 0)
-#define V4L2_CID_CONTRAST           (V4L2_CID_BASE + 1)
-#define V4L2_CID_SATURATION         (V4L2_CID_BASE + 2)
-#define V4L2_CID_SHARPNESS          (V4L2_CID_BASE + 27)
 
 typedef struct tagMaruCamConvertPixfmt {
     uint32_t fmt;   /* fourcc */
@@ -143,46 +133,6 @@ static uint32_t corevideo_to_fourcc(uint32_t cv_pix_fmt)
         return 0;
     }
 }
-
-static uint32_t get_bytesperline(uint32_t pixfmt, uint32_t width)
-{
-    uint32_t bytesperline;
-
-    switch (pixfmt) {
-    case V4L2_PIX_FMT_YUV420:
-    case V4L2_PIX_FMT_YVU420:
-        bytesperline = width;
-        break;
-    case V4L2_PIX_FMT_YUYV:
-    case V4L2_PIX_FMT_UYVY:
-    default:
-        bytesperline = width * 2;
-        break;
-    }
-
-    return bytesperline;
-}
-
-static uint32_t get_sizeimage(uint32_t pixfmt, uint32_t width, uint32_t height)
-{
-    uint32_t sizeimage;
-
-    switch (pixfmt) {
-    case V4L2_PIX_FMT_YUV420:
-    case V4L2_PIX_FMT_YVU420:
-        sizeimage = height * ((width * 12) >> 3);
-        break;
-    case V4L2_PIX_FMT_YUYV:
-    case V4L2_PIX_FMT_UYVY:
-    default:
-        sizeimage = height * width * 2;
-        break;
-    }
-
-
-    return sizeimage;
-}
-
 
 /******************************************************************
  **   Maru Camera Implementation
@@ -323,6 +273,7 @@ static uint32_t get_sizeimage(uint32_t pixfmt, uint32_t width, uint32_t height)
             const int frame_height = CVPixelBufferGetHeight(mCurrentImageBuffer);
             const size_t frame_size = CVPixelBufferGetBytesPerRow(mCurrentImageBuffer) * frame_height;
             const void *frame_pixels = CVPixelBufferGetBaseAddress(mCurrentImageBuffer);
+            const uint32_t dst_format = supported_dst_pixfmts[cur_fmt_idx].fmt;
 
             TRACE("buffer(%p), pixel_format(%d,%.4s), frame_width(%d), "
                   "frame_height(%d), frame_size(%d)\n",
@@ -331,7 +282,7 @@ static uint32_t get_sizeimage(uint32_t pixfmt, uint32_t width, uint32_t height)
                   frame_height, (int)frame_size);
 
             /* convert frame to v4l2 format */
-            convert_frame(pixel_format, frame_width, frame_height,
+            convert_frame(pixel_format, dst_format, frame_width, frame_height,
                           frame_size, (void *)frame_pixels, video_buf);
             CVPixelBufferUnlockBaseAddress(mCurrentImageBuffer, 0);
             [pool release];

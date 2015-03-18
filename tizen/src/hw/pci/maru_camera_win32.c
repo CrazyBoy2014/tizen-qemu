@@ -4,8 +4,8 @@
  * Copyright (c) 2011 - 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- * JinHyung Jo <jinhyung.jo@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
+ * Jinhyung Jo <jinhyung.jo@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -30,7 +30,7 @@
 
 #include "qemu-common.h"
 #include "sysemu/hax.h"
-#include "maru_camera_common.h"
+#include "maru_camera.h"
 #include "debug_ch.h"
 
 #define CINTERFACE
@@ -38,7 +38,7 @@
 #include "ocidl.h"
 #include "errors.h"      /* for VFW_E_XXXX */
 #include "mmsystem.h"    /* for MAKEFOURCC macro */
-#include "maru_camera_win32_interface.h"
+#include "maru_camera_win32.h"
 
 MULTI_DEBUG_CHANNEL(tizen, camera);
 
@@ -1053,21 +1053,6 @@ IBaseFilter *g_pSrcFilter;
 
 IGrabCallback *g_pCallback;
 
-/* V4L2 defines copy from videodev2.h */
-#define V4L2_CTRL_FLAG_SLIDER       0x0020
-
-#define V4L2_CTRL_CLASS_USER        0x00980000
-#define V4L2_CID_BASE               (V4L2_CTRL_CLASS_USER | 0x900)
-#define V4L2_CID_BRIGHTNESS         (V4L2_CID_BASE+0)
-#define V4L2_CID_CONTRAST           (V4L2_CID_BASE+1)
-#define V4L2_CID_SATURATION         (V4L2_CID_BASE+2)
-#define V4L2_CID_SHARPNESS          (V4L2_CID_BASE+27)
-
-#define V4L2_PIX_FMT_YUYV    MAKEFOURCC('Y', 'U', 'Y', 'V') /* 16  YUV 4:2:2 */
-#define V4L2_PIX_FMT_YUV420  MAKEFOURCC('Y', 'U', '1', '2') /* 12  YUV 4:2:0 */
-#define V4L2_PIX_FMT_YVU420  MAKEFOURCC('Y', 'V', '1', '2') /* 12  YVU 4:2:0 */
-#define V4L2_PIX_FMT_RGB24   MAKEFOURCC('R', 'G', 'B', '3') /* 24  RGB-8-8-8 */
-
 typedef struct tagMaruCamConvertPixfmt {
     uint32_t fmt;   /* fourcc */
     uint32_t bpp;   /* bits per pixel, 0 for compressed formats */
@@ -1124,56 +1109,8 @@ static uint32_t g_dwSrcFmt;
 
 
 /*
- * Helper functions - converting image formats, converting values
+ * Helper functions - converting values
  */
-
-static uint32_t get_bytesperline(uint32_t pixfmt, uint32_t width)
-{
-    uint32_t bytesperline;
-
-    switch (pixfmt) {
-    case V4L2_PIX_FMT_YUV420:
-    case V4L2_PIX_FMT_YVU420:
-        bytesperline = width;
-        break;
-    case V4L2_PIX_FMT_YUYV:
-    default:
-        bytesperline = width * 2;
-        break;
-    }
-
-    return bytesperline;
-}
-
-static uint32_t get_sizeimage(uint32_t pixfmt, uint32_t width, uint32_t height)
-{
-    uint32_t sizeimage;
-
-    switch (pixfmt) {
-    case V4L2_PIX_FMT_YUV420:
-    case V4L2_PIX_FMT_YVU420:
-        sizeimage = height * ((width * 12) >> 3);
-        break;
-    case V4L2_PIX_FMT_YUYV:
-    default:
-        sizeimage = height * width * 2;
-        break;
-    }
-
-
-    return sizeimage;
-}
-
-void yuyv_to_yuv420(const unsigned char *src, unsigned char *dest,
-        uint32_t width, uint32_t height, uint32_t yvu);
-void rgb24_to_yuv420(const unsigned char *src, unsigned char *dest,
-        uint32_t width, uint32_t height, uint32_t yvu);
-void rgb24_to_yuyv(unsigned char *src, unsigned char *dest,
-        uint32_t width, uint32_t height);
-void yuv420_to_yvu420(unsigned char *src, unsigned char *dest,
-        uint32_t width, uint32_t height);
-void yuv420_to_yuyv(unsigned char *src, unsigned char *dest,
-        uint32_t width, uint32_t height);
 
 static long value_convert_from_guest(long min, long max, long value)
 {
@@ -1228,57 +1165,8 @@ static STDMETHODIMP marucam_device_callbackfn(ULONG dwSize, BYTE *pBuffer)
         return E_FAIL;
     }
 
-    switch (g_dwSrcFmt) {
-    case V4L2_PIX_FMT_YUYV:
-        switch (fmt) {
-        case V4L2_PIX_FMT_YUV420:
-            yuyv_to_yuv420(pBuffer, grab_buf, width, height, 0);
-            break;
-        case V4L2_PIX_FMT_YVU420:
-            yuyv_to_yuv420(pBuffer, grab_buf, width, height, 1);
-            break;
-        case V4L2_PIX_FMT_YUYV:
-            memcpy(grab_buf, (void *)pBuffer, (size_t)dwSize);
-            break;
-        default:
-            ERR("Invalid pixel format\n");
-            return E_FAIL;
-        }
-        break;
-    case V4L2_PIX_FMT_RGB24:
-        switch (fmt) {
-        case V4L2_PIX_FMT_YUV420:
-            rgb24_to_yuv420(pBuffer, grab_buf, width, height, 0);
-            break;
-        case V4L2_PIX_FMT_YVU420:
-            rgb24_to_yuv420(pBuffer, grab_buf, width, height, 1);
-            break;
-        case V4L2_PIX_FMT_YUYV:
-            rgb24_to_yuyv(pBuffer, grab_buf, width, height);
-            break;
-        default:
-            ERR("Invalid pixel format\n");
-            return E_FAIL;
-        }
-        break;
-    case V4L2_PIX_FMT_YUV420:
-        switch (fmt) {
-        case V4L2_PIX_FMT_YUV420:
-            memcpy(grab_buf, (void *)pBuffer, (size_t)dwSize);
-            break;
-        case V4L2_PIX_FMT_YVU420:
-            yuv420_to_yvu420(pBuffer, grab_buf, width, height);
-            break;
-        case V4L2_PIX_FMT_YUYV:
-            yuv420_to_yuyv(pBuffer, grab_buf, width, height);
-            break;
-        default:
-            ERR("Invalid pixel format\n");
-            return E_FAIL;
-        }
-        break;
-    default:
-        ERR("Invalid pixel format\n");
+    if (convert_frame(g_dwSrcFmt, fmt, width, height,
+                      (size_t)dwSize, pBuffer, grab_buf) > 0) {
         return E_FAIL;
     }
 
@@ -2608,206 +2496,4 @@ void marucam_device_enum_fintv(MaruCamState *state)
         return;
     }
     param->stack[0] = 1; /* numerator */
-}
-
-void yuyv_to_yuv420(const unsigned char *src, unsigned char *dest,
-        uint32_t width, uint32_t height, uint32_t yvu)
-{
-    uint32_t i, j;
-    const unsigned char *src1;
-    unsigned char *udest, *vdest;
-
-    /* copy the Y values */
-    src1 = src;
-    for (i = 0; i < height; i++) {
-        for (j = 0; j < width; j += 2) {
-            *dest++ = src1[0];
-            *dest++ = src1[2];
-            src1 += 4;
-        }
-    }
-
-    /* copy the U and V values */
-    src++;              /* point to V */
-    src1 = src + width * 2;     /* next line */
-    if (yvu) {
-        vdest = dest;
-        udest = dest + width * height / 4;
-    } else {
-        udest = dest;
-        vdest = dest + width * height / 4;
-    }
-    for (i = 0; i < height; i += 2) {
-        for (j = 0; j < width; j += 2) {
-            *udest++ = ((int) src[0] + src1[0]) / 2;    /* U */
-            *vdest++ = ((int) src[2] + src1[2]) / 2;    /* V */
-            src += 4;
-            src1 += 4;
-        }
-        src = src1;
-        src1 += width * 2;
-    }
-}
-
-#define RGB2Y(r, g, b, y)   \
-    (y) = ((8453 * (r) + 16594 * (g) + 3223 * (b) + 524288) >> 15)
-
-#define RGB2UV(r, g, b, u, v)   \
-    do {    \
-        (u) = ((-4878 * (r) - 9578 * (g) + 14456 * (b) + 4210688) >> 15);   \
-        (v) = ((14456 * (r) - 12105 * (g) - 2351 * (b) + 4210688) >> 15);   \
-    } while (0)
-
-#define CLIP(color) \
-    (unsigned char)(((color) > 0xFF) ? 0xff : (((color) < 0) ? 0 : (color)))
-
-void rgb24_to_yuv420(const unsigned char *src, unsigned char *dest,
-                     uint32_t width, uint32_t height, uint32_t yvu)
-{
-    uint32_t x, y;
-    uint32_t halfWidth;
-    uint8_t *yplane, *uplane, *vplane;
-    uint8_t *yline, *uline, *vline;
-    const uint8_t *rgbIndex;
-
-    halfWidth = width >> 1;
-    yplane = dest;
-
-    if (yvu) {
-        vplane = dest + width * height;
-        uplane = vplane + ((width * height) >> 2);
-    } else {
-        uplane = dest + width * height;
-        vplane = uplane + ((width * height) >> 2);
-    }
-
-    for (y = 0; y < height; y++) {
-        yline = yplane + (y * width);
-        uline = uplane + ((y >> 1) * halfWidth);
-        vline = vplane + ((y >> 1) * halfWidth);
-
-        rgbIndex = src + (width * (height - 1 - y) * 3);
-        for (x = 0; x < (int)width; x+=2) {
-            RGB2Y(rgbIndex[2], rgbIndex[1], rgbIndex[0], *yline++);
-            rgbIndex += 3;
-            RGB2Y(rgbIndex[2], rgbIndex[1], rgbIndex[0], *yline++);
-            RGB2UV(rgbIndex[2], rgbIndex[1], rgbIndex[0], *uline++, *vline++);
-            rgbIndex += 3;
-        }
-    }
-}
-
-void rgb24_to_yuyv(unsigned char *src, unsigned char *dest,
-                   uint32_t width, uint32_t height)
-{
-    uint32_t i, j;
-    uint8_t *ptr;
-
-    for (i = 0; i < height; i++) {
-        ptr = src + (width * (height - 1 - i) * 3);
-        for (j = 0; j < width; j += 2) {
-            /* y */
-            *dest++ = CLIP(0.299 * (ptr[2] - 128) +
-                           0.587 * (ptr[1] - 128) +
-                           0.114 * (ptr[0] - 128) + 128);
-            /* u */
-            *dest++ = CLIP(((-0.147 * (ptr[2] - 128) -
-                           0.289 * (ptr[1] - 128) +
-                           0.436 * (ptr[0] - 128) + 128) +
-                           (-0.147 * (ptr[5] - 128) -
-                           0.289 * (ptr[4] - 128) +
-                           0.436 * (ptr[3] - 128) + 128)) / 2);
-            /* y1 */
-            *dest++ = CLIP(0.299 * (ptr[5] - 128) +
-                           0.587 * (ptr[4] - 128) +
-                           0.114 * (ptr[3] - 128) + 128);
-            /* v */
-            *dest++ = CLIP(((0.615 * (ptr[2] - 128) -
-                           0.515 * (ptr[1] - 128) -
-                           0.100 * (ptr[0] - 128) + 128) +
-                           (0.615 * (ptr[5] - 128) -
-                           0.515 * (ptr[4] - 128) -
-                           0.100 * (ptr[3] - 128) + 128)) / 2);
-            ptr += 6;
-        }
-    }
-}
-
-void yuv420_to_yvu420(unsigned char *src, unsigned char *dest,
-                      uint32_t width, uint32_t height)
-{
-    unsigned char *psrc_y, *pdst_y;
-    unsigned char *psrc_u, *pdst_u;
-    unsigned char *psrc_v, *pdst_v;
-
-    psrc_y = src;
-    psrc_u = psrc_y + (width * height);
-    psrc_v = psrc_u + (width * height / 4);
-
-    pdst_y = dest;
-    pdst_v = pdst_y + (width * height);
-    pdst_u = pdst_v + (width * height / 4);
-
-    memcpy(pdst_y, psrc_y, width * height);
-    memcpy(pdst_v, psrc_v, width * height / 4);
-    memcpy(pdst_u, psrc_u, width * height / 4);
-}
-
-void yuv420_to_yuyv(unsigned char *src, unsigned char *dest,
-                    uint32_t width, uint32_t height)
-{
-    unsigned char *py;
-    unsigned char *pu;
-    unsigned char *pv;
-
-    uint32_t linesize = width * 2;
-    uint32_t uvlinesize = width / 2;
-    uint32_t offset = 0;
-    uint32_t offset1 = 0;
-    uint32_t offsety = 0;
-    uint32_t offsety1 = 0;
-    uint32_t offsetuv = 0;
-    uint32_t h = 0;
-    uint32_t w = 0;
-    uint32_t wy = 0;
-    uint32_t huv = 0;
-    uint32_t wuv = 0;
-
-    py = src;
-    pu = py + (width * height);
-    pv = pu + (width * height / 4);
-
-    for (h = 0; h < height; h += 2) {
-        wy = 0;
-        wuv = 0;
-        offset = h * linesize;
-        offset1 = (h + 1) * linesize;
-        offsety = h * width;
-        offsety1 = (h + 1) * width;
-        offsetuv = huv * uvlinesize;
-
-        for (w = 0; w < linesize; w += 4) {
-            /* y00 */
-            dest[w + offset] = py[wy + offsety];
-            /* u0 */
-            dest[(w + 1) + offset] = pu[wuv + offsetuv];
-            /* y01 */
-            dest[(w + 2) + offset] = py[(wy + 1) + offsety];
-            /* v0 */
-            dest[(w + 3) + offset] = pv[wuv + offsetuv];
-
-            /* y10 */
-            dest[w + offset1] = py[wy + offsety1];
-            /* u0 */
-            dest[(w + 1) + offset1] = pu[wuv + offsetuv];
-            /* y11 */
-            dest[(w + 2) + offset1] = py[(wy + 1) + offsety1];
-            /* v0 */
-            dest[(w + 3) + offset1] = pv[wuv + offsetuv];
-
-            wuv++;
-            wy += 2;
-        }
-        huv++;
-    }
 }

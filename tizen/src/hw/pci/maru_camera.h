@@ -4,8 +4,8 @@
  * Copyright (c) 2011 - 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- * JinHyung Jo <jinhyung.jo@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
+ * Jinhyung Jo <jinhyung.jo@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -27,8 +27,8 @@
  *
  */
 
-#ifndef _MARU_CAMERA_COMMON_H_
-#define _MARU_CAMERA_COMMON_H_
+#ifndef _MARU_CAMERA_H_
+#define _MARU_CAMERA_H_
 
 #include "hw/pci/pci.h"
 #include "qemu/thread.h"
@@ -113,4 +113,4 @@ void marucam_device_enum_fintv(MaruCamState *state);
 
 int maru_camera_pci_init(PCIBus *bus);
 
-#endif  /* _MARU_CAMERA_COMMON_H_ */
+#endif  /* _MARU_CAMERA_H_ */
