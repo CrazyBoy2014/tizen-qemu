@@ -29,6 +29,7 @@ obj-$(CONFIG_QT) += uistate.o
 obj-$(CONFIG_QT) += uiutil.o
 obj-$(CONFIG_QT) += qrc_resource.o
 
+obj-$(CONFIG_QT) += controller/
 obj-$(CONFIG_QT) += menu/
 
 $(obj)/moc_dockingcontroller.o: $(obj)/moc_dockingcontroller.cpp

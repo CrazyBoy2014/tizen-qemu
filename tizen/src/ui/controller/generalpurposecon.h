@@ -1,0 +1,59 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#ifndef GENERALPURPOSECON_H
+#define GENERALPURPOSECON_H
+
+#include <QtWidgets>
+
+#include "hardwarekey.h"
+
+#define GPC_HEAD_SPACING (14)
+#define GPC_TAIL_SPACING (3)
+#define GPC_KEYBUTTON_WIDTH (104)
+#define GPC_KEYBUTTON_HEIGHT (29)
+#define GPC_KEYBUTTON_VSPACING (7)
+#define GPC_KEYBUTTON_DEFAULT_CNT (4)
+#define GPC_SCROLLBAR_WIDTH (14)
+#define GPC_SCROLLBAR_HSPACING (4)
+
+class GeneralPurposeCon : public QWidget
+{
+public:
+    GeneralPurposeCon(QWidget *parent,
+        QList<HardwareKey *> keyList, QSize size);
+    ~GeneralPurposeCon();
+
+private:
+    void createItems(QList<HardwareKey *> keyList, QSize size);
+
+    QWidget *parent;
+};
+
+#endif // GENERALPURPOSECON_H

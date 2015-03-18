@@ -15,6 +15,9 @@
         <file>images/main-skin/RC.png</file>
         <file>images/main-skin/RB.png</file>
 
+        <file>images/controller-skin/keybutton_normal.png</file>
+        <file>images/controller-skin/keybutton_hover.png</file>
+        <file>images/controller-skin/keybutton_pushed.png</file>
         <file>images/controller-skin/LT.png</file>
         <file>images/controller-skin/LC.png</file>
         <file>images/controller-skin/LB.png</file>
