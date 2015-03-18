@@ -30,6 +30,7 @@
 #include "dockingconview.h"
 #include "mainwindow.h"
 #include "skinkeyitem.h"
+#include "controller/generalpurposecon.h"
 
 DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent)
@@ -59,13 +60,23 @@ void DockingConView::createItems(ControllerForm *conForm)
     /* HW keys */
     keyList = conForm->keyList;
 
-    HardwareKey *hwKey = NULL;
-    for (int i = 0; i < keyList.count(); i++) {
-        hwKey = keyList.at(i);
-        if (hwKey != NULL) {
-            new SkinKeyItem(conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
-                    hwKey, bezelItem);
+    if (conForm->isGeneralPurpose() == false) {
+        HardwareKey *hwKey = NULL;
+        for (int i = 0; i < keyList.count(); i++) {
+            hwKey = keyList.at(i);
+            if (hwKey != NULL) {
+                new SkinKeyItem(conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
+                        hwKey, bezelItem);
+            }
         }
+    } else {
+        GeneralPurposeCon *generalCon = new GeneralPurposeCon(this, keyList,
+            QSize(conForm->centerRect.width(),
+                conForm->centerRect.height() - (GPC_HEAD_SPACING + GPC_TAIL_SPACING)));
+        scene()->addWidget(generalCon);
+
+        QPoint topLeft = conForm->centerRect.topLeft();
+        generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);
     }
 }
 
