@@ -29,6 +29,7 @@
 
 #include "xmllayoutparser.h"
 #include "skinpainter.h"
+#include "controller/generalpurposecon.h"
 
 #define NAME_ATTR_KEYWORD "name"
 #define PROP_ATTR_KEYWORD "property"
@@ -569,7 +570,13 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                     if (form->conImg[ControllerForm::normal].size() == QSize(0, 0)) {
                         qDebug("general purpose con form");
 
-                        // TODO:
+                        SkinPainter painter("controller-skin",
+                            GPC_KEYBUTTON_WIDTH + (GPC_SCROLLBAR_WIDTH + GPC_SCROLLBAR_HSPACING),
+                            GPC_HEAD_SPACING + (GPC_KEYBUTTON_HEIGHT * GPC_KEYBUTTON_DEFAULT_CNT) +
+                            (GPC_KEYBUTTON_VSPACING * (GPC_KEYBUTTON_DEFAULT_CNT - 1)));
+                        form->conImg[ControllerForm::normal] = painter.getSkinImage();
+                        form->centerRect = painter.getCenterRect();
+                        form->setGeneralPurpose(true);
                     }
 
                     uiInfo->conFormList.append(form);

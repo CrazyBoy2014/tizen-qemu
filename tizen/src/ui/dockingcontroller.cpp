@@ -88,5 +88,5 @@ void DockingController::closeEvent(QCloseEvent *event) {
 
 DockingController::~DockingController()
 {
-    qDebug("destroy docking contoller");
+    qDebug("destroy docking controller");
 }

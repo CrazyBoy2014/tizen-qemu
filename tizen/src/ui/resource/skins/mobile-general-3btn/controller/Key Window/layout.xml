@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ControllerUI xmlns="http://www.tizen.org/emulator/ui/layout">
+    <layoutVersion>2.4</layoutVersion>
+    <form>
+        <keyList>
+            <key name="Menu">
+                <keycode>169</keycode>
+                <tooltip>Menu</tooltip>
+            </key>
+            <key name="Home">
+                <keycode>139</keycode>
+                <tooltip>Home</tooltip>
+            </key>
+            <key name="Back">
+                <keycode>158</keycode>
+                <tooltip>Back</tooltip>
+            </key>
+
+            <key name="Power">
+                <keycode>116</keycode>
+                <tooltip>Power</tooltip>
+            </key>
+            <key name="Volume +">
+                <keycode>115</keycode>
+                <tooltip>Volume +</tooltip>
+            </key>
+            <key name="Volume -">
+                <keycode>114</keycode>
+                <tooltip>Volume -</tooltip>
+            </key>
+        </keyList>
+    </form>
+</ControllerUI>
