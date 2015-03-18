@@ -45,6 +45,7 @@ public:
 
     QImage conImg[2];
     QList<HardwareKey *> keyList;
+    QRect centerRect;
 
     enum ConImgType {
         normal = 0,
