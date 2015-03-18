@@ -4,8 +4,8 @@
  * Copyright (c) 2011 - 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- * JinHyung Jo <jinhyung.jo@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
+ * Jinhyung Jo <jinhyung.jo@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -29,7 +29,7 @@
 
 #include "qemu-common.h"
 #include "sysemu/kvm.h"
-#include "maru_camera_common.h"
+#include "maru_camera.h"
 #include "debug_ch.h"
 
 #include <linux/videodev2.h>
