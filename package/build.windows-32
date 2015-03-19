@@ -48,6 +48,7 @@ prepare()
 	echo $PKG_CONFIG_PATH
 	BUILD_CFLAGS+=--extra-cflags="-I$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/include "
 	BUILD_LDFLAGS+=--extra-ldflags="-L$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/lib "
+	echo $PURIFIED_ROOTDIR
 }
 
 # build
