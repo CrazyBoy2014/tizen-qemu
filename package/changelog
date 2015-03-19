@@ -1,3 +1,9 @@
+* 2.1.12
+- Build: Modified build script.('MSYS_ROOTDIR')
+- Build: Added log to build script.
+- Build: Removed OS version description in build/install dependency .
+- package: removed build/install dependency for spice server
+== Minkee Lee <minkee.lee@samsung.com> 2015-03-19
 * 2.1.11
 - disable parser APIs because of seeking issue
 == Sooyoung Ha <yoosah.ha@samsung.com> 2015-02-27
