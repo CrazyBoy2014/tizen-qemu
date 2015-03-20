@@ -47,7 +47,6 @@
 #include "tizen/src/emul_state.h"
 #endif
 
-#include "tizen/src/emul_state.h"
 typedef struct TAPState {
     NetClientState nc;
     int fd;
