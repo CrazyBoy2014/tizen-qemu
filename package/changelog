@@ -1,3 +1,6 @@
+* 2.2.3
+- Fix port reuse issue
+== Munkyu Im <munkyu.im@samsung.com> 2015-03-20
 * 2.2.1
 - package: version up
 == SungMin Ha <sungmin82.ha@samsung.com> 2015-03-11
