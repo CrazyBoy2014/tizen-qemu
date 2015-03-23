@@ -47,8 +47,12 @@ MULTI_DEBUG_CHANNEL(tizen, camera);
 
 #define MARU_PCI_CAMERA_DEVICE_NAME     "maru-camera"
 
-#define MARUCAM_MEM_SIZE    (4 * 1024 * 1024)   /* 4MB */
-#define MARUCAM_REG_SIZE    (256)               /* 64 * 4Byte */
+/* PCI region size must be pow2.               */
+/* set to 1048(2^10) * 1048(2^10) * 4(2^2) = 4,194,304(2^22) */
+#define MARUCAM_MEM_SIZE      (1 << 22)
+#define MARUCAM_REG_SIZE      (1 << 8)             /* 64 * 4Byte = 256(2^8) */
+/* RAM type region must be at least 4KB */
+#define MARUCAM_IOMEM_SIZE    (1 << 12)             /* 4096Byte(2^12) */
 
 /*
  *  I/O functions
@@ -69,27 +73,28 @@ marucam_mmio_read(void *opaque, hwaddr offset)
         }
         qemu_mutex_unlock(&state->thread_mutex);
         break;
-    case MARUCAM_CMD_G_DATA:
-        ret = state->param->stack[state->param->top++];
-        break;
     case MARUCAM_CMD_OPEN:
     case MARUCAM_CMD_CLOSE:
-    case MARUCAM_CMD_START_PREVIEW:
-    case MARUCAM_CMD_STOP_PREVIEW:
-    case MARUCAM_CMD_S_PARAM:
-    case MARUCAM_CMD_G_PARAM:
+    case MARUCAM_CMD_STREAMON:
+    case MARUCAM_CMD_STREAMOFF:
+    case MARUCAM_CMD_S_PARM:
+    case MARUCAM_CMD_G_PARM:
     case MARUCAM_CMD_ENUM_FMT:
     case MARUCAM_CMD_TRY_FMT:
     case MARUCAM_CMD_S_FMT:
     case MARUCAM_CMD_G_FMT:
-    case MARUCAM_CMD_QCTRL:
+    case MARUCAM_CMD_QUERYCTRL:
     case MARUCAM_CMD_S_CTRL:
     case MARUCAM_CMD_G_CTRL:
     case MARUCAM_CMD_ENUM_FSIZES:
     case MARUCAM_CMD_ENUM_FINTV:
-        ret = state->param->errCode;
-        state->param->errCode = 0;
+    case MARUCAM_CMD_EXIT:
+        ret = state->ret_val;
         break;
+    case MARUCAM_CMD_REQFRAME:
+        qemu_mutex_lock(&state->thread_mutex);
+        ret = state->req_frame - 1;
+        qemu_mutex_unlock(&state->thread_mutex);
     default:
         ERR("Not supported command: 0x%x\n", offset);
         ret = EINVAL;
@@ -103,58 +108,59 @@ marucam_mmio_write(void *opaque, hwaddr offset, uint32_t value)
 {
     MaruCamState *state = (MaruCamState *)opaque;
 
+    if (state->backend == NULL) {
+        ERR("There is no camera device\n");
+        state->ret_val = ENODEV;
+        return;
+    }
+
+    state->ret_val = 0;
     switch (offset & 0xFF) {
     case MARUCAM_CMD_OPEN:
-        marucam_device_open(state);
+        state->backend->open(state);
         break;
     case MARUCAM_CMD_CLOSE:
-        marucam_device_close(state);
+        state->backend->close(state);
         break;
-    case MARUCAM_CMD_START_PREVIEW:
-        marucam_device_start_preview(state);
+    case MARUCAM_CMD_STREAMON:
+        state->backend->stream_on(state);
         break;
-    case MARUCAM_CMD_STOP_PREVIEW:
-        marucam_device_stop_preview(state);
-        memset(state->vaddr, 0, MARUCAM_MEM_SIZE);
+    case MARUCAM_CMD_STREAMOFF:
+        state->backend->stream_off(state);
+        memset(state->fb_ptr, 0, MARUCAM_MEM_SIZE);
         break;
-    case MARUCAM_CMD_S_PARAM:
-        marucam_device_s_param(state);
+    case MARUCAM_CMD_S_PARM:
+        state->backend->s_parm(state);
         break;
-    case MARUCAM_CMD_G_PARAM:
-        marucam_device_g_param(state);
+    case MARUCAM_CMD_G_PARM:
+        state->backend->g_parm(state);
         break;
     case MARUCAM_CMD_ENUM_FMT:
-        marucam_device_enum_fmt(state);
+        state->backend->enum_fmt(state);
         break;
     case MARUCAM_CMD_TRY_FMT:
-        marucam_device_try_fmt(state);
+        state->backend->try_fmt(state);
         break;
     case MARUCAM_CMD_S_FMT:
-        marucam_device_s_fmt(state);
+        state->backend->s_fmt(state);
         break;
     case MARUCAM_CMD_G_FMT:
-        marucam_device_g_fmt(state);
+        state->backend->g_fmt(state);
         break;
-    case MARUCAM_CMD_QCTRL:
-        marucam_device_qctrl(state);
+    case MARUCAM_CMD_QUERYCTRL:
+        state->backend->query_ctrl(state);
         break;
     case MARUCAM_CMD_S_CTRL:
-        marucam_device_s_ctrl(state);
+        state->backend->s_ctrl(state);
         break;
     case MARUCAM_CMD_G_CTRL:
-        marucam_device_g_ctrl(state);
+        state->backend->g_ctrl(state);
         break;
     case MARUCAM_CMD_ENUM_FSIZES:
-        marucam_device_enum_fsizes(state);
+        state->backend->enum_framesizes(state);
         break;
     case MARUCAM_CMD_ENUM_FINTV:
-        marucam_device_enum_fintv(state);
-        break;
-    case MARUCAM_CMD_S_DATA:
-        state->param->stack[state->param->top++] = value;
-        break;
-    case MARUCAM_CMD_DATACLR:
-        memset(state->param, 0, sizeof(MaruCamParam));
+        state->backend->enum_frameintervals(state);
         break;
     case MARUCAM_CMD_REQFRAME:
         qemu_mutex_lock(&state->thread_mutex);
@@ -209,38 +215,43 @@ static int marucam_initfn(PCIDevice *dev)
     /* Check available webcam
      * If there is not one, you can't use the camera.
      */
-    if (!marucam_device_check(1)) {
+    if (!marucam_device_check()) {
         s->initialized = false;
-        ERR("Failed to check the camera device, "
+        INFO("Failed to check the camera device, "
             "You can *not* use the camera\n");
         return 0;
     }
 
     pci_config_set_interrupt_pin(pci_conf, 0x03);
 
-    memory_region_init_ram(&s->vram, OBJECT(s), "marucamera.ram", MARUCAM_MEM_SIZE,
-                            &error_abort);
-    s->vaddr = memory_region_get_ram_ptr(&s->vram);
-    memset(s->vaddr, 0, MARUCAM_MEM_SIZE);
+    memory_region_init_ram(&s->fbmem, OBJECT(s), "marucamera.fbmem",
+                           MARUCAM_MEM_SIZE, &error_abort);
+    s->fb_ptr = memory_region_get_ram_ptr(&s->fbmem);
+    memset(s->fb_ptr, 0, MARUCAM_MEM_SIZE);
 
-    memory_region_init_io(&s->mmio, OBJECT(s),
+    memory_region_init_ram(&s->iomem, OBJECT(s), "marucamera.iomem",
+                           MARUCAM_IOMEM_SIZE, &error_abort);
+    s->io_ptr = memory_region_get_ram_ptr(&s->iomem);
+    memset(s->io_ptr, 0, MARUCAM_IOMEM_SIZE);
+
+    memory_region_init_io(&s->ioreg, OBJECT(s),
                           &maru_camera_mmio_ops,
                           s,
                           "maru-camera-mmio",
                           MARUCAM_REG_SIZE);
 
-    pci_register_bar(&s->dev, 0, PCI_BASE_ADDRESS_MEM_PREFETCH, &s->vram);
-    pci_register_bar(&s->dev, 1, PCI_BASE_ADDRESS_SPACE_MEMORY, &s->mmio);
+    pci_register_bar(&s->dev, 0, PCI_BASE_ADDRESS_MEM_PREFETCH, &s->fbmem);
+    pci_register_bar(&s->dev, 1, PCI_BASE_ADDRESS_MEM_PREFETCH, &s->iomem);
+    pci_register_bar(&s->dev, 2, PCI_BASE_ADDRESS_SPACE_MEMORY, &s->ioreg);
 
     /* for worker thread */
-    s->param = (MaruCamParam *)g_malloc0(sizeof(MaruCamParam));
     qemu_cond_init(&s->thread_cond);
     qemu_mutex_init(&s->thread_mutex);
 
-    marucam_device_init(s);
+    s->backend = marucam_backend_create(s);
+    s->backend->init(s);
 
     s->tx_bh = qemu_bh_new(marucam_tx_bh, s);
-    s->initialized = true;
     INFO("initialize maru-camera device\n");
 
     return 0;
@@ -255,8 +266,7 @@ static void marucam_exitfn(PCIDevice *pci_dev)
         OBJECT_CHECK(MaruCamState, pci_dev, MARU_PCI_CAMERA_DEVICE_NAME);
 
     if (s->initialized) {
-        marucam_device_exit(s);
-        g_free(s->param);
+        s->backend->release(s);
         qemu_cond_destroy(&s->thread_cond);
         qemu_mutex_destroy(&s->thread_mutex);
     }
@@ -269,12 +279,12 @@ static void marucam_resetfn(DeviceState *d)
     MaruCamState *s = (MaruCamState *)d;
 
     if (s->initialized) {
-        marucam_device_close(s);
+        s->backend->reset(s);
         qemu_mutex_lock(&s->thread_mutex);
         s->isr = s->streamon = s->req_frame = s->buf_size = 0;
         qemu_mutex_unlock(&s->thread_mutex);
-        memset(s->vaddr, 0, MARUCAM_MEM_SIZE);
-        memset(s->param, 0x00, sizeof(MaruCamParam));
+        memset(s->fb_ptr, 0, MARUCAM_MEM_SIZE);
+        memset(s->io_ptr, 0, MARUCAM_IOMEM_SIZE);
         INFO("reset maru-camera device\n");
     }
 }
