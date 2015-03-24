@@ -1,3 +1,6 @@
+* 2.1.13
+- modified wearableO-360x360-1btn images
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-03-24
 * 2.1.12
 - Build: Modified build script.('MSYS_ROOTDIR')
 - Build: Added log to build script.
