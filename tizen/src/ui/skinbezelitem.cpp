@@ -35,17 +35,17 @@
 SkinBezelItem::SkinBezelItem(QImage bezelImg, QGraphicsItem *parent) :
     QGraphicsPixmapItem(QPixmap::fromImage(bezelImg), parent)
 {
-    keyHandling = false;
+    hwKeyHandling = false;
 }
 
-void SkinBezelItem::setKeyHandling(bool doing)
+void SkinBezelItem::setHWKeyHandling(bool doing)
 {
-    keyHandling = doing;
+    hwKeyHandling = doing;
 }
 
-bool SkinBezelItem::isKeyHandling()
+bool SkinBezelItem::isHWKeyHandling()
 {
-    return keyHandling;
+    return hwKeyHandling;
 }
 
 SkinBezelItem::~SkinBezelItem()

@@ -65,8 +65,9 @@ void DockingConView::createItems(ControllerForm *conForm)
         for (int i = 0; i < keyList.count(); i++) {
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
-                new SkinKeyItem(conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
-                        hwKey, bezelItem);
+                new SkinKeyItem(bezelItem, hwKey,
+                    conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
+                    conForm->getHoverType());
             }
         }
     } else {
@@ -82,16 +83,16 @@ void DockingConView::createItems(ControllerForm *conForm)
 
 void DockingConView::resizeEvent(QResizeEvent *event)
 {
-    //qDebug("resize con view");
-
     Q_UNUSED(event)
+
+    /* do nothing */
 }
 
 void DockingConView::mousePressEvent(QMouseEvent *event)
 {
     QGraphicsView::mousePressEvent(event);
 
-    if (bezelItem->isKeyHandling() == true) {
+    if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
         return;
     }
@@ -115,7 +116,7 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
 {
     QGraphicsView::mouseReleaseEvent(event);
 
-    if (bezelItem->isKeyHandling() == true) {
+    if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
         return;
     }
@@ -140,7 +141,7 @@ void DockingConView::mouseMoveEvent(QMouseEvent *event)
 {
     QGraphicsView::mouseMoveEvent(event);
 
-    if (bezelItem->isKeyHandling() == true) {
+    if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
         return;
     }
