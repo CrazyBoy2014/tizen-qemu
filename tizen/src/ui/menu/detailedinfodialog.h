@@ -36,6 +36,8 @@
 #include "keyboardshortcut.h"
 
 #define DETAILED_INFO_TITLE "Detailed Info"
+#define TABLE_BORDER_SIZE 2
+#define TAB_BORDER_SIZE 4
 
 class DetailedInfoDialog : public QDialog
 {
@@ -57,6 +59,7 @@ public slots:
     void slotDoubleClicked(int nRow, int nCol);
 
 private:
+    void resizeTableWidth();
     QStringList getImagePathList();
     QVBoxLayout *baseLayout;
     QHBoxLayout *upsideLayout;
@@ -66,6 +69,7 @@ private:
     QHBoxLayout *downsideLayout;
     QPushButton *okBtn;
     KeyboardShortcut* keyboardShortcut;
+    QTabWidget *tabWidget;
 };
 
 #endif // DETAILEDINFODIALOG_H
