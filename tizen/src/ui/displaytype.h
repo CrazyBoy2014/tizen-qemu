@@ -35,14 +35,15 @@
 class DisplayType
 {
 public:
-    DisplayType(QRect region, int angle);
+    DisplayType(QRect rect, int angle);
     ~DisplayType();
 
+    void setRect(QRect rect);
+    QRect getRect();
     int getAngle();
 
-    QRect region;
-
 private:
+    QRect rect;
     int angle;
 };
 

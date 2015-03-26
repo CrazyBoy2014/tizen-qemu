@@ -73,18 +73,7 @@ QSize UIInformation::getMainSize()
 {
     MainForm *mainForm = getMainForm();
     if (mainForm == NULL) {
-        qWarning("main form is null");
-        return QSize(100, 100);
-    }
-
-    if (mainForm->skinImg[MainForm::normal].size() == QSize(0, 0)) {
-        qWarning("invalid normal image size");
-
-        if (mainForm->displayType->region.size() == QSize(0, 0)) {
-            return QSize(100, 100);
-        } else {
-            return mainForm->displayType->region.size() * uiState.getScaleFactor();
-        }
+        qFatal("main form is null");
     }
 
     return mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
@@ -109,6 +98,7 @@ QSize UIInformation::getUiSize()
     if (uiState.conState.dockingCon != NULL) {
         QSize conSize = getConSize();
         uiSize.setWidth(uiSize.width() + conSize.width());
+        uiSize.setHeight(qMax(uiSize.height(), conSize.height()));
     }
 
     return uiSize;
