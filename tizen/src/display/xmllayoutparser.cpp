@@ -34,10 +34,17 @@
 #define NAME_ATTR_KEYWORD "name"
 #define PROP_ATTR_KEYWORD "property"
 #define DEFAULT_ATTR_KEYWORD "default"
+
 #define LAYOUTVER_KEYWORD "layoutVersion"
+#define COLOR_KEYWORD "color"
 #define REGION_KEYWORD "region"
+#define DISPLAY_KEYWORD "display"
+#define NORMAL_IMG_KEYWORD "normalImage"
+#define PRESSED_IMG_KEYWORD "pressedImage"
 #define KEYLIST_KEYWORD "keyList"
+#define HOVER_KEYWORD "hover"
 #define FORM_KEYWORD "form"
+#define FORMLIST_KEYWORD "formList"
 #define SHORTCUT_KEYWORD "shortcut"
 #define MENULIST_KEYWORD "menuList"
 
@@ -45,6 +52,54 @@ XmlLayoutParser::XmlLayoutParser(QString path, UIInformation *uiInfo)
 {
     this->xmlPath = path;
     this->uiInfo = uiInfo;
+}
+
+QColor XmlLayoutParser::parseColor(QXmlStreamReader &xml)
+{
+    int red = 0, green = 0, blue = 0;
+
+    if (xml.name() == COLOR_KEYWORD &&
+        xml.tokenType() == QXmlStreamReader::StartElement) {
+        QXmlStreamAttributes attributes = xml.attributes();
+
+        if (attributes.hasAttribute("R")) {
+            red = attributes.value("R").toString().toInt();
+            qDebug() << red;
+        }
+        if (attributes.hasAttribute("G")) {
+            green = attributes.value("G").toString().toInt();
+            qDebug() << green;
+        }
+        if (attributes.hasAttribute("B")) {
+            blue = attributes.value("B").toString().toUInt();
+            qDebug() << blue;
+        }
+    }
+
+    return QColor(red, green, blue, 255);
+}
+
+HoverType *XmlLayoutParser::parseHover(QXmlStreamReader &xml)
+{
+    QColor color;
+
+    QXmlStreamReader::TokenType token = xml.readNext();
+
+    while (xml.atEnd() == false && (xml.name() == HOVER_KEYWORD &&
+        token == QXmlStreamReader::EndElement) == false) /* ~ </hover> */
+    {
+        if (token == QXmlStreamReader::StartElement) {
+            if (xml.name() == COLOR_KEYWORD) {
+                /* color */
+                color = parseColor(xml);
+                qDebug() << "hover color :" << color;
+            }
+        }
+
+        token = xml.readNext();
+    }
+
+    return new HoverType(color);
 }
 
 QRect XmlLayoutParser::parseRegion(QXmlStreamReader &xml)
@@ -80,7 +135,7 @@ DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
 
     QXmlStreamReader::TokenType token = xml.readNext();
 
-    while (xml.atEnd() == false && (xml.name() == "display" &&
+    while (xml.atEnd() == false && (xml.name() == DISPLAY_KEYWORD &&
         token == QXmlStreamReader::EndElement) == false) /* ~ </display> */
     {
         if (token == QXmlStreamReader::StartElement) {
@@ -177,10 +232,10 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
         token == QXmlStreamReader::EndElement) == false) /* ~ </form> */
     {
         if (token == QXmlStreamReader::StartElement) {
-            if (xml.name() == "display") {
+            if (xml.name() == DISPLAY_KEYWORD) {
                 /* display */
                 form->displayType = parseDisplay(xml);
-            } else if (xml.name() == "normalImage") {
+            } else if (xml.name() == NORMAL_IMG_KEYWORD) {
                 /* normal image */
                 QString normalImageFileName = xml.readElementText();
                 qDebug() << "- normalImage :" << normalImageFileName;
@@ -189,7 +244,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
                     qWarning() << "failed to load normal image";
                 }
-            } else if (xml.name() == "pressedImage") {
+            } else if (xml.name() == PRESSED_IMG_KEYWORD) {
                 /* key pressed image */
                 QString pressedImageFileName = xml.readElementText();
                 qDebug() << "- pressedImage :" << pressedImageFileName;
@@ -224,7 +279,7 @@ int XmlLayoutParser::parseMainFormList(
     MainForm *form = NULL;
     QXmlStreamReader::TokenType token = xml.readNext();
 
-    while (xml.atEnd() == false && (xml.name() == "formList" &&
+    while (xml.atEnd() == false && (xml.name() == FORMLIST_KEYWORD &&
         token == QXmlStreamReader::EndElement) == false) /* ~ </formList> */
     {
         if (token == QXmlStreamReader::StartElement) {
@@ -478,7 +533,7 @@ QString XmlLayoutParser::parseEmulatorUI(QXmlStreamReader &xml)
             if (xml.name() == LAYOUTVER_KEYWORD) {
                 layoutVersion = xml.readElementText();
                 continue;
-            } else if (xml.name() == "formList") {
+            } else if (xml.name() == FORMLIST_KEYWORD) {
                 int cnt = parseMainFormList(xml, uiInfo->mainFormList);
                 qDebug("- formList : %d", cnt);
             } else if (xml.name() == MENULIST_KEYWORD) {
@@ -507,7 +562,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
         token == QXmlStreamReader::EndElement) == false) /* ~ </form> */
     {
         if (token == QXmlStreamReader::StartElement) {
-            if (xml.name() == "normalImage") {
+            if (xml.name() == NORMAL_IMG_KEYWORD) {
                 /* normal image */
                 QString normalImageFileName = xml.readElementText();
                 qDebug() << "- normalImage :" << normalImageFileName;
@@ -516,7 +571,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
                     qWarning() << "failed to load normal image";
                 }
-            } else if (xml.name() == "pressedImage") {
+            } else if (xml.name() == PRESSED_IMG_KEYWORD) {
                 /* key pressed image */
                 QString pressedImageFileName = xml.readElementText();
                 qDebug() << "- pressedImage :" << pressedImageFileName;
@@ -529,6 +584,9 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
                 /* HW keys */
                 int cnt = parseKeyList(xml, form->keyList);
                 qDebug("- keyList : %d", cnt);
+            } else if (xml.name() == HOVER_KEYWORD) {
+                /* hover */
+                form->setHoverType(parseHover(xml));
             } else {
                 qWarning() << "undefined element :" << xml.name();
             }

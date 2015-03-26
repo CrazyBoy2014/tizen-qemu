@@ -48,6 +48,8 @@ public:
     QString parseControllerUI(QXmlStreamReader &xml);
 
 private:
+    QColor parseColor(QXmlStreamReader &xml);
+    HoverType *parseHover(QXmlStreamReader &xml);
     QRect parseRegion(QXmlStreamReader &xml);
     DisplayType *parseDisplay(QXmlStreamReader &xml);
     HardwareKey *parseKey(QXmlStreamReader &xml);
