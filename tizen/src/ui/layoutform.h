@@ -32,18 +32,24 @@
 
 #include <QWidget>
 
+#include "hovertype.h"
+
 class LayoutForm
 {
 public:
     LayoutForm(const QString &name);
+    ~LayoutForm();
 
     QString getName();
     void setGeneralPurpose(bool general);
     bool isGeneralPurpose();
+    void setHoverType(HoverType *hover);
+    HoverType *getHoverType();
 
 private:
     QString name;
     bool generalPurpose;
+    HoverType *hoverType;
 };
 
 #endif // LAYOUTFORM_H

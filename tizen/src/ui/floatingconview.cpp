@@ -67,8 +67,9 @@ void FloatingConView::createItems(ControllerForm *conForm)
         for (int i = 0; i < keyList.count(); i++) {
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
-                new SkinKeyItem(conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
-                        hwKey, bezelItem);
+                new SkinKeyItem(bezelItem, hwKey,
+                    conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
+                    conForm->getHoverType());
             }
         }
     } else {
@@ -150,7 +151,7 @@ void FloatingConView::mousePressEvent(QMouseEvent *event)
 {
     QGraphicsView::mousePressEvent(event);
 
-    if (bezelItem->isKeyHandling() == true) {
+    if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
         return;
     }
@@ -165,7 +166,7 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
 {
     QGraphicsView::mouseReleaseEvent(event);
 
-    if (bezelItem->isKeyHandling() == true) {
+    if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
         return;
     }
@@ -192,7 +193,7 @@ void FloatingConView::mouseMoveEvent(QMouseEvent *event)
 {
     QGraphicsView::mouseMoveEvent(event);
 
-    if (bezelItem->isKeyHandling() == true) {
+    if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
         return;
     }

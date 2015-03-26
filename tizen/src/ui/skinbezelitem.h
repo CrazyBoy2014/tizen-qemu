@@ -38,13 +38,13 @@ public:
     SkinBezelItem(QImage bezelImg, QGraphicsItem *parent = 0);
     ~SkinBezelItem();
 
-    void setKeyHandling(bool doing);
-    bool isKeyHandling();
+    void setHWKeyHandling(bool doing);
+    bool isHWKeyHandling();
 
 protected:
 
 private:
-    bool keyHandling;
+    bool hwKeyHandling;
 };
 
 #endif // SKINBEZELITEM_H
