@@ -29,10 +29,20 @@
 
 #include "displaytype.h"
 
-DisplayType::DisplayType(QRect region, int angle)
+DisplayType::DisplayType(QRect rect, int angle)
 {
-    this->region = region;
+    this->rect = rect;
     this->angle = angle;
+}
+
+void DisplayType::setRect(QRect rect)
+{
+    this->rect = rect;
+}
+
+QRect DisplayType::getRect()
+{
+    return rect;
 }
 
 int DisplayType::getAngle()

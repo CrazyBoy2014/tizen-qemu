@@ -286,13 +286,14 @@ int XmlLayoutParser::parseMainFormList(
             if (xml.name() == FORM_KEYWORD) {
                 form = parseMainForm(xml);
                 if (form != NULL) {
+                    /* image validation */
                     if (form->skinImg[MainForm::normal].size() == QSize(0, 0)) {
                         qDebug("general purpose skin form");
 
                         SkinPainter painter("main-skin",
-                            form->displayType->region.width(), form->displayType->region.height());
+                            uiInfo->resolution, form->displayType->getAngle());
                         form->skinImg[MainForm::normal] = painter.getSkinImage();
-                        form->displayType->region.translate(painter.getCenterRect().topLeft());
+                        form->displayType->setRect(painter.getCenterRect());
                         form->setGeneralPurpose(true);
                     }
 
@@ -625,13 +626,15 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
             } else if (xml.name() == FORM_KEYWORD) {
                 form = parseControllerForm(xml);
                 if (form != NULL) {
+                    /* image validation */
                     if (form->conImg[ControllerForm::normal].size() == QSize(0, 0)) {
                         qDebug("general purpose con form");
 
-                        SkinPainter painter("controller-skin",
+                        SkinPainter painter("controller-skin", QSize(
                             GPC_KEYBUTTON_WIDTH + (GPC_SCROLLBAR_WIDTH + GPC_SCROLLBAR_HSPACING),
                             GPC_HEAD_SPACING + (GPC_KEYBUTTON_HEIGHT * GPC_KEYBUTTON_DEFAULT_CNT) +
-                            (GPC_KEYBUTTON_VSPACING * (GPC_KEYBUTTON_DEFAULT_CNT - 1)));
+                            (GPC_KEYBUTTON_VSPACING * (GPC_KEYBUTTON_DEFAULT_CNT - 1))),
+                            0);
                         form->conImg[ControllerForm::normal] = painter.getSkinImage();
                         form->centerRect = painter.getCenterRect();
                         form->setGeneralPurpose(true);
