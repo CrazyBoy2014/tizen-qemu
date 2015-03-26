@@ -27,12 +27,15 @@
  *
  */
 
+#include <QDebug>
+
 #include "layoutform.h"
 
 LayoutForm::LayoutForm(const QString &name)
 {
     this->name = name;
     this->generalPurpose = false;
+    this->hoverType = NULL;
 }
 
 QString LayoutForm::getName()
@@ -48,4 +51,21 @@ void LayoutForm::setGeneralPurpose(bool general)
 bool LayoutForm::isGeneralPurpose()
 {
     return generalPurpose;
+}
+
+void LayoutForm::setHoverType(HoverType *hover)
+{
+    hoverType = hover;
+}
+
+HoverType *LayoutForm::getHoverType()
+{
+    return hoverType;
+}
+
+LayoutForm::~LayoutForm()
+{
+    if (hoverType != NULL) {
+        delete hoverType;
+    }
 }

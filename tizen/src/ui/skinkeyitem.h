@@ -36,6 +36,7 @@
 
 #include "skinbezelitem.h"
 #include "hardwarekey.h"
+#include "hovertype.h"
 
 extern "C" {
 #include "skin/maruskin_operation.h"
@@ -49,17 +50,13 @@ class SkinKeyItem : public QObject, public QGraphicsRectItem
     Q_OBJECT
 
 public:
-    SkinKeyItem(QImage pressedImg, HardwareKey *key, SkinBezelItem *parent = 0);
+    SkinKeyItem(SkinBezelItem *parent,
+        HardwareKey *hwKey, QImage pressedImg, HoverType *hover);
     ~SkinKeyItem();
 
-    HardwareKey *key;
+    HardwareKey *hwKey;
     QImage pressedImg;
     QTimer *longPressTimer;
-
-signals:
-
-public slots:
-    void longPressDetected();
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent *event);
@@ -67,13 +64,17 @@ protected:
     void hoverEnterEvent(QGraphicsSceneHoverEvent *event);
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *event);
 
-    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget);
+    void paint(QPainter *painter,
+        const QStyleOptionGraphicsItem *option, QWidget *widget);
+
+protected slots:
+    void longPressHook();
 
 private:
     SkinBezelItem *bezelParent;
     bool isPressed;
     QColor hoverColor;
-    QPen pen;
+    QPen hoverPen;
     QBrush brush;
 };
 
