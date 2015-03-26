@@ -96,10 +96,10 @@ void DisplayBase::handleResize(QResizeEvent *event)
     const qreal sx = scaleFactor;
     const qreal sy = scaleFactor;
 
-    widget->setGeometry(form->displayType->region.x() * sx,
-        form->displayType->region.y() * sy,
-        form->displayType->region.width() * sx,
-        form->displayType->region.height() * sy);
+    widget->setGeometry(form->displayType->getRect().x() * sx,
+        form->displayType->getRect().y() * sy,
+        form->displayType->getRect().width() * sx,
+        form->displayType->getRect().height() * sy);
 
     qt5_window_width = widget->width();
     qt5_window_height = widget->height();

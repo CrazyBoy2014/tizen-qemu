@@ -86,10 +86,8 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
     /* windowing */
     setWindowTitle("Emulator");
     setWindowIcon(QIcon(QPixmap(":/icons/emulator_icon.ico")));
-
-    //setStyleSheet("background:transparent;");
-    //setAttribute(Qt::WA_TranslucentBackground);
     setWindowFlags(Qt::FramelessWindowHint);
+    setMinimumSize(0, 0);
 
     winLayout = new QHBoxLayout(this);
     winLayout->setMargin(0);
@@ -162,13 +160,17 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
 
 void MainWindow::startSwapper()
 {
-    QMetaObject::invokeMethod(swapper, "display", Qt::QueuedConnection);
+    if (swapper != NULL) {
+        QMetaObject::invokeMethod(swapper, "display", Qt::QueuedConnection);
+    }
 }
 
 void MainWindow::terminateSwapper()
 {
-    swapper->setTerminating();
-    qt5_graphic_hw_invalidate();
+    if (swapper != NULL) {
+        swapper->setTerminating();
+        qt5_graphic_hw_invalidate();
+    }
 }
 
 QLabel *MainWindow::getScreenWidget()
@@ -312,19 +314,21 @@ void MainWindow::closeController()
     keyboardShortcut->removeControllerShortcut();
 }
 
+/* override */
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize main window");
 
     resize(uiInfo->getUiSize());
 
-    setRegion();
+    setMask(uiInfo->getUiRegion());
 }
 
-void MainWindow::setRegion()
+/* override */
+void MainWindow::setMask(const QRegion &region)
 {
-    if (uiInfo->getUiRegion().isEmpty() == false) {
-        setMask(uiInfo->getUiRegion());
+    if (region.isEmpty() == false) {
+        QWidget::setMask(region);
     }
 }
 
