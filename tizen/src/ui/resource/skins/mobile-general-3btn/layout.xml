@@ -4,25 +4,21 @@
     <formList>
         <form name="Portrait">
             <display>
-                <region left="0" top="0" width="720" height="1280"/>
                 <angle>0</angle>
             </display>
         </form>
         <form name="Landscape">
             <display>
-                <region left="0" top="0" width="1280" height="720"/>
                 <angle>270</angle>
             </display>
         </form>
         <form name="Reverse Portrait">
             <display>
-                <region left="0" top="0" width="720" height="1280"/>
                 <angle>180</angle>
             </display>
         </form>
         <form name="Reverse Landscape">
             <display>
-                <region left="0" top="0" width="1280" height="720"/>
                 <angle>90</angle>
             </display>
         </form>

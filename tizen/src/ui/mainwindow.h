@@ -99,9 +99,8 @@ public slots:
 
 protected:
     void resizeEvent(QResizeEvent *event);
+    void setMask(const QRegion &region);
     void closeEvent(QCloseEvent *);
-
-    void setRegion();
 
     QLabel *screenWidget;
 

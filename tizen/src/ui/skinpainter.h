@@ -37,15 +37,13 @@
 class SkinPainter
 {
 public:
-    SkinPainter(QString patchPath,
-        unsigned int displayWidth, unsigned int displayHeight);
+    SkinPainter(QString patchPath, QSize center, int degree);
 
     QImage getSkinImage();
     QRect getCenterRect();
 
 private:
-    void drawSkinPatch(QString patchPath,
-        unsigned int displayWidth, unsigned int displayHeight);
+    void drawSkin(QString patchPath, QSize center, int degree);
 
     QPixmap *skin;
     QRect centerRect;

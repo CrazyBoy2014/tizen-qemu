@@ -32,16 +32,14 @@
 
 #include "skinpainter.h"
 
-SkinPainter::SkinPainter(QString patchPath,
-    unsigned int displayWidth, unsigned int displayHeight)
+SkinPainter::SkinPainter(QString patchPath, QSize center, int degree)
 {
     QString path = ":/images/" + patchPath + "/";
 
-    drawSkinPatch(path, displayWidth, displayHeight);
+    drawSkin(path, center, degree);
 }
 
-void SkinPainter::drawSkinPatch(QString patchPath,
-    unsigned int displayWidth, unsigned int displayHeight)
+void SkinPainter::drawSkin(QString patchPath, QSize center, int degree)
 {
     qDebug() << "load skin patch from :" << patchPath;
 
@@ -54,27 +52,37 @@ void SkinPainter::drawSkinPatch(QString patchPath,
     QImage RC(patchPath + "RC.png");
     QImage RB(patchPath + "RB.png");
 
-    centerRect.setRect(LT.width(), LT.height(), displayWidth, displayHeight);
+    QRect centerRect0(LT.width(), LT.height(), center.width(), center.height());
 
-    skin = new QPixmap(displayWidth + (LT.width() * 2), displayHeight + (LT.height() * 2));
-    skin->fill(Qt::transparent);
+    QPixmap image(center.width() + (LT.width() * 2),
+        center.height() + (LT.height() * 2));
+    image.fill(Qt::transparent);
 
-    QPainter painter(skin);
+    QPainter painter(&image);
 
     /* top side */
     painter.drawImage(0, 0, LT);
-    painter.drawImage(QRect(LT.width(), 0, displayWidth, LT.height()), TC);
-    painter.drawImage(displayWidth + LT.width(), 0, RT);
+    painter.drawImage(QRect(LT.width(), 0, center.width(), LT.height()), TC);
+    painter.drawImage(center.width() + LT.width(), 0, RT);
 
     /* middle side */
-    painter.drawImage(QRect(0, LT.height(), LT.width(), displayHeight), LC);
-    painter.fillRect(centerRect, Qt::SolidPattern);
-    painter.drawImage(QRect(displayWidth + LT.width(), LT.height(), RT.width(), displayHeight), RC);
+    painter.drawImage(QRect(0, LT.height(), LT.width(), center.height()), LC);
+    painter.fillRect(centerRect0, Qt::SolidPattern);
+    painter.drawImage(QRect(
+        center.width() + LT.width(), LT.height(), RT.width(), center.height()), RC);
 
     /* bottom side */
-    painter.drawImage(0, displayHeight + LT.height(), LB);
-    painter.drawImage(QRect(LT.width(), displayHeight + LT.height(), displayWidth, LB.height()), BC);
-    painter.drawImage(displayWidth + LT.width(), displayHeight + LT.height(), RB);
+    painter.drawImage(0, center.height() + LT.height(), LB);
+    painter.drawImage(QRect(
+        LT.width(), center.height() + LT.height(), center.width(), LB.height()), BC);
+    painter.drawImage(center.width() + LT.width(), center.height() + LT.height(), RB);
+
+    /* rotate */
+    QMatrix matrix;
+    matrix.rotate(degree);
+    skin = new QPixmap(image.transformed(matrix));
+
+    centerRect = QRect(centerRect0.topLeft(), matrix.mapRect(centerRect0).size());
 }
 
 QImage SkinPainter::getSkinImage()
