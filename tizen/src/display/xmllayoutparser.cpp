@@ -32,6 +32,7 @@
 
 #define NAME_ATTR_KEYWORD "name"
 #define PROP_ATTR_KEYWORD "property"
+#define DEFAULT_ATTR_KEYWORD "default"
 #define LAYOUTVER_KEYWORD "layoutVersion"
 #define REGION_KEYWORD "region"
 #define KEYLIST_KEYWORD "keyList"
@@ -251,8 +252,11 @@ int XmlLayoutParser::parseMainFormList(
 
 /* menu */
 int XmlLayoutParser::parseFactorList(
-    QXmlStreamReader &xml, QMap<int, QString> &map)
+    QXmlStreamReader &xml, QMap<int, QString> &map, int *defaultFactor)
 {
+    QString defaultValue = xml.attributes().value(DEFAULT_ATTR_KEYWORD).toString();
+    *defaultFactor = defaultValue.toInt();
+
     QXmlStreamReader::TokenType token = xml.readNext();
 
     while (xml.atEnd() == false && (xml.name() == "factorList" &&
@@ -321,8 +325,11 @@ ScaleMenuItem *XmlLayoutParser::parseScaleMenuItem(QXmlStreamReader &xml)
             if (xml.name() == SHORTCUT_KEYWORD) {
                 parseShortcut(xml, item->getShortcutMap());
             } else if (xml.name() == "factorList") {
-                int cnt = parseFactorList(xml, item->getFactorMap());
+                int defaultFactor = 0;
+                int cnt = parseFactorList(xml, item->getFactorMap(), &defaultFactor);
                 qDebug("- scale factorList : %d", cnt);
+
+                item->setDefaultScaleFactor(defaultFactor);
             }
         }
 

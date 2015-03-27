@@ -55,7 +55,7 @@ private:
     MainForm *parseMainForm(QXmlStreamReader &xml);
     int parseMainFormList(QXmlStreamReader &xml, QList<MainForm *> &list);
 
-    int parseFactorList(QXmlStreamReader &xml, QMap<int, QString> &map);
+    int parseFactorList(QXmlStreamReader &xml, QMap<int, QString> &map, int *defaultFactor);
     int parseShortcut(QXmlStreamReader &xml, QMap<QString, QString> &map);
     AdvancedMenuItem *parseAdvancedMenuItem(QXmlStreamReader &xml);
     ScaleMenuItem *parseScaleMenuItem(QXmlStreamReader &xml);

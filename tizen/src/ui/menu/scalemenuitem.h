@@ -41,9 +41,12 @@ public:
     ~ScaleMenuItem();
 
     QMap<int, QString> &getFactorMap();
+    void setDefaultScaleFactor(int value);
+    int getDefaultScaleFactor();
 
 private:
     QMap<int, QString> factorMap;
+    int defaultScaleFactor;
 };
 
 #endif // SCALEMENUITEM_H

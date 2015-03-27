@@ -32,12 +32,22 @@
 ScaleMenuItem::ScaleMenuItem(QString name) :
     MenuItem(MenuItemType::scaleItem, name)
 {
-    /* do nothing */
+    defaultScaleFactor = 0;
 }
 
 QMap<int, QString> &ScaleMenuItem::getFactorMap()
 {
     return factorMap;
+}
+
+void ScaleMenuItem::setDefaultScaleFactor(int value)
+{
+    defaultScaleFactor = value;
+}
+
+int ScaleMenuItem::getDefaultScaleFactor()
+{
+    return defaultScaleFactor;
 }
 
 ScaleMenuItem::~ScaleMenuItem()

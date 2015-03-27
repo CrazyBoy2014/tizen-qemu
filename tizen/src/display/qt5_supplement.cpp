@@ -116,13 +116,6 @@ void qt5_gui_init(void)
     /* read MRU information */
     QSettings mruInfo(uiInfo->vmDataPath + SKIN_PROPERTIES_FILE_NAME,
         QSettings::IniFormat);
-    int scale = mruInfo.value(SKIN_PROPERTY_WINDOW_SCALE).toInt();
-    qDebug("previous scale value is %d", scale);
-
-    if (scale <= 0) {
-        scale = 50; /* default scale */
-    }
-    uiInfo->uiState.mainFormScale = scale;
 
     /* XML layout */
     QFile mainXMLFile(uiInfo->skinPath + FORM_FILE_NAME);
@@ -161,6 +154,27 @@ void qt5_gui_init(void)
             delete conFileList.at(i);
         }
     }
+
+    /* default scale */
+    int scale = mruInfo.value(SKIN_PROPERTY_WINDOW_SCALE).toInt();
+    qDebug("previous scale value is %d", scale);
+
+    if (scale <= 0) {
+        scale = 100;
+
+        MenuItem *item = NULL;
+        for (int i = 0; i < uiInfo->menuList.count(); i++) {
+            item = uiInfo->menuList.at(i);
+            if (item->getType() == MenuItemType::scaleItem) {
+                ScaleMenuItem *scaleItem = (ScaleMenuItem *)item;
+                if (scaleItem->getDefaultScaleFactor() > 0) {
+                    scale = scaleItem->getDefaultScaleFactor();
+                }
+            }
+        }
+    }
+    uiInfo->uiState.mainFormScale = scale;
+    qDebug("default scale value is %d", uiInfo->uiState.mainFormScale);
 
     /* GUI */
     qDebug("start!");
