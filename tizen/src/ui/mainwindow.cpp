@@ -323,9 +323,9 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 
 void MainWindow::setRegion()
 {
-    //qDebug("set region");
-
-    setMask(uiInfo->getUiRegion());
+    if (uiInfo->getUiRegion().isEmpty() == false) {
+        setMask(uiInfo->getUiRegion());
+    }
 }
 
 void MainWindow::switchForm(int index)
