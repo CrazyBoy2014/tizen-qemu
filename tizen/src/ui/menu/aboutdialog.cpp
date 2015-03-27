@@ -48,7 +48,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
     upsideLayout->setSpacing(0);
 
     QLabel *imageLabel = new QLabel(this);
-    imageLabel->setPixmap(QPixmap(":about.png"));
+    imageLabel->setPixmap(QPixmap(":/images/tizen_sdk.png"));
     upsideLayout->addWidget(imageLabel);
 
     QSettings sdkVersion("../../../sdk.version", QSettings::IniFormat);
