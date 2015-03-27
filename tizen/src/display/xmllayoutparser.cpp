@@ -28,6 +28,7 @@
  */
 
 #include "xmllayoutparser.h"
+#include "skinpainter.h"
 
 #define NAME_ATTR_KEYWORD "name"
 #define PROP_ATTR_KEYWORD "property"
@@ -182,9 +183,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                 QString normalImageFileName = xml.readElementText();
                 qDebug() << "- normalImage :" << normalImageFileName;
 
-                if (normalImageFileName.isEmpty() == true) {
-                    // TODO: general purpose skin
-                } else if (form->skinImg[MainForm::normal].load(
+                if (form->skinImg[MainForm::normal].load(
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
                     qWarning() << "failed to load normal image";
                 }
@@ -230,6 +229,15 @@ int XmlLayoutParser::parseMainFormList(
             if (xml.name() == FORM_KEYWORD) {
                 form = parseMainForm(xml);
                 if (form != NULL) {
+                    if (form->skinImg[MainForm::normal].size() == QSize(0, 0)) {
+                        qDebug("general purpose skin form");
+
+                        SkinPainter skinPainter("main-skin",
+                            form->displayType->region.width(), form->displayType->region.height());
+                        form->skinImg[MainForm::normal] = skinPainter.getSkinImage();
+                        form->displayType->region.translate(skinPainter.getDisplayRect().topLeft());
+                    }
+
                     list.append(form);
                 }
             }
