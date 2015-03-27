@@ -444,9 +444,11 @@ static void vigs_server_capture_work(struct work_queue_item *wq_item)
     struct vigs_server *server = item->server;
     struct vigs_surface *root_sfc = server->root_sfc;
     bool captured = false;
-    void *pixels;
+    void *pixels = NULL;
 
     if (!root_sfc) {
+        VIGS_LOG_WARN("not ready to capture");
+        server->capture_ops->process_captured(captured, pixels, 0, 0);
         return;
     }
 
