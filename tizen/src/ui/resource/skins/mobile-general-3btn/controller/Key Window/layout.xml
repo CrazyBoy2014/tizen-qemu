@@ -6,10 +6,12 @@
             <key name="Menu">
                 <keycode>169</keycode>
                 <tooltip>Menu</tooltip>
+                <shortcut>F2</shortcut>
             </key>
             <key name="Home">
                 <keycode>139</keycode>
                 <tooltip>Home</tooltip>
+                <shortcut>F1</shortcut>
             </key>
             <key name="Back">
                 <keycode>158</keycode>
@@ -19,14 +21,17 @@
             <key name="Power">
                 <keycode>116</keycode>
                 <tooltip>Power</tooltip>
+                <shortcut>F3</shortcut>
             </key>
             <key name="Volume +">
                 <keycode>115</keycode>
                 <tooltip>Volume +</tooltip>
+                <shortcut>Ctrl+Num++</shortcut>
             </key>
             <key name="Volume -">
                 <keycode>114</keycode>
                 <tooltip>Volume -</tooltip>
+                <shortcut>Ctrl+Num+-</shortcut>
             </key>
         </keyList>
     </form>
