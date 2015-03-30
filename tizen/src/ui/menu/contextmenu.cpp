@@ -442,7 +442,8 @@ void ContextMenu::slotTopMost(bool on)
     QWidget *widget = NULL;
     for (int i = 0; i < list.count(); i++) {
         widget = list.at(i);
-        if (widget->isWindow() && widget->parentWidget() == parent) {
+        if (widget->isWindow() && widget->parentWidget() == parent &&
+            this != widget) {
             UIUtil::setTopMost(widget, on);
         }
     }
