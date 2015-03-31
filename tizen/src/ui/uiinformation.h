@@ -57,6 +57,7 @@ public:
 
     UIState uiState; /* runtime information */
 
+    QColor getVMColor();
     MainForm *getMainForm(); /* current */
     DisplayType *getMainFormDisplayType();
     ControllerForm *getConForm();

@@ -288,7 +288,6 @@ void MainWindow::closeController()
     if (getDockingCon() != NULL) {
         qDebug("close docking controller");
 
-        getUIState()->conState.recentlyDockPos = -1;
         winLayout->removeWidget(getDockingCon());
         getDockingCon()->close();
 

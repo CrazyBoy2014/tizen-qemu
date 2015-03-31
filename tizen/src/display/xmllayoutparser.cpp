@@ -291,10 +291,12 @@ int XmlLayoutParser::parseMainFormList(
                         qDebug("general purpose skin form");
 
                         SkinPainter painter("main-skin",
-                            uiInfo->resolution, form->displayType->getAngle());
+                            uiInfo->resolution, form->displayType->getAngle(),
+                            QPoint(30, 16), uiInfo->getVMColor());
+                        form->setGeneralPurpose(true);
+
                         form->skinImg[MainForm::normal] = painter.getSkinImage();
                         form->displayType->setRect(painter.getCenterRect());
-                        form->setGeneralPurpose(true);
                     }
 
                     list.append(form);
@@ -633,11 +635,12 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                         SkinPainter painter("controller-skin", QSize(
                             GPC_KEYBUTTON_WIDTH + (GPC_SCROLLBAR_WIDTH + GPC_SCROLLBAR_HSPACING),
                             GPC_HEAD_SPACING + (GPC_KEYBUTTON_HEIGHT * GPC_KEYBUTTON_DEFAULT_CNT) +
-                            (GPC_KEYBUTTON_VSPACING * (GPC_KEYBUTTON_DEFAULT_CNT - 1))),
-                            0);
+                            (GPC_KEYBUTTON_VSPACING * (GPC_KEYBUTTON_DEFAULT_CNT - 1))), 0,
+                            QPoint(GPC_SCROLLBAR_WIDTH, GPC_HEAD_SPACING - 1), uiInfo->getVMColor());
+                        form->setGeneralPurpose(true);
+
                         form->conImg[ControllerForm::normal] = painter.getSkinImage();
                         form->centerRect = painter.getCenterRect();
-                        form->setGeneralPurpose(true);
                     }
 
                     uiInfo->conFormList.append(form);

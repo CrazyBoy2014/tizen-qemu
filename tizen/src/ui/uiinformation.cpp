@@ -36,6 +36,34 @@ UIInformation::UIInformation() :
     skinPath = "./";
 }
 
+QColor UIInformation::getVMColor()
+{
+    switch(basePort % 10) {
+    case 0:
+        break;
+    case 1:
+        return QColor(246, 226, 0);
+    case 2:
+        return QColor(0, 246, 12);
+    case 3:
+        return QColor(168, 43, 255);
+    case 4:
+        return QColor(246, 110, 0);
+    case 5:
+        return QColor(245, 48, 233);
+    case 6:
+        return QColor(94, 73, 255);
+    case 7:
+        return QColor(179, 246, 0);
+    case 8:
+        return QColor(245, 48, 48);
+    case 9:
+        return QColor(29, 223, 221);
+    }
+
+    return QColor(0, 174, 239);
+}
+
 /* form */
 MainForm *UIInformation::getMainForm()
 {

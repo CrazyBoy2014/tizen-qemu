@@ -32,14 +32,18 @@
 
 #include "skinpainter.h"
 
-SkinPainter::SkinPainter(QString patchPath, QSize center, int degree)
+#define COLOR_TAG_SIZE (4)
+
+SkinPainter::SkinPainter(QString patchPath, QSize centerPatch, int degree,
+    QPoint tagLeftTop, QColor tagColor)
 {
     QString path = ":/images/" + patchPath + "/";
 
-    drawSkin(path, center, degree);
+    drawSkin(path, centerPatch, degree, tagLeftTop, tagColor);
 }
 
-void SkinPainter::drawSkin(QString patchPath, QSize center, int degree)
+void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
+    QPoint tagLeftTop, QColor tagColor)
 {
     qDebug() << "load skin patch from :" << patchPath;
 
@@ -76,6 +80,11 @@ void SkinPainter::drawSkin(QString patchPath, QSize center, int degree)
     painter.drawImage(QRect(
         LT.width(), center.height() + LT.height(), center.width(), LB.height()), BC);
     painter.drawImage(center.width() + LT.width(), center.height() + LT.height(), RB);
+
+    /* color tag */
+    painter.setPen(tagColor);
+    painter.setBrush(QBrush(tagColor));
+    painter.drawEllipse(tagLeftTop, COLOR_TAG_SIZE, COLOR_TAG_SIZE);
 
     /* rotate */
     QMatrix matrix;
