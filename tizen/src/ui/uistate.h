@@ -30,8 +30,8 @@
 #ifndef UISTATE_H
 #define UISTATE_H
 
-#include "dockingcontroller.h"
-#include "floatingcontroller.h"
+#include "controller/dockingcontroller.h"
+#include "controller/floatingcontroller.h"
 
 class ControllerState
 {

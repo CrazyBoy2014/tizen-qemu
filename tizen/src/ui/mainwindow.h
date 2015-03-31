@@ -41,8 +41,8 @@
 #include "displaybase.h"
 #include "skinbezelitem.h"
 #include "uiinformation.h"
-#include "dockingcontroller.h"
-#include "floatingcontroller.h"
+#include "controller/dockingcontroller.h"
+#include "controller/floatingcontroller.h"
 #include "keyboardshortcut.h"
 
 extern "C" {

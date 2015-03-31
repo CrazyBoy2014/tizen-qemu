@@ -32,9 +32,7 @@
 
 #include "qt5_supplement.h"
 #include "mainwindow.h"
-#include "uiinformation.h"
 #include "hardwarekey.h"
-#include "floatingcontroller.h"
 #include "xmllayoutparser.h"
 #include "uiutil.h"
 
