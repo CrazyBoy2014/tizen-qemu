@@ -47,6 +47,7 @@
             </factorList>
         </scaleItem>
         <separator/>
+        <controllerItem/>
         <advancedItem>
             <menuList>
                 <screenShotItem name="Screen Shot">
@@ -61,7 +62,6 @@
                 </forceCloseItem>
             </menuList>
         </advancedItem>
-        <controllerItem/>
         <shellItem name="Shell">
             <shortcut>Ctrl+F5</shortcut>
         </shellItem>

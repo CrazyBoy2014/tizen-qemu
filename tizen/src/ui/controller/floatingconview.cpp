@@ -85,9 +85,11 @@ void FloatingConView::createItems(ControllerForm *conForm)
 
 void FloatingConView::resizeEvent(QResizeEvent *event)
 {
-    //qDebug("resize con view");
-
     Q_UNUSED(event)
+
+    /* do nothing */
+
+    QGraphicsView::resizeEvent(event);
 }
 
 int FloatingConView::isDockable(QWidget *object, QWidget *subject)

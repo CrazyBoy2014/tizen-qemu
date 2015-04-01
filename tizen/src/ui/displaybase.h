@@ -45,16 +45,14 @@ enum {
 class DisplayBase
 {
 public:
-    void rotate(int angle);
-    void scale(int scale);
+    void rotate(QRect rect, int angle);
+    void scale(qreal scaleFactor);
     void update();
+    void updateGeometry();
 
 protected:
-    DisplayBase(QSize resolution, QWidget *w);
+    DisplayBase(QRect rect, int angle, qreal scaleFactor, QWidget *w);
     virtual ~DisplayBase();
-
-    void setRotate(int angle);
-    void setScale(int scale);
 
     void handlePaint(QPaintEvent *event);
     void handleResize(QResizeEvent *event);
@@ -66,8 +64,8 @@ protected:
 private:
     void sendTouchEvent(int eventType, int clientX, int clientY);
 
-    QSize resolution;
     QWidget *widget;
+    QRect rect;
     int rotateAngle;
     qreal scaleFactor;
 

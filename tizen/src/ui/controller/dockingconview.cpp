@@ -86,6 +86,8 @@ void DockingConView::resizeEvent(QResizeEvent *event)
     Q_UNUSED(event)
 
     /* do nothing */
+
+    QGraphicsView::resizeEvent(event);
 }
 
 void DockingConView::mousePressEvent(QMouseEvent *event)

@@ -35,44 +35,36 @@ uint32_t qt5_window_width = 0;
 uint32_t qt5_window_height = 0;
 int qt5_window_angle = 0;
 
-DisplayBase::DisplayBase(QSize resolution, QWidget *w)
-    : resolution(resolution), widget(w), isDragging(false)
+DisplayBase::DisplayBase(QRect rect, int angle, qreal scaleFactor,
+    QWidget *w) : widget(w)
 {
-    /* initialize */
-    // TODO: compare display region with resolution
+    this->rect = rect;
+    this->rotateAngle = angle;
+    this->scaleFactor = scaleFactor;
+    this->isDragging = false;
 
-    MainWindow *win = ((MainWindow *)w->parent()->parent());
-    rotateAngle = win->uiInfo->getMainFormDisplayType()->getAngle();
-    scaleFactor = win->getUIState()->getScaleFactor();
+    updateGeometry();
 }
 
-DisplayBase::~DisplayBase()
-{
-    qDebug("destory display");
-}
-
-void DisplayBase::rotate(int angle)
+void DisplayBase::rotate(QRect rect, int angle)
 {
     qDebug("display rotate : %d", angle);
 
-    rotateAngle = angle;
+    this->rect = rect;
+    qt5_window_angle = rotateAngle = angle;
 
-    qt5_window_angle = angle;
-
-    /* adjustSize() doesn't work */
-    widget->resize(0, 0);
+    updateGeometry();
 
     widget->repaint();
 }
 
-void DisplayBase::scale(int scale)
+void DisplayBase::scale(qreal scaleFactor)
 {
-    qDebug("display scale : %d", scale);
+    qDebug() << "display scale factor :" << scaleFactor;
 
-    scaleFactor = ((qreal)scale) / 100;
+    this->scaleFactor = scaleFactor;
 
-    /* adjustSize() doesn't work */
-    widget->resize(0, 0);
+    updateGeometry();
 
     widget->repaint();
 }
@@ -82,24 +74,22 @@ void DisplayBase::update()
     qt5_graphic_hw_invalidate();
 }
 
+void DisplayBase::updateGeometry()
+{
+    widget->setGeometry(rect.x() * scaleFactor,
+        rect.y() * scaleFactor,
+        rect.width() * scaleFactor,
+        rect.height() * scaleFactor);
+}
+
 void DisplayBase::handlePaint(QPaintEvent *event)
 {
+    /* do nothing */
 }
 
 void DisplayBase::handleResize(QResizeEvent *event)
 {
     qDebug("resize display");
-
-    MainWindow *win = ((MainWindow *)widget->parent()->parent());
-    MainForm *form = win->uiInfo->getMainForm();
-
-    const qreal sx = scaleFactor;
-    const qreal sy = scaleFactor;
-
-    widget->setGeometry(form->displayType->getRect().x() * sx,
-        form->displayType->getRect().y() * sy,
-        form->displayType->getRect().width() * sx,
-        form->displayType->getRect().height() * sy);
 
     qt5_window_width = widget->width();
     qt5_window_height = widget->height();
@@ -169,14 +159,14 @@ void DisplayBase::sendTouchEvent(int eventType, int clientX, int clientY)
     switch(rotateAngle) {
     case 90: /* Reverse Landscape */
         absX = yy;
-        absY = resolution.height() - xx;
+        absY = rect.height() - xx;
         break;
     case 180: /* Reverse Portrait */
-        absX = resolution.width() - xx;
-        absY = resolution.height() - yy;
+        absX = rect.width() - xx;
+        absY = rect.height() - yy;
         break;
     case 270: /* Landscape */
-        absX = resolution.width() - yy;
+        absX = rect.width() - yy;
         absY = xx;
         break;
     case 0:
@@ -185,4 +175,9 @@ void DisplayBase::sendTouchEvent(int eventType, int clientX, int clientY)
     }
 
     do_mouse_event(0, eventType, clientX, clientY, absX, absY, 0);
+}
+
+DisplayBase::~DisplayBase()
+{
+    qDebug("destroy display");
 }

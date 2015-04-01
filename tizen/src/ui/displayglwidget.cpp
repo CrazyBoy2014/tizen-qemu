@@ -28,13 +28,11 @@
  *
  */
 
-#include <QtWidgets>
-
 #include "displayglwidget.h"
 
-DisplayGLWidget::DisplayGLWidget(QSize resolution, QGLContext *context, QWidget *parent) :
-    QGLWidget(context, parent),
-    DisplayBase(resolution, this)
+DisplayGLWidget::DisplayGLWidget(QWidget *parent,
+    QGLContext *context, QRect rect, int angle, qreal scaleFactor) :
+    QGLWidget(context, parent), DisplayBase(rect, angle, scaleFactor, this)
 {
     setAutoBufferSwap(false);
 }
@@ -83,4 +81,5 @@ void DisplayGLWidget::mouseMoveEvent(QMouseEvent *event)
 
 DisplayGLWidget::~DisplayGLWidget()
 {
+    /* do nothing */
 }

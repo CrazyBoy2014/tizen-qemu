@@ -75,9 +75,11 @@ void SkinView::update()
 {
     scene()->clear();
 
-    createItems(win->uiInfo->getMainForm());
+    /* resizing */
+    resize(win->uiInfo->getUiSize());
+    scene()->setSceneRect(0, 0, size().width(), size().height());
 
-    adjustSize();
+    createItems(win->uiInfo->getMainForm());
 }
 
 void SkinView::resizeEvent(QResizeEvent *event)
@@ -86,18 +88,13 @@ void SkinView::resizeEvent(QResizeEvent *event)
 
     qDebug("resize skin view");
 
-    /* geometry */
-    const int width = win->uiInfo->getUiSize().width();
-    const int height = win->uiInfo->getUiSize().height();
-    setGeometry(0, 0, width, height);
-
     /* scaling */
     const qreal sx = win->getUIState()->getScaleFactor();
     const qreal sy = win->getUIState()->getScaleFactor();
     QTransform transform(sx, 0, 0, 0, sy, 0, 0, 0, 1);
     setTransform(transform);
 
-    //QGraphicsView::resizeEvent(event);
+    QGraphicsView::resizeEvent(event);
 }
 
 void SkinView::mousePressEvent(QMouseEvent *event)

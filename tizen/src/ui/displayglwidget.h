@@ -31,8 +31,9 @@
 #ifndef DISPLAYGLWIDGET_H
 #define DISPLAYGLWIDGET_H
 
-#include "displaybase.h"
 #include <QGLWidget>
+
+#include "displaybase.h"
 
 class DisplayGLWidget : public QGLWidget,
                         public DisplayBase
@@ -40,7 +41,8 @@ class DisplayGLWidget : public QGLWidget,
     Q_OBJECT
 
 public:
-    DisplayGLWidget(QSize resolution, QGLContext *context, QWidget *parent = 0);
+    DisplayGLWidget(QWidget *parent,
+        QGLContext *context, QRect rect, int angle, qreal scaleFactor);
     ~DisplayGLWidget();
 
 protected:

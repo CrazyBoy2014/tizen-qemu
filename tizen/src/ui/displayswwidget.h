@@ -31,8 +31,9 @@
 #ifndef DISPLAYSWWIDGET_H
 #define DISPLAYSWWIDGET_H
 
-#include "displaybase.h"
 #include <QLabel>
+
+#include "displaybase.h"
 
 class DisplaySWWidget : public QLabel,
                         public DisplayBase
@@ -40,7 +41,8 @@ class DisplaySWWidget : public QLabel,
     Q_OBJECT
 
 public:
-    DisplaySWWidget(QSize resolution, QWidget *parent = 0);
+    DisplaySWWidget(QWidget *parent,
+        QRect rect, int angle, qreal scaleFactor);
     ~DisplaySWWidget();
 
 protected:

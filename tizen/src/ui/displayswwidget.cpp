@@ -28,14 +28,13 @@
  *
  */
 
-#include <QtWidgets>
-
 #include "displayswwidget.h"
 
-DisplaySWWidget::DisplaySWWidget(QSize resolution, QWidget *parent) :
-    QLabel(parent),
-    DisplayBase(resolution, this)
+DisplaySWWidget::DisplaySWWidget(QWidget *parent,
+    QRect rect, int angle, qreal scaleFactor) :
+    QLabel(parent), DisplayBase(rect, angle, scaleFactor, this)
 {
+    /* do nothing */
 }
 
 void DisplaySWWidget::paintEvent(QPaintEvent *event)
@@ -67,4 +66,5 @@ void DisplaySWWidget::mouseMoveEvent(QMouseEvent *event)
 
 DisplaySWWidget::~DisplaySWWidget()
 {
+    /* do nothing */
 }

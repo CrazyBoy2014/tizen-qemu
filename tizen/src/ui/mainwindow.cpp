@@ -120,13 +120,19 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
          */
         context = new QGLContext(format);
 
-        display = new DisplayGLWidget(uiInfo->resolution, context, skinView);
+        display = new DisplayGLWidget(skinView, context,
+            uiInfo->getMainFormDisplayType()->getRect(),
+            uiInfo->getMainFormDisplayType()->getAngle(),
+            getUIState()->getScaleFactor());
 
         context->setFormat(format);
 
         context->create(wrapperContext);
     } else { /* off-screen rendering */
-        DisplaySWWidget *w = new DisplaySWWidget(uiInfo->resolution, skinView);
+        DisplaySWWidget *w = new DisplaySWWidget(skinView,
+            uiInfo->getMainFormDisplayType()->getRect(),
+            uiInfo->getMainFormDisplayType()->getAngle(),
+            getUIState()->getScaleFactor());
 
         display = w;
         screenWidget = w;
@@ -254,7 +260,8 @@ void MainWindow::openController(int index, int dockPos)
 
     /* update layout */
     getUIState()->conState.conFormIndex = index;
-    adjustSize();
+
+    resize(uiInfo->getUiSize());
 
     /* arrange */
     if (dockPos == -1) {
@@ -293,7 +300,7 @@ void MainWindow::closeController()
 
         getUIState()->conState.dockingCon = NULL;
 
-        adjustSize();
+        resize(uiInfo->getUiSize());
     }
 
     if (getFloatingCon() != NULL) {
@@ -318,9 +325,9 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
     qDebug("resize main window");
 
-    resize(uiInfo->getUiSize());
-
     setMask(uiInfo->getUiRegion());
+
+    QWidget::resizeEvent(event);
 }
 
 /* override */
@@ -336,11 +343,13 @@ void MainWindow::switchForm(int index)
     qDebug("window switch : %d", index);
 
     getUIState()->mainFormIndex = index;
-
     skinView->update();
-    display->rotate(uiInfo->getMainFormDisplayType()->getAngle());
 
-    adjustSize();
+    display->rotate(
+        uiInfo->getMainFormDisplayType()->getRect(),
+        uiInfo->getMainFormDisplayType()->getAngle());
+
+    resize(uiInfo->getUiSize());
 }
 
 void MainWindow::scaleForm(int scale)
@@ -348,11 +357,11 @@ void MainWindow::scaleForm(int scale)
     qDebug("window scale : %d", scale);
 
     getUIState()->mainFormScale = scale;
+    skinView->update();
 
-    skinView->adjustSize();
-    display->scale(getUIState()->mainFormScale);
+    display->scale(getUIState()->getScaleFactor());
 
-    adjustSize();
+    resize(uiInfo->getUiSize());
 }
 
 void MainWindow::capture(void)
