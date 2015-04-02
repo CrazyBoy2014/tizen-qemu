@@ -123,7 +123,6 @@ uint8_t convert_frame(uint32_t src_format, uint32_t dst_format,
     case V4L2_PIX_FMT_YUYV:
         switch (dst_format) {
         case V4L2_PIX_FMT_YUV420:
-            //YUYVToYUV420(src_buf, dst_buf, width, height);
             yuyv_to_yuv420(src_buf, dst_buf, width, height, 0);
             break;
         case V4L2_PIX_FMT_YVU420:
@@ -149,7 +148,7 @@ uint8_t convert_frame(uint32_t src_format, uint32_t dst_format,
             return 1;
         }
         break;
-   case V4L2_PIX_FMT_RGB24:
+    case V4L2_PIX_FMT_RGB24:
         switch (dst_format) {
         case V4L2_PIX_FMT_YUV420:
             rgb24_to_yuv420(src_buf, dst_buf, width, height, 0);
@@ -459,7 +458,7 @@ static void rgb24_to_yuv420(const unsigned char *src, unsigned char *dest,
         vline = vplane + ((y >> 1) * halfWidth);
 
         rgbIndex = src + (width * (height - 1 - y) * 3);
-        for (x = 0; x < (int)width; x+=2) {
+        for (x = 0; x < (int)width; x += 2) {
             RGB2Y(rgbIndex[2], rgbIndex[1], rgbIndex[0], *yline++);
             rgbIndex += 3;
             RGB2Y(rgbIndex[2], rgbIndex[1], rgbIndex[0], *yline++);
