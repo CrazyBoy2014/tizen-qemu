@@ -71,7 +71,7 @@ void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
 
     /* middle side */
     painter.drawImage(QRect(0, LT.height(), LT.width(), center.height()), LC);
-    painter.fillRect(centerRect0, Qt::SolidPattern);
+    painter.fillRect(centerRect0, QBrush(QColor(38, 38, 38)));
     painter.drawImage(QRect(
         center.width() + LT.width(), LT.height(), RT.width(), center.height()), RC);
 

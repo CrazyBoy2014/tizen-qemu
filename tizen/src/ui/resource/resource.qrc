@@ -15,6 +15,12 @@
         <file>images/main-skin/RC.png</file>
         <file>images/main-skin/RB.png</file>
 
+        <file>images/controller-skin/scroll_button_up_normal.png</file>
+        <file>images/controller-skin/scroll_button_up_hover.png</file>
+        <file>images/controller-skin/scroll_button_up_pushed.png</file>
+        <file>images/controller-skin/scroll_button_down_normal.png</file>
+        <file>images/controller-skin/scroll_button_down_hover.png</file>
+        <file>images/controller-skin/scroll_button_down_pushed.png</file>
         <file>images/controller-skin/keybutton_normal.png</file>
         <file>images/controller-skin/keybutton_hover.png</file>
         <file>images/controller-skin/keybutton_pushed.png</file>

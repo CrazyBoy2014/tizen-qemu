@@ -33,6 +33,7 @@ GeneralPurposeCon::GeneralPurposeCon(QWidget *parent,
     QList<HardwareKey *> keyList, QSize size) : QWidget(parent)
 {
     this->parent = parent;
+    setStyleSheet("background-color: rgb(38, 38, 38)");
 
     createItems(keyList, size);
 }
@@ -74,11 +75,41 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
     QScrollArea *scrollArea = new QScrollArea(this);
     scrollArea->setFrameShape(QFrame::NoFrame);
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    // TODO: customizing
-    scrollArea->setStyleSheet(
+    scrollArea->verticalScrollBar()->setStyleSheet(
         "QScrollBar:vertical {"
-            " width: " + QString::number(GPC_SCROLLBAR_WIDTH) + ";" +
-        "}");
+            "width: " + QString::number(GPC_SCROLLBAR_WIDTH) + ";" +
+            "background-color: black;"
+        "}"
+        "QScrollBar::handle:vertical {"
+            "min-height: 24px;"
+            "margin: 14px 2px 14px 2px;"
+            "background-color: QLinearGradient(x1: 1, y1: 0, x2: 0, y2: 0," +
+            "stop: 0 #3C3C3C, stop: 1 #737373);"
+            "border-radius: 2px;"
+        "}"
+        "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {"
+            "background: none;"
+        "}"
+        "QScrollBar::sub-line:vertical {"
+            "background: url(\":images/controller-skin/scroll_button_up_normal.png\");"
+            "border-width: 0px;"
+        "}"
+        "QScrollBar::sub-line:vertical:hover {"
+            "background: url(\":images/controller-skin/scroll_button_up_hover.png\");"
+        "}"
+        "QScrollBar::sub-line:vertical:pressed {"
+            "background: url(\":images/controller-skin/scroll_button_up_pushed.png\");"
+        "}"
+        "QScrollBar::add-line:vertical {"
+            "background: url(\":images/controller-skin/scroll_button_down_normal.png\");"
+        "}"
+        "QScrollBar::add-line:vertical:hover {"
+            "background: url(\":images/controller-skin/scroll_button_down_hover.png\");"
+        "}"
+        "QScrollBar::add-line:vertical:pressed {"
+            "background: url(\":images/controller-skin/scroll_button_down_pushed.png\");"
+        "}"
+        );
 
     scrollArea->setWidget(buttonGroup);
     scrollArea->resize(size);
