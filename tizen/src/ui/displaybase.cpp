@@ -89,7 +89,7 @@ void DisplayBase::handlePaint(QPaintEvent *event)
 
 void DisplayBase::handleResize(QResizeEvent *event)
 {
-    qDebug("resize display");
+    qDebug() << "resize display :" << event->size();
 
     qt5_window_width = widget->width();
     qt5_window_height = widget->height();

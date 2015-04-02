@@ -86,7 +86,7 @@ void SkinView::resizeEvent(QResizeEvent *event)
 {
     Q_UNUSED(event)
 
-    qDebug("resize skin view");
+    qDebug() << "resize skin view :" << size();
 
     /* scaling */
     const qreal sx = win->getUIState()->getScaleFactor();

@@ -92,6 +92,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
     winLayout = new QHBoxLayout(this);
     winLayout->setMargin(0);
     winLayout->setSpacing(0);
+    winLayout->setSizeConstraint(QLayout::SetNoConstraint);
 
     /* scene */
     skinScene = new QGraphicsScene(this);
@@ -323,7 +324,7 @@ void MainWindow::closeController()
 /* override */
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
-    qDebug("resize main window");
+    qDebug() << "resize main window :" << size();
 
     setMask(uiInfo->getUiRegion());
 
@@ -343,13 +344,13 @@ void MainWindow::switchForm(int index)
     qDebug("window switch : %d", index);
 
     getUIState()->mainFormIndex = index;
+
+    resize(uiInfo->getUiSize());
     skinView->update();
 
     display->rotate(
         uiInfo->getMainFormDisplayType()->getRect(),
         uiInfo->getMainFormDisplayType()->getAngle());
-
-    resize(uiInfo->getUiSize());
 }
 
 void MainWindow::scaleForm(int scale)
@@ -357,11 +358,11 @@ void MainWindow::scaleForm(int scale)
     qDebug("window scale : %d", scale);
 
     getUIState()->mainFormScale = scale;
+
+    resize(uiInfo->getUiSize());
     skinView->update();
 
     display->scale(getUIState()->getScaleFactor());
-
-    resize(uiInfo->getUiSize());
 }
 
 void MainWindow::capture(void)
