@@ -39,6 +39,8 @@
 #include "errors.h"      /* for VFW_E_XXXX */
 #include "mmsystem.h"    /* for MAKEFOURCC macro */
 #include "maru_camera_win32.h"
+#include "videodev2_min.h"
+#include "maru_camera_convert.h"
 
 MULTI_DEBUG_CHANNEL(tizen, camera);
 
@@ -55,7 +57,8 @@ MULTI_DEBUG_CHANNEL(tizen, camera);
         } \
     } while (0)
 
-typedef HRESULT (STDAPICALLTYPE *CallbackFn)(ULONG dwSize, BYTE *pBuffer);
+typedef HRESULT (STDAPICALLTYPE *CallbackFn)(MaruCamState *pState,
+                                             ULONG dwSize, BYTE *pBuffer);
 
 /*
  * HWCGrabCallback
@@ -64,8 +67,10 @@ typedef HRESULT (STDAPICALLTYPE *CallbackFn)(ULONG dwSize, BYTE *pBuffer);
 typedef struct HWCGrabCallback {
     IGrabCallback IGrabCallback_iface;
     long m_cRef;
+    MaruCamState *m_pState;
     CallbackFn m_pCallback;
     STDMETHODIMP (*SetCallback)(IGrabCallback *iface, CallbackFn pCallbackFn);
+    STDMETHODIMP (*SetState)(IGrabCallback *iface, MaruCamState *pState);
 } HWCGrabCallback;
 
 static inline HWCGrabCallback *impl_from_IGrabCallback(IGrabCallback *iface)
@@ -102,6 +107,7 @@ static STDMETHODIMP_(ULONG) HWCGrabCallback_Release(IGrabCallback *iface)
 
     if (InterlockedDecrement(&This->m_cRef) == 0) {
         This->m_pCallback = NULL;
+        This->m_pState = NULL;
         g_free((void *)This);
         This = NULL;
         return 0;
@@ -116,7 +122,7 @@ static STDMETHODIMP HWCGrabCallback_Grab(IGrabCallback *iface,
     HWCGrabCallback *This = impl_from_IGrabCallback(iface);
 
     if (This->m_pCallback) {
-        HRESULT hr = This->m_pCallback(dwSize, pBuffer);
+        HRESULT hr = This->m_pCallback(This->m_pState, dwSize, pBuffer);
         if (FAILED(hr)) {
             return E_FAIL;
         } else {
@@ -133,6 +139,15 @@ static STDMETHODIMP HWCGrabCallback_SetCallback(IGrabCallback *iface,
     HWCGrabCallback *This = impl_from_IGrabCallback(iface);
 
     This->m_pCallback = pCallbackFn;
+    return S_OK;
+}
+
+static STDMETHODIMP HWCGrabCallback_SetState(IGrabCallback *iface,
+                                             MaruCamState *pState)
+{
+    HWCGrabCallback *This = impl_from_IGrabCallback(iface);
+
+    This->m_pState = pState;
     return S_OK;
 }
 
@@ -157,6 +172,7 @@ static STDMETHODIMP HWCGrabCallback_Construct(IGrabCallback **ppv)
     This->m_cRef = 1;
     This->m_pCallback = NULL;
     This->SetCallback = HWCGrabCallback_SetCallback;
+    This->SetState = HWCGrabCallback_SetState;
     *ppv = &This->IGrabCallback_iface;
     return S_OK;
 }
@@ -174,7 +190,7 @@ typedef struct HWCInPin {
     IMemAllocator *m_pAllocator;
     BOOL m_bReadOnly;
     long m_cRef;
-    STDMETHODIMP (*SetGrabCallbackIF)(IPin *iface, IGrabCallback *pCaptureCB);
+    STDMETHODIMP (*SetGrabCb)(IPin *iface, IGrabCallback *pCaptureCB);
 } HWCInPin;
 
 static inline HWCInPin *impl_from_IPin(IPin *iface)
@@ -650,7 +666,7 @@ static STDMETHODIMP HWCInPin_Construct(IBaseFilter *pFilter, IPin **ppv)
     This->m_pCallback = NULL;
     This->m_pAllocator = NULL;
     This->m_cRef = 1;
-    This->SetGrabCallbackIF = HWCPin_SetCallback;
+    This->SetGrabCb = HWCPin_SetCallback;
     *ppv = &This->IPin_iface;
 
     return S_OK;
@@ -1038,52 +1054,26 @@ static STDMETHODIMP HWCFilter_Construct(IBaseFilter **ppv)
  *
  **********************************************************/
 
-
-/*
- * Declaration global variables for Win32 COM Interfaces
- */
-IGraphBuilder *g_pGB ;
-ICaptureGraphBuilder2 *g_pCGB;
-IMediaControl *g_pMediaControl;
-
-IPin *g_pOutputPin;
-IPin *g_pInputPin;
-IBaseFilter *g_pDstFilter;
-IBaseFilter *g_pSrcFilter;
-
-IGrabCallback *g_pCallback;
-
-typedef struct tagMaruCamConvertPixfmt {
-    uint32_t fmt;   /* fourcc */
-    uint32_t bpp;   /* bits per pixel, 0 for compressed formats */
-    uint32_t needs_conversion;
-} MaruCamConvertPixfmt;
-
-static MaruCamConvertPixfmt supported_dst_pixfmts[] = {
-        { V4L2_PIX_FMT_YUYV, 16, 0 },
-        { V4L2_PIX_FMT_YUV420, 12, 0 },
-        { V4L2_PIX_FMT_YVU420, 12, 0 },
+static uint32_t support_fmts[] = {
+    V4L2_PIX_FMT_YUYV,
+    V4L2_PIX_FMT_YUV420,
+    V4L2_PIX_FMT_YVU420,
 };
 
-typedef struct tagMaruCamConvertFrameInfo {
+struct MCFrame {
     uint32_t width;
     uint32_t height;
-} MaruCamConvertFrameInfo;
-
-static MaruCamConvertFrameInfo supported_dst_frames[] = {
-        { 640, 480 },
-        { 352, 288 },
-        { 320, 240 },
-        { 176, 144 },
-        { 160, 120 },
 };
 
-#define MARUCAM_CTRL_VALUE_MAX      20
-#define MARUCAM_CTRL_VALUE_MIN      1
-#define MARUCAM_CTRL_VALUE_MID      10
-#define MARUCAM_CTRL_VALUE_STEP     1
+static struct MCFrame support_frames[] = {
+    { 640, 480 },
+    { 352, 288 },
+    { 320, 240 },
+    { 176, 144 },
+    { 160, 120 },
+};
 
-struct marucam_qctrl {
+struct MCControls {
     uint32_t id;
     uint32_t hit;
     long min;
@@ -1092,21 +1082,35 @@ struct marucam_qctrl {
     long init_val;
 };
 
-static struct marucam_qctrl qctrl_tbl[] = {
+static struct MCControls ctrl_tbl[] = {
     { V4L2_CID_BRIGHTNESS, 0, },
     { V4L2_CID_CONTRAST, 0, },
     { V4L2_CID_SATURATION, 0, },
     { V4L2_CID_SHARPNESS, 0, },
 };
 
-static MaruCamState *g_state;
+typedef struct MCBackendWin {
+    MaruCamBackend base;
 
-static uint32_t ready_count;
-static uint32_t cur_fmt_idx;
-static uint32_t cur_frame_idx;
-static void *grab_buf;
-static uint32_t g_dwSrcFmt;
+    /*
+     * Declaration variables for Win32 COM Interfaces
+     */
+    IGraphBuilder *pGB ;
+    ICaptureGraphBuilder2 *pCGB;
+    IMediaControl *pMC;
+    IPin *pOutPin;
+    IPin *pInPin;
+    IBaseFilter *pDstFilter;
+    IBaseFilter *pSrcFilter;
+    IGrabCallback *pCallback;
 
+    uint32_t ready_count;
+    int32_t src_fmt;
+    int32_t dst_width;
+    int32_t dst_height;
+    int32_t dst_fmt;
+    void *buf;
+} MCBackendWin;
 
 /*
  * Helper functions - converting values
@@ -1150,14 +1154,16 @@ static long value_convert_to_guest(long min, long max, long value)
 /*
  * Callback function for grab frames
  */
-static STDMETHODIMP marucam_device_callbackfn(ULONG dwSize, BYTE *pBuffer)
+static STDMETHODIMP marucam_device_callbackfn(MaruCamState *state,
+                                              ULONG dwSize, BYTE *pBuffer)
 {
     void *tmp_buf;
     uint32_t width, height, fmt, imgsize;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
-    width = supported_dst_frames[cur_frame_idx].width;
-    height = supported_dst_frames[cur_frame_idx].height;
-    fmt = supported_dst_pixfmts[cur_fmt_idx].fmt;
+    width = backend->dst_width;
+    height = backend->dst_height;
+    fmt = backend->dst_fmt;
     imgsize = get_sizeimage(fmt, width, height);
 
     if (imgsize > (uint32_t)dwSize) {
@@ -1165,32 +1171,32 @@ static STDMETHODIMP marucam_device_callbackfn(ULONG dwSize, BYTE *pBuffer)
         return E_FAIL;
     }
 
-    if (convert_frame(g_dwSrcFmt, fmt, width, height,
-                      (size_t)dwSize, pBuffer, grab_buf) > 0) {
+    if (convert_frame(backend->src_fmt, backend->dst_fmt, width, height,
+                      (size_t)dwSize, pBuffer, backend->buf) > 0) {
         return E_FAIL;
     }
 
-    qemu_mutex_lock(&g_state->thread_mutex);
-    if (g_state->streamon) {
-        if (ready_count < MARUCAM_SKIPFRAMES) {
+    qemu_mutex_lock(&state->thread_mutex);
+    if (state->streamon) {
+        if (backend->ready_count < MARUCAM_SKIPFRAMES) {
             /* skip a frame cause first some frame are distorted */
-            ++ready_count;
-            TRACE("skip %d frame\n", ready_count);
-            qemu_mutex_unlock(&g_state->thread_mutex);
+            ++backend->ready_count;
+            TRACE("skip %d frame\n", backend->ready_count);
+            qemu_mutex_unlock(&state->thread_mutex);
             return S_OK;
         }
-        if (g_state->req_frame == 0) {
+        if (state->req_frame == 0) {
             TRACE("there is no request\n");
-            qemu_mutex_unlock(&g_state->thread_mutex);
+            qemu_mutex_unlock(&state->thread_mutex);
             return S_OK;
         }
-        tmp_buf = g_state->vaddr + g_state->buf_size * (g_state->req_frame - 1);
-        memcpy(tmp_buf, grab_buf, g_state->buf_size);
-        g_state->req_frame = 0; /* clear request */
-        g_state->isr |= 0x01;   /* set a flag of rasing a interrupt */
-        qemu_bh_schedule(g_state->tx_bh);
+        tmp_buf = state->fb_ptr + state->buf_size * (state->req_frame - 1);
+        memcpy(tmp_buf, backend->buf, state->buf_size);
+        state->req_frame = 0; /* clear request */
+        state->isr |= 0x01;   /* set a flag of rasing a interrupt */
+        qemu_bh_schedule(state->tx_bh);
     }
-    qemu_mutex_unlock(&g_state->thread_mutex);
+    qemu_mutex_unlock(&state->thread_mutex);
     return S_OK;
 }
 
@@ -1198,24 +1204,24 @@ static STDMETHODIMP marucam_device_callbackfn(ULONG dwSize, BYTE *pBuffer)
  * Internal functions for manipulate interfaces
  */
 
-static STDMETHODIMP_(void) CloseInterfaces(void)
+static STDMETHODIMP_(void) CloseInterfaces(MCBackendWin *backend)
 {
-    if (g_pMediaControl) {
-        g_pMediaControl->lpVtbl->Stop(g_pMediaControl);
+    if (backend->pMC) {
+        backend->pMC->lpVtbl->Stop(backend->pMC);
     }
 
-    if (g_pOutputPin) {
-        g_pOutputPin->lpVtbl->Disconnect(g_pOutputPin);
+    if (backend->pOutPin) {
+        backend->pOutPin->lpVtbl->Disconnect(backend->pOutPin);
     }
 
-    SAFE_RELEASE(g_pGB);
-    SAFE_RELEASE(g_pCGB);
-    SAFE_RELEASE(g_pMediaControl);
-    SAFE_RELEASE(g_pOutputPin);
-    SAFE_RELEASE(g_pInputPin);
-    SAFE_RELEASE(g_pDstFilter);
-    SAFE_RELEASE(g_pSrcFilter);
-    SAFE_RELEASE(g_pCallback);
+    SAFE_RELEASE(backend->pGB);
+    SAFE_RELEASE(backend->pCGB);
+    SAFE_RELEASE(backend->pMC);
+    SAFE_RELEASE(backend->pOutPin);
+    SAFE_RELEASE(backend->pInPin);
+    SAFE_RELEASE(backend->pDstFilter);
+    SAFE_RELEASE(backend->pSrcFilter);
+    SAFE_RELEASE(backend->pCallback);
 }
 
 static STDMETHODIMP_(void) DeleteMediaType(AM_MEDIA_TYPE *pmt)
@@ -1273,49 +1279,52 @@ static STDMETHODIMP GetPin(IBaseFilter *pFilter,
     return S_FALSE;
 }
 
-static STDMETHODIMP GraphBuilder_Init(void)
+static STDMETHODIMP GraphBuilder_Init(MCBackendWin *backend)
 {
     HRESULT hr;
 
     hr = CoCreateInstance(&CLSID_FilterGraph, NULL, CLSCTX_INPROC,
-                          &IID_IGraphBuilder, (void **)&g_pGB);
+                          &IID_IGraphBuilder, (void **)&backend->pGB);
     if (FAILED(hr)) {
         ERR("Failed to create instance of GraphBuilder, 0x%x\n", hr);
         return hr;
     }
 
     hr = CoCreateInstance(&CLSID_CaptureGraphBuilder2, NULL, CLSCTX_INPROC,
-                          &IID_ICaptureGraphBuilder2, (void **)&g_pCGB);
+                          &IID_ICaptureGraphBuilder2,
+                          (void **)&backend->pCGB);
     if (FAILED(hr)) {
         ERR("Failed to create instance of CaptureGraphBuilder2, 0x%x\n", hr);
         return hr;
     }
 
-    hr = g_pCGB->lpVtbl->SetFiltergraph(g_pCGB, g_pGB);
+    hr = backend->pCGB->lpVtbl->SetFiltergraph(backend->pCGB, backend->pGB);
     if (FAILED(hr)) {
         ERR("Failed to SetFiltergraph, 0x%x\n", hr);
         return hr;
     }
 
-    hr = g_pGB->lpVtbl->QueryInterface(g_pGB, &IID_IMediaControl,
-                                       (void **)&g_pMediaControl);
+    hr = backend->pGB->lpVtbl->QueryInterface(backend->pGB, &IID_IMediaControl,
+                                              (void **)&backend->pMC);
     if (FAILED(hr)) {
         ERR("Failed to QueryInterface for IMediaControl, 0x%x\n", hr);
         return hr;
     }
 
-    hr = HWCGrabCallback_Construct(&g_pCallback);
-    if (g_pCallback == NULL) {
+    hr = HWCGrabCallback_Construct(&backend->pCallback);
+    if (backend->pCallback == NULL) {
         hr = E_OUTOFMEMORY;
     }
 
-    hr = ((HWCGrabCallback *)g_pCallback)->SetCallback(g_pCallback,
-                            (CallbackFn)marucam_device_callbackfn);
+    hr = ((HWCGrabCallback *)(backend->pCallback))->SetCallback(
+                backend->pCallback, (CallbackFn)marucam_device_callbackfn);
+    hr = ((HWCGrabCallback *)(backend->pCallback))->SetState(
+                backend->pCallback, backend->base.state);
 
     return hr;
 }
 
-static STDMETHODIMP BindSourceFilter(void)
+static STDMETHODIMP BindSourceFilter(MCBackendWin *backend)
 {
     HRESULT hr;
     ICreateDevEnum *pCreateDevEnum = NULL;
@@ -1361,12 +1370,12 @@ static STDMETHODIMP BindSourceFilter(void)
             hr = pBag->lpVtbl->Read(pBag, L"FriendlyName", &var, NULL);
             if (hr == NOERROR) {
                 hr = pMoniKer->lpVtbl->BindToObject(pMoniKer, NULL, NULL,
-                                                    &IID_IBaseFilter,
-                                                    (void **)&g_pSrcFilter);
+                                               &IID_IBaseFilter,
+                                               (void **)&backend->pSrcFilter);
                 if (FAILED(hr)) {
                     ERR("Counldn't bind moniker to filter object!!\n");
                 } else {
-                    g_pSrcFilter->lpVtbl->AddRef(g_pSrcFilter);
+                    backend->pSrcFilter->lpVtbl->AddRef(backend->pSrcFilter);
                 }
                 SysFreeString(var.bstrVal);
             }
@@ -1376,10 +1385,12 @@ static STDMETHODIMP BindSourceFilter(void)
     }
 
     if (SUCCEEDED(hr)) {
-        hr = g_pGB->lpVtbl->AddFilter(g_pGB, g_pSrcFilter, L"Video Capture");
+        hr = backend->pGB->lpVtbl->AddFilter(backend->pGB,
+                                             backend->pSrcFilter,
+                                             L"Video Capture");
         if (hr != S_OK && hr != S_FALSE) {
             ERR("Counldn't add Video Capture filter to our graph!\n");
-            SAFE_RELEASE(g_pSrcFilter);
+            SAFE_RELEASE(backend->pSrcFilter);
         }
     }
     SAFE_RELEASE(pEnumMK);
@@ -1388,55 +1399,65 @@ static STDMETHODIMP BindSourceFilter(void)
     return hr;
 }
 
-static STDMETHODIMP BindTargetFilter(void)
+static STDMETHODIMP BindTargetFilter(MCBackendWin *backend)
 {
     HRESULT hr;
-    hr = HWCFilter_Construct(&g_pDstFilter);
+    hr = HWCFilter_Construct(&backend->pDstFilter);
 
-    if (SUCCEEDED(hr) && g_pDstFilter) {
-        hr = g_pGB->lpVtbl->AddFilter(g_pGB, g_pDstFilter, L"HWCFilter");
+    if (SUCCEEDED(hr) && backend->pDstFilter) {
+        hr = backend->pGB->lpVtbl->AddFilter(backend->pGB,
+                                             backend->pDstFilter,
+                                             L"HWCFilter");
         if (FAILED(hr)) {
             ERR("Counldn't add HWCFilterr to our graph!\n");
-            SAFE_RELEASE(g_pDstFilter);
+            SAFE_RELEASE(backend->pDstFilter);
         }
     }
     return hr;
 }
 
-static STDMETHODIMP ConnectFilters(void)
+static STDMETHODIMP ConnectFilters(MCBackendWin *backend)
 {
+    IGraphBuilder *pGB = backend->pGB;
+    IBaseFilter *pSrc = backend->pSrcFilter;
+    IBaseFilter *pDst = backend->pDstFilter;
+    IPin *pOut = backend->pOutPin;
+    IPin *pIn = backend->pInPin;
     HRESULT hr;
 
-    hr = GetPin(g_pSrcFilter, PINDIR_OUTPUT , &g_pOutputPin);
+    hr = GetPin(pSrc, PINDIR_OUTPUT , &pOut);
     if (FAILED(hr)) {
         ERR("Failed to get output pin. 0x%x\n", hr);
         return hr;
     }
 
-    hr = GetPin(g_pDstFilter, PINDIR_INPUT , &g_pInputPin);
+    hr = GetPin(pDst, PINDIR_INPUT , &pIn);
     if (FAILED(hr)) {
         ERR("Failed to get input pin. 0x%x\n", hr);
         return hr;
     }
 
-    hr = g_pGB->lpVtbl->Connect(g_pGB, g_pOutputPin, g_pInputPin);
+    hr = pGB->lpVtbl->Connect(pGB, pOut, pIn);
     if (FAILED(hr)) {
         ERR("Failed to connect pins. 0x%x\n", hr);
     }
     return hr;
 }
 
-static STDMETHODIMP DisconnectPins(void)
+static STDMETHODIMP DisconnectPins(MCBackendWin *backend)
 {
+    IGraphBuilder *pGB = backend->pGB;
+    IPin *pOut = backend->pOutPin;
+    IPin *pIn = backend->pInPin;
     HRESULT hr;
 
-    hr = g_pGB->lpVtbl->Disconnect(g_pGB, g_pOutputPin);
+    hr = pGB->lpVtbl->Disconnect(pGB, pOut);
     if (FAILED(hr)) {
         ERR("Failed to disconnect output pin. 0x%x\n", hr);
         return hr;
     }
 
-    hr = g_pGB->lpVtbl->Disconnect(g_pGB, g_pInputPin);
+    hr = pGB->lpVtbl->Disconnect(pGB, pIn);
     if (FAILED(hr)) {
         ERR("Failed to disconnect input pin. 0x%x\n", hr);
     }
@@ -1444,17 +1465,20 @@ static STDMETHODIMP DisconnectPins(void)
     return hr;
 }
 
-static STDMETHODIMP RemoveFilters(void)
+static STDMETHODIMP RemoveFilters(MCBackendWin *backend)
 {
+    IGraphBuilder *pGB = backend->pGB;
+    IBaseFilter *pSrc = backend->pSrcFilter;
+    IBaseFilter *pDst = backend->pDstFilter;
     HRESULT hr;
 
-    hr = g_pGB->lpVtbl->RemoveFilter(g_pGB, g_pSrcFilter);
+    hr = pGB->lpVtbl->RemoveFilter(pGB, pSrc);
     if (FAILED(hr)) {
         ERR("Failed to remove source filer. 0x%x\n", hr);
         return hr;
     }
 
-    hr = g_pGB->lpVtbl->RemoveFilter(g_pGB, g_pDstFilter);
+    hr = pGB->lpVtbl->RemoveFilter(pGB, pDst);
     if (FAILED(hr)) {
         ERR("Failed to remove destination filer. 0x%x\n", hr);
     }
@@ -1465,8 +1489,8 @@ static STDMETHODIMP RemoveFilters(void)
 /* default fps is 15 */
 #define MARUCAM_DEFAULT_FRAMEINTERVAL    666666
 
-static STDMETHODIMP SetFormat(uint32_t dwWidth, uint32_t dwHeight,
-                              uint32_t dwDstFmt, uint32_t *dwSrcFmt)
+static STDMETHODIMP SetFormat(MCBackendWin *backend, uint32_t dwWidth,
+                              uint32_t dwHeight, uint32_t dwDstFmt)
 {
     HRESULT hr;
     IAMStreamConfig *pSConfig;
@@ -1474,14 +1498,11 @@ static STDMETHODIMP SetFormat(uint32_t dwWidth, uint32_t dwHeight,
     DWORD dwYUY2 = MAKEFOURCC('Y', 'U', 'Y', '2');
     DWORD dwI420 = MAKEFOURCC('I', '4', '2', '0');
 
-    if (dwSrcFmt == NULL) {
-        ERR("invalid the source format pointer\n");
-        return E_FAIL;
-    }
-
-    hr = g_pCGB->lpVtbl->FindInterface(g_pCGB, &PIN_CATEGORY_CAPTURE, 0,
-                                       g_pSrcFilter, &IID_IAMStreamConfig,
-                                       (void **)&pSConfig);
+    hr = backend->pCGB->lpVtbl->FindInterface(backend->pCGB,
+                                              &PIN_CATEGORY_CAPTURE, 0,
+                                              backend->pSrcFilter,
+                                              &IID_IAMStreamConfig,
+                                              (void **)&pSConfig);
     if (FAILED(hr)) {
         ERR("failed to FindInterface method\n");
         return hr;
@@ -1509,12 +1530,12 @@ static STDMETHODIMP SetFormat(uint32_t dwWidth, uint32_t dwHeight,
                     if ((pvi->bmiHeader.biWidth == (LONG)dwWidth) &&
                         (pvi->bmiHeader.biHeight == (LONG)dwHeight)) {
                         if (pvi->bmiHeader.biCompression == dwYUY2) {
-                            *dwSrcFmt = V4L2_PIX_FMT_YUYV;
+                            backend->src_fmt = V4L2_PIX_FMT_YUYV;
                         } else if ((pvi->bmiHeader.biCompression == BI_RGB) &&
                                 (pvi->bmiHeader.biBitCount == 24)) {
-                            *dwSrcFmt = V4L2_PIX_FMT_RGB24;
+                            backend->src_fmt = V4L2_PIX_FMT_RGB24;
                         } else if (pvi->bmiHeader.biCompression == dwI420) {
-                            *dwSrcFmt = V4L2_PIX_FMT_YUV420;
+                            backend->src_fmt = V4L2_PIX_FMT_YUV420;
                         } else { /* not support format */
                             DeleteMediaType(pmtConfig);
                             continue;
@@ -1553,16 +1574,17 @@ static STDMETHODIMP SetFormat(uint32_t dwWidth, uint32_t dwHeight,
     return hr;
 }
 
-static STDMETHODIMP QueryVideoProcAmp(long nProperty, long *pMin, long *pMax,
+static STDMETHODIMP QueryVideoProcAmp(MCBackendWin *backend, long nProperty,
+                                      long *pMin, long *pMax,
                                       long *pStep, long *pDefault)
 {
     HRESULT hr;
     long Flags;
     IAMVideoProcAmp *pProcAmp = NULL;
 
-    hr = g_pSrcFilter->lpVtbl->QueryInterface(g_pSrcFilter,
-                                              &IID_IAMVideoProcAmp,
-                                              (void **)&pProcAmp);
+    hr = backend->pSrcFilter->lpVtbl->QueryInterface(backend->pSrcFilter,
+                                                     &IID_IAMVideoProcAmp,
+                                                     (void **)&pProcAmp);
     if (FAILED(hr)) {
         return hr;
     }
@@ -1574,15 +1596,16 @@ static STDMETHODIMP QueryVideoProcAmp(long nProperty, long *pMin, long *pMax,
     return hr;
 }
 
-static STDMETHODIMP GetVideoProcAmp(long nProperty, long *pValue)
+static STDMETHODIMP GetVideoProcAmp(MCBackendWin *backend,
+                                    long nProperty, long *pValue)
 {
     HRESULT hr;
     long Flags;
     IAMVideoProcAmp *pProcAmp = NULL;
 
-    hr = g_pSrcFilter->lpVtbl->QueryInterface(g_pSrcFilter,
-                                              &IID_IAMVideoProcAmp,
-                                              (void **)&pProcAmp);
+    hr = backend->pSrcFilter->lpVtbl->QueryInterface(backend->pSrcFilter,
+                                                     &IID_IAMVideoProcAmp,
+                                                     (void **)&pProcAmp);
     if (FAILED(hr)) {
         return hr;
     }
@@ -1596,14 +1619,15 @@ static STDMETHODIMP GetVideoProcAmp(long nProperty, long *pValue)
     return hr;
 }
 
-static STDMETHODIMP SetVideoProcAmp(long nProperty, long value)
+static STDMETHODIMP SetVideoProcAmp(MCBackendWin *backend,
+                                    long nProperty, long value)
 {
     HRESULT hr;
 
     IAMVideoProcAmp *pProcAmp = NULL;
-    hr = g_pSrcFilter->lpVtbl->QueryInterface(g_pSrcFilter,
-                                              &IID_IAMVideoProcAmp,
-                                              (void **)&pProcAmp);
+    hr = backend->pSrcFilter->lpVtbl->QueryInterface(backend->pSrcFilter,
+                                                     &IID_IAMVideoProcAmp,
+                                                     (void **)&pProcAmp);
     if (FAILED(hr)) {
         return hr;
     }
@@ -1629,7 +1653,7 @@ static char *__wchar_to_char(const WCHAR *pwstr)
     return pstr;
 }
 
-int marucam_device_check(int log_flag)
+int marucam_device_check(void)
 {
     struct timeval t1, t2;
     int ret = 0;
@@ -1770,20 +1794,6 @@ int marucam_device_check(int log_flag)
         hr = pBag->lpVtbl->Read(pBag, L"FriendlyName", &var, NULL);
         if (hr == S_OK) {
             ret = 1;
-            if (!log_flag) {
-                SysFreeString(var.bstrVal);
-                SAFE_RELEASE(pBag);
-                SAFE_RELEASE(pMoniKer);
-                SAFE_RELEASE(pEnumMK);
-                SAFE_RELEASE(pCreateDevEnum);
-                SAFE_RELEASE(pCGB);
-                SAFE_RELEASE(pGB);
-                CoUninitialize();
-                gettimeofday(&t2, NULL);
-                ERR("Elapsed time : %lu.%06lu\n",
-                                t2.tv_sec-t1.tv_sec, t2.tv_usec-t1.tv_usec);
-                return ret;
-            }
             device_name = __wchar_to_char(var.bstrVal);
             INFO("Device name : %s\n", device_name);
             g_free(device_name);
@@ -1912,95 +1922,99 @@ int marucam_device_check(int log_flag)
     return ret;
 }
 
-/* MARUCAM_CMD_INIT */
-void marucam_device_init(MaruCamState *state)
-{
-    g_state = state;
-}
-
-void marucam_device_exit(MaruCamState *state)
+static void backend_win_init(MaruCamState *state)
 {
 }
 
-/* MARUCAM_CMD_OPEN */
-void marucam_device_open(MaruCamState *state)
+static void backend_win_reset(MaruCamState *state)
+{
+}
+
+static void backend_win_release(MaruCamState *state)
+{
+}
+
+static void backend_win_open(MaruCamState *state)
 {
     HRESULT hr;
-    uint32_t dwHeight, dwWidth, dwDstFmt;
-    MaruCamParam *param = state->param;
-    param->top = 0;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
     hr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     if (FAILED(hr)) {
-        ERR("CoInitailizeEx\n");
-        ERR("camera device open failed!!!, [HRESULT : 0x%x]\n", hr);
-        param->errCode = EINVAL;
+        ERR("CoInitailizeEx failure\n");
+        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    hr = GraphBuilder_Init();
+    hr = GraphBuilder_Init(backend);
     if (FAILED(hr)) {
         ERR("GraphBuilder_Init\n");
-        DisconnectPins();
-        RemoveFilters();
-        CloseInterfaces();
+        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        DisconnectPins(backend);
+        RemoveFilters(backend);
+        CloseInterfaces(backend);
         CoUninitialize();
-        param->errCode = EINVAL;
-        ERR("camera device open failed!!!, [HRESULT : 0x%x]\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    hr = BindSourceFilter();
+    hr = BindSourceFilter(backend);
     if (FAILED(hr)) {
         ERR("BindSourceFilter\n");
-        DisconnectPins();
-        RemoveFilters();
-        CloseInterfaces();
+        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        DisconnectPins(backend);
+        RemoveFilters(backend);
+        CloseInterfaces(backend);
         CoUninitialize();
-        param->errCode = EINVAL;
-        ERR("camera device open failed!!!, [HRESULT : 0x%x]\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    hr = BindTargetFilter();
+    hr = BindTargetFilter(backend);
     if (FAILED(hr)) {
         ERR("BindTargetFilter\n");
-        DisconnectPins();
-        RemoveFilters();
-        CloseInterfaces();
+        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        DisconnectPins(backend);
+        RemoveFilters(backend);
+        CloseInterfaces(backend);
         CoUninitialize();
-        param->errCode = EINVAL;
-        ERR("camera device open failed!!!, [HRESULT : 0x%x]\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    hr = ConnectFilters();
+    hr = ConnectFilters(backend);
     if (FAILED(hr)) {
         ERR("ConnectFilters\n");
-        DisconnectPins();
-        RemoveFilters();
-        CloseInterfaces();
+        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        DisconnectPins(backend);
+        RemoveFilters(backend);
+        CloseInterfaces(backend);
         CoUninitialize();
-        param->errCode = EINVAL;
-        ERR("camera device open failed!!!, [HRESULT : 0x%x]\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    cur_frame_idx = 0;
-    cur_fmt_idx = 0;
-
-    dwHeight = supported_dst_frames[cur_frame_idx].height;
-    dwWidth = supported_dst_frames[cur_frame_idx].width;
-    dwDstFmt = supported_dst_pixfmts[cur_fmt_idx].fmt;
-    hr = SetFormat(dwWidth, dwHeight, dwDstFmt, &g_dwSrcFmt);
+    /* Set default values, TODO: can be smart? */
+    backend->dst_height = support_frames[0].height;
+    backend->dst_width = support_frames[0].width;
+    backend->dst_fmt = support_fmts[0];
+    hr = SetFormat(backend, backend->dst_width, backend->dst_height,
+                   backend->dst_fmt);
     if (hr != S_OK) {
         ERR("failed to Set default values\n");
-        DisconnectPins();
-        RemoveFilters();
-        CloseInterfaces();
+        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        DisconnectPins(backend);
+        RemoveFilters(backend);
+        CloseInterfaces(backend);
         CoUninitialize();
-        param->errCode = EINVAL;
-        ERR("camera device open failed!!!, [HRESULT : 0x%x]\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
@@ -2008,41 +2022,37 @@ void marucam_device_open(MaruCamState *state)
     return;
 }
 
-/* MARUCAM_CMD_CLOSE */
-void marucam_device_close(MaruCamState *state)
+static void backend_win_close(MaruCamState *state)
 {
-    MaruCamParam *param = state->param;
-    int ret = 0;
-    param->top = 0;
+    uint32_t ret;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
     qemu_mutex_lock(&state->thread_mutex);
     ret = state->streamon;
     qemu_mutex_unlock(&state->thread_mutex);
     if (ret) {
-        marucam_device_stop_preview(state);
+        state->backend->stream_off(state);
     }
 
-    if (g_pGB) {
-        DisconnectPins();
-        RemoveFilters();
+    if (backend->pGB) {
+        DisconnectPins(backend);
+        RemoveFilters(backend);
     }
-    CloseInterfaces();
+    CloseInterfaces(backend);
     CoUninitialize();
     INFO("Closed\n");
 }
 
-/* MARUCAM_CMD_START_PREVIEW */
-void marucam_device_start_preview(MaruCamState *state)
+static void backend_win_stream_on(MaruCamState *state)
 {
     HRESULT hr;
     uint32_t pixfmt, width, height;
-    MaruCamParam *param = state->param;
-    param->top = 0;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
-    ready_count = 0;
-    width = supported_dst_frames[cur_frame_idx].width;
-    height = supported_dst_frames[cur_frame_idx].height;
-    pixfmt = supported_dst_pixfmts[cur_fmt_idx].fmt;
+    backend->ready_count = 0;
+    width = backend->dst_width;
+    height = backend->dst_height;
+    pixfmt = backend->dst_fmt;
     state->buf_size = get_sizeimage(pixfmt, width, height);
 
     INFO("Pixfmt(%c%c%c%c), W:H(%d:%d), buf size(%u)\n",
@@ -2051,29 +2061,32 @@ void marucam_device_start_preview(MaruCamState *state)
          width, height, state->buf_size);
     INFO("Starting preview\n");
 
-    assert(g_pCallback != NULL);
-    hr = ((HWCInPin *)g_pInputPin)->SetGrabCallbackIF(g_pInputPin,
-                                                       g_pCallback);
+    assert(backend->pCallback != NULL);
+    hr = ((HWCInPin *)backend->pInPin)->SetGrabCb(backend->pInPin,
+                                                  backend->pCallback);
     if (FAILED(hr)) {
         ERR("Failed to set IGrabCallback interface.\n");
-        param->errCode = EINVAL;
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    if (grab_buf) {
-        g_free(grab_buf);
-        grab_buf = NULL;
+    if (backend->buf) {
+        g_free(backend->buf);
+        backend->buf = NULL;
     }
-    grab_buf = (void *)g_malloc0(state->buf_size);
-    if (grab_buf == NULL) {
-        param->errCode = ENOMEM;
+    backend->buf = (void *)g_malloc0(state->buf_size);
+    if (backend->buf == NULL) {
+        state->io_ptr->err_code = ENOMEM;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    hr = g_pMediaControl->lpVtbl->Run(g_pMediaControl);
+    hr = backend->pMC->lpVtbl->Run(backend->pMC);
     if (FAILED(hr)) {
         ERR("Failed to run media control. hr=0x%x\n", hr);
-        param->errCode = EINVAL;
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
@@ -2084,416 +2097,464 @@ void marucam_device_start_preview(MaruCamState *state)
     INFO("Streaming on ......\n");
 }
 
-/* MARUCAM_CMD_STOP_PREVIEW */
-void marucam_device_stop_preview(MaruCamState *state)
+static void backend_win_stream_off(MaruCamState *state)
 {
     HRESULT hr;
-    MaruCamParam *param = state->param;
-    param->top = 0;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
     INFO("...... Streaming off\n");
     qemu_mutex_lock(&state->thread_mutex);
     state->streamon = 0;
     qemu_mutex_unlock(&state->thread_mutex);
 
-    hr = ((HWCInPin *)g_pInputPin)->SetGrabCallbackIF(g_pInputPin, NULL);
+    hr = ((HWCInPin *)backend->pInPin)->SetGrabCb(backend->pInPin, NULL);
     if (FAILED(hr)) {
         ERR("Failed to set IGrabCallback interface.\n");
-        param->errCode = EINVAL;
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    hr = g_pMediaControl->lpVtbl->Stop(g_pMediaControl);
+    hr = backend->pMC->lpVtbl->Stop(backend->pMC);
     if (FAILED(hr)) {
         ERR("Failed to stop media control.\n");
-        param->errCode = EINVAL;
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    if (grab_buf) {
-        g_free(grab_buf);
-        grab_buf = NULL;
+    if (backend->buf) {
+        g_free(backend->buf);
+        backend->buf = NULL;
     }
     state->buf_size = 0;
 
     INFO("Stopping preview\n");
 }
 
-/* MARUCAM_CMD_S_PARAM */
-void marucam_device_s_param(MaruCamState *state)
+static void backend_win_s_parm(MaruCamState *state)
 {
-    MaruCamParam *param = state->param;
-
     /* We use default FPS of the webcam */
-    param->top = 0;
 }
 
-/* MARUCAM_CMD_G_PARAM */
-void marucam_device_g_param(MaruCamState *state)
+static void backend_win_g_parm(MaruCamState *state)
 {
-    MaruCamParam *param = state->param;
-
+    struct v4l2_captureparm *cp = (struct v4l2_captureparm *)state->io_ptr->data;
     /* We use default FPS of the webcam
      * return a fixed value on guest ini file (1/30).
      */
-    param->top = 0;
-    param->stack[0] = 0x1000; /* V4L2_CAP_TIMEPERFRAME */
-    param->stack[1] = 1; /* numerator */
-    param->stack[2] = 30; /* denominator */
+    cp->capability = V4L2_CAP_TIMEPERFRAME;
+    cp->timeperframe.numerator = 1;
+    cp->timeperframe.denominator = 30;
 }
 
-/* MARUCAM_CMD_S_FMT */
-void marucam_device_s_fmt(MaruCamState *state)
+static void backend_win_s_fmt(MaruCamState *state)
 {
-    uint32_t width, height, pixfmt, pidx, fidx;
-    MaruCamParam *param = state->param;
+    uint32_t pidx, fidx;
+    struct v4l2_format *f = (struct v4l2_format *)state->io_ptr->data;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
-    param->top = 0;
-    width = param->stack[0];
-    height = param->stack[1];
-    pixfmt = param->stack[2];
-
-    for (fidx = 0; fidx < ARRAY_SIZE(supported_dst_frames); fidx++) {
-        if ((supported_dst_frames[fidx].width == width) &&
-                (supported_dst_frames[fidx].height == height)) {
+    for (fidx = 0; fidx < ARRAY_SIZE(support_frames); fidx++) {
+        if ((support_frames[fidx].width == f->fmt.pix.width) &&
+            (support_frames[fidx].height == f->fmt.pix.height)) {
             break;
         }
     }
-    if (fidx == ARRAY_SIZE(supported_dst_frames)) {
-        param->errCode = EINVAL;
+    if (fidx == ARRAY_SIZE(support_frames)) {
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
-    for (pidx = 0; pidx < ARRAY_SIZE(supported_dst_pixfmts); pidx++) {
-        if (supported_dst_pixfmts[pidx].fmt == pixfmt) {
+    for (pidx = 0; pidx < ARRAY_SIZE(support_fmts); pidx++) {
+        if (support_fmts[pidx] == f->fmt.pix.pixelformat) {
             break;
         }
     }
-    if (pidx == ARRAY_SIZE(supported_dst_pixfmts)) {
-        param->errCode = EINVAL;
+    if (pidx == ARRAY_SIZE(support_fmts)) {
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    if ((supported_dst_frames[cur_frame_idx].width != width) &&
-            (supported_dst_frames[cur_frame_idx].height != height)) {
-        HRESULT hr = SetFormat(width, height, pixfmt, &g_dwSrcFmt);
+    if ((backend->dst_width != f->fmt.pix.width) &&
+        (backend->dst_height != f->fmt.pix.height)) {
+        HRESULT hr = SetFormat(backend, f->fmt.pix.width, f->fmt.pix.height,
+                               f->fmt.pix.pixelformat);
         if (FAILED(hr)) {
-            param->errCode = EINVAL;
+            state->io_ptr->err_code = EINVAL;
+            state->io_ptr->ret_val = -1;
             return;
         }
     }
 
-    cur_frame_idx = fidx;
-    cur_fmt_idx = pidx;
+    f->fmt.pix.width = backend->dst_width = support_frames[fidx].width;
+    f->fmt.pix.height = backend->dst_height = support_frames[fidx].height;
+    f->fmt.pix.pixelformat = backend->dst_fmt = support_fmts[pidx];
 
-    pixfmt = supported_dst_pixfmts[cur_fmt_idx].fmt;
-    width = supported_dst_frames[cur_frame_idx].width;
-    height = supported_dst_frames[cur_frame_idx].height;
+    f->fmt.pix.field = V4L2_FIELD_NONE;
+    f->fmt.pix.bytesperline = get_bytesperline(backend->dst_fmt,
+                                               backend->dst_width);
+    f->fmt.pix.sizeimage = get_sizeimage(backend->dst_fmt,
+                                         backend->dst_width,
+                                         backend->dst_height);
+    f->fmt.pix.colorspace = 0;
+    f->fmt.pix.priv = 0;
 
-    param->stack[0] = width;
-    param->stack[1] = height;
-    param->stack[2] = 1; /* V4L2_FIELD_NONE */
-    param->stack[3] = pixfmt;
-    param->stack[4] = get_bytesperline(pixfmt, width);
-    param->stack[5] = get_sizeimage(pixfmt, width, height);
-    param->stack[6] = 0;
-    param->stack[7] = 0;
-
-    TRACE("Set format...\n");
+    TRACE("Set the format: w:h(%dx%d), fmt(0x%x), "
+          "bytesperline(%d), sizeimage(%d), colorspace(%d)\n",
+          f->fmt.pix.width, f->fmt.pix.height,
+          f->fmt.pix.pixelformat, f->fmt.pix.bytesperline,
+          f->fmt.pix.sizeimage, f->fmt.pix.colorspace);
 }
 
-/* MARUCAM_CMD_G_FMT */
-void marucam_device_g_fmt(MaruCamState *state)
+static void backend_win_g_fmt(MaruCamState *state)
 {
-    uint32_t width, height, pixfmt;
-    MaruCamParam *param = state->param;
+    struct v4l2_format *f = (struct v4l2_format *)state->io_ptr->data;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
-    param->top = 0;
-    pixfmt = supported_dst_pixfmts[cur_fmt_idx].fmt;
-    width = supported_dst_frames[cur_frame_idx].width;
-    height = supported_dst_frames[cur_frame_idx].height;
+    f->fmt.pix.width = backend->dst_width;
+    f->fmt.pix.height = backend->dst_height;
+    f->fmt.pix.pixelformat = backend->dst_fmt;
+    f->fmt.pix.field = V4L2_FIELD_NONE;
+    f->fmt.pix.bytesperline = get_bytesperline(backend->dst_fmt,
+                                               backend->dst_width);
+    f->fmt.pix.sizeimage = get_sizeimage(backend->dst_fmt,
+                                         backend->dst_width,
+                                         backend->dst_height);
+    f->fmt.pix.colorspace = 0;
+    f->fmt.pix.priv = 0;
 
-    param->stack[0] = width;
-    param->stack[1] = height;
-    param->stack[2] = 1; /* V4L2_FIELD_NONE */
-    param->stack[3] = pixfmt;
-    param->stack[4] = get_bytesperline(pixfmt, width);
-    param->stack[5] = get_sizeimage(pixfmt, width, height);
-    param->stack[6] = 0;
-    param->stack[7] = 0;
-
-    TRACE("Get format...\n");
+    TRACE("Get the format: w:h(%dx%d), fmt(0x%x), "
+          "bytesperline(%d), sizeimage(%d), colorspace(%d)\n",
+          f->fmt.pix.width, f->fmt.pix.height,
+          f->fmt.pix.pixelformat, f->fmt.pix.bytesperline,
+          f->fmt.pix.sizeimage, f->fmt.pix.colorspace);
 }
 
-void marucam_device_try_fmt(MaruCamState *state)
+static void backend_win_try_fmt(MaruCamState *state)
 {
-    uint32_t width, height, pixfmt, i;
-    MaruCamParam *param = state->param;
+    uint32_t i;
+    struct v4l2_format *f = (struct v4l2_format *)state->io_ptr->data;
 
-    param->top = 0;
-    width = param->stack[0];
-    height = param->stack[1];
-    pixfmt = param->stack[2];
-
-    for (i = 0; i < ARRAY_SIZE(supported_dst_frames); i++) {
-        if ((supported_dst_frames[i].width == width) &&
-                (supported_dst_frames[i].height == height)) {
+    for (i = 0; i < ARRAY_SIZE(support_frames); i++) {
+        if ((support_frames[i].width == f->fmt.pix.width) &&
+                (support_frames[i].height == f->fmt.pix.height)) {
             break;
         }
     }
-    if (i == ARRAY_SIZE(supported_dst_frames)) {
-        param->errCode = EINVAL;
+    if (i == ARRAY_SIZE(support_frames)) {
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
-    for (i = 0; i < ARRAY_SIZE(supported_dst_pixfmts); i++) {
-        if (supported_dst_pixfmts[i].fmt == pixfmt) {
+    for (i = 0; i < ARRAY_SIZE(support_fmts); i++) {
+        if (support_fmts[i] == f->fmt.pix.pixelformat) {
             break;
         }
     }
-    if (i == ARRAY_SIZE(supported_dst_pixfmts)) {
-        param->errCode = EINVAL;
+    if (i == ARRAY_SIZE(support_fmts)) {
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    param->stack[0] = width;
-    param->stack[1] = height;
-    param->stack[2] = 1; /* V4L2_FIELD_NONE */
-    param->stack[3] = pixfmt;
-    param->stack[4] = get_bytesperline(pixfmt, width);
-    param->stack[5] = get_sizeimage(pixfmt, width, height);
-    param->stack[6] = 0;
-    param->stack[7] = 0;
+    f->fmt.pix.field = V4L2_FIELD_NONE;
+    f->fmt.pix.bytesperline = get_bytesperline(f->fmt.pix.pixelformat,
+                                               f->fmt.pix.width);
+    f->fmt.pix.sizeimage = get_sizeimage(f->fmt.pix.pixelformat,
+                                         f->fmt.pix.width,
+                                         f->fmt.pix.height);
+    f->fmt.pix.colorspace = 0;
+    f->fmt.pix.priv = 0;
+
+    TRACE("Check the format: w:h(%dx%d), pix_fmt(0x%x), "
+          "bytesperline(%d), sizeimage(%d), colorspace(%d)\n",
+          f->fmt.pix.width, f->fmt.pix.height,
+          f->fmt.pix.pixelformat, f->fmt.pix.bytesperline,
+          f->fmt.pix.sizeimage, f->fmt.pix.colorspace);
 }
 
-void marucam_device_enum_fmt(MaruCamState *state)
+static void backend_win_enum_fmt(MaruCamState *state)
 {
-    uint32_t index;
-    MaruCamParam *param = state->param;
+    struct v4l2_fmtdesc *f = (struct v4l2_fmtdesc *)state->io_ptr->data;
 
-    param->top = 0;
-    index = param->stack[0];
-
-    if (index >= ARRAY_SIZE(supported_dst_pixfmts)) {
-        param->errCode = EINVAL;
+    if (f->index >= ARRAY_SIZE(support_fmts)) {
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
-    param->stack[1] = 0; /* flags = NONE */
-    param->stack[2] = supported_dst_pixfmts[index].fmt; /* pixelformat */
+
+    f->flags = 0; /* flags = NONE */
+    f->pixelformat = support_fmts[f->index];
+
     /* set description */
-    switch (supported_dst_pixfmts[index].fmt) {
+    switch (support_fmts[f->index]) {
     case V4L2_PIX_FMT_YUYV:
-        memcpy(&param->stack[3], "YUYV", 32);
+        pstrcpy((char *)f->description, sizeof(f->description), "YUYV");
         break;
     case V4L2_PIX_FMT_YUV420:
-        memcpy(&param->stack[3], "YU12", 32);
+        pstrcpy((char *)f->description, sizeof(f->description), "YU12");
         break;
     case V4L2_PIX_FMT_YVU420:
-        memcpy(&param->stack[3], "YV12", 32);
+        pstrcpy((char *)f->description, sizeof(f->description), "YV12");
         break;
     default:
-        ERR("Invalid pixel format\n");
-        param->errCode = EINVAL;
+        ERR("Invalid fixel format\n");
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         break;
     }
 }
 
-void marucam_device_qctrl(MaruCamState *state)
+static void backend_win_query_ctrl(MaruCamState *state)
 {
     HRESULT hr;
-    uint32_t id, i;
+    uint32_t i;
     long property, min, max, step, def_val, set_val;
-    char name[32] = {0,};
-    MaruCamParam *param = state->param;
+    struct v4l2_queryctrl *qc = (struct v4l2_queryctrl *)state->io_ptr->data;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
-    param->top = 0;
-    id = param->stack[0];
-
-    switch (id) {
+    /* NOTICE: Tizen MMFW hardcoded for control name
+               Do Not Modified the name
+    */
+    switch (qc->id) {
     case V4L2_CID_BRIGHTNESS:
-        TRACE("V4L2_CID_BRIGHTNESS\n");
-        property = VideoProcAmp_Brightness;
-        memcpy((void *)name, (void *)"brightness", 32);
+        TRACE("Query : BRIGHTNESS\n");
+        pstrcpy((char *)qc->name, sizeof(qc->name), "brightness");
         i = 0;
+        property = VideoProcAmp_Brightness;
         break;
     case V4L2_CID_CONTRAST:
-        TRACE("V4L2_CID_CONTRAST\n");
-        property = VideoProcAmp_Contrast;
-        memcpy((void *)name, (void *)"contrast", 32);
+        TRACE("Query : CONTRAST\n");
+        pstrcpy((char *)qc->name, sizeof(qc->name), "contrast");
         i = 1;
+        property = VideoProcAmp_Contrast;
         break;
     case V4L2_CID_SATURATION:
-        TRACE("V4L2_CID_SATURATION\n");
-        property = VideoProcAmp_Saturation;
-        memcpy((void *)name, (void *)"saturation", 32);
+        TRACE("Query : SATURATION\n");
+        pstrcpy((char *)qc->name, sizeof(qc->name), "saturation");
         i = 2;
+        property = VideoProcAmp_Saturation;
         break;
     case V4L2_CID_SHARPNESS:
-        TRACE("V4L2_CID_SHARPNESS\n");
-        property = VideoProcAmp_Sharpness;
-        memcpy((void *)name, (void *)"sharpness", 32);
+        TRACE("Query : SHARPNESS\n");
+        pstrcpy((char *)qc->name, sizeof(qc->name), "sharpness");
         i = 3;
+        property = VideoProcAmp_Sharpness;
         break;
     default:
         ERR("Invalid control ID\n");
-        param->errCode = EINVAL;
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
-    hr = QueryVideoProcAmp(property, &min, &max, &step, &def_val);
+    hr = QueryVideoProcAmp(backend, property, &min, &max, &step, &def_val);
     if (FAILED(hr)) {
-        param->errCode = EINVAL;
-        ERR("failed to query video controls [HRESULT : 0x%x]\n", hr);
+        ERR("Failed to query video controls: HRESULT(0x%x)\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     } else {
-        qctrl_tbl[i].hit = 1;
-        qctrl_tbl[i].min = min;
-        qctrl_tbl[i].max = max;
-        qctrl_tbl[i].step = step;
-        qctrl_tbl[i].init_val = def_val;
+        ctrl_tbl[i].hit = 1;
+        ctrl_tbl[i].min = min;
+        ctrl_tbl[i].max = max;
+        ctrl_tbl[i].step = step;
+        ctrl_tbl[i].init_val = def_val;
 
-        if ((qctrl_tbl[i].min + qctrl_tbl[i].max) == 0) {
+        if ((ctrl_tbl[i].min + ctrl_tbl[i].max) == 0) {
             set_val = 0;
         } else {
-            set_val = (qctrl_tbl[i].min + qctrl_tbl[i].max) / 2;
+            set_val = (ctrl_tbl[i].min + ctrl_tbl[i].max) / 2;
         }
-        hr = SetVideoProcAmp(property, set_val);
+        hr = SetVideoProcAmp(backend, property, set_val);
         if (FAILED(hr)) {
-            param->errCode = EINVAL;
-            ERR("failed to set video control value, [HRESULT : 0x%x]\n", hr);
+            ERR("Failed to set video control value when query controls: "
+                "HRESULT(0x%x)\n", hr);
+            state->io_ptr->err_code = EINVAL;
+            state->io_ptr->ret_val = -1;
             return;
         }
+        INFO("Query Control: id(0x%x), name(%s), "
+             "min(%l), max(%l), step(%l), "
+             "def_value(%l), set_value(%l)\n",
+             qc->id, qc->name, min, max,
+             step, def_val, set_val);
     }
 
-    param->stack[0] = id;
-    param->stack[1] = MARUCAM_CTRL_VALUE_MIN;  /* minimum */
-    param->stack[2] = MARUCAM_CTRL_VALUE_MAX;  /* maximum */
-    param->stack[3] = MARUCAM_CTRL_VALUE_STEP; /*  step   */
-    param->stack[4] = MARUCAM_CTRL_VALUE_MID;  /* default_value */
-    param->stack[5] = V4L2_CTRL_FLAG_SLIDER;
-    /* name field setting */
-    memcpy(&param->stack[6], (void *)name, sizeof(name)/sizeof(name[0]));
+    /* set fixed values by FW configuration file */
+    qc->minimum = MARUCAM_CTRL_VALUE_MIN;    /* minimum */
+    qc->maximum = MARUCAM_CTRL_VALUE_MAX;    /* maximum */
+    qc->step = MARUCAM_CTRL_VALUE_STEP;   /* step */
+    qc->default_value = MARUCAM_CTRL_VALUE_MID;    /* default_value */
+    qc->flags = V4L2_CTRL_FLAG_SLIDER;
 }
 
-void marucam_device_s_ctrl(MaruCamState *state)
+static void backend_win_s_ctrl(MaruCamState *state)
 {
     HRESULT hr;
     uint32_t i;
     long property, set_val;
-    MaruCamParam *param = state->param;
+    struct v4l2_control *ctrl = (struct v4l2_control *)state->io_ptr->data;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
-    param->top = 0;
-
-    switch (param->stack[0]) {
+    switch (ctrl->id) {
     case V4L2_CID_BRIGHTNESS:
+        TRACE("%d is set to the value of the BRIGHTNESS\n", ctrl->value);
         i = 0;
         property = VideoProcAmp_Brightness;
         break;
     case V4L2_CID_CONTRAST:
+        TRACE("%d is set to the value of the CONTRAST\n", ctrl->value);
         i = 1;
         property = VideoProcAmp_Contrast;
         break;
     case V4L2_CID_SATURATION:
+        TRACE("%d is set to the value of the SATURATION\n", ctrl->value);
         i = 2;
         property = VideoProcAmp_Saturation;
         break;
     case V4L2_CID_SHARPNESS:
+        TRACE("%d is set to the value of the SHARPNESS\n", ctrl->value);
         i = 3;
         property = VideoProcAmp_Sharpness;
         break;
     default:
-        param->errCode = EINVAL;
+        ERR("Our emulator does not support this control: 0x%x\n", ctrl->id);
+        state->io_ptr->err_code= EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
-    set_val = value_convert_from_guest(qctrl_tbl[i].min,
-            qctrl_tbl[i].max, (long)param->stack[1]);
-    hr = SetVideoProcAmp(property, set_val);
+    set_val = value_convert_from_guest(ctrl_tbl[i].min,
+            ctrl_tbl[i].max, (long)ctrl->value);
+    hr = SetVideoProcAmp(backend, property, set_val);
     if (FAILED(hr)) {
-        param->errCode = EINVAL;
-        ERR("failed to set video control value, [HRESULT : 0x%x]\n", hr);
+        ERR("Failed to set video control value: HRESULT(0x%x)\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 }
 
-void marucam_device_g_ctrl(MaruCamState *state)
+static void backend_win_g_ctrl(MaruCamState *state)
 {
     HRESULT hr;
     uint32_t i;
     long property, get_val;
-    MaruCamParam *param = state->param;
+    struct v4l2_control *ctrl = (struct v4l2_control *)state->io_ptr->data;
+    MCBackendWin *backend = (MCBackendWin *)(state->backend);
 
-    param->top = 0;
-    switch (param->stack[0]) {
+    switch (ctrl->id) {
     case V4L2_CID_BRIGHTNESS:
+        TRACE("To get a value of the BRIGHTNESS\n");
         i = 0;
         property = VideoProcAmp_Brightness;
         break;
     case V4L2_CID_CONTRAST:
+        TRACE("To get a value of the CONTRAST\n");
         i = 1;
         property = VideoProcAmp_Contrast;
         break;
     case V4L2_CID_SATURATION:
+        TRACE("To get a value of the SATURATION\n");
         i = 2;
         property = VideoProcAmp_Saturation;
         break;
     case V4L2_CID_SHARPNESS:
+        TRACE("To get a value of the SHARPNESS\n");
         i = 3;
         property = VideoProcAmp_Sharpness;
         break;
     default:
-        param->errCode = EINVAL;
+        ERR("Our emulator does not support this control: 0x%x\n", ctrl->id);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    hr = GetVideoProcAmp(property, &get_val);
+    hr = GetVideoProcAmp(backend, property, &get_val);
     if (FAILED(hr)) {
-        param->errCode = EINVAL;
-        ERR("failed to get video control value!!!, [HRESULT : 0x%x]\n", hr);
+        ERR("Failed to get video control value: HRESULT(0x%x)\n", hr);
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
-    param->stack[0] = (uint32_t)value_convert_to_guest(qctrl_tbl[i].min,
-                qctrl_tbl[i].max, get_val);
+
+    ctrl->value = (uint32_t)value_convert_to_guest(ctrl_tbl[i].min,
+                    ctrl_tbl[i].max, get_val);
+    TRACE("Value: %u\n", ctrl->value);
 }
 
-void marucam_device_enum_fsizes(MaruCamState *state)
+static void backend_win_enum_fsizes(MaruCamState *state)
 {
-    uint32_t index, pixfmt, i;
-    MaruCamParam *param = state->param;
+    struct v4l2_frmsizeenum *fsize = (struct v4l2_frmsizeenum *)state->io_ptr->data;
+    uint32_t i;
 
-    param->top = 0;
-    index = param->stack[0];
-    pixfmt = param->stack[1];
-
-    if (index >= ARRAY_SIZE(supported_dst_frames)) {
-        param->errCode = EINVAL;
+    if (fsize->index >= ARRAY_SIZE(support_frames)) {
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
-    for (i = 0; i < ARRAY_SIZE(supported_dst_pixfmts); i++) {
-        if (supported_dst_pixfmts[i].fmt == pixfmt) {
+    for (i = 0; i < ARRAY_SIZE(support_fmts); i++) {
+        if (support_fmts[i] == fsize->pixel_format) {
             break;
         }
     }
 
-    if (i == ARRAY_SIZE(supported_dst_pixfmts)) {
-        param->errCode = EINVAL;
+    if (i == ARRAY_SIZE(support_fmts)) {
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
 
-    param->stack[0] = supported_dst_frames[index].width;
-    param->stack[1] = supported_dst_frames[index].height;
+    fsize->type = V4L2_FRMSIZE_TYPE_DISCRETE;
+    fsize->discrete.width = support_frames[fsize->index].width;
+    fsize->discrete.height = support_frames[fsize->index].height;
 }
 
-void marucam_device_enum_fintv(MaruCamState *state)
+static void backend_win_enum_fintv(MaruCamState *state)
 {
-    MaruCamParam *param = state->param;
+    struct v4l2_frmivalenum *fival = (struct v4l2_frmivalenum *)state->io_ptr->data;
 
-    param->top = 0;
-
-    /* switch by index(param->stack[0]) */
-    switch (param->stack[0]) {
+    /* switch by index) */
+    switch (fival->index) {
     case 0:
-        param->stack[1] = 30; /* denominator */
+        /* we only use 1/30 frame interval */
+        fival->type = V4L2_FRMIVAL_TYPE_DISCRETE;
+        fival->discrete.numerator = 1;
+        fival->discrete.denominator = 30;
         break;
     default:
-        param->errCode = EINVAL;
+        state->io_ptr->err_code = EINVAL;
+        state->io_ptr->ret_val = -1;
         return;
     }
-    param->stack[0] = 1; /* numerator */
+}
+
+MaruCamBackend *marucam_backend_create(MaruCamState *state)
+{
+    MCBackendWin *backend_win;
+
+    backend_win = g_new0(MCBackendWin, 1);
+
+    backend_win->base.state               = state;
+    backend_win->base.init                = backend_win_init;
+    backend_win->base.reset               = backend_win_reset;
+    backend_win->base.release             = backend_win_release;
+    backend_win->base.open                = backend_win_open;
+    backend_win->base.close               = backend_win_close;
+    backend_win->base.stream_on           = backend_win_stream_on;
+    backend_win->base.stream_off          = backend_win_stream_off;
+    backend_win->base.enum_fmt            = backend_win_enum_fmt;
+    backend_win->base.try_fmt             = backend_win_try_fmt;
+    backend_win->base.s_fmt               = backend_win_s_fmt;
+    backend_win->base.g_fmt               = backend_win_g_fmt;
+    backend_win->base.s_parm              = backend_win_s_parm;
+    backend_win->base.g_parm              = backend_win_g_parm;
+    backend_win->base.query_ctrl          = backend_win_query_ctrl;
+    backend_win->base.s_ctrl              = backend_win_s_ctrl;
+    backend_win->base.g_ctrl              = backend_win_g_ctrl;
+    backend_win->base.enum_framesizes     = backend_win_enum_fsizes;
+    backend_win->base.enum_frameintervals = backend_win_enum_fintv;
+
+    return &backend_win->base;
 }
