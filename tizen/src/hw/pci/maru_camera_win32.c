@@ -1101,10 +1101,10 @@ typedef struct MCBackendWin {
     IGrabCallback *pCallback;
 
     uint32_t ready_count;
-    int32_t src_fmt;
-    int32_t dst_width;
-    int32_t dst_height;
-    int32_t dst_fmt;
+    uint32_t src_fmt;
+    uint32_t dst_width;
+    uint32_t dst_height;
+    uint32_t dst_fmt;
     void *buf;
 } MCBackendWin;
 
@@ -1232,7 +1232,7 @@ static STDMETHODIMP_(void) DeleteMediaType(AM_MEDIA_TYPE *pmt)
         pmt->pbFormat = NULL;
     }
     if (pmt->pUnk != NULL) {
-        pmt->pUnk->lpVtbl->Release(pmt->pUnk);
+        IUnknown_Release(pmt->pUnk);
         pmt->pUnk = NULL;
     }
 
@@ -2076,7 +2076,7 @@ static void backend_win_stream_on(MaruCamState *state)
         return;
     }
 
-    hr = backend->pMC->lpVtbl->Run(backend->pMC);
+    hr = IMediaControl_Run(backend->pMC);
     if (FAILED(hr)) {
         ERR("Failed to run media control. hr=0x%x\n", hr);
         state->io_ptr->err_code = EINVAL;
