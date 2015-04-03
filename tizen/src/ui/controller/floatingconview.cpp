@@ -85,8 +85,6 @@ void FloatingConView::createItems(ControllerForm *conForm)
 
 void FloatingConView::resizeEvent(QResizeEvent *event)
 {
-    Q_UNUSED(event)
-
     /* do nothing */
 
     QGraphicsView::resizeEvent(event);

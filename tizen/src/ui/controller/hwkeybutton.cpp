@@ -1,0 +1,79 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#include "hwkeybutton.h"
+
+extern "C" {
+#include "skin/maruskin_operation.h"
+#include "emul_state.h"
+}
+
+HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
+    QPushButton(hwKey->name, parent)
+{
+    this->hwKey = hwKey;
+
+    setStyleSheet(
+        "QPushButton {"
+            "width: " + QString::number(size.width()) + ";" +
+            "height: " + QString::number(size.height()) + ";" +
+            "border: none; color: white;"
+            "background: url(\":images/controller-skin/keybutton_normal.png\");"
+        "}"
+        "QPushButton:hover {"
+            "background: url(\":images/controller-skin/keybutton_hover.png\");"
+        "}"
+        "QPushButton:pressed {"
+            "background: url(\":images/controller-skin/keybutton_pushed.png\");"
+        "}"
+    );
+}
+
+void HWKeyButton::mousePressEvent(QMouseEvent *event)
+{
+    qDebug("HW key button pressed : %s", qPrintable(hwKey->name));
+
+    do_hw_key_event(KEY_PRESSED, hwKey->keycode);
+
+    QPushButton::mousePressEvent(event);
+}
+
+void HWKeyButton::mouseReleaseEvent(QMouseEvent *event)
+{
+    qDebug("HW key button released : %s", qPrintable(hwKey->name));
+
+    do_hw_key_event(KEY_RELEASED, hwKey->keycode);
+
+    QPushButton::mouseReleaseEvent(event);
+}
+
+HWKeyButton::~HWKeyButton()
+{
+    /* do nothing */
+}

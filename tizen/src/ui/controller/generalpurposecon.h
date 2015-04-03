@@ -30,7 +30,9 @@
 #ifndef GENERALPURPOSECON_H
 #define GENERALPURPOSECON_H
 
-#include <QtWidgets>
+#include <QVBoxLayout>
+#include <QScrollArea>
+#include <QScrollBar>
 
 #include "hardwarekey.h"
 
@@ -52,8 +54,6 @@ public:
 
 private:
     void createItems(QList<HardwareKey *> keyList, QSize size);
-
-    QWidget *parent;
 };
 
 #endif // GENERALPURPOSECON_H

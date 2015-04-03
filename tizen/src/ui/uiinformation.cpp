@@ -174,8 +174,7 @@ QRegion UIInformation::getUiRegion()
         int vShift = 0;
         if (getMainSize().height() > getConSize().height()) {
             if (con->getDockPos() & Qt::AlignCenter) {
-                vShift = (getMainSize().height() / 2)
-                    - (getConSize().height() / 2);
+                vShift = (getMainSize().height() - getConSize().height()) / 2;
             } else if (con->getDockPos() & Qt::AlignBottom) {
                 vShift = getMainSize().height() - getConSize().height();
             }

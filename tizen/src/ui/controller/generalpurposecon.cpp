@@ -28,11 +28,11 @@
  */
 
 #include "generalpurposecon.h"
+#include "hwkeybutton.h"
 
 GeneralPurposeCon::GeneralPurposeCon(QWidget *parent,
     QList<HardwareKey *> keyList, QSize size) : QWidget(parent)
 {
-    this->parent = parent;
     setStyleSheet("background-color: rgb(38, 38, 38)");
 
     createItems(keyList, size);
@@ -47,27 +47,12 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
     layout->setSpacing(GPC_KEYBUTTON_VSPACING);
 
     HardwareKey *hwKey = NULL;
-    QPushButton *keyButton = NULL;
+    HWKeyButton *keyButton = NULL;
     for (int i = 0; i < keyList.count(); i++) {
         hwKey = keyList.at(i);
         if (hwKey != NULL) {
-            // TODO: connect slot
-            keyButton = new QPushButton(hwKey->name, buttonGroup);
-            keyButton->setStyleSheet(
-                "QPushButton {"
-                    "width: " + QString::number(GPC_KEYBUTTON_WIDTH) + ";" +
-                    "height: " + QString::number(GPC_KEYBUTTON_HEIGHT) + ";" +
-                    "border: none; color: white;"
-                    "background: url(\":images/controller-skin/keybutton_normal.png\");"
-                "}"
-                "QPushButton:hover {"
-                    "background: url(\":images/controller-skin/keybutton_hover.png\");"
-                "}"
-                "QPushButton:pressed {"
-                    "background: url(\":images/controller-skin/keybutton_pushed.png\");"
-                "}");
-            //keyButton->setToolTip(hwKey->tooltip);
-
+            keyButton = new HWKeyButton(buttonGroup, hwKey,
+                QSize(GPC_KEYBUTTON_WIDTH, GPC_KEYBUTTON_HEIGHT));
             layout->addWidget(keyButton);
         }
     }

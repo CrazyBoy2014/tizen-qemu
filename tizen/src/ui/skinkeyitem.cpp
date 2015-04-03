@@ -61,8 +61,7 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
     Q_UNUSED(event)
 
-    isPressed = true;
-    bezelParent->setHWKeyHandling(true);
+    bezelParent->setHWKeyHandling(isPressed = true);
     hoverPen.setColor(Qt::transparent);
 
     update();
@@ -82,8 +81,7 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
     Q_UNUSED(event)
 
-    isPressed = false;
-    bezelParent->setHWKeyHandling(false);
+    bezelParent->setHWKeyHandling(isPressed = false);
 
     update();
 

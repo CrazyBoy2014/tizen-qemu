@@ -83,8 +83,6 @@ void DockingConView::createItems(ControllerForm *conForm)
 
 void DockingConView::resizeEvent(QResizeEvent *event)
 {
-    Q_UNUSED(event)
-
     /* do nothing */
 
     QGraphicsView::resizeEvent(event);
