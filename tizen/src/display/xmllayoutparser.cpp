@@ -48,6 +48,9 @@
 #define SHORTCUT_KEYWORD "shortcut"
 #define MENULIST_KEYWORD "menuList"
 
+/* Qt Qlayout has a minimum size */
+#define QT_LAYOUT_MINIMUM (73)
+
 XmlLayoutParser::XmlLayoutParser(QString path, UIInformation *uiInfo)
 {
     this->xmlPath = path;
@@ -632,11 +635,25 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                     if (form->conImg[ControllerForm::normal].size() == QSize(0, 0)) {
                         qDebug("general purpose con form");
 
-                        SkinPainter painter("controller-skin", QSize(
-                            GPC_KEYBUTTON_WIDTH + (GPC_SCROLLBAR_WIDTH + GPC_SCROLLBAR_HSPACING),
-                            GPC_HEAD_SPACING + (GPC_KEYBUTTON_HEIGHT * GPC_KEYBUTTON_DEFAULT_CNT) +
-                            (GPC_KEYBUTTON_VSPACING * (GPC_KEYBUTTON_DEFAULT_CNT - 1))), 0,
-                            QPoint(GPC_SCROLLBAR_WIDTH, GPC_HEAD_SPACING - 1), uiInfo->getVMColor());
+                        int keyCount = form->keyList.count();
+
+                        int width = GPC_KEYBUTTON_WIDTH;
+                        int height = GPC_HEAD_SPACING;
+                        if (keyCount < GPC_KEYBUTTON_DEFAULT_CNT) {
+                            height += (GPC_KEYBUTTON_HEIGHT * keyCount) +
+                                (GPC_KEYBUTTON_VSPACING * (keyCount - 1)) +
+                                GPC_TAIL_SPACING;
+                        } else {
+                            width += (GPC_SCROLLBAR_WIDTH + GPC_SCROLLBAR_HSPACING);
+                            height += (GPC_KEYBUTTON_HEIGHT * GPC_KEYBUTTON_DEFAULT_CNT) +
+                                (GPC_KEYBUTTON_VSPACING * (GPC_KEYBUTTON_DEFAULT_CNT - 1)) +
+                                GPC_TAIL_SPACING;
+                        }
+
+                        SkinPainter painter("controller-skin",
+                            QSize(width, qMax(height, QT_LAYOUT_MINIMUM - 20)),
+                            0, QPoint(14, GPC_HEAD_SPACING - 1),
+                            uiInfo->getVMColor());
                         form->setGeneralPurpose(true);
 
                         form->conImg[ControllerForm::normal] = painter.getSkinImage();

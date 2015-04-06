@@ -47,9 +47,8 @@ public:
 
 protected:
     void showEvent(QShowEvent *event);
+    void setMask(const QRegion &region);
     void closeEvent(QCloseEvent *event);
-
-    void setRegion(QImage *baseImage);
 
 private:
     FloatingConView *conView;

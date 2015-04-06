@@ -73,8 +73,7 @@ void DockingConView::createItems(ControllerForm *conForm)
     } else {
         GeneralPurposeCon *generalCon = new GeneralPurposeCon(this, keyList,
             QSize(conForm->centerRect.width(),
-                conForm->centerRect.height() - (GPC_HEAD_SPACING + GPC_TAIL_SPACING)));
-        scene()->addWidget(generalCon);
+                conForm->centerRect.height() - GPC_HEAD_SPACING));
 
         QPoint topLeft = conForm->centerRect.topLeft();
         generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);

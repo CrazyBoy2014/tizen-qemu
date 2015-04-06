@@ -76,7 +76,6 @@ void FloatingConView::createItems(ControllerForm *conForm)
         GeneralPurposeCon *generalCon = new GeneralPurposeCon(this, keyList,
             QSize(conForm->centerRect.width(),
                 conForm->centerRect.height() - (GPC_HEAD_SPACING + GPC_TAIL_SPACING)));
-        scene()->addWidget(generalCon);
 
         QPoint topLeft = conForm->centerRect.topLeft();
             generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);

@@ -27,6 +27,8 @@
  *
  */
 
+#include "config-host.h"
+
 #include "generalpurposecon.h"
 #include "hwkeybutton.h"
 
@@ -44,7 +46,13 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
 
     QVBoxLayout *layout = new QVBoxLayout(buttonGroup);
     layout->setMargin(0);
+
+#ifndef CONFIG_DARWIN
     layout->setSpacing(GPC_KEYBUTTON_VSPACING);
+#else
+    /* need more spacing on MacOS */
+    layout->setSpacing(GPC_KEYBUTTON_VSPACING + 11);
+#endif
 
     HardwareKey *hwKey = NULL;
     HWKeyButton *keyButton = NULL;
@@ -70,7 +78,7 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
             "margin: 14px 2px 14px 2px;"
             "background-color: QLinearGradient(x1: 1, y1: 0, x2: 0, y2: 0," +
             "stop: 0 #3C3C3C, stop: 1 #737373);"
-            "border-radius: 2px;"
+            "border-radius: 3px;"
         "}"
         "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {"
             "background: none;"

@@ -70,13 +70,17 @@ int DockingController::getDockPos()
     return dockPos;
 }
 
+/* override */
 void DockingController::showEvent(QShowEvent *event)
 {
     if (menu != NULL) {
         menu->setChecked(true);
     }
+
+    QWidget::showEvent(event);
 }
 
+/* override */
 void DockingController::closeEvent(QCloseEvent *event) {
     if (menu != NULL) {
         menu->setChecked(false);
@@ -84,6 +88,8 @@ void DockingController::closeEvent(QCloseEvent *event) {
 
     MainWindow *win = ((MainWindow *)this->parent());
     win->getUIState()->conState.dockingCon = NULL;
+
+    QWidget::closeEvent(event);
 }
 
 DockingController::~DockingController()
