@@ -35,6 +35,8 @@
 #include "controllerform.h"
 #include "dockingconview.h"
 
+class MainWindow;
+
 class DockingController : public QWidget
 {
     Q_OBJECT
@@ -46,12 +48,14 @@ public:
 
     DockingConView *getConView();
     int getDockPos();
+    void updateGeometry();
 
 protected:
     void showEvent(QShowEvent *event);
     void closeEvent(QCloseEvent *event);
 
 private:
+    MainWindow *win;
     DockingConView *conView;
     ControllerForm *conForm;
     QAction *menu;

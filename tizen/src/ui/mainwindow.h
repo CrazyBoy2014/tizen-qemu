@@ -98,6 +98,7 @@ public slots:
     void showContextMenu(const QPoint& pos);
 
 protected:
+    void showEvent(QShowEvent *event);
     void resizeEvent(QResizeEvent *event);
     void setMask(const QRegion &region);
     void closeEvent(QCloseEvent *);

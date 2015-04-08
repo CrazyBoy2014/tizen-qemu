@@ -46,7 +46,7 @@ SkinView::SkinView(QGraphicsScene *scene, QWidget *parent) :
     this->grabWinPos = QPoint(-1, -1);
     this->grabPos = QPoint(-1, -1);
 
-    createItems(win->uiInfo->getMainForm());
+    update();
 
     kbd = new KeyboardHelper();
 }
@@ -84,15 +84,12 @@ void SkinView::update()
 
 void SkinView::resizeEvent(QResizeEvent *event)
 {
-    Q_UNUSED(event)
-
     qDebug() << "resize skin view :" << size();
 
     /* scaling */
     const qreal sx = win->getUIState()->getScaleFactor();
     const qreal sy = win->getUIState()->getScaleFactor();
-    QTransform transform(sx, 0, 0, 0, sy, 0, 0, 0, 1);
-    setTransform(transform);
+    setTransform(QTransform(sx, 0, 0, 0, sy, 0, 0, 0, 1));
 
     QGraphicsView::resizeEvent(event);
 }

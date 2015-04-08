@@ -42,8 +42,8 @@ int qt5_graphic_hw_display(void);
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
 
-DisplaySwapper::DisplaySwapper(QGLContext* context, QObject* parent)
-    : QObject(parent), context(context), terminating(false)
+DisplaySwapper::DisplaySwapper(QGLContext* context, QObject* parent) :
+    QObject(parent), context(context), terminating(false)
 {
     /* do nothing */
 }
@@ -70,8 +70,8 @@ void DisplaySwapper::display()
     }
 }
 
-MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent)
-    : QWidget(parent)
+MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
+    QWidget(parent)
 {
     /* initialize */
     this->uiInfo = uiInfo;
@@ -276,7 +276,7 @@ void MainWindow::openController(int index, int dockPos)
 
         getFloatingCon()->show();
     } else {
-        winLayout->addWidget(getDockingCon());
+        getDockingCon()->show(); /* updateGeometry */
     }
 
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
@@ -296,7 +296,6 @@ void MainWindow::closeController()
     if (getDockingCon() != NULL) {
         qDebug("close docking controller");
 
-        winLayout->removeWidget(getDockingCon());
         getDockingCon()->close();
 
         getUIState()->conState.dockingCon = NULL;
@@ -319,6 +318,16 @@ void MainWindow::closeController()
 
     /* remove controller shortcut */
     keyboardShortcut->removeControllerShortcut();
+}
+
+/* override */
+void MainWindow::showEvent(QShowEvent *event)
+{
+    qDebug("show main window");
+
+    /* do nothing */
+
+    QWidget::showEvent(event);
 }
 
 /* override */
@@ -345,6 +354,10 @@ void MainWindow::switchForm(int index)
 
     getUIState()->mainFormIndex = index;
 
+    if (getDockingCon() != NULL) {
+        getDockingCon()->updateGeometry();
+    }
+
     resize(uiInfo->getUiSize());
     skinView->update();
 
@@ -358,6 +371,10 @@ void MainWindow::scaleForm(int scale)
     qDebug("window scale : %d", scale);
 
     getUIState()->mainFormScale = scale;
+
+    if (getDockingCon() != NULL) {
+        getDockingCon()->updateGeometry();
+    }
 
     resize(uiInfo->getUiSize());
     skinView->update();
@@ -422,7 +439,7 @@ KeyboardShortcut *MainWindow::getKeyboardShortcut()
 
 MainWindow::~MainWindow()
 {
-    qDebug("destory main window");
+    qDebug("destroy main window");
 
     swapperThread->quit();
     swapperThread->wait();

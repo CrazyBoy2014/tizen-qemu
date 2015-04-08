@@ -33,6 +33,7 @@
 DockingController::DockingController(ControllerForm *conForm,
     QAction *menu, int dockPos, QWidget *parent) : QWidget(parent)
 {
+    this->win = (MainWindow *)parent;
     this->conForm = conForm;
     this->menu = menu;
     this->dockPos = dockPos;
@@ -40,24 +41,11 @@ DockingController::DockingController(ControllerForm *conForm,
     setStyleSheet("border-style: none");
     setAttribute(Qt::WA_DeleteOnClose);
 
-    QVBoxLayout *layout = new QVBoxLayout(this);
-    layout->setMargin(0);
-    layout->setSpacing(0);
-
-    if (dockPos & Qt::AlignCenter) {
-        layout->setAlignment(Qt::AlignCenter);
-    } else if (dockPos & Qt::AlignTop) {
-        layout->setAlignment(Qt::AlignTop);
-    } else if (dockPos & Qt::AlignBottom) {
-        layout->setAlignment(Qt::AlignBottom);
-    }
-
     QGraphicsScene *conScene = new QGraphicsScene(this);
     conScene->setBackgroundBrush(Qt::black);
 
     conView = new DockingConView(conForm, conScene, this);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-    layout->addWidget(conView);
 }
 
 DockingConView *DockingController::getConView()
@@ -70,9 +58,31 @@ int DockingController::getDockPos()
     return dockPos;
 }
 
+void DockingController::updateGeometry()
+{
+    const QSize mainSize = win->uiInfo->getMainSize();
+    const QSize conSize = win->uiInfo->getConSize();
+
+    int vShift = 0;
+
+    if (mainSize.height() > conSize.height()) {
+        if (dockPos & Qt::AlignCenter) {
+            vShift = (mainSize.height() - conSize.height()) / 2;
+        } else if (dockPos & Qt::AlignBottom) {
+            vShift = mainSize.height() - conSize.height();
+        }
+    }
+
+    setGeometry(mainSize.width(), vShift, conSize.width(), conSize.height());
+}
+
 /* override */
 void DockingController::showEvent(QShowEvent *event)
 {
+    qDebug("show docking controller");
+
+    updateGeometry();
+
     if (menu != NULL) {
         menu->setChecked(true);
     }
@@ -86,7 +96,6 @@ void DockingController::closeEvent(QCloseEvent *event) {
         menu->setChecked(false);
     }
 
-    MainWindow *win = ((MainWindow *)this->parent());
     win->getUIState()->conState.dockingCon = NULL;
 
     QWidget::closeEvent(event);

@@ -102,7 +102,7 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
         grabPos = event->globalPos();
         eventPos = event->pos();
         rubberPos.setX(win->pos().x() + parent->pos().x());
-        rubberPos.setY(win->pos().y() + pos().y());
+        rubberPos.setY(win->pos().y() + parent->pos().y());
 
         if (rubberBand != NULL) {
             rubberBand->setGeometry(QRect(rubberPos, size()));

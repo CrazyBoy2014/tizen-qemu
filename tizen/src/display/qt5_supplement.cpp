@@ -208,8 +208,6 @@ void qt5_gui_init(void)
         mainwindow->setTopMost(true);
     }
 
-    mainwindow->show();
-
     /* controller */
     const int defaultDockPos = Qt::AlignRight | Qt::AlignCenter;
     mainwindow->getUIState()->conState.recentlyDockPos = defaultDockPos;
@@ -223,6 +221,8 @@ void qt5_gui_init(void)
 
         mainwindow->openController(conIndex, conDockPos);
     }
+
+    mainwindow->show();
 
     mainwindow->startSwapper();
 }
