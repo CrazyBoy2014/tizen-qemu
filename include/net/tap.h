@@ -28,6 +28,9 @@
 
 #include "qemu-common.h"
 #include "qapi-types.h"
+#if defined(CONFIG_MARU)
+#include "tizen/src/emul_state.h"
+#endif
 
 int tap_enable(NetClientState *nc);
 int tap_disable(NetClientState *nc);
