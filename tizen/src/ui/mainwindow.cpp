@@ -75,13 +75,16 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 {
     /* initialize */
     this->uiInfo = uiInfo;
-    this->popupMenu = NULL;
     this->skinView = NULL;
-    this->display = NULL;
-    this->screenWidget = NULL;
+    this->popupMenu = NULL;
 
-    captureRequestHandler = NULL;
-    captureRequestData = NULL;
+    this->display = NULL;
+    this->swapper = NULL;
+    this->swapperThread = NULL;
+
+    this->screenWidget = NULL;
+    this->captureRequestHandler = NULL;
+    this->captureRequestData = NULL;
 
     /* windowing */
     setWindowTitle("Emulator");
@@ -103,9 +106,27 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     winLayout->addWidget(skinView);
 
     /* display */
-    QGLContext *context = NULL;
+    display = createDisplay();
+
+    /* set HW Key shortcut */
+    keyboardShortcut = new KeyboardShortcut(this);
+    keyboardShortcut->setKeyboardShortcutHwKey();
+
+    /* popup menu */
+    popupMenu = new ContextMenu(this);
+
+    setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
+        SLOT(showContextMenu(const QPoint&)));
+}
+
+DisplayBase *MainWindow::createDisplay()
+{
+    DisplayBase *displayWidget = NULL;
+
     if (qt5GLContext) { /* on-screen rendering */
-        QGLContext *wrapperContext = QGLContext::fromOpenGLContext(qt5GLContext);
+        QGLContext *wrapperContext =
+            QGLContext::fromOpenGLContext(qt5GLContext);
 
         /*
          * Qt5 bug, wrapperContext->requestedFormat() doesn't return
@@ -119,60 +140,50 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
          * Qt5 bug, format set here doesn't always have effect, must
          * set it after QGLWidget is created.
          */
-        context = new QGLContext(format);
+        QGLContext *context = new QGLContext(format);
 
-        display = new DisplayGLWidget(skinView, context,
+        displayWidget = new DisplayGLWidget(skinView, context,
             uiInfo->getMainFormDisplayType()->getRect(),
             uiInfo->getMainFormDisplayType()->getAngle(),
             getUIState()->getScaleFactor());
 
         context->setFormat(format);
-
         context->create(wrapperContext);
+
+        /* display swapper */
+        swapperThread = new QThread(this);
+
+        if (context) {
+            context->doneCurrent();
+            context->moveToThread(swapperThread);
+        }
+
+        swapper = new DisplaySwapper(context);
+        swapper->moveToThread(swapperThread);
+        connect(swapperThread, &QThread::finished, swapper, &QObject::deleteLater);
+
+        swapperThread->start();
     } else { /* off-screen rendering */
-        DisplaySWWidget *w = new DisplaySWWidget(skinView,
+        DisplaySWWidget *widget = new DisplaySWWidget(skinView,
             uiInfo->getMainFormDisplayType()->getRect(),
             uiInfo->getMainFormDisplayType()->getAngle(),
             getUIState()->getScaleFactor());
 
-        display = w;
-        screenWidget = w;
+        screenWidget = widget;
+        displayWidget = widget;
     }
 
-    /* set HwKey shortcut */
-    keyboardShortcut = new KeyboardShortcut(this);
-    keyboardShortcut->setKeyboardShortcutHwKey();
-
-    /* popup menu */
-    popupMenu = new ContextMenu(this);
-
-    setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
-        SLOT(showContextMenu(const QPoint&)));
-
-    /* swapper */
-    swapperThread = new QThread(this);
-
-    if (context) {
-        context->doneCurrent();
-        context->moveToThread(swapperThread);
-    }
-
-    swapper = new DisplaySwapper(context);
-    swapper->moveToThread(swapperThread);
-    connect(swapperThread, &QThread::finished, swapper, &QObject::deleteLater);
-
-    swapperThread->start();
+    return displayWidget;
 }
 
-void MainWindow::startSwapper()
+void MainWindow::startDisplaySwapper()
 {
     if (swapper != NULL) {
         QMetaObject::invokeMethod(swapper, "display", Qt::QueuedConnection);
     }
 }
 
-void MainWindow::terminateSwapper()
+void MainWindow::terminateDisplaySwapper()
 {
     if (swapper != NULL) {
         swapper->setTerminating();
@@ -361,9 +372,11 @@ void MainWindow::switchForm(int index)
     resize(uiInfo->getUiSize());
     skinView->update();
 
-    display->rotate(
-        uiInfo->getMainFormDisplayType()->getRect(),
-        uiInfo->getMainFormDisplayType()->getAngle());
+    if (display != NULL) {
+        display->rotate(
+            uiInfo->getMainFormDisplayType()->getRect(),
+            uiInfo->getMainFormDisplayType()->getAngle());
+    }
 }
 
 void MainWindow::scaleForm(int scale)
@@ -379,7 +392,9 @@ void MainWindow::scaleForm(int scale)
     resize(uiInfo->getUiSize());
     skinView->update();
 
-    display->scale(getUIState()->getScaleFactor());
+    if (display != NULL) {
+        display->scale(getUIState()->getScaleFactor());
+    }
 }
 
 void MainWindow::capture(void)

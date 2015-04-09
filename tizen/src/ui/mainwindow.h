@@ -89,8 +89,8 @@ public:
     FloatingController *getFloatingCon();
     void openController(int index, int dockPos);
     void closeController();
-    void startSwapper();
-    void terminateSwapper();
+    void startDisplaySwapper();
+    void terminateDisplaySwapper();
 
     UIInformation *uiInfo;
 
@@ -106,6 +106,8 @@ protected:
     QLabel *screenWidget;
 
 private:
+    DisplayBase *createDisplay();
+
     /* windowing */
     QHBoxLayout *winLayout;
     QGraphicsScene *skinScene;

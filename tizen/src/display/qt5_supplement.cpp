@@ -224,7 +224,7 @@ void qt5_gui_init(void)
 
     mainwindow->show();
 
-    mainwindow->startSwapper();
+    mainwindow->startDisplaySwapper();
 }
 
 void qt5_destroy()
@@ -248,7 +248,7 @@ void qt5_destroy()
     }
 
     /* clean up */
-    mainwindow->terminateSwapper();
+    mainwindow->terminateDisplaySwapper();
 
     mainwindow->closeController();
 
