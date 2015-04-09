@@ -1938,8 +1938,7 @@ static void backend_win_open(MaruCamState *state)
     if (FAILED(hr)) {
         ERR("CoInitailizeEx failure\n");
         ERR("Device open failed: HRESULT(0x%x)\n", hr);
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -1951,8 +1950,7 @@ static void backend_win_open(MaruCamState *state)
         RemoveFilters(backend);
         CloseInterfaces(backend);
         CoUninitialize();
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -1964,8 +1962,7 @@ static void backend_win_open(MaruCamState *state)
         RemoveFilters(backend);
         CloseInterfaces(backend);
         CoUninitialize();
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -1977,8 +1974,7 @@ static void backend_win_open(MaruCamState *state)
         RemoveFilters(backend);
         CloseInterfaces(backend);
         CoUninitialize();
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -1990,8 +1986,7 @@ static void backend_win_open(MaruCamState *state)
         RemoveFilters(backend);
         CloseInterfaces(backend);
         CoUninitialize();
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2008,8 +2003,7 @@ static void backend_win_open(MaruCamState *state)
         RemoveFilters(backend);
         CloseInterfaces(backend);
         CoUninitialize();
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2060,8 +2054,7 @@ static void backend_win_stream_on(MaruCamState *state)
     hr = HWCPin_SetCallback(backend->pInPin, backend->pCallback);
     if (FAILED(hr)) {
         ERR("Failed to set IGrabCallback interface.\n");
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2071,16 +2064,14 @@ static void backend_win_stream_on(MaruCamState *state)
     }
     backend->buf = (void *)g_malloc0(state->buf_size);
     if (backend->buf == NULL) {
-        state->io_ptr->err_code = ENOMEM;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -ENOMEM;
         return;
     }
 
     hr = IMediaControl_Run(backend->pMC);
     if (FAILED(hr)) {
         ERR("Failed to run media control. hr=0x%x\n", hr);
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2104,16 +2095,14 @@ static void backend_win_stream_off(MaruCamState *state)
     hr = HWCPin_SetCallback(backend->pInPin, NULL);
     if (FAILED(hr)) {
         ERR("Failed to set IGrabCallback interface.\n");
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
     hr = backend->pMC->lpVtbl->Stop(backend->pMC);
     if (FAILED(hr)) {
         ERR("Failed to stop media control.\n");
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2156,8 +2145,7 @@ static void backend_win_s_fmt(MaruCamState *state)
         }
     }
     if (fidx == ARRAY_SIZE(support_frames)) {
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
     for (pidx = 0; pidx < ARRAY_SIZE(support_fmts); pidx++) {
@@ -2166,8 +2154,7 @@ static void backend_win_s_fmt(MaruCamState *state)
         }
     }
     if (pidx == ARRAY_SIZE(support_fmts)) {
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2176,8 +2163,7 @@ static void backend_win_s_fmt(MaruCamState *state)
         HRESULT hr = SetFormat(backend, f->fmt.pix.width, f->fmt.pix.height,
                                f->fmt.pix.pixelformat);
         if (FAILED(hr)) {
-            state->io_ptr->err_code = EINVAL;
-            state->io_ptr->ret_val = -1;
+            state->io_ptr->ret_val = -EINVAL;
             return;
         }
     }
@@ -2238,8 +2224,7 @@ static void backend_win_try_fmt(MaruCamState *state)
         }
     }
     if (i == ARRAY_SIZE(support_frames)) {
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
     for (i = 0; i < ARRAY_SIZE(support_fmts); i++) {
@@ -2248,8 +2233,7 @@ static void backend_win_try_fmt(MaruCamState *state)
         }
     }
     if (i == ARRAY_SIZE(support_fmts)) {
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2274,8 +2258,7 @@ static void backend_win_enum_fmt(MaruCamState *state)
     struct v4l2_fmtdesc *f = (struct v4l2_fmtdesc *)state->io_ptr->data;
 
     if (f->index >= ARRAY_SIZE(support_fmts)) {
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2295,8 +2278,7 @@ static void backend_win_enum_fmt(MaruCamState *state)
         break;
     default:
         ERR("Invalid fixel format\n");
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         break;
     }
 }
@@ -2339,15 +2321,13 @@ static void backend_win_query_ctrl(MaruCamState *state)
         break;
     default:
         ERR("Invalid control ID\n");
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
     hr = QueryVideoProcAmp(backend, property, &min, &max, &step, &def_val);
     if (FAILED(hr)) {
         ERR("Failed to query video controls: HRESULT(0x%x)\n", hr);
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     } else {
         ctrl_tbl[i].hit = 1;
@@ -2365,8 +2345,7 @@ static void backend_win_query_ctrl(MaruCamState *state)
         if (FAILED(hr)) {
             ERR("Failed to set video control value when query controls: "
                 "HRESULT(0x%x)\n", hr);
-            state->io_ptr->err_code = EINVAL;
-            state->io_ptr->ret_val = -1;
+            state->io_ptr->ret_val = -EINVAL;
             return;
         }
         INFO("Query Control: id(0x%x), name(%s), "
@@ -2415,8 +2394,7 @@ static void backend_win_s_ctrl(MaruCamState *state)
         break;
     default:
         ERR("Our emulator does not support this control: 0x%x\n", ctrl->id);
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
     set_val = value_convert_from_guest(ctrl_tbl[i].min,
@@ -2424,8 +2402,7 @@ static void backend_win_s_ctrl(MaruCamState *state)
     hr = SetVideoProcAmp(backend, property, set_val);
     if (FAILED(hr)) {
         ERR("Failed to set video control value: HRESULT(0x%x)\n", hr);
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 }
@@ -2461,16 +2438,14 @@ static void backend_win_g_ctrl(MaruCamState *state)
         break;
     default:
         ERR("Our emulator does not support this control: 0x%x\n", ctrl->id);
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
     hr = GetVideoProcAmp(backend, property, &get_val);
     if (FAILED(hr)) {
         ERR("Failed to get video control value: HRESULT(0x%x)\n", hr);
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2486,8 +2461,7 @@ static void backend_win_enum_fsizes(MaruCamState *state)
     uint32_t i;
 
     if (fsize->index >= ARRAY_SIZE(support_frames)) {
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
     for (i = 0; i < ARRAY_SIZE(support_fmts); i++) {
@@ -2497,8 +2471,7 @@ static void backend_win_enum_fsizes(MaruCamState *state)
     }
 
     if (i == ARRAY_SIZE(support_fmts)) {
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 
@@ -2521,8 +2494,7 @@ static void backend_win_enum_fintv(MaruCamState *state)
         fival->discrete.denominator = 30;
         break;
     default:
-        state->io_ptr->err_code = EINVAL;
-        state->io_ptr->ret_val = -1;
+        state->io_ptr->ret_val = -EINVAL;;
         return;
     }
 }
