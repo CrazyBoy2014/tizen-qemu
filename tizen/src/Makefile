@@ -199,7 +199,14 @@ endif
 # give a title name for sdb terminal.
 ifdef CONFIG_DARWIN
 	cp -pP scripts/sdbscript $(EMUL_DIR)/bin
-	cp -pP scripts/emulator-ifup.sh $(EMUL_DIR)/bin
+endif
+
+# for bridged network
+ifdef CONFIG_LINUX
+	cp -pP scripts/emulator-ifup-linux.sh $(EMUL_DIR)/bin/emulator-ifup.sh
+endif
+ifdef CONFIG_DARWIN
+	cp -pP scripts/emulator-ifup-darwin.sh $(EMUL_DIR)/bin/emulator-ifup.sh
 endif
 
 # use shared memory for display framebuffer
