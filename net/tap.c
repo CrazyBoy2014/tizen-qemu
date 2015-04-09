@@ -362,10 +362,9 @@ static TAPState *net_tap_fd_init(NetClientState *peer,
 static int launch_script(const char *setup_script, const char *ifname, int fd)
 {
     int pid, status;
-#if defined(CONFIG_DARWIN) && defined(CONFIG_MARU)
-    char *args[5];
-    const gchar* cocoasudo_path = g_strdup_printf("%scocoasudo", get_bin_path());
-    const char* message = "--prompt=Emulator needs privileged mode to setup bridged network.";
+#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+    char *args[4];
+    const char* sudo_path = "/usr/bin/sudo";
 #else
     char *args[3];
 #endif
@@ -382,15 +381,15 @@ static int launch_script(const char *setup_script, const char *ifname, int fd)
             }
         }
         parg = args;
-#if defined(CONFIG_DARWIN) && defined(CONFIG_MARU)
-        *parg++ = (char *)cocoasudo_path;
-        *parg++ = (char *)message;
+#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+        *parg++ = (char *)sudo_path;
 #endif
         *parg++ = (char *)setup_script;
         *parg++ = (char *)ifname;
         *parg = NULL;
-#if defined(CONFIG_DARWIN) && defined(CONFIG_MARU)
-        execv(cocoasudo_path, args);
+
+#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+        execv(sudo_path, args);
 #else
         execv(setup_script, args);
 #endif

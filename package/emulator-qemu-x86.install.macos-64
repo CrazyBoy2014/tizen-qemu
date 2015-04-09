@@ -1,0 +1,114 @@
+#!/bin/sh -e
+
+TIZEN_SDK_INSTALL_PATH=`echo $INSTALLED_PATH`
+OLD_SHMMAXSIZE=`sysctl -n kern.sysv.shmmax`
+COCOASUDOPATH="./cocoasudo"
+SYSCTL_FILE=sysctl.conf
+TMP_DIR=~/.installmanager
+TIZEN_BIN_PATH=$TIZEN_SDK_INSTALL_PATH/tools/emulator/bin
+TIZEN_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/tools/emulator/etc
+
+TMP_FILE=$TMP_DIR/emulator-install.sh
+NEW_SHMMAXSIZE=83886080
+
+if [ -z $TIZEN_SDK_INSTALL_PATH ]
+then
+   echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
+#   exit 2;
+fi
+
+function remove_tmp_file {
+    if [ -e $TMP_FILE ]
+    then
+        echo "delete $TMP_FILE"
+        rm -f $TMP_FILE
+    fi
+}
+
+function remove_sysctl_file {
+    if [ -e $TMP_DIR/$SYSCTL_FILE ]
+    then
+        echo "delete $TMP_DIR/$SYSCTL_FILE"
+        rm -f $TMP_DIR/$SYSCTL_FILE
+    fi
+}
+
+function makesysctl {
+    echo 'make new sysctl.conf file to change'
+
+    remove_sysctl_file;
+
+    echo "kern.sysv.shmmax=83886080" >> $TMP_DIR/$SYSCTL_FILE
+    echo "kern.sysv.shmmin=1" >> $TMP_DIR/$SYSCTL_FILE
+    echo "kern.sysv.shmmni=128" >> $TMP_DIR/$SYSCTL_FILE
+    echo "kern.sysv.shmseg=32" >> $TMP_DIR/$SYSCTL_FILE
+    echo "kern.sysv.shmall=20480" >> $TMP_DIR/$SYSCTL_FILE
+
+}
+
+function generate_tap_kext_cmd {
+    echo "mkdir -p /Library/Extensions" >> $TMP_FILE
+    echo "cp -pR ${TIZEN_ETC_PATH}/tap.kext /Library/Extensions" >> $TMP_FILE
+    echo "chown -R root:wheel /Library/Extensions/tap.kext" >> $TMP_FILE
+    echo "mkdir -p /Library/LaunchDaemons" >> $TMP_FILE
+    echo "cp /Library/Extensions/tap.kext/Contents/net.sf.tuntaposx.tap.plist /Library/LaunchDaemons" >> $TMP_FILE
+    echo "/sbin/kextload /Library/Extensions/tap.kext" >> $TMP_FILE
+}
+
+function generate_sysctl_cmd {
+    if [ $OLD_SHMMAXSIZE -lt $NEW_SHMMAXSIZE ]
+    then
+        if [ -e /etc/$SYSCTL_FILE ]
+        then
+            makesysctl;
+            echo "mv -f /etc/sysctl.conf /etc/sysctl.conf.old" >> $TMP_FILE
+            echo "cp -f $TMP_DIR/$SYSCTL_FILE /etc/." >> $TMP_FILE
+            echo "sysctl -w kern.sysv.shmmax=$NEW_SHMMAXSIZE" >> $TMP_FILE
+            echo 'echo "Changing /etc/sysctl.conf file. (The original file will be removed to sysctl.conf.old)"' >> $TMP_FILE
+        else
+            makesysctl;
+            echo "cp -f $TMP_DIR/$SYSCTL_FILE /etc/." >> $TMP_FILE
+            echo "sysctl -w kern.sysv.shmmax=$NEW_SHMMAXSIZE" >> $TMP_FILE
+            echo 'echo "Make a new /etc/sysctl.conf file."' >> $TMP_FILE
+        fi
+    fi
+}
+
+function prepare {
+    if [ ! -d $TMP_DIR ]
+    then
+        echo "make temp directory for emulator install : ( $TMP_DIR )"
+        mkdir $TMP_DIR
+    fi
+    echo "create $TMP_FILE"
+    echo "#!/bin/sh" > $TMP_FILE
+}
+
+function generate {
+    generate_sysctl_cmd;
+    generate_tap_kext_cmd;
+}
+
+function execute {
+    /bin/chmod +x $TMP_FILE
+    $TIZEN_BIN_PATH/cocoasudo "--prompt=Please enter your password to install tizen emulator." sh -x $TMP_FILE
+}
+
+function cleanup {
+    remove_tmp_file;
+    remove_sysctl_file;
+}
+
+prepare;
+generate;
+execute;
+cleanup;
+
+CURRENT_SHMMAXSIZE=`sysctl -n kern.sysv.shmmax`
+
+if [ ! $OLD_SHMMAXSIZE -eq $CURRENT_SHMMAXSIZE ]
+then
+    echo 'need reboot'
+    exit 99
+fi
+
