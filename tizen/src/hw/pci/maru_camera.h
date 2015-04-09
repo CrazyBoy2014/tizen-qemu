@@ -34,6 +34,7 @@
 #include "qemu/thread.h"
 
 #define MARUCAM_SKIPFRAMES    2
+#define MARUCAM_MAX_ARGS      480
 
 #define MARUCAM_THREAD_NAME    "marucam_worker_thread"
 
@@ -97,12 +98,8 @@ typedef struct MaruCamBackend {
 } MaruCamBackend;
 
 typedef struct ArgsMem {
-    uint32_t    index;
-    uint32_t    type;
-    size_t      size;
     int32_t     ret_val;
-    int32_t     err_code;
-    void        *data;
+    char        data[MARUCAM_MAX_ARGS];
 } ArgsMem;
 
 struct MaruCamState {

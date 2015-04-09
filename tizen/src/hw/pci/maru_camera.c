@@ -47,10 +47,12 @@ MULTI_DEBUG_CHANNEL(tizen, camera);
 
 #define MARU_PCI_CAMERA_DEVICE_NAME     "maru-camera"
 
-/* WQXGA(2560x1600) * RGBA(4Byte) */
-#define MARUCAM_MEM_SIZE      (2560 * 1600 * 4)
-#define MARUCAM_REG_SIZE      (256)             /* 64 * 4Byte */
-#define MARUCAM_IOMEM_SIZE    (512)             /* 512Byte */
+/* WQXGA(2560x1600) * RGBA(4Byte) = 16,384,000 */
+/* PCI region size must be pow2.               */
+/* set to 2048(2^11) * 2048(2^11) * 4(2^2) = 16,777,216(2^24) */
+#define MARUCAM_MEM_SIZE      (1 << 24)
+#define MARUCAM_REG_SIZE      (1 << 8)             /* 64 * 4Byte = 256(2^8) */
+#define MARUCAM_IOMEM_SIZE    (1 << 9)             /* 512Byte(2^9) */
 
 /*
  *  I/O functions
@@ -238,6 +240,10 @@ static void marucam_exitfn(PCIDevice *pci_dev)
         s->backend->release(s);
         qemu_cond_destroy(&s->thread_cond);
         qemu_mutex_destroy(&s->thread_mutex);
+
+        memory_region_destroy(&s->fbmem);
+        memory_region_destroy(&s->iomem);
+        memory_region_destroy(&s->ioreg);
     }
 
     INFO("finalize maru-camera device\n");
