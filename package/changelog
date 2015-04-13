@@ -1,3 +1,6 @@
+* 2.2.4
+- support General Purpose skin in Qt UI
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-13
 * 2.2.3
 - Fix port reuse issue
 == Munkyu Im <munkyu.im@samsung.com> 2015-03-20
