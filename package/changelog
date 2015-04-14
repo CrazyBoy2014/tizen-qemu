@@ -1,3 +1,6 @@
+* 2.1.15
+- ecs: send error msg to ecp when port forwarding is failed.
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-04-14
 * 2.1.13
 - modified wearableO-360x360-1btn images
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-03-24
