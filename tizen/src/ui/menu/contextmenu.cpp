@@ -672,6 +672,17 @@ void ContextMenu::slotControlPanel()
     /* SWT Display must be created on main thread due to Cocoa restrictions */
     arguments << "-XstartOnFirstThread";
 #endif
+    QString httpProxyAddr;
+    QString httpProxyPort;
+    if (get_emul_http_proxy_addr()) {
+        httpProxyAddr = "-Dhttp.proxyHost=" + QString(get_emul_http_proxy_addr());
+        httpProxyPort = "-Dhttp.proxyPort=" + QString(get_emul_http_proxy_port());
+    }
+
+    if (httpProxyAddr != NULL && httpProxyPort != NULL) {
+        arguments << httpProxyAddr << httpProxyPort;
+    }
+
     arguments << "-jar" << ecpPath << vmNameOpt << basePortOpt;
     qDebug() << command << arguments;
 
