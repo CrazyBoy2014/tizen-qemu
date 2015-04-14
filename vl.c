@@ -2212,6 +2212,8 @@ static DisplayType select_display(const char *p)
         display = DT_MARU_QT;
 # else
         fprintf(stderr, "maru_qt is disabled\n");
+
+        maru_register_exit_msg(MARU_EXIT_UNKNOWN, "maru_qt is disabled");
         exit(1);
 # endif
 #endif /* CONFIG_MARU */
