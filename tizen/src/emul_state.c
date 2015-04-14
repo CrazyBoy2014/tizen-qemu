@@ -387,6 +387,35 @@ char* get_emul_vm_name(void)
     return _emul_info.vm_name;
 }
 
+/* emualtor http proxy */
+void set_emul_http_proxy_addr(char *addr)
+{
+    strncpy(_emul_info.http_proxy_addr, addr, sizeof(_emul_info.http_proxy_addr));
+}
+
+char* get_emul_http_proxy_addr(void)
+{
+    if (strlen(_emul_info.http_proxy_addr) > 0) {
+        return _emul_info.http_proxy_addr;
+    } else {
+        return NULL;
+    }
+}
+
+void set_emul_http_proxy_port(char *port)
+{
+    strncpy(_emul_info.http_proxy_port, port, sizeof(_emul_info.http_proxy_port));
+}
+
+char* get_emul_http_proxy_port(void)
+{
+    if (strlen(_emul_info.http_proxy_port) > 0) {
+        return _emul_info.http_proxy_port;
+    } else {
+        return NULL;
+    }
+}
+
 void set_emul_hds_attached(bool attached)
 {
     _emul_state.hds_attached = attached;
