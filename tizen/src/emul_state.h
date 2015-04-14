@@ -37,6 +37,8 @@
 #include "display/maru_finger.h"
 
 #define SUPPORT_LEGACY_ARGS
+#define MAX_ADDR_LEN    256
+#define MAX_PORT_LEN    256
 
 #define MAX_HDS_PATH    256
 #define MAX_PROFILE     256
@@ -97,6 +99,9 @@ typedef  struct EmulatorConfigInfo {
     int vm_base_port;
     int device_serial_number;
     int ecs_port;
+    char http_proxy_addr[MAX_ADDR_LEN];
+    char http_proxy_port[MAX_PORT_LEN];
+
     bool tap_enable;
     char guest_ip[16];
 
@@ -162,6 +167,8 @@ void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
 void set_emul_tap_enable(bool enable);
+void set_emul_http_proxy_addr(char *addr);
+void set_emul_http_proxy_port(char *port);
 void set_emul_hds_attached(bool attached);
 void set_emul_hds_path(const char *path);
 void set_emul_hds_guest_path(const char *path);
@@ -200,6 +207,8 @@ int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
 char* get_emul_guest_ip(void);
 bool is_emul_tap_enable(void);
+char* get_emul_http_proxy_addr(void);
+char* get_emul_http_proxy_port(void);
 
 bool get_emul_hds_attached(void);
 char* get_emul_hds_path(void);
