@@ -208,6 +208,9 @@ endif
 ifdef CONFIG_DARWIN
 	cp -pP scripts/emulator-ifup-darwin.sh $(EMUL_DIR)/etc/emulator-ifup.sh
 endif
+ifdef CONFIG_WIN32
+	cp -pP scripts/tap-uninstall.bat $(EMUL_DIR)/bin
+endif
 
 # use shared memory for display framebuffer
 ifdef CONFIG_USE_SHM
