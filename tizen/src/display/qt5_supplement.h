@@ -36,7 +36,7 @@ extern "C" {
 #endif
 void qt5_graphic_hw_invalidate(void);
 int qt5_graphic_hw_display(void);
-void qt5_early_prepare(void);
+void qt5_early_prepare(bool isOnscreen);
 void qt5_prepare(void);
 void qt5_destroy(void);
 

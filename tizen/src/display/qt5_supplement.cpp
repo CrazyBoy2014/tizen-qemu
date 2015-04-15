@@ -45,6 +45,7 @@ void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
 void loadMainFormFromXML(QFile *, UIInformation *);
 void loadConFormFromXML(QFile *, UIInformation *);
 
+bool qt5IsOnscreen;
 QApplication *qt5App = NULL;
 
 static int argc = 0;
@@ -257,8 +258,9 @@ void qt5_destroy()
     delete uiInfo;
 }
 
-void qt5_early_prepare(void)
+void qt5_early_prepare(bool isOnscreen)
 {
+    qt5IsOnscreen = isOnscreen;
     Q_INIT_RESOURCE(resource);
     qInstallMessageHandler(qMessageOutput);
 
@@ -294,17 +296,17 @@ void qt5_prepare(void)
 
 void qt5_update_internal(void *data, int width, int height)
 {
+    QMatrix matrix = QMatrix();
     QPixmap pixmap = QPixmap();
     QLabel *screenWidget = mainwindow->getScreenWidget();
 
-    /*
-     * TODO: support rotation.
-     */
+    matrix.scale(mainwindow->getUIState()->getScaleFactor(),
+                 mainwindow->getUIState()->getScaleFactor());
+    matrix.rotate(mainwindow->uiInfo->getMainFormDisplayType()->getAngle());
 
     QImage image = QImage((uchar *)data, width, height, QImage::Format_RGB32);
-    pixmap.convertFromImage(image);
-    screenWidget->setPixmap(pixmap.scaled(screenWidget->size(),
-        Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    pixmap.convertFromImage(image.transformed(matrix, Qt::SmoothTransformation));
+    screenWidget->setPixmap(pixmap);
 }
 
 void qt5_switch_internal(void)

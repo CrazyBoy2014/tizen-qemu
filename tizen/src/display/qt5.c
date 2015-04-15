@@ -27,10 +27,12 @@
  *
  */
 
+#include <png.h>
 #include "ui/console.h"
 #include "emul_state.h"
 #include "maru_display.h"
 #include "qt5_supplement.h"
+#include "maru_display_processing.h"
 
 extern QemuMutex sdl_mutex;
 extern QemuCond sdl_cond;
@@ -64,6 +66,8 @@ static void qt5_update(DisplayChangeListener *dcl,
     if (!surf) {
         return;
     }
+
+    composite_brightness_image(surf->image);
 
     qt5_update_internal(surface_data(surf),
                         surface_width(surf),
@@ -105,7 +109,7 @@ void ns_run_in_event_loop(void (*func)());
 void set_application_icon(char *path);
 #endif
 
-void maru_qt5_display_early_init(void)
+void maru_qt5_display_early_init(bool isOnscreen)
 {
 #ifdef CONFIG_DARWIN
     ns_run_in_event_loop(&qt5_early_prepare);
@@ -124,7 +128,7 @@ void maru_qt5_display_early_init(void)
     set_application_icon(icon_path);
     g_free(icon_path);
 #else
-    qt5_early_prepare();
+    qt5_early_prepare(isOnscreen);
 #endif
 }
 

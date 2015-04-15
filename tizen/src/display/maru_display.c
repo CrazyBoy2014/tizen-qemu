@@ -64,8 +64,11 @@ void maru_display_early_init(DisplayType display_type)
 {
     switch (display_type) {
 #ifdef CONFIG_QT
-    case DT_MARU_QT:
-        maru_qt5_display_early_init();
+    case DT_MARU_QT_ONSCREEN:
+        maru_qt5_display_early_init(true);
+        break;
+    case DT_MARU_QT_OFFSCREEN:
+        maru_qt5_display_early_init(false);
         break;
 #endif
     default:
@@ -92,7 +95,8 @@ void maru_display_init(DisplayState *ds, DisplayType display_type,
         break;
 #endif
 #ifdef CONFIG_QT
-    case DT_MARU_QT:
+    case DT_MARU_QT_ONSCREEN:
+    case DT_MARU_QT_OFFSCREEN:
         maru_qt5_display_init(mdcl, full_screen);
         break;
 #endif

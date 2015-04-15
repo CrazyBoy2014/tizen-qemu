@@ -2209,7 +2209,25 @@ static DisplayType select_display(const char *p)
 # endif
     } else if (strstart(p, "maru_qt", &opts)) {
 # ifdef CONFIG_QT
-        display = DT_MARU_QT;
+        if (*opts) {
+            const char *nextopt;
+            if (strstart(opts, ",rendering=", &nextopt)) {
+                opts = nextopt;
+                if (strstart(opts, "onscreen", &nextopt)) {
+                    display = DT_MARU_QT_ONSCREEN;
+                } else if (strstart(opts, "offscreen", &nextopt)) {
+                    display = DT_MARU_QT_OFFSCREEN;
+                } else {
+                    goto invalid_maru_qt_args;
+                }
+            } else {
+            invalid_maru_qt_args:
+                fprintf(stderr, "Invalid maru_qt option string: %s\n", p);
+                exit(1);
+            }
+        } else {
+            display = DT_MARU_QT_ONSCREEN;
+        }
 # else
         fprintf(stderr, "maru_qt is disabled\n");
 
@@ -4544,7 +4562,8 @@ int main(int argc, char **argv, char **envp)
         break;
 #endif
 #if defined(CONFIG_QT)
-    case DT_MARU_QT:
+    case DT_MARU_QT_ONSCREEN:
+    case DT_MARU_QT_OFFSCREEN:
         maru_display_init(ds, display_type, full_screen);
         break;
 #endif

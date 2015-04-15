@@ -458,6 +458,7 @@ static void vigs_server_capture_work(struct work_queue_item *wq_item)
 
     if (pixels) {
         captured = server->capture(server, root_sfc, pixels);
+        /* TODO: brightness composite to pixels */
     }
 
     server->capture_ops->process_captured(captured,

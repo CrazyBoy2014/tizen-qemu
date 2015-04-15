@@ -34,6 +34,7 @@
 #include <qpa/qplatformnativeinterface.h>
 #include <stdio.h>
 
+extern bool qt5IsOnscreen;
 extern QApplication *qt5App;
 extern QOpenGLContext *qt5GLContext;
 extern QSurfaceFormat qt5GLFormat;
@@ -46,14 +47,10 @@ extern void qt5_process_captured(bool captured, void *pixels,
 
 bool vigs_qt5_onscreen_enabled(void)
 {
-#ifndef CONFIG_DARWIN
-    /* Qt5 bug, QGLWidget has some problem on MacOS.
-     * (scrambled screen when resizing, invalid region masking) */
-    if (qt5App != NULL) {
+    // TODO: on Darwin?
+    if (qt5App != NULL && qt5IsOnscreen) {
         return true;
     }
-#endif
-
     return  false;
 }
 
