@@ -1,3 +1,6 @@
+* 2.2.6
+- add Qt library linking
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-14
 * 2.2.5
 - send ERR msg to ECP when port forwarding is failed.
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-04-14
