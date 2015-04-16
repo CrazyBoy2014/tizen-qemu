@@ -34,6 +34,7 @@
 #include "vigs_surface.h"
 #include "vigs_utils.h"
 #include "work_queue.h"
+#include "hw/pci/maru_brightness.h"
 
 struct vigs_server_work_item
 {
@@ -458,7 +459,9 @@ static void vigs_server_capture_work(struct work_queue_item *wq_item)
 
     if (pixels) {
         captured = server->capture(server, root_sfc, pixels);
-        /* TODO: brightness composite to pixels */
+        composite_brightness_image_to_pixel(pixels,
+                                            root_sfc->ws_sfc->width,
+                                            root_sfc->ws_sfc->height);
     }
 
     server->capture_ops->process_captured(captured,
