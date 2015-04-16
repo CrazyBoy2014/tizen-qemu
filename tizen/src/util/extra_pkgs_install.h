@@ -35,6 +35,8 @@
 #define IMAGE_DIRECTORY     "emulator-images"
 #define ADDON_DIRECTORY     "add-ons"
 
+#define EXT_RPM             ".rpm"
+
 #define CMD_PKG             "package"
 
 #define MAX_PKG_LIST        1024
