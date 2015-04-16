@@ -32,6 +32,7 @@
 HoverType::HoverType(QColor color)
 {
     this->color = color;
+    this->fill = false;
 }
 
 QColor HoverType::getColor()
