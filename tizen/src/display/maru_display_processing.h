@@ -31,9 +31,6 @@
 #define MARU_DISPLAY_PROCESSING_H_
 
 #include <png.h>
-#include "ui/qemu-pixman.h"
-
-void composite_brightness_image(pixman_image_t *dst);
 
 png_bytep read_png_file(const char *file_name,
     unsigned int *width_out, unsigned int *height_out);

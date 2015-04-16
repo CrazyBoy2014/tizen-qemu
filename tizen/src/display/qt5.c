@@ -27,12 +27,11 @@
  *
  */
 
-#include <png.h>
 #include "ui/console.h"
 #include "emul_state.h"
 #include "maru_display.h"
 #include "qt5_supplement.h"
-#include "maru_display_processing.h"
+#include "hw/pci/maru_brightness.h"
 
 extern QemuMutex sdl_mutex;
 extern QemuCond sdl_cond;
