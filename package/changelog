@@ -1,3 +1,6 @@
+* 2.1.16
+- added rpm file contraint for extra package installation
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-04-16
 * 2.1.15
 - ecs: send error msg to ecp when port forwarding is failed.
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-04-14
