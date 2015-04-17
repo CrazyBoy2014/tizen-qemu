@@ -76,6 +76,37 @@ uint8_t brightness_tbl[] = {155, /* level 0 : for dimming */
 
 QEMUBH *display_bh;
 
+/* Image processing functions using the pixman library */
+void composite_brightness_image(pixman_image_t *dst_image)
+{
+    /* apply the brightness level */
+    if (brightness_level < BRIGHTNESS_MAX) {
+        pixman_image_composite(PIXMAN_OP_OVER,
+                               brightness_image, NULL, dst_image,
+                               0, 0, 0, 0, 0, 0,
+                               pixman_image_get_width(dst_image),
+                               pixman_image_get_height(dst_image));
+    }
+}
+
+void composite_brightness_image_to_pixel(void *pixels,
+                                         uint32_t width,
+                                         uint32_t height)
+{
+    pixman_image_t *image = NULL;
+
+    /* apply the brightness level */
+    if (brightness_level < BRIGHTNESS_MAX) {
+        image = pixman_image_create_bits(PIXMAN_a8r8g8b8,
+                                         width, height,
+                                         pixels, width * 4);
+        pixman_image_composite(PIXMAN_OP_OVER,
+                               brightness_image, NULL, image,
+                               0, 0, 0, 0, 0, 0, width, height);
+        pixman_image_unref(image);
+    }
+}
+
 static uint64_t brightness_reg_read(void *opaque,
                                     hwaddr addr,
                                     unsigned size)

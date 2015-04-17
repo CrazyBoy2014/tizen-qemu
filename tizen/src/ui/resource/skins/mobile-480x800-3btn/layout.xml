@@ -212,8 +212,6 @@
                 <screenShotItem name="Screen Shot">
                     <shortcut>Ctrl+F7</shortcut>
                 </screenShotItem>
-                <hostKeyboardItem name="Host Keyboard">
-                </hostKeyboardItem>
                 <separator/>
                 <aboutItem name="About"/>
                 <forceCloseItem name="Force Close">

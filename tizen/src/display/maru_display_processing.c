@@ -28,24 +28,9 @@
 
 #include "emulator_common.h"
 #include "maru_display_processing.h"
-#include "hw/pci/maru_brightness.h"
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(tizen, dpy_op);
-
-
-/* Image processing functions using the pixman library */
-void composite_brightness_image(pixman_image_t *dst_image)
-{
-    /* apply the brightness level */
-    if (brightness_level < BRIGHTNESS_MAX) {
-        pixman_image_composite(PIXMAN_OP_OVER,
-                               brightness_image, NULL, dst_image,
-                               0, 0, 0, 0, 0, 0,
-                               pixman_image_get_width(dst_image),
-                               pixman_image_get_height(dst_image));
-    }
-}
 
 /* libpng library */
 png_bytep read_png_file(const char *file_name,

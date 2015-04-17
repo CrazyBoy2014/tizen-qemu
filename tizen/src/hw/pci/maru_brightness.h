@@ -43,4 +43,9 @@ extern bool display_off;
 extern uint8_t brightness_tbl[];
 extern pixman_image_t *brightness_image;
 
+void composite_brightness_image(pixman_image_t *dst_image);
+void composite_brightness_image_to_pixel(void *pixels,
+                                         uint32_t width,
+                                         uint32_t height);
+
 #endif /* MARU_BRIGHTNESS_H_ */

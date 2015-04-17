@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ControllerUI xmlns="http://www.tizen.org/emulator/ui/layout">
     <layoutVersion>2.4</layoutVersion>
-    <form>
+    <form name="Key Window">
         <keyList>
             <key name="Power">
                 <keycode>116</keycode>

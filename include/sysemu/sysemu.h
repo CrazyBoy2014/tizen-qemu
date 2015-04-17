@@ -103,7 +103,8 @@ typedef enum DisplayType
 #ifdef CONFIG_MARU
     DT_MARU_SDL,
     DT_MARU_SHM,
-    DT_MARU_QT,
+    DT_MARU_QT_ONSCREEN,
+    DT_MARU_QT_OFFSCREEN,
 #endif
     DT_NONE,
 } DisplayType;
