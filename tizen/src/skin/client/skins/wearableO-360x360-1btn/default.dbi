@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EmulatorUI xmlns="http://www.tizen.org/emulator/skin/dbi" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <dbi_version>2.3</dbi_version>
-    <layer>rotary</layer>
     <rotations>
         <rotation name="Portrait">
             <display id="0">
