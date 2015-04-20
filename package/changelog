@@ -1,3 +1,6 @@
+* 2.2.8
+- enable qt configuration
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-20
 * 2.2.7
 - added rpm file constraint for extra package installation
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-04-19
