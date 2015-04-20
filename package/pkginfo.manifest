@@ -56,7 +56,7 @@ Description: Tizen x86 Emulator
 #Install-dependency: 2.4-emulator-kernel-arm [ ubuntu-64 ]
 #Description: Tizen ARM Emulator
 #
-Package: 2.4-xemulator-qemu-x86
+Package: 2.4-emulator-qemu-x86
 OS: windows-32, windows-64
 Build-host-os: windows-32
 Build-dependency: 2.4-emulator-lib-dev [ windows-32 ], 2.4-emulator-lib [ windows-32 ], libav-dev [ windows-32 ]
