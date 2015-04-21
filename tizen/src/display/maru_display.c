@@ -65,9 +65,11 @@ void maru_display_early_init(DisplayType display_type)
     switch (display_type) {
 #ifdef CONFIG_QT
     case DT_MARU_QT_ONSCREEN:
+        INFO("Display Type: Qt5 Onscreen\n");
         maru_qt5_display_early_init(true);
         break;
     case DT_MARU_QT_OFFSCREEN:
+        INFO("Display Type: Qt5 Offscreen\n");
         maru_qt5_display_early_init(false);
         break;
 #endif
@@ -86,11 +88,13 @@ void maru_display_init(DisplayState *ds, DisplayType display_type,
     switch (display_type) {
 #ifdef CONFIG_SDL
     case DT_MARU_SDL:
+        INFO("Display Type: SDL\n");
         maru_sdl_pre_init(mdcl);
         break;
 #endif
 #ifdef CONFIG_USE_SHM
     case DT_MARU_SHM:
+        INFO("Display Type: SHM\n");
         maru_shm_pre_init(mdcl);
         break;
 #endif
