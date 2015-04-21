@@ -260,9 +260,9 @@ void qt5_destroy()
 
 void qt5_early_prepare(bool isOnscreen)
 {
-    qt5IsOnscreen = isOnscreen;
     Q_INIT_RESOURCE(resource);
     qInstallMessageHandler(qMessageOutput);
+    qt5IsOnscreen = isOnscreen;
 
 #ifdef CONFIG_DARWIN
 #define LIBQCOCOA "libqcocoa.dylib"

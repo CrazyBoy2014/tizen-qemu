@@ -105,13 +105,14 @@ static const DisplayChangeListenerOps dcl_ops = {
 
 #ifdef CONFIG_DARWIN
 void ns_run_in_event_loop(void (*func)());
+void ns_run_in_event_loop_with_bool(void (*func)(bool bArg), bool isTrue);
 void set_application_icon(char *path);
 #endif
 
 void maru_qt5_display_early_init(bool isOnscreen)
 {
 #ifdef CONFIG_DARWIN
-    ns_run_in_event_loop(&qt5_early_prepare);
+    ns_run_in_event_loop_with_bool(&qt5_early_prepare, isOnscreen);
 
     /* set emulator icon */
 #define ICON_RESOURCE_PATH "../icons/"

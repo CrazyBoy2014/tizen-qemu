@@ -16,7 +16,9 @@ void ns_event_loop(int* keepRunning)
 
 @interface Runner : NSObject
 {
-    @public void (*func)();
+    @public void (*func_void)();
+    @public void (*func_bool)(bool bArg);
+    @public bool isTrue;
 }
 - (void)run;
 @end
@@ -24,14 +26,28 @@ void ns_event_loop(int* keepRunning)
 @implementation Runner
 - (void)run;
 {
-    self->func();
+    if (self->func_void) {
+        self->func_void();
+    }
+    if (self->func_bool) {
+        self->func_bool(self->isTrue);
+    }
 }
 @end
 
 void ns_run_in_event_loop(void (*func)())
 {
     Runner *runner = [[Runner alloc] init];
-    runner->func = func;
+    runner->func_void = func;
+    [runner performSelectorOnMainThread:@selector(run) withObject:nil waitUntilDone:YES];
+    [runner release];
+}
+
+void ns_run_in_event_loop_with_bool(void (*func)(bool bArg), bool isTrue)
+{
+    Runner *runner = [[Runner alloc] init];
+    runner->func_bool = func;
+    runner->isTrue = isTrue;
     [runner performSelectorOnMainThread:@selector(run) withObject:nil waitUntilDone:YES];
     [runner release];
 }
