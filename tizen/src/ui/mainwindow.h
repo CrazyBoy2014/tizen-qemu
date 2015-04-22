@@ -43,7 +43,7 @@
 #include "uiinformation.h"
 #include "controller/dockingcontroller.h"
 #include "controller/floatingcontroller.h"
-#include "keyboardshortcut.h"
+#include "input/keyboardshortcut.h"
 
 extern "C" {
 #include "skin/maruskin_operation.h"
