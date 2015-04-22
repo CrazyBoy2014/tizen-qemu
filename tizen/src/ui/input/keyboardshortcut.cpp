@@ -114,17 +114,17 @@ void KeyboardShortcut::setKeyboardShortcutHwKey()
             if (uiInfo->getMainForm()->keyList.count() > 0) {
                 hwKeyList = uiInfo->getMainForm()->keyList;
             } else if (uiInfo->getMainForm()->keyList.count() == 0) {
-                qDebug() << "hwKey is not exist";
+                qWarning() << "hwKey is not exist";
                 return;
             } else {
-                qDebug() << "hwKeyList is not exist";
+                qWarning() << "hwKeyList is not exist";
                 return;
             }
         } else {
-            qDebug() << "uiInfo->getMainForm() is NULL";
+            qWarning() << "uiInfo->getMainForm() is NULL";
         }
     } else {
-        qDebug() << "uiInfo is NULL";
+        qWarning() << "uiInfo is NULL";
         return;
     }
 
@@ -254,7 +254,7 @@ void KeyboardShortcut::slotShortcutSwitchPrev()
     QList<QAction *> switchList = parent->getPopupMenu()->switchGroup->actions();
 
     if (!action) {
-        qDebug() << "switch prev failed.";
+        qWarning() << "switch prev failed.";
         return;
     }
 
@@ -276,7 +276,7 @@ void KeyboardShortcut::slotShortcutSwitchNext()
     QList<QAction *> switchList = parent->getPopupMenu()->switchGroup->actions();
 
     if (!action) {
-        qDebug() << "switch next failed.";
+        qWarning() << "switch next failed.";
         return;
     }
 
@@ -298,7 +298,7 @@ void KeyboardShortcut::slotShortcutScaleNext()
     QList<QAction *> scaleList = parent->getPopupMenu()->scaleGroup->actions();
 
     if (!action) {
-        qDebug() << "scale next failed.";
+        qWarning() << "scale next failed.";
         return;
     }
 
@@ -320,7 +320,7 @@ void KeyboardShortcut::slotShortcutScalePrev()
     QList<QAction *> scaleList = parent->getPopupMenu()->scaleGroup->actions();
 
     if (!action) {
-        qDebug() << "scale prev failed.";
+        qWarning() << "scale prev failed.";
         return;
     }
 
@@ -342,7 +342,7 @@ void KeyboardShortcut::slotShortcutController()
     QList<QAction *> controllerList = parent->getPopupMenu()->controllerGroup->actions();
 
     if (!action) {
-        qDebug() << "change controller failed.";
+        qWarning() << "change controller failed.";
         return;
     }
 
@@ -355,7 +355,7 @@ void KeyboardShortcut::slotShortcutController()
 
     QAction *nextControllerAction = controllerList.at(index);
     if (!nextControllerAction) {
-        qDebug() << "controllerList.at(" << index << ") is NULL";
+        qWarning() << "controllerList.at(" << index << ") is NULL";
         return;
     }
 
@@ -369,7 +369,7 @@ void KeyboardShortcut::slotShortcutHostKeyboard()
     QList<QAction *> keyboardStatusList = parent->getPopupMenu()->keyboardGroup->actions();
 
     if (!action) {
-        qDebug() << "HostKeyboard enable/disable failed";
+        qWarning() << "HostKeyboard enable/disable failed";
         return;
     }
 
@@ -403,7 +403,7 @@ int KeyboardShortcut::getHwKeyCode(QString item)
     }
 
     if (index == hwKeyList.count()) {
-        qDebug() << item << "is not exist in KeyList";
+        qWarning() << item << "is not exist in KeyList";
     }
 
     return keyCode;

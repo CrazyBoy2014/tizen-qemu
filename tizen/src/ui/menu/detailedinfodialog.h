@@ -33,7 +33,7 @@
 #include <QtWidgets>
 #include <QDialog>
 
-#include "keyboardshortcut.h"
+#include "input/keyboardshortcut.h"
 
 #define DETAILED_INFO_TITLE "Detailed Info"
 #define TABLE_BORDER_SIZE 2

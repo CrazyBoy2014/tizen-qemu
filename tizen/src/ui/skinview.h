@@ -33,7 +33,7 @@
 #include <QGraphicsView>
 
 #include "mainform.h"
-#include "keyboardhelper.h"
+#include "input/keyboardhelper.h"
 
 class MainWindow;
 
