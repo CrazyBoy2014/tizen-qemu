@@ -31,7 +31,7 @@
  */
 
 #include "mainwindow.h"
-#include "mainform.h"
+#include "layout/mainform.h"
 #include "displayglwidget.h"
 #include "displayswwidget.h"
 

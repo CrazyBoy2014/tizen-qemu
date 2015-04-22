@@ -32,7 +32,7 @@
 
 #include <QGraphicsView>
 
-#include "mainform.h"
+#include "layout/mainform.h"
 #include "input/keyboardhelper.h"
 
 class MainWindow;

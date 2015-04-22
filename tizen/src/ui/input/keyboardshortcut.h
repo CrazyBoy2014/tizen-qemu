@@ -35,7 +35,7 @@
 #include <QShortcut>
 #include <QMap>
 
-#include "hardwarekey.h"
+#include "layout/hardwarekey.h"
 #include "menu/menuitem.h"
 
 class MainWindow;

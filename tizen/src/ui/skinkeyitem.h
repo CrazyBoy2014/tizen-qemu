@@ -35,8 +35,8 @@
 #include <QTimer>
 
 #include "skinbezelitem.h"
-#include "hardwarekey.h"
-#include "hovertype.h"
+#include "layout/hardwarekey.h"
+#include "layout/hovertype.h"
 
 extern "C" {
 #include "skin/maruskin_operation.h"

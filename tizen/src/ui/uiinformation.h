@@ -32,9 +32,9 @@
 
 #include <QtWidgets>
 
-#include "mainform.h"
+#include "layout/mainform.h"
 #include "uistate.h"
-#include "controllerform.h"
+#include "layout/controllerform.h"
 #include "menu/menuitem.h"
 
 class UIInformation

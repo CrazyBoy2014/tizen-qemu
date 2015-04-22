@@ -33,7 +33,7 @@
 #include <QWidget>
 #include <QPushButton>
 
-#include "hardwarekey.h"
+#include "layout/hardwarekey.h"
 
 class HWKeyButton : public QPushButton
 {
