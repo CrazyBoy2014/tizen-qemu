@@ -33,11 +33,11 @@
 #include <QXmlStreamReader>
 
 #include "uiinformation.h"
-#include "mainform.h"
+#include "layout/mainform.h"
 #include "menu/menuitem.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
-#include "controllerform.h"
+#include "layout/controllerform.h"
 
 class XmlLayoutParser
 {

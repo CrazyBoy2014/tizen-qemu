@@ -32,7 +32,7 @@
 
 #include <QDialog>
 
-#include "controllerform.h"
+#include "layout/controllerform.h"
 #include "floatingconview.h"
 
 class FloatingController : public QDialog

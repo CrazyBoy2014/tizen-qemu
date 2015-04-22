@@ -34,7 +34,7 @@
 
 #include "skinview.h"
 #include "skinbezelitem.h"
-#include "controllerform.h"
+#include "layout/controllerform.h"
 
 class FloatingController;
 

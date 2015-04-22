@@ -34,7 +34,7 @@
 #include <QScrollArea>
 #include <QScrollBar>
 
-#include "hardwarekey.h"
+#include "layout/hardwarekey.h"
 
 #define GPC_HEAD_SPACING (14)
 #define GPC_TAIL_SPACING (3)

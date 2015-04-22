@@ -32,7 +32,7 @@
 
 #include <QWidget>
 
-#include "displaytype.h"
+#include "layout/displaytype.h"
 
 class SkinPainter
 {
