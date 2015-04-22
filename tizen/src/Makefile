@@ -145,6 +145,7 @@ install: all
 	mkdir -p $(EMUL_DIR)/bin
 	mkdir -p $(EMUL_DIR)/etc
 	mkdir -p $(EMUL_DIR)/data
+	mkdir -p $(EMUL_DIR)/icons
 	mkdir -p $(EMUL_DIR)/images
 
 	@for target in $(TARGET_DIRS); do \
@@ -183,6 +184,12 @@ else
 ifdef CONFIG_USE_SHM
 	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
 	cp -pPR skin/client/skins $(EMUL_DIR)
+endif
+endif
+
+ifdef CONFIG_QT
+ifdef CONFIG_DARWIN
+	cp -pP ui/resource/icons/emulator_icon.ico $(EMUL_DIR)/icons
 endif
 endif
 
@@ -236,6 +243,7 @@ endif
 install_dibs: all_dibs
 	mkdir -p $(DIBS_COMMON_DIR)/bin
 	mkdir -p $(DIBS_COMMON_DIR)/etc
+	mkdir -p $(DIBS_COMMON_DIR)/icons
 	mkdir -p $(DIBS_COMMON_DIR)/images
 	mkdir -p $(DIBS_X86_DIR)/bin
 	mkdir -p $(DIBS_X86_DIR)/data
@@ -275,6 +283,12 @@ ifdef CONFIG_SDL
 else
 ifdef CONFIG_USE_SHM
 	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
+endif
+endif
+
+ifdef CONFIG_QT
+ifdef CONFIG_DARWIN
+	cp -pP ui/resource/icons/emulator_icon.ico $(DIBS_COMMON_DIR)/icons
 endif
 endif
 
