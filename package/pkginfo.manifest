@@ -1,4 +1,4 @@
-Version: 2.2.10
+Version: 2.2.11
 Maintainer: Sangho Park <sangho1206.park@samsung.com>
 Source: emulator
 
@@ -7,14 +7,14 @@ OS: ubuntu-32
 Build-host-os: ubuntu-32
 Build-dependency: emulator-lib [ ubuntu-32 ]
 Description: Common binaries for Tizen Emulator
-C-Prerequisites : libsdl1.2debian libqt5core5[12.04] libqt5gui5[12.04] libqt5widgets5[12.04] libqt5opengl5[12.04]
+C-Prerequisites : libsdl1.2debian, libqt5core5[12.04], libqt5gui5[12.04], libqt5widgets5[12.04], libqt5opengl5[12.04]
 
 Package: emulator-qemu-common
 OS: ubuntu-64
 Build-host-os: ubuntu-64
 Build-dependency: emulator-lib [ ubuntu-64 ]
 Description: Common binaries for Tizen Emulator
-C-Prerequisites : libsdl1.2debian libqt5core5[12.04] libqt5gui5[12.04] libqt5widgets5[12.04] libqt5opengl5[12.04]
+C-Prerequisites : libsdl1.2debian, libqt5core5[12.04], libqt5gui5[12.04], libqt5widgets5[12.04], libqt5opengl5[12.04]
 
 Package: emulator-qemu-common
 OS: windows-32, windows-64
