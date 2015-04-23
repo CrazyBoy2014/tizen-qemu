@@ -695,19 +695,24 @@ static void show_error_popup(char* data)
 {
     char fail_msg[MAX_PKGS_LIST];
     char token[] = ", ";
-    char* addon = strtok(data, token);
+    char* addon;
+
+    if (data != NULL) {
+        addon = strtok(data, token);
+    }
 
     memset(fail_msg, 0, sizeof(fail_msg));
     strcpy(fail_msg, "Extra package installation is failed.\n");
-    strcat(fail_msg, addon);
-    strcat(fail_msg, " must be installed MANUALLY!");
-
+    if (data != NULL) {
+        strcat(fail_msg, addon);
+        strcat(fail_msg, " must be installed MANUALLY!");
+    }
     start_simple_client(fail_msg);
 }
 
 static void* push_pkgs_thread(void* args)
 {
-    char* pkg_data = strdup((char*)args);
+    char* pkg_data = (char*)args;
     char* data = strdup(pkg_data);
     if (pkg_data == NULL || data == NULL) {
         LOG_SEVERE("pkg data strdup is failed.\n");
@@ -738,7 +743,17 @@ static void do_package(char* cat, type_action action, const char* data)
         LOG_INFO("[pkgs] Already installed: %s\n", data);
     } else if (action == 2) {
         LOG_INFO("[pkgs] Needed to install: %s\n", data);
-        char pkgs[MAX_PKGS_LIST];
+        if (data == NULL || strlen(data) <= 0) {
+            LOG_SEVERE("[pkgs] Needed to install data is Empty.\n");
+            show_error_popup(NULL);
+            return;
+        }
+        char* pkgs = (char*)malloc(strlen(data) + 1);
+        if (!pkgs) {
+            LOG_SEVERE("[pkgs] Needed to install pkgs allocation is failed.\n");
+            show_error_popup(NULL);
+            return;
+        }
         strcpy(pkgs, data);
         qemu_thread_create(&sdb_thread_id, "sdb_push", push_pkgs_thread, (void*)pkgs, QEMU_THREAD_DETACHED);
     } else if (action == 3) {
