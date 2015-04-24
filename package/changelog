@@ -1,3 +1,6 @@
+* 2.2.12
+- disable qt configuration
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-24
 * 2.2.10
 - add Qt library to pre installation checking list
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-04-22
