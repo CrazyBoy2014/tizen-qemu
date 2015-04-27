@@ -622,12 +622,12 @@ static bool push_package(const char* data)
     char cmd[MAX_PKGS_LIST];
     char token[] = ", ";
 #ifndef CONFIG_WIN32
-    const char* sdb_path = "../../sdb";
-    const char* platform_path = "../../../platforms/";
+    const char* sdb_path = "../../../../../tools/sdb";
+    const char* platform_path = "../../../";
     const char* addon_path = "/emulator-images/add-ons/";
 #else
-    const char* sdb_path = "..\\..\\sdb.exe";
-    const char* platform_path = "..\\..\\..\\platforms\\";
+    const char* sdb_path = "..\\..\\..\\..\\..\\tools\\sdb.exe";
+    const char* platform_path = "..\\..\\..\\";
     const char* addon_path = "\\emulator-images\\add-ons\\";
 #endif
     const char* bin_dir = get_bin_path();
