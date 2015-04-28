@@ -149,4 +149,8 @@ void SkinView::keyReleaseEvent(QKeyEvent *event)
 SkinView::~SkinView()
 {
     qDebug("destroy skin view");
+
+    if (kbd != NULL) {
+        delete kbd;
+    }
 }
