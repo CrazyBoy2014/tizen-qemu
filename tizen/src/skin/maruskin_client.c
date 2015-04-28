@@ -66,8 +66,6 @@ MULTI_DEBUG_CHANNEL(qemu, skinclient);
 #define OPT_INPUT_MOUSE "input.mouse"
 #define OPT_INPUT_TOUCH "input.touch"
 #define OPT_MAX_TOUCHPOINT "input.touch.maxpoint"
-#define OPT_PROXY_ADDR "proxy.addr"
-#define OPT_PROXY_PORT "proxy.port"
 
 #define OPT_BOOLEAN_TRUE "true"
 #define OPT_BOOLEAN_FALSE "false"
@@ -196,11 +194,7 @@ static void *run_skin_client(void *arg)
         strlen(buf_input) + EQUAL_LEN +
             strlen(OPT_BOOLEAN_TRUE) + SPACE_LEN +
         strlen(OPT_MAX_TOUCHPOINT) + EQUAL_LEN +
-            len_maxtouchpoint + SPACE_LEN +
-        strlen(OPT_PROXY_ADDR) + EQUAL_LEN +
-            strlen(buf_proxy_addr) + SPACE_LEN +
-        strlen(OPT_PROXY_PORT) + EQUAL_LEN +
-            strlen(buf_proxy_port) + SPACE_LEN + 1 +
+            len_maxtouchpoint + SPACE_LEN + 1 +
         strlen(argv);
 
     INFO("skin command length : %d\n", cmd_len);
@@ -220,8 +214,6 @@ static void *run_skin_client(void *arg)
 %s=%s \
 %s=%s \
 %s=%d \
-%s=%s \
-%s=%s \
 %s",
         JAVA_EXEFILE_PATH, JAVA_EXEOPTION, JAVA_LIBRARY_PATH,
 #ifdef CONFIG_WIN32
@@ -236,8 +228,6 @@ static void *run_skin_client(void *arg)
         OPT_DISPLAY_SHM, buf_display_shm,
         buf_input, OPT_BOOLEAN_TRUE,
         OPT_MAX_TOUCHPOINT, maxtouchpoint,
-        OPT_PROXY_ADDR, buf_proxy_addr,
-        OPT_PROXY_PORT, buf_proxy_port,
         argv);
 
     INFO("command for swt : %s\n", cmd);
