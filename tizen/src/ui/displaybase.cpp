@@ -42,6 +42,7 @@ DisplayBase::DisplayBase(QRect rect, int angle, qreal scaleFactor,
     this->rotateAngle = angle;
     this->scaleFactor = scaleFactor;
     this->isDragging = false;
+    this->tsHelper = new TouchScreenHelper();
 
     updateGeometry();
 }
@@ -97,12 +98,41 @@ void DisplayBase::handleResize(QResizeEvent *event)
     qt5_graphic_hw_invalidate();
 }
 
+QPoint DisplayBase::getGuestPos(QPoint hostPos)
+{
+    QPoint guestPos = hostPos / scaleFactor;
+
+    const int guestPosX = guestPos.x();
+    const int guestPosY = guestPos.y();
+
+    /* TODO: calculate for all angle (x*cos(rad)-y*sin(rad)) */
+    switch(rotateAngle) {
+    case 90: /* Reverse Landscape */
+        guestPos.setX(guestPosY);
+        guestPos.setY(rect.height() - guestPosX);
+        break;
+    case 180: /* Reverse Portrait */
+        guestPos.setX(rect.width() - guestPosX);
+        guestPos.setY(rect.height() - guestPosY);
+        break;
+    case 270: /* Landscape */
+        guestPos.setX(rect.width() - guestPosY);
+        guestPos.setY(guestPosX);
+        break;
+    case 0:
+    default:
+        break;
+    }
+
+    return guestPos;
+}
+
 void DisplayBase::handleMousePress(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
         isDragging = true;
 
-        sendTouchEvent(TOUCH_PRESS, event->x(), event->y());
+        tsHelper->mousePressed(event, getGuestPos(event->pos()));
     }
 }
 
@@ -113,71 +143,50 @@ void DisplayBase::handleMouseRelease(QMouseEvent *event)
             isDragging = false;
         }
 
-        sendTouchEvent(TOUCH_RELEASE, event->x(), event->y());
+        tsHelper->mouseReleased(event, getGuestPos(event->pos()));
     }
 }
 
 void DisplayBase::handleMouseMove(QMouseEvent *event)
 {
     if (isDragging == true) {
-        int event_type = TOUCH_PRESS;
-        int clientX = event->x();
-        int clientY = event->y();
+        int hostPosX = event->x();
+        int hostPosY = event->y();
 
-        if (clientX < 0) {
-            event_type = TOUCH_RELEASE;
-            clientX = 0;
+        /* bounds checking */
+        if (hostPosX < 0) {
+            hostPosX = 0;
             isDragging = false;
-        } else if (clientX >= widget->width()) {
-            event_type = TOUCH_RELEASE;
-            clientX = widget->width() - 1;
+        } else if (hostPosX >= widget->width()) {
+            hostPosX = widget->width() - 1;
             isDragging = false;
         }
 
-        if (clientY < 0) {
-            event_type = TOUCH_RELEASE;
-            clientY = 0;
+        if (hostPosY < 0) {
+            hostPosY = 0;
             isDragging = false;
-        } else if (clientY >= widget->height()) {
-            event_type = TOUCH_RELEASE;
-            clientY = widget->height() - 1;
+        } else if (hostPosY >= widget->height()) {
+            hostPosY = widget->height() - 1;
             isDragging = false;
         }
 
-        sendTouchEvent(event_type, clientX, clientY);
+        if (isDragging == false) {
+            QPoint clientPos(hostPosX, hostPosY);
+            qDebug() << "drag out of touch screen :" << clientPos;
+
+            // TODO: modify event
+            tsHelper->mouseReleased(event, getGuestPos(clientPos));
+        } else {
+            tsHelper->mouseMoved(event, getGuestPos(event->pos()));
+        }
     }
-}
-
-void DisplayBase::sendTouchEvent(int eventType, int clientX, int clientY)
-{
-    int xx = clientX / scaleFactor;
-    int yy = clientY / scaleFactor;
-    int absX = xx;
-    int absY = yy;
-
-    /* TODO: x*cos(rad)-y*sin(rad) */
-    switch(rotateAngle) {
-    case 90: /* Reverse Landscape */
-        absX = yy;
-        absY = rect.height() - xx;
-        break;
-    case 180: /* Reverse Portrait */
-        absX = rect.width() - xx;
-        absY = rect.height() - yy;
-        break;
-    case 270: /* Landscape */
-        absX = rect.width() - yy;
-        absY = xx;
-        break;
-    case 0:
-    default:
-        break;
-    }
-
-    do_mouse_event(0, eventType, clientX, clientY, absX, absY, 0);
 }
 
 DisplayBase::~DisplayBase()
 {
     qDebug("destroy display");
+
+    if (tsHelper != NULL) {
+        delete tsHelper;
+    }
 }
