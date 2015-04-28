@@ -33,14 +33,11 @@
 
 #include <QWidget>
 
+#include "input/touchscreenhelper.h"
+
 extern "C" {
 void qt5_graphic_hw_invalidate(void);
 }
-
-enum {
-    TOUCH_PRESS = 1,
-    TOUCH_RELEASE = 2,
-};
 
 class DisplayBase
 {
@@ -49,6 +46,7 @@ public:
     void scale(qreal scaleFactor);
     void update();
     void updateGeometry();
+    QPoint getGuestPos(QPoint hostPos);
 
 protected:
     DisplayBase(QRect rect, int angle, qreal scaleFactor, QWidget *w);
@@ -62,14 +60,13 @@ protected:
     void handleMouseMove(QMouseEvent *event);
 
 private:
-    void sendTouchEvent(int eventType, int clientX, int clientY);
-
     QWidget *widget;
     QRect rect;
     int rotateAngle;
     qreal scaleFactor;
 
     bool isDragging;
+    TouchScreenHelper *tsHelper;
 };
 
 #endif
