@@ -40,7 +40,7 @@ enum KbdLedState {
 class KeyboardHelper
 {
 public:
-    KeyboardHelper();
+    KeyboardHelper(QWidget *parent);
     ~KeyboardHelper();
 
     void keyPressed(QKeyEvent *event);
@@ -50,6 +50,7 @@ public:
     int keyCodeOperation(QKeyEvent *event, int keyCode);
 
 protected:
+    QWidget *parent;
     QList<int> keyCodeList;
     QMap<int, int> keyMap;
     QMap<int, int> keypadMap;
@@ -59,6 +60,10 @@ protected:
 private:
     void createKeyMap();
     void createKeypadMap();
+
+    void finishMtTracking();
+    void pressFilterMtChecking(QKeyEvent *event);
+    void releaseFilterMtChecking(QKeyEvent *event);
 };
 
 #endif // KEYBOARDHELPER_H

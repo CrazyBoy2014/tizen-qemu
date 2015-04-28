@@ -127,6 +127,11 @@ QPoint DisplayBase::getGuestPos(QPoint hostPos)
     return guestPos;
 }
 
+TouchScreenHelper *DisplayBase::getTouchScreenHelper()
+{
+    return tsHelper;
+}
+
 void DisplayBase::handleMousePress(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {

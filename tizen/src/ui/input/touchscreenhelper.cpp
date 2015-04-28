@@ -28,43 +28,76 @@
  */
 
 #include <QWidget>
+#include <QMouseEvent>
 
 #include "touchscreenhelper.h"
 
 extern "C" {
 #include "emul_state.h"
-#include "skin/maruskin_operation.h"
 
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state);
 }
 
 TouchScreenHelper::TouchScreenHelper()
 {
-    /* do nothing */
+    this->mtTracker = new MultiTouchTracker(get_emul_max_touch_point());
 }
 
 void TouchScreenHelper::mousePressed(QMouseEvent *event, QPoint guestPos)
 {
-    // TODO: multi-touch
+    /* multi-touch processing */
+    if (get_multi_touch_enable() == 1) {
+        mtTracker->touchProcessingSepa(QPoint(event->x(), event->y()), guestPos);
+        return;
+    } else if (get_multi_touch_enable() == 2) {
+        mtTracker->touchProcessingPara(QPoint(event->x(), event->y()), guestPos);
+        return;
+    } else if (get_multi_touch_enable() == 3) {
+        mtTracker->touchProcessingSymm(QPoint(event->x(), event->y()), guestPos);
+        return;
+    }
 
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
 }
 
 void TouchScreenHelper::mouseReleased(QMouseEvent *event, QPoint guestPos)
 {
-    // TODO: multi-touch
+    if (get_multi_touch_enable() != 0) {
+        mtTracker->touchReleasing();
+        return;
+    }
 
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 0);
 }
 
 void TouchScreenHelper::mouseMoved(QMouseEvent *event, QPoint guestPos)
 {
-    // TODO: multi-touch
+    /* multi-touch processing */
+    if (get_multi_touch_enable() == 1) {
+        mtTracker->touchProcessingSepa(QPoint(event->x(), event->y()), guestPos);
+        return;
+    } else if (get_multi_touch_enable() == 2) {
+        mtTracker->touchProcessingPara(QPoint(event->x(), event->y()), guestPos);
+        return;
+    } else if (get_multi_touch_enable() == 3) {
+        mtTracker->touchProcessingSymm(QPoint(event->x(), event->y()), guestPos);
+        return;
+    }
 
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
+}
+
+void TouchScreenHelper::finishMtTracking()
+{
+    mtTracker->finishTracking();
 }
 
 TouchScreenHelper::~TouchScreenHelper()
 {
     qDebug("destroy touch screen helper");
+
+    if (mtTracker != NULL) {
+        delete mtTracker;
+        mtTracker = NULL;
+    }
 }

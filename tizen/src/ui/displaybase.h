@@ -46,7 +46,9 @@ public:
     void scale(qreal scaleFactor);
     void update();
     void updateGeometry();
+
     QPoint getGuestPos(QPoint hostPos);
+    TouchScreenHelper *getTouchScreenHelper();
 
 protected:
     DisplayBase(QRect rect, int angle, qreal scaleFactor, QWidget *w);

@@ -30,6 +30,8 @@
 #ifndef TOUCHSCREENHELPER_H
 #define TOUCHSCREENHELPER_H
 
+#include "multitouchtracker.h"
+
 class TouchScreenHelper
 {
 public:
@@ -40,7 +42,10 @@ public:
     void mouseReleased(QMouseEvent *event, QPoint guestPos);
     void mouseMoved(QMouseEvent *event, QPoint guestPos);
 
+    void finishMtTracking();
+
 private:
+    MultiTouchTracker *mtTracker;
 };
 
 #endif // TOUCHSCREENHELPER_H
