@@ -1,0 +1,231 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#include <QWidget>
+#include <QDebug>
+
+#include "multitouchtracker.h"
+
+extern "C" {
+void virtio_touchscreen_event(int x, int y, int z, int buttons_state);
+}
+
+TouchPoint::TouchPoint()
+{
+    this->id = 0;
+    this->hostPos = QPoint(0, 0);
+    this->guestPos = QPoint(0, 0);
+}
+
+TouchPoint::TouchPoint(int id, QPoint hostPos, QPoint guestPos)
+{
+    this->id = id;
+    this->hostPos = hostPos;
+    this->guestPos = guestPos;
+}
+
+int TouchPoint::getID()
+{
+    return id;
+}
+
+QPoint TouchPoint::getHostPos()
+{
+    return hostPos;
+}
+
+QPoint TouchPoint::getGuestPos()
+{
+    return guestPos;
+}
+
+void TouchPoint::updatePos(QPoint hostPos, QPoint guestPos)
+{
+    this->hostPos = hostPos;
+    this->guestPos = guestPos;
+}
+
+MultiTouchTracker::MultiTouchTracker(int maxTouchPoint)
+{
+    this->maxTouchPoint = maxTouchPoint;
+    this->pointRadius = 16; // TODO:
+    this->grabTouchPoint = NULL;
+}
+
+int MultiTouchTracker::getMaxTouchPoint()
+{
+    return maxTouchPoint;
+}
+
+int MultiTouchTracker::addTouchPoint(QPoint hostPos, QPoint guestPos)
+{
+    const int touchCnt = touchPointList.count();
+
+    if (touchCnt >= getMaxTouchPoint()) {
+        qWarning() << "support multi-touch up to" << getMaxTouchPoint();
+        return -1;
+    }
+
+    TouchPoint *point = new TouchPoint(touchCnt + 1, hostPos, guestPos);
+    touchPointList.append(point);
+    qDebug() << "ID" << point->getID() << "point touching";
+
+    return touchPointList.count();
+}
+
+TouchPoint *MultiTouchTracker::searchTouchPoint(QPoint targetPos)
+{
+    TouchPoint *point = NULL;
+
+    for (int i = 0; i < touchPointList.count(); i++) {
+        point = touchPointList.at(i);
+        if (point != NULL) {
+            if (targetPos.x() >= point->getHostPos().x() - pointRadius &&
+                targetPos.x() < point->getHostPos().x() + pointRadius &&
+                targetPos.y() >= point->getHostPos().y() - pointRadius &&
+                targetPos.y() < point->getHostPos().y() + pointRadius) {
+                return point;
+            }
+        }
+    }
+
+    return NULL;
+}
+
+TouchPoint *MultiTouchTracker::searchTouchPoint(int targetID)
+{
+    TouchPoint *point = NULL;
+
+    for (int i = 0; i < touchPointList.count(); i++) {
+        point = touchPointList.at(i);
+        if (point != NULL) {
+            if (targetID == point->getID()) {
+                return point;
+            }
+        }
+    }
+
+    return NULL;
+}
+
+/* separated moving mode */
+void MultiTouchTracker::touchProcessingSepa(QPoint hostPos, QPoint guestPos)
+{
+    TouchPoint *point = NULL;
+    const int touchCnt = touchPointList.count();
+
+    if (grabTouchPoint != NULL) {
+        grabTouchPoint->updatePos(hostPos, guestPos);
+
+        virtio_touchscreen_event(guestPos.x(), guestPos.y(),
+            grabTouchPoint->getID() - 1, 1);
+        return;
+    }
+
+    if (touchCnt == 0) { /* first touch input */
+        qDebug("mt sepa mode processing");
+
+        if (addTouchPoint(hostPos, guestPos) == -1) {
+            return;
+        }
+
+        virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
+    } else if ((point = searchTouchPoint(hostPos)) != NULL) { /* grab a touch */
+        qDebug() << "ID" << point->getID() << "point is taken";
+        grabTouchPoint = point;
+    } else if (touchCnt == getMaxTouchPoint()) { /* last touch */
+        point = touchPointList.last();
+        if (point != NULL) {
+            /* re-input */
+            qDebug() << "ID" << point->getID() << "point re-touching";
+
+            virtio_touchscreen_event(
+                point->getGuestPos().x(), point->getGuestPos().y(),
+                point->getID() - 1, 0);
+
+            point->updatePos(hostPos, guestPos);
+            virtio_touchscreen_event(
+                point->getGuestPos().x(), point->getGuestPos().y(),
+                point->getID() - 1, 1);
+        }
+    } else { /* additional touch */
+        if (addTouchPoint(hostPos, guestPos) == -1) {
+            return;
+        }
+
+        point = touchPointList.last();
+        virtio_touchscreen_event(guestPos.x(), guestPos.y(),
+            point->getID() - 1, 1);
+    }
+}
+
+/* parallel moving mode */
+void MultiTouchTracker::touchProcessingPara(QPoint hostPos, QPoint guestPos)
+{
+    //TODO:
+}
+
+/* symmetrical moving mode */
+void MultiTouchTracker::touchProcessingSymm(QPoint hostPos, QPoint guestPos)
+{
+   //TODO:
+}
+
+void MultiTouchTracker::touchReleasing()
+{
+    if (grabTouchPoint != NULL) {
+        qDebug() << "ID" << grabTouchPoint->getID() << "point let go";
+        grabTouchPoint = NULL;
+    }
+}
+
+void MultiTouchTracker::finishTracking()
+{
+    touchReleasing();
+
+    TouchPoint *point = NULL;
+    for (int i = 0; i < touchPointList.count(); i++) {
+        point = touchPointList.at(i);
+        if (point != NULL) {
+            virtio_touchscreen_event(
+                point->getGuestPos().x(), point->getGuestPos().y(),
+                point->getID() - 1, 0);
+
+            delete point;
+        }
+    }
+    touchPointList.clear();
+}
+
+MultiTouchTracker::~MultiTouchTracker()
+{
+    qDebug("destroy multi-touch tracker");
+
+    finishTracking();
+}

@@ -48,7 +48,7 @@ SkinView::SkinView(QGraphicsScene *scene, QWidget *parent) :
 
     update();
 
-    kbd = new KeyboardHelper();
+    kbd = new KeyboardHelper(this);
 }
 
 void SkinView::createItems(MainForm *form)
