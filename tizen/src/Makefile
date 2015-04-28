@@ -221,6 +221,9 @@ endif
 ifdef CONFIG_DARWIN
 	cp -pP scripts/emulator-ifup-darwin.sh $(EMUL_DIR)/etc/emulator-ifup.sh
 endif
+ifdef CONFIG_WIN32
+	cp -pP scripts/tap-uninstall.bat $(EMUL_DIR)/bin
+endif
 
 # use shared memory for display framebuffer
 ifdef CONFIG_USE_SHM
@@ -318,6 +321,17 @@ endif
 # give a title name for sdb terminal.
 ifdef CONFIG_DARWIN
 	cp -pP scripts/sdbscript $(DIBS_COMMON_DIR)/bin
+endif
+
+# for bridged network
+ifdef CONFIG_LINUX
+	cp -pP scripts/emulator-ifup-linux.sh $(DIBS_COMMON_DIR)/etc/emulator-ifup.sh
+endif
+ifdef CONFIG_DARWIN
+	cp -pP scripts/emulator-ifup-darwin.sh $(DIBS_COMMON_DIR)/etc/emulator-ifup.sh
+endif
+ifdef CONFIG_WIN32
+	cp -pP scripts/tap-uninstall.bat $(DIBS_COMMON_DIR)/bin
 endif
 
 # use shared memory for display framebuffer
