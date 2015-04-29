@@ -172,9 +172,13 @@ static void print_options_info(void)
     fprintf(stdout, "\n====================================================\n");
 }
 
-static void http_proxy_setup(void)
+static void http_proxy_setup(gchar * const kernel_cmdline)
 {
+#ifdef SUPPORT_LEGACY_ARGS
+    char *buf = strstr(kernel_cmdline, HTTP_PROXY_PREFIX);
+#else
     char *buf = get_variable("network_proxy");
+#endif
     gchar** proxy;
     if (buf) {
         char http_proxy[MAXLEN] = {0,};
@@ -225,6 +229,8 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     tmp_str = g_strdup_printf(" sdb_port=%d,"
             " vm_resolution=%dx%d", get_emul_vm_base_port(),
             get_emul_resolution_width(), get_emul_resolution_height());
+
+    http_proxy_setup(kernel_cmdline);
 
     g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
 
@@ -399,9 +405,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
         }
         g_strfreev(splitted);
     }
-
-    // set host proxy
-    http_proxy_setup();
 
     // assemble arguments for qemu and skin
     if (!assemble_profile_args(&_qemu_argc, _qemu_argv,
