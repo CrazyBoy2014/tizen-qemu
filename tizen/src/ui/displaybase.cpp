@@ -42,7 +42,7 @@ DisplayBase::DisplayBase(QRect rect, int angle, qreal scaleFactor,
     this->rotateAngle = angle;
     this->scaleFactor = scaleFactor;
     this->isDragging = false;
-    this->tsHelper = new TouchScreenHelper();
+    this->tsHelper = new TouchScreenHelper(this);
 
     updateGeometry();
 }

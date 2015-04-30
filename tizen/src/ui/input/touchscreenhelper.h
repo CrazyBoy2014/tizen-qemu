@@ -35,9 +35,10 @@
 class TouchScreenHelper
 {
 public:
-    TouchScreenHelper();
+    TouchScreenHelper(void *parent);
     ~TouchScreenHelper();
 
+    void *getParent();
     void mousePressed(QMouseEvent *event, QPoint guestPos);
     void mouseReleased(QMouseEvent *event, QPoint guestPos);
     void mouseMoved(QMouseEvent *event, QPoint guestPos);
@@ -45,6 +46,7 @@ public:
     void finishMtTracking();
 
 private:
+    void *parent;
     MultiTouchTracker *mtTracker;
 };
 

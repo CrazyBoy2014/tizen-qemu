@@ -61,13 +61,13 @@ protected:
     void handleMouseRelease(QMouseEvent *event);
     void handleMouseMove(QMouseEvent *event);
 
-private:
-    QWidget *widget;
     QRect rect;
     int rotateAngle;
     qreal scaleFactor;
-
     bool isDragging;
+
+private:
+    QWidget *widget;
     TouchScreenHelper *tsHelper;
 };
 

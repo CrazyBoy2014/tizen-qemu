@@ -38,9 +38,16 @@ extern "C" {
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state);
 }
 
-TouchScreenHelper::TouchScreenHelper()
+TouchScreenHelper::TouchScreenHelper(void *parent)
 {
-    this->mtTracker = new MultiTouchTracker(get_emul_max_touch_point());
+    this->parent = parent;
+    this->mtTracker =
+        new MultiTouchTracker(this, get_emul_max_touch_point());
+}
+
+void *TouchScreenHelper::getParent()
+{
+    return parent;
 }
 
 void TouchScreenHelper::mousePressed(QMouseEvent *event, QPoint guestPos)

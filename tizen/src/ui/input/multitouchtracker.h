@@ -30,6 +30,8 @@
 #ifndef MULTITOUCHTRACKER_H
 #define MULTITOUCHTRACKER_H
 
+class TouchScreenHelper;
+
 class TouchPoint
 {
 public:
@@ -50,7 +52,7 @@ private:
 class MultiTouchTracker
 {
 public:
-    MultiTouchTracker(int maxTouchPoint);
+    MultiTouchTracker(TouchScreenHelper* parent, int maxTouchPoint);
     ~MultiTouchTracker();
 
     int getMaxTouchPoint();
@@ -64,6 +66,7 @@ public:
     void finishTracking();
 
 private:
+    TouchScreenHelper *parent;
     int maxTouchPoint;
     int pointRadius;
     TouchPoint *grabTouchPoint;
