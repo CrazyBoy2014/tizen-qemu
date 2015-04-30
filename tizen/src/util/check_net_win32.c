@@ -351,3 +351,8 @@ void get_host_bridge_os(void)
 {
     get_host_interface(BRIDGE_ONLY);
 }
+
+void get_host_ip_os(void)
+{
+    fprintf(stderr, "not supported now\n");
+}
