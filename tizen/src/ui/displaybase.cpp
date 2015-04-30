@@ -55,6 +55,7 @@ void DisplayBase::rotate(QRect rect, int angle)
     qt5_window_angle = rotateAngle = angle;
 
     updateGeometry();
+    update();
 
     widget->repaint();
 }
@@ -66,6 +67,7 @@ void DisplayBase::scale(qreal scaleFactor)
     this->scaleFactor = scaleFactor;
 
     updateGeometry();
+    update();
 
     widget->repaint();
 }
@@ -109,14 +111,14 @@ QPoint DisplayBase::getGuestPos(QPoint hostPos)
     switch(rotateAngle) {
     case 90: /* Reverse Landscape */
         guestPos.setX(guestPosY);
-        guestPos.setY(rect.height() - guestPosX);
+        guestPos.setY(rect.width() - guestPosX);
         break;
     case 180: /* Reverse Portrait */
         guestPos.setX(rect.width() - guestPosX);
         guestPos.setY(rect.height() - guestPosY);
         break;
     case 270: /* Landscape */
-        guestPos.setX(rect.width() - guestPosY);
+        guestPos.setX(rect.height() - guestPosY);
         guestPos.setY(guestPosX);
         break;
     case 0:
