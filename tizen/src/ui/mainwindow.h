@@ -76,8 +76,10 @@ public:
 
     UIState *getUIState(void);
     ContextMenu *getPopupMenu();
+    DisplayBase *getDisplay();
     KeyboardShortcut *getKeyboardShortcut();
     QLabel *getScreenWidget();
+
     void switchForm(int angle);
     void scaleForm(int scale);
     void capture(void);

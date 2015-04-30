@@ -46,7 +46,9 @@ public:
     void scale(qreal scaleFactor);
     void update();
     void updateGeometry();
+
     QPoint getGuestPos(QPoint hostPos);
+    TouchScreenHelper *getTouchScreenHelper();
 
 protected:
     DisplayBase(QRect rect, int angle, qreal scaleFactor, QWidget *w);
@@ -59,13 +61,13 @@ protected:
     void handleMouseRelease(QMouseEvent *event);
     void handleMouseMove(QMouseEvent *event);
 
-private:
-    QWidget *widget;
     QRect rect;
     int rotateAngle;
     qreal scaleFactor;
-
     bool isDragging;
+
+private:
+    QWidget *widget;
     TouchScreenHelper *tsHelper;
 };
 

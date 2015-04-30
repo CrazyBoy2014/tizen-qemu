@@ -42,7 +42,7 @@ DisplayBase::DisplayBase(QRect rect, int angle, qreal scaleFactor,
     this->rotateAngle = angle;
     this->scaleFactor = scaleFactor;
     this->isDragging = false;
-    this->tsHelper = new TouchScreenHelper();
+    this->tsHelper = new TouchScreenHelper(this);
 
     updateGeometry();
 }
@@ -125,6 +125,11 @@ QPoint DisplayBase::getGuestPos(QPoint hostPos)
     }
 
     return guestPos;
+}
+
+TouchScreenHelper *DisplayBase::getTouchScreenHelper()
+{
+    return tsHelper;
 }
 
 void DisplayBase::handleMousePress(QMouseEvent *event)

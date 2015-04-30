@@ -30,17 +30,24 @@
 #ifndef TOUCHSCREENHELPER_H
 #define TOUCHSCREENHELPER_H
 
+#include "multitouchtracker.h"
+
 class TouchScreenHelper
 {
 public:
-    TouchScreenHelper();
+    TouchScreenHelper(void *parent);
     ~TouchScreenHelper();
 
+    void *getParent();
     void mousePressed(QMouseEvent *event, QPoint guestPos);
     void mouseReleased(QMouseEvent *event, QPoint guestPos);
     void mouseMoved(QMouseEvent *event, QPoint guestPos);
 
+    void finishMtTracking();
+
 private:
+    void *parent;
+    MultiTouchTracker *mtTracker;
 };
 
 #endif // TOUCHSCREENHELPER_H

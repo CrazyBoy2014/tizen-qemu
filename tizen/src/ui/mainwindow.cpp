@@ -217,6 +217,11 @@ ContextMenu *MainWindow::getPopupMenu()
     return popupMenu;
 }
 
+DisplayBase *MainWindow::getDisplay()
+{
+    return display;
+}
+
 DockingController *MainWindow::getDockingCon()
 {
     return getUIState()->conState.dockingCon;

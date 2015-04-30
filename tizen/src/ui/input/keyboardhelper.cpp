@@ -30,6 +30,7 @@
 #include <QtWidgets>
 
 #include "keyboardhelper.h"
+#include "mainwindow.h"
 
 extern "C" {
 #include "emul_state.h"
@@ -38,13 +39,14 @@ extern "C" {
 void virtio_keyboard_event(int keycode);
 }
 
-KeyboardHelper::KeyboardHelper()
+KeyboardHelper::KeyboardHelper(QWidget *parent)
 {
-    createKeyMap();
-    createKeypadMap();
-
+    this->parent = parent;
     this->numLockState = false;
     this->capsLockState = false;
+
+    createKeyMap();
+    createKeypadMap();
 }
 
 void KeyboardHelper::createKeypadMap()
@@ -205,6 +207,14 @@ void KeyboardHelper::createKeyMap()
     keyMap.insert(Qt::Key_F12, 88); /* f12 */
 }
 
+void KeyboardHelper::finishMtTracking()
+{
+    DisplayBase *display = ((MainWindow *)parent->parentWidget())->getDisplay();
+    if (display != NULL) {
+        display->getTouchScreenHelper()->finishMtTracking();
+    }
+}
+
 void KeyboardHelper::autoKeyRelease(void)
 {
     while (!keyCodeList.isEmpty()) {
@@ -216,9 +226,10 @@ void KeyboardHelper::autoKeyRelease(void)
 
     /* disable multi-touch mode */
     if (get_multi_touch_enable() != 0) {
-        set_multi_touch_enable(0);
-
         qDebug() << "disable multi-touch";
+
+        set_multi_touch_enable(0);
+        finishMtTracking();
     }
 }
 
@@ -275,39 +286,42 @@ bool KeyboardHelper::isSpecialKey(int keyCode)
     return false;
 }
 
-static void pressFilterMtChecking(QKeyEvent *event) {
+void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
+{
     switch(event->key()) {
     case Qt::Key_Alt:
         if (event->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
-            set_multi_touch_enable(3);
             qDebug() << "enable multi-touch mode : 3";
+            set_multi_touch_enable(3);
         }
 
         break;
     case Qt::Key_Shift:
         if (event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
-            set_multi_touch_enable(2);
             qDebug() << "enable multi-touch mode : 2";
+            set_multi_touch_enable(2);
         } else if (event->modifiers() == Qt::ShiftModifier) {
-            set_multi_touch_enable(1);
             qDebug() << "enable multi-touch mode : 1";
+            set_multi_touch_enable(1);
         }
 
         break;
     case Qt::Key_Control:
         if (event->modifiers() == Qt::ControlModifier) {
-            set_multi_touch_enable(1);
             qDebug() << "enable multi-touch mode : 1";
+            set_multi_touch_enable(1);
         } else if (event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
-            set_multi_touch_enable(2);
             qDebug() << "enable multi-touch mode : 2";
+            set_multi_touch_enable(2);
         }
 
         break;
     default:
         if (get_multi_touch_enable() != 0) {
-            set_multi_touch_enable(0);
             qDebug() << "disable multi-touch";
+
+            set_multi_touch_enable(0);
+            finishMtTracking();
         }
 
         break;
@@ -417,35 +431,42 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
     }
 }
 
-static void releaseFilterMtChecking(QKeyEvent *event) {
+void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
+{
     switch(event->key()) {
     case Qt::Key_Alt:
         if (event->modifiers() == Qt::ControlModifier) {
-            set_multi_touch_enable(1);
             qDebug() << "enabled multi-touch mode : 3 -> 1";
+            set_multi_touch_enable(1);
         } else {
-            set_multi_touch_enable(0);
             qDebug() << "disable multi-touch";
+
+            set_multi_touch_enable(0);
+            finishMtTracking();
         }
 
         break;
     case Qt::Key_Shift:
         if (event->modifiers() == Qt::ControlModifier) {
-            set_multi_touch_enable(1);
             qDebug() << "enabled multi-touch mode : 2 -> 1";
+            set_multi_touch_enable(1);
         } else {
-            set_multi_touch_enable(0);
             qDebug() << "disable multi-touch";
+
+            set_multi_touch_enable(0);
+            finishMtTracking();
         }
 
         break;
     case Qt::Key_Control:
         if (event->modifiers() == Qt::ShiftModifier) {
-            set_multi_touch_enable(1);
             qDebug() << "enabled multi-touch mode : 2 -> 1";
+            set_multi_touch_enable(1);
         } else {
-            set_multi_touch_enable(0);
             qDebug() << "disable multi-touch";
+
+            set_multi_touch_enable(0);
+            finishMtTracking();
         }
 
         break;
