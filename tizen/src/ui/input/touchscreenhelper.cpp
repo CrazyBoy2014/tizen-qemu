@@ -53,14 +53,9 @@ void *TouchScreenHelper::getParent()
 void TouchScreenHelper::mousePressed(QMouseEvent *event, QPoint guestPos)
 {
     /* multi-touch processing */
-    if (get_multi_touch_enable() == 1) {
-        mtTracker->touchProcessingSepa(QPoint(event->x(), event->y()), guestPos);
-        return;
-    } else if (get_multi_touch_enable() == 2) {
-        mtTracker->touchProcessingPara(QPoint(event->x(), event->y()), guestPos);
-        return;
-    } else if (get_multi_touch_enable() == 3) {
-        mtTracker->touchProcessingSymm(QPoint(event->x(), event->y()), guestPos);
+    const int mtMode = get_multi_touch_enable();
+    if (mtMode != MultiTouchTracker::MT_OFF) {
+        mtTracker->mtProcessing(mtMode, QPoint(event->x(), event->y()), guestPos);
         return;
     }
 
@@ -69,7 +64,7 @@ void TouchScreenHelper::mousePressed(QMouseEvent *event, QPoint guestPos)
 
 void TouchScreenHelper::mouseReleased(QMouseEvent *event, QPoint guestPos)
 {
-    if (get_multi_touch_enable() != 0) {
+    if (get_multi_touch_enable() != MultiTouchTracker::MT_OFF) {
         mtTracker->touchReleasing();
         return;
     }
@@ -80,14 +75,9 @@ void TouchScreenHelper::mouseReleased(QMouseEvent *event, QPoint guestPos)
 void TouchScreenHelper::mouseMoved(QMouseEvent *event, QPoint guestPos)
 {
     /* multi-touch processing */
-    if (get_multi_touch_enable() == 1) {
-        mtTracker->touchProcessingSepa(QPoint(event->x(), event->y()), guestPos);
-        return;
-    } else if (get_multi_touch_enable() == 2) {
-        mtTracker->touchProcessingPara(QPoint(event->x(), event->y()), guestPos);
-        return;
-    } else if (get_multi_touch_enable() == 3) {
-        mtTracker->touchProcessingSymm(QPoint(event->x(), event->y()), guestPos);
+    const int mtMode = get_multi_touch_enable();
+    if (mtMode != MultiTouchTracker::MT_OFF) {
+        mtTracker->mtProcessing(mtMode, QPoint(event->x(), event->y()), guestPos);
         return;
     }
 

@@ -225,10 +225,10 @@ void KeyboardHelper::autoKeyRelease(void)
     }
 
     /* disable multi-touch mode */
-    if (get_multi_touch_enable() != 0) {
+    if (get_multi_touch_enable() != MultiTouchTracker::MT_OFF) {
         qDebug() << "disable multi-touch";
 
-        set_multi_touch_enable(0);
+        set_multi_touch_enable(MultiTouchTracker::MT_OFF);
         finishMtTracking();
     }
 }
@@ -291,36 +291,36 @@ void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
     switch(event->key()) {
     case Qt::Key_Alt:
         if (event->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
-            qDebug() << "enable multi-touch mode : 3";
-            set_multi_touch_enable(3);
+            qDebug() << "enable multi-touch mode : SYMM";
+            set_multi_touch_enable(MultiTouchTracker::MT_SYMM);
         }
 
         break;
     case Qt::Key_Shift:
         if (event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
-            qDebug() << "enable multi-touch mode : 2";
-            set_multi_touch_enable(2);
+            qDebug() << "enable multi-touch mode : PARA";
+            set_multi_touch_enable(MultiTouchTracker::MT_PARA);
         } else if (event->modifiers() == Qt::ShiftModifier) {
-            qDebug() << "enable multi-touch mode : 1";
-            set_multi_touch_enable(1);
+            qDebug() << "enable multi-touch mode : SEPA";
+            set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         }
 
         break;
     case Qt::Key_Control:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enable multi-touch mode : 1";
-            set_multi_touch_enable(1);
+            qDebug() << "enable multi-touch mode : SEPA";
+            set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else if (event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
-            qDebug() << "enable multi-touch mode : 2";
-            set_multi_touch_enable(2);
+            qDebug() << "enable multi-touch mode : PARA";
+            set_multi_touch_enable(MultiTouchTracker::MT_PARA);
         }
 
         break;
     default:
-        if (get_multi_touch_enable() != 0) {
+        if (get_multi_touch_enable() != MultiTouchTracker::MT_OFF) {
             qDebug() << "disable multi-touch";
 
-            set_multi_touch_enable(0);
+            set_multi_touch_enable(MultiTouchTracker::MT_OFF);
             finishMtTracking();
         }
 
@@ -436,36 +436,36 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
     switch(event->key()) {
     case Qt::Key_Alt:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enabled multi-touch mode : 3 -> 1";
-            set_multi_touch_enable(1);
+            qDebug() << "enabled multi-touch mode : SYMM -> SEPA";
+            set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
 
-            set_multi_touch_enable(0);
+            set_multi_touch_enable(MultiTouchTracker::MT_OFF);
             finishMtTracking();
         }
 
         break;
     case Qt::Key_Shift:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enabled multi-touch mode : 2 -> 1";
-            set_multi_touch_enable(1);
+            qDebug() << "enabled multi-touch mode : PARA -> SEPA";
+            set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
 
-            set_multi_touch_enable(0);
+            set_multi_touch_enable(MultiTouchTracker::MT_OFF);
             finishMtTracking();
         }
 
         break;
     case Qt::Key_Control:
         if (event->modifiers() == Qt::ShiftModifier) {
-            qDebug() << "enabled multi-touch mode : 2 -> 1";
-            set_multi_touch_enable(1);
+            qDebug() << "enabled multi-touch mode : PARA -> SEPA";
+            set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
 
-            set_multi_touch_enable(0);
+            set_multi_touch_enable(MultiTouchTracker::MT_OFF);
             finishMtTracking();
         }
 
