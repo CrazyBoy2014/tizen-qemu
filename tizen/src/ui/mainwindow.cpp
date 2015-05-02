@@ -382,6 +382,8 @@ void MainWindow::switchForm(int index)
             uiInfo->getMainFormDisplayType()->getRect(),
             uiInfo->getMainFormDisplayType()->getAngle());
     }
+
+    setMask(uiInfo->getUiRegion());
 }
 
 void MainWindow::scaleForm(int scale)
@@ -400,6 +402,8 @@ void MainWindow::scaleForm(int scale)
     if (display != NULL) {
         display->scale(getUIState()->getScaleFactor());
     }
+
+    setMask(uiInfo->getUiRegion());
 }
 
 void MainWindow::capture(void)
