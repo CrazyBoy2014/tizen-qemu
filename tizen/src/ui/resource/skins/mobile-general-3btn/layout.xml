@@ -47,9 +47,9 @@
             </factorList>
         </scaleItem>
         <separator/>
-        <controllerItem/>
         <advancedItem>
             <menuList>
+                <controllerItem/>
                 <screenShotItem name="Screen Shot">
                     <shortcut>Ctrl+F7</shortcut>
                 </screenShotItem>
