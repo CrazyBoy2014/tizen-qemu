@@ -79,6 +79,11 @@ MultiTouchTracker::MultiTouchTracker(
     this->maxTouchPoint = maxTouchPoint;
     this->pointRadius = 16; // TODO:
     this->grabTouchPoint = NULL;
+
+    mtProcessingFunc[MT_OFF] = &MultiTouchTracker::processingOff;
+    mtProcessingFunc[MT_SEPA] = &MultiTouchTracker::processingSepa;
+    mtProcessingFunc[MT_PARA] = &MultiTouchTracker::processingPara;
+    mtProcessingFunc[MT_SYMM] = &MultiTouchTracker::processingSymm;
 }
 
 int MultiTouchTracker::getMaxTouchPoint()
@@ -137,8 +142,24 @@ TouchPoint *MultiTouchTracker::searchTouchPoint(int targetID)
     return NULL;
 }
 
+void MultiTouchTracker::mtProcessing(int mode, QPoint hostPos, QPoint guestPos)
+{
+    if (mode >= MT_OFF && mode < MT_MAX) {
+        (this->*(mtProcessingFunc[mode]))(hostPos, guestPos);
+    } else {
+        qWarning() << "invalid MT mode :" << mode;
+    }
+}
+
+void MultiTouchTracker::processingOff(QPoint hostPos, QPoint guestPos)
+{
+    qWarning("MT mode in not activated");
+
+    /* do nothing */
+}
+
 /* separated moving mode */
-void MultiTouchTracker::touchProcessingSepa(QPoint hostPos, QPoint guestPos)
+void MultiTouchTracker::processingSepa(QPoint hostPos, QPoint guestPos)
 {
     TouchPoint *point = NULL;
     const int touchCnt = touchPointList.count();
@@ -152,7 +173,7 @@ void MultiTouchTracker::touchProcessingSepa(QPoint hostPos, QPoint guestPos)
     }
 
     if (touchCnt == 0) { /* first touch input */
-        qDebug("mt sepa mode processing");
+        qDebug("MT_SEPA mode processing");
 
         if (addTouchPoint(hostPos, guestPos) == -1) {
             return;
@@ -189,7 +210,7 @@ void MultiTouchTracker::touchProcessingSepa(QPoint hostPos, QPoint guestPos)
 }
 
 /* parallel moving mode */
-void MultiTouchTracker::touchProcessingPara(QPoint hostPos, QPoint guestPos)
+void MultiTouchTracker::processingPara(QPoint hostPos, QPoint guestPos)
 {
     TouchPoint *point = NULL;
     const int touchCnt = touchPointList.count();
@@ -222,7 +243,7 @@ void MultiTouchTracker::touchProcessingPara(QPoint hostPos, QPoint guestPos)
     }
 
     if (touchCnt == 0) { /* first touch input */
-        qDebug("mt para mode processing");
+        qDebug("MT_PARA mode processing");
 
         if (addTouchPoint(hostPos, guestPos) == -1) {
             return;
@@ -247,7 +268,7 @@ void MultiTouchTracker::touchProcessingPara(QPoint hostPos, QPoint guestPos)
 }
 
 /* symmetrical moving mode */
-void MultiTouchTracker::touchProcessingSymm(QPoint hostPos, QPoint guestPos)
+void MultiTouchTracker::processingSymm(QPoint hostPos, QPoint guestPos)
 {
     TouchPoint *point = NULL;
     const int touchCnt = touchPointList.count();
@@ -285,7 +306,7 @@ void MultiTouchTracker::touchProcessingSymm(QPoint hostPos, QPoint guestPos)
     }
 
     if (touchCnt == 0) { /* first touch input */
-        qDebug("mt symm mode processing");
+        qDebug("MT_SYMM mode processing");
 
         if (addTouchPoint(hostPos, guestPos) == -1) {
             return;

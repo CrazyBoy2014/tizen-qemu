@@ -51,6 +51,8 @@ private:
 
 class MultiTouchTracker
 {
+    Q_ENUMS(MultiTouchMode)
+
 public:
     MultiTouchTracker(TouchScreenHelper* parent, int maxTouchPoint);
     ~MultiTouchTracker();
@@ -59,16 +61,29 @@ public:
     int addTouchPoint(QPoint hostPos, QPoint guestPos);
     TouchPoint *searchTouchPoint(QPoint targetPos);
     TouchPoint *searchTouchPoint(int targetID);
-    void touchProcessingSepa(QPoint hostPos, QPoint guestPos);
-    void touchProcessingPara(QPoint hostPos, QPoint guestPos);
-    void touchProcessingSymm(QPoint hostPos, QPoint guestPos);
     void touchReleasing();
     void finishTracking();
 
+    void mtProcessing(int mode, QPoint, QPoint);
+    enum MultiTouchMode {
+        MT_OFF = 0,
+        MT_SEPA,
+        MT_PARA,
+        MT_SYMM,
+        MT_MAX
+    };
+
 private:
+    void processingOff(QPoint hostPos, QPoint guestPos);
+    void processingSepa(QPoint hostPos, QPoint guestPos);
+    void processingPara(QPoint hostPos, QPoint guestPos);
+    void processingSymm(QPoint hostPos, QPoint guestPos);
+    void (MultiTouchTracker::*mtProcessingFunc[MT_MAX])(QPoint, QPoint);
+
     TouchScreenHelper *parent;
     int maxTouchPoint;
     int pointRadius;
+
     TouchPoint *grabTouchPoint;
     QList<TouchPoint *> touchPointList;
 };
