@@ -88,7 +88,7 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 	private MouseMoveListener shellMouseMoveListener;
 	private MouseListener shellMouseListener;
 
-	private ProfileSkinImageRegistry imageRegistry;
+	protected ProfileSkinImageRegistry imageRegistry;
 	private HWKey currentPressedHWKey;
 	private HWKey currentHoveredHWKey;
 
