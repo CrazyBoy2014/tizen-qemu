@@ -31,8 +31,8 @@
 #include "displayswwidget.h"
 
 DisplaySWWidget::DisplaySWWidget(QWidget *parent,
-    QRect rect, int angle, qreal scaleFactor) :
-    QLabel(parent), DisplayBase(rect, angle, scaleFactor, this)
+    DisplayType *displayForm, qreal scaleFactor) :
+    QLabel(parent), DisplayBase(displayForm, scaleFactor, this)
 {
     /* do nothing */
 }

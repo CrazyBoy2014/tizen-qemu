@@ -30,9 +30,9 @@
 
 #include "displayglwidget.h"
 
-DisplayGLWidget::DisplayGLWidget(QWidget *parent,
-    QGLContext *context, QRect rect, int angle, qreal scaleFactor) :
-    QGLWidget(context, parent), DisplayBase(rect, angle, scaleFactor, this)
+DisplayGLWidget::DisplayGLWidget(QWidget *parent, QGLContext *context,
+    DisplayType *displayForm, qreal scaleFactor) :
+    QGLWidget(context, parent), DisplayBase(displayForm, scaleFactor, this)
 {
     setAutoBufferSwap(false);
 }

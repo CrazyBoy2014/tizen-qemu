@@ -106,7 +106,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     winLayout->addWidget(skinView);
 
     /* display */
-    display = createDisplay();
+    display = createDisplay(uiInfo->getMainFormDisplayType());
 
     /* set HW Key shortcut */
     keyboardShortcut = new KeyboardShortcut(this);
@@ -120,7 +120,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
         SLOT(showContextMenu(const QPoint&)));
 }
 
-DisplayBase *MainWindow::createDisplay()
+DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
 {
     DisplayBase *displayWidget = NULL;
 
@@ -143,9 +143,7 @@ DisplayBase *MainWindow::createDisplay()
         QGLContext *context = new QGLContext(format);
 
         displayWidget = new DisplayGLWidget(skinView, context,
-            uiInfo->getMainFormDisplayType()->getRect(),
-            uiInfo->getMainFormDisplayType()->getAngle(),
-            getUIState()->getScaleFactor());
+            displayForm, getUIState()->getScaleFactor());
 
         context->setFormat(format);
         context->create(wrapperContext);
@@ -165,9 +163,7 @@ DisplayBase *MainWindow::createDisplay()
         swapperThread->start();
     } else { /* off-screen rendering */
         DisplaySWWidget *widget = new DisplaySWWidget(skinView,
-            uiInfo->getMainFormDisplayType()->getRect(),
-            uiInfo->getMainFormDisplayType()->getAngle(),
-            getUIState()->getScaleFactor());
+            displayForm, getUIState()->getScaleFactor());
 
         screenWidget = widget;
         displayWidget = widget;
@@ -368,6 +364,7 @@ void MainWindow::switchForm(int index)
 {
     qDebug("window switch : %d", index);
 
+    /* layout switching */
     getUIState()->mainFormIndex = index;
 
     if (getDockingCon() != NULL) {
@@ -378,9 +375,7 @@ void MainWindow::switchForm(int index)
     skinView->update();
 
     if (display != NULL) {
-        display->rotate(
-            uiInfo->getMainFormDisplayType()->getRect(),
-            uiInfo->getMainFormDisplayType()->getAngle());
+        display->switchForm(uiInfo->getMainFormDisplayType());
     }
 
     setMask(uiInfo->getUiRegion());
@@ -400,7 +395,7 @@ void MainWindow::scaleForm(int scale)
     skinView->update();
 
     if (display != NULL) {
-        display->scale(getUIState()->getScaleFactor());
+        display->scaleForm(getUIState()->getScaleFactor());
     }
 
     setMask(uiInfo->getUiRegion());

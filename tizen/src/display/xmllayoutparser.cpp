@@ -41,6 +41,7 @@
 #define DISPLAY_KEYWORD "display"
 #define NORMAL_IMG_KEYWORD "normalImage"
 #define PRESSED_IMG_KEYWORD "pressedImage"
+#define MASK_IMG_KEYWORD "maskImage"
 #define KEYLIST_KEYWORD "keyList"
 #define HOVER_KEYWORD "hover"
 #define FORM_KEYWORD "form"
@@ -133,8 +134,11 @@ QRect XmlLayoutParser::parseRegion(QXmlStreamReader &xml)
 
 DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
 {
-    QRect displayRegion;
+    QRect displayRect;
     int angle = 0;
+    QPixmap maskImage;
+
+    qDebug("** display {");
 
     QXmlStreamReader::TokenType token = xml.readNext();
 
@@ -144,20 +148,31 @@ DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == REGION_KEYWORD) {
                 /* region */
-                displayRegion = parseRegion(xml);
-                qDebug("- display : (%d,%d %dx%d)",
-                    displayRegion.x(), displayRegion.y(),
-                    displayRegion.width(), displayRegion.height());
+                displayRect = parseRegion(xml);
+                qDebug("- rect : (%d,%d %dx%d)",
+                    displayRect.x(), displayRect.y(),
+                    displayRect.width(), displayRect.height());
             } else if (xml.name() == "angle") {
                 /* angle */
                 angle = xml.readElementText().toInt();
+            } else if (xml.name() == MASK_IMG_KEYWORD) {
+                /* display mask */
+                QString maskImageFileName = xml.readElementText();
+                qDebug() << "- maskImage :" << maskImageFileName;
+
+                if (maskImage.load(
+                    xmlPath + QDir::separator() + maskImageFileName) == false) {
+                    qWarning() << "failed to load mask image";
+                }
             }
         }
 
         token = xml.readNext();
     }
 
-    return new DisplayType(displayRegion, angle);
+    qDebug("** }");
+
+    return new DisplayType(displayRect, angle, maskImage);
 }
 
 HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
@@ -227,7 +242,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
     QString formName = xml.attributes().value(NAME_ATTR_KEYWORD).toString();
     MainForm *form = new MainForm(formName);
 
-    qDebug() << form->getName() << "================";
+    qDebug() << '*' << form->getName() << '{';
 
     QXmlStreamReader::TokenType token = xml.readNext();
 
@@ -256,9 +271,6 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                     xmlPath + QDir::separator() + pressedImageFileName) == false) {
                     qWarning() << "failed to load pressed image";
                 }
-            } else if (xml.name() == "maskImage") {
-                /* mask image */
-                // TODO:
             } else if (xml.name() == KEYLIST_KEYWORD) {
                 /* HW keys */
                 int cnt = parseKeyList(xml, form->keyList);
@@ -271,7 +283,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
         token = xml.readNext();
     }
 
-    qDebug() << form->getName() << "================";
+    qDebug("}");
 
     return form;
 }
@@ -541,10 +553,10 @@ QString XmlLayoutParser::parseEmulatorUI(QXmlStreamReader &xml)
                 continue;
             } else if (xml.name() == FORMLIST_KEYWORD) {
                 int cnt = parseMainFormList(xml, uiInfo->mainFormList);
-                qDebug("- formList : %d", cnt);
+                qDebug("formList : %d", cnt);
             } else if (xml.name() == MENULIST_KEYWORD) {
                 int cnt = parseMenuList(xml, uiInfo->menuList);
-                qDebug("- menuList : %d", cnt);
+                qDebug("menuList : %d", cnt);
             }
         }
     }
@@ -560,7 +572,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
     ControllerForm *form = new ControllerForm(
         formName.isEmpty() ? xmlPath.section(QDir::separator(), -1) : formName);
 
-    qDebug() << form->getName() << "================";
+    qDebug() << '*' << form->getName() << "{";
 
     QXmlStreamReader::TokenType token = xml.readNext();
 
@@ -601,7 +613,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
         token = xml.readNext();
     }
 
-    qDebug() << form->getName() << "================";
+    qDebug("}");
 
     return form;
 }
