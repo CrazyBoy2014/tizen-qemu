@@ -35,16 +35,18 @@
 class DisplayType
 {
 public:
-    DisplayType(QRect rect, int angle);
+    DisplayType(QRect rect, int angle, QPixmap mask);
     ~DisplayType();
 
     void setRect(QRect rect);
     QRect getRect();
     int getAngle();
+    QPixmap getMask();
 
 private:
     QRect rect;
     int angle;
+    QPixmap mask;
 };
 
 #endif // DISPLAYTYPE_H

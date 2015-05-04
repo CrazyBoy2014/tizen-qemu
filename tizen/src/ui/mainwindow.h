@@ -108,7 +108,7 @@ protected:
     QLabel *screenWidget;
 
 private:
-    DisplayBase *createDisplay();
+    DisplayBase *createDisplay(DisplayType *displayForm);
 
     /* windowing */
     QHBoxLayout *winLayout;

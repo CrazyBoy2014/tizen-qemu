@@ -35,11 +35,12 @@ uint32_t qt5_window_width = 0;
 uint32_t qt5_window_height = 0;
 int qt5_window_angle = 0;
 
-DisplayBase::DisplayBase(QRect rect, int angle, qreal scaleFactor,
+DisplayBase::DisplayBase(DisplayType *displayForm, qreal scaleFactor,
     QWidget *w) : widget(w)
 {
-    this->rect = rect;
-    this->rotateAngle = angle;
+    this->rect = displayForm->getRect();
+    this->maskImage = displayForm->getMask();
+    this->rotateAngle = displayForm->getAngle();
     this->scaleFactor = scaleFactor;
     this->isDragging = false;
     this->tsHelper = new TouchScreenHelper(this);
@@ -47,12 +48,13 @@ DisplayBase::DisplayBase(QRect rect, int angle, qreal scaleFactor,
     updateGeometry();
 }
 
-void DisplayBase::rotate(QRect rect, int angle)
+void DisplayBase::switchForm(DisplayType *displayForm)
 {
-    qDebug("display rotate : %d", angle);
+    qDebug() << "display switch angle :" << displayForm->getAngle();
 
-    this->rect = rect;
-    qt5_window_angle = rotateAngle = angle;
+    rect = displayForm->getRect();
+    maskImage = displayForm->getMask();
+    qt5_window_angle = rotateAngle = displayForm->getAngle();
 
     updateGeometry();
     update();
@@ -60,7 +62,7 @@ void DisplayBase::rotate(QRect rect, int angle)
     widget->repaint();
 }
 
-void DisplayBase::scale(qreal scaleFactor)
+void DisplayBase::scaleForm(qreal scaleFactor)
 {
     qDebug() << "display scale factor :" << scaleFactor;
 
@@ -83,6 +85,11 @@ void DisplayBase::updateGeometry()
         rect.y() * scaleFactor,
         rect.width() * scaleFactor,
         rect.height() * scaleFactor);
+
+    if (maskImage.size() != QSize(0, 0)) {
+        qDebug("set a mask to display");
+        widget->setMask(maskImage.mask());
+    }
 }
 
 void DisplayBase::handlePaint(QPaintEvent *event)

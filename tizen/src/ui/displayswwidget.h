@@ -42,7 +42,7 @@ class DisplaySWWidget : public QLabel,
 
 public:
     DisplaySWWidget(QWidget *parent,
-        QRect rect, int angle, qreal scaleFactor);
+        DisplayType *displayForm, qreal scaleFactor);
     ~DisplaySWWidget();
 
 protected:

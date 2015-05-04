@@ -33,6 +33,7 @@
 
 #include <QWidget>
 
+#include "layout/displaytype.h"
 #include "input/touchscreenhelper.h"
 
 extern "C" {
@@ -42,8 +43,8 @@ void qt5_graphic_hw_invalidate(void);
 class DisplayBase
 {
 public:
-    void rotate(QRect rect, int angle);
-    void scale(qreal scaleFactor);
+    void switchForm(DisplayType *displayForm);
+    void scaleForm(qreal scaleFactor);
     void update();
     void updateGeometry();
 
@@ -51,7 +52,7 @@ public:
     TouchScreenHelper *getTouchScreenHelper();
 
 protected:
-    DisplayBase(QRect rect, int angle, qreal scaleFactor, QWidget *w);
+    DisplayBase(DisplayType *displayForm, qreal scaleFactor, QWidget *w);
     virtual ~DisplayBase();
 
     void handlePaint(QPaintEvent *event);
@@ -62,6 +63,7 @@ protected:
     void handleMouseMove(QMouseEvent *event);
 
     QRect rect;
+    QPixmap maskImage;
     int rotateAngle;
     qreal scaleFactor;
     bool isDragging;

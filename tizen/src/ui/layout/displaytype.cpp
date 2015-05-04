@@ -29,10 +29,11 @@
 
 #include "displaytype.h"
 
-DisplayType::DisplayType(QRect rect, int angle)
+DisplayType::DisplayType(QRect rect, int angle, QPixmap mask)
 {
     this->rect = rect;
     this->angle = angle;
+    this->mask = mask;
 }
 
 void DisplayType::setRect(QRect rect)
@@ -48,6 +49,11 @@ QRect DisplayType::getRect()
 int DisplayType::getAngle()
 {
     return angle % 360;
+}
+
+QPixmap DisplayType::getMask()
+{
+    return mask;
 }
 
 DisplayType::~DisplayType()

@@ -41,8 +41,8 @@ class DisplayGLWidget : public QGLWidget,
     Q_OBJECT
 
 public:
-    DisplayGLWidget(QWidget *parent,
-        QGLContext *context, QRect rect, int angle, qreal scaleFactor);
+    DisplayGLWidget(QWidget *parent, QGLContext *context,
+        DisplayType *displayForm, qreal scaleFactor);
     ~DisplayGLWidget();
 
 protected:
