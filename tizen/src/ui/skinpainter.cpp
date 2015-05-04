@@ -45,7 +45,7 @@ SkinPainter::SkinPainter(QString patchPath, QSize centerPatch, int degree,
 void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
     QPoint tagLeftTop, QColor tagColor)
 {
-    qDebug() << "load skin patch from :" << patchPath;
+    qDebug() << "load skin patches from :" << patchPath;
 
     QImage LT(patchPath + "LT.png");
     QImage LC(patchPath + "LC.png");
