@@ -42,6 +42,7 @@
 #define NORMAL_IMG_KEYWORD "normalImage"
 #define PRESSED_IMG_KEYWORD "pressedImage"
 #define MASK_IMG_KEYWORD "maskImage"
+#define ROTARY_IMG_KEYWORD "rotaryImage"
 #define KEYLIST_KEYWORD "keyList"
 #define HOVER_KEYWORD "hover"
 #define FORM_KEYWORD "form"
@@ -158,7 +159,7 @@ DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
             } else if (xml.name() == MASK_IMG_KEYWORD) {
                 /* display mask */
                 QString maskImageFileName = xml.readElementText();
-                qDebug() << "- maskImage :" << maskImageFileName;
+                qDebug() << "-" << MASK_IMG_KEYWORD << ":" << maskImageFileName;
 
                 if (maskImage.load(
                     xmlPath + QDir::separator() + maskImageFileName) == false) {
@@ -256,7 +257,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
             } else if (xml.name() == NORMAL_IMG_KEYWORD) {
                 /* normal image */
                 QString normalImageFileName = xml.readElementText();
-                qDebug() << "- normalImage :" << normalImageFileName;
+                qDebug() << "-" << NORMAL_IMG_KEYWORD << ":" << normalImageFileName;
 
                 if (form->skinImg[MainForm::normal].load(
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
@@ -265,16 +266,25 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
             } else if (xml.name() == PRESSED_IMG_KEYWORD) {
                 /* key pressed image */
                 QString pressedImageFileName = xml.readElementText();
-                qDebug() << "- pressedImage :" << pressedImageFileName;
+                qDebug() << "-" << PRESSED_IMG_KEYWORD << ":" << pressedImageFileName;
 
                 if (form->skinImg[MainForm::pressed].load(
                     xmlPath + QDir::separator() + pressedImageFileName) == false) {
                     qWarning() << "failed to load pressed image";
                 }
+            }  else if (xml.name() == ROTARY_IMG_KEYWORD) {
+                /* rotary image */
+                QString rotaryImageFileName = xml.readElementText();
+                qDebug() << "-" << ROTARY_IMG_KEYWORD << ":" << rotaryImageFileName;
+
+                if (form->rotaryImg.load(
+                    xmlPath + QDir::separator() + rotaryImageFileName) == false) {
+                    qWarning() << "failed to load rotary image";
+                }
             } else if (xml.name() == KEYLIST_KEYWORD) {
                 /* HW keys */
                 int cnt = parseKeyList(xml, form->keyList);
-                qDebug("- keyList : %d", cnt);
+                qDebug() << "-" << KEYLIST_KEYWORD << ":" << cnt;
             } else {
                 qWarning() << "undefined element :" << xml.name();
             }
@@ -303,7 +313,7 @@ int XmlLayoutParser::parseMainFormList(
                 if (form != NULL) {
                     /* image validation */
                     if (form->skinImg[MainForm::normal].size() == QSize(0, 0)) {
-                        qDebug("general purpose skin form");
+                        qDebug("- general purpose skin form");
 
                         SkinPainter painter("main-skin",
                             uiInfo->resolution, form->displayType->getAngle(),
@@ -553,10 +563,10 @@ QString XmlLayoutParser::parseEmulatorUI(QXmlStreamReader &xml)
                 continue;
             } else if (xml.name() == FORMLIST_KEYWORD) {
                 int cnt = parseMainFormList(xml, uiInfo->mainFormList);
-                qDebug("formList : %d", cnt);
+                qDebug() << FORMLIST_KEYWORD << ":" << cnt;
             } else if (xml.name() == MENULIST_KEYWORD) {
                 int cnt = parseMenuList(xml, uiInfo->menuList);
-                qDebug("menuList : %d", cnt);
+                qDebug() << MENULIST_KEYWORD << ":" << cnt;
             }
         }
     }
@@ -583,7 +593,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
             if (xml.name() == NORMAL_IMG_KEYWORD) {
                 /* normal image */
                 QString normalImageFileName = xml.readElementText();
-                qDebug() << "- normalImage :" << normalImageFileName;
+                qDebug() << "-" << NORMAL_IMG_KEYWORD << ":" <<  normalImageFileName;
 
                 if (form->conImg[ControllerForm::normal].load(
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
@@ -592,7 +602,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
             } else if (xml.name() == PRESSED_IMG_KEYWORD) {
                 /* key pressed image */
                 QString pressedImageFileName = xml.readElementText();
-                qDebug() << "- pressedImage :" << pressedImageFileName;
+                qDebug() << "-" << PRESSED_IMG_KEYWORD << ":" << pressedImageFileName;
 
                 if (form->conImg[ControllerForm::pressed].load(
                     xmlPath + QDir::separator() + pressedImageFileName) == false) {
@@ -601,7 +611,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
             } else if (xml.name() == KEYLIST_KEYWORD) {
                 /* HW keys */
                 int cnt = parseKeyList(xml, form->keyList);
-                qDebug("- keyList : %d", cnt);
+                qDebug() << "-" << KEYLIST_KEYWORD << ":" << cnt;
             } else if (xml.name() == HOVER_KEYWORD) {
                 /* hover */
                 form->setHoverType(parseHover(xml));
@@ -645,7 +655,7 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                 if (form != NULL) {
                     /* image validation */
                     if (form->conImg[ControllerForm::normal].size() == QSize(0, 0)) {
-                        qDebug("general purpose con form");
+                        qDebug("- general purpose con form");
 
                         int keyCount = form->keyList.count();
 
