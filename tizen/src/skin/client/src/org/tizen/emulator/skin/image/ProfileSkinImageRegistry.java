@@ -54,7 +54,8 @@ public class ProfileSkinImageRegistry {
 	public enum SkinImageType {
 		PROFILE_IMAGE_TYPE_NORMAL,
 		PROFILE_IMAGE_TYPE_PRESSED,
-		DISPLAY_MASK_IMAGE
+		DISPLAY_MASK_IMAGE,
+		DISPLAY_ROTARY_IMAGE
 	}
 
 	private Display display;
@@ -125,6 +126,15 @@ public class ProfileSkinImageRegistry {
 						String displayMaskKey = makeKey(id, imageType);
 						skinImageMap.put(displayMaskKey,
 								new Image(display, skinPath + File.separator + displayMaskImage));
+					} else if (SkinImageType.DISPLAY_ROTARY_IMAGE == imageType) {
+						String displayRotaryImage = rotation.getDisplay().getRotaryImage();
+						if (StringUtil.isEmpty(StringUtil.nvl(displayRotaryImage))) {
+							return null;
+						}
+
+						String displayRotaryKey = makeKey(id, imageType);
+						skinImageMap.put(displayRotaryKey,
+								new Image(display, skinPath + File.separator + displayRotaryImage));
 					}
 
 					break;
