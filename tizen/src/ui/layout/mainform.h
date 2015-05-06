@@ -44,15 +44,20 @@ public:
     MainForm(const QString &name);
     ~MainForm();
 
+    void setRotaryImage(QPixmap *image);
+    QPixmap *getRotaryImage();
+
     DisplayType *displayType;
     QImage skinImg[2];
-    QImage rotaryImg;
     QList<HardwareKey *> keyList;
 
     enum SkinImgType {
         normal = 0,
         pressed = 1
     };
+
+private:
+    QPixmap *rotaryImg;
 };
 
 #endif // MAINFORM_H

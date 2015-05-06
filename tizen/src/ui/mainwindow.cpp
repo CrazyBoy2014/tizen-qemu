@@ -79,6 +79,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     this->popupMenu = NULL;
 
     this->display = NULL;
+    this->rotary = NULL;
     this->swapper = NULL;
     this->swapperThread = NULL;
 
@@ -105,6 +106,21 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     skinView = new SkinView(skinScene, this);
     winLayout->addWidget(skinView);
 
+    /* rotary */
+    MainForm *form = NULL;
+    bool needRotary = false;
+    for(int i = 0; i < uiInfo->mainFormList.count(); i++) {
+        form = uiInfo->mainFormList.at(i);
+        if (form->getRotaryImage() != NULL &&
+            form->getRotaryImage()->isNull() == false) {
+            needRotary = true;
+            break;
+        }
+    }
+    if (needRotary == true) {
+        rotary = createRotary();
+    }
+
     /* display */
     display = createDisplay(uiInfo->getMainFormDisplayType());
 
@@ -122,6 +138,8 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
 DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
 {
+    qDebug("create a display");
+
     DisplayBase *displayWidget = NULL;
 
     if (qt5GLContext) { /* on-screen rendering */
@@ -142,7 +160,7 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
          */
         QGLContext *context = new QGLContext(format);
 
-        displayWidget = new DisplayGLWidget(skinView, context,
+        displayWidget = new DisplayGLWidget(this, context,
             displayForm, getUIState()->getScaleFactor());
 
         context->setFormat(format);
@@ -162,7 +180,7 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
 
         swapperThread->start();
     } else { /* off-screen rendering */
-        DisplaySWWidget *widget = new DisplaySWWidget(skinView,
+        DisplaySWWidget *widget = new DisplaySWWidget(this,
             displayForm, getUIState()->getScaleFactor());
 
         screenWidget = widget;
@@ -170,6 +188,12 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
     }
 
     return displayWidget;
+}
+
+RotaryView *MainWindow::createRotary()
+{
+    qDebug("create a rotary");
+    return new RotaryView(this);
 }
 
 void MainWindow::startDisplaySwapper()
@@ -372,7 +396,11 @@ void MainWindow::switchForm(int index)
     }
 
     resize(uiInfo->getUiSize());
+
     skinView->update();
+    if (rotary != NULL) {
+        rotary->update();
+    }
 
     if (display != NULL) {
         display->switchForm(uiInfo->getMainFormDisplayType());
@@ -392,7 +420,11 @@ void MainWindow::scaleForm(int scale)
     }
 
     resize(uiInfo->getUiSize());
+
     skinView->update();
+    if (rotary != NULL) {
+        rotary->update();
+    }
 
     if (display != NULL) {
         display->scaleForm(getUIState()->getScaleFactor());
@@ -462,6 +494,11 @@ MainWindow::~MainWindow()
 
     swapperThread->quit();
     swapperThread->wait();
+
+    if (rotary != NULL) {
+        delete rotary;
+        rotary = NULL;
+    }
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)

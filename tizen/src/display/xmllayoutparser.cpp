@@ -277,8 +277,9 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                 QString rotaryImageFileName = xml.readElementText();
                 qDebug() << "-" << ROTARY_IMG_KEYWORD << ":" << rotaryImageFileName;
 
-                if (form->rotaryImg.load(
-                    xmlPath + QDir::separator() + rotaryImageFileName) == false) {
+                form->setRotaryImage(new QPixmap(
+                    xmlPath + QDir::separator() + rotaryImageFileName));
+                if (form->getRotaryImage()->isNull() == true) {
                     qWarning() << "failed to load rotary image";
                 }
             } else if (xml.name() == KEYLIST_KEYWORD) {
