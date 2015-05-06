@@ -1,0 +1,165 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#include <QWidget>
+
+#include "rotaryview.h"
+#include "mainwindow.h"
+
+RotaryView::RotaryView(QWidget *parent) :
+    QGraphicsView(new QGraphicsScene(parent), parent)
+{
+    this->win = (MainWindow *)parent;
+    this->rotaryImg = win->uiInfo->getMainForm()->getRotaryImage();
+    this->grabPos = QPoint(-1, -1);
+    this->grabAngle = 0;
+    this->rotaryDegree = 0;
+
+    setStyleSheet("background-color: rgb(189, 189, 189); border-style: none");
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    update();
+}
+
+void RotaryView::createItems()
+{
+    rotaryItem = new QGraphicsPixmapItem(*rotaryImg);
+    rotaryItem->setTransformOriginPoint(
+        rotaryImg->width() / 2, rotaryImg->height() / 2);
+    rotaryItem->setRotation(rotaryDegree);
+    scene()->addItem(rotaryItem);
+}
+
+void RotaryView::update()
+{
+    scene()->clear();
+
+    rotaryImg = win->uiInfo->getMainForm()->getRotaryImage();
+    const QRect displayRect = win->uiInfo->getMainFormDisplayType()->getRect();
+
+    /* repositioning & resizing */
+    const int alignOffsetX = (rotaryImg->width() - displayRect.width()) / 2;
+    const int alignOffsetY = (rotaryImg->height() - displayRect.height()) / 2;
+
+    setGeometry(
+        displayRect.x() - alignOffsetX,
+        displayRect.y() - alignOffsetY,
+        rotaryImg->width(), rotaryImg->height());
+    scene()->setSceneRect(0, 0, width(), height());
+
+    createItems();
+}
+
+/* override */
+void RotaryView::resizeEvent(QResizeEvent *event)
+{
+    qDebug() << "resize rotary view :" << size();
+
+    /* scaling */
+    const qreal sx = win->getUIState()->getScaleFactor();
+    const qreal sy = win->getUIState()->getScaleFactor();
+    setTransform(QTransform(sx, 0, 0, 0, sy, 0, 0, 0, 1));
+
+    /* masking */
+    setMask(win->uiInfo->getMainForm()->getRotaryImage()->mask());
+
+    QGraphicsView::resizeEvent(event);
+}
+
+/* override */
+void RotaryView::setMask(const QRegion &region)
+{
+    if (region.isEmpty() == false) {
+        QWidget::setMask(region);
+    }
+}
+
+int RotaryView::getAngleFromVector(QPoint pos)
+{
+    return (int)(qAtan2(
+        pos.y() - (height() / 2), pos.x() - (width() / 2)) *
+        float(180 / M_PI) /* radians to degress */);
+}
+
+/* override */
+void RotaryView::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        grabPos = event->pos();
+        grabAngle = getAngleFromVector(grabPos);
+    }
+
+    QGraphicsView::mousePressEvent(event);
+}
+
+/* override */
+void RotaryView::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        grabPos = QPoint(-1, -1);
+        grabAngle = 0;
+    }
+
+    QGraphicsView::mouseReleaseEvent(event);
+}
+
+/* override */
+void RotaryView::mouseMoveEvent(QMouseEvent *event)
+{
+    if (grabPos != QPoint(-1, -1)) {
+        const int moveAngle = getAngleFromVector(event->pos());
+
+        int deltaAngle = moveAngle - grabAngle;
+        if (deltaAngle < -180) {
+            deltaAngle += 360; /* 359 -> 0 */
+        } else if (deltaAngle > 180) {
+            deltaAngle -= 360; /* 0 -> 359 */
+        }
+        qDebug() << "rotary delta :" << deltaAngle;
+
+        rotaryDegree += deltaAngle;
+
+        /* TODO: too many heavy calls over here
+        move to thread or paintEvent handler */
+        rotaryItem->setRotation(rotaryDegree);
+
+        grabAngle = moveAngle;
+    }
+
+    QGraphicsView::mouseMoveEvent(event);
+}
+
+RotaryView::~RotaryView()
+{
+    qDebug("destroy rotary view");
+
+    scene()->clear();
+}

@@ -39,7 +39,7 @@
 #include "menu/contextmenu.h"
 #include "skinview.h"
 #include "displaybase.h"
-#include "skinbezelitem.h"
+#include "rotaryview.h"
 #include "uiinformation.h"
 #include "controller/dockingcontroller.h"
 #include "controller/floatingcontroller.h"
@@ -109,12 +109,15 @@ protected:
 
 private:
     DisplayBase *createDisplay(DisplayType *displayForm);
+    RotaryView *createRotary();
 
     /* windowing */
     QHBoxLayout *winLayout;
     QGraphicsScene *skinScene;
     SkinView *skinView;
     DisplayBase *display;
+    RotaryView *rotary;
+
     ContextMenu *popupMenu;
     QThread *swapperThread;
     DisplaySwapper *swapper;
