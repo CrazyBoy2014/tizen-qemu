@@ -32,6 +32,8 @@
 #include "rotaryview.h"
 #include "mainwindow.h"
 
+#define ROTARY_DRAWING_INTERVAL 100
+
 RotaryView::RotaryView(QWidget *parent) :
     QGraphicsView(new QGraphicsScene(parent), parent)
 {
@@ -40,6 +42,11 @@ RotaryView::RotaryView(QWidget *parent) :
     this->grabPos = QPoint(-1, -1);
     this->grabAngle = 0;
     this->rotaryDegree = 0;
+    this->lastTimestamp = 0;
+
+    timer = new QTimer(this);
+    timer->setSingleShot(true);
+    connect(timer, SIGNAL(timeout()), this, SLOT(rotateRotaryItem()));
 
     setStyleSheet("background-color: rgb(189, 189, 189); border-style: none");
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -76,6 +83,11 @@ void RotaryView::update()
     scene()->setSceneRect(0, 0, width(), height());
 
     createItems();
+}
+
+void RotaryView::rotateRotaryItem()
+{
+    rotaryItem->setRotation(rotaryDegree);
 }
 
 /* override */
@@ -128,6 +140,8 @@ void RotaryView::mouseReleaseEvent(QMouseEvent *event)
         grabAngle = 0;
     }
 
+    rotateRotaryItem();
+
     QGraphicsView::mouseReleaseEvent(event);
 }
 
@@ -143,15 +157,21 @@ void RotaryView::mouseMoveEvent(QMouseEvent *event)
         } else if (deltaAngle > 180) {
             deltaAngle -= 360; /* 0 -> 359 */
         }
-        qDebug() << "rotary delta :" << deltaAngle;
+
+        /* convert to device event */
+        do_rotary_event(deltaAngle, 0);
 
         rotaryDegree += deltaAngle;
-
-        /* TODO: too many heavy calls over here
-        move to thread or paintEvent handler */
-        rotaryItem->setRotation(rotaryDegree);
-
         grabAngle = moveAngle;
+
+        /* drawing */
+        if ((event->timestamp() - lastTimestamp) > ROTARY_DRAWING_INTERVAL) {
+            timer->stop();
+            rotateRotaryItem();
+            lastTimestamp = event->timestamp();
+        } else {
+            timer->start(ROTARY_DRAWING_INTERVAL * 3);
+        }
     }
 
     QGraphicsView::mouseMoveEvent(event);
@@ -160,6 +180,8 @@ void RotaryView::mouseMoveEvent(QMouseEvent *event)
 RotaryView::~RotaryView()
 {
     qDebug("destroy rotary view");
+
+    timer->stop();
 
     scene()->clear();
 }

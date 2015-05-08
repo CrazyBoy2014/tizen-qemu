@@ -36,6 +36,8 @@ class MainWindow;
 
 class RotaryView : public QGraphicsView
 {
+    Q_OBJECT
+
 public:
     RotaryView(QWidget *parent);
     ~RotaryView();
@@ -62,6 +64,11 @@ private:
     int grabAngle;
     int rotaryDegree; /* absolute */
 
+    ulong lastTimestamp;
+    QTimer *timer;
+
+private slots:
+    void rotateRotaryItem();
 };
 
 #endif // ROTARYVIEW_H
