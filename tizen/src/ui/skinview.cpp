@@ -46,7 +46,7 @@ SkinView::SkinView(QGraphicsScene *scene, QWidget *parent) :
     this->grabWinPos = QPoint(-1, -1);
     this->grabPos = QPoint(-1, -1);
 
-    update();
+    updateLayout();
 
     kbd = new KeyboardHelper(this);
 }
@@ -71,7 +71,7 @@ void SkinView::createItems(MainForm *form)
     }
 }
 
-void SkinView::update()
+void SkinView::updateLayout()
 {
     scene()->clear();
 
