@@ -32,6 +32,17 @@
 MainForm::MainForm(const QString &name) : LayoutForm(name)
 {
     this->displayType = NULL;
+    this->rotaryImg = NULL;
+}
+
+void MainForm::setRotaryImage(QPixmap *image)
+{
+    rotaryImg = image;
+}
+
+QPixmap *MainForm::getRotaryImage()
+{
+    return rotaryImg;
 }
 
 MainForm::~MainForm()
@@ -40,6 +51,10 @@ MainForm::~MainForm()
 
     if (displayType != NULL) {
         delete displayType;
+    }
+
+    if (rotaryImg != NULL) {
+        delete rotaryImg;
     }
 
     for (int i = 0; i < keyList.count(); i++) {

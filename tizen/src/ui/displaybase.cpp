@@ -85,11 +85,6 @@ void DisplayBase::updateGeometry()
         rect.y() * scaleFactor,
         rect.width() * scaleFactor,
         rect.height() * scaleFactor);
-
-    if (maskImage.size() != QSize(0, 0)) {
-        qDebug("set a mask to display");
-        widget->setMask(maskImage.mask());
-    }
 }
 
 void DisplayBase::handlePaint(QPaintEvent *event)
@@ -105,6 +100,12 @@ void DisplayBase::handleResize(QResizeEvent *event)
     qt5_window_height = widget->height();
 
     qt5_graphic_hw_invalidate();
+
+    /* masking */
+    if (maskImage.size() != QSize(0, 0)) {
+        qDebug("set a mask to display");
+        widget->setMask(maskImage.mask());
+    }
 }
 
 QPoint DisplayBase::getGuestPos(QPoint hostPos)
