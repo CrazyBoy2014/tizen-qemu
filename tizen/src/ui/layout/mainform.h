@@ -46,6 +46,7 @@ public:
 
     DisplayType *displayType;
     QImage skinImg[2];
+    QImage rotaryImg;
     QList<HardwareKey *> keyList;
 
     enum SkinImgType {
