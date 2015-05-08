@@ -43,7 +43,7 @@ public:
     SkinView(QGraphicsScene *scene, QWidget *parent = 0);
     ~SkinView();
 
-    void update();
+    void updateLayout();
 
 protected:
     void resizeEvent(QResizeEvent *event);

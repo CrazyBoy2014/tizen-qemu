@@ -397,9 +397,10 @@ void MainWindow::switchForm(int index)
 
     resize(uiInfo->getUiSize());
 
-    skinView->update();
+    skinView->updateLayout();
+
     if (rotary != NULL) {
-        rotary->update();
+        rotary->updateLayout();
     }
 
     if (display != NULL) {
@@ -421,9 +422,10 @@ void MainWindow::scaleForm(int scale)
 
     resize(uiInfo->getUiSize());
 
-    skinView->update();
+    skinView->updateLayout();
+
     if (rotary != NULL) {
-        rotary->update();
+        rotary->updateLayout();
     }
 
     if (display != NULL) {

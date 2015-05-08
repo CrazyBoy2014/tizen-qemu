@@ -104,7 +104,10 @@ void DisplayBase::handleResize(QResizeEvent *event)
     /* masking */
     if (maskImage.size() != QSize(0, 0)) {
         qDebug("set a mask to display");
-        widget->setMask(maskImage.mask());
+
+        widget->setMask(maskImage.scaled(
+            maskImage.width() * scaleFactor,
+            maskImage.height() * scaleFactor).mask());
     }
 }
 

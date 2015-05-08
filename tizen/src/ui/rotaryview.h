@@ -42,7 +42,7 @@ public:
     RotaryView(QWidget *parent);
     ~RotaryView();
 
-    void update();
+    void updateLayout();
 
 protected:
     void resizeEvent(QResizeEvent *event);
