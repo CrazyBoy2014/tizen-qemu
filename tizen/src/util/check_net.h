@@ -65,6 +65,7 @@
 #define ARG_PROXY   "--proxy"
 #define ARG_INTERFACE_ALL   "--interface-all"
 #define ARG_BRIDGE   "--bridge"
+#define ARG_HOST_IP   "--host-ip"
 #define PATH_IFCONFIG "/sbin/ifconfig"
 
 extern const char *pac_tempfile;
@@ -76,6 +77,7 @@ void get_host_bridge_os(void);
 void download_url(char *);
 size_t write_data(void *, size_t, size_t, FILE *);
 void remove_string(char *, char *, const char *);
+void get_host_ip_os(void);
 
 #endif
 
