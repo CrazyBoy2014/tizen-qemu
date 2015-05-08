@@ -2,11 +2,10 @@
 
 TIZEN_SDK_INSTALL_PATH=`echo $INSTALLED_PATH`
 OLD_SHMMAXSIZE=`sysctl -n kern.sysv.shmmax`
-COCOASUDOPATH="./cocoasudo"
 SYSCTL_FILE=sysctl.conf
 TMP_DIR=~/.installmanager
 TIZEN_BIN_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-2.4/common/emulator/bin
-TIZEN_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/tools/emulator/etc
+TIZEN_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-2.4/common/emulator/etc
 TMP_FILE=$TMP_DIR/emulator-install.sh
 NEW_SHMMAXSIZE=83886080
 if [ -z $TIZEN_SDK_INSTALL_PATH ]
