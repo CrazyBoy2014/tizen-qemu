@@ -191,6 +191,12 @@ void ScreenShotDialog::slotRefresh(const QPixmap &pixmap)
 
     shotData = pixmap;
 
+    /* masking */
+    QPixmap maskImage = win->uiInfo->getMainFormDisplayType()->getMask();
+    if (maskImage.size() != QSize(0, 0)) {
+        shotData.setMask(maskImage.mask());
+    }
+
     scene->clear();
 
     /* draw a screenshot */

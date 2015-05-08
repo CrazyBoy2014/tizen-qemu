@@ -139,7 +139,7 @@ DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
     int angle = 0;
     QPixmap maskImage;
 
-    qDebug("** display {");
+    qDebug() << "**" << DISPLAY_KEYWORD << "{";
 
     QXmlStreamReader::TokenType token = xml.readNext();
 
