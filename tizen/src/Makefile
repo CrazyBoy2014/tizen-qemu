@@ -325,10 +325,10 @@ endif
 
 # for bridged network
 ifdef CONFIG_LINUX
-	cp -pP scripts/emulator-ifup-linux.sh $(DIBS_COMMON_DIR)/etc/emulator-ifup.sh
+	cp -pP scripts/emulator-ifup-linux.sh $(DIBS_X86_DIR)/etc/emulator-ifup.sh
 endif
 ifdef CONFIG_DARWIN
-	cp -pP scripts/emulator-ifup-darwin.sh $(DIBS_COMMON_DIR)/etc/emulator-ifup.sh
+	cp -pP scripts/emulator-ifup-darwin.sh $(DIBS_X86_DIR)/etc/emulator-ifup.sh
 endif
 ifdef CONFIG_WIN32
 	cp -pP scripts/tap-uninstall.bat $(DIBS_COMMON_DIR)/bin
