@@ -28,6 +28,10 @@
  */
 
 #include "check_net.h"
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <ifaddrs.h>
 #include <SystemConfiguration/SystemConfiguration.h>
 
 static CFDictionaryRef proxySettings;
@@ -211,4 +215,24 @@ void get_host_bridge_os(void)
         fprintf(stderr, "ifconfig does not exist!\n");
         exit(1);
     }
+}
+
+void get_host_ip_os(void)
+{
+    struct ifaddrs *ifap, *ifa;
+    struct sockaddr_in *sa;
+    char *addr;
+
+    getifaddrs(&ifap);
+    for (ifa = ifap; ifa; ifa = ifa->ifa_next) {
+        if (ifa->ifa_addr->sa_family == AF_INET) {
+            sa = (struct sockaddr_in *) ifa->ifa_addr;
+            addr = inet_ntoa(sa->sin_addr);
+            fprintf(stdout, "Interface:%s Address:%s\n", ifa->ifa_name, addr);
+        }
+    }
+
+    freeifaddrs(ifap);
+
+    exit(0);
 }

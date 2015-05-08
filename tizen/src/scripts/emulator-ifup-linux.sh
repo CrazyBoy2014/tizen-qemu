@@ -1,9 +1,8 @@
 #!/bin/sh +x
 
-BASEIF=eth0
 NETMASK=`ifconfig $BASE | grep "inet " | awk '{print $4}' | cut -d : -f2`
 GW=`netstat -rn | grep ^0.0.0.0 | awk '{print $2}'`
-BR=br-tizen-vm-1
+BR=bridge1
 
 # Check if bridge interface exists.
 CHECK_BR=`ifconfig $BR`
@@ -18,12 +17,15 @@ fi
 # ifconfig up tap device.
 ifconfig $1 0.0.0.0 promisc up
 
-# Take interface down.
-ifdown $BASEIF
-ifconfig $BASEIF 0.0.0.0 promisc up
+if [ "$2" != "" ]
+then
+    # Take interface down.
+    ifdown $2
+    ifconfig $2 0.0.0.0 promisc up
 
-# Add tap device and interface to bridge.
-brctl addif $BR $BASEIF
+    # Add tap device and interface to bridge.
+    brctl addif $BR $2
+fi
 brctl addif $BR $1
 
 # Add the default route.

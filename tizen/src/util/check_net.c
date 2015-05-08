@@ -92,6 +92,7 @@ void main(int argc, char *argv[])
         fprintf(stderr, " Usage: check-net --proxy\n");
         fprintf(stderr, "        check-net --interface-all\n");
         fprintf(stderr, "        check-net --bridge\n");
+        fprintf(stderr, "        check-net --host-ip\n");
         exit(1);
     }
     if (strcmp(argv[1], ARG_PROXY) == 0) {
@@ -100,5 +101,7 @@ void main(int argc, char *argv[])
         get_host_interface_all_os();
     } else if (strcmp(argv[1], ARG_BRIDGE) == 0) {
         get_host_bridge_os();
+    } else if (strcmp(argv[1], ARG_HOST_IP) == 0) {
+        get_host_ip_os();
     }
 }
