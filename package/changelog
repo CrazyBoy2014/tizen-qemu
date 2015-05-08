@@ -1,3 +1,6 @@
+* 2.1.20
+- add XFlush to reflection of Always on Top feature
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-05-08
 * 2.1.16
 - added rpm file contraint for extra package installation
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-04-16
