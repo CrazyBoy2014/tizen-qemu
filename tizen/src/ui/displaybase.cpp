@@ -90,6 +90,16 @@ void DisplayBase::updateGeometry()
         rect.height() * scaleFactor);
 }
 
+const QRect &DisplayBase::getGeometry()
+{
+    return widget->geometry();
+}
+
+QRegion DisplayBase::getMask()
+{
+    return widget->mask();
+}
+
 void DisplayBase::handlePaint(QPaintEvent *event)
 {
     /* do nothing */
