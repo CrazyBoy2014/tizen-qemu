@@ -291,6 +291,8 @@ void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
         if (event->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
             qDebug() << "enable multi-touch mode : SYMM";
             set_multi_touch_enable(MultiTouchTracker::MT_SYMM);
+
+            mtTracker->leaveTouchPoint(MT_SYMM_MAX_POINT);
         }
 
         break;
