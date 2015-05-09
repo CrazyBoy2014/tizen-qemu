@@ -75,6 +75,7 @@ public:
     ~MainWindow();
 
     UIState *getUIState(void);
+    SkinView *getSkinView();
     ContextMenu *getPopupMenu();
     DisplayBase *getDisplay();
     KeyboardShortcut *getKeyboardShortcut();

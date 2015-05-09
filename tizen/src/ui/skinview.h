@@ -43,6 +43,7 @@ public:
     SkinView(QGraphicsScene *scene, QWidget *parent = 0);
     ~SkinView();
 
+    KeyboardHelper *getKbdHelper();
     void updateLayout();
 
 protected:
@@ -56,9 +57,10 @@ protected:
     void focusOutEvent(QFocusEvent *event);
 
     MainWindow *win;
+    KeyboardHelper *kbdHelper;
+
     QPoint grabWinPos;
     QPoint grabPos;
-    KeyboardHelper *kbd;
 
 private:
     void createItems(MainForm *form);

@@ -42,6 +42,7 @@ void virtio_keyboard_event(int keycode);
 KeyboardHelper::KeyboardHelper(QWidget *parent)
 {
     this->parent = parent;
+    this->mtTracker = NULL;
     this->numLockState = false;
     this->capsLockState = false;
 
@@ -207,18 +208,15 @@ void KeyboardHelper::createKeyMap()
     keyMap.insert(Qt::Key_F12, 88); /* f12 */
 }
 
-void KeyboardHelper::finishMtTracking()
+void KeyboardHelper::setMtTracker(MultiTouchTracker *mtTracker)
 {
-    DisplayBase *display = ((MainWindow *)parent->parentWidget())->getDisplay();
-    if (display != NULL) {
-        display->getTouchScreenHelper()->finishMtTracking();
-    }
+    this->mtTracker = mtTracker;
 }
 
 void KeyboardHelper::autoKeyRelease(void)
 {
     while (!keyCodeList.isEmpty()) {
-        qDebug() << "auto release scancode : " << keyCodeList.last();
+        qDebug() << "auto release scancode :" << keyCodeList.last();
 
         do_qt_keyboard_key_event(KEY_RELEASED, keyCodeList.last());
         keyCodeList.removeLast();
@@ -229,7 +227,7 @@ void KeyboardHelper::autoKeyRelease(void)
         qDebug() << "disable multi-touch";
 
         set_multi_touch_enable(MultiTouchTracker::MT_OFF);
-        finishMtTracking();
+        mtTracker->finishTracking();
     }
 }
 
@@ -258,7 +256,7 @@ int KeyboardHelper::keyCodeOperation(QKeyEvent *event, int keyCode)
     }
 
     if (keyMapIter == keyMap.end()) {
-        qWarning() << "unsupported keycode pressed : " << keyCode;
+        qWarning() << "unsupported keycode pressed :" << keyCode;
         return -1;
     }
 
@@ -321,7 +319,7 @@ void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
             qDebug() << "disable multi-touch";
 
             set_multi_touch_enable(MultiTouchTracker::MT_OFF);
-            finishMtTracking();
+            mtTracker->finishTracking();
         }
 
         break;
@@ -335,7 +333,7 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
-    if (get_emul_max_touch_point() > 1) {
+    if (mtTracker != NULL && get_emul_max_touch_point() > 1) {
         pressFilterMtChecking(event);
         /* fall through */
     }
@@ -442,7 +440,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
             qDebug() << "disable multi-touch";
 
             set_multi_touch_enable(MultiTouchTracker::MT_OFF);
-            finishMtTracking();
+            mtTracker->finishTracking();
         }
 
         break;
@@ -454,7 +452,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
             qDebug() << "disable multi-touch";
 
             set_multi_touch_enable(MultiTouchTracker::MT_OFF);
-            finishMtTracking();
+            mtTracker->finishTracking();
         }
 
         break;
@@ -466,7 +464,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
             qDebug() << "disable multi-touch";
 
             set_multi_touch_enable(MultiTouchTracker::MT_OFF);
-            finishMtTracking();
+            mtTracker->finishTracking();
         }
 
         break;
@@ -482,7 +480,7 @@ void KeyboardHelper::keyReleased(QKeyEvent *event)
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
-    if (get_emul_max_touch_point() > 1) {
+    if (mtTracker != NULL && get_emul_max_touch_point() > 1) {
         releaseFilterMtChecking(event);
         /* fall through */
     }
@@ -541,7 +539,7 @@ void KeyboardHelper::keyReleased(QKeyEvent *event)
     }
 #endif
 
-    int ret = keyCodeOperation(event, keyCode);
+    const int ret = keyCodeOperation(event, keyCode);
     if (ret != -1) {
         do_qt_keyboard_key_event(KEY_RELEASED, ret);
         /* remove keycode from list */

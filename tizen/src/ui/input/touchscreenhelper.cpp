@@ -50,6 +50,11 @@ void *TouchScreenHelper::getParent()
     return parent;
 }
 
+MultiTouchTracker *TouchScreenHelper::getMtTracker()
+{
+    return mtTracker;
+}
+
 void TouchScreenHelper::mousePressed(QMouseEvent *event, QPoint guestPos)
 {
     /* multi-touch processing */
@@ -82,11 +87,6 @@ void TouchScreenHelper::mouseMoved(QMouseEvent *event, QPoint guestPos)
     }
 
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
-}
-
-void TouchScreenHelper::finishMtTracking()
-{
-    mtTracker->finishTracking();
 }
 
 TouchScreenHelper::~TouchScreenHelper()
