@@ -39,11 +39,11 @@ public:
     ~TouchScreenHelper();
 
     void *getParent();
+    MultiTouchTracker *getMtTracker();
+
     void mousePressed(QMouseEvent *event, QPoint guestPos);
     void mouseReleased(QMouseEvent *event, QPoint guestPos);
     void mouseMoved(QMouseEvent *event, QPoint guestPos);
-
-    void finishMtTracking();
 
 private:
     void *parent;

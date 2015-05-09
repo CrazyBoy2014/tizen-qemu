@@ -36,19 +36,17 @@
 SkinView::SkinView(QGraphicsScene *scene, QWidget *parent) :
     QGraphicsView(scene, parent)
 {
-    setStyleSheet("border-style: none");
+    this->win = ((MainWindow *)parent);
+    this->kbdHelper = new KeyboardHelper(this);
+    this->grabWinPos = QPoint(-1, -1);
+    this->grabPos = QPoint(-1, -1);
 
+    setStyleSheet("border-style: none");
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
-    this->win = ((MainWindow *)parent);
-    this->grabWinPos = QPoint(-1, -1);
-    this->grabPos = QPoint(-1, -1);
-
     updateLayout();
-
-    kbd = new KeyboardHelper(this);
 }
 
 void SkinView::createItems(MainForm *form)
@@ -71,6 +69,11 @@ void SkinView::createItems(MainForm *form)
     }
 }
 
+KeyboardHelper *SkinView::getKbdHelper()
+{
+    return kbdHelper;
+}
+
 void SkinView::updateLayout()
 {
     scene()->clear();
@@ -82,6 +85,7 @@ void SkinView::updateLayout()
     createItems(win->uiInfo->getMainForm());
 }
 
+/* override */
 void SkinView::resizeEvent(QResizeEvent *event)
 {
     qDebug() << "resize skin view :" << size();
@@ -94,13 +98,12 @@ void SkinView::resizeEvent(QResizeEvent *event)
     QGraphicsView::resizeEvent(event);
 }
 
+/* override */
 void SkinView::mousePressEvent(QMouseEvent *event)
 {
     //qDebug("pressed %dx%d", event->x(), event->y());
 
     if (event->button() == Qt::LeftButton) {
-        //qDebug("grab");
-
         grabWinPos = parentWidget()->pos();
         grabPos = event->globalPos();
     }
@@ -108,19 +111,19 @@ void SkinView::mousePressEvent(QMouseEvent *event)
     QGraphicsView::mousePressEvent(event);
 }
 
+/* override */
 void SkinView::mouseReleaseEvent(QMouseEvent *event)
 {
     //qDebug("released %dx%d", event->x(), event->y());
 
     if (event->button() == Qt::LeftButton) {
-        //qDebug("unloose");
-
         grabPos = QPoint(-1, -1);
     }
 
     QGraphicsView::mouseReleaseEvent(event);
 }
 
+/* override */
 void SkinView::mouseMoveEvent(QMouseEvent *event)
 {
     if (grabPos != QPoint(-1, -1)) {
@@ -130,27 +133,30 @@ void SkinView::mouseMoveEvent(QMouseEvent *event)
     QGraphicsView::mouseMoveEvent(event);
 }
 
+/* override */
 void SkinView::focusOutEvent(QFocusEvent *event)
 {
     qDebug() << "focus out!";
-    kbd->autoKeyRelease();
+    kbdHelper->autoKeyRelease();
 }
 
+/* override */
 void SkinView::keyPressEvent(QKeyEvent *event)
 {
-    kbd->keyPressed(event);
+    kbdHelper->keyPressed(event);
 }
 
+/* override */
 void SkinView::keyReleaseEvent(QKeyEvent *event)
 {
-    kbd->keyReleased(event);
+    kbdHelper->keyReleased(event);
 }
 
 SkinView::~SkinView()
 {
     qDebug("destroy skin view");
 
-    if (kbd != NULL) {
-        delete kbd;
+    if (kbdHelper != NULL) {
+        delete kbdHelper;
     }
 }

@@ -43,7 +43,10 @@ DisplayBase::DisplayBase(DisplayType *displayForm, qreal scaleFactor,
     this->rotateAngle = displayForm->getAngle();
     this->scaleFactor = scaleFactor;
     this->isDragging = false;
+
     this->tsHelper = new TouchScreenHelper(this);
+    MainWindow *win = (MainWindow *)widget->parentWidget();
+    win->getSkinView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
 
     updateGeometry();
 }
