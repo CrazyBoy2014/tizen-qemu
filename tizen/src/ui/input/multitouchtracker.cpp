@@ -142,6 +142,31 @@ TouchPoint *MultiTouchTracker::searchTouchPoint(int targetID)
     return NULL;
 }
 
+int MultiTouchTracker::leaveTouchPoint(int remainCnt)
+{
+    releaseGrabTouchPoint();
+
+    const int beforeCnt = touchPointList.count();
+    TouchPoint *point = NULL;
+
+    while (touchPointList.count() > remainCnt) {
+        point = touchPointList.last();
+        if (point != NULL) {
+            qDebug() << "ID" << point->getID() << "point releasing";
+
+            virtio_touchscreen_event(
+                point->getGuestPos().x(), point->getGuestPos().y(),
+                point->getID() - 1, 0);
+
+            delete point;
+        }
+
+        touchPointList.removeLast();
+    }
+
+    return beforeCnt - touchPointList.count();
+}
+
 void MultiTouchTracker::mtProcessing(int mode, QPoint hostPos, QPoint guestPos)
 {
     if (mode >= MT_OFF && mode < MT_MAX) {
@@ -316,7 +341,7 @@ void MultiTouchTracker::processingSymm(QPoint hostPos, QPoint guestPos)
     } else if ((point = searchTouchPoint(hostPos)) != NULL) { /* grab a touch */
         qDebug() << "ID" << point->getID() << "point is taken";
         grabTouchPoint = point;
-    } else if (touchCnt >= 2) { /* last touch */
+    } else if (touchCnt >= MT_SYMM_MAX_POINT) { /* last touch */
         /* supports up to 2 touch points */
         point = touchPointList.last();
         if (point != NULL) {
@@ -343,7 +368,7 @@ void MultiTouchTracker::processingSymm(QPoint hostPos, QPoint guestPos)
     }
 }
 
-void MultiTouchTracker::touchReleasing()
+void MultiTouchTracker::releaseGrabTouchPoint()
 {
     if (grabTouchPoint != NULL) {
         qDebug() << "ID" << grabTouchPoint->getID() << "point let go";
@@ -353,7 +378,7 @@ void MultiTouchTracker::touchReleasing()
 
 void MultiTouchTracker::finishTracking()
 {
-    touchReleasing();
+    releaseGrabTouchPoint();
 
     TouchPoint *point = NULL;
     for (int i = 0; i < touchPointList.count(); i++) {
