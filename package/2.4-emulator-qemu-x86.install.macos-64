@@ -121,7 +121,7 @@ do
 done < $FILE
 
 cp $FILE $BACKFILE
-echo "do not find $line"
+echo "do not find qemu sudoer. add it"
 echo "$MESSAGE" >> $FILE
 echo "$LINE1$USER" >> $FILE
 echo "$LINE2" >> $FILE
@@ -139,7 +139,7 @@ function prepare {
     fi
     USER=`id -un`
     echo "create $TMP_FILE"
-    echo "#!/bin/bash" > $TMP_FILE
+    echo "#!/bin/sh" > $TMP_FILE
     echo "TIZEN_SDK_INSTALL_PATH=$TIZEN_SDK_INSTALL_PATH" >> $TMP_FILE
     echo "USER=$USER" >> $TMP_FILE
 
@@ -153,7 +153,7 @@ function generate {
 
 function execute {
     /bin/chmod +x $TMP_FILE
-    $TIZEN_BIN_PATH/cocoasudo "--prompt=Please enter your password to install tizen emulator." bash -x $TMP_FILE
+    $TIZEN_BIN_PATH/cocoasudo "--prompt=Please enter your password to install tizen emulator." sh -x $TMP_FILE
 }
 
 function cleanup {
