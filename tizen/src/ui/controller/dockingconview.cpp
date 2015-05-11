@@ -37,6 +37,7 @@ DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, Q
 {
     this->parent = (DockingController *)parent;
 
+    setFocusPolicy(Qt::NoFocus);
     setStyleSheet("background: transparent");
     setStyleSheet("border-style: none");
 

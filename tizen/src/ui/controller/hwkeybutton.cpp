@@ -39,6 +39,7 @@ HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
 {
     this->hwKey = hwKey;
 
+    setFocusPolicy(Qt::NoFocus);
     setStyleSheet(
         "QPushButton {"
             "width: " + QString::number(size.width()) + ";" +
