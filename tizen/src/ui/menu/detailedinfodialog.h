@@ -38,6 +38,12 @@
 #define DETAILED_INFO_TITLE "Detailed Info"
 #define TABLE_BORDER_SIZE 2
 #define TAB_BORDER_SIZE 4
+#define DIALOG_HORIZ_SPACE 20
+#define DIALOG_VERTIC_SPACE 60
+#define DIALOG_MIN_WIDTH 200
+#define DIALOG_MIN_HEIGHT 200
+#define DIALOG_DEF_WIDTH 320
+#define DIALOG_DEF_HEIGHT 473
 
 class DetailedInfoDialog : public QDialog
 {
@@ -54,12 +60,13 @@ public:
 
 protected:
     void showEvent(QShowEvent *event);
+    void resizeEvent(QResizeEvent *event);
 
 public slots:
     void slotDoubleClicked(int nRow, int nCol);
+    void slotSetMaximumSize(int tab);
 
 private:
-    void resizeTableWidth();
     QStringList getImagePathList();
     QVBoxLayout *baseLayout;
     QHBoxLayout *upsideLayout;
