@@ -33,8 +33,6 @@
 extern int _qemu_argc;
 extern char **_qemu_argv;
 
-extern char tizen_target_img_path[]; //TODO: not legacy
-
 DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     QDialog(parent, Qt::Tool | Qt::WindowTitleHint |
                     Qt::WindowCloseButtonHint | Qt::CustomizeWindowHint)
