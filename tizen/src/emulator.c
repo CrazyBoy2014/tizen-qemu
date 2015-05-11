@@ -64,7 +64,6 @@ DECLARE_DEBUG_CHANNEL(main);
 char maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
 
 char tizen_target_path[PATH_MAX];
-char tizen_target_img_path[PATH_MAX];
 
 int enable_yagl = 0;
 int enable_spice = 0;
