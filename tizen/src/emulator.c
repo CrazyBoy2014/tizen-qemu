@@ -333,13 +333,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
     }
 #endif
 
-#ifdef CONFIG_WIN32
-    // SDL_init() routes stdout and stderr to the respective files in win32.
-    // So we revert it.
-    freopen("CON", "w", stdout);
-    freopen("CON", "w", stderr);
-#endif
-
     gchar *profile = NULL;
     gchar *conf = NULL;
 
