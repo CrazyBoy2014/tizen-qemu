@@ -215,6 +215,7 @@ char* get_emul_hds_guest_path(void);
 char* get_emul_profile(void);
 bool get_emuld_connection(void);
 bool get_sdb_connection(void);
+const char* get_drive_image_file(void);
 
 /* multi-touch */
 MultiTouchState *get_emul_multi_touch_state(void);
