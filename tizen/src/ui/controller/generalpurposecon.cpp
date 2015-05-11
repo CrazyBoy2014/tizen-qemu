@@ -66,8 +66,10 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
     }
 
     QScrollArea *scrollArea = new QScrollArea(this);
+    scrollArea->setFocusPolicy(Qt::NoFocus);
     scrollArea->setFrameShape(QFrame::NoFrame);
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
     scrollArea->verticalScrollBar()->setStyleSheet(
         "QScrollBar:vertical {"
             "width: " + QString::number(GPC_SCROLLBAR_WIDTH) + ";" +
