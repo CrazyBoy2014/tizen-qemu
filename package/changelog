@@ -1,3 +1,6 @@
+* 2.2.9
+- Fix installation issue on macosx
+== Munkyu Im <munkyu.im@samsung.com> 2015-05-11
 * 2.2.8
 - define wearable-2.4-emulator-qemu-skins in manifest
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-04-28
