@@ -654,13 +654,14 @@ public class EmulatorShmSkin extends EmulatorSkin {
 				 * while display dragging. */
 				if (fingers.getFingerCnt() == 0 && pressingX != -1 && pressingY != -1 &&
 						pressingOriginX != -1 && pressingOriginY != -1) {
-					fingers.addFingerPoint(
+					if (fingers.addFingerPoint(
 							pressingOriginX, pressingOriginY,
-							pressingX, pressingY);
+							pressingX, pressingY) != -1) {
+						displayCanvas.redraw();
+					}
+
 					pressingX = pressingY = -1;
 					pressingOriginX = pressingOriginY = -1;
-
-					displayCanvas.redraw();
 				}
 
 				logger.info("enable multi-touch mode 1");
