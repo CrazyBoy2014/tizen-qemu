@@ -57,8 +57,6 @@ MULTI_DEBUG_CHANNEL(qemu, osutil);
 static int g_shmid;
 static CFDictionaryRef proxySettings;
 
-extern char tizen_target_img_path[];
-
 static char *cfstring_to_cstring(CFStringRef str) {
     if (str == NULL) {
         return NULL;
@@ -104,7 +102,7 @@ void make_vm_lock_os(void)
         perror("osutil-darwin: ");
         return;
     }
-    g_sprintf(shared_memory, "%s", tizen_target_img_path);
+    g_sprintf(shared_memory, "%s", get_drive_image_file());
     INFO("shared memory key: %d, value: %s\n", base_port, (char *)shared_memory);
 
     if (shmdt(shared_memory) == -1) {
