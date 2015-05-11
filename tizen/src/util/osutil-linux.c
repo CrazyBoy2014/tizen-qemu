@@ -60,8 +60,6 @@ MULTI_DEBUG_CHANNEL(emulator, osutil);
 static int g_shmid;
 static char *g_shared_memory;
 
-extern char tizen_target_img_path[];
-
 void check_vm_lock_os(void)
 {
     int shm_id;
@@ -84,7 +82,7 @@ void check_vm_lock_os(void)
                 INFO("count of process that use shared memory : %d\n",
                     shm_info.shm_nattch);
                 if ((shm_info.shm_nattch > 0) &&
-                    g_strcmp0(tizen_target_img_path, (char *)shm_addr) == 0) {
+                    g_strcmp0(get_drive_image_file(), (char *)shm_addr) == 0) {
                     if (check_port_bind_listen(port + 1) > 0) {
                         shmdt(shm_addr);
                         continue;
@@ -124,7 +122,7 @@ void make_vm_lock_os(void)
         return;
     }
 
-    g_sprintf(g_shared_memory, "%s", tizen_target_img_path);
+    g_sprintf(g_shared_memory, "%s", get_drive_image_file());
     INFO("shared memory key: %d value: %s\n",
         base_port, (char *)g_shared_memory);
 
