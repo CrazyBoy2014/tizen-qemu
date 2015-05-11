@@ -32,6 +32,8 @@
 
 class TouchScreenHelper;
 
+#define MT_SYMM_MAX_POINT (2)
+
 class TouchPoint
 {
 public:
@@ -61,7 +63,8 @@ public:
     int addTouchPoint(QPoint hostPos, QPoint guestPos);
     TouchPoint *searchTouchPoint(QPoint targetPos);
     TouchPoint *searchTouchPoint(int targetID);
-    void touchReleasing();
+    int leaveTouchPoint(int remainCnt);
+    void releaseGrabTouchPoint();
     void finishTracking();
 
     void mtProcessing(int mode, QPoint, QPoint);

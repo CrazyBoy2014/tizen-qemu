@@ -70,7 +70,7 @@ void TouchScreenHelper::mousePressed(QMouseEvent *event, QPoint guestPos)
 void TouchScreenHelper::mouseReleased(QMouseEvent *event, QPoint guestPos)
 {
     if (get_multi_touch_enable() != MultiTouchTracker::MT_OFF) {
-        mtTracker->touchReleasing();
+        mtTracker->releaseGrabTouchPoint();
         return;
     }
 
