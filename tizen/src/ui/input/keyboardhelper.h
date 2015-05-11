@@ -32,6 +32,8 @@
 
 #include <QMap>
 
+#include "multitouchtracker.h"
+
 enum KbdLedState {
     OFF,
     ON
@@ -43,6 +45,7 @@ public:
     KeyboardHelper(QWidget *parent);
     ~KeyboardHelper();
 
+    void setMtTracker(MultiTouchTracker *mtTracker);
     void keyPressed(QKeyEvent *event);
     void keyReleased(QKeyEvent *event);
     void autoKeyRelease(void);
@@ -51,6 +54,8 @@ public:
 
 protected:
     QWidget *parent;
+    MultiTouchTracker *mtTracker;
+
     QList<int> keyCodeList;
     QMap<int, int> keyMap;
     QMap<int, int> keypadMap;
@@ -61,7 +66,6 @@ private:
     void createKeyMap();
     void createKeypadMap();
 
-    void finishMtTracking();
     void pressFilterMtChecking(QKeyEvent *event);
     void releaseFilterMtChecking(QKeyEvent *event);
 };

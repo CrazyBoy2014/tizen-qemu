@@ -232,6 +232,11 @@ UIState *MainWindow::getUIState()
     return &(uiInfo->uiState);
 }
 
+SkinView *MainWindow::getSkinView()
+{
+    return skinView;
+}
+
 ContextMenu *MainWindow::getPopupMenu()
 {
     return popupMenu;
