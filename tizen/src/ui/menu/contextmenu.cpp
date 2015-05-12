@@ -510,9 +510,9 @@ void ContextMenu::slotShell()
 
     QString sdbPath = QCoreApplication::applicationDirPath();
 #ifdef CONFIG_WIN32
-    sdbPath += "\\..\\..\\ansicon.exe";
+    sdbPath += "\\..\\..\\..\\..\\..\\tools\\ansicon.exe";
 #else
-    sdbPath += "/../../sdb";
+    sdbPath += "/../../../../../tools/sdb";
 #endif
 
     QFileInfo sdbFileInfo(sdbPath);
@@ -531,7 +531,7 @@ void ContextMenu::slotShell()
     arguments << "/c" << "start" << sdbPath << "sdb" << "-s" << sdbSerialName << "shell";
 #elif defined CONFIG_DARWIN
     command = QCoreApplication::applicationDirPath() + "/sdbscript";
-    arguments << sdbSerialName;
+    arguments << sdbPath << sdbSerialName;
 #else
     command = "/usr/bin/gnome-terminal";
     QString title = "--title=" + vmName;
