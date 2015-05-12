@@ -371,6 +371,7 @@ static void __get_sensor_data(enum sensor_types type, char* msg_info)
     switch (type) {
         case sensor_type_list:
             sprintf(msg_info, "%d", sensor_capability);
+            LOG_INFO("sensor device capabilty sending %02x\n", sensor_capability);
             break;
         case sensor_type_accel:
             qemu_mutex_lock(&accel_mutex);
