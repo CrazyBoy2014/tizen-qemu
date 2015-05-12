@@ -195,6 +195,36 @@ char* get_emul_guest_ip(void)
     return _emul_info.guest_ip;
 }
 
+void set_emul_host_ip(char *kernel_cmdline)
+{
+#ifdef SUPPORT_LEGACY_ARGS
+    char *buf = strstr(kernel_cmdline, HOST_IP_PREFIX);
+#else
+    char *buf = get_variable("host_ip");
+#endif
+    if (buf) {
+        char buf_host_ip[MAXLEN] = {0,};
+        int len = strlen(HOST_IP_PREFIX);
+        int i, j;
+        int max_len = strlen(buf);
+        for(i = len, j = 0; i < max_len; i++) {
+            if (buf[i] == ' ' || buf[i] == '\0')
+                break;
+            buf_host_ip[j++] = buf[i];
+        }
+
+        buf_host_ip[j] = '\0';
+        LOG_INFO("host_ip information=%s\n", buf_host_ip);
+        strncpy(_emul_info.host_ip, buf_host_ip, sizeof(_emul_info.host_ip));
+    }
+}
+
+char* get_emul_host_ip(void)
+{
+    LOG_INFO("host ip: %s\n", _emul_info.guest_ip);
+    return _emul_info.host_ip;
+}
+
 /* maximum number of touch point */
 void set_emul_max_touch_point(int cnt)
 {
