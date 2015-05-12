@@ -104,7 +104,6 @@ typedef  struct EmulatorConfigInfo {
 
     bool tap_enable;
     char guest_ip[16];
-    char host_ip[16];
 
     int spice_port;
     char *vm_name;
@@ -153,7 +152,6 @@ void set_emul_max_touch_point(int cnt);
 void set_emul_vm_base_port(int port);
 void set_emul_ecs_port(int port);
 void set_emul_guest_ip(char *ip);
-void set_emul_host_ip(char *ip);
 void set_emul_vm_name(char *vm_name);
 void set_emul_skin_path(char *path);
 void set_emul_gpu_accel(bool enable);
@@ -204,7 +202,6 @@ int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
 char* get_emul_guest_ip(void);
-char* get_emul_host_ip(void);
 bool is_emul_tap_enable(void);
 char* get_emul_http_proxy_addr(void);
 char* get_emul_http_proxy_port(void);

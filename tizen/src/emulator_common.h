@@ -60,7 +60,6 @@
 #define JAVA_MAX_COMMAND_LENGTH 1024
 #define MAXLEN  512
 #define HTTP_PROXY_PREFIX "http_proxy="
-#define HOST_IP_PREFIX "host_ip="
 
 
 #define JAR_SKINFILE "emulator-skin.jar"
