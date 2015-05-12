@@ -86,6 +86,8 @@ void FloatingController::setMask(const QRegion &region)
 
 /* override */
 void FloatingController::closeEvent(QCloseEvent *event) {
+    qDebug("close the floating controller");
+
     if (menu != NULL) {
         menu->setChecked(false);
     }
@@ -94,6 +96,12 @@ void FloatingController::closeEvent(QCloseEvent *event) {
     win->getUIState()->conState.floatingCon = NULL;
 
     QWidget::closeEvent(event);
+}
+
+/* override */
+void FloatingController::reject()
+{
+    /* do nothing */
 }
 
 FloatingController::~FloatingController()
