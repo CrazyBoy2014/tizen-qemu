@@ -1933,7 +1933,7 @@ public class EmulatorSkin {
 					return;
                 }
 
-                String emulName = SkinUtil.getVmName(config);
+				String emulName = SkinUtil.getVmName(config);
 				int basePort = config.getArgInt(ArgsConstants.VM_BASE_PORT);
 				String proxyAddr = config.getArg(ArgsConstants.PROXY_ADDR);
 				String proxyPort = config.getArg(ArgsConstants.PROXY_PORT);
