@@ -258,7 +258,7 @@ bool load_profile_default(const char * const conf, const char * const profile)
             }
 
             // detect label
-            if (!g_strcmp0(token, "[[DEFAULT_VALUE]]")) {
+            if (!g_strcmp0(token, "[[VARIABLES]]")) {
                 classification = 0;
                 continue;
             }
