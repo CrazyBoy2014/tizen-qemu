@@ -357,7 +357,7 @@ const char* get_drive_image_file(void)
 {
     char *drive_image_file = get_variable("drive_image_file");
 
-    if (!drive_image_file) {
+    if (drive_image_file) {
         return drive_image_file;
     }
 
@@ -366,7 +366,7 @@ const char* get_drive_image_file(void)
     BlockBackend *bb = blk_by_name("drive");
     if (bb) {
         BlockDriverState *bs = blk_bs(bb);
-        set_variable("drivce_image_file", bs->filename, true);
+        set_variable("drive_image_file", bs->filename, true);
 
         return bs->filename;
     }
