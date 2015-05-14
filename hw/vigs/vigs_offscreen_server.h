@@ -36,6 +36,7 @@ struct vigs_offscreen_server
 {
     struct vigs_server base;
 
+    bool display_sync;
     struct work_queue *display_queue;
 };
 
