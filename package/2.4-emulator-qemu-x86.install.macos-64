@@ -4,6 +4,7 @@ TIZEN_SDK_INSTALL_PATH=`echo $INSTALLED_PATH`
 OLD_SHMMAXSIZE=`sysctl -n kern.sysv.shmmax`
 SYSCTL_FILE=sysctl.conf
 TMP_DIR=~/.installmanager
+COCOASUDO_PATH=$TIZEN_SDK_INSTALL_PATH/tools/emulator/bin
 TIZEN_BIN_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-2.4/common/emulator/bin
 TIZEN_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-2.4/common/emulator/etc
 TMP_FILE=$TMP_DIR/emulator-install.sh
@@ -153,7 +154,7 @@ function generate {
 
 function execute {
     /bin/chmod +x $TMP_FILE
-    $TIZEN_BIN_PATH/cocoasudo "--prompt=Please enter your password to install tizen emulator." sh -x $TMP_FILE
+    $COCOASUDO_PATH/cocoasudo "--prompt=Please enter your password to install tizen emulator." sh -x $TMP_FILE
 }
 
 function cleanup {

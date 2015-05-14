@@ -1,9 +1,30 @@
-* 2.2.9
-- Fix installation issue on macosx
-== Munkyu Im <munkyu.im@samsung.com> 2015-05-11
-* 2.2.8
+* 2.2.18
+- Fix sudoer rule duplication
+== Munkyu Im <munkyu.im@samsung.com> 2015-05-13
+* 2.2.16
+- Fix install script
+== Munkyu Im <munkyu.im@samsung.com> 2015-05-08
+* 2.2.15
+- add wearableO-360x360-1btn skin
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-30
+* 2.2.14
+- Fix install script
+== Munkyu Im <munkyu.im@samsung.com> 2015-04-28
+* 2.2.13
 - define wearable-2.4-emulator-qemu-skins in manifest
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-04-28
+* 2.2.12
+- disable qt configuration
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-24
+* 2.2.10
+- add Qt library to pre installation checking list
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-22
+* 2.2.9
+- display: add a set function for the display type
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-21
+* 2.2.8
+- enable qt configuration
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-04-20
 * 2.2.7
 - added rpm file constraint for extra package installation
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-04-19
