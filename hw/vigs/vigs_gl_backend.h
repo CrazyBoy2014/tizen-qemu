@@ -213,13 +213,15 @@ struct vigs_gl_backend
 
     GLuint cur_prog_id;
 
+    bool read_pixels_sync;
     struct work_queue *read_pixels_queue;
 
     GLuint pbo;
     uint32_t pbo_size;
 };
 
-bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend);
+bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend,
+                          struct work_queue *wq);
 
 void vigs_gl_backend_cleanup(struct vigs_gl_backend *gl_backend);
 

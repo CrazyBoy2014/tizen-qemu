@@ -35,6 +35,7 @@
 struct winsys_info;
 struct vigs_surface;
 struct vigs_plane;
+struct work_queue;
 
 typedef uint8_t *(*vigs_composite_start_cb)(void */*user_data*/,
                                             uint32_t /*width*/,
@@ -75,7 +76,8 @@ void vigs_backend_init(struct vigs_backend *backend,
 
 void vigs_backend_cleanup(struct vigs_backend *backend);
 
-struct vigs_backend *vigs_gl_backend_create(void *display);
+struct vigs_backend *vigs_gl_backend_create(void *display,
+                                            struct work_queue *wq);
 struct vigs_backend *vigs_sw_backend_create(void);
 
 #endif

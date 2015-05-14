@@ -436,7 +436,8 @@ static void vigs_gl_backend_wgl_destroy(struct vigs_backend *backend)
     VIGS_LOG_DEBUG("destroyed");
 }
 
-struct vigs_backend *vigs_gl_backend_create(void *display)
+struct vigs_backend *vigs_gl_backend_create(void *display,
+                                            struct work_queue *wq)
 {
     WNDCLASSEXA vigs_win_class;
     HWND tmp_win = NULL;
@@ -707,7 +708,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     gl_backend_wgl->base.read_pixels_make_current = &vigs_gl_backend_wgl_read_pixels_make_current;
     gl_backend_wgl->base.ws_info.context = gl_backend_wgl->ctx;
 
-    if (!vigs_gl_backend_init(&gl_backend_wgl->base)) {
+    if (!vigs_gl_backend_init(&gl_backend_wgl->base, wq)) {
         goto fail;
     }
 

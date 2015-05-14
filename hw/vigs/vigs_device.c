@@ -402,7 +402,7 @@ static int vigs_device_init(PCIDevice *dev)
     pci_register_bar(&s->dev, 2, PCI_BASE_ADDRESS_SPACE_MEMORY, &s->io_bar);
 
     if (!strcmp(s->backend, "gl")) {
-        backend = vigs_gl_backend_create(dobj->dpy);
+        backend = vigs_gl_backend_create(dobj->dpy, wqobj->wq);
     } else if (!strcmp(s->backend, "sw")) {
         backend = vigs_sw_backend_create();
     }

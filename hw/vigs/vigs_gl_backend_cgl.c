@@ -251,7 +251,8 @@ static void vigs_gl_backend_cgl_destroy(struct vigs_backend *backend)
     VIGS_LOG_DEBUG("destroyed");
 }
 
-struct vigs_backend *vigs_gl_backend_create(void *display)
+struct vigs_backend *vigs_gl_backend_create(void *display,
+                                            struct work_queue *wq)
 {
     struct vigs_gl_backend_cgl *gl_backend_cgl;
     CGLError error;
@@ -395,7 +396,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     gl_backend_cgl->base.read_pixels_make_current = &vigs_gl_backend_cgl_read_pixels_make_current;
     gl_backend_cgl->base.ws_info.context = &gl_backend_cgl->context;
 
-    if (!vigs_gl_backend_init(&gl_backend_cgl->base)) {
+    if (!vigs_gl_backend_init(&gl_backend_cgl->base, wq)) {
         goto fail5;
     }
 

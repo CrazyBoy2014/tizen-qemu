@@ -2018,8 +2018,11 @@ static void vigs_gl_backend_batch_end(struct vigs_backend *backend)
     gl_backend->make_current(gl_backend, false);
 }
 
-bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
+bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend,
+                          struct work_queue *wq)
 {
+    const char *sync;
+
     if (!gl_backend->make_current(gl_backend, true)) {
         return false;
     }
@@ -2217,7 +2220,13 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     vigs_vector_init(&gl_backend->v1, 0);
     vigs_vector_init(&gl_backend->v2, 0);
 
-    gl_backend->read_pixels_queue = work_queue_create("vigs_work_queue");
+    sync = getenv("VIGS_SYNC_READ_PIXELS");
+    gl_backend->read_pixels_sync = sync ? !!atoi(sync) : false;
+    gl_backend->read_pixels_queue = gl_backend->read_pixels_sync ?
+                                        wq :
+                                        work_queue_create("read_pixels_queue");
+
+    VIGS_LOG_INFO("VIGS_SYNC_READ_PIXELS: %d", gl_backend->read_pixels_sync);
 
     return true;
 
@@ -2229,7 +2238,9 @@ fail:
 
 void vigs_gl_backend_cleanup(struct vigs_gl_backend *gl_backend)
 {
-    work_queue_destroy(gl_backend->read_pixels_queue);
+    if (!gl_backend->read_pixels_sync) {
+        work_queue_destroy(gl_backend->read_pixels_queue);
+    }
 
     if (gl_backend->make_current(gl_backend, true)) {
         gl_backend->DeleteBuffers(1, &gl_backend->pbo);
