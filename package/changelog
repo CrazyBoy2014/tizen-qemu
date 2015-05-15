@@ -1,6 +1,6 @@
-* 2.2.20
+* 2.2.21
 - patch loader_path
-== Munkyu Im <munkyu.im@samsung.com> 2015-05-14
+== Munkyu Im <munkyu.im@samsung.com> 2015-05-15
 * 2.2.18
 - Fix sudoer rule duplication
 == Munkyu Im <munkyu.im@samsung.com> 2015-05-13
