@@ -553,10 +553,8 @@ bool get_sdb_connection(void)
 /* emualtor skin path */
 const char* get_emul_skin_path(void)
 {
-    _emul_info.skin_path = get_variable("skin_path");
-
     if (!_emul_info.skin_path) {
-        _emul_info.skin_path = "";
+        _emul_info.skin_path = get_variable("skin_path");
     }
 
     return _emul_info.skin_path;
