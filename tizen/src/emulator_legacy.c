@@ -238,7 +238,7 @@ static void extract_skin_info(int skin_argc, char **skin_argv)
         } else if (strstr(skin_argv[i], SKIN_PATH_PREFIX) != NULL) {
             char *path = skin_argv[i] + strlen(SKIN_PATH_PREFIX);
 
-            set_emul_skin_path(path);
+            set_variable("skin_path", path, true);
         }
 
         if (w != 0 && h != 0) {
