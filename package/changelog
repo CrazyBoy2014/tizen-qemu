@@ -1,3 +1,6 @@
+* 2.2.23
+- emulator: modified way to set/get skin path
+== SungMin Ha <sungmin82.ha@samsung.com> 2015-05-20
 * 2.2.22
 - config: enable qt configuration for ubuntu
 == SungMin Ha <sungmin82.ha@samsung.com> 2015-05-20
