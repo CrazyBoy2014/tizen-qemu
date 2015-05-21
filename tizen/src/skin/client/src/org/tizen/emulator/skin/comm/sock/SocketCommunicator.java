@@ -124,6 +124,7 @@ public class SocketCommunicator implements ICommunicator {
 	private DataTranfer screenShotDataTransfer;
 	private DataTranfer detailInfoTransfer;
 	private DataTranfer miscDataTransfer;
+	private DataTranfer guestIpTransfer;
 
 	private Thread sendThread;
 	private LinkedList<SkinSendData> sendQueue;
@@ -150,6 +151,9 @@ public class SocketCommunicator implements ICommunicator {
 		this.miscDataTransfer = new DataTranfer();
 		this.miscDataTransfer.sleep = SHORT_WAIT_INTERVAL;
 		this.miscDataTransfer.maxWaitTime = SHORT_WAIT_LIMIT;
+		this.guestIpTransfer = new DataTranfer();
+		this.guestIpTransfer.sleep = SHORT_WAIT_INTERVAL;
+		this.guestIpTransfer.maxWaitTime = SHORT_WAIT_LIMIT;
 
 		this.heartbeatCount = new AtomicInteger(0);
 		//this.heartbeatExecutor = Executors.newSingleThreadScheduledExecutor();
@@ -317,6 +321,12 @@ public class SocketCommunicator implements ICommunicator {
 				case RECV_DETAIL_INFO_DATA: {
 					logger.info("received DETAIL_INFO_DATA from QEMU");
 					receiveData(sockInputStream, detailInfoTransfer, header.length);
+
+					break;
+				}
+				case RECV_GUEST_IP: {
+					logger.info("received GUEST_IP from QEMU");
+					receiveData(sockInputStream, guestIpTransfer, header.length);
 
 					break;
 				}
@@ -563,7 +573,9 @@ public class SocketCommunicator implements ICommunicator {
 				dataTranfer = resetDataTransfer(screenShotDataTransfer);
 			} else if (SendCommand.SEND_DETAIL_INFO_REQ.equals(command)) {
 				dataTranfer = resetDataTransfer(detailInfoTransfer);
-			}
+			} else if (SendCommand.SEND_GUEST_IP_REQ.equals(command)) {
+				dataTranfer = resetDataTransfer(guestIpTransfer);
+            }
 		}
 
 		sendToQEMU(command, data, false);

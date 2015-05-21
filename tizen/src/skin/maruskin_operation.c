@@ -461,6 +461,20 @@ Framebuffer *request_screenshot(void)
     return framebuffer;
 }
 
+GuestIp* get_guest_ip(void)
+{
+    GuestIp* guest_ip = g_malloc0(sizeof(GuestIp));
+    if (!guest_ip) {
+        ERR( "Fail to malloc for GuestIp.\n" );
+        return NULL;
+    }
+    char *ip = get_emul_guest_ip();
+    guest_ip->data = ip;
+    guest_ip->data_length = strlen(ip);
+
+    return guest_ip;
+}
+
 DetailInfo* get_detail_info(int qemu_argc, char** qemu_argv)
 {
     DetailInfo* detail_info = g_malloc0( sizeof(DetailInfo) );

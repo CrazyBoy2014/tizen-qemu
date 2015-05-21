@@ -45,6 +45,7 @@ public interface ICommunicator extends Runnable {
 	public final static short RECV_DISPLAY_POWER = 6;
 	public final static short RECV_HOST_KBD_STATE = 8;
 	public final static short RECV_MULTI_TOUCH_STATE = 9;
+	public final static short RECV_GUEST_IP = 10;
 
 	public final static short RECV_SDBD_STARTED = 801;
 	public final static short RECV_DRAW_FRAME = 900;
@@ -180,6 +181,7 @@ public interface ICommunicator extends Runnable {
 		SEND_GUEST_DUMP((short) 19),
 		SEND_INTERPOLATION_STATE((short) 21),
 		SEND_ROTARY_EVENT((short) 30),
+		SEND_GUEST_IP_REQ((short) 40),
 
 		RESPONSE_HEART_BEAT((short) 900),
 		RESPONSE_DRAW_FRAME((short) 901),

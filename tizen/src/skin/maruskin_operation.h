@@ -46,6 +46,11 @@ typedef struct DetailInfo {
     int data_length;
 } DetailInfo;
 
+typedef struct GuestIp {
+    char* data;
+    int data_length;
+} GuestIp;
+
 void start_display(uint64_t handle_id,
     unsigned int display_width, unsigned int display_height,
     double scale_factor, short rotation_type, bool blank_guide);
@@ -62,6 +67,7 @@ void do_rotation_event(int rotation_type);
 
 Framebuffer *request_screenshot(void);
 DetailInfo *get_detail_info(int qemu_argc, char **qemu_argv);
+GuestIp *get_guest_ip(void);
 void free_detail_info(DetailInfo *detail_info);
 void free_screenshot(Framebuffer *);
 

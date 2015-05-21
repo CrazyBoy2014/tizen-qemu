@@ -181,6 +181,7 @@ bool is_emul_tap_enable(void)
 
 void set_emul_tap_enable(bool enable)
 {
+    LOG_INFO("%s: %s", __func__, enable ? "true" : "false");
     _emul_info.tap_enable = enable;
 }
 

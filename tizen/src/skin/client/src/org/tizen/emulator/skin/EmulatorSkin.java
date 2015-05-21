@@ -31,6 +31,7 @@ package org.tizen.emulator.skin;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -76,6 +77,7 @@ import org.tizen.emulator.skin.comm.ICommunicator.MouseButtonType;
 import org.tizen.emulator.skin.comm.ICommunicator.MouseEventType;
 import org.tizen.emulator.skin.comm.ICommunicator.SendCommand;
 import org.tizen.emulator.skin.comm.sock.SocketCommunicator;
+import org.tizen.emulator.skin.comm.sock.SocketCommunicator.DataTranfer;
 import org.tizen.emulator.skin.comm.sock.data.BooleanData;
 import org.tizen.emulator.skin.comm.sock.data.DisplayStateData;
 import org.tizen.emulator.skin.comm.sock.data.KeyEventData;
@@ -1836,6 +1838,33 @@ public class EmulatorSkin {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
 				logger.info("Shell menu is selected");
+				String tapEnabled = config.getArg(ArgsConstants.USE_TAP);
+				int portSdb = config.getArgInt(ArgsConstants.VM_BASE_PORT) + 1;
+				String vmName;
+				if ("true".equals(tapEnabled)) {
+					logger.info("tap enabled");
+					String infoData = null;
+
+					DataTranfer dataTranfer = communicator.sendDataToQEMU(
+							SendCommand.SEND_GUEST_IP_REQ, null, true);
+					byte[] receivedData = communicator
+							.getReceivedData(dataTranfer);
+
+					if (null != receivedData) {
+						try {
+							infoData = new String(receivedData, "UTF-8");
+						} catch (UnsupportedEncodingException e1) {
+							logger.warning("unsupported encoding exception");
+							infoData = null;
+							return;
+						}
+					}
+
+					logger.info("Guest IP:" + infoData);
+					vmName = infoData;
+				} else {
+					vmName = "emulator-" + portSdb;
+				}
 
 				if (communicator.isSdbDaemonStarted() == false) {
 					logger.warning("SDB is not ready.");
@@ -1865,21 +1894,19 @@ public class EmulatorSkin {
 					return;
 				}
 
-				int portSdb = config.getArgInt(ArgsConstants.VM_BASE_PORT) + 1;
-
 				ProcessBuilder procSdb = new ProcessBuilder();
 
 				if (SwtUtil.isWindowsPlatform()) {
 					procSdb.command("cmd.exe", "/c", "start", sdbPath, "sdb",
-							"-s", "emulator-" + portSdb, "shell");
+							"-s", vmName, "shell");
 				} else if (SwtUtil.isMacPlatform()) {
-					procSdb.command("./sdbscript", sdbPath, "emulator-" + portSdb);
+					procSdb.command("./sdbscript", sdbPath, vmName);
 					/*
 					 * procSdb.command( "/usr/X11/bin/uxterm", "-T", "emulator-"
 					 * + portSdb, "-e", sdbPath, "shell");
 					 */
 				} else { /* Linux */
-					String sdbCmd = sdbPath + " -s" + " emulator-" + portSdb + " shell";
+					String sdbCmd = sdbPath + " -s " + vmName + " shell";
 
 					/* Work Around :
 					 * To close a factory gnome-terminal(first instance) after the SDB session

@@ -68,6 +68,7 @@ MULTI_DEBUG_CHANNEL(qemu, skinclient);
 #define OPT_MAX_TOUCHPOINT "input.touch.maxpoint"
 #define OPT_PROXY_ADDR "proxy.addr"
 #define OPT_PROXY_PORT "proxy.port"
+#define OPT_USE_TAP "use.tap"
 
 #define OPT_BOOLEAN_TRUE "true"
 #define OPT_BOOLEAN_FALSE "false"
@@ -148,6 +149,8 @@ static void *run_skin_client(void *arg)
                 OPT_PROXY_PORT, get_emul_http_proxy_port());
         proxy_addr_len = (int)strlen(proxy_addr);
     }
+    gchar const* tap_enabled = g_strdup_printf("%s=%s", OPT_USE_TAP, is_emul_tap_enable() ? "true" : "false");
+    int tap_opt_len = (int)strlen(tap_enabled);
 
 #ifdef CONFIG_WIN32
     /* find java path in 64bit windows */
@@ -206,7 +209,8 @@ static void *run_skin_client(void *arg)
             strlen(OPT_BOOLEAN_TRUE) + SPACE_LEN +
         strlen(OPT_MAX_TOUCHPOINT) + EQUAL_LEN +
             len_maxtouchpoint + SPACE_LEN +
-        proxy_addr_len + SPACE_LEN + 1 +
+        proxy_addr_len + SPACE_LEN +
+        tap_opt_len + SPACE_LEN + 1 +
         strlen(argv);
 
     INFO("skin command length : %d\n", cmd_len);
@@ -227,6 +231,7 @@ static void *run_skin_client(void *arg)
 %s=%s \
 %s=%d \
 %s \
+%s \
 %s",
         JAVA_EXEFILE_PATH, JAVA_EXEOPTION, JAVA_LIBRARY_PATH,
 #ifdef CONFIG_WIN32
@@ -242,6 +247,7 @@ static void *run_skin_client(void *arg)
         buf_input, OPT_BOOLEAN_TRUE,
         OPT_MAX_TOUCHPOINT, maxtouchpoint,
         proxy_addr,
+        tap_enabled,
         argv);
 
     INFO("command for swt : %s\n", cmd);

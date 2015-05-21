@@ -99,6 +99,7 @@ enum {
     RECV_GUESTMEMORY_DUMP = 19,
     RECV_INTERPOLATION_STATE = 21,
     RECV_ROTARY_EVENT = 30,
+    RECV_GUEST_IP_REQ = 40,
 
     RECV_RESPONSE_HEART_BEAT = 900,
     RECV_RESPONSE_DRAW_FRAME = 901,
@@ -118,6 +119,7 @@ enum {
     SEND_DISPLAY_POWER = 6,
     SEND_HOST_KBD_STATE = 8,
     SEND_MULTI_TOUCH_STATE = 9,
+    SEND_GUEST_IP = 10,
 
     SEND_SDBD_STARTED = 801,
     SEND_DRAW_FRAME = 900,
@@ -1028,6 +1030,21 @@ static void* run_skin_server(void* args)
                         free_detail_info(detail_info);
                     } else {
                         ERR("Fail to get detail info\n");
+                    }
+
+                    break;
+                }
+                case RECV_GUEST_IP_REQ: {
+                    log_cnt += sprintf(log_buf + log_cnt, "RECV_GUEST_IP_REQ ==\n");
+                    TRACE(log_buf);
+
+                    GuestIp* ip = get_guest_ip();
+                    INFO("ip: %s\n", (unsigned char*) ip->data);
+                    if (ip) {
+                        send_skin_data(client_sock, SEND_GUEST_IP,
+                            (unsigned char*) ip->data, ip->data_length, 0);
+                    } else {
+                        ERR("Fail to get guest ip\n");
                     }
 
                     break;

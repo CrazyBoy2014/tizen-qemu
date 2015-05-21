@@ -84,6 +84,7 @@ public class EmulatorConfig {
 		public static final String INPUT_TOUCH_MAXPOINT = "input.touch.maxpoint";
 		public static final String PROXY_ADDR = "proxy.addr";
 		public static final String PROXY_PORT = "proxy.port";
+		public static final String USE_TAP = "use.tap";
 	}
 
 	public interface SkinPropertiesConstants {
