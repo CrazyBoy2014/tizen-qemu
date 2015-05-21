@@ -397,6 +397,7 @@ static int launch_script(const char *setup_script, const char *ifname, int fd)
 #if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
     const char* sudo_path = "/usr/bin/sudo";
     char *host_ifname = get_interface_name_from_ip();
+    fprintf(stdout, "host_ifname: %s\n", host_ifname);
     int arg_cnt = 0;
     if (host_ifname == NULL) {
         arg_cnt = 4;

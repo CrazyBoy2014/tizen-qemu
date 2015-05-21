@@ -214,14 +214,13 @@ void set_emul_host_ip(char *kernel_cmdline)
         }
 
         buf_host_ip[j] = '\0';
-        LOG_INFO("host_ip information=%s\n", buf_host_ip);
+        LOG_INFO("host_ip: %s\n", buf_host_ip);
         strncpy(_emul_info.host_ip, buf_host_ip, sizeof(_emul_info.host_ip));
     }
 }
 
 char* get_emul_host_ip(void)
 {
-    LOG_INFO("host ip: %s\n", _emul_info.guest_ip);
     return _emul_info.host_ip;
 }
 

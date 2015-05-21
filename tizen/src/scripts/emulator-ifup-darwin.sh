@@ -2,30 +2,35 @@
 BRIDGE=bridge1
 TAP=$1
 BASE=en0
-
-#get base network information
+echo "TAP: $1"
+echo "get base network information"
 IP=`ipconfig getifaddr $BASE`
 NETMASK=`ifconfig $BASE | grep "inet " | awk '{print $4}'`
 GW=`netstat -rn | grep ^default | awk '{print $2}'`
+echo "IP: $IP"
+echo "NETMASK: $NETMASK"
+echo "GW: $GW"
 
-#create bridge interface
+echo "create bridge interface"
 CHECK_BR=`ifconfig | grep ^bridge1:`
+echo "CHECK_BR: $CHECK_BR"
 if [ "$CHECK_BR" = "" ]
 then
     ifconfig $BRIDGE create
 fi
 
-#add base network and tap device to bridge
+echo "add base network and tap device to bridge"
 ifconfig $BRIDGE addm $BASE
 ifconfig $BRIDGE addm $TAP
 ifconfig $BRIDGE up
 
-#set IP of base network to bridge
+echo "set IP of base network to bridge"
 ifconfig $BASE delete $IP
 ifconfig $BRIDGE $IP netmask $NETMASK
 
-#change network interface of default gateway
+echo "change network interface of default gateway"
 NET=`netstat -rn | grep ^default | awk '{print $6}'`
 if [ $NET != $BRIDGE ];then
-route change default $GW
+    echo "route change default $GW"
+    route change default $GW
 fi
