@@ -107,7 +107,7 @@ typedef  struct EmulatorConfigInfo {
     char host_ip[16];
 
     int spice_port;
-    char *vm_name;
+    const char *vm_name;
     const char *skin_path;
     bool gpu_accel_enable;
     const char *file_sharing_path;
@@ -154,7 +154,6 @@ void set_emul_vm_base_port(int port);
 void set_emul_ecs_port(int port);
 void set_emul_guest_ip(char *ip);
 void set_emul_host_ip(char *ip);
-void set_emul_vm_name(char *vm_name);
 void set_emul_gpu_accel(bool enable);
 void set_emul_file_sharing_path(const char *path);
 void set_emul_ram_size(const char *size);
@@ -187,7 +186,7 @@ int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
 int get_emul_serial_port(void);
-char* get_emul_vm_name(void);
+const char* get_emul_vm_name(void);
 int get_emul_spice_port(void);
 const char* get_emul_skin_path(void);
 bool get_emul_gpu_accel(void);
