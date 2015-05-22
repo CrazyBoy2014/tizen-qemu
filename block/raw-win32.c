@@ -652,7 +652,6 @@ static int hdev_open(BlockDriverState *bs, QDict *options, int flags,
     BDRVRawState *s = bs->opaque;
 #ifndef CONFIG_MARU
     int access_flags, create_flags;
-    int ret = 0;
     DWORD overlapped;
 #else
     int open_flags;
