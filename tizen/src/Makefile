@@ -144,10 +144,9 @@ install: all
 
 	cp -pP ../../qemu-img$(EXESUF) $(EMUL_DIR)/bin
 
-ifndef CONFIG_WIN32
 	cp -pP scripts/emulator.sh $(EMUL_DIR)/bin
-else
-	cp -pP scripts/emulator.bat $(EMUL_DIR)/bin
+ifdef CONFIG_WIN32
+	cp -pP scripts/emulator.cmd $(EMUL_DIR)/bin
 endif
 
 # resources and jar for skin
@@ -271,10 +270,9 @@ install_dibs: all_dibs
 
 	cp -pP ../../qemu-img$(EXESUF) $(DIBS_COMMON_DIR)/bin
 
-ifndef CONFIG_WIN32
 	cp -pP scripts/emulator.sh $(DIBS_COMMON_DIR)/bin
-else
-	cp -pP scripts/emulator.bat $(DIBS_COMMON_DIR)/bin
+ifdef CONFIG_WIN32
+	cp -pP scripts/emulator.cmd $(DIBS_COMMON_DIR)/bin
 endif
 
 # resources and jar for skin
