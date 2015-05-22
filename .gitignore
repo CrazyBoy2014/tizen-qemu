@@ -111,6 +111,7 @@ cscope.*
 tags
 TAGS
 *~
+/tests/qemu-iotests/common.env
 tizen/emulator
 tizen/src/build_info.h
 tizen/src/skin/client/src/about.properties
