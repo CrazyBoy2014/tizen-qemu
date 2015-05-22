@@ -1,3 +1,6 @@
+* 2.2.24
+- send guest IP to java skin
+== Munkyu Im <munkyu.im@samsung.com> 2015-05-22
 * 2.2.23
 - emulator: modified way to set/get skin path
 == SungMin Ha <sungmin82.ha@samsung.com> 2015-05-20
