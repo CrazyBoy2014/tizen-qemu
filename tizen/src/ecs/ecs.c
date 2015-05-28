@@ -760,6 +760,14 @@ static void* ecs_initialize(void* args) {
     return NULL;
 }
 
+bool is_ecs_running(void) {
+    if (current_ecs != NULL) {
+        return current_ecs->ecs_running;
+    }
+
+    return false;
+}
+
 static int stop_ecs(void) {
     void *ret = NULL;
 
