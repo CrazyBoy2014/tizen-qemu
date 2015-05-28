@@ -1,3 +1,6 @@
+* 2.2.25
+- changed inet_listen_opts to local listen socket from ecs
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-05-27
 * 2.2.24
 - send guest IP to java skin
 == Munkyu Im <munkyu.im@samsung.com> 2015-05-22
