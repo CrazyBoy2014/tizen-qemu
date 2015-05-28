@@ -216,27 +216,12 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     gchar * tmp_str;
 
     set_base_port();
-
-    make_vm_lock_os();
-
-    maru_device_hotplug_init();
-
-    start_ecs();
-
-    start_sdb_noti_server(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
-
-    sdb_setup();
-
     tmp_str = g_strdup_printf(" sdb_port=%d,"
             " vm_resolution=%dx%d", get_emul_vm_base_port(),
             get_emul_resolution_width(), get_emul_resolution_height());
-
     set_emul_host_ip(kernel_cmdline);
-
     http_proxy_setup(kernel_cmdline);
-
     g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
-
     g_free(tmp_str);
 }
 
@@ -280,11 +265,9 @@ const char *prepare_maru(const gchar * const kernel_cmdline)
     LOG_INFO("Prepare maru specified feature\n");
 
     g_strlcpy(maru_kernel_cmdline, kernel_cmdline, LEN_MARU_KERNEL_CMDLINE);
-
     /* Prepare basic features */
     LOG_INFO("Prepare_basic_features\n");
     prepare_basic_features(maru_kernel_cmdline);
-
     /* Prepare GL acceleration */
 #ifdef CONFIG_YAGL
     LOG_INFO("Prepare_opengl_acceleration\n");
@@ -294,6 +277,15 @@ const char *prepare_maru(const gchar * const kernel_cmdline)
     LOG_INFO("kernel command : %s\n", maru_kernel_cmdline);
 
     return maru_kernel_cmdline;
+}
+
+void prepare_maru_after_device_init(void)
+{
+    make_vm_lock_os();
+    maru_device_hotplug_init();
+    start_ecs();
+    start_sdb_noti_server(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
+    sdb_setup();
 }
 
 #if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
