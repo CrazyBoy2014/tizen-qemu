@@ -191,6 +191,8 @@ static void print_options_info(void)
         fprintf(stdout, "%s ", _skin_argv[i]);
     }
     fprintf(stdout, "\n====================================================\n");
+
+    fflush(stdout);
 }
 
 #define PROXY_BUFFER_LEN  128
