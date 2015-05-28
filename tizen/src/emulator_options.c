@@ -27,6 +27,7 @@
  */
 
 #include <string.h>
+#include <assert.h>
 #include "qemu/queue.h"
 
 #include "emulator_options.h"
@@ -172,7 +173,7 @@ static char *substitute_variables(char *src)
             if(!value) {
                 fprintf(stderr, "[%s] is not set."
                         " Please input value using commandline argument"
-                        " \"--%s\" or profile default file or envirionment"
+                        " \"--%s\" or conf file or envirionment"
                         " variable.\n", name, name);
                 value = (char *)"";
                 set_variable(name, value, false);
@@ -197,18 +198,16 @@ static char *substitute_variables(char *src)
     return str;
 }
 
-bool load_profile_default(const char * const conf, const char * const profile)
+bool load_conf(const char * const conf)
 {
     int classification = 0;
     char str[LINE_LIMIT];
     char *filename;
     FILE *file = NULL;
 
-    // if "conf" is exist, ignore "profile"
+    assert(!!conf);
     if (conf) {
         filename = g_strdup(conf);
-    } else {
-        filename = g_strdup_printf("%s/%s.conf", get_bin_path(), profile);
     }
 
     file = fopen(filename, "r");
@@ -344,7 +343,7 @@ static bool assemble_args(int *argc, char **argv,
     return true;
 }
 
-bool assemble_profile_args(int *qemu_argc, char **qemu_argv,
+bool assemble_emulator_args(int *qemu_argc, char **qemu_argv,
         int *skin_argc, char **skin_argv)
 {
     if (!assemble_args(qemu_argc, qemu_argv,

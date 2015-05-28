@@ -331,7 +331,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
     }
 #endif
 
-    gchar *profile = NULL;
     gchar *conf = NULL;
 
     int c = 0;
@@ -346,7 +345,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
     while (c != -1) {
         static struct option long_options[] = {
             {"conf",        required_argument,  0,  'c' },
-            {"profile",     required_argument,  0,  'p' },
             {"additional",  required_argument,  0,  'a' },
             {0,             0,                  0,  0   }
         };
@@ -364,10 +362,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
             set_variable("conf", optarg, true);
             conf = g_strdup(optarg);
             break;
-        case 'p':
-            set_variable("profile", optarg, true);
-            profile = g_strdup(optarg);
-            break;
         case 'a':
             // TODO: additional options should be accepted
             set_variable("additional", optarg, true);
@@ -378,21 +372,20 @@ static int emulator_main(int argc, char *argv[], char **envp)
         }
     }
 
-    if (!profile && !conf) {
-        fprintf(stderr, "Usage: %s {-c|--conf} conf_file ...\n"
-                        "       %s {-p|--profile} profile ...\n",
-                        basename(argv[0]), basename(argv[0]));
+    if (!conf) {
+        fprintf(stderr, "Usage: %s {-c|--conf} conf_file ...\n",
+                        basename(argv[0]));
 
         return -1;
     }
 
-    // load profile configurations
+    // load configurations
     _qemu_argc = 0;
     _qemu_argv[_qemu_argc++] = g_strdup(argv[0]);
 
     set_bin_path(_qemu_argv[0]);
 
-    if (!load_profile_default(conf, profile)) {
+    if (!load_conf(conf)) {
         return -1;
     }
 
@@ -417,7 +410,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     }
 
     // assemble arguments for qemu and skin
-    if (!assemble_profile_args(&_qemu_argc, _qemu_argv,
+    if (!assemble_emulator_args(&_qemu_argc, _qemu_argv,
                         &_skin_argc, _skin_argv)) {
         return -1;
     }
