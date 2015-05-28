@@ -1,3 +1,6 @@
+* 2.1.24
+- changed inet_listen_opts to local listen socket
+== Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-05-27
 * 2.1.23
 - fix ecs socket creation failure
 == Munkyu Im <munkyu.im@samsung.com> 2015-05-22
