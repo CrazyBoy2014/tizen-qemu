@@ -174,6 +174,7 @@ typedef struct nfc_msg_info {
 }nfc_msg_info;
 
 int start_ecs(void);
+bool is_ecs_running(void);
 
 ECS_Client *find_client(unsigned char id, unsigned char type);
 bool handle_protobuf_msg(ECS_Client* cli, char* data, const int len);
