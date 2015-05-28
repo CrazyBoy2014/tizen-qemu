@@ -169,6 +169,8 @@ static void print_options_info(void)
         fprintf(stdout, "%s ", _skin_argv[i]);
     }
     fprintf(stdout, "\n====================================================\n");
+
+    fflush(stdout);
 }
 
 static void http_proxy_setup(gchar * const kernel_cmdline)
