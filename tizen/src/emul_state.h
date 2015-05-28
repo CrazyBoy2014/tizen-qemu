@@ -107,7 +107,6 @@ typedef  struct EmulatorConfigInfo {
     char host_ip[16];
 
     int spice_port;
-    const char *vm_name;
     const char *skin_path;
     bool gpu_accel_enable;
     const char *file_sharing_path;
