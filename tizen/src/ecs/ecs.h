@@ -41,16 +41,10 @@
 #include "genmsg/ecs.pb-c.h"
 #include "genmsg/ecs_ids.pb-c.h"
 
-#define ECS_VERSION   "1.0"
-
-#define ECS_OPTS_NAME           "ecs"
 #define HOST_LISTEN_ADDR        "127.0.0.1"
-#define HOST_LISTEN_PORT        0
-#define EMULATOR_SERVER_NUM     10
 
 #define COMMANDS_TYPE           "type"
 #define COMMANDS_DATA           "data"
-
 
 #define COMMAND_TYPE_INJECTOR   "injector"
 #define COMMAND_TYPE_CONTROL    "control"
@@ -245,36 +239,5 @@ void set_injector_data(const char* data);
 
 /* Monitor */
 void handle_qmp_command(JSONMessageParser *parser, QList *tokens, void *opaque);
-
-static QemuOptsList qemu_ecs_opts = {
-    .name = ECS_OPTS_NAME,
-    .implied_opt_name = ECS_OPTS_NAME,
-    .head = QTAILQ_HEAD_INITIALIZER(qemu_ecs_opts.head),
-    .desc = {
-        {
-            .name = "host",
-            .type = QEMU_OPT_STRING,
-        },{
-            .name = "port",
-            .type = QEMU_OPT_STRING,
-        },{
-            .name = "localaddr",
-            .type = QEMU_OPT_STRING,
-        },{
-            .name = "localport",
-            .type = QEMU_OPT_STRING,
-        },{
-            .name = "to",
-            .type = QEMU_OPT_NUMBER,
-        },{
-            .name = "ipv4",
-            .type = QEMU_OPT_BOOL,
-        },{
-            .name = "ipv6",
-            .type = QEMU_OPT_BOOL,
-        },
-        { /* End of list */ }
-    },
-};
 
 #endif /* __ECS_H__ */

@@ -215,7 +215,6 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
 
     maru_device_hotplug_init();
 
-    qemu_add_opts(&qemu_ecs_opts);
     start_ecs();
 
     start_sdb_noti_server(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
