@@ -8,6 +8,7 @@ then
 fi
 
 TIZEN_SDK_INSTALL_PATH=`echo ${INSTALLED_PATH}`
+TIZEN_PLATFORM_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-2.4/common/emulator/etc
 if [ -z ${TIZEN_SDK_INSTALL_PATH} ]
 then
 #   echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
@@ -41,12 +42,12 @@ echo "USER=$USER" >> ${TMP_FILE}
 echo "cp ${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/tizen-kvm /etc/init.d/" >> ${TMP_FILE}
 echo "cp ${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/45-tizen-kvm.rules /lib/udev/rules.d/" >> ${TMP_FILE}
 echo "/etc/init.d/tizen-kvm start" >> ${TMP_FILE}
+echo "cp -pR ${TIZEN_PLATFORM_ETC_PATH}/emulator-ifup.sh /etc" >> $TMP_FILE
 cat << 'EOF' >> $TMP_FILE
 if [ "ubuntu" = "${OS_NAME}" ] ; then
 	update-rc.d tizen-kvm defaults
 fi
 
-cp -f ${TIZEN_SDK_INSTALL_PATH}/tools/emulator/etc/emulator-ifup.sh /etc/
 FILE=/etc/sudoers
 BACKFILE=/etc/sudoers.bak
 TMPFILE=/etc/sudoers.tmp

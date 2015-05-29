@@ -41,10 +41,10 @@ function makesysctl {
     echo "kern.sysv.shmmni=128" >> $TMP_DIR/$SYSCTL_FILE
     echo "kern.sysv.shmseg=32" >> $TMP_DIR/$SYSCTL_FILE
     echo "kern.sysv.shmall=20480" >> $TMP_DIR/$SYSCTL_FILE
-
 }
 
 function generate_tap_kext_cmd {
+	echo "cp -pR ${TIZEN_ETC_PATH}/emulator-ifup.sh  /etc/" >> $TMP_FILE
     echo "mkdir -p /Library/Extensions" >> $TMP_FILE
     echo "cp -pR ${TIZEN_ETC_PATH}/tap.kext /Library/Extensions" >> $TMP_FILE
     echo "chown -R root:wheel /Library/Extensions/tap.kext" >> $TMP_FILE
@@ -74,7 +74,6 @@ function generate_sysctl_cmd {
 
 function generate_sudoer_cmd {
 cat << 'EOF' >> $TMP_FILE
-cp -f ${TIZEN_SDK_INSTALL_PATH}/tools/emulator/etc/emulator-ifup.sh /etc/
 FILE=/etc/sudoers
 BACKFILE=/etc/sudoers.bak
 TMPFILE=/etc/sudoers.tmp
