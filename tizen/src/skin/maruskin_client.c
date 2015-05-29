@@ -139,15 +139,20 @@ static void *run_skin_client(void *arg)
     gchar const* proxy_addr;
     int proxy_addr_len = 0;
 
-    if (get_emul_http_proxy_addr() == NULL) {
+    const char *http_proxy = get_http_proxy_addr();
+    if (http_proxy == NULL) {
         proxy_addr = g_strdup_printf("%s= %s=",
                 OPT_PROXY_ADDR, OPT_PROXY_PORT);
         proxy_addr_len = (int)strlen(proxy_addr);
     } else {
-        proxy_addr = g_strdup_printf("%s=%s %s=%s",
-                OPT_PROXY_ADDR, get_emul_http_proxy_addr(),
-                OPT_PROXY_PORT, get_emul_http_proxy_port());
-        proxy_addr_len = (int)strlen(proxy_addr);
+        char **proxy = g_strsplit(http_proxy, ":", 2);
+        if (proxy[0] && proxy[1]) {
+            proxy_addr = g_strdup_printf("%s=%s %s=%s",
+                    OPT_PROXY_ADDR, proxy[0],
+                    OPT_PROXY_PORT, proxy[1]);
+            proxy_addr_len = (int)strlen(proxy_addr);
+        }
+        g_strfreev(proxy);
     }
     gchar const* tap_enabled = g_strdup_printf("%s=%s", OPT_USE_TAP, is_emul_tap_enable() ? "true" : "false");
     int tap_opt_len = (int)strlen(tap_enabled);
