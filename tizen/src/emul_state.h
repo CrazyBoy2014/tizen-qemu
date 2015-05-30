@@ -211,6 +211,7 @@ bool get_emuld_connection(void);
 bool get_sdb_connection(void);
 const char* get_drive_image_file(void);
 const char* get_http_proxy_addr(void);
+bool is_netclient_tap_attached(void);
 
 /* multi-touch */
 MultiTouchState *get_emul_multi_touch_state(void);
