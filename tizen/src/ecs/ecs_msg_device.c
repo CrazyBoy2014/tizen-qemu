@@ -404,7 +404,7 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         msgproc_device_req_sensor(ccli, msg, cmd);
     } else if (!strcmp(cmd, "Network")) {
         if (msg->action == MSG_ACT_NETBRIDGE) {
-            make_send_device_ntf(cmd, is_emul_tap_enable(), msg->action, NULL);
+            make_send_device_ntf(cmd, is_netclient_tap_attached(), msg->action, NULL);
         } else {
             LOG_SEVERE("unsupported action value: %d\n", msg->action);
         }

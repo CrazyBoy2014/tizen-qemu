@@ -154,7 +154,7 @@ static void *run_skin_client(void *arg)
         }
         g_strfreev(proxy);
     }
-    gchar const* tap_enabled = g_strdup_printf("%s=%s", OPT_USE_TAP, is_emul_tap_enable() ? "true" : "false");
+    gchar const* tap_enabled = g_strdup_printf("%s=%s", OPT_USE_TAP, is_netclient_tap_attached() ? "true" : "false");
     int tap_opt_len = (int)strlen(tap_enabled);
 
 #ifdef CONFIG_WIN32

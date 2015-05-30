@@ -502,7 +502,7 @@ void ContextMenu::slotShell()
 
     QString sdbPort = QString::number(get_device_serial_number());
     QString sdbSerialName;
-    if (is_emul_tap_enable()) {
+    if (is_netclient_tap_attached()) {
         sdbSerialName = QString(get_emul_guest_ip());
     } else {
         sdbSerialName = "emulator-" + sdbPort;

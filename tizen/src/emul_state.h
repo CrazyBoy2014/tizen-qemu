@@ -102,7 +102,6 @@ typedef  struct EmulatorConfigInfo {
     char http_proxy_addr[MAX_ADDR_LEN];
     char http_proxy_port[MAX_PORT_LEN];
 
-    bool tap_enable;
     char guest_ip[16];
     char host_ip[16];
 
@@ -162,7 +161,6 @@ void set_emulator_condition(int state);
 void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
-void set_emul_tap_enable(bool enable);
 void set_emul_hds_attached(bool attached);
 void set_emul_hds_path(const char *path);
 void set_emul_hds_guest_path(const char *path);
@@ -200,7 +198,6 @@ int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
 char* get_emul_guest_ip(void);
 char* get_emul_host_ip(void);
-bool is_emul_tap_enable(void);
 
 bool get_emul_hds_attached(void);
 char* get_emul_hds_path(void);

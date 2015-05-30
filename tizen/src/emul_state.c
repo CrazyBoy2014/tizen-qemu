@@ -179,17 +179,6 @@ bool is_emul_input_touch_enable(void)
     return _emul_info.input_touch_enable;
 }
 
-bool is_emul_tap_enable(void)
-{
-    return _emul_info.tap_enable;
-}
-
-void set_emul_tap_enable(bool enable)
-{
-    LOG_INFO("%s: %s\n", __func__, enable ? "true" : "false");
-    _emul_info.tap_enable = enable;
-}
-
 bool is_netclient_tap_attached(void)
 {
     NetClientState *ncs[MAX_QUEUE_NUM];
@@ -273,7 +262,7 @@ int get_emul_max_touch_point(void)
 void set_emul_vm_base_port(int port)
 {
     _emul_info.vm_base_port = port;
-    if (is_emul_tap_enable()) {
+    if (is_netclient_tap_attached()) {
         _emul_info.device_serial_number = 26101;
     } else {
         _emul_info.device_serial_number = port + 1;

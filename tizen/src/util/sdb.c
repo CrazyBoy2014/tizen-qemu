@@ -197,7 +197,7 @@ void set_base_port(void)
 
 void sdb_setup(void)
 {
-    if (is_emul_tap_enable()) {
+    if (is_netclient_tap_attached()) {
         return;
     }
 
