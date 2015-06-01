@@ -6,7 +6,8 @@ SYSCTL_FILE=sysctl.conf
 TMP_DIR=~/.installmanager
 COCOASUDO_PATH=$TIZEN_SDK_INSTALL_PATH/tools/emulator/bin
 TIZEN_BIN_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-2.4/common/emulator/bin
-TIZEN_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-2.4/common/emulator/etc
+TIZEN_PLATFORM_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-2.4/common/emulator/etc
+TIZEN_TOOL_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/tools/emulator/etc
 TMP_FILE=$TMP_DIR/emulator-install.sh
 NEW_SHMMAXSIZE=83886080
 if [ -z $TIZEN_SDK_INSTALL_PATH ]
@@ -44,9 +45,9 @@ function makesysctl {
 }
 
 function generate_tap_kext_cmd {
-	echo "cp -pR ${TIZEN_ETC_PATH}/emulator-ifup.sh  /etc/" >> $TMP_FILE
+	echo "cp -pR ${TIZEN_PLATFORM_ETC_PATH}/emulator-ifup.sh  /etc/" >> $TMP_FILE
     echo "mkdir -p /Library/Extensions" >> $TMP_FILE
-    echo "cp -pR ${TIZEN_ETC_PATH}/tap.kext /Library/Extensions" >> $TMP_FILE
+    echo "cp -pR ${TIZEN_TOOL_ETC_PATH}/tap.kext /Library/Extensions" >> $TMP_FILE
     echo "chown -R root:wheel /Library/Extensions/tap.kext" >> $TMP_FILE
     echo "mkdir -p /Library/LaunchDaemons" >> $TMP_FILE
     echo "cp /Library/Extensions/tap.kext/Contents/net.sf.tuntaposx.tap.plist /Library/LaunchDaemons" >> $TMP_FILE
