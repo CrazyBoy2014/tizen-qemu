@@ -1,3 +1,6 @@
+* 2.1.25
+- remove some delays when rotary rotating
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-06-01
 * 2.1.24
 - changed inet_listen_opts to local listen socket
 == Jinhyung Choi <jinhyung2.choi@samsung.com> 2015-05-27
