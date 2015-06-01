@@ -297,8 +297,8 @@ public class SkinUtil {
 		}
 
 		ImageData imageData = image.getImageData();
-		int width = imageData.width;
-		int height = imageData.height;
+		final int width = imageData.width;
+		final int height = imageData.height;
 
 		Region region = new Region();
 		region.add(new Rectangle(0, 0, width, height));
@@ -323,8 +323,8 @@ public class SkinUtil {
 		}
 
 		ImageData imageData = image.getImageData();
-		int right = left + width;
-		int bottom = top + height;
+		final int right = left + width;
+		final int bottom = top + height;
 
 		Region region = shell.getRegion();
 		if (region == null) {
@@ -376,13 +376,13 @@ public class SkinUtil {
 			return null;
 		}
 
-		ImageData imageDataSrc = imageOrigin.getImageData();
+		final ImageData imageDataSrc = imageOrigin.getImageData();
 		ImageData imageDataDst = (ImageData) imageDataSrc.clone();
 
 		float convertedScale = convertScale(scale);
 
-		int width = (int) (imageDataSrc.width * convertedScale);
-		int height = (int) (imageDataSrc.height * convertedScale);
+		final int width = (int) (imageDataSrc.width * convertedScale);
+		final int height = (int) (imageDataSrc.height * convertedScale);
 		imageDataDst = imageDataDst.scaledTo(width, height);
 
 		return new Image(display, imageDataDst);

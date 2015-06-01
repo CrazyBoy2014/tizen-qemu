@@ -179,7 +179,7 @@ public class ProfileSpecificSkinComposer implements ISkinComposer {
 	}
 
 	@Override
-	public void arrangeSkin(int scale, short rotationId) {
+	public void arrangeSkin(final int scale, final short rotationId) {
 		//TODO: eject the calculation from UI thread
 
 		/* calculate display bounds */

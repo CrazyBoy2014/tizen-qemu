@@ -38,7 +38,7 @@ public interface ISkinComposer {
 	public abstract void composeInternal(DisplayCanvas DisplayCanvas,
 			int x, int y, int scale, short rotationId);
 
-	public abstract void arrangeSkin(int scale, short rotationId);
+	public abstract void arrangeSkin(final int scale, final short rotationId);
 	public abstract void updateSkin();
 
 	public abstract Rectangle adjustDisplayGeometry(

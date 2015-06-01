@@ -92,24 +92,19 @@ public class Rotary extends Canvas {
 	public void arrange(final int scale, final short rotationId) {
 		logger.info("scale : " + scale + ", rotate : " + rotationId);
 
-		parent.getDisplay().syncExec(new Runnable() {
-			@Override
-			public void run() {
-				if (image != null) {
-					image.dispose();
-					image = null;
-				}
+		if (image != null) {
+			image.dispose();
+			image = null;
+		}
 
-				Image imageRotary = imageRegistry.getSkinImage(
-						rotationId, SkinImageType.DISPLAY_ROTARY_IMAGE);
-				if (imageRotary != null) {
-					image = SkinUtil.createScaledImage(
-							parent.getDisplay(), imageRotary, rotationId, scale);
-				}
+		final Image imageRotary = imageRegistry.getSkinImage(
+				rotationId, SkinImageType.DISPLAY_ROTARY_IMAGE);
+		if (imageRotary != null) {
+			image = SkinUtil.createScaledImage(
+					parent.getDisplay(), imageRotary, rotationId, scale);
+		}
 
-				redraw();
-			}
-		});
+		redraw();
 	}
 
 	private void addListeners() {

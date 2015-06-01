@@ -54,23 +54,23 @@ public class ProfileRotarySkinComposer extends ProfileSpecificSkinComposer {
 	}
 
 	@Override
-	public void arrangeSkin(int scale, short rotationId) {
+	public void arrangeSkin(final int scale, final short rotationId) {
 		super.arrangeSkin(scale, rotationId);
-
-		rotary.arrange(scale, rotationId);
 
 		shell.getDisplay().syncExec(new Runnable() {
 			@Override
 			public void run() {
 				logger.info("arrange a rotary");
 
-				Image rotaryImage = rotary.getImage();
+				rotary.arrange(scale, rotationId);
+
+				final Image rotaryImage = rotary.getImage();
 				if (rotaryImage != null) {
 					final int rotaryW = rotaryImage.getImageData().width;
 					final int rotaryH = rotaryImage.getImageData().height;
 
 					/* calculate rotary bounds */
-					Rectangle displayBounds = currentState.getDisplayBounds();
+					final Rectangle displayBounds = currentState.getDisplayBounds();
 					final int offsetX = (rotaryW - displayBounds.width) / 2;
 					final int offsetY = (rotaryH - displayBounds.height) / 2;
 					rotary.setBounds(
@@ -82,7 +82,6 @@ public class ProfileRotarySkinComposer extends ProfileSpecificSkinComposer {
 					Region displayRegion = displayCanvas.getRegion();
 					displayRegion.translate(offsetX, offsetY);
 					rotaryRegion.subtract(displayRegion);
-					displayRegion.translate(-offsetX, -offsetY);
 
 					rotary.setRegion(rotaryRegion);
 				} else {
