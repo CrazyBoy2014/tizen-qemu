@@ -790,6 +790,11 @@ bool send_injector_ntf(const char* data, const int len)
 
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
+    if (!is_ecs_running()) {
+        LOG_SEVERE("ECS is not running.\n");
+        return false;
+    }
+
     if (injector_req_handle(cat, action, ijdata)) {
         return true;
     }
