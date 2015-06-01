@@ -54,7 +54,6 @@ import org.tizen.emulator.skin.config.EmulatorConfig;
 import org.tizen.emulator.skin.config.EmulatorConfig.SkinPropertiesConstants;
 import org.tizen.emulator.skin.custom.ColorTag;
 import org.tizen.emulator.skin.custom.CustomButton;
-import org.tizen.emulator.skin.custom.CustomProgressBar;
 import org.tizen.emulator.skin.custom.SkinWindow;
 import org.tizen.emulator.skin.dbi.KeyMapType;
 import org.tizen.emulator.skin.image.GeneralSkinImageRegistry;
@@ -162,8 +161,8 @@ public class GeneralPurposeSkinComposer implements ISkinComposer {
 		pairTag.setVisible(false);
 
 		/* create a progress bar for booting status */
-		skin.bootingProgress = new CustomProgressBar(skin, SWT.NONE, true);
-		skin.bootingProgress.setBackground(backgroundColor);
+		/* skin.bootingProgress = new CustomProgressBar(skin, SWT.NONE, true);
+		skin.bootingProgress.setBackground(backgroundColor); */
 
 		arrangeSkin(scale, rotationId);
 
@@ -256,10 +255,10 @@ public class GeneralPurposeSkinComposer implements ISkinComposer {
 		}
 
 		/* arrange the progress bar */
-		if (skin.bootingProgress != null) {
+		/* if (skin.bootingProgress != null) {
 			skin.bootingProgress.setBounds(displayBounds.x,
 					displayBounds.y + displayBounds.height + 1, displayBounds.width, 2);
-		}
+		} */
 
 		/* set window size */
 		if (currentState.getCurrentImage() != null) {
