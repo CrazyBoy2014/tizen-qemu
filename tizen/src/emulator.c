@@ -225,41 +225,6 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     g_free(tmp_str);
 }
 
-#ifdef CONFIG_YAGL
-static void prepare_opengl_acceleration(gchar * const kernel_cmdline)
-{
-    int capability_check_gl = 0;
-    bool enable_yagl = yagl_enabled();
-
-    if (enable_yagl) {
-        capability_check_gl = check_gl();
-
-        if (capability_check_gl == 1) {
-            enable_yagl = 0;
-            LOG_WARNING("GL acceleration was disabled "
-                        "due to the fail of GL check!\n");
-#ifndef CONFIG_LINUX
-        }
-#else
-        } else if (capability_check_gl == 2) {
-            LOG_WARNING("You are using invalid graphic card driver for "
-                 "the emulator.\nIt can cause serious problems.\n"
-                 "You have to use the lastest vendor-provided "
-                 "graphic card driver.\n\nFor more information, "
-                 "see under ubuntu driver help page.\n"
-                 "https://help.ubuntu.com/community/BinaryDriverHowto/\n");
-        }
-#endif
-    }
-
-    gchar * const tmp_str = g_strdup_printf(" yagl=%d", enable_yagl);
-
-    g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
-
-    g_free(tmp_str);
-}
-#endif
-
 const char *prepare_maru(const gchar * const kernel_cmdline)
 {
     LOG_INFO("Prepare maru specified feature\n");
@@ -268,11 +233,6 @@ const char *prepare_maru(const gchar * const kernel_cmdline)
     /* Prepare basic features */
     LOG_INFO("Prepare_basic_features\n");
     prepare_basic_features(maru_kernel_cmdline);
-    /* Prepare GL acceleration */
-#ifdef CONFIG_YAGL
-    LOG_INFO("Prepare_opengl_acceleration\n");
-    prepare_opengl_acceleration(maru_kernel_cmdline);
-#endif
 
     LOG_INFO("kernel command : %s\n", maru_kernel_cmdline);
 
