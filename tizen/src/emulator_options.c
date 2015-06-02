@@ -206,9 +206,7 @@ bool load_conf(const char * const conf)
     FILE *file = NULL;
 
     assert(!!conf);
-    if (conf) {
-        filename = g_strdup(conf);
-    }
+    filename = g_strdup(conf);
 
     file = fopen(filename, "r");
     if (!file) {
