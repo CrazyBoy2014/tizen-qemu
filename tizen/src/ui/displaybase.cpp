@@ -31,6 +31,9 @@
 #include "displaybase.h"
 #include "mainwindow.h"
 
+#define BLANK_GUIDE_IMAGE_PATH "../images/"
+#define BLANK_GUIDE_IMAGE_NAME "blank-guide.png"
+
 uint32_t qt5_window_width = 0;
 uint32_t qt5_window_height = 0;
 int qt5_window_angle = 0;
@@ -43,12 +46,70 @@ DisplayBase::DisplayBase(DisplayType *displayForm, qreal scaleFactor,
     this->rotateAngle = displayForm->getAngle();
     this->scaleFactor = scaleFactor;
     this->isDragging = false;
+    this->gImgState = false;
 
     this->tsHelper = new TouchScreenHelper(this);
+    this->gImg = new QImage();
+    this->gPxmImg = new QPixmap();
+
+    loadGuideImg();
+
     MainWindow *win = (MainWindow *)widget->parentWidget();
     win->getSkinView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
 
     updateGeometry();
+}
+
+void DisplayBase::loadGuideImg()
+{
+    QString guide_img_path(BLANK_GUIDE_IMAGE_PATH);
+    guide_img_path.append(BLANK_GUIDE_IMAGE_NAME);
+
+    bool ret = gImg->load(guide_img_path);
+    if (ret == false) {
+        qDebug() << guide_img_path << ": No such file";
+        isGimgReady = false;
+    } else {
+        isGimgReady = true;
+    }
+}
+
+void DisplayBase::startGuideImg()
+{
+    MainWindow *win = (MainWindow *)widget->parentWidget();
+    int rWidth = rect.width() * scaleFactor;
+    int rHeight = rect.height() * scaleFactor;
+    int x = rect.x() * scaleFactor;
+    int y = rect.y() * scaleFactor;
+
+    gLabel = new QLabel(win);
+    gLabel->setAttribute(Qt::WA_DeleteOnClose);
+
+    *gPxmImg = QPixmap::fromImage(*gImg);
+    *gPxmImg = gPxmImg->scaled(rWidth, rHeight, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+
+    gLabel->setPixmap(*gPxmImg);
+    gLabel->setGeometry(x, y, rWidth, rHeight);
+    gLabel->setAlignment(Qt::AlignCenter);
+    gLabel->show();
+
+    gImgState = true;
+}
+
+void DisplayBase::stopGuideImg()
+{
+    gLabel->close();
+    gImgState = false;
+}
+
+bool DisplayBase::getIsGimgReady()
+{
+    return isGimgReady;
+}
+
+bool DisplayBase::getGimgState()
+{
+    return gImgState;
 }
 
 void DisplayBase::switchForm(DisplayType *displayForm)

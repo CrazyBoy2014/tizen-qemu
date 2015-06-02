@@ -32,6 +32,9 @@
 #define DISPLAYBASE_H
 
 #include <QWidget>
+#include <QLabel>
+#include <QImage>
+#include <QPixmap>
 
 #include "layout/displaytype.h"
 #include "input/touchscreenhelper.h"
@@ -43,6 +46,11 @@ void qt5_graphic_hw_invalidate(void);
 class DisplayBase
 {
 public:
+    void loadGuideImg();
+    void startGuideImg();
+    void stopGuideImg();
+    bool getIsGimgReady();
+    bool getGimgState();
     void switchForm(DisplayType *displayForm);
     void scaleForm(qreal scaleFactor);
     void update();
@@ -69,11 +77,16 @@ protected:
     bool isDragging;
 
 private:
+    QLabel *gLabel;
+    QPixmap *gPxmImg;
+    QImage *gImg;
     QWidget *widget;
     TouchScreenHelper *tsHelper;
 
     QRect rect;
     QPixmap maskImage;
+    bool isGimgReady;
+    bool gImgState;
 };
 
 #endif
