@@ -675,9 +675,14 @@ void ContextMenu::slotControlPanel()
 #endif
     QString httpProxyAddr;
     QString httpProxyPort;
-    if (get_emul_http_proxy_addr()) {
-        httpProxyAddr = "-Dhttp.proxyHost=" + QString(get_emul_http_proxy_addr());
-        httpProxyPort = "-Dhttp.proxyPort=" + QString(get_emul_http_proxy_port());
+    const char *http_proxy_addr = get_http_proxy_addr();
+    if (http_proxy_addr) {
+        char **proxy = g_strsplit(http_proxy_addr, ":", 2);
+        if (proxy[0] && proxy[1]) {
+            httpProxyAddr = "-Dhttp.proxyHost=" + QString(proxy[0]);
+            httpProxyPort = "-Dhttp.proxyPort=" + QString(proxy[1]);
+        }
+        g_strfreev(proxy);
     }
 
     if (httpProxyAddr != NULL && httpProxyPort != NULL) {

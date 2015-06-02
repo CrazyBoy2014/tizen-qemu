@@ -163,8 +163,6 @@ void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
 void set_emul_tap_enable(bool enable);
-void set_emul_http_proxy_addr(char *addr);
-void set_emul_http_proxy_port(char *port);
 void set_emul_hds_attached(bool attached);
 void set_emul_hds_path(const char *path);
 void set_emul_hds_guest_path(const char *path);
@@ -203,16 +201,16 @@ int get_emul_num_lock_state(void);
 char* get_emul_guest_ip(void);
 char* get_emul_host_ip(void);
 bool is_emul_tap_enable(void);
-char* get_emul_http_proxy_addr(void);
-char* get_emul_http_proxy_port(void);
 
 bool get_emul_hds_attached(void);
 char* get_emul_hds_path(void);
 char* get_emul_hds_guest_path(void);
 char* get_emul_profile(void);
+
 bool get_emuld_connection(void);
 bool get_sdb_connection(void);
 const char* get_drive_image_file(void);
+const char* get_http_proxy_addr(void);
 
 /* multi-touch */
 MultiTouchState *get_emul_multi_touch_state(void);

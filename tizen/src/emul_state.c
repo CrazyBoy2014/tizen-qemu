@@ -32,6 +32,7 @@
 #include "emul_state.h"
 
 #include <libgen.h>
+#include "sysemu/sysemu.h"
 #include "emulator_common.h"
 
 #if defined(CONFIG_LINUX)
@@ -429,7 +430,7 @@ const char* get_drive_image_file(void)
     BlockBackend *bb = blk_by_name("drive");
     if (bb) {
         BlockDriverState *bs = blk_bs(bb);
-        set_variable("drive_image_file", bs->filename, true);
+        set_variable("drive_image_file", bs->filename, false);
 
         return bs->filename;
     }
@@ -459,32 +460,34 @@ const char* get_emul_vm_name(void)
 }
 
 /* http proxy */
-void set_emul_http_proxy_addr(char *addr)
+const char* get_http_proxy_addr(void)
 {
-    strncpy(_emul_info.http_proxy_addr, addr, sizeof(_emul_info.http_proxy_addr));
-}
-
-char* get_emul_http_proxy_addr(void)
-{
-    if (strlen(_emul_info.http_proxy_addr) > 0) {
-        return _emul_info.http_proxy_addr;
-    } else {
-        return NULL;
+    const char *http_proxy_addr = get_variable("http_proxy_addr");
+    if (http_proxy_addr) {
+        return http_proxy_addr;
     }
-}
 
-void set_emul_http_proxy_port(char *port)
-{
-    strncpy(_emul_info.http_proxy_port, port, sizeof(_emul_info.http_proxy_port));
-}
+    const char *kernel_cmdline = qemu_opt_get(qemu_get_machine_opts(), "append");
 
-char* get_emul_http_proxy_port(void)
-{
-    if (strlen(_emul_info.http_proxy_port) > 0) {
-        return _emul_info.http_proxy_port;
-    } else {
-        return NULL;
+    // kernel cmdline always contains proxy information
+    char *buf = g_strstr_len(kernel_cmdline, -1, HTTP_PROXY_PREFIX);
+    if (buf) {
+        char **token = g_strsplit_set(buf, "= ", 3);
+        if (token[0] && token[1] && g_strcmp0(token[1], "")) {
+            LOG_INFO("HTTP proxy address : %s\n", token[1]);
+            set_variable("http_proxy_addr", token[1], false);
+            g_strfreev(token);
+
+            http_proxy_addr = get_variable("http_proxy_addr");
+
+            return http_proxy_addr;
+        }
+        g_strfreev(token);
     }
+
+    LOG_INFO("HTTP proxy address is not set.\n");
+
+    return NULL;
 }
 
 void set_emul_hds_attached(bool attached)
