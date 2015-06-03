@@ -38,6 +38,8 @@
 #include "emulator.h"
 #include "emul_state.h"
 #include "maru_device_hotplug.h"
+#include "ecs/ecs.h"
+#include "hds.h"
 
 #define HOST_KEYBOARD_DRIVER        "virtio-keyboard-pci"
 #define HOST_KEYBOARD_DEFAULT_ID    "HOSTKBD0"
@@ -156,22 +158,32 @@ static bool do_sdcard_detach(void) {
     return true;
 }
 
-static bool do_hds_attach(const char * const file)
+static bool do_hds_attach(const char * const id)
 {
     QemuOpts *fsdev;
     int ret;
     QDict *qdict;
+    char* host;
+    int len = 0;
+    char* guest = NULL;
+    char emuld_data [OUT_BUF_SIZE];
 
     fsdev = qemu_opts_create(qemu_find_opts("fsdev"),
-                             FS_MOUNT_TAG, 0, NULL);
+                             id, 0, NULL);
     if (!fsdev) {
         return false;
     }
 
-    LOG_INFO("do_hds_attach - data: %s\n", file);
+    LOG_INFO("do_hds_attach - id: %s\n", id);
+
+    host = get_host_path_by_id((char*)id);
+    if (host == NULL) {
+        LOG_SEVERE("host path is null\n");
+        return false;
+    }
 
     qemu_opt_set(fsdev, "fsdriver", "local");
-    qemu_opt_set(fsdev, "path", file);
+    qemu_opt_set(fsdev, "path", host);
     qemu_opt_set(fsdev, "security_model", "none");
 
     ret = qemu_fsdev_add(fsdev);
@@ -181,26 +193,40 @@ static bool do_hds_attach(const char * const file)
 
     qdict = qdict_new();
     qdict_put(qdict, "driver", qstring_from_str("virtio-9p-pci"));
-    qdict_put(qdict, "fsdev", qstring_from_str(FS_MOUNT_TAG));
-    qdict_put(qdict, "mount_tag", qstring_from_str(FS_MOUNT_TAG));
-    qdict_put(qdict, "id", qstring_from_str(FS_MOUNT_TAG));
+    qdict_put(qdict, "fsdev", qstring_from_str(id));
+    qdict_put(qdict, "mount_tag", qstring_from_str(id));
+    qdict_put(qdict, "id", qstring_from_str(id));
 
     if (do_device_add(default_mon, qdict, NULL)) {
         QDECREF(qdict);
         return false;
     }
 
+    set_hds_attached(id, true);
+
     QDECREF(qdict);
+
+    // send mount message to emuld
+
+    guest = get_guest_path_by_id((char*)id);
+    if (guest == NULL) {
+        LOG_SEVERE("guest path is null\n");
+        return false;
+    }
+
+    len = snprintf(emuld_data, sizeof(emuld_data), "%s\n%s\n", id, guest);
+    LOG_INFO("send emuld to mount: %s", emuld_data);
+    send_msg_to_guest(MSG_TYPE_HDS, MSG_GROUP_HDS, HDS_ACTION_MOUNT, emuld_data, len + 1);
 
     return true;
 }
 
-static bool do_hds_detach(void)
+static bool do_hds_detach(const char * const id)
 {
     QDict *qdict = qdict_new();
-    qemu_fsdev_remove(FS_MOUNT_TAG);
+    qemu_fsdev_remove(id);
 
-    qdict_put(qdict, "id", qstring_from_str(FS_MOUNT_TAG));
+    qdict_put(qdict, "id", qstring_from_str(id));
 
     if (qmp_marshal_input_device_del(cur_mon, qdict, NULL)) {
         QDECREF(qdict);
@@ -209,9 +235,7 @@ static bool do_hds_detach(void)
 
     QDECREF(qdict);
 
-    set_emul_hds_attached(false);
-    set_emul_hds_path(NULL);
-    set_emul_hds_guest_path(NULL);
+    remove_hds_list(id);
 
     return true;
 }
@@ -248,7 +272,7 @@ static void device_hotplug_handler(EventNotifier *e)
         do_hds_attach(state->opaque);
         break;
     case DETACH_HDS:
-        do_hds_detach();
+        do_hds_detach(state->opaque);
         break;
     default:
         break;
@@ -287,10 +311,5 @@ bool is_host_keyboard_attached(void)
 bool is_sdcard_attached(void)
 {
     return state->sdcard_attached;
-}
-
-bool is_hds_attached(void)
-{
-    return get_emul_hds_attached();
 }
 

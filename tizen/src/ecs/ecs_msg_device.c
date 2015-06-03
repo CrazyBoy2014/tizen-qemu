@@ -41,6 +41,7 @@
 #include "skin/maruskin_server.h"
 
 #include "util/maru_device_hotplug.h"
+#include "util/hds.h"
 #include "emul_state.h"
 #include "ecs.h"
 #include "debug_ch.h"
@@ -321,6 +322,7 @@ static void msgproc_device_req_nfc(ECS_Client* ccli, ECS__DeviceReq* msg)
 
 static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char * cmd)
 {
+    int len = 0;
     char* data = NULL;
     char token[] = "\n";
     type_group group = (type_group) (msg->group & 0xff);
@@ -334,20 +336,10 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
 
     LOG_INFO("hds group: %d, action : %d\n", group, action);
     if (group == MSG_GROUP_STATUS) {
-        char hds_data_send[PATH_MAX + 3];
-        if (is_hds_attached()) {
-            char* guest_path = get_emul_hds_guest_path();
-            if (strlen(guest_path) == 0) {
-                set_emul_hds_guest_path("/mnt/host");
-                guest_path = get_emul_hds_guest_path();
-            }
-            sprintf(hds_data_send, "1, %s, %s", get_emul_hds_path(), guest_path);
-        } else {
-            sprintf(hds_data_send, "0, ");
-        }
-        make_send_device_ntf(cmd, group, 99, hds_data_send);
+        data = get_hds_lists();
+        LOG_INFO("hds status: %s\n", data);
+        make_send_device_ntf(cmd, group, 99, data);
     } else if (group == MSG_GROUP_HDS && action == HDS_ACTION_MOUNT) {
-        LOG_INFO("try attach with is_hds_attached : %d\n", is_hds_attached());
         char *host = strtok(data, token);
         if (host == NULL) {
             make_send_device_ntf(cmd, group, 2, NULL);
@@ -359,25 +351,25 @@ static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char *
             goto hds_free;
         }
 
-        if (!is_hds_attached()) {
-            LOG_INFO("do attach host: %s\n", host);
-            do_hotplug(ATTACH_HDS, host, strlen(host) + 1);
-            LOG_INFO("send emuld to mount: %s, %d.\n", guest, strlen(guest));
-            set_emul_hds_guest_path(guest);
-            send_msg_to_guest(cmd, group, action, guest, strlen(guest) + 1);
+        char* hds_id = new_hds_list(host, guest);
+        if (hds_id != NULL) {
+            LOG_INFO("do attach tag: %s, host: %s, guest: %s\n", hds_id, host, guest);
+            do_hotplug(ATTACH_HDS, hds_id, strlen(hds_id) + 1);
         } else {
             make_send_device_ntf(cmd, group, 2, NULL);
         }
     } else if (group == MSG_GROUP_HDS && action == HDS_ACTION_UMOUNT) {
-        LOG_INFO("try detach with is_hds_attached : %d\n", is_hds_attached());
-        if (is_hds_attached()) {
-            char* guest_path = get_emul_hds_guest_path();
+        LOG_INFO("try detach with is_hds_attached : %s, %d\n", data, is_hds_attached(data));
+        if (is_hds_attached(data)) {
+            char emuld_data [OUT_BUF_SIZE];
+            char* guest_path = get_guest_path_by_id(data);
             if (strlen(guest_path) == 0) {
-                set_emul_hds_guest_path("/mnt/host");
-                guest_path = get_emul_hds_guest_path();
+                LOG_SEVERE("hds guest path is empty.\n");
+                return;
             }
-            LOG_INFO("send emuld to umount.%s\n", guest_path);
-            send_msg_to_guest(cmd, group, action, guest_path, strlen(guest_path) + 1);
+            len = snprintf(emuld_data, sizeof(emuld_data), "%s\n%s\n", data, guest_path);
+            LOG_INFO("send emuld to umount.%s\n", emuld_data);
+            send_msg_to_guest(cmd, group, action, emuld_data, len + 1);
         } else {
             LOG_INFO("hds is not attached. do not try detach it.\n");
             make_send_device_ntf(cmd, group, 4, NULL);

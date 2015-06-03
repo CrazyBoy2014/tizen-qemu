@@ -34,4 +34,7 @@ obj-y += new_debug_ch.o
 # extra packages installation
 obj-y += extra_pkgs_install.o
 
+# multi host directory sharing support utility
+obj-y += hds.o
+
 $(obj)/osutil.o: QEMU_CFLAGS += $(CURL_CFLAGS)
