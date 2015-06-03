@@ -312,6 +312,7 @@ static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
 
     INFO("initialize touchscreen device : %d\n", ts->max_finger);
 
+    set_emul_max_touch_point(ts->max_finger);
     virtio_init(vdev, DEVICE_NAME, VIRTIO_ID_TOUCHSCREEN, 4);
     /*if (ts == NULL) {
         ERR("failed to initialize the touchscreen device\n");
@@ -343,6 +344,8 @@ static void virtio_touchscreen_device_unrealize(DeviceState *dev, Error **errp)
 }
 
 static Property virtio_touchscreen_properties[] = {
+    DEFINE_PROP_UINT32(TOUCHSCREEN_OPTION_NAME,
+        VirtIOTouchscreen, max_finger, DEFAULT_MAX_FINGER),
     DEFINE_PROP_END_OF_LIST(),
 };
 

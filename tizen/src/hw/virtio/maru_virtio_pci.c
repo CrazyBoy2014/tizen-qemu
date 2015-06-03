@@ -174,7 +174,7 @@ struct VirtIOVModemPCI {
 
 static Property virtio_touchscreen_pci_properties[] = {
     DEFINE_PROP_UINT32(TOUCHSCREEN_OPTION_NAME,
-        VirtIOTouchscreenPCI,vdev.max_finger, DEFAULT_MAX_FINGER),
+        VirtIOTouchscreenPCI, vdev.max_finger, DEFAULT_MAX_FINGER),
     DEFINE_PROP_END_OF_LIST(),
 };
 
