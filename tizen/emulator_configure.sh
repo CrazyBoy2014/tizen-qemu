@@ -224,6 +224,7 @@ exec ./configure \
  --audio-drv-list=winwave \
  --enable-hax \
  --disable-vnc \
+ --enable-qt \
  $CONFIGURE_APPEND \
 ;;
 Darwin*)
@@ -244,6 +245,7 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
  --disable-vnc \
  --disable-cocoa \
  --disable-sdl \
+ --enable-qt \
  $CONFIGURE_APPEND \
 
 # --extra-ldflags="-Xlinker -export_dynamic" \
