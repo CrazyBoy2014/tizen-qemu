@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<KeyWindowUI xmlns="http://www.tizen.org/emulator/skin/keywindow/dbi" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<dbi_version>2.3</dbi_version>
+	<imageList>
+		<mainImage>smart_general_nml.png</mainImage>
+		<keyPressedImage>smart_general_pushed.png</keyPressedImage>
+	</imageList>
+	<keyMapList>
+		<keyMap>
+			<region left="88" top="32" width="23" height="23"/>
+			<eventInfo>
+				<keyCode>116</keyCode>
+				<keyName>KEY_POWER</keyName>
+			</eventInfo>
+			<tooltip>Power</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="50" top="66" width="23" height="23"/>
+			<eventInfo>
+				<keyCode>217</keyCode>
+				<keyName>KEY_SEARCH</keyName>
+			</eventInfo>
+			<tooltip>Search</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="88" top="66" width="23" height="23"/>
+			<eventInfo>
+				<keyCode>140</keyCode>
+				<keyName>KEY_KEYPAD</keyName>
+			</eventInfo>
+			<tooltip>KeyPad</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="124" top="66" width="23" height="23"/>
+			<eventInfo>
+				<keyCode>64</keyCode>
+				<keyName>KEY_SOURCE</keyName>
+			</eventInfo>
+			<tooltip>Source</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="42" top="101" width="31" height="31"/>
+			<eventInfo>
+				<keyCode>68</keyCode>
+				<keyName>KEY_VOLUP</keyName>
+			</eventInfo>
+			<tooltip>VOL+</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="42" top="140" width="30" height="30"/>
+			<eventInfo>
+				<keyCode>67</keyCode>
+				<keyName>KEY_VOLDOWN</keyName>
+			</eventInfo>
+			<tooltip>VOL-</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="88" top="110" width="24" height="24"/>
+			<eventInfo>
+				<keyCode>216</keyCode>
+				<keyName>KEY_BT_VOICE</keyName>
+			</eventInfo>
+			<tooltip>Voice</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="127" top="101" width="31" height="31"/>
+			<eventInfo>
+				<keyCode>88</keyCode>
+				<keyName>KEY_CHUP</keyName>
+			</eventInfo>
+			<tooltip>CH+</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="127" top="140" width="30" height="30"/>
+			<eventInfo>
+				<keyCode>87</keyCode>
+				<keyName>KEY_CHDOWN</keyName>
+			</eventInfo>
+			<tooltip>CH-</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="76" top="153" width="48" height="20"/>
+			<eventInfo>
+				<keyCode>103</keyCode>
+				<keyName>KEY_UP</keyName>
+			</eventInfo>
+			<tooltip>Up</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="39" top="177" width="20" height="40"/>
+			<eventInfo>
+				<keyCode>105</keyCode>
+				<keyName>KEY_LEFT</keyName>
+			</eventInfo>
+			<tooltip>Left</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="140" top="177" width="20" height="40"/>
+			<eventInfo>
+				<keyCode>106</keyCode>
+				<keyName>KEY_RIGHT</keyName>
+			</eventInfo>
+			<tooltip>Right</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="76" top="220" width="48" height="20"/>
+			<eventInfo>
+				<keyCode>108</keyCode>
+				<keyName>KEY_DOWN</keyName>
+			</eventInfo>
+			<tooltip>Down</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="61" top="175" width="78" height="45"/>
+			<eventInfo>
+				<keyCode>28</keyCode>
+				<keyName>KEY_OK</keyName>
+			</eventInfo>
+			<tooltip>Ok</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="35" top="246" width="23" height="23"/>
+			<eventInfo>
+				<keyCode>-999</keyCode>
+				<keyName>KEY_RETURN</keyName>
+			</eventInfo>
+			<tooltip>Back</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="87" top="245" width="26" height="31"/>
+			<eventInfo>
+				<keyCode>63</keyCode>
+				<keyName>KEY_HOME</keyName>
+			</eventInfo>
+			<tooltip>SmartHome</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="139" top="246" width="25" height="23"/>
+			<eventInfo>
+				<keyCode>130</keyCode>
+				<keyName>KEY_GUIDE</keyName>
+			</eventInfo>
+			<tooltip>Guide</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="37" top="291" width="28" height="9"/>
+			<eventInfo>
+				<keyCode>168</keyCode>
+				<keyName>KEY_REWIND</keyName>
+			</eventInfo>
+			<tooltip>Rewind</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="68" top="291" width="28" height="9"/>
+			<eventInfo>
+				<keyCode>244</keyCode>
+				<keyName>KEY_PLAYPAUSE</keyName>
+			</eventInfo>
+			<tooltip>Play/Pause</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="102" top="291" width="28" height="9"/>
+			<eventInfo>
+				<keyCode>208</keyCode>
+				<keyName>KEY_FF</keyName>
+			</eventInfo>
+			<tooltip>FF</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="134" top="291" width="28" height="9"/>
+			<eventInfo>
+				<keyCode>245</keyCode>
+				<keyName>KEY_EXTRA</keyName>
+			</eventInfo>
+			<tooltip>Extra</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="43" top="321" width="27" height="9"/>
+			<eventInfo>
+				<keyCode>59</keyCode>
+				<keyName>KEY_RED</keyName>
+			</eventInfo>
+			<tooltip>A</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="71" top="321" width="27" height="9"/>
+			<eventInfo>
+				<keyCode>60</keyCode>
+				<keyName>KEY_GREEN</keyName>
+			</eventInfo>
+			<tooltip>B</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="101" top="321" width="27" height="9"/>
+			<eventInfo>
+				<keyCode>-999</keyCode>
+				<keyName>KEY_YELLOW</keyName>
+			</eventInfo>
+			<tooltip>C</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="129" top="321" width="27" height="9"/>
+			<eventInfo>
+				<keyCode>-999</keyCode>
+				<keyName>KEY_CYAN</keyName>
+			</eventInfo>
+			<tooltip>D</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="67" top="348" width="28" height="9"/>
+			<eventInfo>
+				<keyCode>220</keyCode>
+				<keyName>KEY_SOCCER_MODE</keyName>
+			</eventInfo>
+			<tooltip>SoccerMode</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="104" top="348" width="28" height="9"/>
+			<eventInfo>
+				<keyCode>202</keyCode>
+				<keyName>KEY_M_SCREEN</keyName>
+			</eventInfo>
+			<tooltip>M.Screen</tooltip>
+		</keyMap>
+		<keyMap>
+			<region left="12" top="116" width="10" height="34"/>
+			<eventInfo>
+				<keyCode>66</keyCode>
+				<keyName>KEY_MUTE</keyName>
+			</eventInfo>
+			<tooltip>Mute</tooltip>
+		</keyMap>
+	</keyMapList>
+	<hover>
+		<color B="255" G="255" R="255" />
+	</hover>
+</KeyWindowUI>
