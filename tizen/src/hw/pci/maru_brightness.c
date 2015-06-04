@@ -107,6 +107,11 @@ void composite_brightness_image_to_pixel(void *pixels,
     }
 }
 
+bool is_display_off(void)
+{
+    return display_off;
+}
+
 static uint64_t brightness_reg_read(void *opaque,
                                     hwaddr addr,
                                     unsigned size)

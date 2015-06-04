@@ -461,6 +461,15 @@ void ContextMenu::slotSwitch(int index)
 
     parent->switchForm(index);
 
+    DisplayBase *db = parent->getDisplay();
+    if (db) {
+        if (db->getGimgState() == true) {
+            db->stopGuideImg();
+        }
+    } else {
+        qDebug() << "Display is not ready.";
+    }
+
     /* reset HwKey shortcut */
     KeyboardShortcut *keyboardShortcut = parent->getKeyboardShortcut();
     keyboardShortcut->removeHwKeyShortcut();
@@ -472,6 +481,15 @@ void ContextMenu::slotScale(int scale)
     qDebug("scale : %d", scale);
 
     parent->scaleForm(scale);
+
+    DisplayBase *db = parent->getDisplay();
+    if (db) {
+        if (db->getGimgState() == true) {
+            db->stopGuideImg();
+        }
+    } else {
+        qDebug() << "Display is not ready.";
+    }
 }
 
 void ContextMenu::slotController(int index)

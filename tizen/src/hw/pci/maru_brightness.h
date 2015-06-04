@@ -48,4 +48,5 @@ void composite_brightness_image_to_pixel(void *pixels,
                                          uint32_t width,
                                          uint32_t height);
 
+bool is_display_off(void);
 #endif /* MARU_BRIGHTNESS_H_ */
