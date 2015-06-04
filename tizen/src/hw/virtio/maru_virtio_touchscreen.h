@@ -61,4 +61,6 @@ typedef struct EmulTouchEvent {
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state);
 void maru_virtio_touchscreen_notify(void);
 
+extern VirtIOTouchscreen *ts;
+
 #endif /* MARU_TOUCHSCREEN_H_ */

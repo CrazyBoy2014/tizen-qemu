@@ -335,7 +335,7 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
-    if (mtTracker != NULL && get_emul_max_touch_point() > 1) {
+    if (mtTracker != NULL && get_max_touch_point() > 1) {
         pressFilterMtChecking(event);
         /* fall through */
     }
@@ -482,7 +482,7 @@ void KeyboardHelper::keyReleased(QKeyEvent *event)
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
-    if (mtTracker != NULL && get_emul_max_touch_point() > 1) {
+    if (mtTracker != NULL && get_max_touch_point() > 1) {
         releaseFilterMtChecking(event);
         /* fall through */
     }

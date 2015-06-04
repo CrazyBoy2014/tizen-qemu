@@ -30,7 +30,6 @@
 #include <pthread.h>
 #include "maru_virtio_touchscreen.h"
 #include "hw/maru_device_ids.h"
-#include "emul_state.h"
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, tsp);
@@ -280,7 +279,7 @@ static void virtio_touchscreen_get_config(
     int max_trkid = 10;
     INFO("virtio_touchscreen_get_config\n");
 
-    max_trkid = get_emul_max_touch_point();
+    max_trkid = ts->max_finger;
     memcpy(config_data, &max_trkid, 4);
 }
 
@@ -312,7 +311,6 @@ static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
 
     INFO("initialize touchscreen device : %d\n", ts->max_finger);
 
-    set_emul_max_touch_point(ts->max_finger);
     virtio_init(vdev, DEVICE_NAME, VIRTIO_ID_TOUCHSCREEN, 4);
     /*if (ts == NULL) {
         ERR("failed to initialize the touchscreen device\n");

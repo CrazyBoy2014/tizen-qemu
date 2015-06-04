@@ -51,6 +51,7 @@ extern bool hax_allowed;
 
 #include "emulator_options.h"
 #include "skin/maruskin_server.h"
+#include "hw/virtio/maru_virtio_touchscreen.h"
 #include "util/new_debug_ch.h"
 
 DECLARE_DEBUG_CHANNEL(emul_state);
@@ -239,23 +240,9 @@ char* get_emul_host_ip(void)
     return _emul_info.host_ip;
 }
 
-/* maximum number of touch point */
-void set_emul_max_touch_point(int cnt)
+int get_max_touch_point(void)
 {
-    if (cnt <= 0) {
-        cnt = 1;
-    }
-    _emul_info.max_touch_point = cnt;
-
-    LOG_INFO("set max touch point : %d\n", cnt);
-}
-
-int get_emul_max_touch_point(void)
-{
-    if (_emul_info.max_touch_point <= 0) {
-        set_emul_max_touch_point(1);
-    }
-    return _emul_info.max_touch_point;
+    return ts->max_finger;
 }
 
 /* base port for emualtor vm */

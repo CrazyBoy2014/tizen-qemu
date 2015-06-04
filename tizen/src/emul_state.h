@@ -95,12 +95,9 @@ typedef  struct EmulatorConfigInfo {
     int sdl_bpp;
     bool input_mouse_enable;
     bool input_touch_enable;
-    int max_touch_point;
     int vm_base_port;
     int device_serial_number;
     int ecs_port;
-    char http_proxy_addr[MAX_ADDR_LEN];
-    char http_proxy_port[MAX_PORT_LEN];
 
     char guest_ip[16];
     char host_ip[16];
@@ -144,7 +141,6 @@ void set_emul_win_scale(double scale);
 void set_emul_sdl_bpp(int bpp);
 void set_emul_input_mouse_enable(bool on);
 void set_emul_input_touch_enable(bool on);
-void set_emul_max_touch_point(int cnt);
 void set_emul_vm_base_port(int port);
 void set_emul_ecs_port(int port);
 void set_emul_guest_ip(char *ip);
@@ -173,7 +169,6 @@ double get_emul_win_scale(void);
 int get_emul_sdl_bpp(void);
 bool is_emul_input_mouse_enable(void);
 bool is_emul_input_touch_enable(void);
-int get_emul_max_touch_point(void);
 int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
@@ -203,6 +198,7 @@ bool get_sdb_connection(void);
 const char* get_drive_image_file(void);
 const char* get_http_proxy_addr(void);
 bool is_netclient_tap_attached(void);
+int get_max_touch_point(void);
 
 /* multi-touch */
 MultiTouchState *get_emul_multi_touch_state(void);

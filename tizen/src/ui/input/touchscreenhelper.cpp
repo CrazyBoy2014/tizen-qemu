@@ -42,7 +42,7 @@ TouchScreenHelper::TouchScreenHelper(void *parent)
 {
     this->parent = parent;
     this->mtTracker =
-        new MultiTouchTracker(this, get_emul_max_touch_point());
+        new MultiTouchTracker(this, get_max_touch_point());
 }
 
 void *TouchScreenHelper::getParent()

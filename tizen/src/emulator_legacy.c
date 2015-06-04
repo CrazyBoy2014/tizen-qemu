@@ -206,8 +206,6 @@ static void extract_qemu_info(int qemu_argc, char **qemu_argv)
             char *option = strstr(qemu_argv[i] + strlen(INPUT_TOUCH_PARAMETER), TOUCHSCREEN_OPTION_NAME);
             if (option != NULL) {
                 option += strlen(TOUCHSCREEN_OPTION_NAME) + 1;
-
-                set_emul_max_touch_point(atoi(option));
             }
         }
     }

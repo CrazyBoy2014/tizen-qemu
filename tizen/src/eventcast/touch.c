@@ -94,7 +94,7 @@ static bool send_set_touch_max_count(void)
 
     LOG_TRACE("enter: %s\n", __func__);
 
-    touch_cnt.max = get_emul_max_touch_point();
+    touch_cnt.max = get_max_touch_point();
 
     mt.type = EVENTCAST__TOUCH_MSG__TYPE__MAX_COUNT;
     mt.maxcount = &touch_cnt;

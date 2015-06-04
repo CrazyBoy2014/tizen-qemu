@@ -181,7 +181,7 @@ static void *run_skin_client(void *arg)
 #endif
     INFO("bin directory : %s\n", bin_dir);
 
-    int maxtouchpoint = get_emul_max_touch_point();
+    int maxtouchpoint = get_max_touch_point();
     int len_maxtouchpoint = 0;
     if (maxtouchpoint > 9) {
         len_maxtouchpoint = 2;

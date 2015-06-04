@@ -271,7 +271,7 @@ void do_keyboard_key_event(int event_type,
         event_type, keycode, state_mask, key_location);
 
 #if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
-    if (get_emul_max_touch_point() > 1) {
+    if (get_max_touch_point() > 1) {
         multitouch_toggle_key_checking(event_type,
             keycode, state_mask, key_location);
     }
