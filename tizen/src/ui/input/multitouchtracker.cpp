@@ -28,10 +28,18 @@
  */
 
 #include <QWidget>
+#include <QPainter>
+#include <QImage>
 #include <QDebug>
 
 #include "multitouchtracker.h"
 #include "displaybase.h"
+
+float *qt5_mt_points = 0;
+int qt5_mt_count = 0;
+const void *qt5_mt_pixels = 0;
+int qt5_mt_width = 0;
+int qt5_mt_height = 0;
 
 extern "C" {
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state);
@@ -70,10 +78,15 @@ void TouchPoint::updatePos(QPoint hostPos, QPoint guestPos)
 {
     this->hostPos = hostPos;
     this->guestPos = guestPos;
+
+    qt5_mt_points[2 * (this->id - 1) + 0] = guestPos.x();
+    qt5_mt_points[2 * (this->id - 1) + 1] = guestPos.y();
+    qt5_graphic_hw_invalidate();
 }
 
 MultiTouchTracker::MultiTouchTracker(
-    TouchScreenHelper* parent, int maxTouchPoint)
+    TouchScreenHelper* parent, int maxTouchPoint):
+        touchPointImage(32, 32, QImage::Format_ARGB32)
 {
     this->parent = parent;
     this->maxTouchPoint = maxTouchPoint;
@@ -84,6 +97,18 @@ MultiTouchTracker::MultiTouchTracker(
     mtProcessingFunc[MT_SEPA] = &MultiTouchTracker::processingSepa;
     mtProcessingFunc[MT_PARA] = &MultiTouchTracker::processingPara;
     mtProcessingFunc[MT_SYMM] = &MultiTouchTracker::processingSymm;
+
+    touchPointImage.fill(Qt::transparent);
+
+    QPainter p(&touchPointImage);
+    p.setPen(QColor(255, 255, 255, 255));
+    p.setBrush(QBrush(QColor(128, 128, 128, 128)));
+    p.drawEllipse(0, 0, 31, 31);
+
+    qt5_mt_points = new float[2 * maxTouchPoint]();
+    qt5_mt_count = 0;
+    qt5_mt_pixels = touchPointImage.constBits();
+    qt5_mt_width = qt5_mt_height = 32;
 }
 
 int MultiTouchTracker::getMaxTouchPoint()
@@ -102,7 +127,12 @@ int MultiTouchTracker::addTouchPoint(QPoint hostPos, QPoint guestPos)
 
     TouchPoint *point = new TouchPoint(touchCnt + 1, hostPos, guestPos);
     touchPointList.append(point);
-    qDebug() << "ID" << point->getID() << "point touching";
+    qDebug() << "ID" << point->getID() << "point touching" << hostPos << guestPos;
+
+    qt5_mt_points[2 * qt5_mt_count + 0] = guestPos.x();
+    qt5_mt_points[2 * qt5_mt_count + 1] = guestPos.y();
+    qt5_mt_count++;
+    qt5_graphic_hw_invalidate();
 
     return touchPointList.count();
 }
@@ -148,6 +178,7 @@ int MultiTouchTracker::leaveTouchPoint(int remainCnt)
 
     const int beforeCnt = touchPointList.count();
     TouchPoint *point = NULL;
+    int diff;
 
     while (touchPointList.count() > remainCnt) {
         point = touchPointList.last();
@@ -162,9 +193,17 @@ int MultiTouchTracker::leaveTouchPoint(int remainCnt)
         }
 
         touchPointList.removeLast();
+
+        qt5_mt_count--;
     }
 
-    return beforeCnt - touchPointList.count();
+    diff = beforeCnt - touchPointList.count();
+
+    if (diff) {
+        qt5_graphic_hw_invalidate();
+    }
+
+    return diff;
 }
 
 void MultiTouchTracker::mtProcessing(int mode, QPoint hostPos, QPoint guestPos)
@@ -434,6 +473,9 @@ void MultiTouchTracker::finishTracking()
         }
     }
     touchPointList.clear();
+
+    qt5_mt_count = 0;
+    qt5_graphic_hw_invalidate();
 }
 
 MultiTouchTracker::~MultiTouchTracker()
@@ -441,4 +483,10 @@ MultiTouchTracker::~MultiTouchTracker()
     qDebug("destroy multi-touch tracker");
 
     finishTracking();
+
+    delete[] qt5_mt_points;
+    qt5_mt_points = 0;
+    qt5_mt_count = 0;
+    qt5_mt_pixels = 0;
+    qt5_mt_width = qt5_mt_height = 0;
 }
