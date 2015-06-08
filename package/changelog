@@ -1,3 +1,6 @@
+* 2.1.27
+- sdb: changed to sdb notification message size as 64
+== Jinhyung Choi <jinh0.choi@samsung.com> 2015-06-08
 * 2.1.26
 - Command+Q handling on MacOS
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-06-02
