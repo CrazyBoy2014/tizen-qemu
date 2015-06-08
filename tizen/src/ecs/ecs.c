@@ -89,7 +89,7 @@ int ecs_get_suspend_state(void)
 }
 
 int ecs_write(int fd, const uint8_t *buf, int len) {
-    TRACE("write buflen : %d, buf : %s\n", len, (char*)buf);
+    LOG_TRACE("write buflen : %d, buf : %s\n", len, (char*)buf);
     if (fd < 0) {
         return -1;
     }
@@ -104,7 +104,7 @@ void ecs_client_close(ECS_Client* clii) {
     qemu_mutex_lock(&mutex_clilist);
 
     if (clii->client_fd > 0) {
-        INFO("ecs client closed with fd: %d\n", clii->client_fd);
+        LOG_INFO("ecs client closed with fd: %d\n", clii->client_fd);
         closesocket(clii->client_fd);
 #ifndef CONFIG_LINUX
         FD_CLR(clii->client_fd, &clii->cs->reads);
@@ -121,7 +121,7 @@ void ecs_client_close(ECS_Client* clii) {
 }
 
 bool send_to_all_client(const char* data, const int len) {
-    TRACE("data len: %d, data: %s\n", len, data);
+    LOG_TRACE("data len: %d, data: %s\n", len, data);
     qemu_mutex_lock(&mutex_clilist);
 
     ECS_Client *clii,*next;
@@ -191,7 +191,7 @@ static Monitor *monitor_create(void) {
 
     mon = g_malloc0(sizeof(*mon));
     if (NULL == mon) {
-        ERR("monitor allocation failed.\n");
+        LOG_SEVERE("monitor allocation failed.\n");
         return NULL;
     }
 
@@ -200,13 +200,13 @@ static Monitor *monitor_create(void) {
 
 static void ecs_close(ECS_State *cs) {
     ECS_Client *clii, *next;
-    INFO("### Good bye! ECS ###\n");
+    LOG_INFO("### Good bye! ECS ###\n");
 
     if (cs == NULL)
         return;
 
     if (0 <= cs->listen_fd) {
-        INFO("close listen_fd: %d\n", cs->listen_fd);
+        LOG_INFO("close listen_fd: %d\n", cs->listen_fd);
         closesocket(cs->listen_fd);
         cs->listen_fd = -1;
     }
@@ -285,27 +285,27 @@ static void ecs_read(ECS_Client *cli) {
 
     if (cli == NULL)
     {
-        ERR("client is null.\n");
+        LOG_SEVERE("client is null.\n");
         return;
     }
 #ifndef __WIN32
     if (ioctl(cli->client_fd, FIONREAD, &to_read_bytes) < 0)
     {
-        ERR("ioctl failed\n");
+        LOG_SEVERE("ioctl failed\n");
         return;
     }
 #else
     unsigned long to_read_bytes_long = 0;
     if (ioctlsocket(cli->client_fd, FIONREAD, &to_read_bytes_long) < 0)
     {
-        ERR("ioctl failed\n");
+        LOG_SEVERE("ioctl failed\n");
          return;
     }
     to_read_bytes = (int)to_read_bytes_long;
 #endif
 
     if (to_read_bytes == 0) {
-        TRACE("ioctl FIONREAD: 0\n");
+        LOG_TRACE("ioctl FIONREAD: 0\n");
         goto fail;
     }
 
@@ -322,7 +322,7 @@ static void ecs_read(ECS_Client *cli) {
 
         if (read < 4)
         {
-            ERR("insufficient header size\n");
+            LOG_SEVERE("insufficient header size\n");
             goto fail;
         }
 
@@ -330,7 +330,7 @@ static void ecs_read(ECS_Client *cli) {
 
         cli->sbuf._netlen = payloadsize;
 
-        TRACE("payload size: %ld\n", payloadsize);
+        LOG_TRACE("payload size: %ld\n", payloadsize);
 
         to_read_bytes -= 4;
     }
@@ -369,7 +369,7 @@ static void epoll_cli_add(ECS_State *cs, int fd) {
     events.data.fd = fd;
 
     if (epoll_ctl(cs->epoll_fd, EPOLL_CTL_ADD, fd, &events) < 0) {
-        ERR("Epoll control fails.in epoll_cli_add.\n");
+        LOG_SEVERE("Epoll control fails.in epoll_cli_add.\n");
     }
 }
 #endif
@@ -400,7 +400,7 @@ static int ecs_add_client(ECS_State *cs, int fd) {
 
     ECS_Client *clii = g_malloc0(sizeof(ECS_Client));
     if (NULL == clii) {
-        ERR("ECS_Client allocation failed.\n");
+        LOG_SEVERE("ECS_Client allocation failed.\n");
         return -1;
     }
 
@@ -424,7 +424,7 @@ static int ecs_add_client(ECS_State *cs, int fd) {
 
     QTAILQ_INSERT_TAIL(&clients, clii, next);
 
-    TRACE("Add an ecs client. fd: %d\n", fd);
+    LOG_TRACE("Add an ecs client. fd: %d\n", fd);
 
     qemu_mutex_unlock(&mutex_clilist);
 
@@ -461,7 +461,7 @@ static void ecs_accept(ECS_State *cs) {
         }
     }
     if (0 > ecs_add_client(cs, fd)) {
-        ERR("failed to add client.\n");
+        LOG_SEVERE("failed to add client.\n");
     }
 }
 
@@ -507,7 +507,7 @@ static void make_keep_alive_msg(void) {
 
     keepalive_buf = g_malloc(len_pack + 4);
     if (!keepalive_buf) {
-        ERR("keep alive message creation is failed.\n");
+        LOG_SEVERE("keep alive message creation is failed.\n");
         return;
     }
 
@@ -528,17 +528,17 @@ static void alive_checker(void *opaque) {
     QTAILQ_FOREACH_SAFE(clii, &clients, next, next)
     {
         if (1 == clii->keep_alive) {
-            INFO("get client fd %d - keep alive fail\n", clii->client_fd);
+            LOG_INFO("get client fd %d - keep alive fail\n", clii->client_fd);
             ecs_client_close(clii);
             continue;
         }
-        TRACE("set client fd %d - keep alive 1\n", clii->client_fd);
+        LOG_TRACE("set client fd %d - keep alive 1\n", clii->client_fd);
         clii->keep_alive = 1;
         send_keep_alive_msg(clii);
     }
 
     if (current_ecs == NULL) {
-        ERR("alive checking is failed because current ecs is null.\n");
+        LOG_SEVERE("alive checking is failed because current ecs is null.\n");
         return;
     }
 
@@ -584,7 +584,7 @@ static int ecs_loop(ECS_State *cs)
     timeout.tv_usec = 0;
 
     if (select(0, &temps, 0, 0, &timeout) < 0) {
-        ERR("select error.\n");
+        LOG_SEVERE("select error.\n");
         return -1;
     }
 
@@ -613,7 +613,7 @@ static int ecs_loop(ECS_State *cs)
     timeout.tv_usec = 0;
 
     if ((res = select(MAX_FD_NUM + 1, &temps, NULL, NULL, &timeout)) < 0) {
-        ERR("select failed..\n");
+        LOG_SEVERE("select failed..\n");
         return -1;
     }
 
@@ -644,31 +644,31 @@ static int ecs_socket_listen(int port)
 
     ret = inet_aton(HOST_LISTEN_ADDR, &addr.sin_addr);
     if (ret == 0) {
-        ERR("inet_aton failure\n");
+        LOG_SEVERE("inet_aton failure\n");
         return -1;
     }
 
     slisten = qemu_socket(PF_INET, SOCK_STREAM, 0);
     if (slisten < 0) {
-        ERR("socket creation failed.\n");
+        LOG_SEVERE("socket creation failed.\n");
         return slisten;
     }
 
     ret = socket_set_fast_reuse(slisten);
     if (ret != 0) {
-        ERR("It cannot be reach here.\n");
+        LOG_SEVERE("It cannot be reach here.\n");
         closesocket(slisten);
         return -1;
     }
 
     if (bind(slisten, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
-        ERR("bind failed : %d\n", errno);
+        LOG_SEVERE("bind failed : %d\n", errno);
         closesocket(slisten);
         return -1;
     }
 
     if (listen(slisten,1) != 0) {
-        ERR("listen failed : %d\n", errno);
+        LOG_SEVERE("listen failed : %d\n", errno);
         closesocket(slisten);
         return -1;
     }
@@ -684,7 +684,7 @@ static int socket_initialize(ECS_State *cs, int port) {
         return -1;
     }
 
-    INFO("Listen fd is %d\n", fd);
+    LOG_INFO("Listen fd is %d\n", fd);
 
     qemu_set_nonblock(fd);
 
@@ -713,14 +713,14 @@ static void* ecs_initialize(void* args) {
     Monitor* mon = NULL;
     int port = 0;
 
-    INFO("ecs starts initializing.\n");
+    LOG_INFO("ecs starts initializing.\n");
 
     qemu_mutex_init(&mutex_clilist);
     qemu_mutex_init(&mutex_location_data);
 
     cs = g_malloc0(sizeof(ECS_State));
     if (NULL == cs) {
-        ERR("ECS_State allocation failed.\n");
+        LOG_SEVERE("ECS_State allocation failed.\n");
         return NULL;
     }
 
@@ -730,14 +730,14 @@ static void* ecs_initialize(void* args) {
 
     ret = socket_initialize(cs, port);
     if (ret < 0) {
-        ERR("Socket initialization is failed.\n");
+        LOG_SEVERE("Socket initialization is failed.\n");
         ecs_close(cs);
         return NULL;
     }
 
     mon = monitor_create();
     if (NULL == mon) {
-        ERR("monitor initialization failed.\n");
+        LOG_SEVERE("monitor initialization failed.\n");
         ecs_close(cs);
         return NULL;
     }
@@ -746,14 +746,14 @@ static void* ecs_initialize(void* args) {
     current_ecs = cs;
     cs->ecs_running = 1;
 
-    TRACE("ecs_loop entered.\n");
+    LOG_TRACE("ecs_loop entered.\n");
     while (cs->ecs_running) {
         ret = ecs_loop(cs);
         if (0 > ret) {
             break;
         }
     }
-    TRACE("ecs_loop exited.\n");
+    LOG_TRACE("ecs_loop exited.\n");
 
     ecs_close(cs);
 
@@ -771,14 +771,14 @@ bool is_ecs_running(void) {
 static int stop_ecs(void) {
     void *ret = NULL;
 
-    INFO("ecs is closing.\n");
+    LOG_INFO("ecs is closing.\n");
     if (NULL != current_ecs) {
         current_ecs->ecs_running = 0;
     }
 
     ret = qemu_thread_join(&ecs_thread_id);
     if (ret) {
-        ERR("ecs is failed to join thread.\n");
+        LOG_SEVERE("ecs is failed to join thread.\n");
         return -1;
     }
 
@@ -854,7 +854,7 @@ bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
                 QTAILQ_INSERT_TAIL(&clients, cli, next);
             }
             else {
-                ERR("unsupported category is found: %s\n", msg->category);
+                LOG_SEVERE("unsupported category is found: %s\n", msg->category);
                 qemu_mutex_unlock(&mutex_clilist);
                 goto fail;
             }
@@ -890,7 +890,7 @@ bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
     ecs__master__free_unpacked(master, NULL);
     return true;
 fail:
-    ERR("invalid message type : %d\n", master->type);
+    LOG_SEVERE("invalid message type : %d\n", master->type);
     ecs__master__free_unpacked(master, NULL);
     return false;
 }

@@ -69,7 +69,7 @@ static void* build_master(ECS__Master* master, int* payloadsize)
 {
     int len_pack = ecs__master__get_packed_size(master);
     *payloadsize = len_pack + 4;
-    TRACE("pack size=%d\n", len_pack);
+    LOG_TRACE("pack size=%d\n", len_pack);
     void* buf = g_malloc(len_pack + 4);
     if (!buf)
         return NULL;
@@ -88,7 +88,7 @@ bool pb_to_all_clients(ECS__Master* master)
     void* buf = build_master(master, &payloadsize);
     if (!buf)
     {
-        ERR("invalid buf\n");
+        LOG_SEVERE("invalid buf\n");
         return false;
     }
 
@@ -108,7 +108,7 @@ bool pb_to_single_client(ECS__Master* master, ECS_Client *clii)
     void* buf = build_master(master, &payloadsize);
     if (!buf)
     {
-        ERR("invalid buf\n");
+        LOG_SEVERE("invalid buf\n");
         return false;
     }
 
@@ -177,10 +177,10 @@ bool send_msg_to_guest(const char* cmd, int group, int action, char* data, int d
     }
 
     if(strcmp(cmd, "telephony") == 0) {
-        TRACE("telephony msg >>");
+        LOG_TRACE("telephony msg >>");
         ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
-        TRACE("evdi msg >> %s", cmd);
+        LOG_TRACE("evdi msg >> %s", cmd);
         ret = send_to_evdi(route_ij, sndbuf, sndlen);
     }
 
@@ -211,7 +211,7 @@ bool ntf_to_injector(const char* data, const int len) {
     const char* ijdata = (data + catsize + 2 + 1 + 1);
 
     const char *encoded_ijdata = "";
-    TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,
+    LOG_TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,
             action, group);
 
     QDict* obj_header = qdict_new();
@@ -243,7 +243,7 @@ bool ntf_to_injector(const char* data, const int len) {
     qstring_append_chr(json, '\n');
     const char* snddata = qstring_get_str(json);
 
-    TRACE("<< json str = %s", snddata);
+    LOG_TRACE("<< json str = %s", snddata);
 
     send_to_all_client(snddata, strlen(snddata));
 

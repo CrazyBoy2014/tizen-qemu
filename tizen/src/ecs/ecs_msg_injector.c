@@ -107,7 +107,7 @@ static void msgproc_injector_ans(ECS_Client* ccli, const char* category, bool su
     ECS__Master master = ECS__MASTER__INIT;
     ECS__InjectorAns ans = ECS__INJECTOR_ANS__INIT;
 
-    TRACE("injector ans - category : %s, succed : %d\n", category, succeed);
+    LOG_TRACE("injector ans - category : %s, succed : %d\n", category, succeed);
 
     catlen = strlen(category);
     ans.category = (char*) g_malloc0(catlen + 1);
@@ -150,14 +150,14 @@ static bool injector_send(ECS_Client* ccli, ECS__InjectorReq* msg, char* cmd)
     if (msg->has_data && msg->data.data && msg->data.len > 0) {
         msg_data = (const char*)msg->data.data;
         memcpy(sndbuf + 14, msg_data, msg->data.len);
-        TRACE(">> print len = %zd, data\" %s\"\n", msg->data.len, msg_data);
+        LOG_TRACE(">> print len = %zd, data\" %s\"\n", msg->data.len, msg_data);
     }
 
     if(strcmp(cmd, "telephony") == 0) {
-        TRACE("telephony msg >>");
+        LOG_TRACE("telephony msg >>");
         ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
-        TRACE("evdi msg >> %s", cmd);
+        LOG_TRACE("evdi msg >> %s", cmd);
         ret = send_to_evdi(route_ij, sndbuf, sndlen);
     }
 
@@ -185,18 +185,18 @@ static char* get_emulator_sdcard_path(void)
     char emulator_sdcard[] = "\\emulator\\sdcard\\";
 #endif
 
-    TRACE("emulator_sdcard: %s, %zu\n", emulator_sdcard, sizeof(emulator_sdcard));
+    LOG_TRACE("emulator_sdcard: %s, %zu\n", emulator_sdcard, sizeof(emulator_sdcard));
 
     tizen_sdk_data = get_tizen_sdk_data_path();
     if (!tizen_sdk_data) {
-        ERR("failed to get tizen-sdk-data path.\n");
+        LOG_SEVERE("failed to get tizen-sdk-data path.\n");
         return NULL;
     }
 
     emulator_sdcard_path =
         g_malloc(strlen(tizen_sdk_data) + sizeof(emulator_sdcard) + 1);
     if (!emulator_sdcard_path) {
-        ERR("failed to allocate memory.\n");
+        LOG_SEVERE("failed to allocate memory.\n");
         return NULL;
     }
 
@@ -205,7 +205,7 @@ static char* get_emulator_sdcard_path(void)
 
     g_free(tizen_sdk_data);
 
-    TRACE("sdcard path: %s\n", emulator_sdcard_path);
+    LOG_TRACE("sdcard path: %s\n", emulator_sdcard_path);
     return emulator_sdcard_path;
 }
 
@@ -213,7 +213,7 @@ static char *get_old_tizen_sdk_data_path(void)
 {
     char *tizen_sdk_data_path = NULL;
 
-    INFO("try to search tizen-sdk-data path in another way.\n");
+    LOG_INFO("try to search tizen-sdk-data path in another way.\n");
 
 #ifndef CONFIG_WIN32
     char tizen_sdk_data[] = "/tizen-sdk-data";
@@ -228,7 +228,7 @@ static char *get_old_tizen_sdk_data_path(void)
     tizen_sdk_data_len = strlen(home_dir) + sizeof(tizen_sdk_data) + 1;
     tizen_sdk_data_path = g_malloc(tizen_sdk_data_len);
     if (!tizen_sdk_data_path) {
-        ERR("failed to allocate memory.\n");
+        LOG_SEVERE("failed to allocate memory.\n");
         return NULL;
     }
     g_strlcpy(tizen_sdk_data_path, home_dir, tizen_sdk_data_len);
@@ -252,7 +252,7 @@ static char *get_old_tizen_sdk_data_path(void)
     tizen_sdk_data_len = strlen(strLocalAppDataPath) + sizeof(tizen_sdk_data) + 1;
     tizen_sdk_data_path = g_malloc(tizen_sdk_data_len);
     if (!tizen_sdk_data_path) {
-        ERR("failed to allocate memory.\n");
+        LOG_SEVERE("failed to allocate memory.\n");
         return NULL;
     }
 
@@ -260,7 +260,7 @@ static char *get_old_tizen_sdk_data_path(void)
     g_strlcat(tizen_sdk_data_path, tizen_sdk_data, tizen_sdk_data_len);
 #endif
 
-    INFO("tizen-sdk-data path: %s\n", tizen_sdk_data_path);
+    LOG_INFO("tizen-sdk-data path: %s\n", tizen_sdk_data_path);
     return tizen_sdk_data_path;
 }
 
@@ -282,30 +282,30 @@ char *get_tizen_sdk_data_path(void)
     FILE *sdk_info_fp = NULL;
     int sdk_info_path_len = 0;
 
-    TRACE("%s\n", __func__);
+    LOG_TRACE("%s\n", __func__);
 
     emul_bin_path = get_bin_path();
     if (!emul_bin_path) {
-        ERR("failed to get emulator path.\n");
+        LOG_SEVERE("failed to get emulator path.\n");
         return NULL;
     }
 
     sdk_info_path_len = strlen(emul_bin_path) + strlen(sdk_info) + 1;
     sdk_info_file_path = g_malloc(sdk_info_path_len);
     if (!sdk_info_file_path) {
-        ERR("failed to allocate sdk-data buffer.\n");
+        LOG_SEVERE("failed to allocate sdk-data buffer.\n");
         return NULL;
     }
 
     g_snprintf(sdk_info_file_path, sdk_info_path_len, "%s%s",
                 emul_bin_path, sdk_info);
-    INFO("sdk.info path: %s\n", sdk_info_file_path);
+    LOG_INFO("sdk.info path: %s\n", sdk_info_file_path);
 
     sdk_info_fp = fopen(sdk_info_file_path, "r");
     g_free(sdk_info_file_path);
 
     if (sdk_info_fp) {
-        TRACE("Succeeded to open [sdk.info].\n");
+        LOG_TRACE("Succeeded to open [sdk.info].\n");
 
         char tmp[256] = { '\0', };
         char *tmpline = NULL;
@@ -327,7 +327,7 @@ char *get_tizen_sdk_data_path(void)
             tizen_sdk_data_path = g_malloc(strlen(tmpline) + 1);
             g_strlcpy(tizen_sdk_data_path, tmpline, strlen(tmpline) + 1);
 
-            INFO("tizen-sdk-data path: %s\n", tizen_sdk_data_path);
+            LOG_INFO("tizen-sdk-data path: %s\n", tizen_sdk_data_path);
 
             fclose(sdk_info_fp);
             return tizen_sdk_data_path;
@@ -337,7 +337,7 @@ char *get_tizen_sdk_data_path(void)
     }
 
     // legacy mode
-    ERR("Failed to open [sdk.info].\n");
+    LOG_SEVERE("Failed to open [sdk.info].\n");
 
     return get_old_tizen_sdk_data_path();
 }
@@ -351,9 +351,9 @@ static char* get_sdcard_img_path(char* sdcard_img_name, size_t dataLen) {
     dataLen = dataLen - 3;
     if (sdcard_img_name[dataLen] == '\n') {
         sdcard_img_name[dataLen] = '\0';
-        TRACE("sdcard_img_name: %s\n", sdcard_img_name);
+        LOG_TRACE("sdcard_img_name: %s\n", sdcard_img_name);
     } else {
-        ERR("wrong sdcard message!\n");
+        LOG_SEVERE("wrong sdcard message!\n");
         return NULL;
     }
 
@@ -362,7 +362,7 @@ static char* get_sdcard_img_path(char* sdcard_img_name, size_t dataLen) {
         sdcard_img_path = g_malloc(DEFAULTBUFLEN);
         g_strlcpy(sdcard_img_path, sdcard_path, DEFAULTBUFLEN);
         g_strlcat(sdcard_img_path, sdcard_img_name, DEFAULTBUFLEN);
-        TRACE("sdcard img path: [%s] length: %d\n", sdcard_img_path, strlen(sdcard_img_path));
+        LOG_TRACE("sdcard img path: [%s] length: %d\n", sdcard_img_path, strlen(sdcard_img_path));
         g_free(sdcard_path);
         return sdcard_img_path;
     }
@@ -378,20 +378,20 @@ static int handle_sdcard(char* dataBuf, size_t dataLen)
 
         if (ret == '0' ) {
             /* umount sdcard */
-            INFO("datalen: %d\n", dataLen);
+            LOG_INFO("datalen: %d\n", dataLen);
             char* sdcard_img_path = get_sdcard_img_path(dataBuf + 2, dataLen);
             err_no = remove_sdcard_lock_os(sdcard_img_path);
             if (errno == 0 && is_sdcard_attached()) {
                 do_hotplug(DETACH_SDCARD, NULL, 0);
             } else {
-                ERR("failed to umount: %s\n", sdcard_img_path);
+                LOG_SEVERE("failed to umount: %s\n", sdcard_img_path);
                 send_gen_injector_ntf(MSG_TYPE_SDCARD, 6, 11, err_no, NULL);
                 return err_no;
             }
             g_free(sdcard_img_path);
         } else if (ret == '1') {
             /* mount sdcard */
-            INFO("datalen: %d\n", dataLen);
+            LOG_INFO("datalen: %d\n", dataLen);
             char* sdcard_img_path = get_sdcard_img_path(dataBuf + 2, dataLen);
             if ( !is_sdcard_attached() && make_sdcard_lock_os(sdcard_img_path)) {
                 do_hotplug(ATTACH_SDCARD, sdcard_img_path, strlen(sdcard_img_path) + 1);
@@ -403,13 +403,13 @@ static int handle_sdcard(char* dataBuf, size_t dataLen)
             g_free(sdcard_img_path);
 
         } else if (ret == '2') {
-            TRACE("sdcard status 2 bypass\n" );
+            LOG_TRACE("sdcard status 2 bypass\n" );
         } else {
-            ERR("!!! unknown command : %c\n", ret);
+            LOG_SEVERE("!!! unknown command : %c\n", ret);
             return ret;
         }
     } else {
-        ERR("!!! unknown data : %c\n", ret);
+        LOG_SEVERE("!!! unknown data : %c\n", ret);
         return ret;
     }
     return ERR_SUCCESS;
@@ -418,12 +418,12 @@ static int handle_sdcard(char* dataBuf, size_t dataLen)
 static bool injector_req_sdcard(ECS_Client* ccli, ECS__InjectorReq* msg, char *cmd)
 {
     if (msg->has_data) {
-        TRACE("msg(%zu) : %s\n", msg->data.len, msg->data.data);
+        LOG_TRACE("msg(%zu) : %s\n", msg->data.len, msg->data.data);
         if (handle_sdcard((char*) msg->data.data, msg->data.len) > 0) {
             return false;
         }
     } else {
-        ERR("has no msg\n");
+        LOG_SEVERE("has no msg\n");
     }
 
     injector_send(ccli, msg, cmd);
@@ -502,7 +502,7 @@ static bool injector_req_sensor(ECS_Client* ccli, ECS__InjectorReq* msg, char *c
         default:
             return injector_send(ccli, msg, cmd);
         }
-        TRACE("status : %s\n", data);
+        LOG_TRACE("status : %s\n", data);
         send_status_injector_ntf(MSG_TYPE_SENSOR, 6, action, data);
         return true;
     } else if (msg->data.data && msg->data.len > 0) {
@@ -636,7 +636,7 @@ static void do_hds(char* cat, type_action action, const char* data)
     char *guest;
     char* list;
 
-    INFO("hds status is %d, %s\n", action, data);
+    LOG_INFO("hds status is %d, %s\n", action, data);
     switch (action) {
         case 0: // get list from devices
             list = get_hds_lists();
@@ -703,7 +703,7 @@ static void do_hds(char* cat, type_action action, const char* data)
             make_send_device_ntf(cat, MSG_GROUP_HDS, action, (char*)data);
             break;
         default:
-            ERR("unknown action: %s.\n", action);
+            LOG_SEVERE("unknown action: %s.\n", action);
             break;
     }
 }
@@ -881,7 +881,7 @@ static bool injector_req_handle(char* cat, type_action action, const char* data)
         set_emulator_condition(BOOT_COMPLETED);
         return true;
     } else if (!strcmp(cat, MSG_TYPE_GUEST)) {
-        INFO("emuld connection is %d\n", action);
+        LOG_INFO("emuld connection is %d\n", action);
         set_emuld_connection(action);
     } else if (!strcmp(cat, "hds")) {
         do_hds(cat, action, data);
@@ -927,7 +927,7 @@ bool send_injector_ntf(const char* data, const int len)
         return true;
     }
 
-    TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
+    LOG_TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__InjectorNtf ntf = ECS__INJECTOR_NTF__INIT;
