@@ -1201,6 +1201,27 @@ static void net_vm_change_state_handler(void *opaque, int running,
     }
 }
 
+bool qmp_get_link(const char *name, Error **errp)
+{
+    NetClientState *ncs[MAX_QUEUE_NUM];
+    int queues, i;
+    bool down = false;
+
+    queues = qemu_find_net_clients_except(name, ncs,
+                                          NET_CLIENT_OPTIONS_KIND_MAX,
+                                          MAX_QUEUE_NUM);
+
+    if (queues == 0) {
+        error_set(errp, QERR_DEVICE_NOT_FOUND, name);
+        return false;
+    }
+
+    for (i = 0; i < queues; i++) {
+        down = ncs[i]->link_down;
+    }
+    return !down;
+}
+
 void net_cleanup(void)
 {
     NetClientState *nc;

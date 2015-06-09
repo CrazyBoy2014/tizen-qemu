@@ -1355,6 +1355,20 @@ STEXI
 @findex set_link
 Switch link @var{name} on (i.e. up) or off (i.e. down).
 ETEXI
+    {
+        .name       = "get_link",
+        .args_type  = "name:s",
+        .params     = "name",
+        .help       = "get the link status of a network adapter",
+        .mhandler.cmd = hmp_get_link,
+    },
+
+STEXI
+
+@item get_link @var{name}
+@findex get_link
+Get the link status of @var{name}.
+ETEXI
 
     {
         .name       = "watchdog_action",
