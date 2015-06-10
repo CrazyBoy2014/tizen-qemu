@@ -582,5 +582,13 @@ void set_emul_vm_data_path(const char *path)
 
 const char* get_emul_vm_data_path(void)
 {
+    if (_emul_info.vm_data_path) {
+        return _emul_info.vm_data_path;
+    }
+
+    // FIXME: we should support commandline users
+    _emul_info.vm_data_path = g_strdup_printf("%s/%s",
+            get_variable("vms_path"), get_emul_vm_name());
+
     return _emul_info.vm_data_path;
 }
