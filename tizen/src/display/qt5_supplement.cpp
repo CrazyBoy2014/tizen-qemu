@@ -259,12 +259,11 @@ void qt5_destroy()
 
     /* clean up */
     mainwindow->terminateDisplaySwapper();
-
     mainwindow->closeController();
 
-    /* TODO : destroy mainwindow and qt5App */
-
     delete uiInfo;
+    delete mainwindow;
+    delete qt5App;
 }
 
 void qt5_early_prepare(bool isOnscreen)

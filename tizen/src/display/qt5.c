@@ -51,6 +51,11 @@ void qt5_graphic_hw_invalidate(void)
     graphic_hw_invalidate(NULL);
 }
 
+void qt5_graphic_hw_update(void)
+{
+    graphic_hw_update(NULL);
+}
+
 int qt5_graphic_hw_display(void)
 {
     console_ch_t displayed = 0;
@@ -134,8 +139,6 @@ void maru_qt5_display_early_init(bool isOnscreen)
 
 void maru_qt5_display_quit(void)
 {
-    qt5_destroy();
-
     if (qt5_console) {
         g_free(qt5_console);
         qt5_console = NULL;
@@ -145,7 +148,6 @@ void maru_qt5_display_quit(void)
 void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
 {
     int i;
-
 #ifdef SDL_THREAD
     qemu_mutex_init(&sdl_mutex);
     qemu_cond_init(&sdl_cond);
@@ -173,11 +175,12 @@ void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
         register_displaychangelistener(&qt5_console[i].dcl);
         qt5_console[i].idx = i;
     }
-    mdcl->fini = maru_qt5_display_quit;
+    //mdcl->fini = maru_qt5_display_quit;
 
     if (full_screen) {
         /* TODO */
     }
+    atexit(qt5_destroy);
 
     /* TODO
     mouse_mode_notifier.notify = qt2_mouse_mode_change;

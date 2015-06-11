@@ -36,6 +36,7 @@
 #include "displayswwidget.h"
 
 extern "C" {
+void qt5_graphic_hw_update(void);
 int qt5_graphic_hw_display(void);
 }
 
@@ -68,6 +69,8 @@ void DisplaySwapper::display()
             qt5_graphic_hw_display();
         }
     }
+
+    qDebug("DisplaySwapper::display() terminated");
 }
 
 MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
@@ -208,7 +211,7 @@ void MainWindow::terminateDisplaySwapper()
 {
     if (swapper != NULL) {
         swapper->setTerminating();
-        qt5_graphic_hw_invalidate();
+        qt5_graphic_hw_update();
     }
 }
 
