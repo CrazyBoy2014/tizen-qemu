@@ -252,6 +252,10 @@ struct vigs_gl_backend
     uint32_t dpy_tex_width;
     uint32_t dpy_tex_height;
 
+    GLuint mt_tex;
+    uint32_t mt_tex_width;
+    uint32_t mt_tex_height;
+
     /*
      * @}
      */

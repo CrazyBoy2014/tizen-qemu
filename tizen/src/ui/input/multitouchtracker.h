@@ -89,6 +89,7 @@ private:
 
     TouchPoint *grabTouchPoint;
     QList<TouchPoint *> touchPointList;
+    QImage touchPointImage;
 };
 
 #endif // MULTITOUCHTRACKER_H
