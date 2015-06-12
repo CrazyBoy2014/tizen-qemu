@@ -8,7 +8,7 @@
             </display>
             <imageList>
                 <mainImage>background.png</mainImage>
-                <keyPressedImage>background_pressed.png</keyPressedImage>
+                <keyPressedImage>background.png</keyPressedImage>
             </imageList>
             <keyMapList>
                 <keyMap>
