@@ -40,7 +40,6 @@
 #endif
 
 #include "block/block_int.h"
-#include "sysemu/block-backend.h"
 
 #include "emulator_options.h"
 #include "skin/maruskin_server.h"
@@ -361,6 +360,7 @@ const char* get_drive_image_file(void)
         return drive_image_file;
     }
 
+#if 0
     // we should parse from "drive" parameter.
     // so qemu_main() had to be called before.
     BlockBackend *bb = blk_by_name("drive");
@@ -373,6 +373,7 @@ const char* get_drive_image_file(void)
 
     // called before device initialized
     // or very weired situation
+#endif
     LOG_SEVERE("Can not identify main drive image file !!!\n");
 
     return "";
