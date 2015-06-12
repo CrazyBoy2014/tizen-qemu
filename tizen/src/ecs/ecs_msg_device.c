@@ -85,11 +85,11 @@ static void msgproc_device_ans(ECS_Client* ccli, const char* category, bool succ
         g_free(ans.category);
 }
 
-extern char tizen_target_img_path[];
 void send_target_image_information(ECS_Client* ccli) {
     ECS__Master master = ECS__MASTER__INIT;
     ECS__DeviceAns ans = ECS__DEVICE_ANS__INIT;
-    int length = strlen(tizen_target_img_path); // ??
+    const char *drive_image_file = get_drive_image_file();
+    int length = strlen(drive_image_file); // ??
 
     ans.category = (char*) g_malloc(10 + 1);
     strncpy(ans.category, "info", 10);
@@ -105,9 +105,9 @@ void send_target_image_information(ECS_Client* ccli) {
 
         ans.data.data = g_malloc(length);
         ans.data.len = length;
-        memcpy(ans.data.data, tizen_target_img_path, length);
+        memcpy(ans.data.data, drive_image_file, length);
 
-        LOG_TRACE("data = %s, length = %hu\n", tizen_target_img_path, length);
+        LOG_TRACE("data = %s, length = %hu\n", drive_image_file, length);
     }
 
     master.type = ECS__MASTER__TYPE__DEVICE_ANS;
@@ -388,7 +388,6 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         msgproc_device_req_tgesture(ccli, msg);
     } else if (!strcmp(cmd, "info")) {
         // check to emulator target image path
-        LOG_TRACE("receive info message %s\n", tizen_target_img_path);
         send_target_image_information(ccli);
     } else if (!strcmp(cmd, "hds")) {
         msgproc_device_req_hds(ccli, msg, cmd);

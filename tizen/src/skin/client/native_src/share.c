@@ -106,7 +106,7 @@ JNIEXPORT jint JNICALL Java_org_tizen_emulator_skin_EmulatorShmSkin_shmdt
         fflush(stderr);
         perror("share.c: ");
 
-        shm_info.shm_nattch = -1;
+        shm_info.shm_nattch = 0;
     }
 
     fprintf(stdout, "share.c: clean up the shared memory\n");
@@ -129,7 +129,7 @@ JNIEXPORT jint JNICALL Java_org_tizen_emulator_skin_EmulatorShmSkin_shmdt
             perror("share.c: ");
             return 2;
         }
-    } else if (shm_info.shm_nattch != -1) {
+    } else {
         fprintf(stdout, "share.c: number of current attaches = %d\n",
             (int)shm_info.shm_nattch);
         fflush(stdout);

@@ -35,10 +35,19 @@
 
 #include "libavcodec/avcodec.h"
 
-#define CODEC_CONTEXT_MAX           1024
+#define CODEC_CONTEXT_MAX       1024
 #define CODEC_MEM_SIZE          (32 * 1024 * 1024)
 
 #define CONTEXT(s, id)        (s->context[id])
+
+// version check
+#ifndef LIBAVCODEC_VERSION_CHECK
+#define LIBAVCODEC_VERSION_CHECK   (LIBAVCODEC_VERSION_MAJOR < 55)
+#endif
+
+#ifndef LIBAVUTIL_VERSION_CHECK
+#define LIBAVUTIL_VERSION_CHECK   (LIBAVUTIL_VERSION_MAJOR < 53)
+#endif
 
 /*
  *  Codec Device Structures

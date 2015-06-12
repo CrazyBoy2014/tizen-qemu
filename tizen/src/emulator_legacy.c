@@ -37,6 +37,7 @@
 
 #include "build_info.h"
 #include "emulator.h"
+#include "emulator_options.h"
 #include "emul_state.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
 #include "util/check_gl.h"
@@ -72,7 +73,6 @@ MULTI_DEBUG_CHANNEL(qemu, main);
 extern gchar maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
 
 extern char tizen_target_path[PATH_MAX];
-extern char tizen_target_img_path[PATH_MAX];
 
 extern int enable_yagl;
 extern int enable_spice;
@@ -148,7 +148,7 @@ static void set_image_and_log_path(char *qemu_argv)
     }
 
     set_emul_vm_name(g_path_get_basename(tizen_target_path));
-    strcpy(tizen_target_img_path, path);
+    set_variable("drive_image_file", path, true);
     free(path);
 
     strcpy(log_path, tizen_target_path);
@@ -305,7 +305,7 @@ int legacy_emulator_main(int argc, char * argv[], char **envp)
     print_system_info();
 
     INFO("Prepare running...\n");
-    INFO("tizen_target_img_path: %s\n", tizen_target_img_path);
+    INFO("drive_image_flle: %s\n", get_drive_image_file());
     int i;
 
     fprintf(stdout, "qemu args: =========================================\n");

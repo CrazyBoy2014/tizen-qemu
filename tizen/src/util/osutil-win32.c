@@ -54,7 +54,6 @@ MULTI_DEBUG_CHANNEL (emulator, osutil);
 static HANDLE g_hMapFile;
 static char *g_pBuf;
 
-extern char tizen_target_img_path[];
 static char g_sdcard[256] = {0,};
 static sdcard_info info;
 static const char *pactempfile = ".autoproxy";
@@ -79,7 +78,7 @@ void check_vm_lock_os(void)
                 CloseHandle(hMapFile);
             }
 
-            if (strcmp(pBuf, tizen_target_img_path) == 0) {
+            if (strcmp(pBuf, get_drive_image_file()) == 0) {
                 maru_register_exit_msg(MARU_EXIT_UNKNOWN,
                     "Can not execute this VM.\n"
                     "The same name is running now.");
@@ -104,7 +103,7 @@ void make_vm_lock_os(void)
     int base_port;
 
     base_port = get_emul_vm_base_port();
-    shared_memory = g_strdup_printf("%s", tizen_target_img_path);
+    shared_memory = g_strdup_printf("%s", get_drive_image_file());
     port_in_use =  g_strdup_printf("%d", base_port);
     g_hMapFile = CreateFileMapping(
                  INVALID_HANDLE_VALUE, /* use paging file */

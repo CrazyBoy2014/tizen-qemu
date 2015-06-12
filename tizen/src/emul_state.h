@@ -179,5 +179,6 @@ char* get_emul_http_proxy_addr(void);
 char* get_emul_http_proxy_port(void);
 bool get_emul_hds_attached(void);
 char* get_emul_hds_path(void);
+const char* get_drive_image_file(void);
 
 #endif /* __EMUL_STATE_H__ */

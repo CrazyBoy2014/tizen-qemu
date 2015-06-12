@@ -3988,11 +3988,11 @@ if test "$libav" != "no"; then
     libavformat_version="54.20.3"
     libavresample_package="libavresample"
     libavresample_version="1.0.1"
+    libx264_package="x264"
 
     if $pkg_config --exists "$libavcodec_package >= $libavcodec_version" ; then
         libav_cflags=`$pkg_config --cflags $libavcodec_package`
         libav_libs=`$pkg_config --libs $libavcodec_package`
-        libs_softmmu="$libav_libs $libs_softmmu"
         libav="yes"
     else
         #if test "$libav" = "yes" ; then
@@ -4002,8 +4002,7 @@ if test "$libav" != "no"; then
     fi
 
     if $pkg_config --exists "$libavutil_package >= $libavutil_version" ; then
-        libav_libs=`$pkg_config --libs-only-l $libavutil_package`
-        libs_softmmu="$libav_libs $libs_softmmu"
+        libav_libs="$libav_libs `$pkg_config --libs-only-l $libavutil_package`"
         libav="yes"
     else
         #if test "$libav" = "yes" ; then
@@ -4013,8 +4012,7 @@ if test "$libav" != "no"; then
     fi
 
     if $pkg_config --exists "$libavformat_package >= $libavformat_version" ; then
-        libav_libs=`$pkg_config --libs-only-l $libavformat_package`
-        libs_softmmu="$libav_libs $libs_softmmu"
+        libav_libs="$libav_libs `$pkg_config --libs-only-l $libavformat_package`"
         libav="yes"
     else
         #if test "$libav" = "yes" ; then
@@ -4024,8 +4022,7 @@ if test "$libav" != "no"; then
     fi
 
     if $pkg_config --exists "$libavresample_package >= $libavresample_version" ; then
-        libav_libs=`$pkg_config --libs-only-l $libavresample_package`
-        libs_softmmu="$libav_libs $libs_softmmu"
+        libav_libs="$libav_libs `$pkg_config --libs-only-l $libavresample_package`"
         libav="yes"
     else
         #if test "$libav" = "yes" ; then
@@ -4034,6 +4031,15 @@ if test "$libav" != "no"; then
         libav="no"
     fi
 
+    if $pkg_config --exists "$libx264_package" ; then
+        libav_libs="$libav_libs `$pkg_config --libs $libx264_package`"
+        libav="yes"
+    else
+        #if test "$libav" = "yes" ; then
+        #    feature_not_found "libav"
+        #fi
+        libav="no"
+    fi
 fi
 
 ##########################################
@@ -4843,6 +4849,7 @@ fi
 if test "$libav" = "yes" ; then
   echo "CONFIG_LIBAV=y" >> $config_host_mak
   echo "LIBAV_CFLAGS=$libav_cflags" >> $config_host_mak
+  echo "LIBAV_LIBS=$libav_libs" >> $config_host_mak
 fi
 if test "$libpng" = "yes" ; then
   echo "CONFIG_PNG=y" >> $config_host_mak

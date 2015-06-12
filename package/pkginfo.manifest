@@ -2,86 +2,86 @@ Version: 2.1.10
 Maintainer: Yeong-Kyoon Lee<yeongkyoon.lee@samsung.com>
 Source: emulator
 
-Package: emulator-qemu-common
+Package: 2.3-emulator-qemu-common
 OS: ubuntu-32
 Build-host-os: ubuntu-32
-Build-dependency: emulator-lib [ ubuntu-32 ]
+Build-dependency: 2.3-emulator-lib [ ubuntu-32 ]
 Description: Common binaries for Tizen Emulator
 C-Prerequisites : libsdl1.2debian
 
-Package: emulator-qemu-common
+Package: 2.3-emulator-qemu-common
 OS: ubuntu-64
 Build-host-os: ubuntu-64
-Build-dependency: emulator-lib [ ubuntu-64 ]
+Build-dependency: 2.3-emulator-lib [ ubuntu-64 ]
 Description: Common binaries for Tizen Emulator
 C-Prerequisites : libsdl1.2debian
 
-Package: emulator-qemu-common
+Package: 2.3-emulator-qemu-common
 OS: windows-32, windows-64
 Build-host-os: windows-32
-Build-dependency: emulator-lib [ windows-32 ]
+Build-dependency: 2.3-emulator-lib [ windows-32 ]
 Description: Common binaries for Tizen Emulator
 
-Package: emulator-qemu-common
+Package: 2.3-emulator-qemu-common
 OS: macos-64
 Build-host-os: macos-64
-Build-dependency: emulator-lib [ macos-64 ]
+Build-dependency: 2.3-emulator-lib [ macos-64 ]
 Description: Common binaries for Tizen Emulator
 
-Package: emulator-qemu-x86
+Package: 2.3-emulator-qemu-x86
 OS: ubuntu-32
 Build-host-os: ubuntu-32
-Build-dependency: emulator-lib [ ubuntu-32 ], libav-dev [ ubuntu-32 ]
-Install-dependency: emulator-kernel-x86 [ ubuntu-32 ], libav [ ubuntu-32 ]
+Build-dependency: 2.3-emulator-lib-dev [ ubuntu-32 ], 2.3-emulator-lib [ ubuntu-32 ], 2.3-libav-dev [ ubuntu-32 ]
+Install-dependency: 2.3-emulator-kernel-x86 [ ubuntu-32 ], 2.3-libav [ ubuntu-32 ]
 Description: Tizen x86 Emulator
 
-#Package: emulator-qemu-arm
+#Package: 2.3-emulator-qemu-arm
 #OS: ubuntu-32
 #Build-host-os: ubuntu-32
-#Build-dependency: emulator-lib [ ubuntu-32 ]
-#Install-dependency: emulator-kernel-arm [ ubuntu-32 ]
+#Build-dependency: 2.3-emulator-lib [ ubuntu-32 ]
+#Install-dependency: 2.3-emulator-kernel-arm [ ubuntu-32 ]
 #Description: Tizen ARM Emulator
 
-Package: emulator-qemu-x86
+Package: 2.3-emulator-qemu-x86
 OS: ubuntu-64
 Build-host-os: ubuntu-64
-Build-dependency: emulator-lib [ ubuntu-64 ], libav-dev [ ubuntu-64]
-Install-dependency: emulator-kernel-x86 [ ubuntu-64 ], libav [ ubuntu-64 ]
+Build-dependency: 2.3-emulator-lib-dev [ ubuntu-64 ], 2.3-emulator-lib [ ubuntu-64 ], 2.3-libav-dev [ ubuntu-64 ]
+Install-dependency: 2.3-emulator-kernel-x86 [ ubuntu-64 ], 2.3-libav [ ubuntu-64 ]
 Description: Tizen x86 Emulator
 
-#Package: emulator-qemu-arm
+#Package: 2.3-emulator-qemu-arm
 #OS: ubuntu-64
 #Build-host-os: ubuntu-64
-#Build-dependency: emulator-lib [ ubuntu-64 ]
-#Install-dependency: emulator-kernel-arm [ ubuntu-64 ]
+#Build-dependency: 2.3-emulator-lib [ ubuntu-64 ]
+#Install-dependency: 2.3-emulator-kernel-arm [ ubuntu-64 ]
 #Description: Tizen ARM Emulator
 
-Package: emulator-qemu-x86
+Package: 2.3-emulator-qemu-x86
 OS: windows-32, windows-64
 Build-host-os: windows-32
-Build-dependency: emulator-lib-dev [ windows-32 ], emulator-lib [ windows-32 ], libav-dev [ windows-32 ]
-Install-dependency: emulator-kernel-x86, libav [ windows-32 ]
+Build-dependency: 2.3-emulator-lib-dev [ windows-32 ], 2.3-emulator-lib [ windows-32 ], 2.3-libav-dev [ windows-32 ]
+Install-dependency: 2.3-emulator-kernel-x86, 2.3-libav
 Description: Tizen x86 Emulator
 
-#Package: emulator-qemu-arm
+#Package: 2.3-emulator-qemu-arm
 #OS: windows-32, windows-64
 #Build-host-os: windows-32
-#Build-dependency: emulator-lib-dev [ windows-32 ], emulator-lib [ windows-32 ]
-#Install-dependency: emulator-kernel-arm [ windows-32 ]
+#Build-dependency: 2.3-emulator-lib-dev [ windows-32 ], 2.3-emulator-lib [ windows-32 ]
+#Install-dependency: 2.3-emulator-kernel-arm [ windows-32 ]
 #Description: Tizen ARM Emulator
 
-Package: emulator-qemu-x86
+Package: 2.3-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
-Build-dependency: emulator-lib [ macos-64 ], emulator-lib-dev [ macos-64 ], libav-dev [ macos-64 ]
-Install-dependency: emulator-kernel-x86 [ macos-64 ], libav [ macos-64 ]
+Build-dependency: 2.3-emulator-lib [ macos-64 ], 2.3-emulator-lib-dev [ macos-64 ], 2.3-libav-dev [ macos-64 ]
+Install-dependency: 2.3-emulator-kernel-x86 [ macos-64 ], 2.3-libav [ macos-64 ]
 Description: Tizen x86 Emulator
 
-#Package: emulator-qemu-arm
+#Package: 2.3-emulator-qemu-arm
 #OS: macos-64
-#Build-host-os: macos-64
-#Build-dependency: emulator-lib [ macos-64 ]
-#Install-dependency: emulator-kernel-arm [ macos-64 ]
+#Build-host-os: 2.3-macos-64
+#Build-dependency: 2.3-emulator-lib [ macos-64 ]
+#Install-dependency: 2.3-emulator-kernel-arm [ macos-64 ]
 #Description: Tizen ARM Emulator
 
 Package: mobile-2.3-emulator-qemu-skins

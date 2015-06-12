@@ -2,7 +2,6 @@ EMUL_DIR=../emulator
 DIBS_X86_DIR=../x86
 DIBS_ARM_DIR=../arm
 DIBS_COMMON_DIR=../common
-DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)/tools/emulator/bin
 
 ifeq ($(CC),"")
 	@echo "cc does not exist"
@@ -31,6 +30,13 @@ qemu_clean:
 	cd ../../ && $(MAKE) clean
 qemu_distclean:
 	cd ../../ && $(MAKE) distclean
+
+# DIBS classpath for emulator-skin.jar
+ifdef CONFIG_WIN32
+DIBS_SWT_DIR=-Dclasspath.dibs=$(MSYS_ROOTDIR)/platforms/tizen-2.3/common/emulator/bin
+else
+DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)/platforms/tizen-2.3/common/emulator/bin
+endif
 
 # Building check-gl
 CHECK_GL_OBJS = util/check_gl.o util/check_gl_core.o
@@ -138,10 +144,9 @@ install: all
 
 	cp -pP ../../qemu-img$(EXESUF) $(EMUL_DIR)/bin
 
-ifndef CONFIG_WIN32
 	cp -pP scripts/emulator.sh $(EMUL_DIR)/bin
-else
-	cp -pP scripts/emulator.bat $(EMUL_DIR)/bin
+ifdef CONFIG_WIN32
+	cp -pP scripts/emulator.cmd $(EMUL_DIR)/bin
 endif
 
 # resources and jar for skin
@@ -263,10 +268,9 @@ install_dibs: all_dibs
 
 	cp -pP ../../qemu-img$(EXESUF) $(DIBS_COMMON_DIR)/bin
 
-ifndef CONFIG_WIN32
 	cp -pP scripts/emulator.sh $(DIBS_COMMON_DIR)/bin
-else
-	cp -pP scripts/emulator.bat $(DIBS_COMMON_DIR)/bin
+ifdef CONFIG_WIN32
+	cp -pP scripts/emulator.cmd $(DIBS_COMMON_DIR)/bin
 endif
 
 # resources and jar for skin

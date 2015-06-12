@@ -261,9 +261,9 @@ char *get_tizen_sdk_data_path(void)
     char *sdk_info_file_path = NULL;
     char *tizen_sdk_data_path = NULL;
 #ifndef CONFIG_WIN32
-    const char *sdk_info = "../../../sdk.info";
+    const char *sdk_info = "../../../../../sdk.info";
 #else
-    const char *sdk_info = "..\\..\\..\\sdk.info";
+    const char *sdk_info = "..\\..\\..\\..\\..\\sdk.info";
 #endif
     const char sdk_data_var[] = "TIZEN_SDK_DATA_PATH";
 

@@ -14,6 +14,8 @@ then
    exit 2;
 fi
 
+PLATFORM_VERSION="tizen-2.3"
+
 LSB_RELEASE=`which lsb_release`
 if [ "${LSB_RELEASE}" = "" ]; then
 	if [ -e /etc/os-release ]; then
@@ -31,8 +33,8 @@ echo "Linux Distribution: ${OS_NAME}"
 
 TMP_FILE=init_tizen-kvm.sh
 echo "#!/bin/bash -ex" >> ${TMP_FILE}
-echo "cp ${TIZEN_SDK_INSTALL_PATH}/tools/emulator/etc/tizen-kvm /etc/init.d/" >> ${TMP_FILE}
-echo "cp ${TIZEN_SDK_INSTALL_PATH}/tools/emulator/etc/45-tizen-kvm.rules /lib/udev/rules.d/" >> ${TMP_FILE}
+echo "cp ${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/tizen-kvm /etc/init.d/" >> ${TMP_FILE}
+echo "cp ${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/45-tizen-kvm.rules /lib/udev/rules.d/" >> ${TMP_FILE}
 echo "/etc/init.d/tizen-kvm start" >> ${TMP_FILE}
 if [ "ubuntu" = "${OS_NAME}" ] ; then
 	echo "update-rc.d tizen-kvm defaults" >> ${TMP_FILE}
@@ -59,17 +61,18 @@ fi
 rm ${TMP_FILE}
 
 # run check-gl and show pop-up if using gallium driver.
-CHECK_GL_CMD=${TIZEN_SDK_INSTALL_PATH}/tools/emulator/bin/check-gl
+CHECK_GL_CMD=${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/emulator/bin/check-gl
 
 showGraphicDriverWarning()
 {
-        zenity --error --no-wrap --text="
+	zenity --error --no-wrap --text="
 You are using invalid graphic card driver for the emulator.
 You have to use the lastest vendor-provided graphic card driver.
 
 For more information, see under ubuntu driver help page.
 https://help.ubuntu.com/community/BinaryDriverHowto/ "
 }
+
 
 $CHECK_GL_CMD
 RET=$?
