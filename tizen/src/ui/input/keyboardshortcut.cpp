@@ -403,7 +403,16 @@ int KeyboardShortcut::getHwKeyCode(QString item)
     }
 
     if (index == hwKeyList.count()) {
-        qWarning() << item << "is not exist in KeyList";
+        for (index = 0; index < controllerKeyList.count(); index++) {
+            if (controllerKeyList.at(index)->name.compare(item) == 0) {
+                keyCode = controllerKeyList.at(index)->keycode;
+                break;
+            }
+        }
+
+        if (index == controllerKeyList.count()) {
+            qWarning() << item << "is not exist in KeyList";
+        }
     }
 
     return keyCode;
