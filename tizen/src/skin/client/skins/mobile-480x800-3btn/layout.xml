@@ -4,43 +4,43 @@
     <formList>
         <form name="Portrait">
             <display>
-                <region left="35" top="86" width="480" height="800"/>
+                <region left="30" top="81" width="480" height="800"/>
                 <angle>0</angle>
             </display>
             <normalImage>default_0.png</normalImage>
             <pressedImage>default_0_p.png</pressedImage>
             <keyList>
                 <key name="Menu">
-                    <region left="118" top="887" width="74" height="74"/>
+                    <region left="113" top="882" width="74" height="74"/>
                     <keycode>169</keycode>
                     <tooltip>Menu</tooltip>
                     <shortcut>F2</shortcut>
                 </key>
                 <key name="Home">
-                    <region left="238" top="887" width="74" height="74"/>
+                    <region left="233" top="882" width="74" height="74"/>
                     <keycode>139</keycode>
                     <tooltip>Home</tooltip>
                     <shortcut>F1</shortcut>
                 </key>
                 <key name="Back">
-                    <region left="360" top="887" width="74" height="74"/>
+                    <region left="355" top="882" width="74" height="74"/>
                     <keycode>158</keycode>
                     <tooltip>Back</tooltip>
                 </key>
                 <key name="Power">
-                    <region left="541" top="819" width="20" height="74"/>
+                    <region left="536" top="814" width="20" height="74"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
                     <shortcut>F3</shortcut>
                 </key>
                 <key name="Volume +">
-                    <region left="541" top="81" width="20" height="74"/>
+                    <region left="536" top="76" width="20" height="74"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
                     <shortcut>Ctrl+Num++</shortcut>
                 </key>
                 <key name="Volume -">
-                    <region left="541" top="167" width="20" height="74"/>
+                    <region left="536" top="162" width="20" height="74"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
                     <shortcut>Ctrl+Num+-</shortcut>
@@ -49,43 +49,43 @@
         </form>
         <form name="Landscape">
             <display>
-                <region left="86" top="46" width="800" height="480"/>
+                <region left="81" top="42" width="800" height="480"/>
                 <angle>270</angle>
             </display>
             <normalImage>default_L90.png</normalImage>
             <pressedImage>default_L90_p.png</pressedImage>
             <keyList>
                 <key name="Menu">
-                    <region left="887" top="369" width="74" height="74"/>
+                    <region left="882" top="364" width="74" height="74"/>
                     <keycode>169</keycode>
                     <tooltip>Menu</tooltip>
                     <shortcut>F2</shortcut>
                 </key>
                 <key name="Home">
-                    <region left="887" top="249" width="74" height="74"/>
+                    <region left="882" top="244" width="74" height="74"/>
                     <keycode>139</keycode>
                     <tooltip>Home</tooltip>
                     <shortcut>F1</shortcut>
                 </key>
                 <key name="Back">
-                    <region left="887" top="127" width="74" height="74"/>
+                    <region left="882" top="122" width="74" height="74"/>
                     <keycode>158</keycode>
                     <tooltip>Back</tooltip>
                 </key>
                 <key name="Power">
-                    <region left="818" top="2" width="74" height="20"/>
+                    <region left="813" top="0" width="74" height="20"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
                     <shortcut>F3</shortcut>
                 </key>
                 <key name="Volume +">
-                    <region left="80" top="2" width="74" height="20"/>
+                    <region left="75" top="0" width="74" height="20"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
                     <shortcut>Ctrl+Num++</shortcut>
                 </key>
                 <key name="Volume -">
-                    <region left="165" top="2" width="74" height="20"/>
+                    <region left="161" top="0" width="74" height="20"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
                     <shortcut>Ctrl+Num+-</shortcut>
@@ -94,43 +94,43 @@
         </form>
         <form name="Reverse Portrait">
             <display>
-                <region left="46" top="89" width="480" height="800"/>
+                <region left="42" top="84" width="480" height="800"/>
                 <angle>180</angle>
             </display>
             <normalImage>default_180.png</normalImage>
             <pressedImage>default_180_p.png</pressedImage>
             <keyList>
                 <key name="Menu">
-                    <region left="368" top="14" width="74" height="74"/>
+                    <region left="363" top="9" width="74" height="74"/>
                     <keycode>169</keycode>
                     <tooltip>Menu</tooltip>
                     <shortcut>F2</shortcut>
                 </key>
                 <key name="Home">
-                    <region left="249" top="14" width="74" height="74"/>
+                    <region left="244" top="9" width="74" height="74"/>
                     <keycode>139</keycode>
                     <tooltip>Home</tooltip>
                     <shortcut>F1</shortcut>
                 </key>
                 <key name="Back">
-                    <region left="126" top="14" width="74" height="74"/>
+                    <region left="121" top="9" width="74" height="74"/>
                     <keycode>158</keycode>
                     <tooltip>Back</tooltip>
                 </key>
                 <key name="Power">
-                    <region left="2" top="84" width="20" height="74"/>
+                    <region left="0" top="79" width="20" height="74"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
                     <shortcut>F3</shortcut>
                 </key>
                 <key name="Volume +">
-                    <region left="2" top="821" width="20" height="74"/>
+                    <region left="0" top="816" width="20" height="74"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
                     <shortcut>Ctrl+Num++</shortcut>
                 </key>
                 <key name="Volume -">
-                    <region left="2" top="735" width="20" height="74"/>
+                    <region left="0" top="730" width="20" height="74"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
                     <shortcut>Ctrl+Num+-</shortcut>
@@ -139,43 +139,43 @@
         </form>
         <form name="Reverse Landscape">
             <display>
-                <region left="90" top="35" width="800" height="480"/>
+                <region left="84" top="30" width="800" height="480"/>
                 <angle>90</angle>
             </display>
             <normalImage>default_R90.png</normalImage>
             <pressedImage>default_R90_p.png</pressedImage>
             <keyList>
                 <key name="Menu">
-                    <region left="15" top="118" width="74" height="74"/>
+                    <region left="9" top="113" width="74" height="74"/>
                     <keycode>169</keycode>
                     <tooltip>Menu</tooltip>
                     <shortcut>F2</shortcut>
                 </key>
                 <key name="Home">
-                    <region left="15" top="239" width="74" height="74"/>
+                    <region left="9" top="234" width="74" height="74"/>
                     <keycode>139</keycode>
                     <tooltip>Home</tooltip>
                     <shortcut>F1</shortcut>
                 </key>
                 <key name="Back">
-                    <region left="15" top="360" width="74" height="74"/>
+                    <region left="9" top="355" width="74" height="74"/>
                     <keycode>158</keycode>
                     <tooltip>Back</tooltip>
                 </key>
                 <key name="Power">
-                    <region left="84" top="539" width="74" height="20"/>
+                    <region left="78" top="534" width="74" height="20"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
                     <shortcut>F3</shortcut>
                 </key>
                 <key name="Volume +">
-                    <region left="822" top="539" width="74" height="20"/>
+                    <region left="816" top="534" width="74" height="20"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
                     <shortcut>Ctrl+Num++</shortcut>
                 </key>
                 <key name="Volume -">
-                    <region left="735" top="539" width="74" height="20"/>
+                    <region left="730" top="534" width="74" height="20"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
                     <shortcut>Ctrl+Num+-</shortcut>
