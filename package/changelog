@@ -1,3 +1,6 @@
+* 2.2.31
+- set VM path information temporary on new argument parser
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-06-10
 * 2.2.29
 - config: enable qt configuration for windows and mac
 == SungMin Ha <sungmin82.ha@samsung.com> 2015-06-03
