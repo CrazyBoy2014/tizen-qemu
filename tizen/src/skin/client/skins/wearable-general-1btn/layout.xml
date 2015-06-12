@@ -37,9 +37,9 @@
             <shortcut property="next">Ctrl+Num+9</shortcut>
         </switchItem>
         <separator/>
-        <controllerItem/>
         <advancedItem>
             <menuList>
+                <controllerItem/>
                 <screenShotItem name="Screen Shot">
                     <shortcut>Ctrl+F7</shortcut>
                 </screenShotItem>
