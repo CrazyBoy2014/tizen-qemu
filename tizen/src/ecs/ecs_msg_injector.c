@@ -873,8 +873,11 @@ static void do_package(char* cat, type_action action, const char* data)
 
 static bool injector_req_handle(char* cat, type_action action, const char* data)
 {
+    int state = 0;
     if (!strcmp(cat, "suspend")) {
-        ecs_suspend_lock_state(ecs_get_suspend_state());
+        state = ecs_get_suspend_state();
+        LOG_INFO("send suspend lock state : %d\n", state);
+        ecs_suspend_lock_state(state);
         return true;
     } else if (!strcmp(cat, "boot")) {
         LOG_INFO("emulator booting done.\n");
