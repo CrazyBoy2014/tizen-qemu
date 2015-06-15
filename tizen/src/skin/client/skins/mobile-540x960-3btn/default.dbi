@@ -4,7 +4,7 @@
     <rotations>
         <rotation name="Portrait">
             <display id="0">
-                <region left="35" top="86" width="540" height="960"/>
+                <region left="30" top="81" width="540" height="960"/>
             </display>
             <imageList>
                 <mainImage>default_0.png</mainImage>
@@ -12,7 +12,7 @@
             </imageList>
             <keyMapList>
                 <keyMap>
-                    <region left="129" top="1049" width="74" height="74"/>
+                    <region left="124" top="1044" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>169</keyCode>
                         <keyName>Menu</keyName>
@@ -20,7 +20,7 @@
                     <tooltip>Menu</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="270" top="1049" width="74" height="74"/>
+                    <region left="264" top="1044" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>139</keyCode>
                         <keyName>Home</keyName>
@@ -28,7 +28,7 @@
                     <tooltip>Home</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="411" top="1049" width="74" height="74"/>
+                    <region left="406" top="1044" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>158</keyCode>
                         <keyName>Back</keyName>
@@ -36,7 +36,7 @@
                     <tooltip>Back</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="600" top="979" width="20" height="74" update="true"/>
+                    <region left="595" top="974" width="20" height="74" update="true"/>
                     <eventInfo>
                         <keyCode>116</keyCode>
                         <keyName>Power</keyName>
@@ -44,7 +44,7 @@
                     <tooltip>Power</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="600" top="80" width="20" height="74" update="true"/>
+                    <region left="595" top="75" width="20" height="74" update="true"/>
                     <eventInfo>
                         <keyCode>115</keyCode>
                         <keyName>Volume +</keyName>
@@ -52,7 +52,7 @@
                     <tooltip>Volume +</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="600" top="167" width="20" height="74" update="true"/>
+                    <region left="595" top="162" width="20" height="74" update="true"/>
                     <eventInfo>
                         <keyCode>114</keyCode>
                         <keyName>Volume -</keyName>
@@ -63,7 +63,7 @@
         </rotation>
         <rotation name="Landscape">
             <display id="0">
-                <region left="86" top="46" width="960" height="540"/>
+                <region left="81" top="42" width="960" height="540"/>
             </display>
             <imageList>
                 <mainImage>default_L90.png</mainImage>
@@ -71,7 +71,7 @@
             </imageList>
             <keyMapList>
                 <keyMap>
-                    <region left="1049" top="419" width="74" height="74"/>
+                    <region left="1044" top="414" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>169</keyCode>
                         <keyName>Menu</keyName>
@@ -79,7 +79,7 @@
                     <tooltip>Menu</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="1049" top="279" width="74" height="74"/>
+                    <region left="1044" top="274" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>139</keyCode>
                         <keyName>Home</keyName>
@@ -87,7 +87,7 @@
                     <tooltip>Home</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="1049" top="139" width="74" height="74"/>
+                    <region left="1044" top="134" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>158</keyCode>
                         <keyName>Back</keyName>
@@ -95,7 +95,7 @@
                     <tooltip>Back</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="978" top="1" width="74" height="20" update="true"/>
+                    <region left="973" top="0" width="74" height="20" update="true"/>
                     <eventInfo>
                         <keyCode>116</keyCode>
                         <keyName>Power</keyName>
@@ -103,7 +103,7 @@
                     <tooltip>Power</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="80" top="1" width="74" height="20" update="true"/>
+                    <region left="75" top="0" width="74" height="20" update="true"/>
                     <eventInfo>
                         <keyCode>115</keyCode>
                         <keyName>Volume +</keyName>
@@ -111,7 +111,7 @@
                     <tooltip>Volume +</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="166" top="1" width="74" height="20" update="true"/>
+                    <region left="161" top="0" width="74" height="20" update="true"/>
                     <eventInfo>
                         <keyCode>114</keyCode>
                         <keyName>Volume -</keyName>
@@ -122,7 +122,7 @@
         </rotation>
         <rotation name="Reverse Portrait">
             <display id="0">
-                <region left="46" top="89" width="540" height="960"/>
+                <region left="42" top="84" width="540" height="960"/>
             </display>
             <imageList>
                 <mainImage>default_180.png</mainImage>
@@ -130,7 +130,7 @@
             </imageList>
             <keyMapList>
                 <keyMap>
-                    <region left="420" top="14" width="74" height="74"/>
+                    <region left="415" top="9" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>169</keyCode>
                         <keyName>Menu</keyName>
@@ -138,7 +138,7 @@
                     <tooltip>Menu</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="278" top="14" width="74" height="74"/>
+                    <region left="273" top="9" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>139</keyCode>
                         <keyName>Home</keyName>
@@ -146,7 +146,7 @@
                     <tooltip>Home</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="137" top="14" width="74" height="74"/>
+                    <region left="132" top="9" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>158</keyCode>
                         <keyName>Back</keyName>
@@ -154,7 +154,7 @@
                     <tooltip>Back</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="1" top="84" width="20" height="74" update="true"/>
+                    <region left="0" top="79" width="20" height="74" update="true"/>
                     <eventInfo>
                         <keyCode>116</keyCode>
                         <keyName>Power</keyName>
@@ -162,7 +162,7 @@
                     <tooltip>Power</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="1" top="981" width="20" height="74" update="true"/>
+                    <region left="0" top="976" width="20" height="74" update="true"/>
                     <eventInfo>
                         <keyCode>115</keyCode>
                         <keyName>Volume +</keyName>
@@ -170,7 +170,7 @@
                     <tooltip>Volume +</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="1" top="895" width="20" height="74" update="true"/>
+                    <region left="0" top="890" width="20" height="74" update="true"/>
                     <eventInfo>
                         <keyCode>114</keyCode>
                         <keyName>Volume -</keyName>
@@ -181,7 +181,7 @@
         </rotation>
         <rotation name="Reverse Landscape">
             <display id="0">
-                <region left="89" top="35" width="960" height="540"/>
+                <region left="84" top="30" width="960" height="540"/>
             </display>
             <imageList>
                 <mainImage>default_R90.png</mainImage>
@@ -189,7 +189,7 @@
             </imageList>
             <keyMapList>
                 <keyMap>
-                    <region left="14" top="128" width="74" height="74"/>
+                    <region left="9" top="123" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>169</keyCode>
                         <keyName>Menu</keyName>
@@ -197,7 +197,7 @@
                     <tooltip>Menu</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="14" top="270" width="74" height="74"/>
+                    <region left="9" top="265" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>139</keyCode>
                         <keyName>Home</keyName>
@@ -205,7 +205,7 @@
                     <tooltip>Home</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="14" top="413" width="74" height="74"/>
+                    <region left="9" top="408" width="74" height="74"/>
                     <eventInfo>
                         <keyCode>158</keyCode>
                         <keyName>Back</keyName>
@@ -213,7 +213,7 @@
                     <tooltip>Back</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="84" top="600" width="74" height="20" update="true"/>
+                    <region left="79" top="595" width="74" height="20" update="true"/>
                     <eventInfo>
                         <keyCode>116</keyCode>
                         <keyName>Power</keyName>
@@ -221,7 +221,7 @@
                     <tooltip>Power</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="980" top="600" width="74" height="20" update="true"/>
+                    <region left="975" top="595" width="74" height="20" update="true"/>
                     <eventInfo>
                         <keyCode>115</keyCode>
                         <keyName>Volume +</keyName>
@@ -229,7 +229,7 @@
                     <tooltip>Volume +</tooltip>
                 </keyMap>
                 <keyMap>
-                    <region left="894" top="600" width="74" height="20" update="true"/>
+                    <region left="889" top="595" width="74" height="20" update="true"/>
                     <eventInfo>
                         <keyCode>114</keyCode>
                         <keyName>Volume -</keyName>
