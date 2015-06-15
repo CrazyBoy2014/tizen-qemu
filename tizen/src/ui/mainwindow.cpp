@@ -366,7 +366,7 @@ void MainWindow::showEvent(QShowEvent *event)
 {
     qDebug("show main window");
 
-    /* do nothing */
+    resize(uiInfo->getUiSize());
 
     QWidget::showEvent(event);
 }
