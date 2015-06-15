@@ -484,6 +484,7 @@ static bool yagl_egl_wgl_config_fill(YaglEglWglDriver *egl_wgl,
         YAGL_WGL_MAX_PBUFFER_HEIGHT,
         YAGL_WGL_NUMBER_OVERLAYS,
         YAGL_WGL_NUMBER_UNDERLAYS,
+        YAGL_WGL_SAMPLES,
         YAGL_WGL_NUM_OF_QUERY_ATTRIBS,
     };
 
@@ -509,6 +510,7 @@ static bool yagl_egl_wgl_config_fill(YaglEglWglDriver *egl_wgl,
         [YAGL_WGL_MAX_PBUFFER_WIDTH] = WGL_MAX_PBUFFER_WIDTH_ARB,
         [YAGL_WGL_MAX_PBUFFER_HEIGHT] = WGL_MAX_PBUFFER_HEIGHT_ARB,
         [YAGL_WGL_NUMBER_OVERLAYS] = WGL_NUMBER_OVERLAYS_ARB,
+        [YAGL_WGL_SAMPLES] = WGL_SAMPLES_ARB,
         [YAGL_WGL_NUMBER_UNDERLAYS] = WGL_NUMBER_UNDERLAYS_ARB,
     };
 
@@ -571,7 +573,7 @@ static bool yagl_egl_wgl_config_fill(YaglEglWglDriver *egl_wgl,
     cfg->native_visual_id = 0;
     cfg->caveat = EGL_NONE;
     cfg->frame_buffer_level = 0;
-    cfg->samples_per_pixel = 0;
+    cfg->samples_per_pixel = attr_vals[YAGL_WGL_SAMPLES];
     cfg->max_swap_interval = 1000;
     cfg->min_swap_interval = 0;
     cfg->driver_data = pix_fmt;
