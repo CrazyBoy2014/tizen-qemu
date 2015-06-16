@@ -239,6 +239,26 @@ ifdef CONFIG_LINUX
 	cp -pP skin/client/native_src/clipboard.py $(EMUL_DIR)/bin
 endif
 
+# for emulator-supplements
+qemu-img:
+	cd ../../ && $(MAKE) qemu-img
+
+supplements: qemu-img $(TARGET_EXE)
+
+install_supplements: supplements
+	mkdir -p $(EMUL_DIR)/bin
+	cp -pP ../../qemu-img$(EXESUF) $(EMUL_DIR)/bin
+
+# check capabilities of OpenGL, Webcam and net
+	cp -pP util/check-gl$(EXESUF) $(EMUL_DIR)/bin
+	cp -pP util/check-cam$(EXESUF) $(EMUL_DIR)/bin
+	cp -pP util/check-net$(EXESUF) $(EMUL_DIR)/bin
+
+# check HW Virtualization on Windows and MAC OS X.
+ifndef CONFIG_LINUX
+	cp -pP util/check-hax$(EXESUF) $(EMUL_DIR)/bin
+endif
+
 # for dibs system...
 all_dibs: qemu skin_client_dibs
 skin_client_dibs:
@@ -247,7 +267,6 @@ ifdef CONFIG_USE_SHM
 else
 	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=false ${DIBS_SWT_DIR} -buildfile skin/client/build.xml make-jar
 endif
-
 
 install_dibs: all_dibs
 	mkdir -p $(DIBS_COMMON_DIR)/bin
@@ -384,4 +403,33 @@ else
 all:
 	@echo "Please call configure before running make!"
 	@exit 1
+endif
+
+install_supplements_dibs: supplements
+	mkdir -p $(DIBS_COMMON_DIR)/bin
+	cp -pP ../../qemu-img$(EXESUF) $(DIBS_COMMON_DIR)/bin
+
+# check capabilities of OpenGL, Webcam and proxy
+	cp -pP util/check-gl$(EXESUF) $(DIBS_COMMON_DIR)/bin
+	cp -pP util/check-cam$(EXESUF) $(DIBS_COMMON_DIR)/bin
+	cp -pP util/check-net$(EXESUF) $(DIBS_COMMON_DIR)/bin
+
+# change loading path of dynamic shared libraries on MAC OS X
+ifdef CONFIG_DARWIN
+	@BIN_ARR=(qemu-img check-gl check-net); \
+	for bin in $${BIN_ARR[@]}; do \
+		LIB_ARR=( $$(otool -L $(DIBS_COMMON_DIR)/bin/$$bin | awk '/\opt\/local\/lib/ { split($$1, lib, "/"); print lib[5]}') ); \
+		for lib in $${LIB_ARR[@]}; do \
+			echo "$$bin: the loading path of $$lib is changed."; \
+			install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_COMMON_DIR)/bin/$$bin; \
+		done \
+	done
+	@for target in $(TARGET_DIRS); do \
+	case "$$target" in \
+	i386-softmmu) \
+		;; \
+	arm-softmmu) \
+		;; \
+	esac; \
+	done
 endif
