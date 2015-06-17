@@ -84,6 +84,7 @@ void DisplayBase::startGuideImg()
 
     gLabel = new QLabel(win);
     gLabel->setAttribute(Qt::WA_DeleteOnClose);
+    gLabel->setStyleSheet("background-color: black");
 
     *gPxmImg = QPixmap::fromImage(*gImg);
     *gPxmImg = gPxmImg->scaled(rWidth, rHeight, Qt::KeepAspectRatio, Qt::SmoothTransformation);
