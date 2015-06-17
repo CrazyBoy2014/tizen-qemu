@@ -114,7 +114,9 @@ protected:
 private:
     QAction *addGeneralAction(QMenu *menu,
         const QIcon &icon, const QString &text, const char *slot);
-    QMessageBox *showMsgBox(int iconType, const QString &text, int buttons = 0);
+    QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
+            QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
+            QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
 
     MainWindow *parent;
     QString vmName;
