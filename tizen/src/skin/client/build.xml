@@ -130,6 +130,7 @@
 			<arg line="-o" />
 			<arg line="share.o" />
 			<arg line="-I${env.JAVA_JNI_H_INCLUDE_PATH}" />
+			<arg line="-I${env.JAVA_JNI_H_INCLUDE_PATH}/darwin" />
 		</exec>
 		<exec dir="native_src" executable="cc" failifexecutionfails="false">
 			<arg line="-dynamiclib" />
