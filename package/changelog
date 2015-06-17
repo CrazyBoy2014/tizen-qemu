@@ -1,3 +1,6 @@
+* 2.2.32
+- add include path for jni_md.h
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-06-17
 * 2.2.31
 - set VM path information temporary on new argument parser
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-06-10
