@@ -18,6 +18,8 @@ extern "C" {
 
 #define __MAX_BUF_SIZE	1024
 
+#define ATTRIBUTE_NAME_EVDI "profile"
+
 enum
 {
 	route_qemu = 0,
@@ -48,6 +50,8 @@ typedef struct VirtIOEVDI{
     DeviceState     *qdev;
 
     QEMUBH *bh;
+
+    char            *profile;
 } VirtIOEVDI;
 
 
