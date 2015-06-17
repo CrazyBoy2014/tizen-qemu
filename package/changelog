@@ -1,3 +1,7 @@
+* 2.1.11
+- introduced recursive variable substitution.
+- added build include path for jni_md.h
+== minkee Lee <minkee.lee@samsung.com> 2015-06-17
 * 2.1.10
 - disable Host Keyboard menu on qHD skin
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-02-04
