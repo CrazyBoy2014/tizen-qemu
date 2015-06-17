@@ -51,6 +51,7 @@ public:
     void stopGuideImg();
     bool getIsGimgReady();
     bool getGimgState();
+
     void switchForm(DisplayType *displayForm);
     void scaleForm(qreal scaleFactor);
     void update();

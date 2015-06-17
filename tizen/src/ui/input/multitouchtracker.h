@@ -59,7 +59,11 @@ public:
     MultiTouchTracker(TouchScreenHelper* parent, int maxTouchPoint);
     ~MultiTouchTracker();
 
+    int getPointRadius();
+    const QImage &getPointImage();
     int getMaxTouchPoint();
+    QList<TouchPoint *> getTouchPointList();
+
     int addTouchPoint(QPoint hostPos, QPoint guestPos);
     TouchPoint *searchTouchPoint(QPoint targetPos);
     TouchPoint *searchTouchPoint(int targetID);

@@ -89,7 +89,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     /* windowing */
     setWindowTitle("Emulator");
-    setWindowIcon(QIcon(QPixmap(":/icons/emulator_icon.ico")));
+    setWindowIcon(QIcon(":/icons/emulator_icon.ico"));
     setWindowFlags(Qt::FramelessWindowHint);
     setMinimumSize(0, 0);
 
@@ -122,6 +122,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     }
 
     /* display */
+    updateDisplayMatrix();
     display = createDisplay(uiInfo->getMainFormDisplayType());
 
     /* set HW Key shortcut */
@@ -230,6 +231,11 @@ void MainWindow::showContextMenu(const QPoint& pos)
 UIState *MainWindow::getUIState()
 {
     return &(uiInfo->uiState);
+}
+
+const QMatrix &MainWindow::getDisplayMatrix()
+{
+    return dpyMatrix;
 }
 
 SkinView *MainWindow::getSkinView()
@@ -389,12 +395,22 @@ void MainWindow::setMask(const QRegion &region)
     }
 }
 
+void MainWindow::updateDisplayMatrix()
+{
+    dpyMatrix.reset();
+    dpyMatrix.scale(
+        getUIState()->getScaleFactor(), getUIState()->getScaleFactor());
+    dpyMatrix.rotate(uiInfo->getMainFormDisplayType()->getAngle());
+}
+
 void MainWindow::switchForm(int index)
 {
     qDebug("window switch : %d", index);
 
     /* layout switching */
     getUIState()->mainFormIndex = index;
+
+    updateDisplayMatrix();
 
     if (getDockingCon() != NULL) {
         getDockingCon()->updateGeometry();
@@ -419,7 +435,10 @@ void MainWindow::scaleForm(int scale)
 {
     qDebug("window scale : %d", scale);
 
+    /* scale changing */
     getUIState()->mainFormScale = scale;
+
+    updateDisplayMatrix();
 
     if (getDockingCon() != NULL) {
         getDockingCon()->updateGeometry();

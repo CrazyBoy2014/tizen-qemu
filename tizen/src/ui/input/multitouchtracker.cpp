@@ -84,6 +84,7 @@ void TouchPoint::updatePos(QPoint hostPos, QPoint guestPos)
     qt5_graphic_hw_invalidate();
 }
 
+
 MultiTouchTracker::MultiTouchTracker(
     TouchScreenHelper* parent, int maxTouchPoint):
         touchPointImage(32, 32, QImage::Format_ARGB32)
@@ -100,10 +101,11 @@ MultiTouchTracker::MultiTouchTracker(
 
     touchPointImage.fill(Qt::transparent);
 
-    QPainter p(&touchPointImage);
-    p.setPen(QColor(255, 255, 255, 255));
-    p.setBrush(QBrush(QColor(128, 128, 128, 128)));
-    p.drawEllipse(0, 0, 31, 31);
+    QPainter painter(&touchPointImage);
+    painter.setPen(QColor(255, 255, 255, 255));
+    painter.setBrush(QBrush(QColor(128, 128, 128, 128)));
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.drawEllipse(0, 0, 31, 31);
 
     qt5_mt_points = new float[2 * maxTouchPoint]();
     qt5_mt_count = 0;
@@ -111,9 +113,24 @@ MultiTouchTracker::MultiTouchTracker(
     qt5_mt_width = qt5_mt_height = 32;
 }
 
+int MultiTouchTracker::getPointRadius()
+{
+    return pointRadius;
+}
+
+const QImage &MultiTouchTracker::getPointImage()
+{
+    return touchPointImage;
+}
+
 int MultiTouchTracker::getMaxTouchPoint()
 {
     return maxTouchPoint;
+}
+
+QList<TouchPoint *> MultiTouchTracker::getTouchPointList()
+{
+    return touchPointList;
 }
 
 int MultiTouchTracker::addTouchPoint(QPoint hostPos, QPoint guestPos)

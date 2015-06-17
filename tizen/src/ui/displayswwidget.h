@@ -31,7 +31,7 @@
 #ifndef DISPLAYSWWIDGET_H
 #define DISPLAYSWWIDGET_H
 
-#include <QLabel>
+#include <QtWidgets>
 
 #include "displaybase.h"
 
@@ -52,6 +52,9 @@ protected:
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
+
+private:
+    MultiTouchTracker *mtTracker;
 };
 
 #endif // DISPLAYSWWIDGET_H

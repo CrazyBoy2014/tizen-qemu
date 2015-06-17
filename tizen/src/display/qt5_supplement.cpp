@@ -305,21 +305,16 @@ void qt5_prepare(void)
 
 void qt5_update_internal(void *data, int width, int height)
 {
-    QMatrix matrix = QMatrix();
-    QPixmap pixmap = QPixmap();
-    QLabel *screenWidget = mainwindow->getScreenWidget();
+    QImage image((uchar *)data, width, height, QImage::Format_RGB32);
 
-    matrix.scale(mainwindow->getUIState()->getScaleFactor(),
-                 mainwindow->getUIState()->getScaleFactor());
-    matrix.rotate(mainwindow->uiInfo->getMainFormDisplayType()->getAngle());
-
-    QImage image = QImage((uchar *)data, width, height, QImage::Format_RGB32);
-    pixmap.convertFromImage(image.transformed(matrix, Qt::SmoothTransformation));
-    screenWidget->setPixmap(pixmap);
+    mainwindow->getScreenWidget()->setPixmap(
+        QPixmap::fromImage(image.transformed(
+            mainwindow->getDisplayMatrix(), Qt::SmoothTransformation)));
 }
 
 void qt5_switch_internal(void)
 {
+    /* do nothing */
 }
 
 void qt5_refresh_internal(void)

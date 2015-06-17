@@ -75,12 +75,14 @@ public:
     ~MainWindow();
 
     UIState *getUIState(void);
+    const QMatrix &getDisplayMatrix();
     SkinView *getSkinView();
     ContextMenu *getPopupMenu();
     DisplayBase *getDisplay();
     KeyboardShortcut *getKeyboardShortcut();
     QLabel *getScreenWidget();
 
+    void updateDisplayMatrix();
     void switchForm(int angle);
     void scaleForm(int scale);
     void capture(void);
@@ -114,6 +116,7 @@ private:
 
     /* windowing */
     QHBoxLayout *winLayout;
+    QMatrix dpyMatrix;
     QGraphicsScene *skinScene;
     SkinView *skinView;
     DisplayBase *display;

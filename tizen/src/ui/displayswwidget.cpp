@@ -29,36 +29,65 @@
  */
 
 #include "displayswwidget.h"
+#include "input/multitouchtracker.h"
 
 DisplaySWWidget::DisplaySWWidget(QWidget *parent,
     DisplayType *displayForm, qreal scaleFactor) :
     QLabel(parent), DisplayBase(displayForm, scaleFactor, this)
 {
-    /* do nothing */
+    this->mtTracker = getTouchScreenHelper()->getMtTracker();
+
+    /* fill the screen with black surface */
+    QPixmap initImage(
+        displayForm->getRect().width() * scaleFactor,
+        displayForm->getRect().height() * scaleFactor);
+    initImage.fill(Qt::black);
+    setPixmap(initImage);
 }
 
+/* override */
 void DisplaySWWidget::paintEvent(QPaintEvent *event)
 {
     QLabel::paintEvent(event);
     handlePaint(event);
+
+    /* draw multi-touch points */
+    QPainter painter(this);
+
+    QList<TouchPoint *> pointList = mtTracker->getTouchPointList();
+    for (int i = 0; i < pointList.count(); i++) {
+        TouchPoint *point = pointList.at(i);
+        if (point != NULL) {
+            painter.drawImage(
+                point->getHostPos().x() - mtTracker->getPointRadius(),
+                point->getHostPos().y() - mtTracker->getPointRadius(),
+                mtTracker->getPointImage());
+        }
+    }
 }
 
+/* override */
 void DisplaySWWidget::resizeEvent(QResizeEvent *event)
 {
     QLabel::resizeEvent(event);
     handleResize(event);
+
+    repaint();
 }
 
+/* override */
 void DisplaySWWidget::mousePressEvent(QMouseEvent *event)
 {
     handleMousePress(event);
 }
 
+/* override */
 void DisplaySWWidget::mouseReleaseEvent(QMouseEvent *event)
 {
     handleMouseRelease(event);
 }
 
+/* override */
 void DisplaySWWidget::mouseMoveEvent(QMouseEvent *event)
 {
     handleMouseMove(event);
