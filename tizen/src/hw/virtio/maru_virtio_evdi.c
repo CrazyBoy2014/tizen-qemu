@@ -260,10 +260,16 @@ static void virtio_evdi_reset(VirtIODevice *vdev)
     TRACE("virtio_evdi_reset.\n");
 }
 
+static Property virtio_evdi_properties[] = {
+    DEFINE_PROP_STRING(ATTRIBUTE_NAME_EVDI, VirtIOEVDI, profile),
+    DEFINE_PROP_END_OF_LIST(),
+};
 
 static void virtio_evdi_class_init(ObjectClass *klass, void *data)
 {
+    DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
+    dc->props = virtio_evdi_properties;
     vdc->realize = virtio_evdi_realize;
     vdc->unrealize = virtio_evdi_unrealize;
     vdc->get_features = virtio_evdi_get_features;
