@@ -1,3 +1,7 @@
+* 2.1.12
+- evdi: added "profile" option
+- emulator: detecting some error cases
+== Sungmin Ha <sungmin82.ha@samsung.com> 2015-06-18
 * 2.1.11
 - introduced recursive variable substitution.
 - added build include path for jni_md.h
