@@ -1,3 +1,6 @@
+* 2.1.15
+- change sdb path
+== Munkyu Im <munkyu.im@samsung.com> 2015-06-19
 * 2.1.14
 - set maximum count value of multitouch point at device
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-06-19
