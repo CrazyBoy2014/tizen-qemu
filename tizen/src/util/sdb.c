@@ -161,6 +161,7 @@ int check_port_bind_listen(uint32_t port)
     return ret;
 }
 
+#define ECS_INDEX   3
 void set_base_port(void)
 {
     int   tries     = 10;
@@ -173,7 +174,7 @@ void set_base_port(void)
     if(base_port == 0){
 
         for ( ; tries > 0; tries--, port += 10 ) {
-            if(check_port_bind_listen(port + 1) < 0 )
+            if(check_port_bind_listen(port + ECS_INDEX) < 0 )
                 continue;
 
             success = 1;
