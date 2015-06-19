@@ -167,15 +167,17 @@ public class SkinUtil {
 	}
 
 	public static String getSdbPath() {
-		String sdbPath = null;
-
+		StringBuilder sdbPath = new StringBuilder(".." + File.separator + ".."
+				+ File.separator + ".." + File.separator + ".."
+				+ File.separator + ".." + File.separator + "tools"
+				+ File.separator);
 		if (SwtUtil.isWindowsPlatform()) {
-			sdbPath = "..\\..\\ansicon.exe";
+			sdbPath.append("ansicon.exe");
 		} else {
-			sdbPath = "../../sdb";
+			sdbPath.append("sdb");
 		}
 
-		return (binaryPath + sdbPath);
+		return (binaryPath + sdbPath.toString());
 	}
 
 	public static String getEcpPath() {
