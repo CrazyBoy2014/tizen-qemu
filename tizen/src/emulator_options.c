@@ -298,9 +298,9 @@ bool load_conf(const char * const conf)
                 {
                     gchar **splitted = g_strsplit(token, "=", 2);
                     if (splitted[0] && splitted[1]) {
-                        // FIXME: we override previous value if already exist.
+                        // FIXME: we don't override previous value if already exist.
                         // We should warn to users.
-                        set_variable(splitted[0], splitted[1], true);
+                        set_variable(splitted[0], splitted[1], false);
                     }
                     g_strfreev(splitted);
 
