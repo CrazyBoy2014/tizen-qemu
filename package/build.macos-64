@@ -82,7 +82,7 @@ build()
     cd $SRCDIR/tizen/
 
     ./emulator_configure.sh x86 -e "$BUILD_CFLAGS $BUILD_LDFLAGS"
-    make all_dibs
+    make all_dibs -j4
     if [ $? -eq 0 ]
     then
         echo "build success"
