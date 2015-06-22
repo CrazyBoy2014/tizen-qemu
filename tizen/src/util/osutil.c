@@ -66,13 +66,14 @@ static int fd_unlock(int fd)
     lock.l_start = 0;
     lock.l_whence = SEEK_SET;
     lock.l_len = 0;
+    lock.l_pid = getpid();
 
     return fcntl(fd, F_SETLK, &lock);
 }
 
 bool make_sdcard_lock_posix(char *sdcard)
 {
-    char *lock_file = g_strdup_printf("%s.lck", sdcard);
+    char *lock_file = g_strdup_printf("%s-%d.lck", sdcard, getpid());
     int fd = open(lock_file, O_CREAT|O_RDWR, 0666);
     if (fd == -1)
     {
@@ -93,7 +94,7 @@ bool make_sdcard_lock_posix(char *sdcard)
 int remove_sdcard_lock_posix(char *sdcard)
 {
     errno = 0;
-    char *lock_file = g_strdup_printf("%s.lck", sdcard);
+    char *lock_file = g_strdup_printf("%s-%d.lck", sdcard, getpid());
     int fd = open(lock_file, O_RDWR, 0666);
     if (fd == -1)
     {

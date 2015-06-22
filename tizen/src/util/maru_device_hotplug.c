@@ -29,10 +29,6 @@
 #include "qemu/main-loop.h"
 #include "qemu/config-file.h"
 #include "hw/qdev.h"
-#include "monitor/qdev.h"
-#include "fsdev/qemu-fsdev.h"
-#include "qmp-commands.h"
-#include "sysemu/blockdev.h"
 #include "qemu/event_notifier.h"
 
 #include "emulator.h"
@@ -40,13 +36,10 @@
 #include "maru_device_hotplug.h"
 #include "ecs/ecs.h"
 #include "hds.h"
+#include "ecs/ecs_sdcard.h"
 
 #define HOST_KEYBOARD_DRIVER        "virtio-keyboard-pci"
 #define HOST_KEYBOARD_DEFAULT_ID    "HOSTKBD0"
-
-#define SDCARD_DRIVE_DEFAULT_ID     "SDCARD_DRIVE0"
-#define SDCARD_DRIVER               "virtio-blk-pci"
-#define SDCARD_DEFAULT_ID           "SDCARD0"
 
 #define FS_MOUNT_TAG                "fileshare"
 
@@ -109,52 +102,60 @@ static bool do_sdcard_attach(const char * const file)
     QDict *qdict = qdict_new();
     QDict *qdict_file = qdict_new();
     QDict *qdict_options = qdict_new();
+    gchar *sdcard_img = g_path_get_basename(file);
+    gchar *sdcard_device_id = g_strdup_printf("device_id_%s", sdcard_img);
+    gchar *sdcard_drive_id = g_strdup_printf("drive_id_%s", sdcard_img);
+
+    g_free(sdcard_img);
 
     qdict_put(qdict_file, "driver", qstring_from_str("file"));
     qdict_put(qdict_file, "filename", qstring_from_str(file));
     qdict_put(qdict_options, "file", qdict_file);
     qdict_put(qdict_options, "driver", qstring_from_str("qcow2"));
-    qdict_put(qdict_options, "id", qstring_from_str(SDCARD_DRIVE_DEFAULT_ID));
+    qdict_put(qdict_options, "id", qstring_from_str(sdcard_device_id));
     qdict_put(qdict, "options", qdict_options);
 
-    if (qmp_marshal_input_blockdev_add(default_mon, qdict, NULL)) {
-        QDECREF(qdict);
-    }
+    qmp_marshal_input_blockdev_add(default_mon, qdict, NULL);
 
     QDECREF(qdict);
 
     qdict = qdict_new();
     qdict_put(qdict, "driver", qstring_from_str(SDCARD_DRIVER));
-    qdict_put(qdict, "drive", qstring_from_str(SDCARD_DRIVE_DEFAULT_ID));
-    qdict_put(qdict, "id", qstring_from_str(SDCARD_DEFAULT_ID));
+    qdict_put(qdict, "drive", qstring_from_str(sdcard_device_id));
+    /* set sdcard id as sdcard image file name */
+    qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
 
     if (do_device_add(default_mon, qdict, NULL)) {
         QDECREF(qdict);
-        // TODO error reporting
+        LOG_WARNING("failed to attach sdcard: %s", file);
+        g_free(sdcard_device_id);
+        g_free(sdcard_drive_id);
         return false;
     }
 
     QDECREF(qdict);
-
+    g_free(sdcard_device_id);
+    g_free(sdcard_drive_id);
     state->sdcard_attached = true;
-
     return true;
 }
 
-static bool do_sdcard_detach(void) {
+static bool do_sdcard_detach(const char * const file)
+{
     QDict *qdict = qdict_new();
-    qdict_put(qdict, "id", qstring_from_str(SDCARD_DEFAULT_ID));
+    gchar *sdcard_drive_id = g_strdup_printf("drive_id_%s", g_path_get_basename(file));
+    qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
 
     if (qmp_marshal_input_device_del(cur_mon, qdict, NULL)) {
         QDECREF(qdict);
-        // TODO error reporting
+        g_free(sdcard_drive_id);
+        LOG_WARNING("failed to detach sdcard: %s", file);
         return false;
     }
 
     QDECREF(qdict);
-
     state->sdcard_attached = false;
-
+    g_free(sdcard_drive_id);
     return true;
 }
 
@@ -266,7 +267,7 @@ static void device_hotplug_handler(EventNotifier *e)
         do_sdcard_attach(state->opaque);
         break;
     case DETACH_SDCARD:
-        do_sdcard_detach();
+        do_sdcard_detach(state->opaque);
         break;
     case ATTACH_HDS:
         do_hds_attach(state->opaque);
@@ -310,6 +311,6 @@ bool is_host_keyboard_attached(void)
 
 bool is_sdcard_attached(void)
 {
+    //TODO: support checking multi sdcard attached
     return state->sdcard_attached;
 }
-

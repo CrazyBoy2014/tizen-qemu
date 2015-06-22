@@ -45,6 +45,7 @@
 #include "emul_state.h"
 #include "ecs.h"
 #include "debug_ch.h"
+#include "ecs_sdcard.h"
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
@@ -415,6 +416,8 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         msgproc_device_ans(ccli, cmd, true, vmname);
     } else if (!strcmp(cmd, "nfc")) {
         msgproc_device_req_nfc(ccli, msg);
+    } else if (!strcmp(cmd, "sdcard")) {
+        handle_sdcard((char*)msg->data.data, msg->data.len);
     } else {
         LOG_SEVERE("unknown cmd [%s]\n", cmd);
     }

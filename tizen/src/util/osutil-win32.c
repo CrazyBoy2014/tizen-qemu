@@ -214,7 +214,7 @@ void print_system_info_os(void)
 
 bool make_sdcard_lock_os(char *sdcard)
 {
-    char *lock_file = g_strdup_printf("%s.lck", sdcard);
+    char *lock_file = g_strdup_printf("%s-%d.lck", sdcard, getpid());
 
     HANDLE hFile = CreateFile(lock_file, GENERIC_READ,
             FILE_SHARE_READ | FILE_SHARE_DELETE,
@@ -242,7 +242,7 @@ bool make_sdcard_lock_os(char *sdcard)
 
 int remove_sdcard_lock_os(char *sdcard)
 {
-    char *lock_file = g_strdup_printf("%s.lck", sdcard);
+    char *lock_file = g_strdup_printf("%s-%d.lck", sdcard, getpid());
     HANDLE hFile2;
     hFile2 = CreateFile(lock_file, GENERIC_READ,
             0,
