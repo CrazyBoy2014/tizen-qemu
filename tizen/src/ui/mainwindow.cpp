@@ -521,9 +521,6 @@ MainWindow::~MainWindow()
 {
     qDebug("destroy main window");
 
-    swapperThread->quit();
-    swapperThread->wait();
-
     if (rotary != NULL) {
         delete rotary;
         rotary = NULL;
