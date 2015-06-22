@@ -6,7 +6,6 @@ fi
 
 CONFIGURE_APPEND=""
 EMUL_TARGET_LIST="i386-softmmu"
-SUPPLEMENTS_EN=""
 
 usage() {
     echo "usage: build.sh [options] [target]"
@@ -64,9 +63,6 @@ do
         usage
         exit 0
     ;;
-    supplements)
-        SUPPLEMENTS_EN="yes"
-    ;;
     *)
         echo "Syntax Error"
         usage
@@ -81,14 +77,7 @@ if [ -z "$EMUL_TARGET_LIST" ] ; then
 fi
 
 # append common flags
-CONFIGURE_APPEND="--target-list=$EMUL_TARGET_LIST --enable-yagl --enable-curl --disable-gtk --disable-quorum"
-
-# for emulator-supplemnts
-if test "$SUPPLEMENTS_EN" = "yes" ; then
-  CONFIGURE_APPEND="$CONFIGURE_APPEND --disable-vigs"
-else
-  CONFIGURE_APPEND="$CONFIGURE_APPEND --enable-vigs --enable-maru --enable-libav --enable-libpng --enable-qt"
-fi
+CONFIGURE_APPEND="--target-list=$EMUL_TARGET_LIST --enable-yagl --enable-curl --disable-gtk --disable-quorum --enable-vigs --enable-maru --enable-libav --enable-libpng --enable-qt"
 
 if [ -z ${PKG_CONFIG_PATH} ] ; then	# avoid pkg-config bug on Windows
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
