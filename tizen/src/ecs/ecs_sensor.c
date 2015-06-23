@@ -35,6 +35,8 @@
 //#include "qemu-config.h"
 //#include "qemu-timer.h"
 
+#include <math.h>
+
 #include "ecs.h"
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_power.h"
@@ -48,6 +50,9 @@ MULTI_DEBUG_CHANNEL(qemu, ecs);
 #define MAX_VAL_LENGTH  40
 
 #define ACCEL_MAX       1961330
+
+#define SENSOR_ANGLE_MIN    0
+#define SENSOR_ANGLE_MAX    360
 
 static int parse_val(const char *buff, unsigned char data, char *parsbuf)
 {
@@ -106,6 +111,68 @@ void req_set_sensor_accel(int x, int y, int z)
     sprintf(tmp, "%d, %d, %d", x, y, z);
 
     set_sensor_accel(tmp, strlen(tmp));
+}
+
+static int convert_abs_angle(int angle) {
+    if (angle < SENSOR_ANGLE_MIN) {
+        return convert_abs_angle(angle + SENSOR_ANGLE_MAX);
+    } else if (angle > SENSOR_ANGLE_MAX) {
+        return convert_abs_angle(angle - SENSOR_ANGLE_MAX);
+    } else {
+        return angle;
+    }
+}
+
+static int convert_accel(int angle, bool x_axis)
+{
+    double acc;
+    int value;
+    double rad = angle * M_PI / 180;
+
+    if (x_axis) {
+        acc = -sin(rad) * 980665;
+    } else {
+        acc = cos(rad) * 980665;
+    }
+    LOG_TRACE("original accel value int : '%e'\n", acc);
+
+    value = (int)acc;
+    LOG_TRACE("convert accel value int : '%d'\n", value);
+
+    if (value == 0) {
+        value = 100;
+    }
+
+    return value;
+}
+
+void req_set_sensor_accel_angle(int angle)
+{
+    int degree;
+    int accel_x = 0;
+    int accel_y = 0;
+    char accel [TEMP_BUF_SIZE];
+
+    if (angle < SENSOR_ANGLE_MAX * -3 || angle > SENSOR_ANGLE_MAX * 3) {
+        LOG_SEVERE("wrong input degree : %d.\n", angle);
+        return;
+    }
+
+    LOG_TRACE("input degree : '%d'\n", angle);
+
+    degree = convert_abs_angle(angle);
+    LOG_TRACE("converted degree : '%d'\n", degree);
+
+    accel_x = convert_accel(degree, true);
+    LOG_TRACE("accel_x: '%d'\n", accel_x);
+
+    accel_y = convert_accel(degree, false);
+    LOG_TRACE("accel_y: '%d'\n", accel_y);
+
+    snprintf(accel, sizeof(accel), "%d,%d,%d", accel_x, accel_y, 100);
+    LOG_INFO("rotation %d degree with setting: %s\n", angle, accel);
+
+    set_sensor_accel(accel, strlen(accel));
 }
 
 static void _req_set_sensor_accel(int len, const char* data)

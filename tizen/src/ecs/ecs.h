@@ -238,6 +238,7 @@ void send_target_image_information(ECS_Client* ccli);
 /* request */
 int accel_min_max(double value);
 void req_set_sensor_accel(int x, int y, int z);
+void req_set_sensor_accel_angle(int angle);
 void set_injector_data(const char* data);
 
 /* Monitor */
