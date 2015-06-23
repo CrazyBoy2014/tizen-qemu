@@ -4553,6 +4553,10 @@ int main(int argc, char **argv, char **envp)
     if (qemu_opts_foreach(qemu_find_opts("device"), device_init_func, NULL, 1) != 0)
         exit(1);
 
+#if defined(CONFIG_MARU)
+    prepare_maru_after_device_init();
+#endif
+
 #ifdef CONFIG_VIGS
     // To support legacy VIGS options
     if (enable_vigs) {
