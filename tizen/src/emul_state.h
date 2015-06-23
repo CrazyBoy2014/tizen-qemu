@@ -104,7 +104,7 @@ typedef  struct EmulatorConfigInfo {
     char http_proxy_port[MAX_PORT_LEN];
     int spice_port;
     int websocket_port;
-    char *vm_name;
+    const char *vm_name;
     /* add here */
     int serial_port;
 } EmulatorConfigInfo;
@@ -151,7 +151,6 @@ void set_emulator_condition(int state);
 void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
-void set_emul_vm_name(char *vm_name);
 void set_emul_http_proxy_addr(char *addr);
 void set_emul_http_proxy_port(char *port);
 void set_emul_hds_attached(bool attached);
@@ -184,7 +183,7 @@ int get_host_lock_key_state(int key);
 int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
-char* get_emul_vm_name(void);
+const char* get_emul_vm_name(void);
 char* get_emul_http_proxy_addr(void);
 char* get_emul_http_proxy_port(void);
 bool get_emul_hds_attached(void);
