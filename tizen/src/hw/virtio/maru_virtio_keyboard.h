@@ -65,6 +65,11 @@ typedef struct VirtIOKeyboard {
     QEMUBH          *bh;
 } VirtIOKeyboard;
 
+typedef struct VirtIOKbdList {
+    VirtIOKeyboard *vkbd;
+    struct VirtIOKbdList *next;
+} VirtIOKbdList;
+
 VirtIODevice *virtio_keyboard_init(DeviceState *dev);
 void virtio_keyboard_exit(VirtIODevice *vdev);
 

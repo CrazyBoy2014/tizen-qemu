@@ -185,11 +185,6 @@ void do_mouse_event(int button_type, int event_type,
 }
 
 void do_qt_keyboard_key_event(int event_type, int keycode) {
-    if (is_host_keyboard_attached() == false) {
-        TRACE("ignore key event because keyboard device was dettached\n");
-        return;
-    }
-
     if (KEY_PRESSED == event_type) {
         TRACE("key pressed: %d\n", keycode);
         virtio_keyboard_event(keycode);
