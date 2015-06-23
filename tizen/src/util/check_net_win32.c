@@ -62,7 +62,7 @@ static int get_auto_proxy(BYTE *url)
         }
 
         if (g_str_has_prefix(type, DIRECT)) {
-            fprintf(stdout, "http_proxy= https_proxy= ftp_proxy= socks_proxy=");
+            fprintf(stdout, "Proxy addresses are not in use. Host OS uses direct proxy type.");
             fclose(fp_pacfile);
         } else if (g_str_has_prefix(type, PROXY)) {
             fprintf(stderr, "auto proxy is set to proxy mode\n");
