@@ -38,3 +38,4 @@ obj-y += extra_pkgs_install.o
 obj-y += hds.o
 
 $(obj)/osutil.o: QEMU_CFLAGS += $(CURL_CFLAGS)
+$(obj)/osutil-win32.o $(obj)/osutil-linux.o: QEMU_CFLAGS += $(LIBPNG_CFLAGS)

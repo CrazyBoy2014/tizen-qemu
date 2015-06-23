@@ -10,4 +10,6 @@ obj-$(CONFIG_QT) += xmllayoutparser.o
 
 $(obj)/maru_display.o $(obj)/maru_sdl.o $(obj)/maru_sdl_processing.o $(obj)/maru_finger.o: QEMU_CFLAGS += $(SDL_CFLAGS)
 
+$(obj)/maru_display.o $(obj)/maru_sdl.o $(obj)/maru_sdl_processing.o $(obj)/maru_display_processing.o: QEMU_CFLAGS += $(LIBPNG_CFLAGS)
+
 $(obj)/qt5_supplement.o: QEMU_CFLAGS += $(QT_CFLAGS)
