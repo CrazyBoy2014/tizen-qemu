@@ -93,7 +93,7 @@ void main(int argc, char *argv[])
         fprintf(stderr, "        check-net --interface-all\n");
         fprintf(stderr, "        check-net --bridge\n");
         fprintf(stderr, "        check-net --host-ip\n");
-        exit(1);
+        return;
     }
     if (strcmp(argv[1], ARG_PROXY) == 0) {
         get_host_proxy_os();

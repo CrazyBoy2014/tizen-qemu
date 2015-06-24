@@ -202,7 +202,6 @@ void get_host_interface_all_os(void)
         system("/sbin/ifconfig -a");
     } else {
         fprintf(stderr, "ifconfig does not exist!\n");
-        exit(1);
     }
 }
 
@@ -212,7 +211,6 @@ void get_host_bridge_os(void)
         system("/sbin/ifconfig bridge1");
     } else {
         fprintf(stderr, "ifconfig does not exist!\n");
-        exit(1);
     }
 }
 
@@ -232,6 +230,4 @@ void get_host_ip_os(void)
     }
 
     freeifaddrs(ifap);
-
-    exit(0);
 }
