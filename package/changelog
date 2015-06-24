@@ -1,3 +1,8 @@
+* 2.1.16
+- emul_state: enable the "image_file_path"
+- emulator: some jobs prepared after device init
+- emulator: modify the way to set/get vm name
+== Sooyoung Ha <yoosah.ha@samsung.com> 2015-06-24
 * 2.1.15
 - change sdb path
 == Munkyu Im <munkyu.im@samsung.com> 2015-06-19
