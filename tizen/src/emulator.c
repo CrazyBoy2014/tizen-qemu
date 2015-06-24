@@ -211,17 +211,6 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
     clean_websocket_port(SIGKILL);
 #endif
 
-    check_vm_lock();
-    make_vm_lock();
-
-    maru_device_hotplug_init();
-
-    qemu_add_opts(&qemu_ecs_opts);
-    start_ecs();
-
-    start_sdb_noti_server(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
-
-    sdb_setup();
 
     get_host_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
     /* using "DNS" provided by default QEMU */
@@ -311,6 +300,17 @@ const char *prepare_maru(const gchar * const kernel_cmdline)
     LOG_INFO("kernel command : %s\n", maru_kernel_cmdline);
 
     return maru_kernel_cmdline;
+}
+
+void prepare_maru_after_device_init(void)
+{
+    check_vm_lock();
+    make_vm_lock();
+    maru_device_hotplug_init();
+    qemu_add_opts(&qemu_ecs_opts);
+    start_ecs();
+    start_sdb_noti_server(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
+    sdb_setup();
 }
 
 #if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
