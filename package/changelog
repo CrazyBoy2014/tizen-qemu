@@ -1,3 +1,6 @@
+* 2.2.33
+- support angular rotation for QT GUI
+== Jinhyung Choi <jinh0.choi@samsung.com> 2015-06-24
 * 2.2.32
 - add include path for jni_md.h
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-06-17
