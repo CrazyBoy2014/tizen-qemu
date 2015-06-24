@@ -243,9 +243,9 @@ endif
 qemu-img:
 	cd ../../ && $(MAKE) qemu-img
 
-supplements: qemu-img $(TARGET_EXE)
+build_supplements: qemu-img $(TARGET_EXE)
 
-install_supplements: supplements
+install_supplements: build_supplements
 	mkdir -p $(EMUL_DIR)/bin
 	cp -pP ../../qemu-img$(EXESUF) $(EMUL_DIR)/bin
 
@@ -405,7 +405,7 @@ all:
 	@exit 1
 endif
 
-install_supplements_dibs: supplements
+install_supplements_dibs: build_supplements
 	mkdir -p $(DIBS_COMMON_DIR)/bin
 	cp -pP ../../qemu-img$(EXESUF) $(DIBS_COMMON_DIR)/bin
 

@@ -6,8 +6,8 @@ distclean:
 	cd src && $(MAKE) distclean
 install:
 	cd src && $(MAKE) install
-supplements:
-	cd src && $(MAKE) supplements
+build_supplements:
+	cd src && $(MAKE) build_supplements
 install_supplements:
 	cd src && $(MAKE) install_supplements
 
