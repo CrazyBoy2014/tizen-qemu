@@ -71,8 +71,8 @@
 extern const char *pac_tempfile;
 
 void get_host_proxy_os(void);
-void get_host_interface_all_os(void);
-void get_host_bridge_os(void);
+int get_host_interface_all_os(void);
+int get_host_bridge_os(void);
 
 void download_url(char *);
 size_t write_data(void *, size_t, size_t, FILE *);

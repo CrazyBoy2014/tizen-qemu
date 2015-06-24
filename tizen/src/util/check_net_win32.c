@@ -262,7 +262,7 @@ static print_interface(PIP_ADAPTER_INFO pAdapter, PIP_ADAPTER_ADDRESSES pAddress
     fprintf(stdout, "\n");
 }
 
-static void get_host_interface(int value)
+static int get_host_interface(int value)
 {
     PIP_ADAPTER_ADDRESSES pAddresses = NULL;
     PIP_ADAPTER_ADDRESSES pCurrAddresses = NULL;
@@ -283,7 +283,7 @@ static void get_host_interface(int value)
         pAddresses = (IP_ADAPTER_ADDRESSES *) MALLOC(outBufLen);
         if (pAddresses == NULL) {
             fprintf(stderr, "Memory allocation failed for IP_ADAPTER_ADDRESSES struct\n");
-            return;
+            return 1;
         }
 
         dwRetAddressVal = GetAdaptersAddresses(AF_INET, flags, NULL, pAddresses, &outBufLen);
@@ -304,14 +304,14 @@ static void get_host_interface(int value)
     pAdapterInfo = (IP_ADAPTER_INFO *) MALLOC(sizeof (IP_ADAPTER_INFO));
     if (pAdapterInfo == NULL) {
         fprintf(stderr, "Error allocating memory needed to call GetAdaptersinfo\n");
-        return;
+        return 1;
     }
     if (GetAdaptersInfo(pAdapterInfo, &ulOutBufLen) == ERROR_BUFFER_OVERFLOW) {
         FREE(pAdapterInfo);
         pAdapterInfo = (IP_ADAPTER_INFO *) MALLOC(ulOutBufLen);
         if (pAdapterInfo == NULL) {
             fprintf(stderr, "Error allocating memory needed to call GetAdaptersinfo\n");
-            return;
+            return 1;
         }
     }
     dwRetVal = GetAdaptersInfo(pAdapterInfo, &ulOutBufLen);
@@ -334,20 +334,21 @@ static void get_host_interface(int value)
         }
     } else {
         fprintf(stderr, "GetAdaptersInfo failed with error: %d\n", dwRetVal);
-        return;
+        return 1;
     }
     if (pAdapterInfo)
         FREE(pAdapterInfo);
+    return 0;
 }
 
-void get_host_interface_all_os(void)
+int get_host_interface_all_os(void)
 {
-    get_host_interface(ALL_INTERFACE);
+    return get_host_interface(ALL_INTERFACE);
 }
 
-void get_host_bridge_os(void)
+int get_host_bridge_os(void)
 {
-    get_host_interface(BRIDGE_ONLY);
+    return get_host_interface(BRIDGE_ONLY);
 }
 
 void get_host_ip_os(void)

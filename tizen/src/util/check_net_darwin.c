@@ -196,21 +196,25 @@ void get_host_proxy_os(void)
     }
 }
 
-void get_host_interface_all_os(void)
+int get_host_interface_all_os(void)
 {
     if (access(PATH_IFCONFIG, F_OK) != -1) {
         system("/sbin/ifconfig -a");
+        return 0;
     } else {
         fprintf(stderr, "ifconfig does not exist!\n");
+        return 1;
     }
 }
 
-void get_host_bridge_os(void)
+int get_host_bridge_os(void)
 {
     if (access(PATH_IFCONFIG, F_OK) != -1) {
         system("/sbin/ifconfig bridge1");
+        return 0;
     } else {
         fprintf(stderr, "ifconfig does not exist!\n");
+        return 1;
     }
 }
 

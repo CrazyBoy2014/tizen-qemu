@@ -86,22 +86,23 @@ inline void remove_string(char *src, char *dst, const char *toremove)
     dst[j] = '\0';
 }
 
-void main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
     if (argc != 2) {
         fprintf(stderr, " Usage: check-net --proxy\n");
         fprintf(stderr, "        check-net --interface-all\n");
         fprintf(stderr, "        check-net --bridge\n");
         fprintf(stderr, "        check-net --host-ip\n");
-        return;
+        return 1;
     }
     if (strcmp(argv[1], ARG_PROXY) == 0) {
         get_host_proxy_os();
     } else if (strcmp(argv[1], ARG_INTERFACE_ALL) == 0) {
-        get_host_interface_all_os();
+        return get_host_interface_all_os();
     } else if (strcmp(argv[1], ARG_BRIDGE) == 0) {
-        get_host_bridge_os();
+        return get_host_bridge_os();
     } else if (strcmp(argv[1], ARG_HOST_IP) == 0) {
         get_host_ip_os();
     }
+    return 0;
 }
