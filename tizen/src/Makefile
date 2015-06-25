@@ -241,7 +241,7 @@ endif
 
 # for emulator-supplements
 qemu-img:
-	cd ../../ && $(MAKE) qemu-img
+	cd ../../ && $(MAKE) qemu-img$(EXESUF)
 
 build_supplements: qemu-img $(TARGET_EXE)
 
@@ -429,6 +429,11 @@ install_supplements_dibs: build_supplements
 	cp -pP util/check-gl$(EXESUF) $(DIBS_COMMON_DIR)/bin
 	cp -pP util/check-cam$(EXESUF) $(DIBS_COMMON_DIR)/bin
 	cp -pP util/check-net$(EXESUF) $(DIBS_COMMON_DIR)/bin
+
+# check HW Virtualization on Windows and MAC OS X.
+ifndef CONFIG_LINUX
+	cp -pP util/check-hax$(EXESUF) $(DIBS_COMMON_DIR)/bin
+endif
 
 # change loading path of dynamic shared libraries on MAC OS X
 ifdef CONFIG_DARWIN
