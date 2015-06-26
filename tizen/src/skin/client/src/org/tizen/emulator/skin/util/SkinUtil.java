@@ -189,6 +189,7 @@ public class SkinUtil {
 
 	public static String getSdkVersionFilePath() {
 		return (binaryPath + ".." + File.separator + ".." +
+				File.separator + ".." + File.separator + ".." +
 				File.separator + ".." + File.separator + "sdk.version");
 	}
 
