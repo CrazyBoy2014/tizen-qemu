@@ -369,27 +369,43 @@ endif
 # change loading path of dynamic shared libraries on MAC OS X
 ifdef CONFIG_DARWIN
 	@BIN_ARR=(qemu-img check-gl check-net); \
+	LIB_LIST="libgthread-2.0.0.dylib libglib-2.0.0.dylib libintl.8.dylib libgcc_s.1.dylib libz.1.dylib libcurl.4.dylib libgcc_s.1.dylib libcurl.4.dylib libx264.142.dylib libncurses.5.dylib libpixman-1.0.dylib libpng16.16.dylib QtOpenGL QtWidgets QtGui QtCore"; \
 	for bin in $${BIN_ARR[@]}; do \
 		LIB_ARR=( $$(otool -L $(DIBS_COMMON_DIR)/bin/$$bin | awk '/\opt\/local\/lib/ { split($$1, lib, "/"); print lib[5]}') ); \
 		for lib in $${LIB_ARR[@]}; do \
-			echo "$$bin: the loading path of $$lib is changed."; \
-			install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_COMMON_DIR)/bin/$$bin; \
+			[[ $$LIB_LIST =~ $$lib ]] && IS_LIB=true || IS_LIB=false; \
+			if [ "$$IS_LIB" == "true" ] ; then \
+				install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_COMMON_DIR)/bin/$$bin; \
+				echo "$$bin: the loading path of $$lib is changed."; \
+			else \
+				echo "$$bin: $$lib does not exit in the loading path."; \
+			fi; \
 		done \
-	done
-	@for target in $(TARGET_DIRS); do \
+	done ; \
+	for target in $(TARGET_DIRS); do \
 	case "$$target" in \
 	i386-softmmu) \
 		BIN_ARR=( emulator-x86 ); \
 		for bin in $${BIN_ARR[@]}; do \
 			LIB_ARR=( $$(otool -L $(DIBS_X86_DIR)/bin/$$bin | awk '/\opt\/local\/lib/ { split($$1, lib, "/"); print lib[5]}') ); \
 			for lib in $${LIB_ARR[@]}; do \
-				echo "$$bin: the loading path of $$lib is changed."; \
-				install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_X86_DIR)/bin/$$bin; \
+				[[ $$LIB_LIST =~ $$lib ]] && IS_LIB=true || IS_LIB=false; \
+				if [ "$$IS_LIB" == "true" ] ; then \
+					install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_X86_DIR)/bin/$$bin; \
+					echo "$$bin: the loading path of $$lib is changed."; \
+				else \
+					echo "$$bin: $$lib does not exit in the loading path."; \
+				fi; \
 			done ; \
 			LIB_ARR=( $$(otool -L $(DIBS_X86_DIR)/bin/$$bin | awk '/\opt\/local\/Library/ { split($$1, lib, "/"); print lib[9]}') ); \
 			for lib in $${LIB_ARR[@]}; do \
-				echo "$$bin: the loading path of $$lib is changed."; \
-				install_name_tool -change /opt/local/Library/Frameworks/$$lib.framework/Version/5/$$lib @loader_path/$$lib $(DIBS_X86_DIR)/bin/$$bin; \
+				[[ $$LIB_LIST =~ $$lib ]] && IS_LIB=true || IS_LIB=false; \
+				if [ "$$IS_LIB" == "true" ] ; then \
+					install_name_tool -change /opt/local/Library/Frameworks/$$lib.framework/Versions/5/$$lib @loader_path/$$lib $(DIBS_X86_DIR)/bin/$$bin ; \
+					echo "$$bin: the loading path of $$lib is changed."; \
+				else \
+					echo "$$bin: $$lib does not exit in the loading path."; \
+				fi; \
 			done \
 		done \
 		;; \
