@@ -80,7 +80,7 @@ static int previous_frame_index = -1;
 static struct marucam_framebuffer *framebuffer;
 
 static const char *dev_name = "/dev/video0";
-static int v4l2_fd;
+static int v4l2_fd = -1;
 static int convert_trial;
 static int ready_count;
 static int timeout_n;
@@ -818,6 +818,8 @@ int marucam_device_check(int log_flag)
 void marucam_device_init(MaruCamState *state)
 {
     state->destroying = false;
+    memset(&saved_frame, 0x00, sizeof(saved_frame));
+
     qemu_thread_create(&state->thread_id,
                        MARUCAM_THREAD_NAME,
                        marucam_worker_thread,
@@ -1385,7 +1387,9 @@ void marucam_device_close(MaruCamState *state)
     }
     memset(&saved_frame, 0x00, sizeof(saved_frame));
 
-    v4l2_close(v4l2_fd);
-    v4l2_fd = 0;
+    if (v4l2_fd >= 0) {
+        v4l2_close(v4l2_fd);
+        v4l2_fd = -1;
+    }
     INFO("Closed\n");
 }
