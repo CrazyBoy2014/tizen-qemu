@@ -62,7 +62,7 @@ static int get_auto_proxy(BYTE *url)
         }
 
         if (g_str_has_prefix(type, DIRECT)) {
-            fprintf(stdout, "Proxy addresses are not in use. Host OS uses direct proxy type.");
+            fprintf(stdout, "Proxy addresses are not in use. Host OS uses direct connection.");
             fclose(fp_pacfile);
         } else if (g_str_has_prefix(type, PROXY)) {
             fprintf(stderr, "auto proxy is set to proxy mode\n");
