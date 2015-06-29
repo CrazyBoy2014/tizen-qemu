@@ -253,6 +253,7 @@ struct vigs_gl_backend
     uint32_t dpy_tex_height;
 
     GLuint mt_tex;
+    GLfloat mt_tex_ortho[16];
     uint32_t mt_tex_width;
     uint32_t mt_tex_height;
 

@@ -79,8 +79,8 @@ void TouchPoint::updatePos(QPoint hostPos, QPoint guestPos)
     this->hostPos = hostPos;
     this->guestPos = guestPos;
 
-    qt5_mt_points[2 * (this->id - 1) + 0] = guestPos.x();
-    qt5_mt_points[2 * (this->id - 1) + 1] = guestPos.y();
+    qt5_mt_points[2 * (this->id - 1) + 0] = hostPos.x();
+    qt5_mt_points[2 * (this->id - 1) + 1] = hostPos.y();
     qt5_graphic_hw_invalidate();
 }
 
@@ -105,7 +105,7 @@ MultiTouchTracker::MultiTouchTracker(
     painter.setPen(QColor(255, 255, 255, 255));
     painter.setBrush(QBrush(QColor(128, 128, 128, 128)));
     painter.setRenderHint(QPainter::Antialiasing, true);
-    painter.drawEllipse(0, 0, 31, 31);
+    painter.drawEllipse(1, 1, 30, 30);
 
     qt5_mt_points = new float[2 * maxTouchPoint]();
     qt5_mt_count = 0;
@@ -146,8 +146,8 @@ int MultiTouchTracker::addTouchPoint(QPoint hostPos, QPoint guestPos)
     touchPointList.append(point);
     qDebug() << "ID" << point->getID() << "point touching" << hostPos << guestPos;
 
-    qt5_mt_points[2 * qt5_mt_count + 0] = guestPos.x();
-    qt5_mt_points[2 * qt5_mt_count + 1] = guestPos.y();
+    qt5_mt_points[2 * qt5_mt_count + 0] = hostPos.x();
+    qt5_mt_points[2 * qt5_mt_count + 1] = hostPos.y();
     qt5_mt_count++;
     qt5_graphic_hw_invalidate();
 
