@@ -154,7 +154,7 @@ function generate {
 
 function execute {
     /bin/chmod +x $TMP_FILE
-    $COCOASUDO_PATH/cocoasudo "--prompt=Please enter your password to install tizen emulator." sh -x $TMP_FILE
+    /usr/bin/osascript -e 'do shell script "/bin/sh -x '$TMP_FILE'" with administrator privileges'
 }
 
 function cleanup {
