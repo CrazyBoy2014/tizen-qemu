@@ -78,7 +78,7 @@ uint64_t hostBytesPerSector = -1;
 
 #define VIRTFS_META_DIR ".virtfs_metadata"
 
-#ifndef CONFIG_LINUX
+#ifndef AT_REMOVEDIR
 #define AT_REMOVEDIR 0x200
 #endif
 
