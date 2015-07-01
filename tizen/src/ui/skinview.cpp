@@ -76,6 +76,8 @@ KeyboardHelper *SkinView::getKbdHelper()
 
 void SkinView::updateLayout()
 {
+    qDebug("update skin view layout");
+
     scene()->clear();
 
     /* resizing */

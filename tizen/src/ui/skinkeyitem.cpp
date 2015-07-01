@@ -57,14 +57,10 @@ SkinKeyItem::SkinKeyItem(SkinBezelItem *parent,
     setAcceptHoverEvents(true);
 }
 
+/* override */
 void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
-    Q_UNUSED(event)
-
     bezelParent->setHWKeyHandling(isPressed = true);
-    hoverPen.setColor(Qt::transparent);
-
-    update();
 
     if (hwKey->keycode == LONGPRESS_KEYCODE) {
         /* long press checking first */
@@ -72,20 +68,19 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
         return;
     }
 
-    qDebug("HW key pressed : %s", qPrintable(hwKey->name));
-
+    qDebug("HW key pressed: %s", qPrintable(hwKey->name));
     do_hw_key_event(KEY_PRESSED, hwKey->keycode);
+
+    hoverPen.setColor(Qt::transparent);
+    update();
 }
 
+/* override */
 void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
-    Q_UNUSED(event)
-
     bezelParent->setHWKeyHandling(isPressed = false);
 
-    update();
-
-    int keyCode = hwKey->keycode;
+    const int keyCode = hwKey->keycode;
     if (keyCode == LONGPRESS_KEYCODE) {
         if (longPressTimer->remainingTime() <= 0) {
             /* long press */
@@ -99,26 +94,28 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
         do_hw_key_event(KEY_PRESSED, keyCode);
     }
 
-    qDebug("HW key released : %s", qPrintable(hwKey->name));
+    qDebug("HW key released: %s", qPrintable(hwKey->name));
     do_hw_key_event(KEY_RELEASED, keyCode);
+
+    update();
 }
 
+/* override */
 void SkinKeyItem::hoverEnterEvent(QGraphicsSceneHoverEvent *event)
 {
-    Q_UNUSED(event)
-
     hoverPen.setColor(hoverColor);
 
-    update();
+    /* default implementation calls update() */
+    QGraphicsRectItem::hoverEnterEvent(event);
 }
 
+/* override */
 void SkinKeyItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
 {
-    Q_UNUSED(event)
-
     hoverPen.setColor(Qt::transparent);
 
-    update();
+    /* default implementation calls update() */
+    QGraphicsRectItem::hoverLeaveEvent(event);
 }
 
 /* Override */

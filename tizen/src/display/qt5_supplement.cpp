@@ -234,6 +234,15 @@ void qt5_gui_init(void)
 
     mainwindow->show();
 
+#ifdef CONFIG_WIN32
+    /* W/A: Sometimes, QGrahpicsItem's update() does not work with QGLWidget
+     * on Windows Aero theme. We need to indirectly repaint the items
+     * through these lines. */
+    const QSize viewSize = uiInfo->getUiSize();
+    mainwindow->getSkinView()->resize(viewSize / 2);
+    mainwindow->getSkinView()->resize(viewSize);
+#endif
+
     mainwindow->startDisplaySwapper();
 }
 

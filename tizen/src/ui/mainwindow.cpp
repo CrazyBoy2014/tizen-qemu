@@ -96,18 +96,13 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     setWindowFlags(Qt::FramelessWindowHint);
     setMinimumSize(0, 0);
 
-    winLayout = new QHBoxLayout(this);
-    winLayout->setMargin(0);
-    winLayout->setSpacing(0);
-    winLayout->setSizeConstraint(QLayout::SetNoConstraint);
-
     /* scene */
     skinScene = new QGraphicsScene(this);
     skinScene->setBackgroundBrush(Qt::black);
 
     /* view */
     skinView = new SkinView(skinScene, this);
-    winLayout->addWidget(skinView);
+    skinView->updateLayout();
 
     /* rotary */
     MainForm *form = NULL;
@@ -307,6 +302,15 @@ void MainWindow::openController(int index, int dockPos)
         getUIState()->conState.dockingCon =
             new DockingController(conForm, action, dockPos, this);
         getUIState()->conState.recentlyDockPos = dockPos;
+
+#ifdef CONFIG_WIN32
+        /* W/A: Sometimes, QGrahpicsItem's update() does not work with QGLWidget
+         * on Windows Aero theme. We need to indirectly repaint the items
+         * through these lines. */
+        const QSize conViewSize = uiInfo->getConSize();
+        getUIState()->conState.dockingCon->getConView()->resize(conViewSize / 2);
+        getUIState()->conState.dockingCon->getConView()->resize(conViewSize);
+#endif
     }
 
     /* update layout */

@@ -115,7 +115,6 @@ private:
     RotaryView *createRotary();
 
     /* windowing */
-    QHBoxLayout *winLayout;
     QMatrix dpyMatrix;
     QGraphicsScene *skinScene;
     SkinView *skinView;
