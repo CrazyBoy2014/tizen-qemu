@@ -61,6 +61,7 @@ typedef struct VIGSState
     char *render_queue;
     char *backend;
     char *wsi;
+    char *gl_version;
     MemoryRegion vram_bar;
     uint32_t vram_size;
 
@@ -457,7 +458,7 @@ static int vigs_device_init(PCIDevice *dev)
     pci_register_bar(&s->dev, 2, PCI_BASE_ADDRESS_SPACE_MEMORY, &s->io_bar);
 
     if (!strcmp(s->backend, "gl")) {
-        backend = vigs_gl_backend_create(dobj->dpy);
+        backend = vigs_gl_backend_create(dobj->dpy, s->gl_version);
     } else if (!strcmp(s->backend, "sw")) {
         backend = vigs_sw_backend_create();
     }
@@ -566,6 +567,7 @@ static Property vigs_properties[] = {
     DEFINE_PROP_STRING("render_queue", VIGSState, render_queue),
     DEFINE_PROP_STRING("backend", VIGSState, backend),
     DEFINE_PROP_STRING("wsi", VIGSState, wsi),
+    DEFINE_PROP_STRING("gl_version", VIGSState, gl_version),
     DEFINE_PROP_UINT32("vram_size", VIGSState, vram_size,
                        32 * 1024 * 1024),
     DEFINE_PROP_UINT32("ram_size", VIGSState, ram_size,

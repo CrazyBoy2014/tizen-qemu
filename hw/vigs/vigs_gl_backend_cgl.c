@@ -98,28 +98,26 @@ static const char *gl_3_2_check_funcs[] =
 };
 
 static bool vigs_gl_backend_cgl_check_gl_version(struct vigs_gl_backend_cgl *gl_backend_cgl,
+                                                 const char *gl_version,
                                                  bool *is_gl_2)
 {
     CGLError error;
     bool res = false;
-    const char *tmp;
     CGLPixelFormatObj pixel_format;
     int n;
     unsigned int i;
 
-    tmp = getenv("GL_VERSION");
-
-    if (tmp) {
-        if (strcmp(tmp, "2") == 0) {
+    if (gl_version) {
+        if (strcmp(gl_version, "2") == 0) {
             VIGS_LOG_INFO("GL_VERSION forces OpenGL version to 2.1");
             *is_gl_2 = true;
             res = true;
-        } else if (strcmp(tmp, "3_2") == 0) {
+        } else if (strcmp(gl_version, "3_2") == 0) {
             VIGS_LOG_INFO("GL_VERSION forces OpenGL version to 3.2");
             *is_gl_2 = false;
             res = true;
         } else {
-            VIGS_LOG_CRITICAL("Bad GL_VERSION value = %s", tmp);
+            VIGS_LOG_CRITICAL("Bad GL_VERSION value = %s", gl_version);
         }
 
         goto out;
@@ -250,7 +248,8 @@ static void vigs_gl_backend_cgl_destroy(struct vigs_backend *backend)
     VIGS_LOG_DEBUG("destroyed");
 }
 
-struct vigs_backend *vigs_gl_backend_create(void *display)
+struct vigs_backend *vigs_gl_backend_create(void *display,
+                                            const char *gl_version)
 {
     struct vigs_gl_backend_cgl *gl_backend_cgl;
     CGLError error;
@@ -330,6 +329,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GL_GET_PROC_OPTIONAL(MapBufferRange, glMapBufferRange);
 
     if (!vigs_gl_backend_cgl_check_gl_version(gl_backend_cgl,
+                                              gl_version,
                                               &gl_backend_cgl->base.is_gl_2)) {
         goto fail2;
     }

@@ -134,6 +134,7 @@ static const char *gl_3_2_check_funcs[] =
 };
 
 static bool vigs_gl_backend_wgl_check_gl_version(struct vigs_gl_backend_wgl *gl_backend_wgl,
+                                                 const char *gl_version,
                                                  bool *is_gl_2)
 {
     int config_attribs[] = {
@@ -159,7 +160,6 @@ static bool vigs_gl_backend_wgl_check_gl_version(struct vigs_gl_backend_wgl *gl_
         0
     };
     bool res = false;
-    const char *tmp;
     HWND win;
     HDC dc;
     int config_id = 0;
@@ -168,27 +168,25 @@ static bool vigs_gl_backend_wgl_check_gl_version(struct vigs_gl_backend_wgl *gl_
     HGLRC ctx;
     unsigned int i;
 
-    tmp = getenv("GL_VERSION");
-
-    if (tmp) {
-        if (strcmp(tmp, "2") == 0) {
+    if (gl_version) {
+        if (strcmp(gl_version, "2") == 0) {
             VIGS_LOG_INFO("GL_VERSION forces OpenGL version to 2.1");
             *is_gl_2 = true;
             res = true;
-        } else if (strcmp(tmp, "3_1") == 0) {
+        } else if (strcmp(gl_version, "3_1") == 0) {
             VIGS_LOG_INFO("GL_VERSION forces OpenGL version to 3.1");
             *is_gl_2 = false;
             res = true;
-        } else if (strcmp(tmp, "3_1_es3") == 0) {
+        } else if (strcmp(gl_version, "3_1_es3") == 0) {
             VIGS_LOG_INFO("GL_VERSION forces OpenGL version to 3.1 ES3");
             *is_gl_2 = false;
             res = true;
-        } else if (strcmp(tmp, "3_2") == 0) {
+        } else if (strcmp(gl_version, "3_2") == 0) {
             VIGS_LOG_INFO("GL_VERSION forces OpenGL version to 3.2");
             *is_gl_2 = false;
             res = true;
         } else {
-            VIGS_LOG_CRITICAL("Bad GL_VERSION value = %s", tmp);
+            VIGS_LOG_CRITICAL("Bad GL_VERSION value = %s", gl_version);
         }
 
         goto out1;
@@ -461,7 +459,8 @@ static void vigs_gl_backend_wgl_destroy(struct vigs_backend *backend)
     VIGS_LOG_DEBUG("destroyed");
 }
 
-struct vigs_backend *vigs_gl_backend_create(void *display)
+struct vigs_backend *vigs_gl_backend_create(void *display,
+                                            const char *gl_version)
 {
     WNDCLASSEXA vigs_win_class;
     HWND tmp_win = NULL;
@@ -646,6 +645,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display)
     VIGS_GL_GET_PROC_OPTIONAL(MapBufferRange, glMapBufferRange);
 
     if (!vigs_gl_backend_wgl_check_gl_version(gl_backend_wgl,
+                                              gl_version,
                                               &gl_backend_wgl->base.is_gl_2)) {
         goto fail;
     }

@@ -137,6 +137,7 @@ static const char *gl_3_2_check_funcs[] =
 };
 
 static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
+                                        const char *gl_version,
                                         yagl_gl_version *version)
 {
     int config_attribs[] = {
@@ -176,7 +177,6 @@ static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
         0
     };
     bool res = false;
-    const char *tmp;
     HWND win;
     HDC dc;
     int config_id = 0;
@@ -192,27 +192,25 @@ static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_get_gl_version, NULL);
 
-    tmp = getenv("GL_VERSION");
-
-    if (tmp) {
-        if (strcmp(tmp, "2") == 0) {
+    if (gl_version) {
+        if (strcmp(gl_version, "2") == 0) {
             YAGL_LOG_INFO("GL_VERSION forces OpenGL version to 2.1");
             *version = yagl_gl_2;
             res = true;
-        } else if (strcmp(tmp, "3_1") == 0) {
+        } else if (strcmp(gl_version, "3_1") == 0) {
             YAGL_LOG_INFO("GL_VERSION forces OpenGL version to 3.1");
             *version = yagl_gl_3_1;
             res = true;
-        } else if (strcmp(tmp, "3_1_es3") == 0) {
+        } else if (strcmp(gl_version, "3_1_es3") == 0) {
             YAGL_LOG_INFO("GL_VERSION forces OpenGL version to 3.1 ES3");
             *version = yagl_gl_3_1_es3;
             res = true;
-        } else if (strcmp(tmp, "3_2") == 0) {
+        } else if (strcmp(gl_version, "3_2") == 0) {
             YAGL_LOG_INFO("GL_VERSION forces OpenGL version to 3.2");
             *version = yagl_gl_3_2;
             res = true;
         } else {
-            YAGL_LOG_CRITICAL("Bad GL_VERSION value = %s", tmp);
+            YAGL_LOG_CRITICAL("Bad GL_VERSION value = %s", gl_version);
         }
 
         goto out1;
@@ -320,7 +318,7 @@ static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
     GetIntegerv(GL_NUM_EXTENSIONS, &num_extensions);
 
     for (i = 0; i < num_extensions; ++i) {
-        tmp = (const char*)GetStringi(GL_EXTENSIONS, i);
+        const char *tmp = (const char *)GetStringi(GL_EXTENSIONS, i);
         if (strcmp(tmp, "GL_ARB_ES3_compatibility") == 0) {
             YAGL_LOG_INFO("GL_ARB_ES3_compatibility supported, using OpenGL 3.1 ES3");
             *version = yagl_gl_3_1_es3;
@@ -1132,7 +1130,8 @@ out:
     return ext_initialized;
 }
 
-struct yagl_egl_driver *yagl_egl_driver_create(void *display)
+struct yagl_egl_driver *yagl_egl_driver_create(void *display,
+                                               const char *gl_version)
 {
     YaglEglWglDriver *egl_wgl;
     struct yagl_egl_driver *egl_driver;
@@ -1198,7 +1197,9 @@ struct yagl_egl_driver *yagl_egl_driver_create(void *display)
         goto fail;
     }
 
-    if (!yagl_egl_wgl_get_gl_version(egl_wgl, &egl_wgl->base.gl_version)) {
+    if (!yagl_egl_wgl_get_gl_version(egl_wgl,
+                                     gl_version,
+                                     &egl_wgl->base.gl_version)) {
         goto fail;
     }
 

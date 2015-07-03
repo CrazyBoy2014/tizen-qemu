@@ -72,6 +72,7 @@ typedef struct YaGLState
     char *display;
     char *render_queue;
     char *wsi;
+    char *gl_version;
     MemoryRegion iomem;
     struct yagl_server_state *ss;
     struct yagl_user users[YAGL_MAX_USERS];
@@ -293,7 +294,7 @@ static int yagl_device_init(PCIDevice *dev)
 
     yagl_handle_gen_init();
 
-    egl_driver = yagl_egl_driver_create(dobj->dpy);
+    egl_driver = yagl_egl_driver_create(dobj->dpy, s->gl_version);
 
     if (!egl_driver) {
         goto fail;
@@ -399,6 +400,7 @@ static Property yagl_properties[] = {
     DEFINE_PROP_STRING("display", YaGLState, display),
     DEFINE_PROP_STRING("render_queue", YaGLState, render_queue),
     DEFINE_PROP_STRING("wsi", YaGLState, wsi),
+    DEFINE_PROP_STRING("gl_version", YaGLState, gl_version),
     DEFINE_PROP_END_OF_LIST(),
 };
 

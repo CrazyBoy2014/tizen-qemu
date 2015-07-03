@@ -111,7 +111,8 @@ struct yagl_egl_driver
 /*
  * 'display' is Display* on linux and HWND on windows.
  */
-struct yagl_egl_driver *yagl_egl_driver_create(void *display);
+struct yagl_egl_driver *yagl_egl_driver_create(void *display,
+                                               const char *gl_version);
 
 void yagl_egl_driver_init(struct yagl_egl_driver *driver);
 void yagl_egl_driver_cleanup(struct yagl_egl_driver *driver);
