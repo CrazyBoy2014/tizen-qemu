@@ -157,8 +157,10 @@ void DisplayBase::update()
 
 void DisplayBase::updateGeometry()
 {
-    widget->setGeometry(rect.x() * scaleFactor,
-        rect.y() * scaleFactor,
+    qreal sx = rect.x() * scaleFactor;
+    qreal sy = rect.y() * scaleFactor;
+    widget->setGeometry( qRound(sx),
+        qRound(sy),
         rect.width() * scaleFactor,
         rect.height() * scaleFactor);
 }
