@@ -33,4 +33,8 @@ obj-y += hw/
 obj-$(CONFIG_DARWIN) += ns_event.o
 obj-$(CONFIG_DARWIN) += emul_state_darwin.o
 
+ifdef CONFIG_EXTENSION_PATH
+obj-y += $(CONFIG_EXTENSION_PATH)/
+endif
+
 $(obj)/emulator.o $(obj)/emulator_legacy.o: QEMU_CFLAGS += $(SDL_CFLAGS)

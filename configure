@@ -339,6 +339,7 @@ dxva2=""
 vaapi=""
 qt="no"
 qtabi="5.0"
+extension_path=""
 #
 glusterfs=""
 glusterfs_discard="no"
@@ -1154,6 +1155,8 @@ for opt do
   ;;
   --enable-qt) qt="yes"
   ;;
+  --extension-path=*) extension_path="$optarg"
+  ;;
 #
   --disable-glusterfs) glusterfs="no"
   ;;
@@ -1493,6 +1496,7 @@ TIZEN-maru options:
   --disable-dxva2          disable dxva2 support
   --ensable-vaapi          enable vaapi support
   --disable-vaapi          disable vaapi support
+  --extension-path=PATH    set extension path
 
 NOTE: The object files are built at the place where configure is launched
 EOF
@@ -4271,6 +4275,13 @@ else
 	fi
 fi
 
+########################################
+# check extension path
+
+if [ ! -d "$source_path/tizen/src/$extension_path" ] ; then
+	error_exit "Extension path is not valid $source_path/tizen/src/$extension_path"
+fi
+
 ##########################################
 # libav probe
 
@@ -4656,6 +4667,7 @@ echo "TIZEN-maru libav support $libav"
 echo "TIZEN-maru libpng support $libpng"
 echo "TIZEN-maru DXVA2 support $dxva2"
 echo "TIZEN-maru vaapi support $vaapi"
+echo "TIZEN-maru extension path $extension_path"
 #
 
 if test "$sdl_too_old" = "yes"; then
@@ -5177,6 +5189,9 @@ fi
 if test "$vaapi" = "yes" ; then
   echo "CONFIG_VAAPI=y" >> $config_host_mak
   echo "LIBVA_CFLAGS=$libva_cflags $libva_x11_cflags" >> $config_host_mak
+fi
+if [ ! -z "$extension_path" ] ; then
+  echo "CONFIG_EXTENSION_PATH=$extension_path" >> $config_host_mak
 fi
 
 # TPM passthrough support?
