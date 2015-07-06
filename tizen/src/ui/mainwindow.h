@@ -39,6 +39,7 @@
 #include "menu/contextmenu.h"
 #include "skinview.h"
 #include "displaybase.h"
+#include "displayswapper.h"
 #include "rotaryview.h"
 #include "uiinformation.h"
 #include "controller/dockingcontroller.h"
@@ -48,23 +49,6 @@
 extern "C" {
 #include "skin/maruskin_operation.h"
 }
-
-class DisplaySwapper : public QObject
-{
-    Q_OBJECT
-
-public:
-    DisplaySwapper(QGLContext* context, QObject* parent = 0);
-
-    inline void setTerminating() { terminating = true; }
-
-public slots:
-    void display();
-
-private:
-    QGLContext *context;
-    bool terminating;
-};
 
 class MainWindow : public QWidget
 {

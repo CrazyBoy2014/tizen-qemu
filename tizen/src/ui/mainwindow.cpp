@@ -37,41 +37,10 @@
 
 extern "C" {
 void qt5_graphic_hw_update(void);
-int qt5_graphic_hw_display(void);
 }
 
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
-
-DisplaySwapper::DisplaySwapper(QGLContext* context, QObject* parent) :
-    QObject(parent), context(context), terminating(false)
-{
-    /* do nothing */
-}
-
-void DisplaySwapper::display()
-{
-    /*
-     * TODO: Currently qt5 skin doesn't terminate properly,
-     * check this once proper termination is implemented.
-     */
-
-    if (context) {
-        while (!terminating) {
-            context->makeCurrent();
-            if (qt5_graphic_hw_display()) {
-                context->swapBuffers();
-            }
-            context->doneCurrent();
-        }
-    } else {
-        while (!terminating) {
-            qt5_graphic_hw_display();
-        }
-    }
-
-    qDebug("DisplaySwapper::display() terminated");
-}
 
 MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
@@ -175,7 +144,11 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
 
         swapper = new DisplaySwapper(context);
         swapper->moveToThread(swapperThread);
-        connect(swapperThread, &QThread::finished, swapper, &QObject::deleteLater);
+
+        connect(swapper, SIGNAL(displayFinished()),
+            swapperThread, SLOT(quit()), Qt::DirectConnection);
+        connect(swapperThread, SIGNAL(finished()), swapper, SLOT(deleteLater()));
+        connect(swapperThread, SIGNAL(finished()), swapperThread, SLOT(deleteLater()));
 
         swapperThread->start();
     } else { /* off-screen rendering */

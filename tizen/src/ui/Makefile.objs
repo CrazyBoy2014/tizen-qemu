@@ -8,6 +8,7 @@ $(obj)/qrc_resource.cpp: $(TIZEN_UI)/resource/resource.qrc
 obj-$(CONFIG_QT) += displaybase.o
 obj-$(CONFIG_QT) += displayglwidget.o moc_displayglwidget.o
 obj-$(CONFIG_QT) += displayswwidget.o moc_displayswwidget.o
+obj-$(CONFIG_QT) += displayswapper.o moc_displayswapper.o
 obj-$(CONFIG_QT) += mainwindow.o moc_mainwindow.o
 obj-$(CONFIG_QT) += skinbezelitem.o
 obj-$(CONFIG_QT) += skinkeyitem.o moc_skinkeyitem.o
@@ -29,6 +30,9 @@ $(obj)/moc_displayglwidget.cpp: $(obj)/displayglwidget.h
 	moc $< -o $@
 $(obj)/moc_displayswwidget.o: $(obj)/moc_displayswwidget.cpp
 $(obj)/moc_displayswwidget.cpp: $(obj)/displayswwidget.h
+	moc $< -o $@
+$(obj)/moc_displayswapper.o: $(obj)/moc_displayswapper.cpp
+$(obj)/moc_displayswapper.cpp: $(obj)/displayswapper.h
 	moc $< -o $@
 $(obj)/moc_mainwindow.o: $(obj)/moc_mainwindow.cpp
 $(obj)/moc_mainwindow.cpp: $(obj)/mainwindow.h
