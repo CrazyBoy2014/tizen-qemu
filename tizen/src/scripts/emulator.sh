@@ -26,7 +26,6 @@ export SDL_STDIO_REDIRECT=0
 fi
 
 # set platform independent environment variables
-export GL_VERSION=2
 export VIGS_SYNC_READ_PIXELS=1
 
 # check "--with-gdb"
