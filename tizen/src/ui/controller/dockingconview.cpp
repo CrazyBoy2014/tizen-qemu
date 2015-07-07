@@ -72,7 +72,7 @@ void DockingConView::createItems(ControllerForm *conForm)
             }
         }
     } else {
-        GeneralPurposeCon *generalCon = new GeneralPurposeCon(this, keyList,
+        GeneralPurposeCon *generalCon = new GeneralPurposeCon(parentWidget(), keyList,
             QSize(conForm->centerRect.width(),
                 conForm->centerRect.height() - GPC_HEAD_SPACING));
 

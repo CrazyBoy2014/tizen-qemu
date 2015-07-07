@@ -40,5 +40,5 @@ HardwareKey::HardwareKey(QString name, int keycode, QRect region, QString toolti
 
 HardwareKey::~HardwareKey()
 {
-    qDebug("destroy HW key");
+    /* do nothing */
 }
