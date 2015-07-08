@@ -267,6 +267,8 @@ void MainWindow::openController(int index, int dockPos)
         action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
     }
 
+    getUIState()->conState.conFormIndex = index;
+
     /* create */
     if (dockPos == -1) {
         getUIState()->conState.floatingCon =
@@ -287,8 +289,6 @@ void MainWindow::openController(int index, int dockPos)
     }
 
     /* update layout */
-    getUIState()->conState.conFormIndex = index;
-
     resize(uiInfo->getUiSize());
 
     /* arrange */
