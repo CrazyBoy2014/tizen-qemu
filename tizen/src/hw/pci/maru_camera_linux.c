@@ -1367,7 +1367,7 @@ static void backend_v4l2_enum_fintv(MaruCamState *state)
     }
 }
 
-MaruCamBackend *marucam_backend_create(MaruCamState *state)
+MaruCamBackend *marucam_native_backend_create(MaruCamState *state)
 {
     MCBackendV4l2 *backend_v4l2;
 

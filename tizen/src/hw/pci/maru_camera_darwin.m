@@ -541,9 +541,8 @@ static void backend_mac_close(MaruCamState *state)
     if (backend->driver != nil) {
         [backend->driver dealloc];
         backend->driver = nil;
+        INFO("Closed\n");
     }
-
-    INFO("Closed\n");
 }
 
 static void backend_mac_stream_on(MaruCamState *state)
@@ -880,7 +879,7 @@ static void backend_mac_enum_fintv(MaruCamState *state)
     }
 }
 
-MaruCamBackend *marucam_backend_create(MaruCamState *state)
+MaruCamBackend *marucam_native_backend_create(MaruCamState *state)
 {
     MCBackendMac *backend_mac;
 

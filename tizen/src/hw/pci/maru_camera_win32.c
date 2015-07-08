@@ -2495,7 +2495,7 @@ static void backend_win_enum_fintv(MaruCamState *state)
     }
 }
 
-MaruCamBackend *marucam_backend_create(MaruCamState *state)
+MaruCamBackend *marucam_native_backend_create(MaruCamState *state)
 {
     MCBackendWin *backend_win;
 

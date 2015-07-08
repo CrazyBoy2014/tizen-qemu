@@ -48,7 +48,7 @@ MULTI_DEBUG_CHANNEL(tizen, camera);
 #define MARU_PCI_CAMERA_DEVICE_NAME     "maru-camera"
 
 /* PCI region size must be pow2.               */
-/* set to 1048(2^10) * 1048(2^10) * 4(2^2) = 4,194,304(2^22) */
+/* set to 1024(2^10) * 1024(2^10) * 4(2^2) = 4,194,304(2^22) */
 #define MARUCAM_MEM_SIZE      (1 << 22)
 #define MARUCAM_REG_SIZE      (1 << 8)             /* 64 * 4Byte = 256(2^8) */
 /* RAM type region must be at least 4KB */
@@ -64,6 +64,11 @@ marucam_mmio_read(void *opaque, hwaddr offset)
     MaruCamState *state = (MaruCamState *)opaque;
 
     switch (offset & 0xFF) {
+    /* Passes the index into the kernel driver */
+    case MARUCAM_CMD_INIT:
+        ret = state->index;
+        break;
+    /* return isr value and clear the interrupt signal */
     case MARUCAM_CMD_ISR:
         qemu_mutex_lock(&state->thread_mutex);
         ret = state->isr;
@@ -211,18 +216,38 @@ static int marucam_initfn(PCIDevice *dev)
 {
     MaruCamState *s = DO_UPCAST(MaruCamState, dev, dev);
     uint8_t *pci_conf = s->dev.config;
+    static bool is_used_index[2];
+    static bool has_native;
 
-    /* Check available webcam
-     * If there is not one, you can't use the camera.
-     */
-    if (!marucam_device_check()) {
-        s->initialized = false;
-        INFO("Failed to check the camera device, "
-            "You can *not* use the camera\n");
+    /* If there is no index property in 'maru-camera' option,
+       it gives an index by the following routine. */
+    TRACE("[%s] Input index(%d), path(%s)\n", __func__,
+          s->index, s->path ? s->path : NULL);
+    if (s->index == 0xFF) {
+        if (!is_used_index[0]) {
+            s->index = 0;
+            is_used_index[s->index] = true;
+        } else if (!is_used_index[1]) {
+            s->index = 1;
+            is_used_index[s->index] = true;
+        } else {
+            WARN("No more available, there are already 2 instances\n");
+            return 0;
+        }
+    } else if (s->index == 0 || s->index == 1) {
+        if (is_used_index[s->index]) {
+            WARN("Input index(%u) is already in use\n", s->index);
+            return 0;
+        } else {
+            is_used_index[s->index] = true;
+        }
+    } else {
+        WARN("Input index(%u) is out of range[0~1]\n", s->index);
         return 0;
     }
 
-    pci_config_set_interrupt_pin(pci_conf, 0x03);
+    /* Modify the pin number to avoid interrupt conflicts */
+    pci_config_set_interrupt_pin(pci_conf, (0x03 - s->index));
 
     memory_region_init_ram(&s->fbmem, OBJECT(s), "marucamera.fbmem",
                            MARUCAM_MEM_SIZE, &error_abort);
@@ -244,15 +269,31 @@ static int marucam_initfn(PCIDevice *dev)
     pci_register_bar(&s->dev, 1, PCI_BASE_ADDRESS_MEM_PREFETCH, &s->iomem);
     pci_register_bar(&s->dev, 2, PCI_BASE_ADDRESS_SPACE_MEMORY, &s->ioreg);
 
-    /* for worker thread */
-    qemu_cond_init(&s->thread_cond);
-    qemu_mutex_init(&s->thread_mutex);
+    /* Check available webcam
+     * If there is not one, you can use the virtual camera.
+     */
+    if (s->path || has_native || !marucam_device_check()) {
+        INFO("[cam%d] Virtual Camera mode\n", s->index);
+        s->backend = marucam_virtual_backend_create(s);
+    } else {
+        INFO("[cam%d] Native Camera mode\n", s->index);
+        s->backend = marucam_native_backend_create(s);
+        has_native = true;
+    }
 
-    s->backend = marucam_backend_create(s);
-    s->backend->init(s);
+    if (s->backend) {
+        /* for worker thread */
+        qemu_cond_init(&s->thread_cond);
+        qemu_mutex_init(&s->thread_mutex);
 
-    s->tx_bh = qemu_bh_new(marucam_tx_bh, s);
-    INFO("initialize maru-camera device\n");
+        s->backend->init(s);
+
+        s->tx_bh = qemu_bh_new(marucam_tx_bh, s);
+        INFO("initialize the maru-camera%d device\n", s->index);
+    } else {
+        s->initialized = false;
+        ERR("failed to initialize the maru-camera%d device\n", s->index);
+    }
 
     return 0;
 }
@@ -271,7 +312,7 @@ static void marucam_exitfn(PCIDevice *pci_dev)
         qemu_mutex_destroy(&s->thread_mutex);
     }
 
-    INFO("finalize maru-camera device\n");
+    INFO("finalize maru-camera%d device\n", s->index);
 }
 
 static void marucam_resetfn(DeviceState *d)
@@ -285,7 +326,7 @@ static void marucam_resetfn(DeviceState *d)
         qemu_mutex_unlock(&s->thread_mutex);
         memset(s->fb_ptr, 0, MARUCAM_MEM_SIZE);
         memset(s->io_ptr, 0, MARUCAM_IOMEM_SIZE);
-        INFO("reset maru-camera device\n");
+        INFO("reset maru-camera%d device\n", s->index);
     }
 }
 
@@ -294,6 +335,12 @@ int maru_camera_pci_init(PCIBus *bus)
     pci_create_simple(bus, -1, MARU_PCI_CAMERA_DEVICE_NAME);
     return 0;
 }
+
+static Property marucam_props[] = {
+    DEFINE_PROP_UINT8("index", MaruCamState, index, 0xFF),
+    DEFINE_PROP_STRING("path", MaruCamState, path),
+    DEFINE_PROP_END_OF_LIST(),
+};
 
 static void maru_camera_pci_class_init(ObjectClass *klass, void *data)
 {
@@ -306,6 +353,7 @@ static void maru_camera_pci_class_init(ObjectClass *klass, void *data)
     k->device_id = PCI_DEVICE_ID_VIRTUAL_CAMERA;
     k->class_id = PCI_CLASS_OTHERS;
     dc->reset = marucam_resetfn;
+    dc->props = marucam_props;
     dc->desc = "MARU Virtual Camera device for Tizen emulator";
 }
 

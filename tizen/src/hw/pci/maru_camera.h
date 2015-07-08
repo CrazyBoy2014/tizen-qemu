@@ -113,6 +113,10 @@ struct MaruCamState {
     uint32_t            req_frame;
     uint32_t            ret_val;
 
+    /* Properties */
+    uint8_t             index;  /* device index (0 or 1)*/
+    char                *path;  /* image file path */
+
     MemoryRegion        fbmem;
     MemoryRegion        iomem;
     MemoryRegion        ioreg;
@@ -120,7 +124,8 @@ struct MaruCamState {
     MaruCamBackend      *backend;
 };
 
-MaruCamBackend *marucam_backend_create(MaruCamState *state);
+MaruCamBackend *marucam_native_backend_create(MaruCamState *state);
+MaruCamBackend *marucam_virtual_backend_create(MaruCamState *state);
 
 int marucam_device_check(void);
 
