@@ -290,7 +290,7 @@ void do_keyboard_key_event(int event_type,
 
 void do_hw_key_event(int event_type, int keycode)
 {
-    INFO("HW Key : event_type=%d, keycode=%d\n", event_type, keycode);
+    TRACE("HW Key : event_type=%d, keycode=%d\n", event_type, keycode);
 
     // TODO: remove workaround
     if (runstate_check(RUN_STATE_SUSPENDED)) {

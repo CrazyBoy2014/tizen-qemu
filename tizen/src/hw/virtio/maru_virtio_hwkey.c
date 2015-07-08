@@ -158,7 +158,7 @@ void maru_virtio_hwkey_notify(void)
         /* get hwkey event from host queue */
         event_entry = QTAILQ_FIRST(&events_queue);
 
-        printf("keycode=%d, event_type=%d, event_queue_cnt=%d, vqidx=%d\n",
+        TRACE("keycode=%d, event_type=%d, event_queue_cnt=%d, vqidx=%d\n",
               event_entry->hwkey.keycode, event_entry->hwkey.event_type,
               event_queue_cnt, vqidx);
 
