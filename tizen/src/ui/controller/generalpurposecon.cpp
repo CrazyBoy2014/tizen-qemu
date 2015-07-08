@@ -88,33 +88,45 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
         "QScrollBar::sub-line:vertical {"
             "background: url(\":images/controller-skin/scroll_button_up_normal.png\");"
             "border-width: 0px;"
+#ifdef CONFIG_DARWIN
             "height: 14px;"
             "width: 14px;"
+#endif
         "}"
         "QScrollBar::sub-line:vertical:hover {"
             "background: url(\":images/controller-skin/scroll_button_up_hover.png\");"
+#ifdef CONFIG_DARWIN
             "height: 14px;"
             "width: 14px;"
+#endif
         "}"
         "QScrollBar::sub-line:vertical:pressed {"
             "background: url(\":images/controller-skin/scroll_button_up_pushed.png\");"
+#ifdef CONFIG_DARWIN
             "height: 14px;"
             "width: 14px;"
+#endif
         "}"
         "QScrollBar::add-line:vertical {"
             "background: url(\":images/controller-skin/scroll_button_down_normal.png\");"
+#ifdef CONFIG_DARWIN
             "height: 14px;"
             "width: 14px;"
+#endif
         "}"
         "QScrollBar::add-line:vertical:hover {"
             "background: url(\":images/controller-skin/scroll_button_down_hover.png\");"
+#ifdef CONFIG_DARWIN
             "height: 14px;"
             "width: 14px;"
+#endif
         "}"
         "QScrollBar::add-line:vertical:pressed {"
             "background: url(\":images/controller-skin/scroll_button_down_pushed.png\");"
+#ifdef CONFIG_DARWIN
             "height: 14px;"
             "width: 14px;"
+#endif
         "}"
         );
 
