@@ -62,7 +62,7 @@ static void (*captureRequestHandler)(void *);
 static MainWindow *mainwindow;
 static UIInformation *uiInfo;
 
-#define SKIN_PROPERTIES_FILE_NAME ".skin.properties"
+#define GUI_PROPERTIES_FILE_NAME "gui.property"
 #define SKIN_PROPERTY_WINDOW_X "window.x"
 #define SKIN_PROPERTY_WINDOW_Y "window.y"
 #define SKIN_PROPERTY_WINDOW_SCALE "window.scale"
@@ -121,9 +121,9 @@ void qt5_gui_init(void)
     }
     uiInfo->skinName = skinName;
 
-    /* read MRU information */
-    QSettings mruInfo(uiInfo->vmDataPath + SKIN_PROPERTIES_FILE_NAME,
-        QSettings::IniFormat);
+    /* open most recently used data information file */
+    const QSettings mruInfo(
+        uiInfo->vmDataPath + GUI_PROPERTIES_FILE_NAME, QSettings::IniFormat);
 
     /* XML layout */
     QFile mainXMLFile(uiInfo->skinPath + FORM_FILE_NAME);
@@ -250,9 +250,11 @@ void qt5_destroy()
 {
     qDebug("qt5 destroy");
 
-    /* write MRU information */
-    QSettings mruInfo(uiInfo->vmDataPath + SKIN_PROPERTIES_FILE_NAME,
-        QSettings::IniFormat);
+    /* write most recently used data information */
+    QString path(uiInfo->vmDataPath + GUI_PROPERTIES_FILE_NAME);
+    qDebug() <<  "save MRU data:" << path;
+
+    QSettings mruInfo(path, QSettings::IniFormat);
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_X, mainwindow->pos().x());
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_Y, mainwindow->pos().y());
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_SCALE, uiInfo->uiState.mainFormScale);
@@ -266,13 +268,24 @@ void qt5_destroy()
         mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_DOCK, 0);
     }
 
-    /* clean up */
-    mainwindow->terminateDisplaySwapper();
-    mainwindow->closeController();
+    mruInfo.sync();
 
-    delete uiInfo;
-    delete mainwindow;
-    delete qt5App;
+    /* clean up */
+    qt5App->flush();
+
+    mainwindow->closeController();
+    mainwindow->terminateDisplaySwapper();
+
+    qt5App->processEvents(QEventLoop::ExcludeUserInputEvents);
+    qt5App->quit();
+
+    //TODO: fix me
+    //delete mainwindow;
+
+    if (uiInfo) {
+        delete uiInfo;
+        uiInfo = NULL;
+    }
 }
 
 void qt5_early_prepare(bool isOnscreen)
