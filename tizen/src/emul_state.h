@@ -108,7 +108,6 @@ typedef  struct EmulatorConfigInfo {
     const char *file_sharing_path;
     const char *vm_ram_size;
     int serial_port;
-    const char *vm_data_path;
     /* add here */
 } EmulatorConfigInfo;
 
@@ -148,15 +147,12 @@ void set_emul_host_ip(char *ip);
 void set_emul_gpu_accel(bool enable);
 void set_emul_file_sharing_path(const char *path);
 void set_emul_ram_size(const char *size);
-void set_emul_vm_data_path(const char *path);
 
 void set_emulator_condition(int state);
 void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
 void set_emul_tap_enable(bool enable);
-void set_emul_http_proxy_addr(char *addr);
-void set_emul_http_proxy_port(char *port);
 void set_emul_profile(const char *profile);
 void set_emuld_connection(bool connected);
 void set_sdb_connection(bool connected);
@@ -173,14 +169,12 @@ int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
 int get_emul_serial_port(void);
-const char* get_emul_vm_name(void);
 int get_emul_spice_port(void);
 const char* get_emul_skin_path(void);
 bool get_emul_gpu_accel(void);
 bool get_emul_cpu_accel(void);
 const char* get_emul_file_sharing_path(void);
 const char* get_emul_ram_size(void);
-const char* get_emul_vm_data_path(void);
 
 int get_emulator_condition(void);
 short get_emul_rotation(void);
@@ -195,8 +189,6 @@ char* get_emul_profile(void);
 
 bool get_emuld_connection(void);
 bool get_sdb_connection(void);
-const char* get_drive_image_file(void);
-const char* get_http_proxy_addr(void);
 bool is_netclient_tap_attached(void);
 int get_max_touch_point(void);
 
@@ -204,5 +196,16 @@ int get_max_touch_point(void);
 MultiTouchState *get_emul_multi_touch_state(void);
 void set_multi_touch_enable(int mode);
 int get_multi_touch_enable(void);
+
+// cleaned-up
+extern const char* launch_conf_file;
+
+const char* get_drive_image_file(void);
+const char* get_http_proxy_addr(void);
+const char* get_vm_name(void);
+#ifdef SUPPORT_LEGACY_ARGS
+void set_vm_data_path(const char *path);
+#endif
+const char* get_vm_data_path(void);
 
 #endif /* __EMUL_STATE_H__ */

@@ -93,14 +93,14 @@ void qt5_gui_init(void)
     /* parameter parsing */
     // TODO:
 
-    uiInfo->vmName = QString(get_emul_vm_name()).trimmed();
+    uiInfo->vmName = QString(get_vm_name()).trimmed();
     qDebug() << "VM name :" <<  uiInfo->vmName;
 
     uiInfo->resolution.setWidth(get_emul_resolution_width());
     uiInfo->resolution.setHeight(get_emul_resolution_height());
     uiInfo->basePort = get_emul_vm_base_port();
 
-    uiInfo->vmDataPath = QDir(get_emul_vm_data_path()).canonicalPath();
+    uiInfo->vmDataPath = QDir(get_vm_data_path()).canonicalPath();
     if (uiInfo->vmDataPath.endsWith(QDir::separator()) == false) {
         uiInfo->vmDataPath += QDir::separator();
     }

@@ -208,6 +208,10 @@ void prepare_maru_after_device_init(void)
     start_ecs();
     start_sdb_noti_server(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
     sdb_setup();
+
+    // only for intent logging of essential information
+    get_vm_name();
+    get_vm_data_path();
 }
 
 #if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
@@ -230,8 +234,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
         return legacy_emulator_main(argc, argv, envp);
     }
 #endif
-
-    gchar *conf = NULL;
 
     int c = 0;
 
@@ -258,15 +260,14 @@ static int emulator_main(int argc, char *argv[], char **envp)
             set_variable(argv[optind - 1], argv[optind], true);
             break;
         case 'c':
-            set_variable("conf", optarg, true);
-            conf = g_strdup(optarg);
+            launch_conf_file = g_strdup(optarg);
             break;
         default:
             break;
         }
     }
 
-    if (!conf) {
+    if (!launch_conf_file) {
         fprintf(stderr, "Usage: %s {-c|--conf} conf_file ...\n",
                         basename(argv[0]));
 
@@ -279,7 +280,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
 
     set_bin_path_os(_qemu_argv[0]);
 
-    if (!load_conf(conf)) {
+    if (!load_conf(launch_conf_file)) {
         return -1;
     }
 
