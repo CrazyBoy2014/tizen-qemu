@@ -245,11 +245,10 @@ static int emulator_main(int argc, char *argv[], char **envp)
     while (c != -1) {
         static struct option long_options[] = {
             {"conf",        required_argument,  0,  'c' },
-            {"additional",  required_argument,  0,  'a' },
             {0,             0,                  0,  0   }
         };
 
-        c = getopt_long(argc, argv, "c:p:a:", long_options, NULL);
+        c = getopt_long(argc, argv, "c:", long_options, NULL);
 
         if (c == -1)
             break;
@@ -261,11 +260,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
         case 'c':
             set_variable("conf", optarg, true);
             conf = g_strdup(optarg);
-            break;
-        case 'a':
-            // TODO: additional options should be accepted
-            set_variable("additional", optarg, true);
-            c = -1;
             break;
         default:
             break;
