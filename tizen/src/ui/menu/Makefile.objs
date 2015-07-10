@@ -6,6 +6,7 @@ obj-$(CONFIG_QT) += menuitem.o
 obj-$(CONFIG_QT) += advancedmenuitem.o
 obj-$(CONFIG_QT) += scalemenuitem.o
 obj-$(CONFIG_QT) += screenshotview.o
+obj-$(CONFIG_QT) += shellopener.o
 
 $(obj)/moc_aboutdialog.o: $(obj)/moc_aboutdialog.cpp
 $(obj)/moc_aboutdialog.cpp: $(obj)/aboutdialog.h

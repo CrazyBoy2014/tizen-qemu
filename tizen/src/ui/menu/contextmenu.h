@@ -38,6 +38,7 @@
 #include "aboutdialog.h"
 #include "screenshotdialog.h"
 #include "menu/menuitem.h"
+#include "menu/shellopener.h"
 #include "input/keyboardshortcut.h"
 
 class MainWindow;
@@ -115,14 +116,13 @@ private:
     QAction *addGeneralAction(QMenu *menu,
         const QIcon &icon, const QString &text, const char *slot);
     QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
-            QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
-            QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
+        QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
+        QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
 
     MainWindow *parent;
     QString vmName;
     DetailedInfoDialog *infoDialog;
     AboutDialog *aboutDialog;
-    QTimer *longPressTimer;
 
     QMenu *advancedMenu;
     QMenu *switchMenu;
@@ -141,5 +141,8 @@ private:
     QSignalMapper *switchMapper;
     QSignalMapper *scaleMapper;
     QSignalMapper *controllerMapper;
+
+    ShellOpener *shellOpener;
+    QTimer *longPressTimer;
 };
 #endif // CONTEXTMENU_H

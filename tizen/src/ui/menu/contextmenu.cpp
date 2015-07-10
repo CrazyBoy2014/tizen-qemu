@@ -41,8 +41,6 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->infoDialog = NULL;
     this->aboutDialog = NULL;
     this->screenshotDialog = NULL;
-    this->vmName = this->parent->uiInfo->vmName + " : "
-        + QString::number(get_device_serial_number());
 
     advancedMenu = NULL;
     switchMenu = NULL;
@@ -58,6 +56,13 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     actionForceClose = NULL;
     actionClose = NULL;
 
+    vmName = this->parent->uiInfo->vmName + " : "
+        + QString::number(get_device_serial_number());
+
+    /* for SDB shell */
+    shellOpener = new ShellOpener();
+
+    /* for close */
     longPressTimer = new QTimer(this);
 
     createItems(this, this->parent->uiInfo->menuList);
@@ -518,20 +523,7 @@ void ContextMenu::slotShell()
         return;
     }
 
-    QString sdbPort = QString::number(get_device_serial_number());
-    QString sdbSerialName;
-    if (is_netclient_tap_attached()) {
-        sdbSerialName = QString(get_emul_guest_ip());
-    } else {
-        sdbSerialName = "emulator-" + sdbPort;
-    }
-
-    QString sdbPath = QCoreApplication::applicationDirPath();
-#ifdef CONFIG_WIN32
-    sdbPath += "\\..\\..\\..\\..\\..\\tools\\ansicon.exe";
-#else
-    sdbPath += "/../../../../../tools/sdb";
-#endif
+    const QString sdbPath = shellOpener->getSdbPath();
 
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
@@ -541,30 +533,8 @@ void ContextMenu::slotShell()
         return;
     }
 
-    QString command;
-    QStringList arguments;
-
-#ifdef CONFIG_WIN32
-    command = "cmd.exe";
-    arguments << "/c" << "start" << sdbPath << "sdb" << "-s" << sdbSerialName << "shell";
-#elif defined CONFIG_DARWIN
-    command = QCoreApplication::applicationDirPath() + "/sdbscript";
-    arguments << sdbPath << sdbSerialName;
-#else
-    command = "/usr/bin/gnome-terminal";
-    QString title = "--title=" + vmName;
-    arguments << title << "-x" << sdbPath << "-s" << sdbSerialName << "shell";
-#endif
-
-    qDebug() << command << arguments;
-
-    try {
-        QProcess::startDetached(command, arguments);
-    } catch (QString &error) {
-        showMsgBox(QMessageBox::Warning,
-            "Failed to open Shell : " + error);
-        return;
-    }
+    /* start command in a new process */
+    shellOpener->openShell(vmName);
 }
 
 #ifdef CONFIG_WIN32
@@ -862,6 +832,8 @@ QMessageBox *ContextMenu::showMsgBox(
 ContextMenu::~ContextMenu()
 {
     qDebug("destroy menu");
+
+    delete shellOpener;
 
     longPressTimer->stop();
 }
