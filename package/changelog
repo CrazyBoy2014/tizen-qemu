@@ -1,3 +1,6 @@
+* 2.2.36
+- modified qt5_destroy
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-07-11
 * 2.2.34
 - fix HW key effect issue on Windows
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-07-01
