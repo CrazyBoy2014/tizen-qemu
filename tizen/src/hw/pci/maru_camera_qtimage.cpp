@@ -52,7 +52,7 @@ enum pim_color {
     COLOR_MAX
 };
 
-static const pixman_color_t colors[] = {
+static pixman_color_t colors[] = {
     // { RED, GREEN, BLUE, ALPHA },
     // WHITE
     { 0xFF << 8, 0xFF << 8, 0xFF << 8, 0 },
