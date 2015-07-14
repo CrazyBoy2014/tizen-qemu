@@ -189,7 +189,13 @@ void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map)
     int row = shortcutInfoTable->rowCount();
     QMap<QString, QString>::const_iterator mapIter = map.constBegin();
     while (mapIter != map.constEnd()) {
+#ifdef CONFIG_DARWIN
+        QString value = mapIter.value();
+        value.replace("Ctrl", "Cmd");
+        setDataTable(shortcutInfoTable, mapIter.key(), value, row++);
+#else
         setDataTable(shortcutInfoTable, mapIter.key(), mapIter.value(), row++);
+#endif
         ++mapIter;
     }
 }

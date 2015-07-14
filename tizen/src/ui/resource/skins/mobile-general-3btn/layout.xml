@@ -26,6 +26,7 @@
 
     <menuList>
         <infoItem>
+            <!-- shortcut: on MacOSX, "Cmd" is used instead of "Ctrl" -->
             <shortcut>Ctrl+F1</shortcut>
         </infoItem>
         <separator/>
@@ -33,8 +34,8 @@
             <shortcut>Ctrl+F2</shortcut>
         </onTopItem>
         <switchItem name="Rotate">
-            <shortcut property="prev">Ctrl+Num+7</shortcut>
-            <shortcut property="next">Ctrl+Num+9</shortcut>
+            <shortcut property="prev">Ctrl+F11</shortcut>
+            <shortcut property="next">Ctrl+F12</shortcut>
         </switchItem>
         <scaleItem name="Scale">
             <shortcut property="prev">Ctrl+F9</shortcut>

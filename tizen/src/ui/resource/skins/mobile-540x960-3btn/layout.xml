@@ -37,13 +37,14 @@
                     <region left="600" top="80" width="20" height="74"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
-                    <shortcut>Ctrl+Num++</shortcut>
+                    <!-- shortcut: on MacOSX, "Cmd" is used instead of "Ctrl" -->
+                    <shortcut>Ctrl+]</shortcut>
                 </key>
                 <key name="Volume -">
                     <region left="600" top="167" width="20" height="74"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
-                    <shortcut>Ctrl+Num+-</shortcut>
+                    <shortcut>Ctrl+[</shortcut>
                 </key>
             </keyList>
         </form>
@@ -82,13 +83,13 @@
                     <region left="80" top="1" width="74" height="20"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
-                    <shortcut>Ctrl+Num++</shortcut>
+                    <shortcut>Ctrl+]</shortcut>
                 </key>
                 <key name="Volume -">
                     <region left="166" top="1" width="74" height="20"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
-                    <shortcut>Ctrl+Num+-</shortcut>
+                    <shortcut>Ctrl+[</shortcut>
                 </key>
             </keyList>
         </form>
@@ -127,13 +128,13 @@
                     <region left="1" top="981" width="20" height="74"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
-                    <shortcut>Ctrl+Num++</shortcut>
+                    <shortcut>Ctrl+]</shortcut>
                 </key>
                 <key name="Volume -">
                     <region left="1" top="895" width="20" height="74"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
-                    <shortcut>Ctrl+Num+-</shortcut>
+                    <shortcut>Ctrl+[</shortcut>
                 </key>
             </keyList>
         </form>
@@ -172,13 +173,13 @@
                     <region left="980" top="600" width="74" height="20"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
-                    <shortcut>Ctrl+Num++</shortcut>
+                    <shortcut>Ctrl+]</shortcut>
                 </key>
                 <key name="Volume -">
                     <region left="894" top="600" width="74" height="20"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
-                    <shortcut>Ctrl+Num+-</shortcut>
+                    <shortcut>Ctrl+[</shortcut>
                 </key>
             </keyList>
         </form>
@@ -193,8 +194,8 @@
             <shortcut>Ctrl+F2</shortcut>
         </onTopItem>
         <switchItem name="Rotate">
-            <shortcut property="prev">Ctrl+Num+7</shortcut>
-            <shortcut property="next">Ctrl+Num+9</shortcut>
+            <shortcut property="prev">Ctrl+F11</shortcut>
+            <shortcut property="next">Ctrl+F12</shortcut>
         </switchItem>
         <scaleItem name="Scale">
             <shortcut property="prev">Ctrl+F9</shortcut>
