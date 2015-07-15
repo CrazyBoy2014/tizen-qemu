@@ -26,12 +26,13 @@
             <key name="Volume +">
                 <keycode>115</keycode>
                 <tooltip>Volume +</tooltip>
-                <shortcut>Ctrl+Num++</shortcut>
+                <!-- shortcut: on MacOSX, "Cmd" is used instead of "Ctrl" -->
+                <shortcut>Ctrl+]</shortcut>
             </key>
             <key name="Volume -">
                 <keycode>114</keycode>
                 <tooltip>Volume -</tooltip>
-                <shortcut>Ctrl+Num+-</shortcut>
+                <shortcut>Ctrl+[</shortcut>
             </key>
         </keyList>
     </form>

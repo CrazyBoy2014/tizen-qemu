@@ -14,6 +14,7 @@
 
     <menuList>
         <infoItem>
+            <!-- shortcut: on MacOSX, "Cmd" is used instead of "Ctrl" -->
             <shortcut>Ctrl+F1</shortcut>
         </infoItem>
         <separator/>
