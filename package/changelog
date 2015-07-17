@@ -1,3 +1,9 @@
+* 2.2.37
+- shortcut: changed rotate and volume key sequence, replace Ctrl by Cmd on mac
+- install: back to cocoasudo for graphical sudo on MacOSX
+- display: fixed for problem of white screen on windows
+- YaGL: Fixed a crash in MacOS with Radeon HD
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2015-07-17
 * 2.2.36
 - modified qt5_destroy
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-07-11
