@@ -26,6 +26,7 @@
                     <region left="355" top="882" width="74" height="74"/>
                     <keycode>158</keycode>
                     <tooltip>Back</tooltip>
+                    <shortcut>Esc</shortcut>
                 </key>
                 <key name="Power">
                     <region left="536" top="814" width="20" height="74"/>
@@ -72,6 +73,7 @@
                     <region left="882" top="122" width="74" height="74"/>
                     <keycode>158</keycode>
                     <tooltip>Back</tooltip>
+                    <shortcut>Esc</shortcut>
                 </key>
                 <key name="Power">
                     <region left="813" top="0" width="74" height="20"/>
@@ -117,6 +119,7 @@
                     <region left="121" top="9" width="74" height="74"/>
                     <keycode>158</keycode>
                     <tooltip>Back</tooltip>
+                    <shortcut>Esc</shortcut>
                 </key>
                 <key name="Power">
                     <region left="0" top="79" width="20" height="74"/>
@@ -162,6 +165,7 @@
                     <region left="9" top="355" width="74" height="74"/>
                     <keycode>158</keycode>
                     <tooltip>Back</tooltip>
+                    <shortcut>Esc</shortcut>
                 </key>
                 <key name="Power">
                     <region left="78" top="534" width="74" height="20"/>
