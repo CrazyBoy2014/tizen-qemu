@@ -5,13 +5,13 @@ if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
 fi
 
 CONFIGURE_APPEND=""
-EMUL_TARGET_LIST="i386-softmmu"
+EMUL_TARGET_LIST="x86_64-softmmu"
 
 usage() {
     echo "usage: build.sh [options] [target]"
     echo ""
     echo "target"
-    echo "    emulator target, one of: [x86|i386|i486|i586|i686|arm|all]. Defaults to \"all\""
+    echo "    emulator target, one of: [i386|x86_64|arm|all]. Defaults to \"x86_64\""
     echo ""
     echo "options:"
     echo "-d, --debug"
@@ -24,15 +24,17 @@ usage() {
 
 set_target() {
   case "$1" in
-  x86|i386|i486|i586|i686)
+  i386)
     EMUL_TARGET_LIST="i386-softmmu"
+  ;;
+  x86_64)
+    EMUL_TARGET_LIST="x86_64-softmmu"
   ;;
   arm)
     EMUL_TARGET_LIST="arm-softmmu"
   ;;
   all)
-#    EMUL_TARGET_LIST="i386-softmmu,arm-softmmu"
-    EMUL_TARGET_LIST="i386-softmmu"
+    EMUL_TARGET_LIST="i386-softmmu,x86_64-softmmu,arm-softmmu"
   ;;
   esac
 }
@@ -49,7 +51,7 @@ echo "$*"
 while [ "$#" -gt "0" ]
 do
     case $1 in
-    x86|i386|i486|i586|i686|arm|all)
+    i386|x86_64|arm|all)
         set_target $1
     ;;
     -d|--debug)

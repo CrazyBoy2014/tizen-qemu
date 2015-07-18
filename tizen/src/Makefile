@@ -1,6 +1,5 @@
 EMUL_DIR=../emulator
 DIBS_X86_DIR=../x86
-DIBS_ARM_DIR=../arm
 DIBS_COMMON_DIR=../common
 
 ifeq ($(CC),"")
@@ -149,22 +148,25 @@ install: all
 	mkdir -p $(EMUL_DIR)/images
 
 	@for target in $(TARGET_DIRS); do \
-	case "$$target" in \
-	i386-softmmu) \
-		mkdir -p $(EMUL_DIR)/data/bios ;\
-		echo "Copying i386-softmmu/qemu-system-i386$(EXESUF) to $(EMUL_DIR)/bin/emulator-x86$(EXESUF)" ;\
-		cp -pP ../../i386-softmmu/qemu-system-i386$(EXESUF) $(EMUL_DIR)/bin/emulator-x86$(EXESUF) ;\
+	arch=$$(echo $$target | cut -f1 -d"-") ;\
+	src_bin="../../$${arch}-softmmu/qemu-system-$${arch}$(EXESUF)" ;\
+	dest_bin="$(EMUL_DIR)/bin/emulator-$${arch}$(EXESUF)" ;\
+	\
+	echo "Copying $${src_bin} to $${dest_bin}" ;\
+	cp -pP $${src_bin} $${dest_bin} ;\
+	\
+	case $${arch} in \
+	i386|x86_64) \
 		echo "Copying bioses to $(EMUL_DIR)/data/bios" ;\
+		mkdir -p $(EMUL_DIR)/data/bios ;\
 		cp -pP ../../pc-bios/bios-256k.bin $(EMUL_DIR)/data/bios ;\
 		cp -pP ../../pc-bios/linuxboot.bin $(EMUL_DIR)/data/bios ;\
 		cp -pP ../../pc-bios/efi-virtio.rom $(EMUL_DIR)/data/bios ;\
 		cp -pP ../../pc-bios/acpi-dsdt.aml $(EMUL_DIR)/data/bios ;\
-		;; \
-	arm-softmmu) \
-		echo "Copying arm-softmmu/qemu-system-arm$(EXESUF) to $(EMUL_DIR)/bin/emulator-arm$(EXESUF)" ;\
-		cp -pP ../../arm-softmmu/qemu-system-arm$(EXESUF) $(EMUL_DIR)/bin/emulator-arm$(EXESUF) ;\
-		;; \
-	esac; \
+		;;\
+	arm) \
+		;;\
+	esac ;\
 	done
 
 	cp -pP ../../qemu-img$(EXESUF) $(EMUL_DIR)/bin
@@ -269,6 +271,7 @@ else
 endif
 
 install_dibs: all_dibs
+# we care about only x86_64 in DIBS now
 	mkdir -p $(DIBS_COMMON_DIR)/bin
 	mkdir -p $(DIBS_COMMON_DIR)/etc
 	mkdir -p $(DIBS_COMMON_DIR)/icons
@@ -276,22 +279,20 @@ install_dibs: all_dibs
 	mkdir -p $(DIBS_X86_DIR)/bin
 	mkdir -p $(DIBS_X86_DIR)/data
 	mkdir -p $(DIBS_X86_DIR)/etc
-	mkdir -p $(DIBS_ARM_DIR)/bin
 	@for target in $(TARGET_DIRS); do \
-	case "$$target" in \
-	i386-softmmu) \
+	arch=$$(echo $$target | cut -f1 -d"-") ;\
+	src_bin="../../$${arch}-softmmu/qemu-system-$${arch}$(EXESUF)" ;\
+	dest_bin="$(EMUL_DIR)/bin/emulator-$${arch}$(EXESUF)" ;\
+	case $${arch} in \
+	x86_64) \
+		echo "Copying $${src_bin} to $${dest_bin}" ;\
+		cp -pP $${src_bin} $${dest_bin} ;\
 		mkdir -p $(DIBS_X86_DIR)/data/bios ;\
-		echo "Copying i386-softmmu/qemu-system-i386$(EXESUF) to $(DIBS_X86__DIR)/bin/emulator-x86$(EXESUF)" ;\
-		cp ../../i386-softmmu/qemu-system-i386$(EXESUF) $(DIBS_X86_DIR)/bin/emulator-x86$(EXESUF) ;\
 		echo "Copying bioses to $(DIBS_X86_DIR)/data/bios" ;\
 		cp -pP ../../pc-bios/bios-256k.bin $(DIBS_X86_DIR)/data/bios ;\
 		cp -pP ../../pc-bios/linuxboot.bin $(DIBS_X86_DIR)/data/bios ;\
 		cp -pP ../../pc-bios/efi-virtio.rom $(DIBS_X86_DIR)/data/bios ;\
 		cp -pP ../../pc-bios/acpi-dsdt.aml $(DIBS_X86_DIR)/data/bios ;\
-		;; \
-	arm-softmmu) \
-		echo "Copying arm-softmmu/qemu-system-arm$(EXESUF) to $(DIBS_ARM_DIR)/bin/emulator-arm$(EXESUF)" ;\
-		cp -pP ../../arm-softmmu/qemu-system-arm$(EXESUF) $(DIBS_ARM_DIR)/bin/emulator-arm$(EXESUF) ;\
 		;; \
 	esac; \
 	done
@@ -384,7 +385,7 @@ ifdef CONFIG_DARWIN
 	done ; \
 	for target in $(TARGET_DIRS); do \
 	case "$$target" in \
-	i386-softmmu) \
+	x86_64-softmmu) \
 		BIN_ARR=( emulator-x86 ); \
 		for bin in $${BIN_ARR[@]}; do \
 			LIB_ARR=( $$(otool -L $(DIBS_X86_DIR)/bin/$$bin | awk '/\opt\/local\/lib/ { split($$1, lib, "/"); print lib[5]}') ); \
@@ -408,8 +409,6 @@ ifdef CONFIG_DARWIN
 				fi; \
 			done \
 		done \
-		;; \
-	arm-softmmu) \
 		;; \
 	esac; \
 	done
