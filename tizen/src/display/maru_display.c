@@ -78,6 +78,10 @@ void maru_display_early_init(DisplayType display_type)
     }
 }
 
+// FIXME
+#ifdef SDL_THREAD
+QemuMutex sdl_mutex;
+#endif
 void maru_display_init(DisplayState *ds, DisplayType display_type,
                        int full_screen)
 {
@@ -86,21 +90,28 @@ void maru_display_init(DisplayState *ds, DisplayType display_type,
     mdcl = g_new0(MaruDisplayChangeListener, 1);
 
     switch (display_type) {
-#ifdef CONFIG_SDL
+#ifdef CONFIG_JAVA_UI
+ #ifdef CONFIG_SDL
     case DT_MARU_SDL:
         INFO("Display Type: SDL\n");
         maru_sdl_pre_init(mdcl);
         break;
-#endif
-#ifdef CONFIG_USE_SHM
+ #endif
+ #ifdef CONFIG_USE_SHM
     case DT_MARU_SHM:
         INFO("Display Type: SHM\n");
         maru_shm_pre_init(mdcl);
         break;
+ #endif
 #endif
 #ifdef CONFIG_QT
     case DT_MARU_QT_ONSCREEN:
     case DT_MARU_QT_OFFSCREEN:
+ #ifdef SDL_THREAD
+        // FIXME
+        qemu_mutex_init(&sdl_mutex);
+ #endif
+
         maru_qt5_display_init(mdcl, full_screen);
         break;
 #endif

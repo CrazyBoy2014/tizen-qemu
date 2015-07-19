@@ -4542,7 +4542,7 @@ int main(int argc, char **argv, char **envp)
         break;
 #endif
 #if defined(CONFIG_MARU)
-#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+ #if defined(CONFIG_JAVA_UI)
     case DT_MARU_SDL:
     case DT_MARU_SHM:
         maru_display_init(ds, display_type, full_screen);
@@ -4554,13 +4554,13 @@ int main(int argc, char **argv, char **envp)
         }
         start_skin();
         break;
-#endif
-#if defined(CONFIG_QT)
+ #endif
+ #if defined(CONFIG_QT)
     case DT_MARU_QT_ONSCREEN:
     case DT_MARU_QT_OFFSCREEN:
         maru_display_init(ds, display_type, full_screen);
         break;
-#endif
+ #endif
 #endif
     default:
         break;

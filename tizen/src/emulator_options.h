@@ -33,7 +33,9 @@
 
 // "SKIN_OPTIONS" field is deprecated
 // but it still can be used
-#define SUPPORT_SKIN_OPTIONS
+#if defined(CONFIG_JAVA_UI)
+ #define SUPPORT_SKIN_OPTIONS
+#endif
 
 #define KEYWORD_BIN_PATH    "_BIN_PATH_"
 

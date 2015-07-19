@@ -386,6 +386,7 @@ int start_skin_client(int argc, char* argv[])
     return 1;
 }
 
+#ifdef CONFIG_JAVA_UI
 int start_simple_client(char* msg)
 {
     int ret = 0;
@@ -460,3 +461,9 @@ int start_simple_client(char* msg)
 
     return 1;
 }
+#else
+// FIXME: should implement it
+int start_simple_client(char* msg) {
+    return 1;
+}
+#endif

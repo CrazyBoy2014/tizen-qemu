@@ -71,7 +71,7 @@ extern bool yagl_enabled(void);
 
 int enable_spice = 0;
 
-#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+#if defined(CONFIG_JAVA_UI)
 int _skin_argc;
 char **_skin_argv;
 #endif
@@ -83,7 +83,7 @@ void emulator_add_exit_notifier(Notifier *notify)
     qemu_add_exit_notifier(notify);
 }
 
-#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+#if defined(CONFIG_JAVA_UI)
 static void construct_main_window(int skin_argc, char *skin_argv[],
                                 int qemu_argc, char *qemu_argv[])
 {
@@ -112,7 +112,7 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
     for (i = 0; i < _qemu_argc; ++i) {
         g_free(_qemu_argv[i]);
     }
-#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+#if defined(CONFIG_JAVA_UI)
     for (i = 0; i < _skin_argc; ++i) {
         g_free(_skin_argv[i]);
     }
@@ -168,7 +168,7 @@ static void print_options_info(void)
     }
     fprintf(stdout, "\n====================================================\n");
 
-#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+#if defined(CONFIG_JAVA_UI)
     fprintf(stdout, "skin args: =========================================\n");
     for (i = 0; i < _skin_argc; ++i) {
         fprintf(stdout, "%s ", _skin_argv[i]);
@@ -220,7 +220,7 @@ void prepare_maru_after_device_init(void)
     get_vm_data_path();
 }
 
-#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+#if defined(CONFIG_JAVA_UI)
 void start_skin(void)
 {
     LOG_INFO("Start skin\n");
@@ -244,7 +244,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     int c = 0;
 
     _qemu_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
-#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+#if defined(CONFIG_JAVA_UI)
     _skin_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
 #endif
 
@@ -322,7 +322,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     if (!assemble_emulator_args(&_qemu_argc, _qemu_argv)) {
         return -1;
     }
- #if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+ #if defined(CONFIG_JAVA_UI)
     // java skin is deprecated, it is used for only debugging...
     _skin_argv[_skin_argc++] =
         g_strdup_printf("skin.path=%s", get_emul_skin_path());

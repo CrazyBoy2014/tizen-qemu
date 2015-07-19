@@ -303,8 +303,9 @@ void set_emulator_condition(int state)
         // TODO:
     } else if (state == RESET) {
         LOG_INFO("reset emulator!\n");
-
+#ifdef CONFIG_JAVA_UI
         notify_emul_reset();
+#endif
     }
 
     _emul_state.emulator_condition = state;

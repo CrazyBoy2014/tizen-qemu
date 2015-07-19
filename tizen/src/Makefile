@@ -120,10 +120,12 @@ util/check_hax.o: %.o: %.c
 
 # Building java skin
 skin_client:
+ifdef CONFIG_JAVA_UI
 ifdef CONFIG_USE_SHM
 	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=true -buildfile skin/client/build.xml make-jar
 else
 	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=false -buildfile skin/client/build.xml make-jar
+endif
 endif
 
 build_info:
@@ -175,14 +177,11 @@ ifdef CONFIG_WIN32
 endif
 
 # resources and jar for skin
+ifdef CONFIG_JAVA_UI
+	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
+	cp -pPR skin/client/skins $(EMUL_DIR)
 ifdef CONFIG_SDL
-	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
-	cp -pPR skin/client/skins $(EMUL_DIR)
 	cp -pP skin/client/resource/images/blank-guide.png $(EMUL_DIR)/images
-else
-ifdef CONFIG_USE_SHM
-	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
-	cp -pPR skin/client/skins $(EMUL_DIR)
 endif
 endif
 
@@ -262,10 +261,12 @@ endif
 # for dibs system...
 all_dibs: qemu skin_client_dibs
 skin_client_dibs:
+ifdef CONFIG_JAVA_UI
 ifdef CONFIG_USE_SHM
 	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=true ${DIBS_SWT_DIR} -buildfile skin/client/build.xml make-jar
 else
 	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=false ${DIBS_SWT_DIR} -buildfile skin/client/build.xml make-jar
+endif
 endif
 
 install_dibs: all_dibs
@@ -304,11 +305,10 @@ ifdef CONFIG_WIN32
 endif
 
 # resources and jar for skin
-ifdef CONFIG_SDL
+ifdef CONFIG_JAVA_UI
 	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
 	cp -pP skin/client/resource/images/blank-guide.png $(DIBS_COMMON_DIR)/images
-else
-ifdef CONFIG_USE_SHM
+ifdef CONFIG_SDL
 	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
 endif
 endif
