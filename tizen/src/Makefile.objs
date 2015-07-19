@@ -3,7 +3,7 @@
 QEMU_CFLAGS += -I$(SRC_PATH)/tizen/src
 
 # emulator base
-obj-y += emulator.o emulator_legacy.o emulator_options.o emul_state.o
+obj-y += emulator.o emulator_options.o emul_state.o
 
 # utils
 obj-y += util/

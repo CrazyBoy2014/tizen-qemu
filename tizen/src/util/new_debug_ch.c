@@ -269,16 +269,6 @@ static void debug_init(void)
     if (tmp != NULL) {
         free(tmp);
     }
-
-    // If "log_path" is not set, we use "stdout".
-    if (log_path[0] != '\0') {
-        fd = qemu_open(log_path, O_RDWR | O_CREAT | O_TRUNC | O_APPEND, 0666);
-        if (fd < 0) {
-            fprintf(stderr, "Can't open logfile: %s\n", log_path);
-            exit(1);
-            return;
-        }
-    }
 }
 
 int dbg_log(enum _debug_class cls, struct _debug_channel *channel,

@@ -36,7 +36,6 @@
 
 #include "display/maru_finger.h"
 
-#define SUPPORT_LEGACY_ARGS
 #define MAX_ADDR_LEN    256
 #define MAX_PORT_LEN    256
 
@@ -125,10 +124,6 @@ typedef struct EmulatorConfigState {
 } EmulatorConfigState;
 
 /* misc */
-#ifdef SUPPORT_LEGACY_ARGS
-extern char log_path[];
-#endif
-
 char const *get_bin_path(void);
 char const *get_log_path(void);
 
@@ -201,9 +196,6 @@ extern const char* launch_conf_file;
 const char* get_drive_image_file(void);
 const char* get_http_proxy_addr(void);
 const char* get_vm_name(void);
-#ifdef SUPPORT_LEGACY_ARGS
-void set_vm_data_path(const char *path);
-#endif
 const char* get_vm_data_path(void);
 
 #endif /* __EMUL_STATE_H__ */

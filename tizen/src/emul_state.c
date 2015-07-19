@@ -61,11 +61,6 @@ static EmulatorConfigInfo _emul_info = {0,};
 static EmulatorConfigState _emul_state;
 
 /* misc */
-#ifdef SUPPORT_LEGACY_ARGS
-// for compatibility
-char log_path[PATH_MAX] = { 0, };
-#endif
-
 const char *get_bin_path(void)
 {
     const char *bin_path = get_variable(KEYWORD_BIN_PATH);
@@ -78,11 +73,6 @@ const char *get_bin_path(void)
 
 const char *get_log_path(void)
 {
-#ifdef SUPPORT_LEGACY_ARGS
-    if (log_path[0]) {
-        return log_path;
-    }
-#endif
     const char *log_path = get_variable("log_path");
 
     // if "log_path" is not exist, make it first.
@@ -212,13 +202,11 @@ char* get_emul_guest_ip(void)
     return _emul_info.guest_ip;
 }
 
+// FIXME: should be cleaned up
 void set_emul_host_ip(char *kernel_cmdline)
 {
-#ifdef SUPPORT_LEGACY_ARGS
     char *buf = strstr(kernel_cmdline, HOST_IP_PREFIX);
-#else
-    char *buf = get_variable("host_ip");
-#endif
+
     if (buf) {
         char buf_host_ip[MAXLEN] = {0,};
         int len = strlen(HOST_IP_PREFIX);
@@ -606,15 +594,6 @@ const char *get_vm_name(void)
 
 // vm_data_path
 static const char *vm_data_path = NULL;
-
-#ifdef SUPPORT_LEGACY_ARGS
-void set_vm_data_path(const char *path)
-{
-    vm_data_path = path;
-
-    LOG_INFO("VM data path: %s\n", vm_data_path);
-}
-#endif
 
 const char* get_vm_data_path(void)
 {

@@ -228,13 +228,6 @@ int legacy_emulator_main(int argc, char **argv, char **envp);
 
 static int emulator_main(int argc, char *argv[], char **envp)
 {
-#ifdef SUPPORT_LEGACY_ARGS
-    // for compatibilities...
-    if (argc > 2 && !g_strcmp0("--skin-args", argv[1])) {
-        return legacy_emulator_main(argc, argv, envp);
-    }
-#endif
-
     int c = 0;
 
     _qemu_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
