@@ -136,11 +136,11 @@ static void *run_skin_client(void *arg)
     }
 
     /* network */
-    gchar const* proxy_addr = NULL;
+    const char *proxy_addr = NULL;
     int proxy_addr_len = 0;
 
     const char *http_proxy = get_http_proxy_addr();
-    if (http_proxy == NULL) {
+    if (!http_proxy || !g_strcmp0("", http_proxy)) {
         proxy_addr = g_strdup_printf("%s= %s=",
                 OPT_PROXY_ADDR, OPT_PROXY_PORT);
         proxy_addr_len = (int)strlen(proxy_addr);
