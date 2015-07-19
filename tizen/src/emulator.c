@@ -71,8 +71,10 @@ extern bool yagl_enabled(void);
 
 int enable_spice = 0;
 
+#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
 int _skin_argc;
 char **_skin_argv;
+#endif
 int _qemu_argc;
 char **_qemu_argv;
 
@@ -110,9 +112,11 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
     for (i = 0; i < _qemu_argc; ++i) {
         g_free(_qemu_argv[i]);
     }
+#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
     for (i = 0; i < _skin_argc; ++i) {
         g_free(_skin_argv[i]);
     }
+#endif
     reset_variables();
 
     LOG_INFO("Exit emulator...\n");
@@ -164,11 +168,13 @@ static void print_options_info(void)
     }
     fprintf(stdout, "\n====================================================\n");
 
+#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
     fprintf(stdout, "skin args: =========================================\n");
     for (i = 0; i < _skin_argc; ++i) {
         fprintf(stdout, "%s ", _skin_argv[i]);
     }
     fprintf(stdout, "\n====================================================\n");
+#endif
 
     fflush(stdout);
 }
@@ -238,7 +244,9 @@ static int emulator_main(int argc, char *argv[], char **envp)
     int c = 0;
 
     _qemu_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
+#if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
     _skin_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
+#endif
 
     // parse arguments
     // prevent the error message for undefined options
@@ -305,10 +313,26 @@ static int emulator_main(int argc, char *argv[], char **envp)
     }
 
     // assemble arguments for qemu and skin
+#ifdef SUPPORT_SKIN_OPTIONS
     if (!assemble_emulator_args(&_qemu_argc, _qemu_argv,
                         &_skin_argc, _skin_argv)) {
         return -1;
     }
+#else
+    if (!assemble_emulator_args(&_qemu_argc, _qemu_argv)) {
+        return -1;
+    }
+ #if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
+    // java skin is deprecated, it is used for only debugging...
+    _skin_argv[_skin_argc++] =
+        g_strdup_printf("skin.path=%s", get_emul_skin_path());
+    _skin_argv[_skin_argc++] =
+        g_strdup_printf("resolution=%s", get_variable("resolution"));
+    _skin_argv[_skin_argc++] =
+        g_strdup_printf("vm.path=%s/%s",
+                get_variable("vms_path"), get_variable("vm_name"));
+ #endif
+#endif
 
 
     LOG_INFO("Start emulator...\n");
@@ -363,9 +387,9 @@ int main(int argc, char *argv[], char **envp)
 #else // WIN32
 int main(int argc, char *argv[])
 {
-#ifndef CONFIG_DARWIN
+ #ifndef CONFIG_DARWIN
     maru_register_exception_handler();
-#endif
+ #endif
     return emulator_main(argc, argv, NULL);
 }
 #endif

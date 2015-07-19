@@ -31,13 +31,21 @@
 
 #include "emulator_common.h"
 
+// "SKIN_OPTIONS" field is deprecated
+// but it still can be used
+#define SUPPORT_SKIN_OPTIONS
+
 #define KEYWORD_BIN_PATH    "_BIN_PATH_"
 
 void set_variable(const char * const arg1, const char * const arg2, bool override);
 char *get_variable(const char * const name);
 void reset_variables(void);
 bool load_conf(const char * const conf);
+#ifdef SUPPORT_SKIN_OPTIONS
 bool assemble_emulator_args(int *qemu_argc, char **qemu_argv,
         int *skin_argc, char **skin_argv);
+#else
+bool assemble_emulator_args(int *qemu_argc, char **qemu_argv);
+#endif
 
 #endif /* __EMULATOR_OPTIONS_H__ */
