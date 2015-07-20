@@ -1,3 +1,6 @@
+* 2.1.28
+- fix closing sdb shell issue
+== Munkyu Im <munkyu.im@samsung.com> 2015-07-20
 * 2.1.27
 - sdb: changed to sdb notification message size as 64
 == Jinhyung Choi <jinh0.choi@samsung.com> 2015-06-08
