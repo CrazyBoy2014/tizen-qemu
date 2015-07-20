@@ -384,6 +384,13 @@ hds_free:
     }
 }
 
+#ifndef CONFIG_EXTENSION_PATH
+bool msgproc_device_req_ext(ECS_Client* ccli, ECS__DeviceReq* msg)
+{
+    return false;
+}
+#endif
+
 bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
 {
     char cmd[10];
@@ -418,6 +425,8 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
         msgproc_device_req_nfc(ccli, msg);
     } else if (!strcmp(cmd, "sdcard")) {
         handle_sdcard((char*)msg->data.data, msg->data.len);
+    } else if (msgproc_device_req_ext(ccli, msg)) {
+        LOG_INFO("Extension request. cmd [%s]\n", cmd);
     } else {
         LOG_SEVERE("unknown cmd [%s]\n", cmd);
     }
