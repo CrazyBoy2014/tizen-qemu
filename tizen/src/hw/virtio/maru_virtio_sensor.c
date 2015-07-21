@@ -544,7 +544,9 @@ void req_sensor_data (enum sensor_types type, enum request_cmd req, char* data, 
     char msg_info [__MAX_BUF_SENSOR];
     memset(msg_info, 0, sizeof(msg_info));
 
-    if (type >= sensor_type_max || (req != request_get && req != request_set)) {
+    if (type >= sensor_type_max
+            || (req != request_get && req != request_set)
+            || sensor_capability == 0) {
         LOG_SEVERE("unavailable sensor type request.\n");
         return;
     }
