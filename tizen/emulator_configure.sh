@@ -101,6 +101,7 @@ exec ./configure \
  --disable-pie \
  --enable-virtfs \
  --disable-xen \
+ --enable-java-ui \
  $CONFIGURE_APPEND \
 ;;
 MINGW*)
@@ -119,6 +120,7 @@ exec ./configure \
  --audio-drv-list=winwave \
  --enable-hax \
  --disable-vnc \
+ --enable-java-ui \
  $CONFIGURE_APPEND \
 ;;
 Darwin*)
@@ -139,6 +141,7 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
  --disable-vnc \
  --disable-cocoa \
  --disable-sdl \
+ --enable-java-ui \
  $CONFIGURE_APPEND \
 
 # --extra-ldflags="-Xlinker -export_dynamic" \

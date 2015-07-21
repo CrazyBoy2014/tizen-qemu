@@ -61,6 +61,18 @@ void KeyboardShortcut::removeHwKeyShortcut()
     qDebug() << "Removed hwKey shortcuts";
 }
 
+void KeyboardShortcut::removePopupMenuShortcut()
+{
+    for (int index = 0; index < popupMenuShortcutList.count(); index++) {
+        delete popupMenuShortcutList.at(index);
+    }
+
+    popupMenuShortcutList.clear();
+    popupMenuShortcutMap.clear();
+
+    qDebug() << "Removed popupMenu shortcuts";
+}
+
 void KeyboardShortcut::registShortcutKey(QShortcut *shortcut, QString item)
 {
     QSignalMapper *mapper = new QSignalMapper(this);
@@ -209,6 +221,7 @@ void KeyboardShortcut::setKeyboardShortcutContextMenu(MenuItem *item, QString pr
         itemName.append(" " + property);
     }
 
+    popupMenuShortcutList.append(shortcut);
     popupMenuShortcutMap.insert(itemName, keySequence);
 }
 
@@ -435,6 +448,16 @@ QList<QShortcut *> KeyboardShortcut::getControllerShortcutList()
     return controllerShortcutList;
 }
 
+QList<QShortcut *> KeyboardShortcut::getPopupMenuShortcutList()
+{
+    return popupMenuShortcutList;
+}
+
+QList<QShortcut *> KeyboardShortcut::getHwKeyShortcutList()
+{
+    return hwKeyShortcutList;
+}
+
 QMap<QString, QString> KeyboardShortcut::getPopupMenuShortcutMap()
 {
     return popupMenuShortcutMap;
@@ -452,5 +475,9 @@ QMap<QString, QString> KeyboardShortcut::getControllerShortcutMap()
 
 KeyboardShortcut::~KeyboardShortcut()
 {
+    removeHwKeyShortcut();
+    removeControllerShortcut();
+    removePopupMenuShortcut();
+
     qDebug("destroy keyboard shortcut");
 }

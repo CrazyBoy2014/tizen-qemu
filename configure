@@ -309,6 +309,7 @@ spice=""
 rbd=""
 smartcard_nss=""
 libusb=""
+libtizenusb="no"
 usb_redir=""
 opengl=""
 efence="no"
@@ -331,6 +332,7 @@ coroutine_pool=""
 seccomp=""
 
 # for TIZEN-maru
+java_ui="no"
 maru="no"
 shm="no"
 libav=""
@@ -1094,6 +1096,10 @@ for opt do
   ;;
   --enable-libusb) libusb="yes"
   ;;
+  --disable-libtizenusb) libtizenusb="no"
+  ;;
+  --enable-libtizenusb) libtizenusb="yes"
+  ;;
   --disable-usb-redir) usb_redir="no"
   ;;
   --enable-usb-redir) usb_redir="yes"
@@ -1134,6 +1140,8 @@ for opt do
   ;;
 # for TIZEN-maru
   --enable-maru) maru="yes"
+  ;;
+  --enable-java-ui) java_ui="yes"
   ;;
   --enable-shm) shm="yes"
   ;;
@@ -1488,6 +1496,7 @@ Advanced options (experts only):
 
 TIZEN-maru options:
   --enable-maru            enable maru board
+  --enable-java-ui         enable java UI
   --enable-shm             enable shared memory for framebuffer
   --enable-libav           enable libav library
   --disable-libav          disable libav library
@@ -3781,6 +3790,26 @@ EOF
     fi
 fi
 
+# check for libtizenusb
+if test "$libtizenusb" != "no" ; then
+        libtizenusb="yes"
+        libusb="no"
+        usb="libtizenusb"
+        echo $PKG_CONFIG_PATH
+        if $pkg_config --modversion libtizenusb >/dev/null 2>&1 ; then
+            libtizenusb_cflags=$($pkg_config --cflags libtizenusb 2>/dev/null)
+            libtizenusb_libs=$($pkg_config --libs libtizenusb 2>/dev/null)
+
+            echo "libtizenusb found"
+            echo "cflags = $libtizenusb_cflags"
+            echo "libs = $libtizenusb_libs"
+        else
+            error_exit "libtizenusb not found (you might not be set PKG_CONFIG_PATH"
+        fi
+        QEMU_CFLAGS="$QEMU_CFLAGS $libtizenusb_cflags"
+        libs_softmmu="$libs_softmmu $libtizenusb_libs"
+fi
+
 # check for libusb
 if test "$libusb" != "no" ; then
     if $pkg_config --atleast-version=1.0.13 libusb-1.0; then
@@ -4662,11 +4691,13 @@ echo "VIGS support      $vigs"
 
 # for TIZEN-maru
 echo "TIZEN-maru support $maru"
+echo "TIZEN-maru Java UI support $java_ui"
 echo "TIZEN-maru shared framebuffer support $shm"
 echo "TIZEN-maru libav support $libav"
 echo "TIZEN-maru libpng support $libpng"
 echo "TIZEN-maru DXVA2 support $dxva2"
 echo "TIZEN-maru vaapi support $vaapi"
+echo "TIZEN-maru libtizenusb support $libtizenusb"
 echo "TIZEN-maru extension path $extension_path"
 #
 
@@ -5163,6 +5194,8 @@ fi
 # USB host support
 if test "$libusb" = "yes"; then
   echo "HOST_USB=libusb legacy" >> $config_host_mak
+elif test "$libtizenusb" = "yes"; then
+  echo "HOST_USB=tizenusb legacy" >> $config_host_mak
 else
   echo "HOST_USB=stub" >> $config_host_mak
 fi
@@ -5171,8 +5204,20 @@ fi
 if test "$maru" = "yes" ; then
   echo "CONFIG_MARU=y" >> $config_host_mak
 fi
+# java ui is deprecated
+if test "$java_ui" = "yes" ; then
+  if test "$shm" = "yes" || test "$sdl" = "yes" ; then
+    echo "CONFIG_JAVA_UI=y" >> $config_host_mak
+  else
+    error_exit "Java UI is only available with SDL or SHM"
+  fi
+fi
 if test "$shm" = "yes" ; then
-  echo "CONFIG_USE_SHM=y" >> $config_host_mak
+  if test "$java_ui" = "yes" ; then
+    echo "CONFIG_USE_SHM=y" >> $config_host_mak
+  else
+    error_exit "SHM is only available whith Java UI"
+  fi
 fi
 if test "$libav" = "yes" ; then
   echo "CONFIG_LIBAV=y" >> $config_host_mak
@@ -5189,6 +5234,9 @@ fi
 if test "$vaapi" = "yes" ; then
   echo "CONFIG_VAAPI=y" >> $config_host_mak
   echo "LIBVA_CFLAGS=$libva_cflags $libva_x11_cflags" >> $config_host_mak
+fi
+if test "$libtizenusb" = "yes" ; then
+  echo "CONFIG_TIZENUSB=y" >> $config_host_mak
 fi
 if [ ! -z "$extension_path" ] ; then
   echo "CONFIG_EXTENSION_PATH=$extension_path" >> $config_host_mak

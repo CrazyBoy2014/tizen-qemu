@@ -16,6 +16,7 @@
             <key name="Back">
                 <keycode>158</keycode>
                 <tooltip>Back</tooltip>
+                <shortcut>Esc</shortcut>
             </key>
 
             <key name="Power">

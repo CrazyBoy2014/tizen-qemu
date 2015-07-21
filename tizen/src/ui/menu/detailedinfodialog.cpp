@@ -184,19 +184,26 @@ void DetailedInfoDialog::slotSetMaximumSize(int tab)
     table->horizontalHeader()->setStretchLastSection(true);
 }
 
-void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map)
+void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map, QList<QShortcut *> list)
 {
     int row = shortcutInfoTable->rowCount();
     QMap<QString, QString>::const_iterator mapIter = map.constBegin();
-    while (mapIter != map.constEnd()) {
+
+    for (int index = 0; index < list.count(); index++) {
+        while (mapIter != map.constEnd()) {
+            if (mapIter.value() == list.at(index)->key().toString()) {
 #ifdef CONFIG_DARWIN
-        QString value = mapIter.value();
-        value.replace("Ctrl", "Cmd");
-        setDataTable(shortcutInfoTable, mapIter.key(), value, row++);
+                QString value = mapIter.value();
+                value.replace("Ctrl", "Cmd");
+                setDataTable(shortcutInfoTable, mapIter.key(), value, row++);
 #else
-        setDataTable(shortcutInfoTable, mapIter.key(), mapIter.value(), row++);
+                setDataTable(shortcutInfoTable, mapIter.key(), mapIter.value(), row++);
 #endif
-        ++mapIter;
+                break;
+            }
+            ++mapIter;
+        }
+        mapIter = map.constBegin();
     }
 }
 
@@ -291,9 +298,12 @@ void DetailedInfoDialog::showEvent(QShowEvent *event)
 
     /* insert shortcut info */
     removeDataTable(shortcutInfoTable, 0, shortcutInfoTable->rowCount());
-    setShortcutInfoTable(keyboardShortcut->getPopupMenuShortcutMap());
-    setShortcutInfoTable(keyboardShortcut->getHwKeyShortcutMap());
-    setShortcutInfoTable(keyboardShortcut->getControllerShortcutMap());
+    setShortcutInfoTable(keyboardShortcut->getPopupMenuShortcutMap(),
+                         keyboardShortcut->getPopupMenuShortcutList());
+    setShortcutInfoTable(keyboardShortcut->getHwKeyShortcutMap(),
+                         keyboardShortcut->getHwKeyShortcutList());
+    setShortcutInfoTable(keyboardShortcut->getControllerShortcutMap(),
+                         keyboardShortcut->getControllerShortcutList());
 
     vmInfoTable->horizontalHeader()->setStretchLastSection(true);
     shortcutInfoTable->horizontalHeader()->setStretchLastSection(true);

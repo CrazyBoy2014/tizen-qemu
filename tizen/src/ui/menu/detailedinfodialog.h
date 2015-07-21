@@ -54,7 +54,7 @@ public:
     ~DetailedInfoDialog();
 
     QTableWidget *getShortcutInfoTable();
-    void setShortcutInfoTable(QMap<QString, QString> map);
+    void setShortcutInfoTable(QMap<QString, QString> map, QList<QShortcut *> list);
     void setDataTable(QTableWidget* table, QString key, QString value, int index);
     void removeDataTable(QTableWidget* table, int startIndex, int lastIndex);
 

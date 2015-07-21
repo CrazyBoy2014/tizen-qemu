@@ -122,7 +122,7 @@ void do_mouse_event(int button_type, int event_type,
         "host=(%d, %d), x=%d, y=%d, z=%d\n",
         button_type, event_type, origin_x, origin_y, x, y, z);
 
-#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
+#if defined(CONFIG_JAVA_UI) && !defined(CONFIG_USE_SHM)
     /* draw multi-touch points */
     if (get_multi_touch_enable() != 0) {
         if (event_type == MOUSE_DOWN || event_type == MOUSE_DRAG) {
@@ -194,7 +194,7 @@ void do_qt_keyboard_key_event(int event_type, int keycode) {
     }
 }
 
-#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
+#if defined(CONFIG_JAVA_UI) && !defined(CONFIG_USE_SHM)
 static void multitouch_toggle_key_checking(int event_type,
     int keycode, int state_mask, int key_location)
 {
@@ -265,7 +265,7 @@ void do_keyboard_key_event(int event_type,
         "state_mask=%d, key_location=%d\n",
         event_type, keycode, state_mask, key_location);
 
-#if !defined(CONFIG_USE_SHM) && defined(CONFIG_SDL)
+#if defined(CONFIG_JAVA_UI) && !defined(CONFIG_USE_SHM)
     if (get_max_touch_point() > 1) {
         multitouch_toggle_key_checking(event_type,
             keycode, state_mask, key_location);

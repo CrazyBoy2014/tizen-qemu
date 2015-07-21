@@ -40,7 +40,9 @@
         <separator/>
         <advancedItem>
             <menuList>
-                <controllerItem/>
+                <controllerItem name="Controller">
+                    <shortcut>Ctrl+F8</shortcut>
+                </controllerItem>
                 <screenShotItem name="Screen Shot">
                     <shortcut>Ctrl+F7</shortcut>
                 </screenShotItem>

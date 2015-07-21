@@ -53,8 +53,11 @@ public:
     void setKeyboardShortcutContextMenu(MenuItem *item, QString property, QString keySequence);
     void removeControllerShortcut();
     void removeHwKeyShortcut();
+    void removePopupMenuShortcut();
 
     QList<QShortcut *> getControllerShortcutList();
+    QList<QShortcut *> getPopupMenuShortcutList();
+    QList<QShortcut *> getHwKeyShortcutList();
     QMap<QString, QString> getPopupMenuShortcutMap();
     QMap<QString, QString> getHwKeyShortcutMap();
     QMap<QString, QString> getControllerShortcutMap();
@@ -83,6 +86,7 @@ private:
     MainWindow *parent;
     QList<HardwareKey *> hwKeyList;
     QList<HardwareKey *> controllerKeyList;
+    QList<QShortcut *> popupMenuShortcutList;
     QList<QShortcut *> controllerShortcutList;
     QList<QShortcut *> hwKeyShortcutList;
     QMap<QString, QString> popupMenuShortcutMap;
