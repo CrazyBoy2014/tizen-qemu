@@ -79,7 +79,7 @@ if [ -z "$EMUL_TARGET_LIST" ] ; then
 fi
 
 # append common flags
-CONFIGURE_APPEND="--target-list=$EMUL_TARGET_LIST --enable-yagl --enable-curl --disable-gtk --disable-quorum --enable-vigs --enable-maru --enable-libav --enable-libpng --enable-qt $CONFIGURE_APPEND"
+CONFIGURE_APPEND="--target-list=$EMUL_TARGET_LIST --enable-yagl --enable-curl --enable-vigs --enable-maru --enable-qt --enable-libav --enable-libpng --disable-sdl --disable-gtk --disable-vnc --disable-curses --disable-quorum --disable-xen $CONFIGURE_APPEND"
 
 if [ -z ${PKG_CONFIG_PATH} ] ; then	# avoid pkg-config bug on Windows
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
@@ -97,11 +97,7 @@ exec ./configure \
  --enable-werror \
  --extra-ldflags=-Wl,--export-dynamic \
  --audio-drv-list=alsa \
- --disable-vnc \
- --disable-pie \
  --enable-virtfs \
- --disable-xen \
- --enable-java-ui \
  $CONFIGURE_APPEND \
 ;;
 MINGW*)
@@ -111,16 +107,14 @@ echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 exec ./configure \
  --enable-werror \
+ --cc=gcc \
  --extra-cflags=-Wno-error=format \
  --extra-cflags=-Wno-error=format-extra-args \
  --extra-cflags=-Wno-error=redundant-decls \
  --extra-ldflags=-Wl,--large-address-aware \
  --extra-ldflags=-Wl,--export-all-symbols \
- --cc=gcc \
  --audio-drv-list=winwave \
  --enable-hax \
- --disable-vnc \
- --enable-java-ui \
  $CONFIGURE_APPEND \
 ;;
 Darwin*)
@@ -136,12 +130,8 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
  --extra-cflags=-mmacosx-version-min=10.4 \
  --extra-ldflags=-lstdc++ \
  --audio-drv-list=coreaudio \
- --enable-shm \
  --enable-hax \
- --disable-vnc \
  --disable-cocoa \
- --disable-sdl \
- --enable-java-ui \
  $CONFIGURE_APPEND \
 
 # --extra-ldflags="-Xlinker -export_dynamic" \
