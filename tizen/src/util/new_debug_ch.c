@@ -42,6 +42,8 @@ static int fd = STDOUT_FILENO;
 
 static const char * const debug_classes[] =
         {"SEVR", "WARN", "INFO", "CONF", "FINE", "TRCE"};
+static const char const debug_classes_acronym[] =
+        {'S', 'W', 'I', 'C', 'F', 'T'};
 
 #define MAX_DEBUG_OPTIONS 256
 
@@ -282,7 +284,7 @@ static void debug_init(void)
 }
 
 int dbg_log(enum _debug_class cls, struct _debug_channel *channel,
-        const char *format, ...)
+        int line, const char *format, ...)
 {
     int ret = 0;
     int ret_write = 0;
@@ -296,8 +298,8 @@ int dbg_log(enum _debug_class cls, struct _debug_channel *channel,
     }
 
     ret += get_timeofday(buf_msg, sizeof(buf_msg));
-    ret += g_snprintf(buf_msg + ret, sizeof(buf_msg) - ret, "(%5d) [%4s:%10s] ",
-                qemu_get_thread_id(), debug_classes[cls], channel->name);
+    ret += g_snprintf(buf_msg + ret, sizeof(buf_msg) - ret, "|%5d|%1c|%10s|%4d|",
+                qemu_get_thread_id(), debug_classes_acronym[cls], channel->name, line);
 
     va_start(valist, format);
     ret += g_vsnprintf(buf_msg + ret, sizeof(buf_msg) - ret, format, valist);

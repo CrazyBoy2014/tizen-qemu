@@ -89,12 +89,12 @@ struct _debug_channel
         _DBG_LOG
 
 #define _DBG_LOG(args...) \
-        dbg_log(__dbcl, (struct _debug_channel *)(__dbch), args); } }while(0)
+        dbg_log(__dbcl, (struct _debug_channel *)(__dbch), __LINE__, args); } }while(0)
 
 extern unsigned char _dbg_get_channel_flags(struct _debug_channel *channel);
 
 extern int dbg_log(enum _debug_class cls, struct _debug_channel *ch,
-        const char *format, ...);
+        int line, const char *format, ...);
 
 #ifndef LOG_SEVERE
 #define LOG_SEVERE              __DPRINTF(_SEVERE,&_dbch_)
