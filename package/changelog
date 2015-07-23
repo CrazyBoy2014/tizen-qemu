@@ -1,3 +1,6 @@
+* 2.2.39
+- remove compilation warning message
+== Munkyu Im <munkyu.im@samsung.com> 2015-07-23
 * 2.2.38
 - sensor - bug fixed for setting value when the device is not initialized.
 == Jinhyung Choi <jinh0.choi@samsung.com> 2015-07-21
