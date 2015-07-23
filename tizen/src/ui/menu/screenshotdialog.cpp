@@ -31,6 +31,7 @@
 #include <qtoolbutton.h>
 
 #include "screenshotdialog.h"
+#include "resource/maru_strings.h"
 #include "screenshotview.h"
 #include "mainwindow.h"
 
@@ -73,26 +74,26 @@ void ScreenShotDialog::createItems(QGridLayout *layout)
     toolBar = new QToolBar(this);
 
     /* Save */
-    actionSave = new QAction("&Save", this);
+    actionSave = new QAction(SCREENSHOT_SAVE_TEXT, this);
     actionSave->setShortcuts(QKeySequence::Save);
     actionSave->setIcon(QIcon(":/icons/save_screenshot_dialog.png"));
-    actionSave->setToolTip("Save to file");
+    actionSave->setToolTip(SCREENSHOT_SAVE_TOOLTIP);
     connect(actionSave, SIGNAL(triggered()), this, SLOT(slotSave()));
     toolBar->addAction(actionSave);
 
     /* Copy */
-    actionCopy = new QAction("&Copy", this);
+    actionCopy = new QAction(SCREENSHOT_COPY_TEXT, this);
     actionCopy->setShortcuts(QKeySequence::Copy);
     actionCopy->setIcon(QIcon(":/icons/copy_screenshot_dialog.png"));
-    actionCopy->setToolTip("Copy to clipboard");
+    actionCopy->setToolTip(SCREENSHOT_COPY_TOOLTIP);
     connect(actionCopy, SIGNAL(triggered()), this, SLOT(slotCopy()));
     toolBar->addAction(actionCopy);
 
     /* Refresh */
-    actionRefresh = new QAction("&Refresh", this);
+    actionRefresh = new QAction(SCREENSHOT_REFRESH_TEXT, this);
     actionRefresh->setShortcuts(QKeySequence::Refresh);
     actionRefresh->setIcon(QIcon(":/icons/refresh_screenshot_dialog.png"));
-    actionRefresh->setToolTip("Refresh Image");
+    actionRefresh->setToolTip(SCREENSHOT_REFRESH_TOOLTIP);
     connect(actionRefresh, SIGNAL(triggered()),
         win->getPopupMenu(), SLOT(slotRequestScreenshot()));
     toolBar->addAction(actionRefresh);

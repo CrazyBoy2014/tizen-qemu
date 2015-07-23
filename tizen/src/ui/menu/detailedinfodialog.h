@@ -35,7 +35,6 @@
 
 #include "input/keyboardshortcut.h"
 
-#define DETAILED_INFO_TITLE "Detailed Info"
 #define TABLE_BORDER_SIZE 2
 #define TAB_BORDER_SIZE 4
 #define DIALOG_HORIZ_SPACE 20

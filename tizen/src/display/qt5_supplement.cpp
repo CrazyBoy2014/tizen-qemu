@@ -31,6 +31,7 @@
 #include <QApplication>
 
 #include "qt5_supplement.h"
+#include "propertykeyword.h"
 #include "mainwindow.h"
 #include "layout/hardwarekey.h"
 #include "xmllayoutparser.h"
@@ -64,13 +65,6 @@ static MainWindow *mainwindow;
 static UIInformation *uiInfo;
 
 #define GUI_PROPERTIES_FILE_NAME "gui.property"
-#define SKIN_PROPERTY_WINDOW_X "window.x"
-#define SKIN_PROPERTY_WINDOW_Y "window.y"
-#define SKIN_PROPERTY_WINDOW_SCALE "window.scale"
-#define SKIN_PROPERTY_WINDOW_TOPMOST "window.ontop"
-#define SKIN_PROPERTY_CONTROLLER_INDEX "controller.index"
-#define SKIN_PROPERTY_CONTROLLER_DOCK "controller.dock"
-
 #define SKIN_INFO_FILE_NAME "info.ini"
 #define FORM_FILE_NAME "layout.xml"
 #define CON_FORM_SUBPATH "controller"
@@ -138,7 +132,7 @@ void qt5_gui_init(void)
     /* read skin information */
     QSettings skinInfo(uiInfo->skinPath + SKIN_INFO_FILE_NAME,
         QSettings::IniFormat);
-    QString skinName = skinInfo.value("skin.name").toString();
+    QString skinName = skinInfo.value(SKIN_PROPERTY_NAME).toString();
     if (skinName.isEmpty() == true) {
         skinName = "Undefined";
     }

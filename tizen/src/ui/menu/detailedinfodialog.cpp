@@ -28,6 +28,7 @@
  */
 
 #include "detailedinfodialog.h"
+#include "resource/maru_strings.h"
 #include "mainwindow.h"
 
 extern int _qemu_argc;
@@ -56,8 +57,8 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     tabWidget = new QTabWidget(this);
     QWidget *vmInfo = new QWidget;
     QWidget *shortcutInfo = new QWidget;
-    tabWidget->addTab(vmInfo, tr("VM Info"));
-    tabWidget->addTab(shortcutInfo, tr("Shortcut Info"));
+    tabWidget->addTab(vmInfo, tr(DETAILED_INFO_VMTAB_TITLE));
+    tabWidget->addTab(shortcutInfo, tr(DETAILED_INFO_SHORTCUTTAB_TITLE));
     connect(tabWidget, SIGNAL(currentChanged(int)), this, SLOT(slotSetMaximumSize(int)));
 
     /* VM information table */
@@ -68,7 +69,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     vmInfoTable->verticalHeader()->hide();
 
     QStringList header;
-    header << "Feature" << "Value";
+    header << DETAILED_INFO_VMTAB_HEADER1 << DETAILED_INFO_VMTAB_HEADER2;
     vmInfoTable->setHorizontalHeaderLabels(header);
 
     /* shortcut info table */
@@ -79,41 +80,49 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     shortcutInfoTable->verticalHeader()->hide();
 
     header.clear();
-    header << "Function" << "Key sequence";
+    header << DETAILED_INFO_SHORTCUTTAB_HEADER1 << DETAILED_INFO_SHORTCUTTAB_HEADER2;
     shortcutInfoTable->setHorizontalHeaderLabels(header);
 
     /* table items */
     int index = 0;
-    setDataTable(vmInfoTable, "VM Name", win->uiInfo->vmName, index++);
-    setDataTable(vmInfoTable, "Skin Name", win->uiInfo->skinName, index++);
-    setDataTable(vmInfoTable, "CPU", "x86", index++);
-    setDataTable(vmInfoTable, "Ram Size", QString(get_emul_ram_size()) + " MB", index++);
-    setDataTable(vmInfoTable, "Display Resolution",
-                                        QString::number(win->uiInfo->resolution.width()) + "x" +
-                                        QString::number(win->uiInfo->resolution.height()), index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_VM_NAME,
+        win->uiInfo->vmName, index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_SKIN_NAME,
+        win->uiInfo->skinName, index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_CPU, "x86", index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_RAM_SIZE,
+        QString(get_emul_ram_size()) + " MB", index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_DPY_RESOLUTION,
+        QString::number(win->uiInfo->resolution.width()) + "x" +
+        QString::number(win->uiInfo->resolution.height()), index++);
 #if 0
     setDataTable(vmInfoTable, "Display Density", "0"/* TODO: */, index++);
 #endif
 
     QString sharingPath(get_emul_file_sharing_path());
-    setDataTable(vmInfoTable, "File Sharing Path", (sharingPath.isEmpty()) ? "None" : sharingPath, index++);
-    setDataTable(vmInfoTable, "CPU Virtualization", (get_emul_cpu_accel()) ? "Enabled" : "Disabled", index++);
-    setDataTable(vmInfoTable, "GPU Virtualization", (get_emul_gpu_accel()) ? "Enabled" : "Disabled", index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_HDS_PATH,
+        (sharingPath.isEmpty()) ? "None" : sharingPath, index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_CPU_VT,
+        (get_emul_cpu_accel()) ? "Enabled" : "Disabled", index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_GPU_VT,
+        (get_emul_gpu_accel()) ? "Enabled" : "Disabled", index++);
 
     for (int i = 0; i < imagePathList.size(); i++) {
-        setDataTable(vmInfoTable, "Image Path " + QString::number(i + 1),
-                        imagePathList[i], index++);
+        setDataTable(vmInfoTable, QString(DETAILED_INFO_IMAGE_PATH) + " " +
+            QString::number(i + 1), imagePathList[i], index++);
 
         item->setToolTip(imagePathList[i]);
     }
-    setDataTable(vmInfoTable, "Log Path", get_log_path(), index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_LOG_PATH, get_log_path(), index++);
     item->setToolTip(get_log_path());
 
     /* temp */
-    setDataTable(vmInfoTable, "Logging Telnet Port", QString::number(get_emul_serial_port()), index++);
+    setDataTable(vmInfoTable, DETAILED_INFO_TELNET_PORT,
+        QString::number(get_emul_serial_port()), index++);
 
     /* add double click event listener */
-    connect(vmInfoTable, SIGNAL(cellDoubleClicked(int, int)), this, SLOT(slotDoubleClicked(int, int)));
+    connect(vmInfoTable, SIGNAL(cellDoubleClicked(int, int)),
+        this, SLOT(slotDoubleClicked(int, int)));
 
     int tableHeight = vmInfoTable->horizontalHeader()->height();
     for (int i = 0; i < vmInfoTable->rowCount(); i++) {
@@ -260,9 +269,9 @@ void DetailedInfoDialog::slotDoubleClicked(int nRow, int nCol)
         return;
 
     item = vmInfoTable->item(nRow, 0);
-    if (item->text().compare("File Sharing Path", Qt::CaseInsensitive) == 0 ||
-            item->text().startsWith("Image Path") == true ||
-            item->text().compare("Log Path", Qt::CaseInsensitive) == 0) {
+    if (item->text().compare(DETAILED_INFO_HDS_PATH, Qt::CaseInsensitive) == 0 ||
+            item->text().startsWith(DETAILED_INFO_IMAGE_PATH) == true ||
+            item->text().compare(DETAILED_INFO_LOG_PATH, Qt::CaseInsensitive) == 0) {
         /* get path name */
         item = vmInfoTable->item(nRow, nCol);
         if (item->text().compare("None", Qt::CaseInsensitive) == 0 ||

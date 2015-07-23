@@ -29,6 +29,7 @@
  */
 
 #include "contextmenu.h"
+#include "resource/maru_strings.h"
 #include "emulator_common.h"
 #include "mainwindow.h"
 #include "uiutil.h"

@@ -28,6 +28,7 @@
  */
 
 #include "aboutdialog.h"
+#include "resource/maru_strings.h"
 #include "build_info.h"
 
 #define SDK_NAME "Tizen SDK"
@@ -38,7 +39,7 @@
 AboutDialog::AboutDialog(QWidget *parent) :
     QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint | Qt::WindowStaysOnTopHint)
 {
-    setWindowTitle("About Emulator");
+    setWindowTitle(ABOUT_TITLE);
 
     QVBoxLayout *baseLayout = new QVBoxLayout(this);
     baseLayout->setMargin(0);
@@ -81,10 +82,10 @@ AboutDialog::AboutDialog(QWidget *parent) :
     */
 
     QString aboutText = QString(SDK_NAME) + "<p>"
-        + "Version : " + version + "<br>"
+        + ABOUT_VERSION_TEXT + " : " + version + "<br>"
         /* + "Snapshot : " + SnapshotName + "<br>" */
-        + "Build Date : " + QString(build_date) + "<p><br>"
-        + "Visit " + URL_TIZEN_ORG;
+        + ABOUT_BUILD_DATE_TEXT + " : " + QString(build_date) + "<p><br>"
+        + ABOUT_VISIT_TEXT + " " + URL_TIZEN_ORG;
 
     QLabel *textLabel = new QLabel(this);
     textLabel->setStyleSheet("background-color: white");

@@ -29,6 +29,7 @@
  */
 
 #include "keyboardshortcut.h"
+#include "resource/maru_strings.h"
 #include "mainwindow.h"
 
 KeyboardShortcut::KeyboardShortcut(QWidget *parent) : QWidget(parent)
