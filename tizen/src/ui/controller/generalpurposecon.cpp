@@ -61,6 +61,11 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
         if (hwKey != NULL) {
             keyButton = new HWKeyButton(buttonGroup, hwKey,
                 QSize(GPC_KEYBUTTON_WIDTH, GPC_KEYBUTTON_HEIGHT));
+
+            if (!hwKey->keySequence.isEmpty()) {
+                keyButton->setToolTip(hwKey->keySequence);
+            }
+
             layout->addWidget(keyButton);
         }
     }

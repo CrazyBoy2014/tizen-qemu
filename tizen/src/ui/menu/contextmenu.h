@@ -111,10 +111,12 @@ protected:
     void createForceCloseItem(QMenu *menu, MenuItem *item);
     void createCloseItem(QMenu *menu, MenuItem *item);
     bool eventFilter(QObject *obj, QEvent *event);
+    QString getShortcutKeySeq(QString key);
 
 private:
     QAction *addGeneralAction(QMenu *menu,
-        const QIcon &icon, const QString &text, const char *slot);
+        const QIcon &icon, const QString &text, const char *slot,
+        const QString &shortcut);
     QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
         QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
         QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
