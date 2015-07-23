@@ -42,7 +42,7 @@ static int fd = STDOUT_FILENO;
 
 static const char * const debug_classes[] =
         {"SEVR", "WARN", "INFO", "CONF", "FINE", "TRCE"};
-static const char const debug_classes_acronym[] =
+static const char debug_classes_acronym[] =
         {'S', 'W', 'I', 'C', 'F', 'T'};
 
 #define MAX_DEBUG_OPTIONS 256
