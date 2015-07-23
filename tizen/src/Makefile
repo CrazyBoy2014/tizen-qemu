@@ -202,6 +202,12 @@ ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(EMUL_DIR)/etc
 endif
 
+# Enable USB pass-through on Linux
+ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
+	cp -pP ../supplements/SDK/tizen-usb $(EMUL_DIR)/etc
+	cp -pP ../supplements/SDK/45-tizen-usb.rules $(EMUL_DIR)/etc
+endif
+
 # check HW Virtualization on Windows and MAC OS X.
 ifndef CONFIG_LINUX
 	cp -pP util/check-hax$(EXESUF) $(EMUL_DIR)/bin
@@ -328,6 +334,12 @@ endif
 ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/tizen-kvm $(DIBS_X86_DIR)/etc
 	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(DIBS_X86_DIR)/etc
+endif
+
+# Enable USB pass-through on Linux
+ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
+	cp -pP ../supplements/SDK/tizen-usb $(DIBS_X86_DIR)/etc
+	cp -pP ../supplements/SDK/45-tizen-usb.rules $(DIBS_X86_DIR)/etc
 endif
 
 # check HW Virtualization on Windows and MAC OS X.
