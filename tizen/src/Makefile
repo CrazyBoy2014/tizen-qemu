@@ -2,6 +2,7 @@ EMUL_DIR=../emulator
 DIBS_X86_DIR=../x86
 DIBS_ARM_DIR=../arm
 DIBS_COMMON_DIR=../common
+DIBS_SKINS_DIR=../skins
 
 ifeq ($(CC),"")
 	@echo "cc does not exist"
@@ -179,7 +180,6 @@ endif
 # resources and jar for skin
 ifdef CONFIG_JAVA_UI
 	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
-	cp -pPR skin/client/skins $(EMUL_DIR)
 endif
 
 ifdef CONFIG_QT
@@ -282,6 +282,9 @@ install_dibs: all_dibs
 	mkdir -p $(DIBS_X86_DIR)/data
 	mkdir -p $(DIBS_X86_DIR)/etc
 	mkdir -p $(DIBS_ARM_DIR)/bin
+	mkdir -p $(DIBS_SKINS_DIR)/mobile
+	mkdir -p $(DIBS_SKINS_DIR)/wearable
+	mkdir -p $(DIBS_SKINS_DIR)/tv
 	@for target in $(TARGET_DIRS); do \
 	case "$$target" in \
 	i386-softmmu) \
@@ -318,6 +321,10 @@ ifdef CONFIG_QT
 ifdef CONFIG_DARWIN
 	cp -pP ui/resource/icons/emulator_icon.ico $(DIBS_COMMON_DIR)/icons
 endif
+
+	cp -pPR ui/resource/skins/mobile $(DIBS_SKINS_DIR)
+	cp -pPR ui/resource/skins/wearable $(DIBS_SKINS_DIR)
+	cp -pPR ui/resource/skins/tv $(DIBS_SKINS_DIR)
 endif
 
 # check capabilities of OpenGL, Webcam and proxy
