@@ -127,7 +127,7 @@ int configure_accelerator(MachineState *ms)
             fprintf(stderr, "No accelerator found!\n");
         }
 #ifdef CONFIG_MARU
-        maru_register_exit_msg(MARU_EXIT_UNKNOWN, "No accelerator found.");
+        maru_register_exit_msg(MARU_EXIT_UNKNOWN, NO_ACCELERATOR_FOUND);
 #endif
         exit(1);
     }

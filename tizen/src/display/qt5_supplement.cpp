@@ -35,6 +35,7 @@
 #include "layout/hardwarekey.h"
 #include "xmllayoutparser.h"
 #include "uiutil.h"
+#include "uistrings.h"
 #include "displaybase.h"
 
 extern "C" {
@@ -458,9 +459,9 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
 
         QString err;
         QMessageBox::critical(0, "Emulator",
-                              QString("An internal error occurred.\n: ") +
+                              QString(INTERNAL_ERROR_OCCURRED) +
                               err.sprintf("%s", (localMsg.trimmed()).constData()) +
-                              "\n\nEmulator will now exit.");
+                              EMULATOR_WILL_EXIT);
         abort();
     }
 }
@@ -468,12 +469,12 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
 void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
-        qFatal("%s is not found", qPrintable(file->fileName()));
+        qFatal("%s %s", qPrintable(file->fileName()), IS_NOT_FOUND);
         return;
     }
 
     if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qFatal("Couldn't open %s file", qPrintable(file->fileName()));
+        qFatal("%s %s %s", COULD_NOT_OPEN_1, qPrintable(file->fileName()), COULD_NOT_OPEN_2);
         return;
     }
 
@@ -493,7 +494,7 @@ void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     file->close();
 
     if (hasError == true) {
-        qFatal("Invalid xml format");
+        qFatal(INVALID_XML_FORMAT);
         return;
     }
 }
@@ -506,7 +507,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     }
 
     if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qFatal("Couldn't open %s file", qPrintable(file->fileName()));
+        qFatal("%s %s %s", COULD_NOT_OPEN_1, qPrintable(file->fileName()), COULD_NOT_OPEN_2);
         return;
     }
 
@@ -526,7 +527,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     file->close();
 
     if (hasError == true) {
-        qFatal("Invalid xml format");
+        qFatal(INVALID_XML_FORMAT);
         return;
     }
 }

@@ -32,6 +32,7 @@
 #include "emulator_common.h"
 #include "mainwindow.h"
 #include "uiutil.h"
+#include "uistrings.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
 
@@ -555,7 +556,7 @@ void ContextMenu::slotShell()
 
     if (is_sdbd_initialized == 0) {
         showMsgBox(QMessageBox::Warning,
-            "SDB is not ready.\nPlease wait until the emulator is completely boot up.");
+            SDB_NOT_READY);
         return;
     }
 
@@ -564,7 +565,7 @@ void ContextMenu::slotShell()
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
         showMsgBox(QMessageBox::Warning,
-            "SDB file does not exist in the following path.\n"
+            SDB_NOT_EXIST
             + sdbFileInfo.absoluteFilePath());
         return;
     }
@@ -664,7 +665,7 @@ void ContextMenu::slotControlPanel()
     QFileInfo ecpFileInfo(ecpPath);
     if (!ecpFileInfo.exists()) {
         showMsgBox(QMessageBox::Warning,
-            "Control Panel file does not exist in the following path.\n"
+            CONTROLPANEL_NOT_EXIST
             + ecpFileInfo.absoluteFilePath());
         return;
     }
@@ -681,7 +682,7 @@ void ContextMenu::slotControlPanel()
         if (menu_get_java_path(&path)) {
             command = QString::fromLocal8Bit(path);
         } else {
-            showMsgBox(QMessageBox::Warning, "Failed to get java path.");
+            showMsgBox(QMessageBox::Warning, FAILED_TO_GET_JAVA_PATH);
             free(path);
             return;
         }
@@ -719,7 +720,7 @@ void ContextMenu::slotControlPanel()
     try {
         QProcess::startDetached(command, arguments);
     } catch (QString &error) {
-        showMsgBox(QMessageBox::Warning, "Failed to open Control Panel : " + error);
+        showMsgBox(QMessageBox::Warning, FAILED_TO_OPEN_CONTROLPANEL + error);
         return;
     }
 }
@@ -774,8 +775,7 @@ void ContextMenu::slotForceClose()
     qDebug("force close");
 
     QMessageBox *msgBox = showMsgBox(QMessageBox::Question,
-        "If you force stop an emulator, it may cause some problems.\n"
-        "Are you sure you want to continue?",
+        FORCE_CLOSE_POPUP,
         QMessageBox::Cancel | QMessageBox::Ok, QMessageBox::Cancel);
 
     connect(msgBox, SIGNAL(buttonClicked(QAbstractButton *)),

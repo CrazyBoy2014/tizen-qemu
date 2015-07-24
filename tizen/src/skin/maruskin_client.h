@@ -31,6 +31,8 @@
 #ifndef MARUSKIN_CLIENT_H_
 #define MARUSKIN_CLIENT_H_
 
+#include "tizen/src/util/maru_util_strings.h"
+
 int start_skin_client(int argc, char* argv[]);
 int start_simple_client(char* msg);
 

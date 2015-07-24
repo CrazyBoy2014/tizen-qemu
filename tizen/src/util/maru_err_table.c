@@ -49,14 +49,11 @@ MULTI_DEBUG_CHANNEL(qemu, backtrace);
 /* This table must match the enum definition */
 static char _maru_string_table[][JAVA_MAX_COMMAND_LENGTH] = {
     /* 0 */ "",
-    /* 1 */ "Failed to allocate memory in qemu.",
-    /* 2 */ "Failed to load a kernel file the following path."
-            " Check if the file is corrupted or missing.\n\n",
-    /* 3 */ "Failed to load a bios file in bios path that mentioned on document."
-            " Check if the file is corrupted or missing.\n\n",
-    /* 4 */ "Skin process cannot be initialized. Skin server is not ready.",
-    /* 5 */ "Emulator has stopped working.\n"
-            "A problem caused the program to stop working correctly.",
+    /* 1 */ FAILED_TO_ALLOCATE_MEMORY,
+    /* 2 */ FAILED_TO_LOAD_KERNEL CHECK_FILE_VALID,
+    /* 3 */ FAILED_TO_LOAD_BIOS CHECK_FILE_VALID,
+    /* 4 */ FAILED_TO_INITIAL_SKIN,
+    /* 5 */ EMULATOR_HAS_STOPPED,
     /* add here.. */
     ""
 };

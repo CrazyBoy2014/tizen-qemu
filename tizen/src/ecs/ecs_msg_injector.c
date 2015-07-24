@@ -515,9 +515,9 @@ static void show_error_popup(char* data)
     char* addon = strtok(data, token);
 
     memset(fail_msg, 0, sizeof(fail_msg));
-    strcpy(fail_msg, "Extra package installation is failed.\n");
+    strcpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1);
     strcat(fail_msg, addon);
-    strcat(fail_msg, " must be installed MANUALLY!");
+    strcat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2);
 
     start_simple_client(fail_msg);
 }

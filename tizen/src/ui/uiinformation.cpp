@@ -28,6 +28,7 @@
  */
 
 #include "uiinformation.h"
+#include "uistrings.h"
 
 UIInformation::UIInformation() :
     resolution(0, 0), basePort(0)
@@ -101,7 +102,7 @@ QSize UIInformation::getMainSize()
 {
     MainForm *mainForm = getMainForm();
     if (mainForm == NULL) {
-        qFatal("main form is null");
+        qFatal(MAIN_FORM_IS_NULL);
     }
 
     return mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
