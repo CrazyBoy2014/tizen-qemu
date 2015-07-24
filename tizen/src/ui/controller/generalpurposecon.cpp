@@ -78,11 +78,12 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
     scrollArea->verticalScrollBar()->setStyleSheet(
         "QScrollBar:vertical {"
             "width: " + QString::number(GPC_SCROLLBAR_WIDTH) + ";" +
+            "margin: 14px 0px 14px 0px;"
             "background-color: black;"
         "}"
         "QScrollBar::handle:vertical {"
             "min-height: 24px;"
-            "margin: 14px 2px 14px 2px;"
+            "margin: 0px 2px 0px 2px;"
             "background-color: QLinearGradient(x1: 1, y1: 0, x2: 0, y2: 0," +
             "stop: 0 #3C3C3C, stop: 1 #737373);"
             "border-radius: 3px;"
@@ -90,48 +91,36 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
         "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {"
             "background: none;"
         "}"
-        "QScrollBar::sub-line:vertical {"
-            "background: url(\":images/controller-skin/scroll_button_up_normal.png\");"
-            "border-width: 0px;"
-#ifdef CONFIG_DARWIN
-            "height: 14px;"
-            "width: 14px;"
-#endif
-        "}"
-        "QScrollBar::sub-line:vertical:hover {"
-            "background: url(\":images/controller-skin/scroll_button_up_hover.png\");"
-#ifdef CONFIG_DARWIN
-            "height: 14px;"
-            "width: 14px;"
-#endif
-        "}"
-        "QScrollBar::sub-line:vertical:pressed {"
-            "background: url(\":images/controller-skin/scroll_button_up_pushed.png\");"
-#ifdef CONFIG_DARWIN
-            "height: 14px;"
-            "width: 14px;"
-#endif
-        "}"
         "QScrollBar::add-line:vertical {"
-            "background: url(\":images/controller-skin/scroll_button_down_normal.png\");"
-#ifdef CONFIG_DARWIN
+            "background-color: black;"
+            "subcontrol-position: bottom;"
+            "subcontrol-origin: margin;"
             "height: 14px;"
-            "width: 14px;"
-#endif
         "}"
-        "QScrollBar::add-line:vertical:hover {"
-            "background: url(\":images/controller-skin/scroll_button_down_hover.png\");"
-#ifdef CONFIG_DARWIN
+        "QScrollBar::sub-line:vertical {"
+            "background-color: black;"
+            "subcontrol-position: top;"
+            "subcontrol-origin: margin;"
             "height: 14px;"
-            "width: 14px;"
-#endif
         "}"
-        "QScrollBar::add-line:vertical:pressed {"
-            "background: url(\":images/controller-skin/scroll_button_down_pushed.png\");"
-#ifdef CONFIG_DARWIN
-            "height: 14px;"
-            "width: 14px;"
-#endif
+        "QScrollBar::up-arrow:vertical {"
+            "image: url(\":images/controller-skin/scroll_button_up_normal.png\");"
+            "border-width: 0px;"
+        "}"
+        "QScrollBar::up-arrow:vertical:hover {"
+            "image: url(\":images/controller-skin/scroll_button_up_hover.png\");"
+        "}"
+        "QScrollBar::up-arrow:vertical:pressed {"
+            "image: url(\":images/controller-skin/scroll_button_up_pushed.png\");"
+        "}"
+        "QScrollBar::down-arrow:vertical {"
+            "image: url(\":images/controller-skin/scroll_button_down_normal.png\");"
+        "}"
+        "QScrollBar::down-arrow:vertical:hover {"
+            "image: url(\":images/controller-skin/scroll_button_down_hover.png\");"
+        "}"
+        "QScrollBar::down-arrow:vertical:pressed {"
+            "image: url(\":images/controller-skin/scroll_button_down_pushed.png\");"
         "}"
         );
 
