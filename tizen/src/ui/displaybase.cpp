@@ -37,7 +37,7 @@ void maru_tablet_event(int event_type, int x, int y, int btn, int btn_status);
 }
 
 #define BLANK_GUIDE_IMAGE_PATH "../images/"
-#define BLANK_GUIDE_IMAGE_NAME "blank-guide.png"
+#define BLANK_GUIDE_IMAGE_NAME "display_off_guide.png"
 
 uint32_t qt5_window_width = 0;
 uint32_t qt5_window_height = 0;

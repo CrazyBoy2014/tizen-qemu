@@ -180,12 +180,10 @@ endif
 ifdef CONFIG_JAVA_UI
 	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
 	cp -pPR skin/client/skins $(EMUL_DIR)
-ifdef CONFIG_SDL
-	cp -pP skin/client/resource/images/blank-guide.png $(EMUL_DIR)/images
-endif
 endif
 
 ifdef CONFIG_QT
+	cp -pP ui/resource/images/display_off_guide.png $(EMUL_DIR)/images
 ifdef CONFIG_DARWIN
 	cp -pP ui/resource/icons/emulator_icon.ico $(EMUL_DIR)/icons
 endif
@@ -313,13 +311,10 @@ endif
 # resources and jar for skin
 ifdef CONFIG_JAVA_UI
 	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
-	cp -pP skin/client/resource/images/blank-guide.png $(DIBS_COMMON_DIR)/images
-ifdef CONFIG_SDL
-	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
-endif
 endif
 
 ifdef CONFIG_QT
+	cp -pP ui/resource/images/display_off_guide.png $(DIBS_COMMON_DIR)/images
 ifdef CONFIG_DARWIN
 	cp -pP ui/resource/icons/emulator_icon.ico $(DIBS_COMMON_DIR)/icons
 endif

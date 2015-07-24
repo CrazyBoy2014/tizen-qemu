@@ -75,7 +75,7 @@ static bool blank_guide_enable;
 static unsigned int blank_cnt;
 #define MAX_BLANK_FRAME_CNT 10
 #define BLANK_GUIDE_IMAGE_PATH "../images/"
-#define BLANK_GUIDE_IMAGE_NAME "blank-guide.png"
+#define BLANK_GUIDE_IMAGE_NAME "display_off_guide.png"
 
 #ifdef SDL_THREAD
 extern QemuMutex sdl_mutex;
