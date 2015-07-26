@@ -35,6 +35,7 @@
 #include <QLabel>
 #include <QImage>
 #include <QPixmap>
+#include <sys/time.h>
 
 #include "layout/displaytype.h"
 #include "input/touchscreenhelper.h"
@@ -42,6 +43,28 @@
 extern "C" {
 void qt5_graphic_hw_invalidate(void);
 }
+
+enum {
+    TOUCH_PRESS = 1,
+    TOUCH_RELEASE = 2,
+    PS2_MOVE = 6,
+    PS2_PRESS = 8,
+    PS2_RELEASE = 9,
+};
+
+enum {
+    MOUSE_LEAVE = 0,
+    MOUSE_ENTER = 1,
+    MOUSE_ENTERED = 2,
+};
+
+/* keep it consistent with emulator-kernel tablet definition */
+enum {
+    INPUT_MOVE = 1,
+    INPUT_BTN = 2,
+};
+
+#define CURSOR_RESET_TIME 6    /* TV spec (sec) */
 
 class DisplayBase
 {
@@ -63,7 +86,7 @@ public:
     TouchScreenHelper *getTouchScreenHelper();
 
 protected:
-    DisplayBase(DisplayType *displayForm, qreal scaleFactor, QWidget *w);
+    DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor, QWidget *w);
     virtual ~DisplayBase();
 
     void handlePaint(QPaintEvent *event);
@@ -72,12 +95,26 @@ protected:
     void handleMousePress(QMouseEvent *event);
     void handleMouseRelease(QMouseEvent *event);
     void handleMouseMove(QMouseEvent *event);
+    void handleMouseInit(QMouseEvent *event);
+
+    void handleMouseEnter(QEvent *event);
+    void handleMouseLeave(QEvent *event);
 
     int rotateAngle;
     qreal scaleFactor;
     bool isDragging;
 
 private:
+    void sendMouseEvent(int eventType, int clientX, int clientY);
+
+    QSize resolution;
+    bool isMouse;
+
+    int prevX;
+    int prevY;
+    int mouseStatus;
+    struct timeval lastMouseTime;
+
     QLabel *gLabel;
     QPixmap *gPxmImg;
     QImage *gImg;

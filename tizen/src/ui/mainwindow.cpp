@@ -129,7 +129,7 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
         QGLContext *context = new QGLContext(format);
 
         displayWidget = new DisplayGLWidget(this, context,
-            displayForm, getUIState()->getScaleFactor());
+            displayForm, uiInfo->resolution, getUIState()->getScaleFactor());
 
         context->setFormat(format);
         context->create(wrapperContext);
@@ -153,7 +153,7 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
         swapperThread->start();
     } else { /* off-screen rendering */
         DisplaySWWidget *widget = new DisplaySWWidget(this,
-            displayForm, getUIState()->getScaleFactor());
+            displayForm, uiInfo->resolution, getUIState()->getScaleFactor());
 
         screenWidget = widget;
         displayWidget = widget;

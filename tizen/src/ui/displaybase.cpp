@@ -33,6 +33,7 @@
 
 extern "C" {
 void req_set_sensor_accel_angle(int angle);
+void maru_tablet_event(int event_type, int x, int y, int btn, int btn_status);
 }
 
 #define BLANK_GUIDE_IMAGE_PATH "../images/"
@@ -42,8 +43,8 @@ uint32_t qt5_window_width = 0;
 uint32_t qt5_window_height = 0;
 int qt5_window_angle = 0;
 
-DisplayBase::DisplayBase(DisplayType *displayForm, qreal scaleFactor,
-    QWidget *w) : widget(w)
+DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor,
+    QWidget *w) : resolution(resolution), widget(w)
 {
     this->rect = displayForm->getRect();
     this->maskImage = displayForm->getMask();
@@ -55,6 +56,14 @@ DisplayBase::DisplayBase(DisplayType *displayForm, qreal scaleFactor,
     this->tsHelper = new TouchScreenHelper(this);
     this->gImg = new QImage();
     this->gPxmImg = new QPixmap();
+
+    isMouse = is_emul_input_mouse_enable();
+    if (isMouse) {
+        prevX = 0;
+        prevY = 0;
+        lastMouseTime.tv_sec = 0;
+        mouseStatus = MOUSE_LEAVE;
+    }
 
     loadGuideImg();
 
@@ -238,7 +247,11 @@ void DisplayBase::handleMousePress(QMouseEvent *event)
     if (event->button() == Qt::LeftButton) {
         isDragging = true;
 
-        tsHelper->mousePressed(event, getGuestPos(event->pos()));
+        if (isMouse) {
+            do_mouse_event(1, PS2_PRESS, 0, 0, 0, 0, 0);
+        } else {
+            tsHelper->mousePressed(event, getGuestPos(event->pos()));
+        }
     }
 }
 
@@ -249,43 +262,145 @@ void DisplayBase::handleMouseRelease(QMouseEvent *event)
             isDragging = false;
         }
 
-        tsHelper->mouseReleased(event, getGuestPos(event->pos()));
+        if (isMouse) {
+            do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
+        } else {
+            tsHelper->mouseReleased(event, getGuestPos(event->pos()));
+        }
     }
 }
 
 void DisplayBase::handleMouseMove(QMouseEvent *event)
 {
-    if (isDragging == true) {
-        int hostPosX = event->x();
-        int hostPosY = event->y();
+    if (isMouse) {
+        int event_type = MOUSE_MOVE;
+        int clientX = event->x();
+        int clientY = event->y();
 
-        /* bounds checking */
-        if (hostPosX < 0) {
-            hostPosX = 0;
-            isDragging = false;
-        } else if (hostPosX >= widget->width()) {
-            hostPosX = widget->width() - 1;
-            isDragging = false;
+        if (clientX < 0 || clientX > widget->width() ||
+                    clientY < 0 || clientY > widget->height()) {
+            if (isDragging == true) {
+                isDragging = false;
+                qDebug("auto released...");
+                do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
+                return;
+            } else {
+                /* do nothing */
+            }
         }
+        sendMouseEvent(event_type, clientX, clientY);
+    } else { /* touch device */
+        if (isDragging == true) {
+            int hostPosX = event->x();
+            int hostPosY = event->y();
 
-        if (hostPosY < 0) {
-            hostPosY = 0;
-            isDragging = false;
-        } else if (hostPosY >= widget->height()) {
-            hostPosY = widget->height() - 1;
-            isDragging = false;
-        }
+            /* bounds checking */
+            if (hostPosX < 0) {
+                hostPosX = 0;
+                isDragging = false;
+            } else if (hostPosX >= widget->width()) {
+                hostPosX = widget->width() - 1;
+                isDragging = false;
+            }
 
-        if (isDragging == false) {
-            QPoint clientPos(hostPosX, hostPosY);
-            qDebug() << "drag out of touch screen :" << clientPos;
+            if (hostPosY < 0) {
+                hostPosY = 0;
+                isDragging = false;
+            } else if (hostPosY >= widget->height()) {
+                hostPosY = widget->height() - 1;
+                isDragging = false;
+            }
 
-            // TODO: modify event
-            tsHelper->mouseReleased(event, getGuestPos(clientPos));
-        } else {
-            tsHelper->mouseMoved(event, getGuestPos(event->pos()));
+            if (isDragging == false) {
+                QPoint clientPos(hostPosX, hostPosY);
+                qDebug() << "drag out of touch screen :" << clientPos;
+
+                // TODO: modify event
+                tsHelper->mouseReleased(event, getGuestPos(clientPos));
+            } else {
+                tsHelper->mouseMoved(event, getGuestPos(event->pos()));
+            }
         }
     }
+}
+
+void DisplayBase::handleMouseInit(QMouseEvent *event)
+{
+    do_mouse_event(1, MOUSE_MOVE, -widget->width()/scaleFactor,
+            -widget->height()/scaleFactor,
+            -widget->width()/scaleFactor,
+            -widget->height()/scaleFactor, 0);
+    prevX = 0;
+    prevY = 0;
+}
+
+void DisplayBase::handleMouseEnter(QEvent *event)
+{
+    if (isMouse) {
+        if (mouseStatus == MOUSE_LEAVE) {
+            mouseStatus = MOUSE_ENTER;
+        }
+    }
+}
+
+void DisplayBase::handleMouseLeave(QEvent *event)
+{
+    if (isMouse) {
+        mouseStatus = MOUSE_LEAVE;
+    }
+}
+
+void DisplayBase::sendMouseEvent(int eventType, int clientX, int clientY)
+{
+    int xx = clientX / scaleFactor;
+    int yy = clientY / scaleFactor;
+    int absX = xx;
+    int absY = yy;
+
+    /* TODO: x*cos(rad)-y*sin(rad) */
+    switch(rotateAngle) {
+    case 90: /* Reverse Landscape */
+        absX = yy;
+        absY = resolution.height() - xx;
+        break;
+    case 180: /* Reverse Portrait */
+        absX = resolution.width() - xx;
+        absY = resolution.height() - yy;
+        break;
+    case 270: /* Landscape */
+        absX = resolution.width() - yy;
+        absY = xx;
+        break;
+    case 0:
+    default:
+        break;
+    }
+
+    /* Because the TV usb mouse pointer is moved to center after a couple of seconds.
+     * Also the mouse pointer can be entered before emulator skin is initialized.
+     */
+    struct timeval tv;
+    gettimeofday(&tv, NULL);
+    if (tv.tv_sec - lastMouseTime.tv_sec > CURSOR_RESET_TIME || mouseStatus != MOUSE_ENTERED) {
+        maru_tablet_event(INPUT_MOVE, absX, absY, 0, 0);
+        prevX = absX;
+        prevY = absY;
+        mouseStatus = MOUSE_ENTERED;
+    }
+    gettimeofday(&lastMouseTime, NULL);
+
+    prevX = (prevX > resolution.width()) ? resolution.width() : prevX;
+    prevX = (prevX < 0) ? 0 : prevX;
+
+    prevY = (prevY > resolution.height()) ? resolution.height() : prevY;
+    prevY = (prevY < 0) ? 0 : prevY;
+
+    int relX = absX - prevX;
+    int relY = absY - prevY;
+
+    do_mouse_event(1, MOUSE_MOVE, clientX, clientY, relX, relY, 0);
+    prevX = absX;
+    prevY = absY;
 }
 
 DisplayBase::~DisplayBase()

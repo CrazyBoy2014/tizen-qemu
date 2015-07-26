@@ -243,7 +243,11 @@ char* get_emul_host_ip(void)
 
 int get_max_touch_point(void)
 {
-    return ts->max_finger;
+    if (ts) {
+        return ts->max_finger;
+    } else {
+        return 1;
+    }
 }
 
 /* base port for emualtor vm */

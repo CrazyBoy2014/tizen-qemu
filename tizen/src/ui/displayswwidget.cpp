@@ -31,9 +31,13 @@
 #include "displayswwidget.h"
 #include "input/multitouchtracker.h"
 
+extern "C" {
+#include "emul_state.h"
+};
+
 DisplaySWWidget::DisplaySWWidget(QWidget *parent,
-    DisplayType *displayForm, qreal scaleFactor) :
-    QLabel(parent), DisplayBase(displayForm, scaleFactor, this)
+    DisplayType *displayForm, QSize resolution, qreal scaleFactor) :
+    QLabel(parent), DisplayBase(displayForm, resolution, scaleFactor, this)
 {
     this->mtTracker = getTouchScreenHelper()->getMtTracker();
 
@@ -43,6 +47,13 @@ DisplaySWWidget::DisplaySWWidget(QWidget *parent,
         displayForm->getRect().height() * scaleFactor);
     initImage.fill(Qt::black);
     setPixmap(initImage);
+
+    isMouse = is_emul_input_mouse_enable();
+    /* mouse mode */
+    if (isMouse) {
+        setCursor(Qt::BlankCursor);
+        setMouseTracking(true);
+    }
 }
 
 /* override */
@@ -91,6 +102,16 @@ void DisplaySWWidget::mouseReleaseEvent(QMouseEvent *event)
 void DisplaySWWidget::mouseMoveEvent(QMouseEvent *event)
 {
     handleMouseMove(event);
+}
+
+void DisplaySWWidget::enterEvent(QEvent *event)
+{
+    handleMouseEnter(event);
+}
+
+void DisplaySWWidget::leaveEvent(QEvent *event)
+{
+    handleMouseLeave(event);
 }
 
 DisplaySWWidget::~DisplaySWWidget()

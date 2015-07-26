@@ -42,7 +42,7 @@ class DisplayGLWidget : public QGLWidget,
 
 public:
     DisplayGLWidget(QWidget *parent, QGLContext *context,
-        DisplayType *displayForm, qreal scaleFactor);
+        DisplayType *displayForm, QSize resolution, qreal scaleFactor);
     ~DisplayGLWidget();
 
 protected:
@@ -54,6 +54,11 @@ protected:
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
+
+    void enterEvent(QEvent *event);
+    void leaveEvent(QEvent *event);
+private:
+    bool isMouse;
 };
 
 #endif // DISPLAYGLWIDGET_H

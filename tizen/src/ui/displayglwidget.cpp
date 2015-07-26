@@ -30,11 +30,21 @@
 
 #include "displayglwidget.h"
 
+extern "C" {
+#include "emul_state.h"
+};
+
 DisplayGLWidget::DisplayGLWidget(QWidget *parent, QGLContext *context,
-    DisplayType *displayForm, qreal scaleFactor) :
-    QGLWidget(context, parent), DisplayBase(displayForm, scaleFactor, this)
+    DisplayType *displayForm, QSize resolution, qreal scaleFactor) :
+    QGLWidget(context, parent), DisplayBase(displayForm, resolution, scaleFactor, this)
 {
     setAutoBufferSwap(false);
+    isMouse = is_emul_input_mouse_enable();
+    /* mouse mode */
+    if (isMouse) {
+        setCursor(Qt::BlankCursor);
+        setMouseTracking(true);
+    }
 }
 
 void DisplayGLWidget::initializeGL()
@@ -72,6 +82,16 @@ void DisplayGLWidget::mousePressEvent(QMouseEvent *event)
 void DisplayGLWidget::mouseReleaseEvent(QMouseEvent *event)
 {
     handleMouseRelease(event);
+}
+
+void DisplayGLWidget::enterEvent(QEvent *event)
+{
+    handleMouseEnter(event);
+}
+
+void DisplayGLWidget::leaveEvent(QEvent *event)
+{
+    handleMouseLeave(event);
 }
 
 void DisplayGLWidget::mouseMoveEvent(QMouseEvent *event)

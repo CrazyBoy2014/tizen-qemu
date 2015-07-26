@@ -53,6 +53,7 @@
 #define PCI_DEVICE_ID_VIRTIO_ROTARY      0x1022
 #define PCI_DEVICE_ID_VIRTIO_ESM         0x1024
 #define PCI_DEVICE_ID_VIRTIO_HWKEY       0x1028
+#define PCI_DEVICE_ID_VIRTIO_TABLET      0x1029
 #define PCI_DEVICE_ID_VIRTIO_EVDI        0x102C
 #define PCI_DEVICE_ID_VIRTIO_SENSOR      0x1034
 #define PCI_DEVICE_ID_VIRTIO_POWER       0x1035
@@ -100,5 +101,6 @@
 #define VIRTIO_ID_POWER         40
 #define VIRTIO_ID_VMODEM        41
 #define VIRTIO_ID_ROTARY        42
+#define VIRTIO_ID_TABLET        43
 
 #endif /* MARU_DEVICE_IDS_H_ */

@@ -41,6 +41,7 @@
 #include "maru_virtio_nfc.h"
 #include "maru_virtio_vmodem.h"
 #include "maru_virtio_rotary.h"
+#include "maru_virtio_tablet.h"
 
 typedef struct VirtIOTouchscreenPCI VirtIOTouchscreenPCI;
 typedef struct VirtIOEVDIPCI VirtIOEVDIPCI;
@@ -53,6 +54,7 @@ typedef struct VirtIOPOWERPCI VirtIOPOWERPCI;
 typedef struct VirtIOJACKPCI VirtIOJACKPCI;
 typedef struct VirtIOVModemPCI VirtIOVModemPCI;
 typedef struct VirtIORotaryPCI VirtIORotaryPCI;
+typedef struct VirtIOTabletPCI VirtIOTabletPCI;
 
 /*
  * virtio-touchscreen-pci: This extends VirtioPCIProxy.
@@ -110,6 +112,17 @@ struct VirtIOESMPCI {
 struct VirtIOHWKeyPCI {
     VirtIOPCIProxy parent_obj;
     VirtIOHWKey vdev;
+};
+
+/*
+ * virtio-tablet-pci: This extends VirtioPCIProxy.
+ */
+#define TYPE_VIRTIO_TABLET_PCI "virtio-tablet-pci"
+#define VIRTIO_TABLET_PCI(obj) \
+        OBJECT_CHECK(VirtIOTabletPCI, (obj), TYPE_VIRTIO_TABLET_PCI)
+struct VirtIOTabletPCI {
+    VirtIOPCIProxy parent_obj;
+    VirtIOTablet vdev;
 };
 
 /*
@@ -356,6 +369,47 @@ static TypeInfo virtio_hwkey_pci_info = {
     .instance_size = sizeof(VirtIOHWKeyPCI),
     .instance_init = virtio_hwkey_pci_instance_init,
     .class_init    = virtio_hwkey_pci_class_init,
+};
+
+/* virtio-tablet-pci */
+
+static int virtio_tablet_pci_init(VirtIOPCIProxy *vpci_dev)
+{
+    VirtIOTabletPCI *dev = VIRTIO_TABLET_PCI(vpci_dev);
+    DeviceState *vdev = DEVICE(&dev->vdev);
+
+    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
+    if (qdev_init(vdev) < 0) {
+        return -1;
+    }
+    return 0;
+}
+
+static void virtio_tablet_pci_class_init(ObjectClass *klass, void *data)
+{
+    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
+    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
+
+    k->init = virtio_tablet_pci_init;
+    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_TABLET;
+    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
+    pcidev_k->class_id = PCI_CLASS_OTHERS;
+}
+
+static void virtio_tablet_pci_instance_init(Object *obj)
+{
+    VirtIOTabletPCI *dev = VIRTIO_TABLET_PCI(obj);
+    object_initialize(&dev->vdev, sizeof(dev->vdev), TYPE_VIRTIO_TABLET);
+    object_property_add_child(obj, "virtio-backend", OBJECT(&dev->vdev), NULL);
+}
+
+static TypeInfo virtio_tablet_pci_info = {
+    .name          = TYPE_VIRTIO_TABLET_PCI,
+    .parent        = TYPE_VIRTIO_PCI,
+    .instance_size = sizeof(VirtIOTabletPCI),
+    .instance_init = virtio_tablet_pci_instance_init,
+    .class_init    = virtio_tablet_pci_class_init,
 };
 
 /* virtio-evdi-pci */
@@ -671,6 +725,7 @@ static void maru_virtio_pci_register_types(void)
     type_register_static(&virtio_evdi_pci_info);
     type_register_static(&virtio_esm_pci_info);
     type_register_static(&virtio_hwkey_pci_info);
+    type_register_static(&virtio_tablet_pci_info);
     type_register_static(&virtio_keyboard_pci_info);
     type_register_static(&virtio_touchscreen_pci_info);
     type_register_static(&virtio_sensor_pci_info);

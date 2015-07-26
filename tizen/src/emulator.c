@@ -59,6 +59,7 @@ int thread_running = 1; /* Check if we need exit main */
 
 DECLARE_DEBUG_CHANNEL(main);
 
+#define INPUT_TOUCH_PARAMETER "virtio-touchscreen-pci"
 #define ARGS_LIMIT  128
 #define LEN_MARU_KERNEL_CMDLINE 512
 char maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
@@ -156,6 +157,21 @@ static void print_system_info(void)
 #endif
 
     print_system_info_os();
+}
+
+static void set_qemu_input_mode(void)
+{
+    int i;
+    for (i = 0; i < _qemu_argc; ++i) {
+        if (strstr(_qemu_argv[i], INPUT_TOUCH_PARAMETER) != NULL) {
+            /* touchscreen */
+            set_emul_input_touch_enable(true);
+        }
+    }
+
+    if (is_emul_input_touch_enable() != true) {
+        set_emul_input_mouse_enable(true);
+    }
 }
 
 static void print_options_info(void)
@@ -338,6 +354,8 @@ static int emulator_main(int argc, char *argv[], char **envp)
     LOG_INFO("Start emulator...\n");
     atexit(maru_atexit);
     emulator_add_exit_notifier(&emulator_exit);
+
+    set_qemu_input_mode();
 
     print_system_info();
 
