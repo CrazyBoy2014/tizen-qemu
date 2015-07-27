@@ -28,48 +28,40 @@
  */
 
 #include "vigs_log.h"
-#include <stdlib.h>
-#include <string.h>
-#include <stdarg.h>
-#include <stdio.h>
+#include "qemu-common.h"
+#include <glib/gprintf.h>
 
-static const char *g_log_level_to_str[vigs_log_level_max + 1] =
-{
-    "OFF",
-    "ERROR",
-    "WARN",
-    "INFO",
-    "DEBUG",
-    "TRACE"
+/* "OFF", "ERROR", "WARN", "INFO", "DEBUG", "TRACE" */
+static const char g_log_level_acronym[vigs_log_level_max + 1] = {
+    '-', 'E', 'W', 'I', 'D', 'T'
 };
 
 static vigs_log_level g_log_level = vigs_log_level_off;
 
-static void vigs_log_print_current_time(void)
+static size_t vigs_log_print_current_time(char *buf, size_t buf_size)
 {
-    char buff[128];
 #ifdef _WIN32
-    struct tm *ptm;
+    struct tm *ptm = NULL;
 #else
     struct tm tm;
 #endif
     qemu_timeval tv = { 0, 0 };
     time_t ti;
+    size_t ret_size;
 
     qemu_gettimeofday(&tv);
-
     ti = tv.tv_sec;
 
 #ifdef _WIN32
     ptm = localtime(&ti);
-    strftime(buff, sizeof(buff),
-             "%H:%M:%S", ptm);
+    ret_size = strftime(buf, buf_size, "%H:%M:%S", ptm);
 #else
     localtime_r(&ti, &tm);
-    strftime(buff, sizeof(buff),
-             "%H:%M:%S", &tm);
+    ret_size = strftime(buf, buf_size, "%H:%M:%S", &tm);
 #endif
-    fprintf(stderr, "%s", buff);
+    ret_size += g_snprintf(buf + ret_size, buf_size - ret_size,
+                           ".%03ld", (long)tv.tv_usec/1000);
+    return ret_size;
 }
 
 void vigs_log_init(void)
@@ -92,25 +84,33 @@ void vigs_log_cleanup(void)
 }
 
 void vigs_log_event(vigs_log_level log_level,
-                    const char* func,
+                    const char *func,
                     int line,
-                    const char* format, ...)
+                    const char *format, ...)
 {
     va_list args;
+    size_t ret_size;
+    char log_buf[2048];
 
-    vigs_log_print_current_time();
-    fprintf(stderr,
-            " %-5s %s:%d",
-            g_log_level_to_str[log_level],
-            func,
-            line);
+    ret_size = vigs_log_print_current_time(log_buf, sizeof(log_buf));
+    ret_size += g_snprintf(log_buf + ret_size,
+                           sizeof(log_buf) - ret_size,
+                           "|%5d|%1c|%10s|%4d|%s:%d",
+                           qemu_get_thread_id(),
+                           g_log_level_acronym[log_level],
+                           "vigs",
+                           line,
+                           func,
+                           line);
     if (format) {
         va_start(args, format);
-        fprintf(stderr, " - ");
-        vfprintf(stderr, format, args);
+        ret_size += g_snprintf(log_buf + ret_size,
+                               sizeof(log_buf) - ret_size, " - ");
+        ret_size += g_vsnprintf(log_buf + ret_size,
+                                sizeof(log_buf) - ret_size, format, args);
         va_end(args);
     }
-    fprintf(stderr, "\n");
+    g_fprintf(stderr, "%s\n", log_buf);
 }
 
 bool vigs_log_is_enabled_for_level(vigs_log_level log_level)
