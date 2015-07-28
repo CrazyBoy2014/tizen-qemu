@@ -348,6 +348,13 @@ void MainWindow::closeController()
 }
 
 /* override */
+void MainWindow::resize(const QSize &size)
+{
+    setFixedSize(QSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX));
+    QWidget::resize(size);
+}
+
+/* override */
 void MainWindow::showEvent(QShowEvent *event)
 {
     qDebug("show main window");
@@ -355,6 +362,7 @@ void MainWindow::showEvent(QShowEvent *event)
     resize(uiInfo->getUiSize());
 
     QWidget::showEvent(event);
+    setFixedSize(size());
 }
 
 /* override */
@@ -365,6 +373,7 @@ void MainWindow::resizeEvent(QResizeEvent *event)
     setMask(uiInfo->getUiRegion());
 
     QWidget::resizeEvent(event);
+    setFixedSize(size());
 }
 
 /* override */
