@@ -37,69 +37,108 @@
 #include <shlobj.h>
 
 #ifdef CONFIG_MARU
+#include "tizen/src/emulator_common.h"
+
 typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
-LPFN_ISWOW64PROCESS fnIsWow64Process;
 
 int is_wow64(void)
 {
     int result = 0;
+    LPFN_ISWOW64PROCESS fnIsWow64Process;
 
     /* IsWow64Process is not available on all supported versions of Windows.
        Use GetModuleHandle to get a handle to the DLL that contains the function
        and GetProcAddress to get a pointer to the function if available. */
 
-    fnIsWow64Process = (LPFN_ISWOW64PROCESS) GetProcAddress(
-        GetModuleHandle(TEXT("kernel32")),"IsWow64Process");
+    fnIsWow64Process = (LPFN_ISWOW64PROCESS)GetProcAddress(
+        GetModuleHandle(TEXT("kernel32")), "IsWow64Process");
 
     if (NULL != fnIsWow64Process) {
-        if (!fnIsWow64Process(GetCurrentProcess(),&result)) {
-            // handle error
-            fprintf(stderr, "Cannot find 'IsWow64Process'\n");
+        if (!fnIsWow64Process(GetCurrentProcess(), &result)) {
+            /* No need to handle error,
+               just check whether is this WoW64 process */
         }
     }
     return result;
 }
 
-bool get_java_path(char** java_path)
+static char wow64_java_path[JAVA_MAX_COMMAND_LENGTH];
+bool get_java_path(char **java_path)
 {
-    HKEY hKeyNew;
-    HKEY hKey;
-    //char strJavaRuntimePath[JAVA_MAX_COMMAND_LENGTH] = {0};
+    int index;
+    LONG res;
+    HKEY hKey, hSubKey;
     char strChoosenName[JAVA_MAX_COMMAND_LENGTH] = {0};
     char strSubKeyName[JAVA_MAX_COMMAND_LENGTH] = {0};
     char strJavaHome[JAVA_MAX_COMMAND_LENGTH] = {0};
-    int index;
     DWORD dwSubKeyNameMax = JAVA_MAX_COMMAND_LENGTH;
     DWORD dwBufLen = JAVA_MAX_COMMAND_LENGTH;
-
-    RegOpenKeyEx(HKEY_LOCAL_MACHINE,
+    char strKeyList[4][64] = {
+                /* 64bit runtime */
                 "SOFTWARE\\JavaSoft\\Java Runtime Environment",
-                0,
-                KEY_QUERY_VALUE | KEY_ENUMERATE_SUB_KEYS | MY_KEY_WOW64_64KEY,
-                &hKey);
-    RegEnumKeyEx(hKey, 0, (LPSTR)strSubKeyName, &dwSubKeyNameMax,
-                NULL, NULL, NULL, NULL);
-    strcpy(strChoosenName, strSubKeyName);
+                "SOFTWARE\\JavaSoft\\Java Development Kit",
+                /* 32bit runtime */
+                "SOFTWARE\\Wow6432Node\\JavaSoft\\Java Runtime Environment",
+                "SOFTWARE\\Wow6432Node\\JavaSoft\\Java Development Kit"
+            };
 
-    index = 1;
-    while (ERROR_SUCCESS ==
-            RegEnumKeyEx(hKey, index, (LPSTR)strSubKeyName, &dwSubKeyNameMax,
-            NULL, NULL, NULL, NULL)) {
-        if (strcmp(strChoosenName, strSubKeyName) < 0) {
-            strcpy(strChoosenName, strSubKeyName);
-        }
-        index++;
+    if (wow64_java_path[0] != '\0') {
+        strcpy(*java_path, wow64_java_path);
+        return true;
     }
 
-    RegOpenKeyEx(hKey, strChoosenName, 0,
-                KEY_QUERY_VALUE | MY_KEY_WOW64_64KEY, &hKeyNew);
-    RegQueryValueEx(hKeyNew, "JavaHome", NULL,
-                    NULL, (LPBYTE)strJavaHome, &dwBufLen);
-    RegCloseKey(hKey);
+    for (index = 0; index < ARRAY_SIZE(strKeyList); index++) {
+        res = RegOpenKeyEx(HKEY_LOCAL_MACHINE,
+                           strKeyList[index],
+                           0,
+                           KEY_QUERY_VALUE |
+                           KEY_ENUMERATE_SUB_KEYS |
+                           MY_KEY_WOW64_64KEY,
+                           &hKey);
+        if (res == ERROR_SUCCESS) {
+            break;
+        }
+    }
+
+    if (res == ERROR_SUCCESS) {
+        RegEnumKeyEx(hKey, 0, (LPSTR)strSubKeyName, &dwSubKeyNameMax,
+                     NULL, NULL, NULL, NULL);
+        strcpy(strChoosenName, strSubKeyName);
+
+        index = 1;
+        while (ERROR_SUCCESS ==
+                RegEnumKeyEx(hKey, index,
+                             (LPSTR)strSubKeyName, &dwSubKeyNameMax,
+                             NULL, NULL, NULL, NULL)) {
+            if (strcmp(strChoosenName, strSubKeyName) < 0) {
+                strcpy(strChoosenName, strSubKeyName);
+            }
+            index++;
+        }
+
+        RegOpenKeyEx(hKey, strChoosenName, 0,
+                     KEY_QUERY_VALUE | MY_KEY_WOW64_64KEY, &hSubKey);
+        RegQueryValueEx(hSubKey, "JavaHome", NULL,
+                        NULL, (LPBYTE)strJavaHome, &dwBufLen);
+        RegCloseKey(hSubKey);
+        RegCloseKey(hKey);
+    } else {
+        /* TODO:
+           get from %winDir%\System32
+           but, is this really needed?
+        */
+        DWORD dwRet = 0;
+        char strJavaHomeVar[JAVA_MAX_COMMAND_LENGTH] = {0,};
+        dwRet = GetEnvironmentVariable("JAVA_HOME",
+                                       strJavaHomeVar,
+                                       JAVA_MAX_COMMAND_LENGTH);
+        if (dwRet != 0 && dwRet < JAVA_MAX_COMMAND_LENGTH) {
+            strcpy(strJavaHome, strJavaHomeVar);
+        }
+    }
     if (strJavaHome[0] != '\0') {
-        sprintf(*java_path, "\"%s\\bin\\java\"", strJavaHome);
-        //strcpy(*java_path, strJavaHome);
-        //strcat(*java_path, "\\bin\\java");
+        sprintf(*java_path, "\"%s\\bin\\javaw.exe\"", strJavaHome);
+        strcpy(wow64_java_path, *java_path);
     } else {
         return false;
     }

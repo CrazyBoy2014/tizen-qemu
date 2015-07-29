@@ -71,6 +71,14 @@
 
 #ifdef CONFIG_WIN32
 #define MY_KEY_WOW64_64KEY 0x0100
+#ifdef __cplusplus
+extern "C" {
+#endif
+int is_wow64(void);
+bool get_java_path(char **java_path);
+#ifdef __cplusplus
+}
+#endif
 #else
 #define JAVA_EXEFILE_PATH "java"
 #endif
