@@ -110,6 +110,8 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
             rubberBand->show();
         }
     }
+
+    setConViewStatus(CONVIEW_PRESSED);
 }
 
 void DockingConView::mouseReleaseEvent(QMouseEvent *event)
@@ -127,14 +129,16 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
                 rubberBand->hide();
             }
 
-            /* toggle */
-            MainWindow *win = ((MainWindow *)parent->parent());
-            win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
-
-            win->openController(win->getUIState()->conState.conFormIndex, -1);
-            return;
+            if (getConViewStatus() != CONVIEW_PRESSED) {
+                /* toggle */
+                MainWindow *win = ((MainWindow *)parent->parent());
+                win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
+                win->openController(win->getUIState()->conState.conFormIndex, -1);
+            }
         }
     }
+
+    setConViewStatus(CONVIEW_RELEASED);
 }
 
 void DockingConView::mouseMoveEvent(QMouseEvent *event)
@@ -150,6 +154,22 @@ void DockingConView::mouseMoveEvent(QMouseEvent *event)
         rubberBand->setGeometry(
             QRect(rubberPos + (event->globalPos() - grabPos), size()));
     }
+
+    setConViewStatus(CONVIEW_MOVED);
+}
+
+void DockingConView::setConViewStatus(conViewStatus status)
+{
+    if (conViewStat == CONVIEW_PRESSED && status == CONVIEW_MOVED) {
+        conViewStat = CONVIEW_DRAGGED;
+    } else {
+        conViewStat = status;
+    }
+}
+
+int DockingConView::getConViewStatus()
+{
+    return conViewStat;
 }
 
 QList<HardwareKey *> DockingConView::getKeyList()

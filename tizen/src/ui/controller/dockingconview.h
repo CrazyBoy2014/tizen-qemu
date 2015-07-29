@@ -40,10 +40,21 @@ class DockingController;
 
 class DockingConView : public QGraphicsView
 {
+    Q_ENUMS(conViewStatus)
+
 public:
     DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
     ~DockingConView();
     QList<HardwareKey *> getKeyList();
+
+    enum conViewStatus {
+        CONVIEW_PRESSED,
+        CONVIEW_RELEASED,
+        CONVIEW_MOVED,
+        CONVIEW_DRAGGED
+    };
+    void setConViewStatus(conViewStatus status);
+    int getConViewStatus();
 
 protected:
     void resizeEvent(QResizeEvent *event);
@@ -62,6 +73,8 @@ private:
     SkinBezelItem *bezelItem;
     QRubberBand *rubberBand;
     QList<HardwareKey *> keyList;
+
+    conViewStatus conViewStat;
 };
 
 #endif // DOCKINGCONVIEW_H
