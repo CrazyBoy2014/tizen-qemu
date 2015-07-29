@@ -32,7 +32,6 @@
 #include "build_info.h"
 
 #define SDK_NAME "Tizen SDK"
-#define SDK_VERSION_FILE_PATH "../../../../../sdk.version"
 #define SDK_VERSION_FILE_KEY "TIZEN_SDK_VERSION"
 #define URL_TIZEN_ORG "<a href=\"https://developer.tizen.org\">https://developer.tizen.org</a>";
 
@@ -51,10 +50,12 @@ AboutDialog::AboutDialog(QWidget *parent) :
     upsideLayout->setSpacing(0);
 
     QLabel *imageLabel = new QLabel(this);
-    imageLabel->setPixmap(QPixmap(":/images/tizen_sdk.png"));
+    imageLabel->setPixmap(QPixmap(
+        QString(SDK_EMULATOR_IMAGES_PATH) + QString(SDK_ABOUT_IMAGE_FILE)));
     upsideLayout->addWidget(imageLabel);
 
-    QSettings sdkVersion(SDK_VERSION_FILE_PATH, QSettings::IniFormat);
+    QSettings sdkVersion(
+        QString(SDK_ROOT_PATH) + QString(SDK_VERSION_FILE), QSettings::IniFormat);
     QString version = sdkVersion.value(SDK_VERSION_FILE_KEY).toString();
     if (version.isEmpty() == true) {
         qWarning("failed to load SDK version");

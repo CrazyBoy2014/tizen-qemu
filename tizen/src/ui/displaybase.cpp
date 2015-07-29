@@ -29,15 +29,13 @@
  */
 
 #include "displaybase.h"
+#include "resource/maru_strings.h"
 #include "mainwindow.h"
 
 extern "C" {
 void req_set_sensor_accel_angle(int angle);
 void maru_tablet_event(int event_type, int x, int y, int btn, int btn_status);
 }
-
-#define BLANK_GUIDE_IMAGE_PATH "../images/"
-#define BLANK_GUIDE_IMAGE_NAME "display_off_guide.png"
 
 uint32_t qt5_window_width = 0;
 uint32_t qt5_window_height = 0;
@@ -78,8 +76,8 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
 
 void DisplayBase::loadGuideImg()
 {
-    QString guide_img_path(BLANK_GUIDE_IMAGE_PATH);
-    guide_img_path.append(BLANK_GUIDE_IMAGE_NAME);
+    QString guide_img_path(SDK_EMULATOR_IMAGES_PATH);
+    guide_img_path.append(DISPLAY_OFF_GUIDE_IMAGE_FILE);
 
     bool ret = gImg->load(guide_img_path);
     if (ret == false) {

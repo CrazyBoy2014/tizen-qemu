@@ -184,6 +184,7 @@ endif
 
 ifdef CONFIG_QT
 	cp -pP ui/resource/images/display_off_guide.png $(EMUL_DIR)/images
+	cp -pP ui/resource/images/tizen_sdk.png $(EMUL_DIR)/images
 ifdef CONFIG_DARWIN
 	cp -pP ui/resource/icons/emulator_icon.ico $(EMUL_DIR)/icons
 endif
@@ -323,6 +324,7 @@ endif
 
 ifdef CONFIG_QT
 	cp -pP ui/resource/images/display_off_guide.png $(DIBS_COMMON_DIR)/images
+	cp -pP ui/resource/images/tizen_sdk.png $(DIBS_COMMON_DIR)/images
 ifdef CONFIG_DARWIN
 	cp -pP ui/resource/icons/emulator_icon.ico $(DIBS_COMMON_DIR)/icons
 endif

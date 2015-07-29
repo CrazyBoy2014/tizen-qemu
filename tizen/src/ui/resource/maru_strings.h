@@ -30,6 +30,15 @@
 #ifndef MARU_STRINGS_H
 #define MARU_STRINGS_H
 
+/* SDK path */
+#define SDK_ROOT_PATH "../../../../../"
+#define SDK_EMULATOR_IMAGES_PATH "../images/"
+
+/* resource file name */
+#define SDK_ABOUT_IMAGE_FILE "tizen_sdk.png"
+#define SDK_VERSION_FILE "sdk.version"
+#define DISPLAY_OFF_GUIDE_IMAGE_FILE "display_off_guide.png"
+
 /* detailed info dialog */
 #define DETAILED_INFO_TITLE "Detailed Info"
 #define DETAILED_INFO_VMTAB_TITLE "VM Info"
