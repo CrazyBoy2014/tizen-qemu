@@ -575,80 +575,6 @@ void ContextMenu::slotShell()
     shellOpener->openShell(vmName);
 }
 
-#ifdef CONFIG_WIN32
-#define JAVA_MAX_COMMAND_LENGTH  1024
-#define MY_KEY_WOW64_64KEY       0x0100
-
-typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
-LPFN_ISWOW64PROCESS menu_fnIsWow64Process;
-
-static int menu_is_wow64(void)
-{
-    int result = 0;
-
-    /* IsWow64Process is not available on all supported versions of Windows.
-       Use GetModuleHandle to get a handle to the DLL that contains the function
-       and GetProcAddress to get a pointer to the function if available. */
-
-    menu_fnIsWow64Process = (LPFN_ISWOW64PROCESS) GetProcAddress(
-        GetModuleHandle(TEXT("kernel32")),"IsWow64Process");
-
-    if (NULL != menu_fnIsWow64Process) {
-        if (!menu_fnIsWow64Process(GetCurrentProcess(),&result)) {
-            // handle error
-            //fprintf(stderr, "Cannot find 'IsWow64Process'\n");
-        }
-    }
-    return result;
-}
-
-static bool menu_get_java_path(char** java_path)
-{
-    HKEY hKeyNew;
-    HKEY hKey;
-    //char strJavaRuntimePath[JAVA_MAX_COMMAND_LENGTH] = {0};
-    char strChoosenName[JAVA_MAX_COMMAND_LENGTH] = {0};
-    char strSubKeyName[JAVA_MAX_COMMAND_LENGTH] = {0};
-    char strJavaHome[JAVA_MAX_COMMAND_LENGTH] = {0};
-    int index;
-    DWORD dwSubKeyNameMax = JAVA_MAX_COMMAND_LENGTH;
-    DWORD dwBufLen = JAVA_MAX_COMMAND_LENGTH;
-
-    RegOpenKeyEx(HKEY_LOCAL_MACHINE,
-                "SOFTWARE\\JavaSoft\\Java Runtime Environment",
-                0,
-                KEY_QUERY_VALUE | KEY_ENUMERATE_SUB_KEYS | MY_KEY_WOW64_64KEY,
-                &hKey);
-    RegEnumKeyEx(hKey, 0, (LPSTR)strSubKeyName, &dwSubKeyNameMax,
-                NULL, NULL, NULL, NULL);
-    strcpy(strChoosenName, strSubKeyName);
-
-    index = 1;
-    while (ERROR_SUCCESS ==
-            RegEnumKeyEx(hKey, index, (LPSTR)strSubKeyName, &dwSubKeyNameMax,
-            NULL, NULL, NULL, NULL)) {
-        if (strcmp(strChoosenName, strSubKeyName) < 0) {
-            strcpy(strChoosenName, strSubKeyName);
-        }
-        index++;
-    }
-
-    RegOpenKeyEx(hKey, strChoosenName, 0,
-                KEY_QUERY_VALUE | MY_KEY_WOW64_64KEY, &hKeyNew);
-    RegQueryValueEx(hKeyNew, "JavaHome", NULL,
-                    NULL, (LPBYTE)strJavaHome, &dwBufLen);
-    RegCloseKey(hKey);
-
-    if (strJavaHome[0] != '\0') {
-        sprintf(*java_path, "%s\\bin\\javaw.exe", strJavaHome);
-    } else {
-        return false;
-    }
-
-    return true;
-}
-#endif
-
 void ContextMenu::slotControlPanel()
 {
     qDebug("Control Panel");
@@ -677,10 +603,10 @@ void ContextMenu::slotControlPanel()
     char* path = (char*)malloc(JAVA_MAX_COMMAND_LENGTH);
     memset(path, 0, sizeof(char) * JAVA_MAX_COMMAND_LENGTH);
 
-    if (menu_is_wow64()) {
+    if (is_wow64()) {
         arguments << "-d64";
 
-        if (menu_get_java_path(&path)) {
+        if (get_java_path(&path)) {
             command = QString::fromLocal8Bit(path);
         } else {
             showMsgBox(QMessageBox::Warning, FAILED_TO_GET_JAVA_PATH);
