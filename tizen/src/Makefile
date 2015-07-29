@@ -314,6 +314,11 @@ endif
 # resources and jar for skin
 ifdef CONFIG_JAVA_UI
 	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
+
+	#temporary support
+	cp -pPR skin/client/skins/mobile $(DIBS_SKINS_DIR)
+	cp -pPR skin/client/skins/wearable $(DIBS_SKINS_DIR)
+	cp -pPR skin/client/skins/tv $(DIBS_SKINS_DIR)
 endif
 
 ifdef CONFIG_QT
