@@ -588,7 +588,7 @@ const char *get_vm_name(void)
 
 const char *get_profile_name(void)
 {
-    return vio_evdi->profile;
+    return get_variable("profile");
 }
 
 /* GPU virtualization */

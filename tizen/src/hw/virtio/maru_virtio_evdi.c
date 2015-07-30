@@ -241,9 +241,7 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
 
     vio_evdi->bh = qemu_bh_new(maru_evdi_bh, vio_evdi);
 
-    if (vio_evdi->profile) {
-        epi_init();
-    }
+    epi_init();
 }
 
 static void virtio_evdi_unrealize(DeviceState *dev, Error **errp)
@@ -265,7 +263,6 @@ static void virtio_evdi_reset(VirtIODevice *vdev)
 }
 
 static Property virtio_evdi_properties[] = {
-    DEFINE_PROP_STRING(ATTRIBUTE_NAME_EVDI, VirtIOEVDI, profile),
     DEFINE_PROP_END_OF_LIST(),
 };
 

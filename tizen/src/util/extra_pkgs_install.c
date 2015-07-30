@@ -55,14 +55,20 @@ static char* get_addon_path(void)
 #endif
 
     int ret = 0;
-    char* extra_path = (char*)malloc(MAX_PKG_LIST);
+
+    const char *profile_name = get_profile_name();
+    if (!profile_name) {
+        return NULL;
+    }
+
+    char *extra_path = (char*)malloc(MAX_PKG_LIST);
     if (!extra_path) {
         LOG_SEVERE("cannot alloc extra_path.\n");
         return NULL;
     }
 
     ret = sprintf(extra_path, "%s%s%s%s%s%s%s",
-            get_bin_path(), parent, get_profile_name(), separator,
+            get_bin_path(), parent, profile_name, separator,
             IMAGE_DIRECTORY, separator, ADDON_DIRECTORY);
     if (ret < 0) {
         LOG_SEVERE("ADDON PATH composition is failed.\n");

@@ -415,7 +415,6 @@ static TypeInfo virtio_tablet_pci_info = {
 /* virtio-evdi-pci */
 
 static Property virtio_evdi_pci_properties[] = {
-    DEFINE_PROP_STRING(ATTRIBUTE_NAME_EVDI, VirtIOEVDIPCI, vdev.profile),
     DEFINE_PROP_END_OF_LIST(),
 };
 
