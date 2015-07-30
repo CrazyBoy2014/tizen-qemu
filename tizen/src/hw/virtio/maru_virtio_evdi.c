@@ -242,7 +242,6 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
     vio_evdi->bh = qemu_bh_new(maru_evdi_bh, vio_evdi);
 
     if (vio_evdi->profile) {
-        set_emul_profile(vio_evdi->profile);
         epi_init();
     }
 }

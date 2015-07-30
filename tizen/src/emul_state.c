@@ -53,6 +53,7 @@ extern bool hax_allowed;
 #include "emulator_options.h"
 #include "skin/maruskin_server.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
+#include "hw/virtio/maru_virtio_evdi.h"
 #include "util/new_debug_ch.h"
 
 DECLARE_DEBUG_CHANNEL(emul_state);
@@ -420,18 +421,6 @@ int get_emul_num_lock_state(void)
 }
 
 
-void set_emul_profile(const char *profile)
-{
-    LOG_INFO("emulator_profile: %s\n", profile);
-    strncpy(_emul_state.emulator_profile, profile, sizeof(_emul_state.emulator_profile));
-    _emul_state.emulator_profile[sizeof(_emul_state.emulator_profile) -1] = 0;
-}
-
-char* get_emul_profile(void)
-{
-    return _emul_state.emulator_profile;
-}
-
 void set_emuld_connection(bool connected)
 {
     _emul_state.emuld_connection = connected;
@@ -506,7 +495,7 @@ const char *launch_conf_file = NULL;
 // drive image file
 static const char *drive_image_file = NULL;
 
-const char* get_drive_image_file(void)
+const char *get_drive_image_file(void)
 {
     if (drive_image_file) {
         return drive_image_file;
@@ -533,7 +522,7 @@ const char* get_drive_image_file(void)
 // http proxy
 static const char *http_proxy_addr = NULL;
 
-const char* get_http_proxy_addr(void)
+const char *get_http_proxy_addr(void)
 {
     if (http_proxy_addr) {
         return http_proxy_addr;
@@ -609,6 +598,51 @@ const char *get_vm_name(void)
     return vm_name;
 }
 
+const char *get_profile_name(void)
+{
+    return vio_evdi->profile;
+}
+
+/* GPU virtualization */
+static bool gpu_accel_enabled;
+
+bool is_gpu_accel_enabled(void)
+{
+    static bool is_done;
+    PciInfoList *info_list, *info;
+    Error *err = NULL;
+
+    if (is_done) {
+        return gpu_accel_enabled;
+    }
+
+    info_list = qmp_query_pci(&err);
+    if (err) {
+        LOG_WARNING("PCI devices not supported\n");
+        error_free(err);
+        is_done = true;
+        return false;
+    }
+
+    for (info = info_list; info; info = info->next) {
+        PciDeviceInfoList *dev;
+
+        for (dev = info->value->devices; dev; dev = dev->next) {
+            /* TODO: use defines in the pci_regs.h
+                     instead of the hard coding */
+            if (dev->value->id.vendor == 0x19B1
+                && dev->value->id.device == 0x1010) {
+                gpu_accel_enabled = true;
+            }
+        }
+    }
+
+    qapi_free_PciInfoList(info_list);
+    is_done = true;
+
+    return gpu_accel_enabled;
+}
+
 // vm_data_path
 static const char *vm_data_path = NULL;
 
@@ -621,7 +655,7 @@ void set_vm_data_path(const char *path)
 }
 #endif
 
-const char* get_vm_data_path(void)
+const char *get_vm_data_path(void)
 {
     if (vm_data_path) {
         return vm_data_path;
@@ -648,42 +682,3 @@ const char* get_vm_data_path(void)
     return vm_data_path;
 }
 
-/* GPU virtualization */
-static bool is_gpu_accel;
-
-bool get_emul_gpu_accel(void)
-{
-    static bool is_done;
-    PciInfoList *info_list, *info;
-    Error *err = NULL;
-
-    if (is_done) {
-        return is_gpu_accel;
-    }
-
-    info_list = qmp_query_pci(&err);
-    if (err) {
-        LOG_WARNING("PCI devices not supported\n");
-        error_free(err);
-        is_done = true;
-        return false;
-    }
-
-    for (info = info_list; info; info = info->next) {
-        PciDeviceInfoList *dev;
-
-        for (dev = info->value->devices; dev; dev = dev->next) {
-            /* TODO: use defines in the pci_regs.h
-                     instead of the hard coding */
-            if (dev->value->id.vendor == 0x19B1
-                && dev->value->id.device == 0x1010) {
-                is_gpu_accel = true;
-            }
-        }
-    }
-
-    qapi_free_PciInfoList(info_list);
-    is_done = true;
-
-    return is_gpu_accel;
-}

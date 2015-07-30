@@ -105,7 +105,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     setDataTable(vmInfoTable, DETAILED_INFO_CPU_VT,
         (get_emul_cpu_accel()) ? "Enabled" : "Disabled", index++);
     setDataTable(vmInfoTable, DETAILED_INFO_GPU_VT,
-        (get_emul_gpu_accel()) ? "Enabled" : "Disabled", index++);
+        (is_gpu_accel_enabled()) ? "Enabled" : "Disabled", index++);
 
     for (int i = 0; i < imagePathList.size(); i++) {
         setDataTable(vmInfoTable, QString(DETAILED_INFO_IMAGE_PATH) + " " +
