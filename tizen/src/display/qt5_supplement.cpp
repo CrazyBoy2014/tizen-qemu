@@ -140,6 +140,7 @@ void qt5_gui_init(void)
     uiInfo->skinName = skinName;
 
     /* open most recently used data information file */
+    QFile::remove(uiInfo->vmDataPath + GUI_PROPERTIES_FILE_NAME + ".lock");
     const QSettings mruInfo(
         uiInfo->vmDataPath + GUI_PROPERTIES_FILE_NAME, QSettings::IniFormat);
 
