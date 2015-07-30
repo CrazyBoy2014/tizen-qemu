@@ -44,6 +44,9 @@ public:
     ~SkinView();
 
     KeyboardHelper *getKbdHelper();
+    bool isGrabWindow();
+    void grabWindow(QPoint globalPos);
+    void releaseWindow();
     void updateLayout();
 
 protected:

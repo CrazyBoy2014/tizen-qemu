@@ -74,6 +74,22 @@ KeyboardHelper *SkinView::getKbdHelper()
     return kbdHelper;
 }
 
+bool SkinView::isGrabWindow()
+{
+    return (grabPos != QPoint(-1, -1));
+}
+
+void SkinView::grabWindow(QPoint globalPos)
+{
+    grabWinPos = parentWidget()->pos();
+    grabPos = globalPos;
+}
+
+void SkinView::releaseWindow()
+{
+    grabPos = QPoint(-1, -1);
+}
+
 void SkinView::updateLayout()
 {
     qDebug("update skin view layout");
@@ -103,11 +119,8 @@ void SkinView::resizeEvent(QResizeEvent *event)
 /* override */
 void SkinView::mousePressEvent(QMouseEvent *event)
 {
-    //qDebug("pressed %dx%d", event->x(), event->y());
-
     if (event->button() == Qt::LeftButton) {
-        grabWinPos = parentWidget()->pos();
-        grabPos = event->globalPos();
+        grabWindow(event->globalPos());
     }
 
     QGraphicsView::mousePressEvent(event);
@@ -116,10 +129,8 @@ void SkinView::mousePressEvent(QMouseEvent *event)
 /* override */
 void SkinView::mouseReleaseEvent(QMouseEvent *event)
 {
-    //qDebug("released %dx%d", event->x(), event->y());
-
     if (event->button() == Qt::LeftButton) {
-        grabPos = QPoint(-1, -1);
+        releaseWindow();
     }
 
     QGraphicsView::mouseReleaseEvent(event);
@@ -128,7 +139,7 @@ void SkinView::mouseReleaseEvent(QMouseEvent *event)
 /* override */
 void SkinView::mouseMoveEvent(QMouseEvent *event)
 {
-    if (grabPos != QPoint(-1, -1)) {
+    if (isGrabWindow() == true) {
         win->move(grabWinPos + (event->globalPos() - grabPos));
     }
 
