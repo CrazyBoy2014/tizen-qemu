@@ -91,6 +91,7 @@ protected:
     void resizeEvent(QResizeEvent *event);
     void setMask(const QRegion &region);
     void closeEvent(QCloseEvent *);
+    void resize(const QSize &);
 
     QLabel *screenWidget;
 

@@ -31,10 +31,12 @@
 #include <QApplication>
 
 #include "qt5_supplement.h"
+#include "propertykeyword.h"
 #include "mainwindow.h"
 #include "layout/hardwarekey.h"
 #include "xmllayoutparser.h"
 #include "uiutil.h"
+#include "uistrings.h"
 #include "displaybase.h"
 
 extern "C" {
@@ -63,13 +65,6 @@ static MainWindow *mainwindow;
 static UIInformation *uiInfo;
 
 #define GUI_PROPERTIES_FILE_NAME "gui.property"
-#define SKIN_PROPERTY_WINDOW_X "window.x"
-#define SKIN_PROPERTY_WINDOW_Y "window.y"
-#define SKIN_PROPERTY_WINDOW_SCALE "window.scale"
-#define SKIN_PROPERTY_WINDOW_TOPMOST "window.ontop"
-#define SKIN_PROPERTY_CONTROLLER_INDEX "controller.index"
-#define SKIN_PROPERTY_CONTROLLER_DOCK "controller.dock"
-
 #define SKIN_INFO_FILE_NAME "info.ini"
 #define FORM_FILE_NAME "layout.xml"
 #define CON_FORM_SUBPATH "controller"
@@ -137,7 +132,7 @@ void qt5_gui_init(void)
     /* read skin information */
     QSettings skinInfo(uiInfo->skinPath + SKIN_INFO_FILE_NAME,
         QSettings::IniFormat);
-    QString skinName = skinInfo.value("skin.name").toString();
+    QString skinName = skinInfo.value(SKIN_PROPERTY_NAME).toString();
     if (skinName.isEmpty() == true) {
         skinName = "Undefined";
     }
@@ -458,9 +453,9 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
 
         QString err;
         QMessageBox::critical(0, "Emulator",
-                              QString("An internal error occurred.\n: ") +
+                              QString(INTERNAL_ERROR_OCCURRED) +
                               err.sprintf("%s", (localMsg.trimmed()).constData()) +
-                              "\n\nEmulator will now exit.");
+                              EMULATOR_WILL_EXIT);
         abort();
     }
 }
@@ -468,12 +463,12 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
 void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
-        qFatal("%s is not found", qPrintable(file->fileName()));
+        qFatal("%s %s", qPrintable(file->fileName()), IS_NOT_FOUND);
         return;
     }
 
     if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qFatal("Couldn't open %s file", qPrintable(file->fileName()));
+        qFatal("%s %s %s", COULD_NOT_OPEN_1, qPrintable(file->fileName()), COULD_NOT_OPEN_2);
         return;
     }
 
@@ -493,7 +488,7 @@ void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     file->close();
 
     if (hasError == true) {
-        qFatal("Invalid xml format");
+        qFatal(INVALID_XML_FORMAT);
         return;
     }
 }
@@ -506,7 +501,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     }
 
     if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qFatal("Couldn't open %s file", qPrintable(file->fileName()));
+        qFatal("%s %s %s", COULD_NOT_OPEN_1, qPrintable(file->fileName()), COULD_NOT_OPEN_2);
         return;
     }
 
@@ -526,7 +521,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     file->close();
 
     if (hasError == true) {
-        qFatal("Invalid xml format");
+        qFatal(INVALID_XML_FORMAT);
         return;
     }
 }

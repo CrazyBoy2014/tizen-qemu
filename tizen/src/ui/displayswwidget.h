@@ -42,7 +42,7 @@ class DisplaySWWidget : public QLabel,
 
 public:
     DisplaySWWidget(QWidget *parent,
-        DisplayType *displayForm, qreal scaleFactor);
+        DisplayType *displayForm, QSize resolution, qreal scaleFactor);
     ~DisplaySWWidget();
 
 protected:
@@ -53,8 +53,11 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
 
+    void enterEvent(QEvent *event);
+    void leaveEvent(QEvent *event);
 private:
     MultiTouchTracker *mtTracker;
+    bool isMouse;
 };
 
 #endif // DISPLAYSWWIDGET_H

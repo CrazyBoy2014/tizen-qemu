@@ -56,7 +56,7 @@ public class ImageRegistry {
 
 	public enum ResourceImageName {
 		RESOURCE_ABOUT("about_Tizen_SDK.png"),
-		RESOURCE_BLANK_GUIDE("blank-guide.png");
+		RESOURCE_BLANK_GUIDE("display_off_guide.png");
 
 		private String name;
 

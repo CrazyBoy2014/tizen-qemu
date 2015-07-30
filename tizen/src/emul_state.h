@@ -146,7 +146,6 @@ void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
 void set_emul_tap_enable(bool enable);
-void set_emul_profile(const char *profile);
 void set_emuld_connection(bool connected);
 void set_sdb_connection(bool connected);
 
@@ -164,7 +163,6 @@ int get_emul_ecs_port(void);
 int get_emul_serial_port(void);
 int get_emul_spice_port(void);
 const char* get_emul_skin_path(void);
-bool get_emul_gpu_accel(void);
 bool get_emul_cpu_accel(void);
 const char* get_emul_file_sharing_path(void);
 const char* get_emul_ram_size(void);
@@ -178,8 +176,6 @@ int get_emul_num_lock_state(void);
 char* get_emul_guest_ip(void);
 char* get_emul_host_ip(void);
 
-char* get_emul_profile(void);
-
 bool get_emuld_connection(void);
 bool get_sdb_connection(void);
 bool is_netclient_tap_attached(void);
@@ -191,11 +187,13 @@ void set_multi_touch_enable(int mode);
 int get_multi_touch_enable(void);
 
 // cleaned-up
-extern const char* launch_conf_file;
+extern const char *launch_conf_file;
 
-const char* get_drive_image_file(void);
-const char* get_http_proxy_addr(void);
-const char* get_vm_name(void);
-const char* get_vm_data_path(void);
+const char *get_drive_image_file(void);
+const char *get_http_proxy_addr(void);
+const char *get_vm_name(void);
+const char *get_profile_name(void);
+bool is_gpu_accel_enabled(void);
+const char *get_vm_data_path(void);
 
 #endif /* __EMUL_STATE_H__ */

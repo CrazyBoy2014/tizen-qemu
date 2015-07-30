@@ -103,15 +103,9 @@ install()
     mv common $COMMON_BIN_DIR/emulator
 
     #profile skins
-    SRC_SKIN_PATH=src/ui/resource/skins
-    cp -pPR $SRC_SKIN_PATH/mobile-general-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
-    cp -pPR $SRC_SKIN_PATH/mobile-480x800-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
-    cp -pPR $SRC_SKIN_PATH/mobile-540x960-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
-    cp -pPR $SRC_SKIN_PATH/mobile-720x1280-3btn $MOBILE_2_4_SKIN_RESOURCE_DIR/
-    cp -pPR $SRC_SKIN_PATH/wearable-general-1btn $WEARABLE_2_4_SKIN_RESOURCE_DIR/
-    cp -pPR $SRC_SKIN_PATH/wearable-320x320-1btn $WEARABLE_2_4_SKIN_RESOURCE_DIR/
-    cp -pPR $SRC_SKIN_PATH/wearable-360x480-1btn $WEARABLE_2_4_SKIN_RESOURCE_DIR/
-    cp -pPR $SRC_SKIN_PATH/tv-1920x1080 $TV_2_4_SKIN_RESOURCE_DIR/
+    mv skins/mobile/* $MOBILE_2_4_SKIN_RESOURCE_DIR
+    mv skins/wearable/* $WEARABLE_2_4_SKIN_RESOURCE_DIR
+    mv skins/tv/* $TV_2_4_SKIN_RESOURCE_DIR
 }
 
 [ "$1" = "clean" ] && clean

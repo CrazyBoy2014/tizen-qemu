@@ -54,6 +54,8 @@ typedef struct VirtIOEVDI{
     char            *profile;
 } VirtIOEVDI;
 
+extern VirtIOEVDI *vio_evdi;
+
 #define TYPE_VIRTIO_EVDI "virtio-evdi-device"
 #define VIRTIO_EVDI(obj) \
         OBJECT_CHECK(VirtIOEVDI, (obj), TYPE_VIRTIO_EVDI)

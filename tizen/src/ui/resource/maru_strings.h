@@ -1,0 +1,77 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#ifndef MARU_STRINGS_H
+#define MARU_STRINGS_H
+
+/* SDK path */
+#define SDK_ROOT_PATH "../../../../../"
+#define SDK_EMULATOR_IMAGES_PATH "../images/"
+
+/* resource file name */
+#define SDK_ABOUT_IMAGE_FILE "tizen_sdk.png"
+#define SDK_VERSION_FILE "sdk.version"
+#define DISPLAY_OFF_GUIDE_IMAGE_FILE "display_off_guide.png"
+
+/* detailed info dialog */
+#define DETAILED_INFO_TITLE "Detailed Info"
+#define DETAILED_INFO_VMTAB_TITLE "VM Info"
+#define DETAILED_INFO_SHORTCUTTAB_TITLE "Shortcut Info"
+#define DETAILED_INFO_VMTAB_HEADER1 "Feature"
+#define DETAILED_INFO_VMTAB_HEADER2 "Value"
+#define DETAILED_INFO_SHORTCUTTAB_HEADER1 "Function"
+#define DETAILED_INFO_SHORTCUTTAB_HEADER2 "Key sequence"
+
+#define DETAILED_INFO_VM_NAME "VM Name"
+#define DETAILED_INFO_SKIN_NAME "Skin Name"
+#define DETAILED_INFO_CPU "CPU"
+#define DETAILED_INFO_RAM_SIZE "Ram Size"
+#define DETAILED_INFO_DPY_RESOLUTION "Display Resolution"
+#define DETAILED_INFO_HDS_PATH "File Sharing Path"
+#define DETAILED_INFO_CPU_VT "CPU Virtualization"
+#define DETAILED_INFO_GPU_VT "GPU Virtualization"
+#define DETAILED_INFO_IMAGE_PATH "Image Path"
+#define DETAILED_INFO_LOG_PATH "Log Path"
+#define DETAILED_INFO_TELNET_PORT "Logging Telnet Port"
+
+/* screen shot dialog */
+#define SCREENSHOT_SAVE_TEXT "&Save"
+#define SCREENSHOT_SAVE_TOOLTIP "Save to file"
+#define SCREENSHOT_COPY_TEXT "&Copy"
+#define SCREENSHOT_COPY_TOOLTIP "Copy to clipboard"
+#define SCREENSHOT_REFRESH_TEXT "&Refresh"
+#define SCREENSHOT_REFRESH_TOOLTIP "Refresh Image"
+
+/* about dialog */
+#define ABOUT_TITLE "About Emulator"
+#define ABOUT_VERSION_TEXT "Version"
+#define ABOUT_BUILD_DATE_TEXT "Build Date"
+#define ABOUT_VISIT_TEXT "Visit"
+
+#endif // MARU_STRINGS_H

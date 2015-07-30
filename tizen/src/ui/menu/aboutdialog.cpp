@@ -28,17 +28,17 @@
  */
 
 #include "aboutdialog.h"
+#include "resource/maru_strings.h"
 #include "build_info.h"
 
 #define SDK_NAME "Tizen SDK"
-#define SDK_VERSION_FILE_PATH "../../../../../sdk.version"
 #define SDK_VERSION_FILE_KEY "TIZEN_SDK_VERSION"
 #define URL_TIZEN_ORG "<a href=\"https://developer.tizen.org\">https://developer.tizen.org</a>";
 
 AboutDialog::AboutDialog(QWidget *parent) :
     QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint | Qt::WindowStaysOnTopHint)
 {
-    setWindowTitle("About Emulator");
+    setWindowTitle(ABOUT_TITLE);
 
     QVBoxLayout *baseLayout = new QVBoxLayout(this);
     baseLayout->setMargin(0);
@@ -50,10 +50,12 @@ AboutDialog::AboutDialog(QWidget *parent) :
     upsideLayout->setSpacing(0);
 
     QLabel *imageLabel = new QLabel(this);
-    imageLabel->setPixmap(QPixmap(":/images/tizen_sdk.png"));
+    imageLabel->setPixmap(QPixmap(
+        QString(SDK_EMULATOR_IMAGES_PATH) + QString(SDK_ABOUT_IMAGE_FILE)));
     upsideLayout->addWidget(imageLabel);
 
-    QSettings sdkVersion(SDK_VERSION_FILE_PATH, QSettings::IniFormat);
+    QSettings sdkVersion(
+        QString(SDK_ROOT_PATH) + QString(SDK_VERSION_FILE), QSettings::IniFormat);
     QString version = sdkVersion.value(SDK_VERSION_FILE_KEY).toString();
     if (version.isEmpty() == true) {
         qWarning("failed to load SDK version");
@@ -81,10 +83,10 @@ AboutDialog::AboutDialog(QWidget *parent) :
     */
 
     QString aboutText = QString(SDK_NAME) + "<p>"
-        + "Version : " + version + "<br>"
+        + ABOUT_VERSION_TEXT + " : " + version + "<br>"
         /* + "Snapshot : " + SnapshotName + "<br>" */
-        + "Build Date : " + QString(build_date) + "<p><br>"
-        + "Visit " + URL_TIZEN_ORG;
+        + ABOUT_BUILD_DATE_TEXT + " : " + QString(build_date) + "<p><br>"
+        + ABOUT_VISIT_TEXT + " " + URL_TIZEN_ORG;
 
     QLabel *textLabel = new QLabel(this);
     textLabel->setStyleSheet("background-color: white");

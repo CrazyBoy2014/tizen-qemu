@@ -45,6 +45,7 @@ FloatingController::FloatingController(ControllerForm *conForm,
     QHBoxLayout *layout = new QHBoxLayout(this);
     layout->setMargin(0);
     layout->setSpacing(0);
+    layout->setSizeConstraint(QLayout::SetFixedSize);
 
     QGraphicsScene *conScene = new QGraphicsScene(this);
     conScene->setBackgroundBrush(Qt::black);

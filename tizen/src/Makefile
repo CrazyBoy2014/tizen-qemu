@@ -1,6 +1,7 @@
 EMUL_DIR=../emulator
 DIBS_X86_DIR=../x86
 DIBS_COMMON_DIR=../common
+DIBS_SKINS_DIR=../skins
 
 ifeq ($(CC),"")
 	@echo "cc does not exist"
@@ -181,13 +182,11 @@ endif
 # resources and jar for skin
 ifdef CONFIG_JAVA_UI
 	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
-	cp -pPR skin/client/skins $(EMUL_DIR)
-ifdef CONFIG_SDL
-	cp -pP skin/client/resource/images/blank-guide.png $(EMUL_DIR)/images
-endif
 endif
 
 ifdef CONFIG_QT
+	cp -pP ui/resource/images/display_off_guide.png $(EMUL_DIR)/images
+	cp -pP ui/resource/images/tizen_sdk.png $(EMUL_DIR)/images
 ifdef CONFIG_DARWIN
 	cp -pP ui/resource/icons/emulator_icon.ico $(EMUL_DIR)/icons
 endif
@@ -202,6 +201,12 @@ endif
 ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/tizen-kvm $(EMUL_DIR)/etc
 	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(EMUL_DIR)/etc
+endif
+
+# Enable USB pass-through on Linux
+ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
+	cp -pP ../supplements/SDK/tizen-usb $(EMUL_DIR)/etc
+	cp -pP ../supplements/SDK/45-tizen-usb.rules $(EMUL_DIR)/etc
 endif
 
 # check HW Virtualization on Windows and MAC OS X.
@@ -280,6 +285,9 @@ install_dibs: all_dibs
 	mkdir -p $(DIBS_X86_DIR)/bin
 	mkdir -p $(DIBS_X86_DIR)/data
 	mkdir -p $(DIBS_X86_DIR)/etc
+	mkdir -p $(DIBS_SKINS_DIR)/mobile
+	mkdir -p $(DIBS_SKINS_DIR)/wearable
+	mkdir -p $(DIBS_SKINS_DIR)/tv
 	@for target in $(TARGET_DIRS); do \
 	arch=$$(echo $$target | cut -f1 -d"-") ;\
 	src_bin="../../$${arch}-softmmu/qemu-system-$${arch}$(EXESUF)" ;\
@@ -308,16 +316,23 @@ endif
 # resources and jar for skin
 ifdef CONFIG_JAVA_UI
 	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
-	cp -pP skin/client/resource/images/blank-guide.png $(DIBS_COMMON_DIR)/images
-ifdef CONFIG_SDL
-	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
-endif
+
+	#temporary support
+	cp -pPR skin/client/skins/mobile $(DIBS_SKINS_DIR)
+	cp -pPR skin/client/skins/wearable $(DIBS_SKINS_DIR)
+	cp -pPR skin/client/skins/tv $(DIBS_SKINS_DIR)
 endif
 
 ifdef CONFIG_QT
+	cp -pP ui/resource/images/display_off_guide.png $(DIBS_COMMON_DIR)/images
+	cp -pP ui/resource/images/tizen_sdk.png $(DIBS_COMMON_DIR)/images
 ifdef CONFIG_DARWIN
 	cp -pP ui/resource/icons/emulator_icon.ico $(DIBS_COMMON_DIR)/icons
 endif
+
+	cp -pPR ui/resource/skins/mobile $(DIBS_SKINS_DIR)
+	cp -pPR ui/resource/skins/wearable $(DIBS_SKINS_DIR)
+	cp -pPR ui/resource/skins/tv $(DIBS_SKINS_DIR)
 endif
 
 # check capabilities of OpenGL, Webcam and proxy
@@ -329,6 +344,12 @@ endif
 ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/tizen-kvm $(DIBS_X86_DIR)/etc
 	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(DIBS_X86_DIR)/etc
+endif
+
+# Enable USB pass-through on Linux
+ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
+	cp -pP ../supplements/SDK/tizen-usb $(DIBS_X86_DIR)/etc
+	cp -pP ../supplements/SDK/45-tizen-usb.rules $(DIBS_X86_DIR)/etc
 endif
 
 # check HW Virtualization on Windows and MAC OS X.

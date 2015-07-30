@@ -53,6 +53,7 @@
 #include "ecs/ecs.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "hw/virtio/maru_virtio_rotary.h"
+#include "ui/input.h"
 
 #ifdef CONFIG_HAX
 #include "target-i386/hax-i386.h"
@@ -175,7 +176,23 @@ void do_mouse_event(int button_type, int event_type,
             guest_x = x;
             guest_y = y;
 
-            virtio_touchscreen_event(x, y, z, event_type);
+            if (x != 0) {
+                qemu_input_queue_rel(NULL, INPUT_AXIS_X, x);
+            }
+            if (y != 0) {
+                qemu_input_queue_rel(NULL, INPUT_AXIS_Y, y);
+            }
+            qemu_input_event_sync();
+
+            break;
+        case PS2_DOWN:
+            qemu_input_queue_btn(NULL, INPUT_BUTTON_LEFT, 1);
+            qemu_input_event_sync();
+
+            break;
+        case PS2_UP:
+            qemu_input_queue_btn(NULL, INPUT_BUTTON_LEFT, 0);
+            qemu_input_event_sync();
 
             break;
         default:

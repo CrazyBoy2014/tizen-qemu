@@ -29,9 +29,11 @@
  */
 
 #include "contextmenu.h"
+#include "resource/maru_strings.h"
 #include "emulator_common.h"
 #include "mainwindow.h"
 #include "uiutil.h"
+#include "uistrings.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
 
@@ -77,6 +79,15 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
 
     for (int i = 0; i < list.count(); i++) {
         item = list.at(i);
+
+        QMap<QString, QString> shortcutMap = item->getShortcutMap();
+        if (!shortcutMap.isEmpty()) {
+            QMap<QString, QString>::iterator iter;
+            for (iter = shortcutMap.begin(); iter != shortcutMap.end(); iter++) {
+                keyboardShortcut->setKeyboardShortcutContextMenu(item,
+                                                        iter.key(), iter.value());
+            }
+        }
 
         switch (item->getType()) {
         case MenuItemType::separator:
@@ -137,15 +148,6 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
         default:
             qWarning("unknown menu item type : %d", item->getType());
         }
-
-        QMap<QString, QString> shortcutMap = item->getShortcutMap();
-        if (!shortcutMap.isEmpty()) {
-            QMap<QString, QString>::iterator iter;
-            for (iter = shortcutMap.begin(); iter != shortcutMap.end(); iter++) {
-                keyboardShortcut->setKeyboardShortcutContextMenu(item,
-                                                        iter.key(), iter.value());
-            }
-        }
     }
 }
 
@@ -171,6 +173,25 @@ void ContextMenu::createAdvancedItem(QMenu *menu, MenuItem *item)
     createItems(advancedMenu, ((AdvancedMenuItem *)item)->getMenuList());
 }
 
+QString ContextMenu::getShortcutKeySeq(QString key)
+{
+    KeyboardShortcut *keyboardShortcut = parent->getKeyboardShortcut();
+    QMap<QString, QString> shortcutMap = keyboardShortcut->getPopupMenuShortcutMap();
+    QMap<QString, QString>::iterator iter;
+    QString keySequence;
+
+    if (!shortcutMap.isEmpty()) {
+        for (iter = shortcutMap.begin(); iter != shortcutMap.end(); iter++) {
+            if (iter.key().startsWith(key)) {
+                keySequence.append(iter.value());
+                break;
+            }
+        }
+    }
+
+    return keySequence;
+}
+
 void ContextMenu::createInfoItem(QMenu *menu, MenuItem *item)
 {
     if (menu == NULL || item == NULL) {
@@ -179,7 +200,8 @@ void ContextMenu::createInfoItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionDetailedInfo = addGeneralAction(menu, QIcon(QPixmap(":/icons/detailed_info.png")),
-        menuName.isEmpty() ? vmName : menuName, SLOT(slotDetailedInfo()));
+        menuName.isEmpty() ? vmName : menuName, SLOT(slotDetailedInfo()),
+        getShortcutKeySeq(DETAILED_INFO_TITLE));
 }
 
 void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
@@ -190,6 +212,7 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionTopMost = menu->addAction(menuName.isEmpty() ? "Always on Top" : menuName);
+    actionTopMost->setShortcut(getShortcutKeySeq(menuName));
     actionTopMost->setCheckable(true);
     connect(actionTopMost, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
 }
@@ -206,6 +229,8 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
         QString menuName = item->getName();
         switchMenu = menu->addMenu(
             QIcon(QPixmap(":/icons/rotate.png")), menuName.isEmpty() ? "Switch" : menuName);
+        QAction *menuAction = switchMenu->menuAction();
+        menuAction->setShortcut(getShortcutKeySeq(menuName));
         switchGroup = new QActionGroup(this);
         switchMapper = new QSignalMapper(this);
         connect(switchMapper, SIGNAL(mapped(int)), this, SLOT(slotSwitch(int)));
@@ -239,6 +264,8 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
         QString menuName = item->getName();
         scaleMenu = menu->addMenu(
             QIcon(QPixmap(":/icons/scale.png")), menuName.isEmpty() ? "Scale" : menuName);
+        QAction *menuAction = scaleMenu->menuAction();
+        menuAction->setShortcut(getShortcutKeySeq(menuName));
         scaleGroup = new QActionGroup(this);
         scaleMapper = new QSignalMapper(this);
         connect(scaleMapper, SIGNAL(mapped(int)), this, SLOT(slotScale(int)));
@@ -280,6 +307,8 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
     if (conFormList.isEmpty() == false) {
         QString menuName = item->getName();
         controllerMenu = menu->addMenu(menuName.isEmpty() ? "Controller" : menuName);
+        QAction *menuAction = controllerMenu->menuAction();
+        menuAction->setShortcut(getShortcutKeySeq(menuName));
         controllerGroup = new QActionGroup(this);
         controllerMapper = new QSignalMapper(this);
         connect(controllerMapper, SIGNAL(mapped(int)), this,
@@ -313,6 +342,8 @@ void ContextMenu::createHostKeyboardItem(QMenu *menu, MenuItem *item)
     QString menuName = item->getName();
     QMenu *keyboardMenu = menu->addMenu(QIcon(QPixmap(":/icons/host_keyboard.png")),
         menuName.isEmpty() ? "Host keyboard" : menuName);
+    QAction *menuAction = keyboardMenu->menuAction();
+    menuAction->setShortcut(getShortcutKeySeq(menuName));
     keyboardGroup = new QActionGroup(this);
 
     QAction *action = keyboardMenu->addAction(KEYBOARD_ON);
@@ -334,7 +365,8 @@ void ContextMenu::createShellItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionShell = addGeneralAction(menu, QIcon(QPixmap(":/icons/shell.png")),
-        menuName.isEmpty() ? "Shell" : menuName, SLOT(slotShell()));
+        menuName.isEmpty() ? "Shell" : menuName, SLOT(slotShell()),
+        getShortcutKeySeq(menuName));
 }
 
 void ContextMenu::createControlPanelItem(QMenu *menu, MenuItem *item)
@@ -345,7 +377,8 @@ void ContextMenu::createControlPanelItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionControlPanel = addGeneralAction(menu, QIcon(QPixmap(":/icons/control_panel.png")),
-        menuName.isEmpty() ? "Control Panel" : menuName, SLOT(slotControlPanel()));
+        menuName.isEmpty() ? "Control Panel" : menuName, SLOT(slotControlPanel()),
+        getShortcutKeySeq(menuName));
 }
 
 void ContextMenu::createScreenShotItem(QMenu *menu, MenuItem *item)
@@ -356,7 +389,8 @@ void ContextMenu::createScreenShotItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionScreenShot = addGeneralAction(menu, QIcon(QPixmap(":/icons/screen_shot.png")),
-        menuName.isEmpty() ? "Screen Shot" : menuName, SLOT(slotRequestScreenshot()));
+        menuName.isEmpty() ? "Screen Shot" : menuName, SLOT(slotRequestScreenshot()),
+        getShortcutKeySeq(menuName));
 }
 
 void ContextMenu::createAboutItem(QMenu *menu, MenuItem *item)
@@ -367,7 +401,8 @@ void ContextMenu::createAboutItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionAbout = addGeneralAction(menu, QIcon(QPixmap(":/icons/about.png")),
-        menuName.isEmpty() ? "About" : menuName, SLOT(slotAbout()));
+        menuName.isEmpty() ? "About" : menuName, SLOT(slotAbout()),
+        getShortcutKeySeq(menuName));
 }
 
 void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
@@ -378,7 +413,8 @@ void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionForceClose = addGeneralAction(menu, QIcon(QPixmap(":/icons/force_close.png")),
-        menuName.isEmpty() ? "Force Close" : menuName, SLOT(slotForceClose()));
+        menuName.isEmpty() ? "Force Close" : menuName, SLOT(slotForceClose()),
+        getShortcutKeySeq(menuName));
 }
 
 void ContextMenu::createCloseItem(QMenu *menu, MenuItem *item)
@@ -389,14 +425,16 @@ void ContextMenu::createCloseItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionClose = addGeneralAction(menu, QIcon(QPixmap(":/icons/close.png")),
-        menuName.isEmpty() ? "Close" : menuName, SLOT(slotClose()));
+        menuName.isEmpty() ? "Close" : menuName, SLOT(slotClose()),
+        getShortcutKeySeq(menuName));
 }
 
 QAction *ContextMenu::addGeneralAction(QMenu *menu,
-    const QIcon &icon, const QString &text, const char *slot)
+    const QIcon &icon, const QString &text, const char *slot, const QString &shortcut)
 {
     QAction *action = menu->addAction(text);
     action->setIcon(icon);
+    action->setShortcut(shortcut);
     connect(action, SIGNAL(triggered()), this, slot);
 
     return action;
@@ -519,7 +557,7 @@ void ContextMenu::slotShell()
 
     if (is_sdbd_initialized == 0) {
         showMsgBox(QMessageBox::Warning,
-            "SDB is not ready.\nPlease wait until the emulator is completely boot up.");
+            SDB_NOT_READY);
         return;
     }
 
@@ -528,7 +566,7 @@ void ContextMenu::slotShell()
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
         showMsgBox(QMessageBox::Warning,
-            "SDB file does not exist in the following path.\n"
+            SDB_NOT_EXIST
             + sdbFileInfo.absoluteFilePath());
         return;
     }
@@ -536,80 +574,6 @@ void ContextMenu::slotShell()
     /* start command in a new process */
     shellOpener->openShell(vmName);
 }
-
-#ifdef CONFIG_WIN32
-#define JAVA_MAX_COMMAND_LENGTH  1024
-#define MY_KEY_WOW64_64KEY       0x0100
-
-typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
-LPFN_ISWOW64PROCESS menu_fnIsWow64Process;
-
-static int menu_is_wow64(void)
-{
-    int result = 0;
-
-    /* IsWow64Process is not available on all supported versions of Windows.
-       Use GetModuleHandle to get a handle to the DLL that contains the function
-       and GetProcAddress to get a pointer to the function if available. */
-
-    menu_fnIsWow64Process = (LPFN_ISWOW64PROCESS) GetProcAddress(
-        GetModuleHandle(TEXT("kernel32")),"IsWow64Process");
-
-    if (NULL != menu_fnIsWow64Process) {
-        if (!menu_fnIsWow64Process(GetCurrentProcess(),&result)) {
-            // handle error
-            //fprintf(stderr, "Cannot find 'IsWow64Process'\n");
-        }
-    }
-    return result;
-}
-
-static bool menu_get_java_path(char** java_path)
-{
-    HKEY hKeyNew;
-    HKEY hKey;
-    //char strJavaRuntimePath[JAVA_MAX_COMMAND_LENGTH] = {0};
-    char strChoosenName[JAVA_MAX_COMMAND_LENGTH] = {0};
-    char strSubKeyName[JAVA_MAX_COMMAND_LENGTH] = {0};
-    char strJavaHome[JAVA_MAX_COMMAND_LENGTH] = {0};
-    int index;
-    DWORD dwSubKeyNameMax = JAVA_MAX_COMMAND_LENGTH;
-    DWORD dwBufLen = JAVA_MAX_COMMAND_LENGTH;
-
-    RegOpenKeyEx(HKEY_LOCAL_MACHINE,
-                "SOFTWARE\\JavaSoft\\Java Runtime Environment",
-                0,
-                KEY_QUERY_VALUE | KEY_ENUMERATE_SUB_KEYS | MY_KEY_WOW64_64KEY,
-                &hKey);
-    RegEnumKeyEx(hKey, 0, (LPSTR)strSubKeyName, &dwSubKeyNameMax,
-                NULL, NULL, NULL, NULL);
-    strcpy(strChoosenName, strSubKeyName);
-
-    index = 1;
-    while (ERROR_SUCCESS ==
-            RegEnumKeyEx(hKey, index, (LPSTR)strSubKeyName, &dwSubKeyNameMax,
-            NULL, NULL, NULL, NULL)) {
-        if (strcmp(strChoosenName, strSubKeyName) < 0) {
-            strcpy(strChoosenName, strSubKeyName);
-        }
-        index++;
-    }
-
-    RegOpenKeyEx(hKey, strChoosenName, 0,
-                KEY_QUERY_VALUE | MY_KEY_WOW64_64KEY, &hKeyNew);
-    RegQueryValueEx(hKeyNew, "JavaHome", NULL,
-                    NULL, (LPBYTE)strJavaHome, &dwBufLen);
-    RegCloseKey(hKey);
-
-    if (strJavaHome[0] != '\0') {
-        sprintf(*java_path, "%s\\bin\\javaw.exe", strJavaHome);
-    } else {
-        return false;
-    }
-
-    return true;
-}
-#endif
 
 void ContextMenu::slotControlPanel()
 {
@@ -628,7 +592,7 @@ void ContextMenu::slotControlPanel()
     QFileInfo ecpFileInfo(ecpPath);
     if (!ecpFileInfo.exists()) {
         showMsgBox(QMessageBox::Warning,
-            "Control Panel file does not exist in the following path.\n"
+            CONTROLPANEL_NOT_EXIST
             + ecpFileInfo.absoluteFilePath());
         return;
     }
@@ -639,13 +603,13 @@ void ContextMenu::slotControlPanel()
     char* path = (char*)malloc(JAVA_MAX_COMMAND_LENGTH);
     memset(path, 0, sizeof(char) * JAVA_MAX_COMMAND_LENGTH);
 
-    if (menu_is_wow64()) {
+    if (is_wow64()) {
         arguments << "-d64";
 
-        if (menu_get_java_path(&path)) {
+        if (get_java_path(&path)) {
             command = QString::fromLocal8Bit(path);
         } else {
-            showMsgBox(QMessageBox::Warning, "Failed to get java path.");
+            showMsgBox(QMessageBox::Warning, FAILED_TO_GET_JAVA_PATH);
             free(path);
             return;
         }
@@ -683,7 +647,7 @@ void ContextMenu::slotControlPanel()
     try {
         QProcess::startDetached(command, arguments);
     } catch (QString &error) {
-        showMsgBox(QMessageBox::Warning, "Failed to open Control Panel : " + error);
+        showMsgBox(QMessageBox::Warning, FAILED_TO_OPEN_CONTROLPANEL + error);
         return;
     }
 }
@@ -738,8 +702,7 @@ void ContextMenu::slotForceClose()
     qDebug("force close");
 
     QMessageBox *msgBox = showMsgBox(QMessageBox::Question,
-        "If you force stop an emulator, it may cause some problems.\n"
-        "Are you sure you want to continue?",
+        FORCE_CLOSE_POPUP,
         QMessageBox::Cancel | QMessageBox::Ok, QMessageBox::Cancel);
 
     connect(msgBox, SIGNAL(buttonClicked(QAbstractButton *)),

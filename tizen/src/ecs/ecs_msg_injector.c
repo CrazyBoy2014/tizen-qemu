@@ -456,7 +456,7 @@ static bool push_package(const char* data)
 
     ret = sprintf(cmd, "%s%s -s emulator-%d push %s%s%s%s%s /opt/usr/apps/tmp/sdk_tools/%s 2>&1",
             bin_dir, sdb_path, get_device_serial_number(),
-            bin_dir, platform_path, get_emul_profile(), addon_path, addon,
+            bin_dir, platform_path, get_profile_name(), addon_path, addon,
             addon);
     if (ret < 0) {
         LOG_SEVERE("SDB push command is wrong: %s\n", cmd);
@@ -515,9 +515,9 @@ static void show_error_popup(char* data)
     char* addon = strtok(data, token);
 
     memset(fail_msg, 0, sizeof(fail_msg));
-    strcpy(fail_msg, "Extra package installation is failed.\n");
+    strcpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1);
     strcat(fail_msg, addon);
-    strcat(fail_msg, " must be installed MANUALLY!");
+    strcat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2);
 
     start_simple_client(fail_msg);
 }

@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# $1 : bus
+# $2 : device
+
+logfile=/var/log/tizen-usb.log
+
+# Argument count check
+if test $# -ne 2
+then
+	echo "Invalid argument count : $#" > $logfile
+	exit 1
+fi
+
+# Empty string check
+if test -z $1 || test -z $2
+then
+	echo "Invalid value. bus = $1, device = $2" > $logfile
+	exit 1
+fi
+
+CURRENT_LOGGED_IN_USERS=`who | cut -d' ' -f1 | uniq`
+
+for user in $CURRENT_LOGGED_IN_USERS
+do
+	setfacl -m u:$user:rw /dev/bus/usb/$1/$2
+done
