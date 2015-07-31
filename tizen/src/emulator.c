@@ -221,8 +221,7 @@ void prepare_maru_after_device_init(void)
     set_qemu_input_mode();
     maru_device_hotplug_init();
     start_ecs();
-    start_sdb_noti_server(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
-    sdb_setup();
+    sdb_setup(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
 
     // only for intent logging of essential information
     get_vm_name();
