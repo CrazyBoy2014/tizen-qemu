@@ -4004,10 +4004,6 @@ int main(int argc, char **argv, char **envp)
         exit(1);
     }
 
-#ifdef CONFIG_MARU
-    maru_display_early_init(display_type);
-#endif
-
     current_machine = MACHINE(object_new(object_class_get_name(
                           OBJECT_CLASS(machine_class))));
     object_property_add_child(object_get_root(), "machine",
@@ -4225,6 +4221,13 @@ int main(int argc, char **argv, char **envp)
 #if defined(CONFIG_GTK)
     if (display_type == DT_GTK) {
         early_gtk_display_init();
+    }
+#endif
+
+#ifdef CONFIG_MARU
+    if (display_type == DT_MARU_QT_ONSCREEN ||
+            display_type == DT_MARU_QT_OFFSCREEN) {
+        maru_display_early_init(display_type);
     }
 #endif
 
