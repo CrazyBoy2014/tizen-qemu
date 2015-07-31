@@ -211,7 +211,8 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     }
 
     QString menuName = item->getName();
-    actionTopMost = menu->addAction(menuName.isEmpty() ? "Always on Top" : menuName);
+    actionTopMost = menu->addAction(
+        menuName.isEmpty() ? MENU_ONTOP_ITEM_TEXT : menuName);
     actionTopMost->setShortcut(getShortcutKeySeq(menuName));
     actionTopMost->setCheckable(true);
     connect(actionTopMost, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
@@ -227,8 +228,9 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
 
     if (mainFormList.isEmpty() == false) {
         QString menuName = item->getName();
-        switchMenu = menu->addMenu(
-            QIcon(QPixmap(":/icons/rotate.png")), menuName.isEmpty() ? "Switch" : menuName);
+        switchMenu = menu->addMenu(QIcon(QPixmap(":/icons/rotate.png")),
+            menuName.isEmpty() ? MENU_SWITCH_ITEM_TEXT : menuName);
+
         QAction *menuAction = switchMenu->menuAction();
         menuAction->setShortcut(getShortcutKeySeq(menuName));
         switchGroup = new QActionGroup(this);
@@ -262,8 +264,9 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
 
     if (factorMap.isEmpty() == false) {
         QString menuName = item->getName();
-        scaleMenu = menu->addMenu(
-            QIcon(QPixmap(":/icons/scale.png")), menuName.isEmpty() ? "Scale" : menuName);
+        scaleMenu = menu->addMenu(QIcon(QPixmap(":/icons/scale.png")),
+            menuName.isEmpty() ? MENU_SCALE_ITEM_TEXT : menuName);
+
         QAction *menuAction = scaleMenu->menuAction();
         menuAction->setShortcut(getShortcutKeySeq(menuName));
         scaleGroup = new QActionGroup(this);
@@ -306,7 +309,9 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
 
     if (conFormList.isEmpty() == false) {
         QString menuName = item->getName();
-        controllerMenu = menu->addMenu(menuName.isEmpty() ? "Controller" : menuName);
+        controllerMenu = menu->addMenu(
+            menuName.isEmpty() ? MENU_CONTROLLER_ITEM_TEXT : menuName);
+
         QAction *menuAction = controllerMenu->menuAction();
         menuAction->setShortcut(getShortcutKeySeq(menuName));
         controllerGroup = new QActionGroup(this);
@@ -341,17 +346,17 @@ void ContextMenu::createHostKeyboardItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     QMenu *keyboardMenu = menu->addMenu(QIcon(QPixmap(":/icons/host_keyboard.png")),
-        menuName.isEmpty() ? "Host keyboard" : menuName);
+        menuName.isEmpty() ? MENU_HOSTKBD_ITEM_TEXT : menuName);
     QAction *menuAction = keyboardMenu->menuAction();
     menuAction->setShortcut(getShortcutKeySeq(menuName));
     keyboardGroup = new QActionGroup(this);
 
-    QAction *action = keyboardMenu->addAction(KEYBOARD_ON);
+    QAction *action = keyboardMenu->addAction(MENU_ON_ITEM_TEXT);
     action->setActionGroup(keyboardGroup);
     action->setCheckable(true);
     connect(action, SIGNAL(toggled(bool)), this, SLOT(slotHostKeyboard(bool)));
 
-    action = keyboardMenu->addAction(KEYBOARD_OFF);
+    action = keyboardMenu->addAction(MENU_OFF_ITEM_TEXT);
     action->setActionGroup(keyboardGroup);
     action->setCheckable(true);
     action->setChecked(true);
@@ -365,7 +370,7 @@ void ContextMenu::createShellItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionShell = addGeneralAction(menu, QIcon(QPixmap(":/icons/shell.png")),
-        menuName.isEmpty() ? "Shell" : menuName, SLOT(slotShell()),
+        menuName.isEmpty() ? MENU_SHELL_ITEM_TEXT : menuName, SLOT(slotShell()),
         getShortcutKeySeq(menuName));
 }
 
@@ -376,8 +381,10 @@ void ContextMenu::createControlPanelItem(QMenu *menu, MenuItem *item)
     }
 
     QString menuName = item->getName();
-    actionControlPanel = addGeneralAction(menu, QIcon(QPixmap(":/icons/control_panel.png")),
-        menuName.isEmpty() ? "Control Panel" : menuName, SLOT(slotControlPanel()),
+    actionControlPanel = addGeneralAction(
+        menu, QIcon(QPixmap(":/icons/control_panel.png")),
+        menuName.isEmpty() ? MENU_ECP_ITEM_TEXT : menuName,
+        SLOT(slotControlPanel()),
         getShortcutKeySeq(menuName));
 }
 
@@ -388,8 +395,10 @@ void ContextMenu::createScreenShotItem(QMenu *menu, MenuItem *item)
     }
 
     QString menuName = item->getName();
-    actionScreenShot = addGeneralAction(menu, QIcon(QPixmap(":/icons/screen_shot.png")),
-        menuName.isEmpty() ? "Screen Shot" : menuName, SLOT(slotRequestScreenshot()),
+    actionScreenShot = addGeneralAction(
+        menu, QIcon(QPixmap(":/icons/screen_shot.png")),
+        menuName.isEmpty() ? MENU_SCREENSHOT_ITEM_TEXT : menuName,
+        SLOT(slotRequestScreenshot()),
         getShortcutKeySeq(menuName));
 }
 
@@ -401,7 +410,7 @@ void ContextMenu::createAboutItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionAbout = addGeneralAction(menu, QIcon(QPixmap(":/icons/about.png")),
-        menuName.isEmpty() ? "About" : menuName, SLOT(slotAbout()),
+        menuName.isEmpty() ? MENU_ABOUT_ITEM_TEXT : menuName, SLOT(slotAbout()),
         getShortcutKeySeq(menuName));
 }
 
@@ -412,8 +421,10 @@ void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
     }
 
     QString menuName = item->getName();
-    actionForceClose = addGeneralAction(menu, QIcon(QPixmap(":/icons/force_close.png")),
-        menuName.isEmpty() ? "Force Close" : menuName, SLOT(slotForceClose()),
+    actionForceClose = addGeneralAction(
+        menu, QIcon(QPixmap(":/icons/force_close.png")),
+        menuName.isEmpty() ? MENU_FORCECLOSE_ITEM_TEXT : menuName,
+        SLOT(slotForceClose()),
         getShortcutKeySeq(menuName));
 }
 
@@ -425,7 +436,7 @@ void ContextMenu::createCloseItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionClose = addGeneralAction(menu, QIcon(QPixmap(":/icons/close.png")),
-        menuName.isEmpty() ? "Close" : menuName, SLOT(slotClose()),
+        menuName.isEmpty() ? MENU_CLOSE_ITEM_TEXT : menuName, SLOT(slotClose()),
         getShortcutKeySeq(menuName));
 }
 

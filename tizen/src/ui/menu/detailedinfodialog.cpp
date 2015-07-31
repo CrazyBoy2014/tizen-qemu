@@ -289,9 +289,10 @@ void DetailedInfoDialog::slotDoubleClicked(int nRow, int nCol)
         QDesktopServices::openUrl(QUrl("file:///" + item->text(), QUrl::TolerantMode));
     } else if (QFileInfo(item->text()).isFile() == true) {
         /* path name is a file name */
-        QDesktopServices::openUrl(QUrl("file:///" + QFileInfo(item->text()).absolutePath(), QUrl::TolerantMode));
+        QDesktopServices::openUrl(QUrl(
+            "file:///" + QFileInfo(item->text()).absolutePath(), QUrl::TolerantMode));
     } else {
-        qDebug("wrong path name");
+        qWarning("wrong path name");
     }
 
     return;

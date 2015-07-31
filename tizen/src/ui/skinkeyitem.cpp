@@ -33,7 +33,7 @@
 
 SkinKeyItem::SkinKeyItem(SkinBezelItem *parent,
     HardwareKey *hwKey, QImage pressedImg, HoverType *hover) :
-    QGraphicsRectItem(hwKey->region, (QGraphicsItem *)parent)
+    QGraphicsRectItem(hwKey->getRegion(), (QGraphicsItem *)parent)
 {
     this->bezelParent = parent;
     this->pressedImg = pressedImg;
@@ -54,7 +54,7 @@ SkinKeyItem::SkinKeyItem(SkinBezelItem *parent,
     connect(longPressTimer, SIGNAL(timeout()), this, SLOT(longPressHook()));
 
     setToolTip("<span style=background-color:white><font color=black>"
-        + hwKey->tooltip + "</font></span>");
+        + hwKey->getTooltip() + "</font></span>");
 
     setAcceptHoverEvents(true);
 }
@@ -72,7 +72,7 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 
     const int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
 
-    qDebug() << hwKey->name << "key pressed:" << keycode;
+    qDebug() << hwKey->getName() << "key pressed:" << keycode;
     do_hw_key_event(KEY_PRESSED, keycode);
 
     hoverPen.setColor(Qt::transparent);
@@ -90,18 +90,18 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
         if (longPressTimer->remainingTime() <= 0) {
             /* long press */
             keycode = hwKey->getKeycodeType()->getLongPressKeycode();
-            qDebug() << hwKey->name << "key long pressed:" << keycode;
+            qDebug() << hwKey->getName() << "key long pressed:" << keycode;
         } else {
             /* short press */
             longPressTimer->stop();
 
-           qDebug() << hwKey->name << "key short pressed:" << keycode;
+           qDebug() << hwKey->getName() << "key short pressed:" << keycode;
         }
 
         do_hw_key_event(KEY_PRESSED, keycode);
     }
 
-    qDebug() << hwKey->name << "key released:" << keycode;
+    qDebug() << hwKey->getName() << "key released:" << keycode;
     do_hw_key_event(KEY_RELEASED, keycode);
 
     update();

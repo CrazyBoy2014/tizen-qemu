@@ -63,7 +63,7 @@ void SkinView::createItems(MainForm *form)
         hwKey = keyList.at(i);
         if (hwKey != NULL) {
             new SkinKeyItem(bezelItem, hwKey,
-                form->skinImg[MainForm::pressed].copy(hwKey->region),
+                form->skinImg[MainForm::pressed].copy(hwKey->getRegion()),
                 form->getHoverType());
         }
     }

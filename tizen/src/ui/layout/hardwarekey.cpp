@@ -43,6 +43,11 @@ HardwareKey::HardwareKey(QString name, KeycodeType *keycodeType,
     }
 }
 
+QString HardwareKey::getName()
+{
+    return name;
+}
+
 KeycodeType *HardwareKey::getKeycodeType()
 {
     return keycodeType;
@@ -51,6 +56,21 @@ KeycodeType *HardwareKey::getKeycodeType()
 bool HardwareKey::hasLongPressKeycode()
 {
     return (keycodeType->getLongPressKeycode() > 0);
+}
+
+QRect HardwareKey::getRegion()
+{
+    return region;
+}
+
+QString HardwareKey::getTooltip()
+{
+    return tooltip;
+}
+
+QString HardwareKey::getKeySequence()
+{
+    return keySequence;
 }
 
 HardwareKey::~HardwareKey()

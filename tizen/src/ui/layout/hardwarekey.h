@@ -41,16 +41,19 @@ public:
         QRect region, QString tooltip, QString keySequence);
     ~HardwareKey();
 
+    QString getName();
     KeycodeType *getKeycodeType();
     bool hasLongPressKeycode();
+    QRect getRegion();
+    QString getTooltip();
+    QString getKeySequence();
 
+private:
     QString name;
+    KeycodeType *keycodeType;
     QRect region;
     QString tooltip;
     QString keySequence;
-
-private:
-    KeycodeType *keycodeType;
 };
 
 #endif // HARDWAREKEY_H
