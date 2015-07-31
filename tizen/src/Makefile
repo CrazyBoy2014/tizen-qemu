@@ -60,9 +60,9 @@ $(CHECK_NET_OBJS): %.o: %.c
 
 # DIBS classpath for emulator-skin.jar
 ifdef CONFIG_WIN32
-DIBS_SWT_DIR=-Dclasspath.dibs=$(MSYS_ROOTDIR)/platforms/tizen-2.4/common/emulator/bin
+DIBS_SWT_DIR=-Dclasspath.dibs=${MSYS_ROOTDIR}/swt/4.332
 else
-DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)/platforms/tizen-2.4/common/emulator/bin
+DIBS_SWT_DIR=-Dclasspath.dibs=${ROOTDIR}/swt/4.332
 endif
 
 # Building check-gl
