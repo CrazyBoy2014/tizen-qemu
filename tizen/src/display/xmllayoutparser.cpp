@@ -30,6 +30,7 @@
 #include "xmllayoutparser.h"
 #include "xmllayoutkeyword.h"
 #include "skinpainter.h"
+#include "layout/keycodetype.h"
 #include "controller/generalpurposecon.h"
 
 /* Qt Qlayout has a minimum size */
@@ -158,10 +159,22 @@ DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
     return new DisplayType(displayRect, angle, maskImage);
 }
 
+KeycodeType *XmlLayoutParser::parseKeycode(QXmlStreamReader &xml)
+{
+    int longPress = -1, shortPress = 0;
+
+    /* attribute */
+    longPress = xml.attributes().value(KEYCODE_LONGPRESS_ATTR_KEYWORD).toString().toInt();
+
+    shortPress = xml.readElementText().toInt();
+
+    return new KeycodeType(shortPress, longPress);
+}
+
 HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
 {
     QRect keyRegion;
-    int keycode = 0;
+    KeycodeType *keycodeType = NULL;
     QString keyTooptip;
     QString keySequence;
 
@@ -179,7 +192,7 @@ HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
                 keyRegion = parseRegion(xml);
             } else if (xml.name() == KEYCODE_KEYWORD) {
                 /* keycode */
-                keycode = xml.readElementText().toInt();
+                keycodeType = parseKeycode(xml);
             } else if (xml.name() == TOOLTIP_KEYWORD) {
                 /* tooltip */
                 keyTooptip = xml.readElementText();
@@ -192,7 +205,7 @@ HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
         token = xml.readNext();
     }
 
-    return new HardwareKey(keyName, keycode, keyRegion, keyTooptip, keySequence);
+    return new HardwareKey(keyName, keycodeType, keyRegion, keyTooptip, keySequence);
 }
 
 int XmlLayoutParser::parseKeyList(

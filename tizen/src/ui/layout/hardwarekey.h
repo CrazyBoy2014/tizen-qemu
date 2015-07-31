@@ -32,17 +32,25 @@
 
 #include <QWidget>
 
+#include "layout/keycodetype.h"
+
 class HardwareKey
 {
 public:
-    HardwareKey(QString name, int keycode, QRect region, QString tooltip, QString keySequence);
+    HardwareKey(QString name, KeycodeType *keycodeType,
+        QRect region, QString tooltip, QString keySequence);
     ~HardwareKey();
 
+    KeycodeType *getKeycodeType();
+    bool hasLongPressKeycode();
+
     QString name;
-    int keycode;
     QRect region;
     QString tooltip;
     QString keySequence;
+
+private:
+    KeycodeType *keycodeType;
 };
 
 #endif // HARDWAREKEY_H

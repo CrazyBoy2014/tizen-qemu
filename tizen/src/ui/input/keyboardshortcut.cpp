@@ -411,7 +411,8 @@ int KeyboardShortcut::getHwKeyCode(QString item)
 
     for (index = 0; index < hwKeyList.count(); index++) {
         if (hwKeyList.at(index)->name.compare(item) == 0) {
-            keyCode = hwKeyList.at(index)->keycode;
+            keyCode = hwKeyList.at(index)->
+                getKeycodeType()->getShortPressKeycode();
             break;
         }
     }
@@ -419,7 +420,8 @@ int KeyboardShortcut::getHwKeyCode(QString item)
     if (index == hwKeyList.count()) {
         for (index = 0; index < controllerKeyList.count(); index++) {
             if (controllerKeyList.at(index)->name.compare(item) == 0) {
-                keyCode = controllerKeyList.at(index)->keycode;
+                keyCode = controllerKeyList.at(index)->
+                    getKeycodeType()->getShortPressKeycode();
                 break;
             }
         }

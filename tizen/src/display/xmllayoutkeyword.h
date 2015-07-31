@@ -40,6 +40,7 @@
 #define REGION_TOP_ATTR_KEYWORD "top"
 #define REGION_WIDTH_ATTR_KEYWORD "width"
 #define REGION_HEIGHT_ATTR_KEYWORD "height"
+#define KEYCODE_LONGPRESS_ATTR_KEYWORD "longPress"
 
 #define EMULATOR_UI_KEYWORD "EmulatorUI"
 #define CONTROLLER_UI_KEYWORD "ControllerUI"

@@ -43,8 +43,6 @@ extern "C" {
 #include "emul_state.h"
 }
 
-#define LONGPRESS_KEYCODE (-999)
-
 class SkinKeyItem : public QObject, public QGraphicsRectItem
 {
     Q_OBJECT
