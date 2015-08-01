@@ -89,7 +89,7 @@ char **_skin_argv;
 extern int _qemu_argc;
 extern char **_qemu_argv;
 
-static void print_system_info(void)
+static void print_system_info_legacy(void)
 {
 #define DIV 1024
 
@@ -294,7 +294,7 @@ int legacy_emulator_main(int argc, char * argv[], char **envp)
     extract_qemu_info(_qemu_argc, _qemu_argv);
 
     INFO("Emulator start !!!\n");
-    atexit(maru_atexit);
+    atexit(handle_error_at_exit);
     emulator_add_exit_notifier(&emulator_exit);
 
     extract_skin_info(_skin_argc, _skin_argv);
@@ -302,7 +302,7 @@ int legacy_emulator_main(int argc, char * argv[], char **envp)
     /* Redirect stdout and stderr after debug_ch is initialized. */
     redir_output();
 
-    print_system_info();
+    print_system_info_legacy();
 
     INFO("Prepare running...\n");
     INFO("drive_image_flle: %s\n", get_drive_image_file());

@@ -38,7 +38,7 @@ enum command {
     DETACH_HDS,
 };
 
-void maru_device_hotplug_init(void);
+void init_device_hotplug(void);
 
 void do_hotplug(int command, void *opaque, size_t size);
 

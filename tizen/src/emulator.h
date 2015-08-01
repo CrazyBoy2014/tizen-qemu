@@ -44,8 +44,11 @@
 
 const char *prepare_maru(const gchar * const kernel_cmdline);
 void prepare_maru_after_device_init(void);
-void start_skin(void);
-
+void print_system_info(void);
 void emulator_add_exit_notifier(Notifier *notify);
+
+#if defined(CONFIG_JAVA_UI)
+void start_skin(void);
+#endif
 
 #endif /* __EMULATOR_H__ */

@@ -28,24 +28,26 @@
  *
  */
 
-#include "qemu-common.h"
-#include "emulator_common.h"
-#include "maru_err_table.h"
-#include "debug_ch.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <glib.h>
-
 #ifdef CONFIG_WIN32
 #include <windows.h>
 #else
 #include <execinfo.h>
 #endif
 
+#include "qemu-common.h"
+
+#include "emulator_common.h"
+#include "emulator.h"
+#include "maru_err_table.h"
+
+#include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, backtrace);
+
 /* This table must match the enum definition */
 static char _maru_string_table[][JAVA_MAX_COMMAND_LENGTH] = {
     /* 0 */ "",
@@ -132,19 +134,6 @@ void maru_register_exit_msg(int maru_exit_index, char const *format, ...)
         maru_exit_status, maru_exit_msg);
 }
 
-void maru_atexit(void)
-{
-
-    if (maru_exit_status != MARU_EXIT_NORMAL || maru_exit_msg) {
-        start_simple_client(maru_exit_msg);
-    }
-    g_free(maru_exit_msg);
-
-    INFO("normal exit called\n");
-    // dump backtrace log no matter what
-    maru_dump_backtrace(NULL, 0);
-}
-
 /* Print 'backtrace' */
 #ifdef _WIN32
 struct frame_layout {
@@ -180,7 +169,7 @@ static HMODULE aqua_get_module_handle(DWORD dwAddress)
 }
 #endif
 
-void maru_dump_backtrace(void *ptr, int depth)
+static void dump_backtrace(void *ptr, int depth)
 {
 #ifdef _WIN32
     int nCount;
@@ -258,9 +247,27 @@ void maru_dump_backtrace(void *ptr, int depth)
 #endif
 }
 
+void handle_error_at_exit(void)
+{
+
+    if (maru_exit_status != MARU_EXIT_NORMAL || maru_exit_msg) {
+        start_simple_client(maru_exit_msg);
+    }
+    g_free(maru_exit_msg);
+
+    // dump backtrace log no matter what
+    INFO("This is not a error.\n");
+    INFO("Stack backtrace for tracing...\n");
+    dump_backtrace(NULL, 0);
+}
+
 #ifdef CONFIG_WIN32
 static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExceptionInfo){
     char module_buf[1024];
+
+    // print system information again
+    print_system_info();
+
     DWORD dwException = pExceptionInfo->ExceptionRecord->ExceptionCode;
     ERR("%d\n ", (int)dwException);
 
@@ -285,7 +292,7 @@ static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExcepti
        );
 
     pContext = pExceptionInfo->ContextRecord;
-    maru_dump_backtrace(pContext, 0);
+    dump_backtrace(pContext, 0);
     _exit(0);
     //return EXCEPTION_CONTINUE_SEARCH;
 }
@@ -294,9 +301,12 @@ static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExcepti
 #ifdef CONFIG_LINUX
 void maru_sighandler(int sig)
 {
+    // print system information again
+    print_system_info();
+
     pthread_spin_lock(&siglock);
     ERR("Got signal %d\n", sig);
-    maru_dump_backtrace(NULL, 0);
+    dump_backtrace(NULL, 0);
     pthread_spin_unlock(&siglock);
     _exit(0);
 }
@@ -304,11 +314,11 @@ void maru_sighandler(int sig)
 
 
 #ifndef CONFIG_DARWIN
-void maru_register_exception_handler(void)
+void register_exception_handler(void)
 {
-#ifdef CONFIG_WIN32
+ #ifdef CONFIG_WIN32
     prevExceptionFilter = SetUnhandledExceptionFilter(maru_unhandled_exception_filter);
-#else // LINUX
+ #else // LINUX
     void *trace[1];
     struct sigaction sa;
 
@@ -327,6 +337,11 @@ void maru_register_exception_handler(void)
     // main thread only
     sigaction(SIGTERM, &sa, NULL);
     sigaction(SIGINT, &sa, NULL);
-#endif
+ #endif
+}
+#else // CONFIG_DARWIN
+void register_exception_handler(void)
+{
+    // TODO: Exception handling on darwin
 }
 #endif

@@ -50,9 +50,7 @@ enum {
 
 char *get_canonical_path(char const *const path);
 void maru_register_exit_msg(int maru_exit_status, char const *format, ...);
-void maru_atexit(void);
+void register_exception_handler(void);
+void handle_error_at_exit(void);
 
-void maru_dump_backtrace(void *ptr, int depth);
-
-void maru_register_exception_handler(void);
 #endif /* __EMUL_ERR_TABLE_H__ */

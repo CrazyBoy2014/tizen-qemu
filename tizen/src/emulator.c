@@ -121,13 +121,19 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
 
     LOG_INFO("Exit emulator...\n");
 
-    maru_atexit();
+    handle_error_at_exit();
 }
 
 static Notifier emulator_exit = { .notify = emulator_notify_exit };
 
-static void print_system_info(void)
+void print_system_info(void)
 {
+    static bool is_printed = false;
+
+    if (is_printed) {
+        return;
+    }
+
     LOG_INFO("* Board name : %s\n", build_version);
     LOG_INFO("* Package %s\n", pkginfo_version);
     LOG_INFO("* Package %s\n", pkginfo_maintainer);
@@ -158,6 +164,8 @@ static void print_system_info(void)
 #endif
 
     print_system_info_os();
+
+    is_printed = true;
 }
 
 static void set_qemu_input_mode(void)
@@ -201,11 +209,15 @@ static void print_options_info(void)
 const char *prepare_maru(const char * const kernel_cmdline)
 {
     emulator_add_exit_notifier(&emulator_exit);
-    socket_init();
     print_system_info();
-    set_base_port();
 
-    // assemble new kernel cmdline
+    // We should call socket_init() here since this function called
+    // before calling socket_init() in "vl.c".
+    // It is safe to call socket_init() multiple times.
+    socket_init();
+    init_vm_base_port();
+
+    // Assemble new kernel cmdline
     maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
             "vm_resolution=%dx%d", kernel_cmdline, get_emul_vm_base_port(),
             get_emul_resolution_width(), get_emul_resolution_height());
@@ -219,11 +231,11 @@ void prepare_maru_after_device_init(void)
 {
     make_vm_lock_os();
     set_qemu_input_mode();
-    maru_device_hotplug_init();
+    init_device_hotplug();
     start_ecs();
-    sdb_setup(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
+    init_sdb(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
 
-    // only for intent logging of essential information
+    // Only for intent logging of essential information
     get_vm_name();
     get_vm_data_path();
 }
@@ -337,7 +349,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
         if (!assemble_emulator_args(&_qemu_argc, _qemu_argv)) {
             return -1;
         }
-#if defined(CONFIG_JAVA_UI)
+ #if defined(CONFIG_JAVA_UI)
         // java skin is deprecated, it is used for only debugging...
         _skin_argv[_skin_argc++] =
             g_strdup_printf("skin.path=%s", get_emul_skin_path());
@@ -346,7 +358,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
         _skin_argv[_skin_argc++] =
             g_strdup_printf("vm.path=%s/%s",
                     get_variable("vms_path"), get_variable("vm_name"));
-#endif
+ #endif
 #endif
     }
 
@@ -366,44 +378,16 @@ static int emulator_main(int argc, char *argv[], char **envp)
     return 0;
 }
 
-#if defined(CONFIG_DARWIN) && !defined(CONFIG_QT)
-int g_argc;
-
-static void* main_thread(void* args)
-{
-    char** argv;
-    int argc = g_argc;
-    argv = (char**) args;
-
-    emulator_main(argc, argv, NULL);
-
-    thread_running = 0;
-    pthread_exit(NULL);
-}
-
-int main(int argc, char *argv[])
-{
-    char** args;
-    QemuThread main_thread_id;
-    g_argc = argc;
-    args = argv;
-    qemu_thread_create(&main_thread_id, "main_thread", main_thread, (void *)args, QEMU_THREAD_DETACHED);
-    ns_event_loop(&thread_running);
-
-    return 0;
-}
-#elif defined (CONFIG_LINUX)
+#if defined (CONFIG_LINUX)
 int main(int argc, char *argv[], char **envp)
 {
-    maru_register_exception_handler();
+    register_exception_handler();
     return emulator_main(argc, argv, envp);
 }
-#else // WIN32
+#else
 int main(int argc, char *argv[])
 {
- #ifndef CONFIG_DARWIN
-    maru_register_exception_handler();
- #endif
+    register_exception_handler();
     return emulator_main(argc, argv, NULL);
 }
 #endif
