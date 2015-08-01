@@ -132,7 +132,6 @@ int qemu_main(int argc, char **argv, char **envp);
 
 #ifdef CONFIG_MARU
 #include "tizen/src/emulator.h"
-#include "tizen/src/util/maru_err_table.h"
 #include "tizen/src/emul_state.h"
 #include "tizen/src/display/maru_display.h"
 #include "tizen/src/skin/maruskin_operation.h"
@@ -2223,9 +2222,8 @@ static DisplayType select_display(const char *p)
             display = DT_MARU_QT_ONSCREEN;
         }
 # else
-        fprintf(stderr, "maru_qt is disabled\n");
+        error_report("maru_qt is disabled.\n");
 
-        maru_register_exit_msg(MARU_EXIT_UNKNOWN, "maru_qt is disabled");
         exit(1);
 # endif
 #endif /* CONFIG_MARU */
@@ -2697,9 +2695,6 @@ static const QEMUOption *lookup_opt(int argc, char **argv,
     for(;;) {
         if (!popt->name) {
             error_report("invalid option");
-#ifdef CONFIG_MARU
-            maru_register_exit_msg(MARU_EXIT_UNKNOWN, "invalid option.");
-#endif
             exit(1);
         }
         if (!strcmp(popt->name, r + 1))
@@ -2709,9 +2704,6 @@ static const QEMUOption *lookup_opt(int argc, char **argv,
     if (popt->flags & HAS_ARG) {
         if (optind >= argc) {
             error_report("requires an argument");
-#ifdef CONFIG_MARU
-            maru_register_exit_msg(MARU_EXIT_UNKNOWN, "requires an argument.");
-#endif
             exit(1);
         }
         optarg = argv[optind++];

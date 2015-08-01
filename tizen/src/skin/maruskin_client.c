@@ -45,7 +45,7 @@
 
 #ifdef CONFIG_WIN32
 #include <windows.h>
-#include "util/maru_err_table.h"
+#include "qemu/error-report.h"
 #endif
 
 MULTI_DEBUG_CHANNEL(qemu, skinclient);
@@ -279,8 +279,8 @@ static void *run_skin_client(void *arg)
                           &pi))
         {
             ERR("Unable to generate process! error %u\n", GetLastError());
-            maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-                "CreateProcess function failed. Unable to generate process.");
+            error_report("CreateProcess function failed. "
+                    "Unable to generate process.");
             exit(1);
         }
 

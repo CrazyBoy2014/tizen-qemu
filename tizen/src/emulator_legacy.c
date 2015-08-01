@@ -41,7 +41,7 @@
 #include "emul_state.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
 #include "util/check_gl.h"
-#include "util/maru_err_table.h"
+#include "util/error_handler.h"
 #include "display/maru_display.h"
 #include "util/osutil.h"
 #include "util/sdb.h"
@@ -294,7 +294,6 @@ int legacy_emulator_main(int argc, char * argv[], char **envp)
     extract_qemu_info(_qemu_argc, _qemu_argv);
 
     INFO("Emulator start !!!\n");
-    atexit(handle_error_at_exit);
     emulator_add_exit_notifier(&emulator_exit);
 
     extract_skin_info(_skin_argc, _skin_argv);

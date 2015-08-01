@@ -63,9 +63,6 @@
 #include "qapi/visitor.h"
 #include "qapi-visit.h"
 
-#ifdef CONFIG_MARU
-#include "tizen/src/util/maru_err_table.h"
-#endif
 /* debug PC/ISA interrupts */
 //#define DEBUG_IRQ
 
@@ -756,15 +753,13 @@ static void load_linux(FWCfgState *fw_cfg,
     if (!f || !(kernel_size = get_file_size(f)) ||
         fread(header, 1, MIN(ARRAY_SIZE(header), kernel_size), f) !=
         MIN(ARRAY_SIZE(header), kernel_size)) {
-        fprintf(stderr, "qemu: could not load kernel '%s': %s\n",
+// CONFIG_MARU MODIFICATION
+//      fprintf(stderr, "qemu: could not load kernel '%s': %s\n",
+//              kernel_filename, strerror(errno));
+        error_report("qemu: could not load kernel '%s': %s\n",
                 kernel_filename, strerror(errno));
 
-#ifdef CONFIG_MARU
-        char *path = get_canonical_path(kernel_filename);
-        maru_register_exit_msg(MARU_EXIT_KERNEL_FILE_EXCEPTION, path);
-
         g_free(path);
-#endif
         exit(1);
     }
 

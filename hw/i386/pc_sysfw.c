@@ -34,10 +34,6 @@
 #include "hw/block/flash.h"
 #include "sysemu/kvm.h"
 
-#ifdef CONFIG_MARU
-#include "tizen/src/util/maru_err_table.h"
-#endif
-
 #define BIOS_FILENAME "bios.bin"
 
 typedef struct PcSysFwDevice {
@@ -205,10 +201,9 @@ static void old_pc_system_rom_init(MemoryRegion *rom_memory, bool isapc_ram_fw)
     ret = rom_add_file_fixed(bios_name, (uint32_t)(-bios_size), -1);
     if (ret != 0) {
     bios_error:
-        fprintf(stderr, "qemu: could not load PC BIOS '%s'\n", bios_name);
-#ifdef CONFIG_MARU
-        maru_register_exit_msg(MARU_EXIT_BIOS_FILE_EXCEPTION, bios_name);
-#endif
+// CONFIG_MARU MODIFICATION
+//      fprintf(stderr, "qemu: could not load PC BIOS '%s'\n", bios_name);
+        error_report("qemu: could not load PC BIOS '%s'\n", bios_name);
         exit(1);
     }
     if (filename) {

@@ -33,7 +33,7 @@
 
 #include "emulator.h"
 #include "emul_state.h"
-#include "maru_device_hotplug.h"
+#include "device_hotplug.h"
 #include "ecs/ecs.h"
 #include "hds.h"
 #include "ecs/ecs_sdcard.h"

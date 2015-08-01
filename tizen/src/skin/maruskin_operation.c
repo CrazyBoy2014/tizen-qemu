@@ -49,7 +49,7 @@
 #include "maruskin_server.h"
 #include "display/maru_display.h"
 #include "hw/maru_pm.h"
-#include "util/maru_device_hotplug.h"
+#include "util/device_hotplug.h"
 #include "ecs/ecs.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "hw/virtio/maru_virtio_rotary.h"

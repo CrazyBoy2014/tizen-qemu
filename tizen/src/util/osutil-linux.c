@@ -35,18 +35,6 @@
  */
 
 #include <png.h>
-#include "osutil.h"
-#include "emulator.h"
-#include "emul_state.h"
-#include "debug_ch.h"
-#include "maru_err_table.h"
-#include "sdb.h"
-#include "emulator_options.h"
-
-#ifndef CONFIG_LINUX
-#error
-#endif
-
 #include <string.h>
 #include <unistd.h>
 #include <sys/shm.h>
@@ -55,6 +43,19 @@
 #include <sys/utsname.h>
 #include <sys/sysinfo.h>
 
+#include "qemu/error-report.h"
+
+#include "osutil.h"
+#include "emulator.h"
+#include "emul_state.h"
+#include "sdb.h"
+#include "emulator_options.h"
+
+#ifndef CONFIG_LINUX
+#error
+#endif
+
+#include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 
 static int g_shmid;
@@ -79,7 +80,7 @@ void check_vm_lock_os(void)
 
             val = shmctl(shm_id, IPC_STAT, &shm_info);
             if (val != -1) {
-                INFO("count of process that use shared memory : %d\n",
+                INFO("count of process that use shared memory: %d\n",
                     shm_info.shm_nattch);
                 if ((shm_info.shm_nattch > 0) &&
                     g_strcmp0(get_drive_image_file(), (char *)shm_addr) == 0) {
@@ -88,10 +89,9 @@ void check_vm_lock_os(void)
                         continue;
                     }
                     shmdt(shm_addr);
-                    maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-                                        "Can not execute this VM.\n"
-                                        "The same name is running now.");
-                    exit(0);
+                    error_report("Can not execute this VM. "
+                            "The same name is running now.");
+                    exit(1);
                 } else {
                     shmdt(shm_addr);
                 }

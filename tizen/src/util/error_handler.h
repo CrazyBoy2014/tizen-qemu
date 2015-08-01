@@ -1,12 +1,11 @@
 /*
- * Error message
+ * Error handler
  *
- * Copyright (C) 2011, 2012 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -29,11 +28,12 @@
  */
 
 
-#ifndef __EMUL_ERR_TABLE_H__
-#define __EMUL_ERR_TABLE_H__
+#ifndef __ERROR_HANDLER_H__
+#define __ERROR_HANDLER_H__
 
 #include "tizen/src/skin/maruskin_client.h"
 
+// deprecated
 /* TODO: define macro for fair of definition */
 /* This enum must match the table definition */
 enum {
@@ -47,10 +47,10 @@ enum {
     MARU_EXIT_NORMAL
 };
 
-
+void init_error_handler(void);
+// deprecated
+void register_exit_message(int status, char const *format, ...);
+// deprecated
 char *get_canonical_path(char const *const path);
-void maru_register_exit_msg(int maru_exit_status, char const *format, ...);
-void register_exception_handler(void);
-void handle_error_at_exit(void);
 
-#endif /* __EMUL_ERR_TABLE_H__ */
+#endif /* __ERROR_HANDLER_H__ */

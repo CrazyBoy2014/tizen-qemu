@@ -40,7 +40,7 @@
 #include "skin/maruskin_operation.h"
 #include "skin/maruskin_server.h"
 
-#include "util/maru_device_hotplug.h"
+#include "util/device_hotplug.h"
 #include "util/hds.h"
 #include "emul_state.h"
 #include "ecs.h"

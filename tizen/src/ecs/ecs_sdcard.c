@@ -30,7 +30,7 @@
 #include "ecs_sdcard.h"
 #include "ecs.h"
 #include "util/osutil.h"
-#include "util/maru_device_hotplug.h"
+#include "util/device_hotplug.h"
 #include "debug_ch.h"
 #include "emul_state.h"
 

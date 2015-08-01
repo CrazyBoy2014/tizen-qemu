@@ -40,13 +40,14 @@
 #include "emul_state.h"
 #include "emulator_options.h"
 #include "util/check_gl.h"
-#include "util/maru_err_table.h"
+#include "util/error_handler.h"
 #include "util/osutil.h"
 #include "util/sdb.h"
 #include "skin/maruskin_server.h"
 #include "util/new_debug_ch.h"
 #include "ecs/ecs.h"
-#include "util/maru_device_hotplug.h"
+#include "util/device_hotplug.h"
+#include "util/exported_strings.h"
 
 #ifdef CONFIG_SDL
 #include <SDL.h>
@@ -97,8 +98,8 @@ static void construct_main_window(int skin_argc, char *skin_argv[],
     /* the next line checks for debugging and etc.. */
     if (get_emul_skin_enable()) {
         if (0 > start_skin_client(skin_argc, skin_argv)) {
-            maru_register_exit_msg(MARU_EXIT_SKIN_SERVER_FAILED, NULL);
-            exit(-1);
+            error_report(FAILED_TO_INITIALIZE_SKIN);
+            exit(1);
         }
     }
 }
@@ -120,8 +121,6 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
     reset_variables();
 
     LOG_INFO("Exit emulator...\n");
-
-    handle_error_at_exit();
 }
 
 static Notifier emulator_exit = { .notify = emulator_notify_exit };
@@ -381,13 +380,13 @@ static int emulator_main(int argc, char *argv[], char **envp)
 #if defined (CONFIG_LINUX)
 int main(int argc, char *argv[], char **envp)
 {
-    register_exception_handler();
+    init_error_handler();
     return emulator_main(argc, argv, envp);
 }
 #else
 int main(int argc, char *argv[])
 {
-    register_exception_handler();
+    init_error_handler();
     return emulator_main(argc, argv, NULL);
 }
 #endif
