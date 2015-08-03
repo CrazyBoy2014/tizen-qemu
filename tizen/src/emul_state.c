@@ -105,18 +105,6 @@ const char *get_log_path(void)
     return log_path;
 }
 
-
-/* start_skin_client or not ? */
-void set_emul_skin_enable(bool enable)
-{
-    _emul_info.skin_enable = enable;
-}
-
-bool get_emul_skin_enable(void)
-{
-    return _emul_info.skin_enable;
-}
-
 /* display screen resolution */
 void set_emul_resolution(int width, int height)
 {
@@ -682,3 +670,17 @@ const char *get_vm_data_path(void)
     return vm_data_path;
 }
 
+#ifdef CONFIG_JAVA_UI
+/* skin enabled */
+static bool skin_enabled = true;
+
+void set_skin_enabled(bool enabled)
+{
+    skin_enabled = enabled;
+}
+
+bool is_skin_enabled(void)
+{
+    return skin_enabled;
+}
+#endif

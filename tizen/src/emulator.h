@@ -48,7 +48,7 @@ void print_system_info(void);
 void emulator_add_exit_notifier(Notifier *notify);
 
 #if defined(CONFIG_JAVA_UI)
-void start_skin(void);
+void start_skin(bool skin_enabled);
 #endif
 
 #endif /* __EMULATOR_H__ */

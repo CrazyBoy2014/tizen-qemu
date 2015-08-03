@@ -154,7 +154,7 @@ static void qemu_ds_shm_refresh(DisplayChangeListener *dcl)
             if (blank_guide_enable == true) {
                 INFO("draw a blank guide image\n");
 
-                if (get_emul_skin_enable()) {
+                if (is_skin_enabled()) {
                     /* draw guide image */
                     notify_draw_blank_guide();
                 }

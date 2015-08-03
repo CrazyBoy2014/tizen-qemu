@@ -143,27 +143,6 @@ int qemu_main(int argc, char **argv, char **envp);
 #define MAX_VIRTIO_CONSOLES 1
 #define MAX_SCLP_CONSOLES 1
 
-#ifdef CONFIG_YAGL
-static int enable_yagl = 0;
-static const char *yagl_backend = NULL;
-
-bool yagl_enabled(void); /* prototype to make gcc happy */
-bool yagl_enabled(void)
-{
-    return enable_yagl;
-}
-#endif /* CONFIG_YAGL */
-
-#ifdef CONFIG_VIGS
-static int enable_vigs = 0;
-static char *vigs_backend = NULL;
-#endif /* CONFIG_VIGS */
-
-#ifdef CONFIG_MARU
-int skin_disabled = 0;
-extern int enable_spice;
-#endif
-
 static const char *data_dir[16];
 static int data_dir_idx;
 const char *bios_name = NULL;
@@ -2872,6 +2851,16 @@ int main(int argc, char **argv, char **envp)
     uint64_t ram_slots = 0;
     FILE *vmstate_dump_file = NULL;
     Error *main_loop_err = NULL;
+#ifdef CONFIG_YAGL
+    static bool yagl_enabled = false;
+#endif /* CONFIG_YAGL */
+#ifdef CONFIG_VIGS
+    static bool vigs_enabled = false;
+    static char *vigs_backend = NULL;
+#endif /* CONFIG_VIGS */
+#if defined(CONFIG_MARU) && defined(CONFIG_JAVA_UI)
+    static bool skin_enabled = true;
+#endif /* CONFIG_MARU */
 
     atexit(qemu_run_exit_notifiers);
     error_set_progname(argv[0]);
@@ -3617,23 +3606,15 @@ int main(int argc, char **argv, char **envp)
                 break;
            case QEMU_OPTION_enable_yagl:
 #if defined(CONFIG_YAGL)
-                enable_yagl = 1;
+                yagl_enabled = true;
 #else
                 fprintf(stderr, "YaGL openGLES passthrough support is disabled,"
                     " ignoring -enable-yagl\n");
 #endif
                 break;
-           case QEMU_OPTION_yagl_backend:
-#if defined(CONFIG_YAGL)
-                yagl_backend = optarg;
-#else
-                fprintf(stderr, "YaGL openGLES passthrough support is disabled,"
-                    " ignoring -yagl-backend\n");
-#endif
-                break;
            case QEMU_OPTION_enable_vigs:
 #if defined(CONFIG_VIGS)
-                enable_vigs = 1;
+                vigs_enabled = true;
 #else
                 fprintf(stderr, "VIGS support is disabled,"
                     " ignoring -enable-vigs\n");
@@ -3863,9 +3844,6 @@ int main(int argc, char **argv, char **envp)
                     fprintf(stderr, "spice is not supported by this qemu build.\n");
                     exit(1);
                 }
-#ifdef CONFIG_MARU
-                enable_spice = 1;
-#endif
                 opts = qemu_opts_parse(olist, optarg, 0);
                 if (!opts) {
                     exit(1);
@@ -3918,9 +3896,9 @@ int main(int argc, char **argv, char **envp)
                 exit(1);
 #endif
                 break;
-#ifdef CONFIG_MARU
+#if defined(CONFIG_MARU) && defined(CONFIG_JAVA_UI)
             case QEMU_OPTION_disable_skin:
-                skin_disabled = 1;
+                skin_enabled = false;
                 break;
             case QEMU_OPTION_enable_suspend:
                 ecs_set_suspend_state(SUSPEND_UNLOCK);
@@ -4477,7 +4455,7 @@ int main(int argc, char **argv, char **envp)
 #endif
 #ifdef CONFIG_VIGS
     // To support legacy VIGS options
-    if (enable_vigs) {
+    if (vigs_enabled) {
         PCIBus *pci_bus = (PCIBus *) object_resolve_path_type("", TYPE_PCI_BUS, NULL);
         PCIDevice *pci_dev = pci_create(pci_bus, -1, "vigs");
         if (vigs_backend) {
@@ -4491,10 +4469,10 @@ int main(int argc, char **argv, char **envp)
 #endif
 #ifdef CONFIG_YAGL
     // To support legacy YaGL options
-    if (yagl_enabled()) {
+    if (yagl_enabled) {
         PCIBus *pci_bus = (PCIBus *) object_resolve_path_type("", TYPE_PCI_BUS, NULL);
         PCIDevice *pci_dev = pci_create(pci_bus, -1, "yagl");
-        if (enable_vigs) {
+        if (vigs_enabled) {
             qdev_prop_set_string(&pci_dev->qdev, "wsi", "wsi0");
         }
         qdev_init_nofail(&pci_dev->qdev);
@@ -4537,13 +4515,7 @@ int main(int argc, char **argv, char **envp)
     case DT_MARU_SDL:
     case DT_MARU_SHM:
         maru_display_init(ds, display_type, full_screen);
-        if (skin_disabled == 1) {
-            /* do not start skin client process */
-            set_emul_skin_enable(false);
-        } else {
-            set_emul_skin_enable(true);
-        }
-        start_skin();
+        start_skin(skin_enabled);
         break;
  #endif
  #if defined(CONFIG_QT)

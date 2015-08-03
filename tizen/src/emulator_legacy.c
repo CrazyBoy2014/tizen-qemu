@@ -75,9 +75,6 @@ extern gchar maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
 
 extern char tizen_target_path[PATH_MAX];
 
-extern int enable_yagl;
-extern int enable_spice;
-
 #if defined(CONFIG_JAVA_UI)
 extern int _skin_argc;
 extern char **_skin_argv;

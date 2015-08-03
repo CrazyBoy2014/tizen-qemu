@@ -2929,14 +2929,6 @@ libEGL, libGLES_CM and libGLESv2 to be installed on the guest OS. Corresponding
 EGL and openGLES calls on target system are translated to host openGL calls.
 ETEXI
 
-DEF("yagl-backend", HAS_ARG, QEMU_OPTION_yagl_backend,
-    "-yagl-backend offscreen|vigs        Select YaGL backend, default is offscreen\n", QEMU_ARCH_ALL)
-STEXI
-@item -yagl-backend @var{backend}
-@findex -yagl-backend
-Use @var{backend} as YaGL backend.
-ETEXI
-
 DEF("enable-vigs", 0, QEMU_OPTION_enable_vigs, \
     "-enable-vigs   enable VIGS support\n", QEMU_ARCH_ALL)
 STEXI

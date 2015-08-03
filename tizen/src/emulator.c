@@ -66,12 +66,6 @@ char *maru_kernel_cmdline;
 
 char tizen_target_path[PATH_MAX];
 
-#ifdef CONFIG_YAGL
-extern bool yagl_enabled(void);
-#endif /* CONFIG_YAGL */
-
-int enable_spice = 0;
-
 #if defined(CONFIG_JAVA_UI)
 int _skin_argc;
 char **_skin_argv;
@@ -85,7 +79,8 @@ void emulator_add_exit_notifier(Notifier *notify)
 }
 
 #if defined(CONFIG_JAVA_UI)
-static void construct_main_window(int skin_argc, char *skin_argv[],
+static void construct_main_window(bool skin_enabled,
+                                int skin_argc, char *skin_argv[],
                                 int qemu_argc, char *qemu_argv[])
 {
     LOG_INFO("construct main window\n");
@@ -95,8 +90,11 @@ static void construct_main_window(int skin_argc, char *skin_argv[],
     set_emul_caps_lock_state(0);
     set_emul_num_lock_state(0);
 
+    set_skin_enabled(skin_enabled);
+
+    /* do not start skin client process if skin is disabled*/
     /* the next line checks for debugging and etc.. */
-    if (get_emul_skin_enable()) {
+    if (skin_enabled) {
         if (0 > start_skin_client(skin_argc, skin_argv)) {
             error_report(FAILED_TO_INITIALIZE_SKIN);
             exit(1);
@@ -240,11 +238,12 @@ void prepare_maru_after_device_init(void)
 }
 
 #if defined(CONFIG_JAVA_UI)
-void start_skin(void)
+void start_skin(bool skin_enabled)
 {
     LOG_INFO("Start skin\n");
 
-    construct_main_window(_skin_argc, _skin_argv, _qemu_argc, _qemu_argv);
+    construct_main_window(skin_enabled,
+            _skin_argc, _skin_argv, _qemu_argc, _qemu_argv);
 }
 #endif
 
