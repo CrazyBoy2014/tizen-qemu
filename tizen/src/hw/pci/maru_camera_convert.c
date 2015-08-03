@@ -35,10 +35,6 @@
 
 MULTI_DEBUG_CHANNEL(tizen, camera);
 
-static void UYVYToYUV420(unsigned char *bufsrc, unsigned char *bufdest,
-                         uint32_t width, uint32_t height);
-static void YVU420ToYUV420(unsigned char *bufsrc, unsigned char *bufdest,
-                           uint32_t width, uint32_t height);
 static void yuyv_to_yuv420(const unsigned char *src, unsigned char *dest,
         uint32_t width, uint32_t height, uint32_t yvu);
 static void rgb24_to_yuv420(const unsigned char *src, unsigned char *dest,
@@ -48,6 +44,10 @@ static void rgb24_to_yuyv(unsigned char *src, unsigned char *dest,
 static void yuv420_to_yvu420(unsigned char *src, unsigned char *dest,
         uint32_t width, uint32_t height);
 static void yuv420_to_yuyv(unsigned char *src, unsigned char *dest,
+        uint32_t width, uint32_t height);
+static void uyvy_to_yuv420(const unsigned char *src, unsigned char *dest,
+        uint32_t width, uint32_t height, bool is_yvu);
+static void uyvy_to_yuyv(const unsigned char *src, unsigned char *dest,
         uint32_t width, uint32_t height);
 
 uint32_t get_bytesperline(uint32_t pixfmt, uint32_t width)
@@ -95,7 +95,7 @@ uint8_t convert_frame(uint32_t src_format, uint32_t dst_format,
     case V4L2_PIX_FMT_YUV420:
         switch (dst_format) {
         case V4L2_PIX_FMT_YUV420:
-            memcpy(dst_buf, (void *)src_buf, (size_t)frame_size);
+            memcpy(dst_buf, src_buf, frame_size);
             break;
         case V4L2_PIX_FMT_YVU420:
             yuv420_to_yvu420(src_buf, dst_buf, width, height);
@@ -104,19 +104,8 @@ uint8_t convert_frame(uint32_t src_format, uint32_t dst_format,
             yuv420_to_yuyv(src_buf, dst_buf, width, height);
             break;
         default:
-            ERR("Cannot convert from the pixel format (%.4s)...\n",
-                (const char *)&src_format);
-            return 1;
-        }
-        break;
-    case V4L2_PIX_FMT_YVU420:
-        switch (dst_format) {
-        case V4L2_PIX_FMT_YUV420:
-            YVU420ToYUV420(src_buf, dst_buf, width, height);
-            break;
-        default:
-            ERR("Cannot convert from the pixel format (%.4s)...\n",
-                (const char *)&src_format);
+            ERR("Cannot convert from (%.4s) to (%.4s)\n",
+                (const char *)&src_format, (const char *)&dst_format);
             return 1;
         }
         break;
@@ -129,22 +118,28 @@ uint8_t convert_frame(uint32_t src_format, uint32_t dst_format,
             yuyv_to_yuv420(src_buf, dst_buf, width, height, 1);
             break;
         case V4L2_PIX_FMT_YUYV:
-            memcpy(dst_buf, (void *)src_buf, (size_t)frame_size);
+            memcpy(dst_buf, src_buf, frame_size);
             break;
         default:
-            ERR("Cannot convert from the pixel format (%.4s)...\n",
-                (const char *)&src_format);
+            ERR("Cannot convert from (%.4s) to (%.4s)\n",
+                (const char *)&src_format, (const char *)&dst_format);
             return 1;
         }
         break;
     case V4L2_PIX_FMT_UYVY: /* Mac default format */
         switch (dst_format) {
         case V4L2_PIX_FMT_YUV420:
-            UYVYToYUV420(src_buf, dst_buf, width, height);
+            uyvy_to_yuv420(src_buf, dst_buf, width, height, 0);
+            break;
+        case V4L2_PIX_FMT_YVU420:
+            uyvy_to_yuv420(src_buf, dst_buf, width, height, 1);
+            break;
+        case V4L2_PIX_FMT_YUYV:
+            uyvy_to_yuyv(src_buf, dst_buf, width, height);
             break;
         default:
-            ERR("Cannot convert from the pixel format (%.4s)...\n",
-                (const char *)&src_format);
+            ERR("Cannot convert from (%.4s) to (%.4s)\n",
+                (const char *)&src_format, (const char *)&dst_format);
             return 1;
         }
         break;
@@ -160,225 +155,18 @@ uint8_t convert_frame(uint32_t src_format, uint32_t dst_format,
             rgb24_to_yuyv(src_buf, dst_buf, width, height, reverse);
             break;
         default:
-            ERR("Cannot convert from the pixel format (%.4s)...\n",
-                (const char *)&src_format);
+            ERR("Cannot convert from (%.4s) to (%.4s)\n",
+                (const char *)&src_format, (const char *)&dst_format);
             return 1;
         }
         break;
     default:
-        ERR("Cannot convert from the pixel format (%.4s)...\n",
-               (const char *)&src_format);
+        ERR("Cannot convert from (%.4s) to (%.4s)\n",
+            (const char *)&src_format, (const char *)&dst_format);
         return 1;
     }
 
     return 0;
-}
-
-static void UYVYToYUV420(unsigned char *bufsrc, unsigned char *bufdest,
-                         uint32_t width, uint32_t height)
-{
-    uint32_t i, j;
-
-    /* Source */
-    unsigned char *ptrsrcy1, *ptrsrcy2;
-    unsigned char *ptrsrcy3, *ptrsrcy4;
-    unsigned char *ptrsrccb1;
-    unsigned char *ptrsrccb3;
-    unsigned char *ptrsrccr1;
-    unsigned char *ptrsrccr3;
-    uint32_t srcystride, srcccstride;
-
-    ptrsrcy1  = bufsrc + 1;
-    ptrsrcy2  = bufsrc + (width << 1) + 1;
-    ptrsrcy3  = bufsrc + (width << 1) * 2 + 1;
-    ptrsrcy4  = bufsrc + (width << 1) * 3 + 1;
-
-    ptrsrccb1 = bufsrc;
-    ptrsrccb3 = bufsrc + (width << 1) * 2;
-
-    ptrsrccr1 = bufsrc + 2;
-    ptrsrccr3 = bufsrc + (width << 1) * 2 + 2;
-
-    srcystride  = (width << 1) * 3;
-    srcccstride = (width << 1) * 3;
-
-    /* Destination */
-    unsigned char *ptrdesty1, *ptrdesty2;
-    unsigned char *ptrdesty3, *ptrdesty4;
-    unsigned char *ptrdestcb1, *ptrdestcb2;
-    unsigned char *ptrdestcr1, *ptrdestcr2;
-    uint32_t destystride, destccstride;
-
-    ptrdesty1 = bufdest;
-    ptrdesty2 = bufdest + width;
-    ptrdesty3 = bufdest + width * 2;
-    ptrdesty4 = bufdest + width * 3;
-
-    ptrdestcb1 = bufdest + width * height;
-    ptrdestcb2 = bufdest + width * height + (width >> 1);
-
-    ptrdestcr1 = bufdest + width * height + ((width*height) >> 2);
-    ptrdestcr2 = bufdest + width * height + ((width*height) >> 2)
-                 + (width >> 1);
-
-    destystride  = (width)*3;
-    destccstride = (width>>1);
-
-    for (j = 0; j < (height / 4); j++) {
-        for (i = 0; i < (width / 2); i++) {
-            (*ptrdesty1++) = (*ptrsrcy1);
-            (*ptrdesty2++) = (*ptrsrcy2);
-            (*ptrdesty3++) = (*ptrsrcy3);
-            (*ptrdesty4++) = (*ptrsrcy4);
-
-            ptrsrcy1 += 2;
-            ptrsrcy2 += 2;
-            ptrsrcy3 += 2;
-            ptrsrcy4 += 2;
-
-            (*ptrdesty1++) = (*ptrsrcy1);
-            (*ptrdesty2++) = (*ptrsrcy2);
-            (*ptrdesty3++) = (*ptrsrcy3);
-            (*ptrdesty4++) = (*ptrsrcy4);
-
-            ptrsrcy1 += 2;
-            ptrsrcy2 += 2;
-            ptrsrcy3 += 2;
-            ptrsrcy4 += 2;
-
-            (*ptrdestcb1++) = (*ptrsrccb1);
-            (*ptrdestcb2++) = (*ptrsrccb3);
-
-            ptrsrccb1 += 4;
-            ptrsrccb3 += 4;
-
-            (*ptrdestcr1++) = (*ptrsrccr1);
-            (*ptrdestcr2++) = (*ptrsrccr3);
-
-            ptrsrccr1 += 4;
-            ptrsrccr3 += 4;
-
-        }
-
-        /* Update src pointers */
-        ptrsrcy1  += srcystride;
-        ptrsrcy2  += srcystride;
-        ptrsrcy3  += srcystride;
-        ptrsrcy4  += srcystride;
-
-        ptrsrccb1 += srcccstride;
-        ptrsrccb3 += srcccstride;
-
-        ptrsrccr1 += srcccstride;
-        ptrsrccr3 += srcccstride;
-
-        /* Update dest pointers */
-        ptrdesty1 += destystride;
-        ptrdesty2 += destystride;
-        ptrdesty3 += destystride;
-        ptrdesty4 += destystride;
-
-        ptrdestcb1 += destccstride;
-        ptrdestcb2 += destccstride;
-
-        ptrdestcr1 += destccstride;
-        ptrdestcr2 += destccstride;
-    }
-}
-
-static void YVU420ToYUV420(unsigned char *bufsrc, unsigned char *bufdest,
-                           uint32_t width, uint32_t height)
-{
-    uint32_t i, j;
-
-    /* Source*/
-    unsigned char *ptrsrcy1, *ptrsrcy2;
-    unsigned char *ptrsrcy3, *ptrsrcy4;
-    unsigned char *ptrsrccb1, *ptrsrccb2;
-    unsigned char *ptrsrccr1, *ptrsrccr2;
-    uint32_t srcystride, srcccstride;
-
-    ptrsrcy1 = bufsrc;
-    ptrsrcy2 = bufsrc + width;
-    ptrsrcy3 = bufsrc + width*2;
-    ptrsrcy4 = bufsrc + width*3;
-
-    ptrsrccr1 = bufsrc + width*height;
-    ptrsrccr2 = bufsrc + width*height + (width>>1);
-
-    ptrsrccb1 = bufsrc + width*height + ((width*height) >> 2);
-    ptrsrccb2 = bufsrc + width*height + ((width*height) >> 2) + (width>>1);
-
-    srcystride  = (width)*3;
-    srcccstride = (width>>1);
-
-    /* Destination */
-    unsigned char *ptrdesty1, *ptrdesty2;
-    unsigned char *ptrdesty3, *ptrdesty4;
-    unsigned char *ptrdestcb1, *ptrdestcb2;
-    unsigned char *ptrdestcr1, *ptrdestcr2;
-    uint32_t destystride, destccstride;
-
-    ptrdesty1 = bufdest;
-    ptrdesty2 = bufdest + width;
-    ptrdesty3 = bufdest + width * 2;
-    ptrdesty4 = bufdest + width * 3;
-
-    ptrdestcb1 = bufdest + width * height;
-    ptrdestcb2 = bufdest + width * height + (width >> 1);
-
-    ptrdestcr1 = bufdest + width * height + ((width*height) >> 2);
-    ptrdestcr2 = bufdest + width * height + ((width*height) >> 2)
-                 + (width >> 1);
-
-    destystride  = (width)*3;
-    destccstride = (width>>1);
-
-    for (j = 0; j < (height / 4); j++) {
-        for (i = 0; i < (width / 2); i++) {
-
-            (*ptrdesty1++) = (*ptrsrcy1++);
-            (*ptrdesty2++) = (*ptrsrcy2++);
-            (*ptrdesty3++) = (*ptrsrcy3++);
-            (*ptrdesty4++) = (*ptrsrcy4++);
-            (*ptrdesty1++) = (*ptrsrcy1++);
-            (*ptrdesty2++) = (*ptrsrcy2++);
-            (*ptrdesty3++) = (*ptrsrcy3++);
-            (*ptrdesty4++) = (*ptrsrcy4++);
-
-            (*ptrdestcb1++) = (*ptrsrccb1++);
-            (*ptrdestcr1++) = (*ptrsrccr1++);
-            (*ptrdestcb2++) = (*ptrsrccb2++);
-            (*ptrdestcr2++) = (*ptrsrccr2++);
-
-        }
-
-        /* Update src pointers */
-        ptrsrcy1  += srcystride;
-        ptrsrcy2  += srcystride;
-        ptrsrcy3  += srcystride;
-        ptrsrcy4  += srcystride;
-
-        ptrsrccb1 += srcccstride;
-        ptrsrccb2 += srcccstride;
-
-        ptrsrccr1 += srcccstride;
-        ptrsrccr2 += srcccstride;
-
-        /* Update dest pointers */
-        ptrdesty1 += destystride;
-        ptrdesty2 += destystride;
-        ptrdesty3 += destystride;
-        ptrdesty4 += destystride;
-
-        ptrdestcb1 += destccstride;
-        ptrdestcb2 += destccstride;
-
-        ptrdestcr1 += destccstride;
-        ptrdestcr2 += destccstride;
-
-    }
-
 }
 
 static void yuyv_to_yuv420(const unsigned char *src, unsigned char *dest,
@@ -591,5 +379,61 @@ static void yuv420_to_yuyv(unsigned char *src, unsigned char *dest,
             wy += 2;
         }
         huv++;
+    }
+}
+
+static void uyvy_to_yuv420(const unsigned char *src, unsigned char *dest,
+        uint32_t width, uint32_t height, bool is_yvu)
+{
+    uint32_t i, j;
+    const unsigned char *src1;
+    unsigned char *udest, *vdest;
+
+    /* copy the Y values */
+    src1 = src;
+    for (i = 0; i < height; i++) {
+        for (j = 0; j + 1 < width; j += 2) {
+            *dest++ = src1[1];
+            *dest++ = src1[3];
+            src1 += 4;
+        }
+    }
+
+    /* copy the U and V values */
+    src1 = src + width * 2;        /* next line */
+    if (is_yvu) {
+        vdest = dest;
+        udest = dest + width * height / 4;
+    } else {
+        udest = dest;
+        vdest = dest + width * height / 4;
+    }
+    for (i = 0; i < height; i += 2) {
+        for (j = 0; j + 1 < width; j += 2) {
+            *udest++ = ((int) src[0] + src1[0]) / 2;    /* U */
+            *vdest++ = ((int) src[2] + src1[2]) / 2;    /* V */
+            src += 4;
+            src1 += 4;
+        }
+        src = src1;
+        src1 += width * 2;
+    }
+}
+
+static void uyvy_to_yuyv(const unsigned char *src, unsigned char *dest,
+        uint32_t width, uint32_t height)
+{
+    uint32_t i, j;
+    const unsigned char *src1;
+
+    src1 = src;
+    for (i = 0; i < height; i++) {
+        for (j = 0; j + 1 < width; j += 2) {
+            *dest++ = src1[1];
+            *dest++ = src1[0];
+            *dest++ = src1[3];
+            *dest++ = src1[2];
+            src1 += 4;
+        }
     }
 }
