@@ -114,6 +114,23 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
     setConViewStatus(CONVIEW_PRESSED);
 }
 
+void DockingConView::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    QGraphicsView::mouseDoubleClickEvent(event);
+
+    if (bezelItem->isHWKeyHandling() == true) {
+        /* do nothing */
+        return;
+    }
+
+    if (event->button() == Qt::LeftButton) {
+        grabPos = event->globalPos();
+        eventPos = event->pos();
+    }
+
+    setConViewStatus(CONVIEW_DOUBLECLICKED);
+}
+
 void DockingConView::mouseReleaseEvent(QMouseEvent *event)
 {
     QGraphicsView::mouseReleaseEvent(event);
@@ -129,7 +146,7 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
                 rubberBand->hide();
             }
 
-            if (getConViewStatus() != CONVIEW_PRESSED) {
+            if (getConViewStatus() != CONVIEW_PRESSED && getConViewStatus() != CONVIEW_DOUBLECLICKED) {
                 /* toggle */
                 MainWindow *win = ((MainWindow *)parent->parent());
                 win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;

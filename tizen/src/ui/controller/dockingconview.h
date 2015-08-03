@@ -49,6 +49,7 @@ public:
 
     enum conViewStatus {
         CONVIEW_PRESSED,
+        CONVIEW_DOUBLECLICKED,
         CONVIEW_RELEASED,
         CONVIEW_MOVED,
         CONVIEW_DRAGGED
@@ -59,6 +60,7 @@ public:
 protected:
     void resizeEvent(QResizeEvent *event);
     void mousePressEvent(QMouseEvent *event);
+    void mouseDoubleClickEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
 
