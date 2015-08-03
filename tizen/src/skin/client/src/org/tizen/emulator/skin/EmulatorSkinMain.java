@@ -366,14 +366,11 @@ public class EmulatorSkinMain {
 	}
 
 	private static String getSimpleMsg(String[] args) {
-		for (int i = 0; i < args.length; i++) {
-			String arg = args[i];
-			String[] split = arg.split("=");
-
-			if (1 < split.length) {
-				if (ArgsConstants.SIMPLE_MESSAGE.equals(
-						split[0].trim())) {
-					return split[1].trim();
+		for (String arg : args) {
+ 			if (arg.startsWith(ArgsConstants.SIMPLE_MESSAGE)) {
+				String[] split = arg.split("=", 2);
+				if (split.length == 2) {
+					return split[1];
 				}
 			}
 		}
