@@ -66,8 +66,6 @@ MULTI_DEBUG_CHANNEL(qemu, skin_op);
 #define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */
 #define DATA_DELIMITER "#" /* in detail info data */
 
-static int requested_shutdown_qemu_gracefully = 0;
-
 /* touch values */
 static int guest_x, guest_y;
 static int pressing_x = -1, pressing_y = -1;
@@ -75,10 +73,6 @@ static int pressing_origin_x = -1, pressing_origin_y = -1;
 
 extern pthread_mutex_t mutex_screenshot;
 extern pthread_cond_t cond_screenshot;
-
-static void* run_timed_shutdown_thread(void* args);
-static void send_shutdown_to_emuld(void);
-
 
 void start_display(uint64 handle_id,
     unsigned int display_width, unsigned int display_height,
@@ -638,72 +632,6 @@ void request_close(void)
     do_hw_key_event(KEY_RELEASED, HARD_KEY_POWER);
 
     maru_display_update();
-}
-
-void shutdown_qemu_gracefully(unsigned int sec)
-{
-    if (is_requested_shutdown_qemu_gracefully() != 1) {
-        requested_shutdown_qemu_gracefully = 1;
-
-        INFO("shutdown_qemu_gracefully was called\n");
-        QemuThread thread_id;
-        qemu_thread_create(&thread_id, "shutdown_thread",
-            run_timed_shutdown_thread, (void *)(uintptr_t)sec,
-            QEMU_THREAD_DETACHED);
-    } else {
-        INFO("shutdown_qemu_gracefully was called twice\n");
-        qemu_system_shutdown_request();
-    }
-}
-
-int is_requested_shutdown_qemu_gracefully(void)
-{
-    return requested_shutdown_qemu_gracefully;
-}
-
-static void* run_timed_shutdown_thread(void* args)
-{
-    send_shutdown_to_emuld();
-
-    const int sleep_interval_time = 1000; /* milli-seconds */
-    const int timeout_for_shutdown = (uintptr_t)args;
-
-    int i;
-    for (i = 0; i < timeout_for_shutdown; i++) {
-#ifdef CONFIG_WIN32
-        Sleep(sleep_interval_time);
-#else
-        usleep(sleep_interval_time * 1000);
-#endif
-        /* do not use logger to help user see log in console */
-        fprintf(stdout, "Wait for shutdown qemu...%d\n", (i + 1));
-    }
-
-    INFO("Shutdown qemu !!!\n");
-
-    qemu_system_shutdown_request();
-
-    return NULL;
-}
-
-#define ECS_HEADER_SIZE 14
-static void send_shutdown_to_emuld(void)
-{
-    int ret;
-    char* sndbuf = (char*) g_malloc0(sizeof(char) * ECS_HEADER_SIZE);
-    if (!sndbuf) {
-        LOG_SEVERE("failed to allocate buffer to send shutdown\n");
-        return;
-    }
-
-    memcpy(sndbuf, "system", 6);
-
-    ret = send_to_evdi(route_ij, sndbuf, ECS_HEADER_SIZE);
-    if (!ret) {
-        LOG_SEVERE("fail to send evdi shutdown system call to emuld.\n");
-    }
-
-    g_free(sndbuf);
 }
 
 void do_rotary_event(int32_t delta, int32_t type)

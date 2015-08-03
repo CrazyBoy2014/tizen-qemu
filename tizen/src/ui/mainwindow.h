@@ -46,10 +46,6 @@
 #include "controller/floatingcontroller.h"
 #include "input/keyboardshortcut.h"
 
-extern "C" {
-#include "skin/maruskin_operation.h"
-}
-
 class MainWindow : public QWidget
 {
     Q_OBJECT

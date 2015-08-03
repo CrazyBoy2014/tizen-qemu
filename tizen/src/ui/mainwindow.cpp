@@ -36,7 +36,9 @@
 #include "displayswwidget.h"
 
 extern "C" {
-void qt5_graphic_hw_update(void);
+extern void qt5_graphic_hw_update(void);
+// FIXME: To avoid very complex header inclusion chains
+void qemu_system_graceful_shutdown_request(unsigned int sec);
 }
 
 QOpenGLContext *qt5GLContext = NULL;
@@ -522,7 +524,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
                                  QMessageBox::No);
     if (r == QMessageBox::Yes) {
         /* force close */
-        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
+        qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
     } else {
         event->ignore();
     }

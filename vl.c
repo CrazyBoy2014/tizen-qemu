@@ -1809,7 +1809,7 @@ void qemu_system_killed(int signal, pid_t pid)
     no_shutdown = 0;
 
 #ifdef CONFIG_MARU
-    shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
+    qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
 #else
     qemu_system_shutdown_request();
 #endif

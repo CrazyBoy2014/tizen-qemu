@@ -600,7 +600,7 @@ static void* run_skin_server(void* args)
         perror("create listen socket error : ");
 
         print_fail_log();
-        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
+        qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
 
         return NULL;
     }
@@ -625,7 +625,7 @@ static void* run_skin_server(void* args)
         }
 
         print_fail_log();
-        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
+        qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
 
         return NULL;
     }
@@ -653,7 +653,7 @@ static void* run_skin_server(void* args)
         }
 
         print_fail_log();
-        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
+        qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
 
         return NULL;
     }
@@ -1202,7 +1202,7 @@ static void* run_skin_server(void* args)
 
     if (shutdown_qemu) {
         print_fail_log();
-        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
+        qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
     }
 
     return NULL;
@@ -1458,7 +1458,7 @@ static void* do_heart_beat(void* args)
         ERR("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
 
         error_report(EMULATOR_HAS_STOPPED "\n");
-        shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
+        qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
     }
 
     return NULL;

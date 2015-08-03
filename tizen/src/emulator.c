@@ -123,6 +123,49 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
 
 static Notifier emulator_exit = { .notify = emulator_notify_exit };
 
+static void* run_timed_shutdown_thread(void* args)
+{
+    send_shutdown_request();
+
+    const int sleep_interval_time = 1000; /* milli-seconds */
+    const int timeout_for_shutdown = (uintptr_t)args;
+
+    int i;
+    for (i = 0; i < timeout_for_shutdown; i++) {
+#ifdef CONFIG_WIN32
+        Sleep(sleep_interval_time);
+#else
+        usleep(sleep_interval_time * 1000);
+#endif
+        /* do not use logger to help user see log in console */
+        fprintf(stdout, "Wait for shutdown qemu...%d\n", (i + 1));
+    }
+
+    LOG_INFO("Shutdown qemu !!!\n");
+
+    qemu_system_shutdown_request();
+
+    return NULL;
+}
+
+void qemu_system_graceful_shutdown_request(unsigned int sec)
+{
+    static bool requested_shutdown_qemu_gracefully = false;
+
+    if (!requested_shutdown_qemu_gracefully) {
+        requested_shutdown_qemu_gracefully = true;
+
+        LOG_INFO("shutdown_qemu_gracefully was called\n");
+        QemuThread thread_id;
+        qemu_thread_create(&thread_id, "shutdown_thread",
+            run_timed_shutdown_thread, (void *)(uintptr_t)sec,
+            QEMU_THREAD_DETACHED);
+    } else {
+        LOG_INFO("shutdown_qemu_gracefully was called twice\n");
+        qemu_system_shutdown_request();
+    }
+}
+
 void print_system_info(void)
 {
     static bool is_printed = false;

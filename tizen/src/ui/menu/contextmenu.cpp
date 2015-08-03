@@ -37,6 +37,11 @@
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
 
+extern "C" {
+// FIXME: To avoid very complex header inclusion chains
+void qemu_system_graceful_shutdown_request(unsigned int sec);
+}
+
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
     this->parent = (MainWindow *)parent;
@@ -737,7 +742,7 @@ void ContextMenu::slotForceCloseSelected(QAbstractButton *button)
     switch(msgBox->standardButton(button)) {
         case QMessageBox::Ok:
             qDebug() << "exit!";
-            shutdown_qemu_gracefully(3);
+            qemu_system_graceful_shutdown_request(3);
 
             break;
         case QMessageBox::Cancel:

@@ -46,6 +46,7 @@ const char *prepare_maru(const gchar * const kernel_cmdline);
 void prepare_maru_after_device_init(void);
 void print_system_info(void);
 void emulator_add_exit_notifier(Notifier *notify);
+void qemu_system_graceful_shutdown_request(unsigned int sec);
 
 #if defined(CONFIG_JAVA_UI)
 void start_skin(bool skin_enabled);
