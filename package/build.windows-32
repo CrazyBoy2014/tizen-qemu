@@ -98,7 +98,7 @@ install()
 	cp -pPR src/skin/client/skins/wearable-general-1btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
 	cp -pPR src/skin/client/skins/wearable-320x320-1btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
 	cp -pPR src/skin/client/skins/wearable-360x360-1btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
-	cp -pPR src/skin/client/skins/wearableO-360x360-1btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
+	cp -pPR src/skin/client/skins/wearableO-360x360-2btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
 	cp -pPR src/skin/client/skins/wearable-360x480-1btn $WEARABLE_2_3_SKIN_RESOURCE_DIR/
 }
 
