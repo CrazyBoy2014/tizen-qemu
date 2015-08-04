@@ -39,7 +39,6 @@
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
-#include "maru_err_table.h"
 #include "sdb.h"
 #include "emulator_options.h"
 
@@ -48,6 +47,7 @@
 #endif
 
 #include <windows.h>
+#include "qemu/error-report.h"
 
 #include "debug_ch.h"
 MULTI_DEBUG_CHANNEL (emulator, osutil);
@@ -79,8 +79,7 @@ void check_vm_lock_os(void)
             }
 
             if (strcmp(pBuf, get_drive_image_file()) == 0) {
-                maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-                    "Can not execute this VM.\n"
+                error_report("Can not execute this VM. "
                     "The same name is running now.");
                 UnmapViewOfFile(pBuf);
                 CloseHandle(hMapFile);

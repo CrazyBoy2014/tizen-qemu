@@ -21,10 +21,6 @@
 #include "virtio-9p-coth.h"
 #include "hw/virtio/virtio-access.h"
 
-#ifdef CONFIG_MARU
-#include "tizen/src/util/maru_err_table.h"
-#endif
-
 static uint32_t virtio_9p_get_features(VirtIODevice *vdev, uint32_t features)
 {
     features |= 1 << VIRTIO_9P_MOUNT_TAG;
@@ -107,13 +103,6 @@ static void virtio_9p_device_realize(DeviceState *dev, Error **errp)
     if (s->ops->init(&s->ctx) < 0) {
         error_setg(errp, "Virtio-9p Failed to initialize fs-driver with id:%s"
                    " and export path:%s", s->fsconf.fsdev_id, s->ctx.fs_root);
-#ifdef CONFIG_MARU
-        gchar *canonical_path = get_canonical_path(s->ctx.fs_root);
-        maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-            "Virtio-9p Failed to initialize fs-driver with id: %s"
-            " and export path: %s", s->fsconf.fsdev_id, canonical_path);
-        g_free(canonical_path);
-#endif
         goto out;
     }
     if (v9fs_init_worker_threads() < 0) {
@@ -141,21 +130,9 @@ static void virtio_9p_device_realize(DeviceState *dev, Error **errp)
     }
     if (s->ops->lstat(&s->ctx, &path, &stat)) {
         error_setg(errp, "share path %s does not exist", fse->path);
-#ifdef CONFIG_MARU
-        gchar *canonical_path = get_canonical_path(fse->path);
-        maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-            "share path %s does not exist", canonical_path);
-        g_free(canonical_path);
-#endif
         goto out;
     } else if (!S_ISDIR(stat.st_mode)) {
         error_setg(errp, "share path %s is not a directory", fse->path);
-#ifdef CONFIG_MARU
-        gchar *canonical_path = get_canonical_path(fse->path);
-        maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-            "share path %s is not a directory", canonical_path);
-        g_free(canonical_path);
-#endif
         goto out;
     }
 

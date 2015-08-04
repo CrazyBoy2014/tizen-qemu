@@ -33,11 +33,13 @@
 #include <QXmlStreamReader>
 
 #include "uiinformation.h"
+#include "layout/keycodetype.h"
 #include "layout/mainform.h"
+#include "layout/controllerform.h"
 #include "menu/menuitem.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
-#include "layout/controllerform.h"
+
 
 class XmlLayoutParser
 {
@@ -52,6 +54,7 @@ private:
     HoverType *parseHover(QXmlStreamReader &xml);
     QRect parseRegion(QXmlStreamReader &xml);
     DisplayType *parseDisplay(QXmlStreamReader &xml);
+    KeycodeType *parseKeycode(QXmlStreamReader &xml);
     HardwareKey *parseKey(QXmlStreamReader &xml);
     int parseKeyList(QXmlStreamReader &xml, QList<HardwareKey *> &list);
     MainForm *parseMainForm(QXmlStreamReader &xml);

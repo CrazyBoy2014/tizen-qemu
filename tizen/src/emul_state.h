@@ -33,8 +33,8 @@
 #ifndef __EMUL_STATE_H__
 #define __EMUL_STATE_H__
 
-
 #include "display/maru_finger.h"
+#include "config-host.h"
 
 #define MAX_ADDR_LEN    256
 #define MAX_PORT_LEN    256
@@ -128,7 +128,6 @@ char const *get_bin_path(void);
 char const *get_log_path(void);
 
 /* setter */
-void set_emul_skin_enable(bool enable);
 void set_emul_resolution(int width, int height);
 void set_emul_win_scale(double scale);
 void set_emul_sdl_bpp(int bpp);
@@ -150,7 +149,6 @@ void set_emuld_connection(bool connected);
 void set_sdb_connection(bool connected);
 
 /* getter */
-bool get_emul_skin_enable(void);
 int get_emul_resolution_width(void);
 int get_emul_resolution_height(void);
 double get_emul_win_scale(void);
@@ -195,5 +193,9 @@ const char *get_vm_name(void);
 const char *get_profile_name(void);
 bool is_gpu_accel_enabled(void);
 const char *get_vm_data_path(void);
+#ifdef CONFIG_JAVA_UI
+void set_skin_enabled(bool enabled);
+bool is_skin_enabled(void);
+#endif
 
 #endif /* __EMUL_STATE_H__ */

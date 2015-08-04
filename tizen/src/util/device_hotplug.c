@@ -33,7 +33,7 @@
 
 #include "emulator.h"
 #include "emul_state.h"
-#include "maru_device_hotplug.h"
+#include "device_hotplug.h"
 #include "ecs/ecs.h"
 #include "hds.h"
 #include "ecs/ecs_sdcard.h"
@@ -285,16 +285,16 @@ static void device_hotplug_handler(EventNotifier *e)
     }
 }
 
-static void maru_device_hotplug_deinit(Notifier *notifier, void *data)
+static void deinit_maru_device_hotplug(Notifier *notifier, void *data)
 {
     event_notifier_cleanup(&state->notifier);
 
     g_free(state);
 }
 
-static Notifier maru_device_hotplug_exit = { .notify = maru_device_hotplug_deinit };
+static Notifier maru_device_hotplug_exit = { .notify = deinit_maru_device_hotplug };
 
-void maru_device_hotplug_init(void)
+void init_device_hotplug(void)
 {
     state = g_malloc0(sizeof(struct maru_device_hotplug));
 

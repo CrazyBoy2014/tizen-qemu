@@ -1454,6 +1454,30 @@ Example:
 
 EQMP
 
+
+    {
+        .name       = "get_link",
+        .args_type  = "name:s",
+        .mhandler.cmd_new = qmp_marshal_input_get_link,
+    },
+
+SQMP
+get_link
+--------
+
+Get the link status of a network adapter.
+
+Arguments:
+
+- "name": network device name (json-string)
+
+Example:
+
+-> { "execute": "get_link", "arguments": { "name": "e1000.0" } }
+<- { "return": {on|off} }
+
+EQMP
+
     {
         .name       = "getfd",
         .args_type  = "fdname:s",

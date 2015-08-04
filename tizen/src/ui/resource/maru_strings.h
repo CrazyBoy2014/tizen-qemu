@@ -39,6 +39,22 @@
 #define SDK_VERSION_FILE "sdk.version"
 #define DISPLAY_OFF_GUIDE_IMAGE_FILE "display_off_guide.png"
 
+/* context menu */
+#define MENU_ONTOP_ITEM_TEXT "Always on Top"
+#define MENU_SWITCH_ITEM_TEXT "Switch"
+#define MENU_SCALE_ITEM_TEXT "Scale"
+#define MENU_CONTROLLER_ITEM_TEXT "Controller"
+#define MENU_HOSTKBD_ITEM_TEXT "Host keyboard"
+#define MENU_SHELL_ITEM_TEXT "Shell"
+#define MENU_ECP_ITEM_TEXT "Control Panel"
+#define MENU_SCREENSHOT_ITEM_TEXT "Screen Shot"
+#define MENU_ABOUT_ITEM_TEXT "About"
+#define MENU_FORCECLOSE_ITEM_TEXT "Force Close"
+#define MENU_CLOSE_ITEM_TEXT "Close"
+
+#define MENU_ON_ITEM_TEXT "On"
+#define MENU_OFF_ITEM_TEXT "OFF"
+
 /* detailed info dialog */
 #define DETAILED_INFO_TITLE "Detailed Info"
 #define DETAILED_INFO_VMTAB_TITLE "VM Info"

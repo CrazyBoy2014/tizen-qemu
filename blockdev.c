@@ -48,7 +48,7 @@
 #include "sysemu/arch_init.h"
 
 #ifdef CONFIG_MARU
-#include "tizen/src/util/maru_err_table.h"
+#include "tizen/src/util/exported_strings.h"
 #endif
 
 static const char *const if_name[IF_COUNT] = {
@@ -556,16 +556,6 @@ static BlockBackend *blockdev_init(const char *file, QDict *bs_opts,
     assert(bs == blk_bs(blk));
 
     if (ret < 0) {
-#ifdef CONFIG_MARU
-        char *path = get_canonical_path(file);
-        char *msg = g_strdup_printf("%s%s%s", FAILED_TO_LOAD_DISK, CHECK_FILE_VALID, path);
-
-        start_simple_client(msg);
-
-        g_free(path);
-        g_free(msg);
-#endif
-
         error_setg(errp, "could not open disk image %s: %s",
                    file ?: blk_name(blk), error_get_pretty(error));
         error_free(error);

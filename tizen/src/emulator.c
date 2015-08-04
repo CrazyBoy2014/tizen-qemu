@@ -40,13 +40,14 @@
 #include "emul_state.h"
 #include "emulator_options.h"
 #include "util/check_gl.h"
-#include "util/maru_err_table.h"
+#include "util/error_handler.h"
 #include "util/osutil.h"
 #include "util/sdb.h"
 #include "skin/maruskin_server.h"
 #include "util/new_debug_ch.h"
 #include "ecs/ecs.h"
-#include "util/maru_device_hotplug.h"
+#include "util/device_hotplug.h"
+#include "util/exported_strings.h"
 
 #ifdef CONFIG_SDL
 #include <SDL.h>
@@ -61,16 +62,9 @@ DECLARE_DEBUG_CHANNEL(main);
 
 #define INPUT_TOUCH_PARAMETER "virtio-touchscreen-pci"
 #define ARGS_LIMIT  128
-#define LEN_MARU_KERNEL_CMDLINE 512
-char maru_kernel_cmdline[LEN_MARU_KERNEL_CMDLINE];
+char *maru_kernel_cmdline;
 
 char tizen_target_path[PATH_MAX];
-
-#ifdef CONFIG_YAGL
-extern bool yagl_enabled(void);
-#endif /* CONFIG_YAGL */
-
-int enable_spice = 0;
 
 #if defined(CONFIG_JAVA_UI)
 int _skin_argc;
@@ -85,7 +79,8 @@ void emulator_add_exit_notifier(Notifier *notify)
 }
 
 #if defined(CONFIG_JAVA_UI)
-static void construct_main_window(int skin_argc, char *skin_argv[],
+static void construct_main_window(bool skin_enabled,
+                                int skin_argc, char *skin_argv[],
                                 int qemu_argc, char *qemu_argv[])
 {
     LOG_INFO("construct main window\n");
@@ -95,11 +90,14 @@ static void construct_main_window(int skin_argc, char *skin_argv[],
     set_emul_caps_lock_state(0);
     set_emul_num_lock_state(0);
 
+    set_skin_enabled(skin_enabled);
+
+    /* do not start skin client process if skin is disabled*/
     /* the next line checks for debugging and etc.. */
-    if (get_emul_skin_enable()) {
+    if (skin_enabled) {
         if (0 > start_skin_client(skin_argc, skin_argv)) {
-            maru_register_exit_msg(MARU_EXIT_SKIN_SERVER_FAILED, NULL);
-            exit(-1);
+            error_report(FAILED_TO_INITIALIZE_SKIN);
+            exit(1);
         }
     }
 }
@@ -125,8 +123,14 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
 
 static Notifier emulator_exit = { .notify = emulator_notify_exit };
 
-static void print_system_info(void)
+void print_system_info(void)
 {
+    static bool is_printed = false;
+
+    if (is_printed) {
+        return;
+    }
+
     LOG_INFO("* Board name : %s\n", build_version);
     LOG_INFO("* Package %s\n", pkginfo_version);
     LOG_INFO("* Package %s\n", pkginfo_maintainer);
@@ -157,6 +161,8 @@ static void print_system_info(void)
 #endif
 
     print_system_info_os();
+
+    is_printed = true;
 }
 
 static void set_qemu_input_mode(void)
@@ -180,45 +186,40 @@ static void print_options_info(void)
 
     fprintf(stdout, "qemu args: =========================================\n");
     for (i = 0; i < _qemu_argc; ++i) {
-        fprintf(stdout, "%s ", _qemu_argv[i]);
+        fprintf(stdout, "\"%s\" ", _qemu_argv[i]);
     }
     fprintf(stdout, "\n====================================================\n");
 
 #if defined(CONFIG_JAVA_UI)
-    fprintf(stdout, "skin args: =========================================\n");
-    for (i = 0; i < _skin_argc; ++i) {
-        fprintf(stdout, "%s ", _skin_argv[i]);
+    if (_skin_argc > 0) {
+        fprintf(stdout, "skin args: =========================================\n");
+        for (i = 0; i < _skin_argc; ++i) {
+            fprintf(stdout, "%s ", _skin_argv[i]);
+        }
+        fprintf(stdout, "\n====================================================\n");
     }
-    fprintf(stdout, "\n====================================================\n");
 #endif
 
     fflush(stdout);
 }
 
-#define PROXY_BUFFER_LEN  128
-static void prepare_basic_features(gchar * const kernel_cmdline)
+const char *prepare_maru(const char * const kernel_cmdline)
 {
-    gchar * tmp_str;
+    emulator_add_exit_notifier(&emulator_exit);
+    print_system_info();
 
-    set_base_port();
-    tmp_str = g_strdup_printf(" sdb_port=%d,"
-            " vm_resolution=%dx%d", get_emul_vm_base_port(),
+    // We should call socket_init() here since this function called
+    // before calling socket_init() in "vl.c".
+    // It is safe to call socket_init() multiple times.
+    socket_init();
+    init_vm_base_port();
+
+    // Assemble new kernel cmdline
+    maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
+            "vm_resolution=%dx%d", kernel_cmdline, get_emul_vm_base_port(),
             get_emul_resolution_width(), get_emul_resolution_height());
-    set_emul_host_ip(kernel_cmdline);
-    g_strlcat(kernel_cmdline, tmp_str, LEN_MARU_KERNEL_CMDLINE);
-    g_free(tmp_str);
-}
-
-const char *prepare_maru(const gchar * const kernel_cmdline)
-{
-    LOG_INFO("Prepare maru specified feature\n");
-
-    g_strlcpy(maru_kernel_cmdline, kernel_cmdline, LEN_MARU_KERNEL_CMDLINE);
-    /* Prepare basic features */
-    LOG_INFO("Prepare_basic_features\n");
-    prepare_basic_features(maru_kernel_cmdline);
-
-    LOG_INFO("kernel command : %s\n", maru_kernel_cmdline);
+    set_emul_host_ip(maru_kernel_cmdline);
+    LOG_INFO("kernel commandline : %s\n", maru_kernel_cmdline);
 
     return maru_kernel_cmdline;
 }
@@ -226,22 +227,23 @@ const char *prepare_maru(const gchar * const kernel_cmdline)
 void prepare_maru_after_device_init(void)
 {
     make_vm_lock_os();
-    maru_device_hotplug_init();
+    set_qemu_input_mode();
+    init_device_hotplug();
     start_ecs();
-    start_sdb_noti_server(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
-    sdb_setup();
+    init_sdb(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
 
-    // only for intent logging of essential information
+    // Only for intent logging of essential information
     get_vm_name();
     get_vm_data_path();
 }
 
 #if defined(CONFIG_JAVA_UI)
-void start_skin(void)
+void start_skin(bool skin_enabled)
 {
     LOG_INFO("Start skin\n");
 
-    construct_main_window(_skin_argc, _skin_argv, _qemu_argc, _qemu_argv);
+    construct_main_window(skin_enabled,
+            _skin_argc, _skin_argv, _qemu_argc, _qemu_argv);
 }
 #endif
 
@@ -251,6 +253,7 @@ int legacy_emulator_main(int argc, char **argv, char **envp);
 static int emulator_main(int argc, char *argv[], char **envp)
 {
     int c = 0;
+    int qemu_arg_index = 0;
 
     _qemu_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
 #if defined(CONFIG_JAVA_UI)
@@ -264,10 +267,11 @@ static int emulator_main(int argc, char *argv[], char **envp)
     while (c != -1) {
         static struct option long_options[] = {
             {"conf",        required_argument,  0,  'c' },
+            {"qemu",        required_argument,  0,  'q' },
             {0,             0,                  0,  0   }
         };
 
-        c = getopt_long(argc, argv, "c:", long_options, NULL);
+        c = getopt_long(argc, argv, "c:q:", long_options, NULL);
 
         if (c == -1)
             break;
@@ -279,12 +283,16 @@ static int emulator_main(int argc, char *argv[], char **envp)
         case 'c':
             launch_conf_file = g_strdup(optarg);
             break;
+        case 'q':
+            c = -1;
+            qemu_arg_index = optind - 1;
+            break;
         default:
             break;
         }
     }
 
-    if (!launch_conf_file) {
+    if (!launch_conf_file && qemu_arg_index == 0) {
         fprintf(stderr, "Usage: %s {-c|--conf} conf_file ...\n",
                         basename(argv[0]));
 
@@ -297,65 +305,63 @@ static int emulator_main(int argc, char *argv[], char **envp)
 
     set_bin_path_os(_qemu_argv[0]);
 
-    if (!load_conf(launch_conf_file)) {
-        return -1;
-    }
-
-    // set emulator resolution
-    {
-        char *resolution = get_variable("resolution");
-        if (!resolution) {
-            fprintf(stderr, "[resolution] is required.\n");
+    if (launch_conf_file) {
+        if (!load_conf(launch_conf_file)) {
             return -1;
         }
-        char **splitted = g_strsplit(resolution, "x", 2);
-        if (!splitted[0] || !splitted[1]) {
-            fprintf(stderr, "resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"\n", resolution);
+
+        // set emulator resolution
+        {
+            char *resolution = get_variable("resolution");
+            if (!resolution) {
+                fprintf(stderr, "[resolution] is required.\n");
+                return -1;
+            }
+            char **splitted = g_strsplit(resolution, "x", 2);
+            if (!splitted[0] || !splitted[1]) {
+                fprintf(stderr, "resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"\n", resolution);
+                g_strfreev(splitted);
+                return -1;
+            }
+            else {
+                set_emul_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
+                        g_ascii_strtoull(splitted[1], NULL, 0));
+            }
             g_strfreev(splitted);
+        }
+
+        // assemble arguments for qemu and skin
+#ifdef SUPPORT_SKIN_OPTIONS
+        if (!assemble_emulator_args(&_qemu_argc, _qemu_argv,
+                    &_skin_argc, _skin_argv)) {
             return -1;
         }
-        else {
-            set_emul_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
-                            g_ascii_strtoull(splitted[1], NULL, 0));
-        }
-        g_strfreev(splitted);
-    }
-
-    // assemble arguments for qemu and skin
-#ifdef SUPPORT_SKIN_OPTIONS
-    if (!assemble_emulator_args(&_qemu_argc, _qemu_argv,
-                        &_skin_argc, _skin_argv)) {
-        return -1;
-    }
 #else
-    if (!assemble_emulator_args(&_qemu_argc, _qemu_argv)) {
-        return -1;
-    }
+        if (!assemble_emulator_args(&_qemu_argc, _qemu_argv)) {
+            return -1;
+        }
  #if defined(CONFIG_JAVA_UI)
-    // java skin is deprecated, it is used for only debugging...
-    _skin_argv[_skin_argc++] =
-        g_strdup_printf("skin.path=%s", get_emul_skin_path());
-    _skin_argv[_skin_argc++] =
-        g_strdup_printf("resolution=%s", get_variable("resolution"));
-    _skin_argv[_skin_argc++] =
-        g_strdup_printf("vm.path=%s/%s",
-                get_variable("vms_path"), get_variable("vm_name"));
+        // java skin is deprecated, it is used for only debugging...
+        _skin_argv[_skin_argc++] =
+            g_strdup_printf("skin.path=%s", get_emul_skin_path());
+        _skin_argv[_skin_argc++] =
+            g_strdup_printf("resolution=%s", get_variable("resolution"));
+        _skin_argv[_skin_argc++] =
+            g_strdup_printf("vm.path=%s/%s",
+                    get_variable("vms_path"), get_variable("vm_name"));
  #endif
 #endif
+    }
 
+    // if "--qemu" is specified, we should respect specified args
+    if (qemu_arg_index > 0) {
+        while (qemu_arg_index < argc) {
+            _qemu_argv[_qemu_argc++] = g_strdup(argv[qemu_arg_index++]);
+        }
+    }
 
     LOG_INFO("Start emulator...\n");
-    atexit(maru_atexit);
-    emulator_add_exit_notifier(&emulator_exit);
-
-    set_qemu_input_mode();
-
-    print_system_info();
-
     print_options_info();
-
-    LOG_INFO("socket initialize...\n");
-    socket_init();
 
     LOG_INFO("qemu main start...\n");
     qemu_main(_qemu_argc, _qemu_argv, envp);
@@ -363,44 +369,16 @@ static int emulator_main(int argc, char *argv[], char **envp)
     return 0;
 }
 
-#if defined(CONFIG_DARWIN) && !defined(CONFIG_QT)
-int g_argc;
-
-static void* main_thread(void* args)
-{
-    char** argv;
-    int argc = g_argc;
-    argv = (char**) args;
-
-    emulator_main(argc, argv, NULL);
-
-    thread_running = 0;
-    pthread_exit(NULL);
-}
-
-int main(int argc, char *argv[])
-{
-    char** args;
-    QemuThread main_thread_id;
-    g_argc = argc;
-    args = argv;
-    qemu_thread_create(&main_thread_id, "main_thread", main_thread, (void *)args, QEMU_THREAD_DETACHED);
-    ns_event_loop(&thread_running);
-
-    return 0;
-}
-#elif defined (CONFIG_LINUX)
+#if defined (CONFIG_LINUX)
 int main(int argc, char *argv[], char **envp)
 {
-    maru_register_exception_handler();
+    init_error_handler();
     return emulator_main(argc, argv, envp);
 }
-#else // WIN32
+#else
 int main(int argc, char *argv[])
 {
- #ifndef CONFIG_DARWIN
-    maru_register_exception_handler();
- #endif
+    init_error_handler();
     return emulator_main(argc, argv, NULL);
 }
 #endif

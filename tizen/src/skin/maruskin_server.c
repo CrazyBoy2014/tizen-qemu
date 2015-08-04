@@ -33,9 +33,9 @@
 #include "maruskin_server.h"
 #include "maruskin_operation.h"
 #include "display/maru_display.h"
-#include "util/maru_err_table.h"
 #include "ecs/ecs.h"
 #include "emul_state.h"
+#include "util/exported_strings.h"
 
 #ifdef CONFIG_WIN32
 #include <windows.h>
@@ -1457,7 +1457,7 @@ static void* do_heart_beat(void* args)
         ERR("!!! Fail to operate with heartbeat from skin client. Shutdown QEMU !!!\n");
         ERR("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
 
-        maru_register_exit_msg(MARU_EXIT_HB_TIME_EXPIRED, NULL);
+        error_report(EMULATOR_HAS_STOPPED "\n");
         shutdown_qemu_gracefully(TIMEOUT_FOR_SHUTDOWN);
     }
 

@@ -34,12 +34,13 @@
 
 #include <png.h>
 #include "qemu/main-loop.h"
+#include "qemu/error-report.h"
+
 #include "maru_display.h"
 #include "emul_state.h"
 #include "maru_display_processing.h"
 #include "hw/pci/maru_brightness.h"
 #include "skin/maruskin_server.h"
-#include "util/maru_err_table.h"
 #include "debug_ch.h"
 
 #include "eventcast/encode_fb.h"
@@ -153,7 +154,7 @@ static void qemu_ds_shm_refresh(DisplayChangeListener *dcl)
             if (blank_guide_enable == true) {
                 INFO("draw a blank guide image\n");
 
-                if (get_emul_skin_enable()) {
+                if (is_skin_enabled()) {
                     /* draw guide image */
                     notify_draw_blank_guide();
                 }
@@ -267,8 +268,7 @@ static void maru_shm_init(uint64 swt_handle,
         ERR("shmget failed\n");
         perror("maru_vga: ");
 
-        maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-            (char*) "Cannot launch this VM.\n"
+        error_report("Cannot launch this VM."
             "Failed to get identifier of the shared memory segment.");
         exit(1);
     }
@@ -278,8 +278,7 @@ static void maru_shm_init(uint64 swt_handle,
         ERR("shmat failed\n");
         perror("maru_vga: ");
 
-        maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-            (char*) "Cannot launch this VM.\n"
+        error_report("Cannot launch this VM. "
             "Failed to attach the shared memory segment.");
         exit(1);
     }

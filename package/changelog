@@ -1,3 +1,6 @@
+* 2.2.40
+- support network disconnect event
+== Munkyu Im <munkyu.im@samsung.com> 2015-07-28
 * 2.2.39
 - remove compilation warning message
 == Munkyu Im <munkyu.im@samsung.com> 2015-07-23

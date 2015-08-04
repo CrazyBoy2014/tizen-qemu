@@ -1,12 +1,11 @@
 /*
- * Error message
+ * Error handler
  *
- * Copyright (C) 2011, 2012 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -28,15 +27,12 @@
  *
  */
 
-#include "qemu-common.h"
-#include "emulator_common.h"
-#include "maru_err_table.h"
-#include "debug_ch.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <glib.h>
+
+#include "qemu-common.h"
 
 #ifdef CONFIG_WIN32
 #include <windows.h>
@@ -44,20 +40,28 @@
 #include <execinfo.h>
 #endif
 
+#include "qemu/error-report.h"
+
+#include "error_handler.h"
+#include "emulator_common.h"
+#include "emulator.h"
+
+#include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, backtrace);
+
+// deprecated
 /* This table must match the enum definition */
 static char _maru_string_table[][JAVA_MAX_COMMAND_LENGTH] = {
     /* 0 */ "",
     /* 1 */ FAILED_TO_ALLOCATE_MEMORY,
     /* 2 */ FAILED_TO_LOAD_KERNEL CHECK_FILE_VALID,
     /* 3 */ FAILED_TO_LOAD_BIOS CHECK_FILE_VALID,
-    /* 4 */ FAILED_TO_INITIAL_SKIN,
+    /* 4 */ FAILED_TO_INITIALIZE_SKIN,
     /* 5 */ EMULATOR_HAS_STOPPED,
     /* add here.. */
     ""
 };
-
 
 static int maru_exit_status = MARU_EXIT_NORMAL;
 static char *maru_exit_msg;
@@ -71,6 +75,7 @@ static pthread_spinlock_t siglock;
 void maru_sighandler(int sig);
 #endif
 
+// deprecated
 char *get_canonical_path(char const *const path)
 {
     if ((int)g_path_is_absolute(path)) {
@@ -91,13 +96,15 @@ char *get_canonical_path(char const *const path)
     return canonical_path;
 }
 
-void maru_register_exit_msg(int maru_exit_index, char const *format, ...)
+// deprecated
+// Use error_report() instead
+void register_exit_message(int status, char const *format, ...)
 {
     va_list args;
 
-    if (maru_exit_index >= MARU_EXIT_NORMAL) {
+    if (status >= MARU_EXIT_NORMAL) {
         fprintf(stderr, "Invalid error message index = %d\n",
-            maru_exit_index);
+            status);
         return;
     }
     if (maru_exit_status != MARU_EXIT_NORMAL) {
@@ -106,7 +113,7 @@ void maru_register_exit_msg(int maru_exit_index, char const *format, ...)
         return;
     }
 
-    maru_exit_status = maru_exit_index;
+    maru_exit_status = status;
 
     if (maru_exit_status == MARU_EXIT_HB_TIME_EXPIRED) {
         fprintf(stderr, "Skin client could not connect to Skin server."
@@ -132,19 +139,6 @@ void maru_register_exit_msg(int maru_exit_index, char const *format, ...)
         maru_exit_status, maru_exit_msg);
 }
 
-void maru_atexit(void)
-{
-
-    if (maru_exit_status != MARU_EXIT_NORMAL || maru_exit_msg) {
-        start_simple_client(maru_exit_msg);
-    }
-    g_free(maru_exit_msg);
-
-    INFO("normal exit called\n");
-    // dump backtrace log no matter what
-    maru_dump_backtrace(NULL, 0);
-}
-
 /* Print 'backtrace' */
 #ifdef _WIN32
 struct frame_layout {
@@ -152,7 +146,7 @@ struct frame_layout {
     void *pReturnAddr;
 };
 
-static char *aqua_get_filename_from_path(char *path_buf)
+static char *get_filename_from_path(char *path_buf)
 {
     char *ret_slash;
     char *ret_rslash;
@@ -172,7 +166,7 @@ static char *aqua_get_filename_from_path(char *path_buf)
 }
 
 
-static HMODULE aqua_get_module_handle(DWORD dwAddress)
+static HMODULE get_module_handle(DWORD dwAddress)
 {
     MEMORY_BASIC_INFORMATION Buffer;
     return VirtualQuery((LPCVOID) dwAddress, &Buffer, sizeof(Buffer))
@@ -180,7 +174,7 @@ static HMODULE aqua_get_module_handle(DWORD dwAddress)
 }
 #endif
 
-void maru_dump_backtrace(void *ptr, int depth)
+static void dump_backtrace(void *ptr, int depth)
 {
 #ifdef _WIN32
     int nCount;
@@ -211,13 +205,13 @@ void maru_dump_backtrace(void *ptr, int depth)
     ERR("\nBacktrace Dump Start :\n");
     if (pContext) {
         memset(module_buf, 0, sizeof(module_buf));
-        hModule = aqua_get_module_handle((DWORD)((PCONTEXT)pContext)->Eip);
+        hModule = get_module_handle((DWORD)((PCONTEXT)pContext)->Eip);
         if (hModule) {
             if (!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))) {
                 memset(module_buf, 0, sizeof(module_buf));
             }
         }
-        ERR("[%02d]Addr = 0x%p : %s\n", nCount, ((PCONTEXT)pContext)->Eip, aqua_get_filename_from_path(module_buf));
+        ERR("[%02d]Addr = 0x%p : %s\n", nCount, ((PCONTEXT)pContext)->Eip, get_filename_from_path(module_buf));
         nCount++;
     }
 
@@ -228,13 +222,13 @@ void maru_dump_backtrace(void *ptr, int depth)
         }
 
         memset(module_buf, 0, sizeof(module_buf));
-        hModule = aqua_get_module_handle((DWORD)currentFrame.pReturnAddr);
+        hModule = get_module_handle((DWORD)currentFrame.pReturnAddr);
         if (hModule) {
             if (!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))) {
                 memset(module_buf, 0, sizeof(module_buf));
             }
         }
-        ERR("[%02d]Addr = 0x%p : %s\n", nCount, currentFrame.pReturnAddr, aqua_get_filename_from_path(module_buf));
+        ERR("[%02d]Addr = 0x%p : %s\n", nCount, currentFrame.pReturnAddr, get_filename_from_path(module_buf));
 
     if (!ReadProcessMemory(GetCurrentProcess(), currentFrame.pNext,
             (void *)&currentFrame, sizeof(struct frame_layout), NULL)) {
@@ -258,9 +252,28 @@ void maru_dump_backtrace(void *ptr, int depth)
 #endif
 }
 
+static void handle_error_at_exit(void)
+{
+
+    // deprecated
+    if (maru_exit_status != MARU_EXIT_NORMAL || maru_exit_msg) {
+        start_simple_client(maru_exit_msg);
+    }
+    g_free(maru_exit_msg);
+
+    // dump backtrace log no matter what
+    INFO("Stack backtrace for tracing...\n");
+    INFO("This is not an error.\n");
+    dump_backtrace(NULL, 0);
+}
+
 #ifdef CONFIG_WIN32
 static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExceptionInfo){
     char module_buf[1024];
+
+    // print system information again
+    print_system_info();
+
     DWORD dwException = pExceptionInfo->ExceptionRecord->ExceptionCode;
     ERR("%d\n ", (int)dwException);
 
@@ -271,7 +284,7 @@ static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExcepti
     pExceptionRecord = pExceptionInfo->ExceptionRecord;
 
     memset(module_buf, 0, sizeof(module_buf));
-    hModule = aqua_get_module_handle((DWORD)pExceptionRecord->ExceptionAddress);
+    hModule = get_module_handle((DWORD)pExceptionRecord->ExceptionAddress);
     if(hModule){
         if(!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))){
             memset(module_buf, 0, sizeof(module_buf));
@@ -280,12 +293,12 @@ static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExcepti
 
     ERR("Exception [%X] occured at %s:0x%08x\n",
         pExceptionRecord->ExceptionCode,
-        aqua_get_filename_from_path(module_buf),
+        get_filename_from_path(module_buf),
         pExceptionRecord->ExceptionAddress
        );
 
     pContext = pExceptionInfo->ContextRecord;
-    maru_dump_backtrace(pContext, 0);
+    dump_backtrace(pContext, 0);
     _exit(0);
     //return EXCEPTION_CONTINUE_SEARCH;
 }
@@ -294,9 +307,12 @@ static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExcepti
 #ifdef CONFIG_LINUX
 void maru_sighandler(int sig)
 {
-    pthread_spin_lock(&siglock);
     ERR("Got signal %d\n", sig);
-    maru_dump_backtrace(NULL, 0);
+    // print system information again
+    print_system_info();
+
+    pthread_spin_lock(&siglock);
+    dump_backtrace(NULL, 0);
     pthread_spin_unlock(&siglock);
     _exit(0);
 }
@@ -304,11 +320,11 @@ void maru_sighandler(int sig)
 
 
 #ifndef CONFIG_DARWIN
-void maru_register_exception_handler(void)
+static void register_exception_handler(void)
 {
-#ifdef CONFIG_WIN32
+ #ifdef CONFIG_WIN32
     prevExceptionFilter = SetUnhandledExceptionFilter(maru_unhandled_exception_filter);
-#else // LINUX
+ #else // LINUX
     void *trace[1];
     struct sigaction sa;
 
@@ -327,6 +343,40 @@ void maru_register_exception_handler(void)
     // main thread only
     sigaction(SIGTERM, &sa, NULL);
     sigaction(SIGINT, &sa, NULL);
-#endif
+ #endif
+}
+#else // CONFIG_DARWIN
+static void register_exception_handler(void)
+{
+    // TODO: Exception handling on darwin
 }
 #endif
+
+#define MAX_MESSAGE_LEN 2048
+static size_t message_len;
+static char message[MAX_MESSAGE_LEN];
+
+static void report(const char *fmt, va_list ap)
+{
+    char *new_message = g_strdup_vprintf(fmt, ap);
+    message_len = g_strlcat(message, new_message, MAX_MESSAGE_LEN);
+    g_free(new_message);
+
+    // We are wating for '\n'
+    if (message[message_len - 1] == '\n') {
+        fprintf(stderr, "%s", message);
+        start_simple_client(message);
+        message[0] = '\0';
+        message_len = 0;
+    }
+}
+
+static ErrorReporter error_reporter =
+    { .report = report };
+
+void init_error_handler(void) {
+    register_exception_handler();
+    add_error_reporter(&error_reporter);
+
+    atexit(handle_error_at_exit);
+}

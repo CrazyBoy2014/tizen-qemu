@@ -1,10 +1,11 @@
 /*
- * Maru device hotplug
+ * Qt UI
  *
- * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
- * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -26,23 +27,37 @@
  *
  */
 
-#ifndef _MARU_DEVICE_HOTPLUG_H_
-#define _MARU_DEVICE_HOTPLUG_H_
+#include <QDebug>
 
-enum command {
-    ATTACH_HOST_KEYBOARD,
-    DETACH_HOST_KEYBOARD,
-    ATTACH_SDCARD,
-    DETACH_SDCARD,
-    ATTACH_HDS,
-    DETACH_HDS,
-};
+#include "keycodetype.h"
 
-void maru_device_hotplug_init(void);
+KeycodeType::KeycodeType(int shortPress)
+{
+    this->shortPress = shortPress;
+    this->longPress = -1;
+}
 
-void do_hotplug(int command, void *opaque, size_t size);
+KeycodeType::KeycodeType(int shortPress, int longPress)
+{
+    this->shortPress = shortPress;
+    this->longPress = longPress;
+}
 
-bool is_host_keyboard_attached(void);
-bool is_sdcard_attached(void);
+int KeycodeType::getShortPressKeycode()
+{
+    if (shortPress <= 0) {
+        qWarning() << "invalid short press keycode:" << shortPress;
+    }
 
-#endif // _MARU_DEVICE_HOTPLUG_H_
+    return shortPress;
+}
+
+int KeycodeType::getLongPressKeycode()
+{
+    return longPress;
+}
+
+KeycodeType::~KeycodeType()
+{
+    /* do nothing */
+}

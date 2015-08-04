@@ -67,7 +67,7 @@ void DockingConView::createItems(ControllerForm *conForm)
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
                 new SkinKeyItem(bezelItem, hwKey,
-                    conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
+                    conForm->conImg[ControllerForm::pressed].copy(hwKey->getRegion()),
                     conForm->getHoverType());
             }
         }
@@ -110,6 +110,25 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
             rubberBand->show();
         }
     }
+
+    setConViewStatus(CONVIEW_PRESSED);
+}
+
+void DockingConView::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    QGraphicsView::mouseDoubleClickEvent(event);
+
+    if (bezelItem->isHWKeyHandling() == true) {
+        /* do nothing */
+        return;
+    }
+
+    if (event->button() == Qt::LeftButton) {
+        grabPos = event->globalPos();
+        eventPos = event->pos();
+    }
+
+    setConViewStatus(CONVIEW_DOUBLECLICKED);
 }
 
 void DockingConView::mouseReleaseEvent(QMouseEvent *event)
@@ -127,14 +146,16 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
                 rubberBand->hide();
             }
 
-            /* toggle */
-            MainWindow *win = ((MainWindow *)parent->parent());
-            win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
-
-            win->openController(win->getUIState()->conState.conFormIndex, -1);
-            return;
+            if (getConViewStatus() != CONVIEW_PRESSED && getConViewStatus() != CONVIEW_DOUBLECLICKED) {
+                /* toggle */
+                MainWindow *win = ((MainWindow *)parent->parent());
+                win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
+                win->openController(win->getUIState()->conState.conFormIndex, -1);
+            }
         }
     }
+
+    setConViewStatus(CONVIEW_RELEASED);
 }
 
 void DockingConView::mouseMoveEvent(QMouseEvent *event)
@@ -150,6 +171,22 @@ void DockingConView::mouseMoveEvent(QMouseEvent *event)
         rubberBand->setGeometry(
             QRect(rubberPos + (event->globalPos() - grabPos), size()));
     }
+
+    setConViewStatus(CONVIEW_MOVED);
+}
+
+void DockingConView::setConViewStatus(conViewStatus status)
+{
+    if (conViewStat == CONVIEW_PRESSED && status == CONVIEW_MOVED) {
+        conViewStat = CONVIEW_DRAGGED;
+    } else {
+        conViewStat = status;
+    }
+}
+
+int DockingConView::getConViewStatus()
+{
+    return conViewStat;
 }
 
 QList<HardwareKey *> DockingConView::getKeyList()

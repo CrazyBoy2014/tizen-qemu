@@ -38,7 +38,7 @@
 #include "hw/virtio/maru_virtio_jack.h"
 #include "hw/virtio/maru_virtio_power.h"
 
-#include "util/maru_device_hotplug.h"
+#include "util/device_hotplug.h"
 #include "util/hds.h"
 #include "emul_state.h"
 #include "ecs.h"

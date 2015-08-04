@@ -105,12 +105,14 @@ void KeyboardShortcut::setKeyboardShortcutController()
     for (int index = 0; index < controllerKeyList.count(); index++) {
         HardwareKey *controllerKey = controllerKeyList.at(index);
         if (controllerKey) {
-            if (!controllerKey->keySequence.isEmpty()) {
-                QShortcut *shortcut = new QShortcut(QKeySequence::fromString(controllerKey->keySequence), parent);
-                registShortcutKey(shortcut, controllerKey->name);
+            if (!controllerKey->getKeySequence().isEmpty()) {
+                QShortcut *shortcut = new QShortcut(
+                    QKeySequence::fromString(controllerKey->getKeySequence()), parent);
+                registShortcutKey(shortcut, controllerKey->getName());
 
                 controllerShortcutList.append(shortcut);
-                controllerShortcutMap.insert(controllerKey->name, controllerKey->keySequence);
+                controllerShortcutMap.insert(
+                    controllerKey->getName(), controllerKey->getKeySequence());
             }
         } else {
             qDebug() << "controllerKeyList.at(" << index << ") is NULL";
@@ -145,12 +147,13 @@ void KeyboardShortcut::setKeyboardShortcutHwKey()
     for (int index = 0; index < hwKeyList.count(); index++) {
         HardwareKey *hwKey = hwKeyList.at(index);
         if (hwKey) {
-            if (!hwKey->keySequence.isEmpty()) {
-                QShortcut *shortcut = new QShortcut(QKeySequence::fromString(hwKey->keySequence), parent);
-                registShortcutKey(shortcut, hwKey->name);
+            if (!hwKey->getKeySequence().isEmpty()) {
+                QShortcut *shortcut = new QShortcut(
+                    QKeySequence::fromString(hwKey->getKeySequence()), parent);
+                registShortcutKey(shortcut, hwKey->getName());
 
                 hwKeyShortcutList.append(shortcut);
-                hwKeyShortcutMap.insert(hwKey->name, hwKey->keySequence);
+                hwKeyShortcutMap.insert(hwKey->getName(), hwKey->getKeySequence());
             }
         } else {
             qDebug() << "hwKeyList.at(" << index << ") is NULL";
@@ -158,7 +161,8 @@ void KeyboardShortcut::setKeyboardShortcutHwKey()
     }
 }
 
-void KeyboardShortcut::setKeyboardShortcutContextMenu(MenuItem *item, QString property, QString keySequence)
+void KeyboardShortcut::setKeyboardShortcutContextMenu(
+    MenuItem *item, QString property, QString keySequence)
 {
     QShortcut *shortcut = new QShortcut(QKeySequence::fromString(keySequence), parent);
     int itemType = item->getType();
@@ -388,15 +392,15 @@ void KeyboardShortcut::slotShortcutHostKeyboard()
     }
 
     int index = 0;
-    if (action->text().contains(KEYBOARD_ON)) {
+    if (action->text().contains(MENU_ON_ITEM_TEXT)) {
         for (index = 0; index < keyboardStatusList.count(); index++) {
-            if (keyboardStatusList.at(index)->text().contains(KEYBOARD_OFF)) {
+            if (keyboardStatusList.at(index)->text().contains(MENU_OFF_ITEM_TEXT)) {
                 break;
             }
         }
     } else {
         for (index = 0; index < keyboardStatusList.count(); index++) {
-            if (keyboardStatusList.at(index)->text().contains(KEYBOARD_ON)) {
+            if (keyboardStatusList.at(index)->text().contains(MENU_ON_ITEM_TEXT)) {
                 break;
             }
         }
@@ -410,16 +414,18 @@ int KeyboardShortcut::getHwKeyCode(QString item)
     int index = 0, keyCode = 0;
 
     for (index = 0; index < hwKeyList.count(); index++) {
-        if (hwKeyList.at(index)->name.compare(item) == 0) {
-            keyCode = hwKeyList.at(index)->keycode;
+        if (hwKeyList.at(index)->getName().compare(item) == 0) {
+            keyCode = hwKeyList.at(index)->
+                getKeycodeType()->getShortPressKeycode();
             break;
         }
     }
 
     if (index == hwKeyList.count()) {
         for (index = 0; index < controllerKeyList.count(); index++) {
-            if (controllerKeyList.at(index)->name.compare(item) == 0) {
-                keyCode = controllerKeyList.at(index)->keycode;
+            if (controllerKeyList.at(index)->getName().compare(item) == 0) {
+                keyCode = controllerKeyList.at(index)->
+                    getKeycodeType()->getShortPressKeycode();
                 break;
             }
         }

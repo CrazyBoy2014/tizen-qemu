@@ -39,7 +39,6 @@
 #include "emulator.h"
 #include "emul_state.h"
 #include "debug_ch.h"
-#include "maru_err_table.h"
 #include "sdb.h"
 #include "emulator_options.h"
 

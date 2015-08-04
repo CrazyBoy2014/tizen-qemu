@@ -27,11 +27,13 @@
  *
  */
 
+#include <QDebug>
+
 #include "skinkeyitem.h"
 
 SkinKeyItem::SkinKeyItem(SkinBezelItem *parent,
     HardwareKey *hwKey, QImage pressedImg, HoverType *hover) :
-    QGraphicsRectItem(hwKey->region, (QGraphicsItem *)parent)
+    QGraphicsRectItem(hwKey->getRegion(), (QGraphicsItem *)parent)
 {
     this->bezelParent = parent;
     this->pressedImg = pressedImg;
@@ -52,7 +54,7 @@ SkinKeyItem::SkinKeyItem(SkinBezelItem *parent,
     connect(longPressTimer, SIGNAL(timeout()), this, SLOT(longPressHook()));
 
     setToolTip("<span style=background-color:white><font color=black>"
-        + hwKey->tooltip + "</font></span>");
+        + hwKey->getTooltip() + "</font></span>");
 
     setAcceptHoverEvents(true);
 }
@@ -62,14 +64,16 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
     bezelParent->setHWKeyHandling(isPressed = true);
 
-    if (hwKey->keycode == LONGPRESS_KEYCODE) {
+    if (hwKey->hasLongPressKeycode() == true) {
         /* long press checking first */
         longPressTimer->start();
         return;
     }
 
-    qDebug("HW key pressed: %s", qPrintable(hwKey->name));
-    do_hw_key_event(KEY_PRESSED, hwKey->keycode);
+    const int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
+
+    qDebug() << hwKey->getName() << "key pressed:" << keycode;
+    do_hw_key_event(KEY_PRESSED, keycode);
 
     hoverPen.setColor(Qt::transparent);
     update();
@@ -80,22 +84,25 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
     bezelParent->setHWKeyHandling(isPressed = false);
 
-    const int keyCode = hwKey->keycode;
-    if (keyCode == LONGPRESS_KEYCODE) {
+    int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
+
+    if (hwKey->hasLongPressKeycode() == true) {
         if (longPressTimer->remainingTime() <= 0) {
             /* long press */
-            qDebug("HW key long pressed : %s", qPrintable(hwKey->name));
+            keycode = hwKey->getKeycodeType()->getLongPressKeycode();
+            qDebug() << hwKey->getName() << "key long pressed:" << keycode;
         } else {
             /* short press */
             longPressTimer->stop();
-            qDebug("HW key short pressed : %s", qPrintable(hwKey->name));
+
+           qDebug() << hwKey->getName() << "key short pressed:" << keycode;
         }
 
-        do_hw_key_event(KEY_PRESSED, keyCode);
+        do_hw_key_event(KEY_PRESSED, keycode);
     }
 
-    qDebug("HW key released: %s", qPrintable(hwKey->name));
-    do_hw_key_event(KEY_RELEASED, keyCode);
+    qDebug() << hwKey->getName() << "key released:" << keycode;
+    do_hw_key_event(KEY_RELEASED, keycode);
 
     update();
 }
@@ -137,7 +144,7 @@ void SkinKeyItem::paint(QPainter *painter,
 
 void SkinKeyItem::longPressHook()
 {
-    qDebug("long press detected");
+    qDebug("key long press detected");
 
     /* do nothing */
 }

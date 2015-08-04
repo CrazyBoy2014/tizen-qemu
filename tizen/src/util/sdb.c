@@ -164,7 +164,7 @@ int check_port_bind_listen(uint32_t port)
 #define ECS_INDEX 3
 #define SDB_GUEST_PORT 26101
 #define GDB_GUEST_PORT 26102
-void set_base_port(void)
+void init_vm_base_port(void)
 {
     int   tries     = 10;
     int   success   = 0;
@@ -195,8 +195,11 @@ void set_base_port(void)
     set_emul_vm_base_port(base_port);
 }
 
-void sdb_setup(void)
+static void start_sdb_noti_server(int server_port);
+void init_sdb(int server_port)
 {
+    start_sdb_noti_server(server_port);
+
     if (is_netclient_tap_attached()) {
         return;
     }
@@ -514,7 +517,6 @@ static gboolean sdb_noti_read(GIOChannel *channel, GIOCondition cond, void *opaq
 
     memset(&readbuf, 0, sizeof(readbuf));
 
-
     recv_cnt = recvfrom(server->server_fd, readbuf, RECV_BUF_SIZE, 0,
                         (struct sockaddr*) &client_addr, &client_len);
 
@@ -590,7 +592,7 @@ static void sdb_noti_server_notify_exit(Notifier *notifier, void *data)
 
 static Notifier sdb_noti_server_exit = { .notify = sdb_noti_server_notify_exit };
 
-void start_sdb_noti_server(int server_port)
+static void start_sdb_noti_server(int server_port)
 {
     SDB_Noti_Server *server;
     int ret;

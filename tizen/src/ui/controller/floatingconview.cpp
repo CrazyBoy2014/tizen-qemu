@@ -68,7 +68,7 @@ void FloatingConView::createItems(ControllerForm *conForm)
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
                 new SkinKeyItem(bezelItem, hwKey,
-                    conForm->conImg[ControllerForm::pressed].copy(hwKey->region),
+                    conForm->conImg[ControllerForm::pressed].copy(hwKey->getRegion()),
                     conForm->getHoverType());
             }
         }

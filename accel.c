@@ -34,10 +34,7 @@
 #include "qom/object.h"
 #include "hw/boards.h"
 #include "sysemu/hax.h"
-
-#ifdef CONFIG_MARU
-#include "tizen/src/util/maru_err_table.h"
-#endif
+#include "qemu/error-report.h"
 
 int tcg_tb_size;
 static bool tcg_allowed = true;
@@ -124,11 +121,10 @@ int configure_accelerator(MachineState *ms)
 
     if (!accel_initialised) {
         if (!init_failed) {
-            fprintf(stderr, "No accelerator found!\n");
+// CONFIG_MARU MODIFICATION
+//          fprintf(stderr, "No accelerator found!\n");
+            error_report("No accelerator found!\n");
         }
-#ifdef CONFIG_MARU
-        maru_register_exit_msg(MARU_EXIT_UNKNOWN, NO_ACCELERATOR_FOUND);
-#endif
         exit(1);
     }
 

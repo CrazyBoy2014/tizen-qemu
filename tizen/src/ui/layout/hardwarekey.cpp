@@ -29,16 +29,53 @@
 
 #include "hardwarekey.h"
 
-HardwareKey::HardwareKey(QString name, int keycode, QRect region, QString tooltip, QString keySequence)
+HardwareKey::HardwareKey(QString name, KeycodeType *keycodeType,
+    QRect region, QString tooltip, QString keySequence)
 {
     this->name = name;
-    this->keycode = keycode;
+    this->keycodeType = keycodeType;
     this->region = region;
     this->tooltip = tooltip;
     this->keySequence = keySequence;
+
+    if (keycodeType == NULL) {
+        this->keycodeType = new KeycodeType(-1, -1);
+    }
+}
+
+QString HardwareKey::getName()
+{
+    return name;
+}
+
+KeycodeType *HardwareKey::getKeycodeType()
+{
+    return keycodeType;
+}
+
+bool HardwareKey::hasLongPressKeycode()
+{
+    return (keycodeType->getLongPressKeycode() > 0);
+}
+
+QRect HardwareKey::getRegion()
+{
+    return region;
+}
+
+QString HardwareKey::getTooltip()
+{
+    return tooltip;
+}
+
+QString HardwareKey::getKeySequence()
+{
+    return keySequence;
 }
 
 HardwareKey::~HardwareKey()
 {
-    /* do nothing */
+    if (keycodeType != NULL) {
+        delete keycodeType;
+    }
 }
