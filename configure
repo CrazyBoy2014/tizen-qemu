@@ -2216,7 +2216,12 @@ if test "$qt" != "no"; then
         if $pkg_config --exists "$qtpackage >= $qtversion"; then
             qt_cflags=`$pkg_config --cflags $qtpackage`
             qt_libs=`$pkg_config --libs $qtpackage`
-            libs_softmmu="$qt_libs $libs_softmmu"
+
+            if test "$mingw32" = "no" ; then
+                libs_softmmu="$qt_libs $libs_softmmu"
+            else
+                libs_softmmu="$qt_libs -mwindows $libs_softmmu"
+            fi
 
             qt_cflags_private=`pkg-config --modversion Qt5Gui`
             if test "$darwin" = "yes" ; then
