@@ -34,6 +34,7 @@
 #include "layout/mainform.h"
 #include "displayglwidget.h"
 #include "displayswwidget.h"
+#include "resource/ui_strings.h"
 
 extern "C" {
 extern void qt5_graphic_hw_update(void);
@@ -62,9 +63,9 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     this->captureRequestData = NULL;
 
     /* windowing */
-    setWindowTitle("Emulator");
+    setWindowTitle(EMULATOR_TITLE);
     setWindowIcon(QIcon(":/icons/emulator_icon.ico"));
-    setWindowFlags(Qt::FramelessWindowHint);
+    setWindowFlags(Qt::FramelessWindowHint | Qt::WindowCloseButtonHint);
     setMinimumSize(0, 0);
 
     /* scene */
@@ -515,16 +516,16 @@ MainWindow::~MainWindow()
     }
 }
 
+/* override */
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    int r = QMessageBox::warning(this,
-                                 "Emulator",
-                                 "Do you really want to quit this program?",
-                                 QMessageBox::Yes | QMessageBox::Default,
-                                 QMessageBox::No);
-    if (r == QMessageBox::Yes) {
+    int result = QMessageBox::warning(this, EMULATOR_TITLE,
+        MSG_CLOSE_POPUP, QMessageBox::Yes | QMessageBox::Default, QMessageBox::No);
+
+    if (result == QMessageBox::Yes) {
         /* force close */
         qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
+        event->accept();
     } else {
         event->ignore();
     }

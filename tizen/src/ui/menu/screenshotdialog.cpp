@@ -31,7 +31,7 @@
 #include <qtoolbutton.h>
 
 #include "screenshotdialog.h"
-#include "resource/maru_strings.h"
+#include "resource/ui_strings.h"
 #include "screenshotview.h"
 #include "mainwindow.h"
 
@@ -51,7 +51,7 @@ ScreenShotDialog::ScreenShotDialog(QWidget *parent) :
         3.0 <<
         4.0;
 
-    setWindowTitle("Screen Shot - " + win->uiInfo->vmName +
+    setWindowTitle(QString(SCREENSHOT_TITLE) + " - " + win->uiInfo->vmName +
         " : " + QString::number(get_device_serial_number()));
     setWindowIcon(QIcon(":/icons/screen_shot.png"));
 

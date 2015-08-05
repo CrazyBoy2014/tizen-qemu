@@ -29,11 +29,10 @@
  */
 
 #include "contextmenu.h"
-#include "resource/maru_strings.h"
+#include "resource/ui_strings.h"
 #include "emulator_common.h"
 #include "mainwindow.h"
 #include "uiutil.h"
-#include "uistrings.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
 
@@ -578,8 +577,7 @@ void ContextMenu::slotShell()
     qDebug("SDB shell");
 
     if (is_sdbd_initialized == 0) {
-        showMsgBox(QMessageBox::Warning,
-            SDB_NOT_READY);
+        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
         return;
     }
 
@@ -588,8 +586,7 @@ void ContextMenu::slotShell()
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
         showMsgBox(QMessageBox::Warning,
-            SDB_NOT_EXIST
-            + sdbFileInfo.absoluteFilePath());
+            MSG_SDB_NOT_EXIST + sdbFileInfo.absoluteFilePath());
         return;
     }
 
@@ -614,8 +611,7 @@ void ContextMenu::slotControlPanel()
     QFileInfo ecpFileInfo(ecpPath);
     if (!ecpFileInfo.exists()) {
         showMsgBox(QMessageBox::Warning,
-            CONTROLPANEL_NOT_EXIST
-            + ecpFileInfo.absoluteFilePath());
+            MSG_ECP_NOT_EXIST + ecpFileInfo.absoluteFilePath());
         return;
     }
 
@@ -631,7 +627,7 @@ void ContextMenu::slotControlPanel()
         if (get_java_path(&path)) {
             command = QString::fromLocal8Bit(path);
         } else {
-            showMsgBox(QMessageBox::Warning, FAILED_TO_GET_JAVA_PATH);
+            showMsgBox(QMessageBox::Warning, MSG_INVALID_JAVA_PATH);
             free(path);
             return;
         }
@@ -669,7 +665,7 @@ void ContextMenu::slotControlPanel()
     try {
         QProcess::startDetached(command, arguments);
     } catch (QString &error) {
-        showMsgBox(QMessageBox::Warning, FAILED_TO_OPEN_CONTROLPANEL + error);
+        showMsgBox(QMessageBox::Warning, MSG_INVALID_ECP_OPEN + error);
         return;
     }
 }
@@ -724,7 +720,7 @@ void ContextMenu::slotForceClose()
     qDebug("force close");
 
     QMessageBox *msgBox = showMsgBox(QMessageBox::Question,
-        FORCE_CLOSE_POPUP,
+        MSG_FORCE_CLOSE_POPUP,
         QMessageBox::Cancel | QMessageBox::Ok, QMessageBox::Cancel);
 
     connect(msgBox, SIGNAL(buttonClicked(QAbstractButton *)),
@@ -800,7 +796,7 @@ QMessageBox *ContextMenu::showMsgBox(
     qDebug() << text;
 
     QMessageBox *msgBox = new QMessageBox(iconType,
-        "Emulator", text, buttons, parent);
+        EMULATOR_TITLE, text, buttons, parent);
     if (defaultButton != QMessageBox::NoButton) {
         msgBox->setDefaultButton(defaultButton);
     }

@@ -4,8 +4,10 @@
  * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
+ * Sooyoung Ha <yoosah.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -27,8 +29,10 @@
  *
  */
 
-#ifndef MARU_STRINGS_H
-#define MARU_STRINGS_H
+#ifndef UI_STRINGS_H
+#define UI_STRINGS_H
+
+#define EMULATOR_TITLE "Emulator"
 
 /* SDK path */
 #define SDK_ROOT_PATH "../../../../../"
@@ -77,6 +81,7 @@
 #define DETAILED_INFO_TELNET_PORT "Logging Telnet Port"
 
 /* screen shot dialog */
+#define SCREENSHOT_TITLE "Screen Shot"
 #define SCREENSHOT_SAVE_TEXT "&Save"
 #define SCREENSHOT_SAVE_TOOLTIP "Save to file"
 #define SCREENSHOT_COPY_TEXT "&Copy"
@@ -90,4 +95,23 @@
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
 #define ABOUT_VISIT_TEXT "Visit"
 
-#endif // MARU_STRINGS_H
+/* messages */
+#define MSG_SDB_NOT_READY "SDB is not ready.\nPlease wait until the emulator is completely boot up."
+#define MSG_SDB_NOT_EXIST "SDB file does not exist in the following path.\n"
+#define MSG_ECP_NOT_EXIST "Control Panel file does not exist in the following path.\n"
+#define MSG_INVALID_JAVA_PATH "Failed to get java path."
+#define MSG_INVALID_ECP_OPEN "Failed to open Control Panel : "
+#define MSG_FORCE_CLOSE_POPUP "If you force stop an emulator, it may cause some problems.\n"\
+                          "Are you sure you want to continue?"
+#define MSG_CLOSE_POPUP "Do you really want to quit this program?"
+
+/* qFatal messages */
+#define MSG_INTERNAL_ERR "An internal error occurred.\n: "
+#define MSG_EMULATOR_EXIT "\n\nEmulator will now exit."
+#define MSG_INVALID_MAIN_FORM "main form is null"
+#define MSG_NOT_FOUND "is not found"
+#define MSG_NOT_OPEN_1 "Couldn't open"
+#define MSG_NOT_OPEN_2 "file"
+#define MSG_INVALID_XML_FORMAT "Invalid XML format"
+
+#endif // UI_STRINGS_H
