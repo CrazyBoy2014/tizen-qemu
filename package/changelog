@@ -1,3 +1,6 @@
+* 2.2.42
+- fixed dest dir of emulator binary on DIBS
+== Sooyoung Ha <yoosah.ha@samsung.com> 2015-08-05
 * 2.2.41
 - modify platform version 2.4 -> 3.0
 == Sooyoung Ha <yoosah.ha@samsung.com> 2015-08-05
