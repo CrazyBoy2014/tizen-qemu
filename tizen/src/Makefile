@@ -291,7 +291,7 @@ install_dibs: all_dibs
 	@for target in $(TARGET_DIRS); do \
 	arch=$$(echo $$target | cut -f1 -d"-") ;\
 	src_bin="../../$${arch}-softmmu/qemu-system-$${arch}$(EXESUF)" ;\
-	dest_bin="$(EMUL_DIR)/bin/emulator-$${arch}$(EXESUF)" ;\
+	dest_bin="$(DIBS_X86_DIR)/bin/emulator-$${arch}$(EXESUF)" ;\
 	case $${arch} in \
 	x86_64) \
 		echo "Copying $${src_bin} to $${dest_bin}" ;\
@@ -407,7 +407,7 @@ ifdef CONFIG_DARWIN
 	for target in $(TARGET_DIRS); do \
 	case "$$target" in \
 	x86_64-softmmu) \
-		BIN_ARR=( emulator-x86 ); \
+		BIN_ARR=( emulator-x86_64 ); \
 		for bin in $${BIN_ARR[@]}; do \
 			LIB_ARR=( $$(otool -L $(DIBS_X86_DIR)/bin/$$bin | awk '/\opt\/local\/lib/ { split($$1, lib, "/"); print lib[5]}') ); \
 			for lib in $${LIB_ARR[@]}; do \
