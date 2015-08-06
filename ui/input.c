@@ -6,7 +6,7 @@
 #include "ui/input.h"
 #include "ui/console.h"
 
-#if defined CONFIG_MARU && defined CONFIG_LINUX
+#if defined CONFIG_MARU && defined CONFIG_SPICE && defined CONFIG_LINUX
 #include <pthread.h>
 
 extern void maru_hwkey_event(int event_type, int keycode);
@@ -513,7 +513,7 @@ void qemu_remove_mouse_mode_change_notifier(Notifier *notify)
     notifier_remove(notify);
 }
 
-#if defined CONFIG_MARU && defined CONFIG_LINUX
+#if defined CONFIG_MARU && defined CONFIG_SPICE && defined CONFIG_LINUX
 void hwkey_put_keycode(int type, int keycode)
 {
     if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED)) {
