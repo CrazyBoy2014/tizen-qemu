@@ -75,7 +75,7 @@ static QTAILQ_HEAD(EvdiMsgHead , EvdiBuf) evdi_in_queue =
     QTAILQ_HEAD_INITIALIZER(evdi_in_queue);
 
 
-static pthread_mutex_t recv_buf_mutex = PTHREAD_MUTEX_INITIALIZER;
+static QemuMutex recv_buf_mutex;
 
 bool send_to_evdi(const uint32_t route, char* data, const uint32_t len)
 {
@@ -107,11 +107,11 @@ bool send_to_evdi(const uint32_t route, char* data, const uint32_t len)
         _msg->info.use = size;
         _msg->info.index = count;
 
-        pthread_mutex_lock(&recv_buf_mutex);
+        qemu_mutex_lock(&recv_buf_mutex);
 
         QTAILQ_INSERT_TAIL(&evdi_recv_msg_queue, _msg, next);
 
-        pthread_mutex_unlock(&recv_buf_mutex);
+        qemu_mutex_unlock(&recv_buf_mutex);
 
         left -= size;
         count ++;
@@ -138,7 +138,7 @@ static void flush_evdi_recv_queue(void)
     }
 
 
-    pthread_mutex_lock(&recv_buf_mutex);
+    qemu_mutex_lock(&recv_buf_mutex);
 
     while (!QTAILQ_EMPTY(&evdi_recv_msg_queue))
     {
@@ -170,7 +170,7 @@ static void flush_evdi_recv_queue(void)
              free(msginfo);
     }
 
-    pthread_mutex_unlock(&recv_buf_mutex);
+    qemu_mutex_unlock(&recv_buf_mutex);
 
 }
 
@@ -241,6 +241,8 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
 
     vio_evdi->bh = qemu_bh_new(maru_evdi_bh, vio_evdi);
 
+    qemu_mutex_init(&recv_buf_mutex);
+
     if (vio_evdi->profile) {
         epi_init();
     }
@@ -251,6 +253,8 @@ static void virtio_evdi_unrealize(DeviceState *dev, Error **errp)
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
 
     INFO("destroy evdi device\n");
+
+    qemu_mutex_destroy(&recv_buf_mutex);
 
     if (vio_evdi->bh) {
             qemu_bh_delete(vio_evdi->bh);
