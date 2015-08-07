@@ -1,3 +1,6 @@
+* 2.2.42
+- changed ecp launch path to common directory on menu
+== Jinhyung Choi <jinh0.choi@samsung.com> 2015-08-07
 * 2.2.41
 - schedules controller object for deletion
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-08-06
