@@ -603,9 +603,9 @@ void ContextMenu::slotControlPanel()
 
     QString ecpPath = QCoreApplication::applicationDirPath();
 #ifdef CONFIG_WIN32
-    ecpPath += "\\emulator-control-panel.jar";
+    ecpPath += "\\..\\..\\..\\common\\emulator\\bin\\emulator-control-panel.jar";
 #else
-    ecpPath += "/emulator-control-panel.jar";
+    ecpPath += "/../../../common/emulator/bin/emulator-control-panel.jar";
 #endif
 
     QFileInfo ecpFileInfo(ecpPath);
