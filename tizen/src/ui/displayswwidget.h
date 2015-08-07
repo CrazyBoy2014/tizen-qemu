@@ -57,7 +57,7 @@ protected:
     void leaveEvent(QEvent *event);
 private:
     MultiTouchTracker *mtTracker;
-    bool isMouse;
+    bool isTouch;
 };
 
 #endif // DISPLAYSWWIDGET_H

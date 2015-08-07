@@ -64,7 +64,6 @@ int thread_running = 1; /* Check if we need exit main */
 
 DECLARE_DEBUG_CHANNEL(main);
 
-#define INPUT_TOUCH_PARAMETER "virtio-touchscreen-pci"
 #define ARGS_LIMIT  128
 char *maru_kernel_cmdline;
 
@@ -212,21 +211,6 @@ void print_system_info(void)
     is_printed = true;
 }
 
-static void set_qemu_input_mode(void)
-{
-    int i;
-    for (i = 0; i < _qemu_argc; ++i) {
-        if (strstr(_qemu_argv[i], INPUT_TOUCH_PARAMETER) != NULL) {
-            /* touchscreen */
-            set_emul_input_touch_enable(true);
-        }
-    }
-
-    if (is_emul_input_touch_enable() != true) {
-        set_emul_input_mouse_enable(true);
-    }
-}
-
 static void print_options_info(void)
 {
     int i;
@@ -274,7 +258,6 @@ const char *prepare_maru(const char * const kernel_cmdline)
 void prepare_maru_after_device_init(void)
 {
     make_vm_lock_os();
-    set_qemu_input_mode();
     init_device_hotplug();
     start_ecs();
     init_sdb(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);

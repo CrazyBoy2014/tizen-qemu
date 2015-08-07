@@ -35,6 +35,7 @@
 
 #include "display/maru_finger.h"
 #include "config-host.h"
+#include "hw/maru_device_ids.h"
 
 #define SUPPORT_LEGACY_ARGS
 #define MAX_ADDR_LEN    256
@@ -92,8 +93,6 @@ enum {
 
 typedef  struct EmulatorConfigInfo {
     int sdl_bpp;
-    bool input_mouse_enable;
-    bool input_touch_enable;
     int vm_base_port;
     int device_serial_number;
     int ecs_port;
@@ -133,8 +132,6 @@ char const *get_log_path(void);
 /* setter */
 void set_emul_win_scale(double scale);
 void set_emul_sdl_bpp(int bpp);
-void set_emul_input_mouse_enable(bool on);
-void set_emul_input_touch_enable(bool on);
 void set_emul_vm_base_port(int port);
 void set_emul_ecs_port(int port);
 void set_emul_guest_ip(char *ip);
@@ -151,8 +148,6 @@ void set_sdb_connection(bool connected);
 /* getter */
 double get_emul_win_scale(void);
 int get_emul_sdl_bpp(void);
-bool is_emul_input_mouse_enable(void);
-bool is_emul_input_touch_enable(void);
 int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
@@ -187,10 +182,16 @@ const char *get_drive_image_file(void);
 const char *get_http_proxy_addr(void);
 const char *get_vm_name(void);
 const char *get_profile_name(void);
-bool is_gpu_accel_enabled(void);
 const char* get_host_directory_sharing_path(void);
 const char *get_vm_data_path(void);
+
+bool is_gpu_accel_enabled(void);
+bool is_pci_device_enabled(int device_id);
+bool is_mouse_enabled(void);
+bool is_touchscreen_enabled(void);
+
 uint64_t get_ram_size(void);
+
 void set_initial_display_resolution(int width, int height);
 int get_display_resolution_width(void);
 int get_display_resolution_height(void);

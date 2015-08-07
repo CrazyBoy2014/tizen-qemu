@@ -58,7 +58,7 @@ protected:
     void enterEvent(QEvent *event);
     void leaveEvent(QEvent *event);
 private:
-    bool isMouse;
+    bool isTouch;
 };
 
 #endif // DISPLAYGLWIDGET_H

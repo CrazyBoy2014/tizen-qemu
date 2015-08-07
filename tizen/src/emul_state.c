@@ -125,36 +125,6 @@ int get_emul_sdl_bpp(void)
     return _emul_info.sdl_bpp;
 }
 
-/* mouse device */
-void set_emul_input_mouse_enable(bool on)
-{
-    _emul_info.input_mouse_enable = on;
-
-    if (_emul_info.input_mouse_enable == true) {
-        LOG_INFO("set_emul_input_mouse_enable\n");
-    }
-}
-
-bool is_emul_input_mouse_enable(void)
-{
-    return _emul_info.input_mouse_enable;
-}
-
-/* touchscreen device */
-void set_emul_input_touch_enable(bool on)
-{
-    _emul_info.input_touch_enable = on;
-
-    if (_emul_info.input_touch_enable == true) {
-        LOG_INFO("set_emul_input_touch_enable\n");
-    }
-}
-
-bool is_emul_input_touch_enable(void)
-{
-    return _emul_info.input_touch_enable;
-}
-
 bool is_netclient_tap_attached(void)
 {
     NetClientState *ncs[MAX_QUEUE_NUM];
@@ -436,15 +406,6 @@ bool get_emul_cpu_accel(void)
     return false;
 }
 
-/* file sharing path */
-const char* get_host_directory_sharing_path(void)
-{
-    FsDriverEntry *sharing_entry = get_fsdev_fsentry((char*)DEFAULT_STATIC_HDS_ID);
-    const char *sharing_path = (sharing_entry != NULL ? sharing_entry->path : NULL);
-
-    return sharing_path;
-}
-
 //
 // cleaned-up
 //
@@ -563,7 +524,16 @@ const char *get_profile_name(void)
     return vio_evdi->profile;
 }
 
-/* GPU virtualization */
+// host directory sharing path
+const char* get_host_directory_sharing_path(void)
+{
+    FsDriverEntry *sharing_entry = get_fsdev_fsentry((char*)DEFAULT_STATIC_HDS_ID);
+    const char *sharing_path = (sharing_entry != NULL ? sharing_entry->path : NULL);
+
+    return sharing_path;
+}
+
+// GPU virtualization
 static bool gpu_accel_enabled;
 
 bool is_gpu_accel_enabled(void)
@@ -607,6 +577,50 @@ bool is_gpu_accel_enabled(void)
 uint64_t get_ram_size(void)
 {
     return ram_size;
+}
+
+// look-up PCI devices
+bool is_pci_device_enabled(int device_id)
+{
+    bool is_enabled = false;
+    PciInfoList *info_list, *info;
+    Error *err = NULL;
+
+    info_list = qmp_query_pci(&err);
+    if (err) {
+        LOG_WARNING("PCI devices not supported\n");
+        error_free(err);
+        return false;
+    }
+
+    for (info = info_list; info; info = info->next) {
+        PciDeviceInfoList *dev;
+        for (dev = info->value->devices; dev; dev = dev->next) {
+            if (dev->value->id.device == device_id) {
+                is_enabled = true;
+                break;
+            }
+        }
+    }
+
+    qapi_free_PciInfoList(info_list);
+
+    return is_enabled;
+}
+
+// mouse input
+bool is_mouse_enabled(void)
+{
+    /* TODO: If the maru mouse device is added,
+     * the device id should to be changed for it.
+    */
+    return !is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_TOUCHSCREEN);
+}
+
+// touchscreen input
+bool is_touchscreen_enabled(void)
+{
+    return is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_TOUCHSCREEN);
 }
 
 // vm_data_path

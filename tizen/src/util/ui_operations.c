@@ -139,7 +139,7 @@ void do_mouse_event(int button_type, int event_type,
             break;
         case MOUSE_WHEELUP:
         case MOUSE_WHEELDOWN:
-            if (is_emul_input_touch_enable() == true) {
+            if (is_touchscreen_enabled() == true) {
                 x -= guest_x;
                 y -= guest_y;
                 guest_x += x;

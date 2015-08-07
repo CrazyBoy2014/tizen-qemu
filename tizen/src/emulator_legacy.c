@@ -202,18 +202,11 @@ static void extract_qemu_info(int qemu_argc, char **qemu_argv)
                 strstr(qemu_argv[i], IMAGE_PATH_SUFFIX) != NULL) {
             set_image_and_log_path(qemu_argv[i]);
         } else if (strstr(qemu_argv[i], INPUT_TOUCH_PARAMETER) != NULL) {
-            /* touchscreen */
-            set_emul_input_touch_enable(true);
-
             char *option = strstr(qemu_argv[i] + strlen(INPUT_TOUCH_PARAMETER), TOUCHSCREEN_OPTION_NAME);
             if (option != NULL) {
                 option += strlen(TOUCHSCREEN_OPTION_NAME) + 1;
             }
         }
-    }
-
-    if (is_emul_input_touch_enable() != true) {
-        set_emul_input_mouse_enable(true);
     }
 }
 

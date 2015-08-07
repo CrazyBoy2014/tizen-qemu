@@ -129,7 +129,7 @@ static void *run_skin_client(void *arg)
 
     /* input */
     char buf_input[12] = { 0, };
-    if (is_emul_input_mouse_enable() == true) {
+    if (is_mouse_enabled() == true) {
         strcpy(buf_input, OPT_INPUT_MOUSE);
     } else {
         strcpy(buf_input, OPT_INPUT_TOUCH);
