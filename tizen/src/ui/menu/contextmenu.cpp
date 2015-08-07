@@ -723,7 +723,7 @@ void ContextMenu::slotForceClose()
 
     QMessageBox *msgBox = showMsgBox(QMessageBox::Question,
         MSG_FORCE_CLOSE_POPUP,
-        QMessageBox::Cancel | QMessageBox::Ok, QMessageBox::Cancel);
+        QMessageBox::No | QMessageBox::Yes, QMessageBox::No);
 
     connect(msgBox, SIGNAL(buttonClicked(QAbstractButton *)),
         this, SLOT(slotForceCloseSelected(QAbstractButton *)));

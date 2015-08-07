@@ -36,7 +36,7 @@
 #include "mainwindow.h"
 
 ScreenShotDialog::ScreenShotDialog(QWidget *parent) :
-    QDialog(parent)
+    QDialog(parent, Qt::Window)
 {
     this->win = (MainWindow *)parent;
     this->ratio = 1;

@@ -519,7 +519,7 @@ MainWindow::~MainWindow()
 /* override */
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    int result = QMessageBox::warning(this, EMULATOR_TITLE,
+    int result = QMessageBox::question(this, EMULATOR_TITLE,
         MSG_CLOSE_POPUP, QMessageBox::Yes | QMessageBox::Default, QMessageBox::No);
 
     if (result == QMessageBox::Yes) {
