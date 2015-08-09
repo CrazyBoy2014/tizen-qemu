@@ -30,8 +30,12 @@
 #include "trace.h"
 #include "exec/memory.h"
 
-#ifdef SDL_THREAD
+#ifdef CONFIG_MARU
+extern int initial_resolution_width;
+extern int initial_resolution_height;
+# ifdef SDL_THREAD
 extern QemuMutex sdl_mutex;
+# endif
 #endif
 
 #define DEFAULT_BACKSCROLL 512
@@ -1714,6 +1718,13 @@ QemuConsole *graphic_console_init(DeviceState *dev, uint32_t head,
         "Guest has not initialized the display (yet).";
     int width = 640;
     int height = 480;
+#ifdef CONFIG_MARU
+    if (initial_resolution_width > 0 &&
+            initial_resolution_height > 0) {
+        width = initial_resolution_width;
+        height = initial_resolution_height;
+    }
+#endif
     QemuConsole *s;
     DisplayState *ds;
 

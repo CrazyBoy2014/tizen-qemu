@@ -652,8 +652,8 @@ const char *get_vm_data_path(void)
 }
 
 // display resolution
-static int initial_resolution_width = -1;
-static int initial_resolution_height = -1;
+int initial_resolution_width = -1;
+int initial_resolution_height = -1;
 
 #ifdef CONFIG_JAVA_UI
 static void set_resolution_legacy(void)
@@ -685,22 +685,36 @@ void set_initial_display_resolution(int width, int height)
 
 int get_display_resolution_width(void)
 {
-#ifdef CONFIG_JAVA_UI
+#ifndef CONFIG_JAVA_UI
+    return qemu_console_get_width(NULL, -1);
+#else
+    if (display_type == DT_MARU_QT_ONSCREEN ||
+            display_type == DT_MARU_QT_OFFSCREEN) {
+        return qemu_console_get_width(NULL, -1);
+    }
     if (initial_resolution_width == -1) {
         set_resolution_legacy();
     }
-#endif
+    // for JAVA_UI
     return initial_resolution_width;
+#endif
 }
 
 int get_display_resolution_height(void)
 {
-#ifdef CONFIG_JAVA_UI
-    if (initial_resolution_width == -1) {
+#ifndef CONFIG_JAVA_UI
+    return qemu_console_get_height(NULL, -1);
+#else
+    if (display_type == DT_MARU_QT_ONSCREEN ||
+            display_type == DT_MARU_QT_OFFSCREEN) {
+        return qemu_console_get_height(NULL, -1);
+    }
+    if (initial_resolution_height == -1) {
         set_resolution_legacy();
     }
-#endif
+    // for JAVA_UI
     return initial_resolution_height;
+#endif
 }
 
 #ifdef CONFIG_JAVA_UI
