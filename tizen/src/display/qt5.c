@@ -44,6 +44,9 @@ DECLARE_DEBUG_CHANNEL(qt5_console);
 
 static int qt5_num_outputs;
 
+// only for informing HW specification
+static int pixel_density_dpi;
+
 static struct qt5_state {
     DisplayChangeListener dcl;
     DisplaySurface *surface;
@@ -159,6 +162,11 @@ static void maru_qt5_display_fini(void)
         qt5_console = NULL;
     }
     qt5_destroy();
+}
+
+void set_display_pixel_density(int dpi)
+{
+    pixel_density_dpi = dpi;
 }
 
 void maru_qt5_display_init(DisplayState *ds, int full_screen)

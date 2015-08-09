@@ -2207,6 +2207,15 @@ static DisplayType select_display(const char *p)
                 }
                 set_initial_display_resolution(width, height);
                 nextopt = endptr;
+            } else if (strstart(opts, ",dpi=", &nextopt)) {
+                opts = nextopt;
+                char *endptr = NULL;
+                int dpi = (int)g_ascii_strtoll(opts, &endptr, 10);
+                if (dpi == 0) {
+                    goto invalid_maru_qt_args;
+                }
+                set_display_pixel_density(dpi);
+                nextopt = endptr;
             } else {
             invalid_maru_qt_args:
                 fprintf(stderr, "Invalid maru_qt option string: %s\n", p);
