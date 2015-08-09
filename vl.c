@@ -133,9 +133,12 @@ int qemu_main(int argc, char **argv, char **envp);
 #ifdef CONFIG_MARU
 #include "tizen/src/emulator.h"
 #include "tizen/src/emul_state.h"
-#include "tizen/src/display/maru_display.h"
+#include "tizen/src/display/qt5.h"
 #include "tizen/src/skin/maruskin_operation.h"
 #include "tizen/src/ecs/ecs.h"
+# ifdef CONFIG_JAVA_UI
+#include "tizen/src/display/maru_display.h"
+# endif
 #endif
 
 #define DEFAULT_RAM_SIZE 128
@@ -4206,10 +4209,13 @@ int main(int argc, char **argv, char **envp)
 #endif
 
 #ifdef CONFIG_MARU
-    if (display_type == DT_MARU_QT_ONSCREEN ||
-            display_type == DT_MARU_QT_OFFSCREEN) {
-        maru_display_early_init(display_type);
+# if defined(CONFIG_QT)
+    if (display_type == DT_MARU_QT_ONSCREEN) {
+        maru_early_qt5_display_init(true);
+    } else if (display_type == DT_MARU_QT_OFFSCREEN) {
+        maru_early_qt5_display_init(false);
     }
+# endif
 #endif
 
     socket_init();
@@ -4532,7 +4538,7 @@ int main(int argc, char **argv, char **envp)
  #if defined(CONFIG_QT)
     case DT_MARU_QT_ONSCREEN:
     case DT_MARU_QT_OFFSCREEN:
-        maru_display_init(ds, display_type, full_screen);
+        maru_qt5_display_init(ds, full_screen);
         break;
  #endif
 #endif

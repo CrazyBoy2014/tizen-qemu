@@ -60,24 +60,6 @@ static void maru_display_notify_exit(Notifier *notifier, void *data)
 
 static Notifier maru_display_exit = { .notify = maru_display_notify_exit };
 
-void maru_display_early_init(DisplayType display_type)
-{
-    switch (display_type) {
-#ifdef CONFIG_QT
-    case DT_MARU_QT_ONSCREEN:
-        INFO("Display Type: Qt5 Onscreen\n");
-        maru_qt5_display_early_init(true);
-        break;
-    case DT_MARU_QT_OFFSCREEN:
-        INFO("Display Type: Qt5 Offscreen\n");
-        maru_qt5_display_early_init(false);
-        break;
-#endif
-    default:
-        break;
-    }
-}
-
 // FIXME
 #ifdef SDL_THREAD
 QemuMutex sdl_mutex;
@@ -103,17 +85,6 @@ void maru_display_init(DisplayState *ds, DisplayType display_type,
         maru_shm_pre_init(mdcl);
         break;
  #endif
-#endif
-#ifdef CONFIG_QT
-    case DT_MARU_QT_ONSCREEN:
-    case DT_MARU_QT_OFFSCREEN:
- #ifdef SDL_THREAD
-        // FIXME
-        qemu_mutex_init(&sdl_mutex);
- #endif
-
-        maru_qt5_display_init(mdcl, full_screen);
-        break;
 #endif
     default:
         ERR("can not enter here.\n");

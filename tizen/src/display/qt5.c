@@ -28,16 +28,20 @@
  */
 
 #include "ui/console.h"
+
+#include "qt5.h"
 #include "emul_state.h"
-#include "maru_display.h"
 #include "qt5_supplement.h"
 #include "hw/pci/maru_brightness.h"
+#ifdef CONFIG_DARWIN
+#include "ns_event.h"
+#endif
+
 
 #include "util/new_debug_ch.h"
 
 DECLARE_DEBUG_CHANNEL(qt5_console);
 
-/* static Notifier mouse_mode_notifier; */
 static int qt5_num_outputs;
 
 static struct qt5_state {
@@ -120,13 +124,7 @@ static const DisplayChangeListenerOps dcl_ops = {
     .dpy_cursor_define = qt5_mouse_define,
 };
 
-#ifdef CONFIG_DARWIN
-void ns_run_in_event_loop(void (*func)());
-void ns_run_in_event_loop_with_bool(void (*func)(bool bArg), bool isTrue);
-void set_application_icon(char *path);
-#endif
-
-void maru_qt5_display_early_init(bool isOnscreen)
+void maru_early_qt5_display_init(bool isOnscreen)
 {
 #ifdef CONFIG_DARWIN
     ns_run_in_event_loop_with_bool(&qt5_early_prepare, isOnscreen);
@@ -147,17 +145,23 @@ void maru_qt5_display_early_init(bool isOnscreen)
 #else
     qt5_early_prepare(isOnscreen);
 #endif
+    if (isOnscreen) {
+        LOG_INFO("Display Type: QT5 Onscreen\n");
+    } else {
+        LOG_INFO("Display Type: QT5 Offscreen\n");
+    }
 }
 
-void maru_qt5_display_quit(void)
+static void maru_qt5_display_fini(void)
 {
     if (qt5_console) {
         g_free(qt5_console);
         qt5_console = NULL;
     }
+    qt5_destroy();
 }
 
-void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
+void maru_qt5_display_init(DisplayState *ds, int full_screen)
 {
     int i;
 
@@ -187,7 +191,7 @@ void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
     if (full_screen) {
         /* TODO */
     }
-    atexit(qt5_destroy);
+    atexit(maru_qt5_display_fini);
 
     /* TODO
     mouse_mode_notifier.notify = qt2_mouse_mode_change;

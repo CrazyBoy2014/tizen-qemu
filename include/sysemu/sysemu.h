@@ -101,10 +101,14 @@ typedef enum DisplayType
     DT_GTK,
     DT_NOGRAPHIC,
 #ifdef CONFIG_MARU
+# ifdef CONFIG_JAVA_UI
     DT_MARU_SDL,
     DT_MARU_SHM,
+# endif
+# ifdef CONFIG_QT
     DT_MARU_QT_ONSCREEN,
     DT_MARU_QT_OFFSCREEN,
+# endif
 #endif
     DT_NONE,
 } DisplayType;
