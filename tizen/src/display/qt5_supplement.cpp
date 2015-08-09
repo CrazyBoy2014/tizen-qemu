@@ -114,8 +114,8 @@ void qt5_gui_init(void)
     uiInfo->vmName = QString(get_vm_name()).trimmed();
     qDebug() << "VM name :" <<  uiInfo->vmName;
 
-    uiInfo->resolution.setWidth(get_emul_resolution_width());
-    uiInfo->resolution.setHeight(get_emul_resolution_height());
+    uiInfo->resolution.setWidth(get_display_resolution_width());
+    uiInfo->resolution.setHeight(get_display_resolution_height());
     uiInfo->basePort = get_emul_vm_base_port();
 
     uiInfo->vmDataPath = QDir(get_vm_data_path()).canonicalPath();

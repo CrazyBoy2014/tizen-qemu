@@ -418,7 +418,8 @@ void save_screenshot(DisplaySurface *surface)
 
 Framebuffer *request_screenshot(void)
 {
-    const int length = get_emul_resolution_width() * get_emul_resolution_height() * 4;
+    const int length = get_display_resolution_width() *
+        get_display_resolution_height() * 4;
     INFO("screenshot data length : %d\n", length);
 
     if (0 >= length) {

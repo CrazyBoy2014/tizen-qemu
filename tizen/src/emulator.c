@@ -260,7 +260,7 @@ const char *prepare_maru(const char * const kernel_cmdline)
     // Assemble new kernel cmdline
     maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
             "vm_resolution=%dx%d", kernel_cmdline, get_emul_vm_base_port(),
-            get_emul_resolution_width(), get_emul_resolution_height());
+            get_display_resolution_width(), get_display_resolution_height());
     set_emul_host_ip(maru_kernel_cmdline);
     LOG_INFO("kernel commandline : %s\n", maru_kernel_cmdline);
 
@@ -358,26 +358,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
     if (launch_conf_file) {
         if (!load_conf(launch_conf_file)) {
             return -1;
-        }
-
-        // set emulator resolution
-        {
-            char *resolution = get_variable("resolution");
-            if (!resolution) {
-                fprintf(stderr, "[resolution] is required.\n");
-                return -1;
-            }
-            char **splitted = g_strsplit(resolution, "x", 2);
-            if (!splitted[0] || !splitted[1]) {
-                fprintf(stderr, "resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"\n", resolution);
-                g_strfreev(splitted);
-                return -1;
-            }
-            else {
-                set_emul_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
-                        g_ascii_strtoull(splitted[1], NULL, 0));
-            }
-            g_strfreev(splitted);
         }
 
         // assemble arguments for qemu and skin

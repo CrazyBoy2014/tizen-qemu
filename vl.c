@@ -2166,14 +2166,14 @@ static DisplayType select_display(const char *p)
 #endif
 #ifdef CONFIG_MARU
     } else if (strstart(p, "maru_sdl", &opts)) {
-# ifdef CONFIG_SDL
+# if defined(CONFIG_SDL) && defined(CONFIG_JAVA_UI)
         display = DT_MARU_SDL;
 # else
         fprintf(stderr, "maru_sdl support is disabled\n");
         exit(1);
 # endif
     } else if (strstart(p, "maru_shm", &opts)) {
-# ifdef CONFIG_USE_SHM
+# if defined(CONFIG_USE_SHM) && defined(CONFIG_JAVA_UI)
         display = DT_MARU_SHM;
 # else
         fprintf(stderr, "maru_shm is disabled\n");
@@ -2181,7 +2181,8 @@ static DisplayType select_display(const char *p)
 # endif
     } else if (strstart(p, "maru_qt", &opts)) {
 # ifdef CONFIG_QT
-        if (*opts) {
+        display = DT_MARU_QT_ONSCREEN;
+        while (*opts) {
             const char *nextopt;
             if (strstart(opts, ",rendering=", &nextopt)) {
                 opts = nextopt;
@@ -2192,13 +2193,23 @@ static DisplayType select_display(const char *p)
                 } else {
                     goto invalid_maru_qt_args;
                 }
+            } else if (strstart(opts, ",resolution=", &nextopt)) {
+                opts = nextopt;
+                char *endptr = NULL;
+                // Resolution should be formed "640x480" or "640*480".
+                int width = (int)g_ascii_strtoll(opts, &endptr, 10);
+                int height = (int)g_ascii_strtoll(++endptr, &endptr, 10);
+                if (width == 0 || height == 0) {
+                    goto invalid_maru_qt_args;
+                }
+                set_initial_display_resolution(width, height);
+                nextopt = endptr;
             } else {
             invalid_maru_qt_args:
                 fprintf(stderr, "Invalid maru_qt option string: %s\n", p);
                 exit(1);
             }
-        } else {
-            display = DT_MARU_QT_ONSCREEN;
+            opts = nextopt;
         }
 # else
         error_report("maru_qt is disabled.\n");

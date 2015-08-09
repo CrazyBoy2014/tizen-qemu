@@ -44,6 +44,7 @@ extern bool hax_allowed;
 extern bool hax_allowed;
 #endif
 
+#include "ui/console.h"
 #include "sysemu/sysemu.h"
 #include "block/block_int.h"
 #include "sysemu/block-backend.h"
@@ -103,26 +104,6 @@ const char *get_log_path(void)
     }
 
     return log_path;
-}
-
-/* display screen resolution */
-void set_emul_resolution(int width, int height)
-{
-    _emul_info.resolution_w = width;
-    _emul_info.resolution_h = height;
-
-    LOG_INFO("emulator graphic resolution : %dx%d\n",
-        _emul_info.resolution_w, _emul_info.resolution_h);
-}
-
-int get_emul_resolution_width(void)
-{
-    return _emul_info.resolution_w;
-}
-
-int get_emul_resolution_height(void)
-{
-    return _emul_info.resolution_h;
 }
 
 /* sdl bits per pixel */
@@ -668,6 +649,58 @@ const char *get_vm_data_path(void)
     LOG_INFO("VM data path: %s\n", vm_data_path);
 
     return vm_data_path;
+}
+
+// display resolution
+static int initial_resolution_width = -1;
+static int initial_resolution_height = -1;
+
+#ifdef CONFIG_JAVA_UI
+static void set_resolution_legacy(void)
+{
+    char *resolution = get_variable("resolution");
+    if (!resolution) {
+        error_report("variable [resolution] is required.");
+        exit(1);
+    }
+    char **splitted = g_strsplit(resolution, "x", 2);
+    if (!splitted[0] || !splitted[1]) {
+        error_report("resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"", resolution);
+        g_strfreev(splitted);
+        exit(1);
+    }
+    else {
+        set_initial_display_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
+                g_ascii_strtoull(splitted[1], NULL, 0));
+    }
+    g_strfreev(splitted);
+        }
+#endif
+
+void set_initial_display_resolution(int width, int height)
+{
+    initial_resolution_width = width;
+    initial_resolution_height = height;
+}
+
+int get_display_resolution_width(void)
+{
+#ifdef CONFIG_JAVA_UI
+    if (initial_resolution_width == -1) {
+        set_resolution_legacy();
+    }
+#endif
+    return initial_resolution_width;
+}
+
+int get_display_resolution_height(void)
+{
+#ifdef CONFIG_JAVA_UI
+    if (initial_resolution_width == -1) {
+        set_resolution_legacy();
+    }
+#endif
+    return initial_resolution_height;
 }
 
 #ifdef CONFIG_JAVA_UI
