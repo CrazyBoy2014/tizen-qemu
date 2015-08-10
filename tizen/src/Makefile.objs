@@ -11,9 +11,6 @@ obj-y += util/
 # ui
 obj-y += ui/
 
-# maru display
-obj-y += display/
-
 # protobuf
 obj-y += distrib/protobuf/protobuf-c.o
 
@@ -23,8 +20,11 @@ obj-y += ecs/
 # tethering
 obj-y += eventcast/
 
+# maru display
+obj-$(CONFIG_JAVA_UI) += display/
+
 # maru skin
-obj-y += skin/
+obj-$(CONFIG_JAVA_UI) += skin/
 
 # maru hardware
 obj-y += hw/

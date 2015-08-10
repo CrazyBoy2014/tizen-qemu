@@ -32,9 +32,10 @@
 
 #include "stdint.h"
 
-extern int ret_hax_init;
+// HACK: for common operations
+#include "util/ui_operations.h"
 
-#define TIMEOUT_FOR_SHUTDOWN 10 /* seconds */
+extern int ret_hax_init;
 
 typedef struct Framebuffer {
     unsigned char* data;
@@ -56,12 +57,8 @@ void start_display(uint64_t handle_id,
     double scale_factor, short rotation_type, bool blank_guide);
 
 void do_grabbing_enable(bool on);
-void do_mouse_event(int button_type, int event_type,
-    int origin_x, int origin_y, int x, int y, int z);
-void do_qt_keyboard_key_event(int event_type, int keycode);
 void do_keyboard_key_event(int event_type,
     int keycode, int state_mask, int key_location);
-void do_hw_key_event(int event_type, int keycode);
 void do_scale_event(double scale_factor);
 void do_rotation_event(int rotation_type);
 
@@ -72,12 +69,10 @@ void free_detail_info(DetailInfo *detail_info);
 void free_screenshot(Framebuffer *);
 
 void do_open_shell(void);
-void do_host_kbd_enable(bool on);
 void do_interpolation_enable(bool on);
 void do_ram_dump(void);
 void do_guestmemory_dump(void);
+void do_host_kbd_enable(bool on);
 
 void request_close(void);
-
-void do_rotary_event(int32_t delta, int32_t type);
 #endif /* MARUSKIN_OPERATION_H_ */

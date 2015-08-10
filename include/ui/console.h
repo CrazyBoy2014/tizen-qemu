@@ -11,7 +11,7 @@
 #include "qapi-types.h"
 #include "qapi/error.h"
 
-#if defined(CONFIG_MARU) && defined(CONFIG_SDL)
+#if defined(CONFIG_MARU) && defined(CONFIG_SDL) && defined(CONFIG_JAVA_UI)
 #define SDL_THREAD
 #endif
 

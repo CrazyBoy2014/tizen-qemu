@@ -133,8 +133,8 @@ int qemu_main(int argc, char **argv, char **envp);
 #ifdef CONFIG_MARU
 #include "tizen/src/emulator.h"
 #include "tizen/src/emul_state.h"
-#include "tizen/src/display/qt5.h"
-#include "tizen/src/skin/maruskin_operation.h"
+#include "tizen/src/ui/qt5.h"
+#include "tizen/src/util/ui_operations.h"
 #include "tizen/src/ecs/ecs.h"
 # ifdef CONFIG_JAVA_UI
 #include "tizen/src/display/maru_display.h"

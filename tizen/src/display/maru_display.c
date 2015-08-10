@@ -60,10 +60,6 @@ static void maru_display_notify_exit(Notifier *notifier, void *data)
 
 static Notifier maru_display_exit = { .notify = maru_display_notify_exit };
 
-// FIXME
-#ifdef SDL_THREAD
-QemuMutex sdl_mutex;
-#endif
 void maru_display_init(DisplayState *ds, DisplayType display_type,
                        int full_screen)
 {

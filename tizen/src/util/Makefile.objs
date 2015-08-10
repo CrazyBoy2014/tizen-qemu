@@ -6,6 +6,9 @@ ifdef CONFIG_DARWIN
 QEMU_CFLAGS += -I$(SRC_PATH)/hw/vigs/vigs_inc
 endif
 
+# ui operations
+obj-y += ui_operations.o
+
 # osutil
 LIBS += $(CURL_LIBS)
 obj-y += osutil.o

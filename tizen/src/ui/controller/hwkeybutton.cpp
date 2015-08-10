@@ -32,8 +32,8 @@
 #include "hwkeybutton.h"
 
 extern "C" {
-#include "skin/maruskin_operation.h"
 #include "emul_state.h"
+#include "util/ui_operations.h"
 }
 
 HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :

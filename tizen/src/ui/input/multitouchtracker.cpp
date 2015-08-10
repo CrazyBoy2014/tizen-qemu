@@ -32,6 +32,7 @@
 #include <QImage>
 #include <QDebug>
 
+#include "qt5_supplement.h"
 #include "multitouchtracker.h"
 #include "displaybase.h"
 

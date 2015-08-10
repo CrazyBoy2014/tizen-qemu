@@ -40,6 +40,9 @@
 extern "C" {
 // FIXME: To avoid very complex header inclusion chains
 void qemu_system_graceful_shutdown_request(unsigned int sec);
+
+#include "util/device_hotplug.h"
+#include "util/ui_operations.h"
 }
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
@@ -577,7 +580,7 @@ void ContextMenu::slotShell()
 {
     qDebug("SDB shell");
 
-    if (is_sdbd_initialized == 0) {
+    if (!is_sdb_daemon_initialized()) {
         showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
         return;
     }
@@ -699,7 +702,11 @@ void ContextMenu::slotHostKeyboard(bool on)
 {
     qDebug("host keyboard : %s", on? "on" : "off");
 
-    do_host_kbd_enable(on);
+    if (on) {
+        do_hotplug(ATTACH_HOST_KEYBOARD, NULL, 0);
+    } else {
+        do_hotplug(DETACH_HOST_KEYBOARD, NULL, 0);
+    }
 }
 
 void ContextMenu::slotAbout()

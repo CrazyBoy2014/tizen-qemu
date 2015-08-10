@@ -37,7 +37,9 @@
 #include "resource/ui_strings.h"
 
 extern "C" {
-extern void qt5_graphic_hw_update(void);
+#include "util/ui_operations.h"
+
+void qt5_graphic_hw_update(void);
 // FIXME: To avoid very complex header inclusion chains
 void qemu_system_graceful_shutdown_request(unsigned int sec);
 }

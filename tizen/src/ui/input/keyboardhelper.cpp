@@ -34,7 +34,7 @@
 
 extern "C" {
 #include "emul_state.h"
-#include "skin/maruskin_operation.h"
+#include "util/ui_operations.h"
 
 void virtio_keyboard_event(int keycode);
 }

@@ -78,7 +78,7 @@ static unsigned int blank_cnt;
 #define BLANK_GUIDE_IMAGE_NAME "display_off_guide.png"
 
 #ifdef SDL_THREAD
-extern QemuMutex sdl_mutex;
+QemuMutex sdl_mutex;
 QemuCond sdl_cond;
 static int sdl_thread_initialized;
 

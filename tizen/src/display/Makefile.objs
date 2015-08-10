@@ -1,13 +1,6 @@
 obj-y += maru_display.o maru_display_processing.o
-
-ifdef CONFIG_JAVA_UI
 obj-$(CONFIG_USE_SHM) += maru_shm.o
 obj-$(CONFIG_SDL) += maru_sdl.o maru_sdl_processing.o maru_finger.o
-endif
-
-obj-$(CONFIG_QT) += qt5.o
-obj-$(CONFIG_QT) += qt5_supplement.o
-obj-$(CONFIG_QT) += xmllayoutparser.o
 
 $(obj)/maru_display.o $(obj)/maru_sdl.o $(obj)/maru_sdl_processing.o $(obj)/maru_finger.o: QEMU_CFLAGS += $(SDL_CFLAGS)
 

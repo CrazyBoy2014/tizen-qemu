@@ -38,11 +38,6 @@
 #include "layout/hardwarekey.h"
 #include "layout/hovertype.h"
 
-extern "C" {
-#include "skin/maruskin_operation.h"
-#include "emul_state.h"
-}
-
 class SkinKeyItem : public QObject, public QGraphicsRectItem
 {
     Q_OBJECT

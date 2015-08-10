@@ -44,7 +44,7 @@
 #include "ecs.h"
 #include "debug_ch.h"
 #include "util/osutil.h"
-#include "skin/maruskin_client.h"
+#include "util/exported_strings.h"
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
@@ -519,7 +519,7 @@ static void show_error_popup(char* data)
     strcat(fail_msg, addon);
     strcat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2);
 
-    start_simple_client(fail_msg);
+    error_report("%s", fail_msg);
 }
 
 static void* push_pkgs_thread(void* args)

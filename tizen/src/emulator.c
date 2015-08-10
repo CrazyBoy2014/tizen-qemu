@@ -43,11 +43,15 @@
 #include "util/error_handler.h"
 #include "util/osutil.h"
 #include "util/sdb.h"
-#include "skin/maruskin_server.h"
 #include "util/new_debug_ch.h"
 #include "ecs/ecs.h"
 #include "util/device_hotplug.h"
 #include "util/exported_strings.h"
+
+#ifdef CONFIG_JAVA_UI
+#include "skin/maruskin_server.h"
+#include "skin/maruskin_client.h"
+#endif
 
 #ifdef CONFIG_SDL
 #include <SDL.h>

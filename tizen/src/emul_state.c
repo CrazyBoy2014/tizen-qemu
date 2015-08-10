@@ -52,10 +52,13 @@ extern bool hax_allowed;
 #include "qmp-commands.h"
 
 #include "emulator_options.h"
-#include "skin/maruskin_server.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "util/new_debug_ch.h"
+
+#ifdef CONFIG_JAVA_UI
+#include "skin/maruskin_server.h"
+#endif
 
 DECLARE_DEBUG_CHANNEL(emul_state);
 

@@ -32,6 +32,10 @@
 #include "resource/ui_strings.h"
 #include "mainwindow.h"
 
+extern "C" {
+#include "util/ui_operations.h"
+}
+
 KeyboardShortcut::KeyboardShortcut(QWidget *parent) : QWidget(parent)
 {
     this->parent = (MainWindow *)parent;

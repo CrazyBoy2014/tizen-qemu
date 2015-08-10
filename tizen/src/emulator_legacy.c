@@ -45,7 +45,6 @@
 #include "display/maru_display.h"
 #include "util/osutil.h"
 #include "util/sdb.h"
-#include "skin/maruskin_server.h"
 #include "debug_ch.h"
 #include "ecs/ecs.h"
 

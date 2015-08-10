@@ -32,6 +32,10 @@
 #include "rotaryview.h"
 #include "mainwindow.h"
 
+extern "C" {
+#include "util/ui_operations.h"
+}
+
 #define ROTARY_DRAWING_INTERVAL 100
 
 RotaryView::RotaryView(QWidget *parent) :

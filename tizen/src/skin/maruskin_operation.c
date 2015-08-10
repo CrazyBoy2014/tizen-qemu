@@ -61,15 +61,8 @@
 
 MULTI_DEBUG_CHANNEL(qemu, skin_op);
 
-
-#define RESUME_KEY_SEND_INTERVAL 500 /* milli-seconds */
 #define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */
 #define DATA_DELIMITER "#" /* in detail info data */
-
-/* touch values */
-static int guest_x, guest_y;
-static int pressing_x = -1, pressing_y = -1;
-static int pressing_origin_x = -1, pressing_origin_y = -1;
 
 extern pthread_mutex_t mutex_screenshot;
 extern pthread_cond_t cond_screenshot;
@@ -93,116 +86,6 @@ void do_grabbing_enable(bool on)
     INFO("skin grabbing enable : %d\n", on);
 
     maru_display_set_invalidate(on);
-}
-
-void do_mouse_event(int button_type, int event_type,
-    int origin_x, int origin_y, int x, int y, int z)
-{
-    if (display_off) {
-        if (button_type == 0) {
-            INFO("auto mouse release\n");
-            // TODO:
-            virtio_touchscreen_event(0, 0, 0, 0);
-
-            return;
-        } else {
-            TRACE("reject mouse touch in display off : "
-                    "button=%d, type=%d, x=%d, y=%d, z=%d\n",
-                    button_type, event_type, x, y, z);
-            return;
-        }
-    }
-
-    TRACE("mouse event : button=%d, type=%d, "
-        "host=(%d, %d), x=%d, y=%d, z=%d\n",
-        button_type, event_type, origin_x, origin_y, x, y, z);
-
-#if defined(CONFIG_JAVA_UI) && !defined(CONFIG_USE_SHM)
-    /* draw multi-touch points */
-    if (get_multi_touch_enable() != 0) {
-        if (event_type == MOUSE_DOWN || event_type == MOUSE_DRAG) {
-            update_finger_point(z, origin_x, origin_y, x, y);
-        } else if (event_type == MOUSE_UP) {
-            remove_finger_point(z);
-        }
-
-        maru_display_update();
-    }
-#endif
-
-    /* single touch */
-    switch(event_type) {
-        case MOUSE_DOWN:
-        case MOUSE_DRAG:
-            pressing_x = guest_x = x;
-            pressing_y = guest_y = y;
-            pressing_origin_x = origin_x;
-            pressing_origin_y = origin_y;
-
-            virtio_touchscreen_event(x, y, z, 1);
-
-            break;
-        case MOUSE_UP:
-            guest_x = x;
-            guest_y = y;
-            pressing_x = pressing_y = -1;
-            pressing_origin_x = pressing_origin_y = -1;
-
-            virtio_touchscreen_event(x, y, z, 0);
-
-            break;
-        case MOUSE_WHEELUP:
-        case MOUSE_WHEELDOWN:
-            if (is_emul_input_touch_enable() == true) {
-                x -= guest_x;
-                y -= guest_y;
-                guest_x += x;
-                guest_y += y;
-            } else {
-                guest_x = x;
-                guest_y = y;
-            }
-
-            virtio_touchscreen_event(x, y, -z, event_type);
-
-            break;
-        case MOUSE_MOVE:
-            guest_x = x;
-            guest_y = y;
-
-            if (x != 0) {
-                qemu_input_queue_rel(NULL, INPUT_AXIS_X, x);
-            }
-            if (y != 0) {
-                qemu_input_queue_rel(NULL, INPUT_AXIS_Y, y);
-            }
-            qemu_input_event_sync();
-
-            break;
-        case PS2_DOWN:
-            qemu_input_queue_btn(NULL, INPUT_BUTTON_LEFT, 1);
-            qemu_input_event_sync();
-
-            break;
-        case PS2_UP:
-            qemu_input_queue_btn(NULL, INPUT_BUTTON_LEFT, 0);
-            qemu_input_event_sync();
-
-            break;
-        default:
-            ERR("undefined mouse event type passed : %d\n", event_type);
-            break;
-    }
-}
-
-void do_qt_keyboard_key_event(int event_type, int keycode) {
-    if (KEY_PRESSED == event_type) {
-        TRACE("key pressed: %d\n", keycode);
-        virtio_keyboard_event(keycode);
-    } else if (KEY_RELEASED == event_type) {
-        TRACE("key released: %d\n", keycode);
-        virtio_keyboard_event(keycode | 0x80);
-    }
 }
 
 #if defined(CONFIG_JAVA_UI) && !defined(CONFIG_USE_SHM)
@@ -297,30 +180,6 @@ void do_keyboard_key_event(int event_type,
         TRACE("key released: %d\n", scancode);
         virtio_keyboard_event(scancode | 0x80);
     }
-}
-
-void do_hw_key_event(int event_type, int keycode)
-{
-    TRACE("HW Key : event_type=%d, keycode=%d\n", event_type, keycode);
-
-    // TODO: remove workaround
-    if (runstate_check(RUN_STATE_SUSPENDED)) {
-        if (KEY_PRESSED == event_type) {
-            /* home key or power key is used for resume */
-            if ((HARD_KEY_HOME == keycode) || (HARD_KEY_POWER == keycode)) {
-                INFO("user requests system resume\n");
-                resume();
-
-#ifdef CONFIG_WIN32
-                Sleep(RESUME_KEY_SEND_INTERVAL);
-#else
-                usleep(RESUME_KEY_SEND_INTERVAL * 1000);
-#endif
-            }
-        }
-    }
-
-    maru_hwkey_event(event_type, keycode);
 }
 
 void do_scale_event(double scale_factor)
@@ -580,21 +439,6 @@ void do_open_shell(void)
     /* do nothing */
 }
 
-void do_host_kbd_enable(bool on)
-{
-    INFO("host kbd enable : %d\n", on);
-
-#if defined(TARGET_ARM)
-    mloop_evcmd_usbkbd(on);
-#elif defined(TARGET_I386)
-    if (on) {
-        do_hotplug(ATTACH_HOST_KEYBOARD, NULL, 0);
-    } else {
-        do_hotplug(DETACH_HOST_KEYBOARD, NULL, 0);
-    }
-#endif
-}
-
 void do_interpolation_enable(bool on)
 {
     INFO("interpolation enable : %d\n", on);
@@ -635,8 +479,13 @@ void request_close(void)
     maru_display_update();
 }
 
-void do_rotary_event(int32_t delta, int32_t type)
+void do_host_kbd_enable(bool on)
 {
-    TRACE("rotaty event: delta(%d), type(%d)\n", delta, type);
-    maru_rotary_event(delta, type);
+    LOG_INFO("host kbd enable : %d\n", on);
+
+    if (on) {
+        do_hotplug(ATTACH_HOST_KEYBOARD, NULL, 0);
+    } else {
+        do_hotplug(DETACH_HOST_KEYBOARD, NULL, 0);
+    }
 }

@@ -1,6 +1,10 @@
 TIZEN_UI = $(SRC_PATH)/tizen/src/ui
 QEMU_CFLAGS += $(QT_CFLAGS) -I$(TIZEN_UI)
 
+obj-$(CONFIG_QT) += qt5.o
+obj-$(CONFIG_QT) += qt5_supplement.o
+obj-$(CONFIG_QT) += xmllayoutparser.o
+
 $(obj)/qrc_resource.o: $(obj)/qrc_resource.cpp
 $(obj)/qrc_resource.cpp: $(TIZEN_UI)/resource/resource.qrc
 	rcc -name resource $< -o $@
