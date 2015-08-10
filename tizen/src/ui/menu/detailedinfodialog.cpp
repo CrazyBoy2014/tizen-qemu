@@ -126,9 +126,10 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     setDataTable(vmInfoTable, DETAILED_INFO_LOG_PATH, get_log_path(), index++);
     item->setToolTip(get_log_path());
 
-    /* temp */
+#if 0
     setDataTable(vmInfoTable, DETAILED_INFO_TELNET_PORT,
         QString::number(get_emul_serial_port()), index++);
+#endif
 
     /* add double click event listener */
     connect(vmInfoTable, SIGNAL(cellDoubleClicked(int, int)),
