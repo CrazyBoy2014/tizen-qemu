@@ -108,13 +108,13 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
 
     QString sharingPath(get_emul_file_sharing_path());
     setDataTable(vmInfoTable, DETAILED_INFO_HDS_PATH,
-        (sharingPath.isEmpty()) ? "None" : sharingPath, index++);
+        (sharingPath.isEmpty()) ? GENERIC_TEXT_NONE : sharingPath, index++);
 
     setDataTable(vmInfoTable, DETAILED_INFO_CPU_VT,
-        (get_emul_cpu_accel()) ? "Enabled" : "Disabled", index++);
+        (get_emul_cpu_accel()) ? GENERIC_TEXT_ENABLED : GENERIC_TEXT_DISABLED, index++);
 
     setDataTable(vmInfoTable, DETAILED_INFO_GPU_VT,
-        (is_gpu_accel_enabled()) ? "Enabled" : "Disabled", index++);
+        (is_gpu_accel_enabled()) ? GENERIC_TEXT_ENABLED : GENERIC_TEXT_DISABLED, index++);
 
     for (int i = 0; i < imagePathList.size(); i++) {
         setDataTable(vmInfoTable, QString(DETAILED_INFO_IMAGE_PATH) + " " +

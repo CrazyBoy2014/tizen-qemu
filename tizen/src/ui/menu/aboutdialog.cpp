@@ -31,10 +31,6 @@
 #include "resource/ui_strings.h"
 #include "build_info.h"
 
-#define SDK_NAME "Tizen SDK"
-#define SDK_VERSION_FILE_KEY "TIZEN_SDK_VERSION"
-#define URL_TIZEN_ORG "<a href=\"https://developer.tizen.org\">https://developer.tizen.org</a>";
-
 AboutDialog::AboutDialog(QWidget *parent) :
     QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint | Qt::WindowStaysOnTopHint)
 {
@@ -50,15 +46,22 @@ AboutDialog::AboutDialog(QWidget *parent) :
     upsideLayout->setSpacing(0);
 
     QLabel *imageLabel = new QLabel(this);
-    imageLabel->setPixmap(QPixmap(
-        QString(SDK_EMULATOR_IMAGES_PATH) + QString(SDK_ABOUT_IMAGE_FILE)));
+    QString sdkImagePath = QDir(QCoreApplication::applicationDirPath() +
+        QDir::separator() + SDK_EMULATOR_IMAGES_PATH + SDK_ABOUT_IMAGE_FILE).absolutePath();
+    QPixmap sdkImage(sdkImagePath);
+    if (sdkImage.isNull() == false) {
+        imageLabel->setPixmap(sdkImage);
+    } else {
+        qWarning() << "failed to load image from" << sdkImagePath;
+    }
     upsideLayout->addWidget(imageLabel);
 
-    QSettings sdkVersion(
-        QString(SDK_ROOT_PATH) + QString(SDK_VERSION_FILE), QSettings::IniFormat);
-    QString version = sdkVersion.value(SDK_VERSION_FILE_KEY).toString();
+    QString versionFilePath = QDir(QCoreApplication::applicationDirPath() +
+        QDir::separator() + SDK_ROOT_PATH + SDK_VERSION_FILE).absolutePath();
+    QSettings versionFile(versionFilePath, QSettings::IniFormat);
+    QString version = versionFile.value(SDK_VERSION_FILE_KEY).toString();
     if (version.isEmpty() == true) {
-        qWarning("failed to load SDK version");
+        qWarning() << "failed to load SDK version file from" << versionFilePath;
         version = "Undefined";
     }
 
@@ -82,11 +85,12 @@ AboutDialog::AboutDialog(QWidget *parent) :
     }
     */
 
-    QString aboutText = QString(SDK_NAME) + "<p>"
-        + ABOUT_VERSION_TEXT + " : " + version + "<br>"
-        /* + "Snapshot : " + SnapshotName + "<br>" */
-        + ABOUT_BUILD_DATE_TEXT + " : " + QString(build_date) + "<p><br>"
-        + ABOUT_VISIT_TEXT + " " + URL_TIZEN_ORG;
+    QString aboutText = QString(SDK_OFFICIAL_NAME) + "<p>" +
+        ABOUT_VERSION_TEXT + " : " + version + "<br>" +
+        /* "Snapshot : " + SnapshotName + "<br>" + */
+        ABOUT_BUILD_DATE_TEXT + " : " + QString(build_date) + "<p><br>" +
+        ABOUT_VISIT_TEXT + " <a href=\"" + SDK_OFFICIAL_URL + "\">" +
+        SDK_OFFICIAL_URL + "</a>";
 
     QLabel *textLabel = new QLabel(this);
     textLabel->setStyleSheet("background-color: white");

@@ -602,16 +602,8 @@ void ContextMenu::slotControlPanel()
 {
     qDebug("Control Panel");
 
-    QString basePortOpt = "base.port=" + QString::number(parent->uiInfo->basePort);
-    QString vmNameOpt = "vmname=" + parent->uiInfo->vmName;
-    QString vmProfileOpt = "profile=" + QString::fromLocal8Bit(get_profile_name());
-
-    QString ecpPath = QCoreApplication::applicationDirPath();
-#ifdef CONFIG_WIN32
-    ecpPath += "\\..\\..\\..\\common\\emulator\\bin\\emulator-control-panel.jar";
-#else
-    ecpPath += "/../../../common/emulator/bin/emulator-control-panel.jar";
-#endif
+    QString ecpPath = QDir(QCoreApplication::applicationDirPath() +
+        QDir::separator() + SDK_EMULATOR_BIN_PATH + SDK_ECP_FILE).absolutePath();
 
     QFileInfo ecpFileInfo(ecpPath);
     if (!ecpFileInfo.exists()) {
@@ -620,10 +612,14 @@ void ContextMenu::slotControlPanel()
         return;
     }
 
+    QString basePortOpt = "base.port=" + QString::number(parent->uiInfo->basePort);
+    QString vmNameOpt = "vmname=" + parent->uiInfo->vmName;
+    QString vmProfileOpt = "profile=" + QString::fromLocal8Bit(get_profile_name());
+
     QString command;
     QStringList arguments;
 #ifdef CONFIG_WIN32
-    char* path = (char*)malloc(JAVA_MAX_COMMAND_LENGTH);
+    char *path = (char *)malloc(JAVA_MAX_COMMAND_LENGTH);
     memset(path, 0, sizeof(char) * JAVA_MAX_COMMAND_LENGTH);
 
     if (is_wow64()) {
@@ -745,17 +741,18 @@ void ContextMenu::slotForceCloseSelected(QAbstractButton *button)
     }
 
     switch(msgBox->standardButton(button)) {
-        case QMessageBox::Ok:
+        case QMessageBox::Yes:
             qDebug() << "exit!";
             qemu_system_graceful_shutdown_request(3);
 
             break;
-        case QMessageBox::Cancel:
+        case QMessageBox::No:
             qDebug() << "cancel";
 
             break;
         default:
             /* do nothing */
+            qWarning() << "invalid return value";
             break;
     }
 }

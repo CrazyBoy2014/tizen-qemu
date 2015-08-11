@@ -32,16 +32,34 @@
 #ifndef UI_STRINGS_H
 #define UI_STRINGS_H
 
-#define EMULATOR_TITLE "Emulator"
+#define EMULATOR_TITLE "Tizen Emulator"
+
+#define SDK_OFFICIAL_NAME "Tizen SDK"
+#define SDK_OFFICIAL_URL "https://developer.tizen.org"
 
 /* SDK path */
 #define SDK_ROOT_PATH "../../../../../"
+#define SDK_EMULATOR_BIN_PATH "../../../common/emulator/bin/"
 #define SDK_EMULATOR_IMAGES_PATH "../images/"
+#define SDK_EMULATOR_ICONS_PATH "../icons/"
+
+#define SDK_ECP_FILE "emulator-control-panel.jar"
 
 /* resource file name */
 #define SDK_ABOUT_IMAGE_FILE "tizen_sdk.png"
 #define SDK_VERSION_FILE "sdk.version"
+#define SDK_VERSION_FILE_KEY "TIZEN_SDK_VERSION"
+#define EMULATOR_ICON_FILE "emulator_icon.ico"
+#define GUI_PROPERTIES_FILE "gui.property"
+#define LAYOUT_SKIN_INFO_FILE "info.ini"
+#define LAYOUT_FORM_FILE_NAME "layout.xml"
+#define LAYOUT_CON_FORM_SUBPATH "controller/"
 #define DISPLAY_OFF_GUIDE_IMAGE_FILE "display_off_guide.png"
+
+/* generic text */
+#define GENERIC_TEXT_NONE "None"
+#define GENERIC_TEXT_ENABLED "Enabled"
+#define GENERIC_TEXT_DISABLED "Disabled"
 
 /* context menu */
 #define MENU_ONTOP_ITEM_TEXT "Always on Top"

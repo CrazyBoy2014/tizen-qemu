@@ -2202,7 +2202,7 @@ static DisplayType select_display(const char *p)
                 // Resolution should be formed "640x480" or "640*480".
                 int width = (int)g_ascii_strtoll(opts, &endptr, 10);
                 int height = (int)g_ascii_strtoll(++endptr, &endptr, 10);
-                if (width == 0 || height == 0) {
+                if (width <= 0 || height <= 0) {
                     goto invalid_maru_qt_args;
                 }
                 set_initial_display_resolution(width, height);
@@ -2211,7 +2211,7 @@ static DisplayType select_display(const char *p)
                 opts = nextopt;
                 char *endptr = NULL;
                 int dpi = (int)g_ascii_strtoll(opts, &endptr, 10);
-                if (dpi == 0) {
+                if (dpi <= 0) {
                     goto invalid_maru_qt_args;
                 }
                 set_display_pixel_density(dpi);

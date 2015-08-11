@@ -672,11 +672,13 @@ static void set_resolution_legacy(void)
                 g_ascii_strtoull(splitted[1], NULL, 0));
     }
     g_strfreev(splitted);
-        }
+}
 #endif
 
 void set_initial_display_resolution(int width, int height)
 {
+    LOG_INFO("initial display resolution: %dx%d\n", width, height);
+
     initial_resolution_width = width;
     initial_resolution_height = height;
 }
