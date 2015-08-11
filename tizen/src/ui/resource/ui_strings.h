@@ -73,6 +73,7 @@
 #define DETAILED_INFO_CPU "CPU"
 #define DETAILED_INFO_RAM_SIZE "Ram Size"
 #define DETAILED_INFO_DPY_RESOLUTION "Display Resolution"
+#define DETAILED_INFO_DPY_DENSITY "Display Density"
 #define DETAILED_INFO_HDS_PATH "File Sharing Path"
 #define DETAILED_INFO_CPU_VT "CPU Virtualization"
 #define DETAILED_INFO_GPU_VT "GPU Virtualization"

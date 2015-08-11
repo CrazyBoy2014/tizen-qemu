@@ -31,6 +31,10 @@
 #include "resource/ui_strings.h"
 #include "mainwindow.h"
 
+extern "C" {
+int get_display_pixel_density(void);
+}
+
 extern int _qemu_argc;
 extern char **_qemu_argv;
 
@@ -87,23 +91,29 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     int index = 0;
     setDataTable(vmInfoTable, DETAILED_INFO_VM_NAME,
         win->uiInfo->vmName, index++);
+
     setDataTable(vmInfoTable, DETAILED_INFO_SKIN_NAME,
         win->uiInfo->skinName, index++);
+
     setDataTable(vmInfoTable, DETAILED_INFO_CPU, "x86", index++);
+
     setDataTable(vmInfoTable, DETAILED_INFO_RAM_SIZE,
         QString(get_emul_ram_size()) + " MB", index++);
+
     setDataTable(vmInfoTable, DETAILED_INFO_DPY_RESOLUTION,
         QString::number(win->uiInfo->resolution.width()) + "x" +
         QString::number(win->uiInfo->resolution.height()), index++);
-#if 0
-    setDataTable(vmInfoTable, "Display Density", "0"/* TODO: */, index++);
-#endif
+
+    setDataTable(vmInfoTable, DETAILED_INFO_DPY_DENSITY,
+        QString::number(get_display_pixel_density()), index++);
 
     QString sharingPath(get_emul_file_sharing_path());
     setDataTable(vmInfoTable, DETAILED_INFO_HDS_PATH,
         (sharingPath.isEmpty()) ? "None" : sharingPath, index++);
+
     setDataTable(vmInfoTable, DETAILED_INFO_CPU_VT,
         (get_emul_cpu_accel()) ? "Enabled" : "Disabled", index++);
+
     setDataTable(vmInfoTable, DETAILED_INFO_GPU_VT,
         (is_gpu_accel_enabled()) ? "Enabled" : "Disabled", index++);
 
@@ -113,6 +123,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
 
         item->setToolTip(imagePathList[i]);
     }
+
     setDataTable(vmInfoTable, DETAILED_INFO_LOG_PATH, get_log_path(), index++);
     item->setToolTip(get_log_path());
 
@@ -193,7 +204,8 @@ void DetailedInfoDialog::slotSetMaximumSize(int tab)
     table->horizontalHeader()->setStretchLastSection(true);
 }
 
-void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map, QList<QShortcut *> list)
+void DetailedInfoDialog::setShortcutInfoTable(
+    QMap<QString, QString> map, QList<QShortcut *> list)
 {
     int row = shortcutInfoTable->rowCount();
     QMap<QString, QString>::const_iterator mapIter = map.constBegin();
@@ -216,7 +228,8 @@ void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map, QList<
     }
 }
 
-void DetailedInfoDialog::setDataTable(QTableWidget* table, QString key, QString value, int index)
+void DetailedInfoDialog::setDataTable(
+    QTableWidget* table, QString key, QString value, int index)
 {
     table->insertRow(index);
     item = new QTableWidgetItem(key);

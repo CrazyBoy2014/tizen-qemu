@@ -166,7 +166,14 @@ static void maru_qt5_display_fini(void)
 
 void set_display_pixel_density(int dpi)
 {
+    LOG_INFO("display density: %d\n", dpi);
+
     pixel_density_dpi = dpi;
+}
+
+int get_display_pixel_density(void)
+{
+    return pixel_density_dpi;
 }
 
 void maru_qt5_display_init(DisplayState *ds, int full_screen)
