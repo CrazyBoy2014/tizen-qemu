@@ -38,7 +38,6 @@ FloatingController::FloatingController(ControllerForm *conForm,
 
     setStyleSheet("border-style: none");
     setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
-    setAttribute(Qt::WA_DeleteOnClose);
 
     setWindowTitle(conForm->getName());
 
@@ -96,7 +95,8 @@ void FloatingController::closeEvent(QCloseEvent *event) {
     MainWindow *win = ((MainWindow *)this->parent());
     win->getUIState()->conState.floatingCon = NULL;
 
-    QWidget::closeEvent(event);
+    deleteLater();
+    event->accept();
 }
 
 /* override */

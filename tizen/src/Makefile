@@ -15,19 +15,11 @@ endif
 ifneq ($(wildcard ../../config-host.mak),)
 include ../../config-host.mak
 
-TARGET_EXE += util/check-cam$(EXESUF)
-TARGET_EXE += util/check-net$(EXESUF)
-ifdef CONFIG_YAGL
-TARGET_EXE += util/check-gl$(EXESUF)
-endif
-ifndef CONFIG_LINUX
-TARGET_EXE += util/check-hax$(EXESUF)
-endif
-
+TARGET_EXE +=
 TARGET_DSO +=
 
 all: qemu skin_client $(TARGET_EXE) $(TARGET_DSO)
-qemu: $(TARGET_EXE) $(TARGET_DSO) build_info
+qemu: build_info
 	cd ../../ && $(MAKE)
 qemu_clean:
 	cd ../../ && $(MAKE) clean
@@ -56,13 +48,6 @@ util/check-net$(EXESUF): $(CHECK_NET_OBJS)
 	$(CC) $(CHECK_NET_OBJS) $(CHECK_NET_LDFLAGS) -o $@
 $(CHECK_NET_OBJS): %.o: %.c
 	$(CC) $< $(CHECK_NET_CFLAGS) -o $@
-
-# DIBS classpath for emulator-skin.jar
-ifdef CONFIG_WIN32
-DIBS_SWT_DIR=-Dclasspath.dibs=${MSYS_ROOTDIR}/swt/4.332
-else
-DIBS_SWT_DIR=-Dclasspath.dibs=${ROOTDIR}/swt/4.332
-endif
 
 # Building check-gl
 CHECK_GL_OBJS = util/check_gl.o util/check_gl_core.o
@@ -172,8 +157,6 @@ install: all
 	esac ;\
 	done
 
-	cp -pP ../../qemu-img$(EXESUF) $(EMUL_DIR)/bin
-
 	cp -pP scripts/emulator.sh $(EMUL_DIR)/bin
 ifdef CONFIG_WIN32
 	cp -pP scripts/emulator.cmd $(EMUL_DIR)/bin
@@ -192,11 +175,6 @@ ifdef CONFIG_DARWIN
 endif
 endif
 
-# check capabilities of OpenGL, Webcam and net
-	cp -pP util/check-gl$(EXESUF) $(EMUL_DIR)/bin
-	cp -pP util/check-cam$(EXESUF) $(EMUL_DIR)/bin
-	cp -pP util/check-net$(EXESUF) $(EMUL_DIR)/bin
-
 # Enable HW Virtualization on Linux
 ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/tizen-kvm $(EMUL_DIR)/etc
@@ -207,11 +185,6 @@ endif
 ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
 	cp -pP ../supplements/SDK/tizen-usb $(EMUL_DIR)/etc
 	cp -pP ../supplements/SDK/45-tizen-usb.rules $(EMUL_DIR)/etc
-endif
-
-# check HW Virtualization on Windows and MAC OS X.
-ifndef CONFIG_LINUX
-	cp -pP util/check-hax$(EXESUF) $(EMUL_DIR)/bin
 endif
 
 # give a title name for sdb terminal.
@@ -245,27 +218,14 @@ ifdef CONFIG_LINUX
 	cp -pP skin/client/native_src/clipboard.py $(EMUL_DIR)/bin
 endif
 
-# for emulator-supplements
-qemu-img:
-	cd ../../ && $(MAKE) qemu-img$(EXESUF)
-
-build_supplements: qemu-img $(TARGET_EXE)
-
-install_supplements: build_supplements
-	mkdir -p $(EMUL_DIR)/bin
-	cp -pP ../../qemu-img$(EXESUF) $(EMUL_DIR)/bin
-
-# check capabilities of OpenGL, Webcam and net
-	cp -pP util/check-gl$(EXESUF) $(EMUL_DIR)/bin
-	cp -pP util/check-cam$(EXESUF) $(EMUL_DIR)/bin
-	cp -pP util/check-net$(EXESUF) $(EMUL_DIR)/bin
-
-# check HW Virtualization on Windows and MAC OS X.
-ifndef CONFIG_LINUX
-	cp -pP util/check-hax$(EXESUF) $(EMUL_DIR)/bin
+####### for dibs system...
+# DIBS classpath for emulator-skin.jar
+ifdef CONFIG_WIN32
+DIBS_SWT_DIR=-Dclasspath.dibs=${MSYS_ROOTDIR}/swt/4.332
+else
+DIBS_SWT_DIR=-Dclasspath.dibs=${ROOTDIR}/swt/4.332
 endif
 
-# for dibs system...
 all_dibs: qemu skin_client_dibs
 skin_client_dibs:
 ifdef CONFIG_JAVA_UI
@@ -306,8 +266,6 @@ install_dibs: all_dibs
 	esac; \
 	done
 
-	cp -pP ../../qemu-img$(EXESUF) $(DIBS_COMMON_DIR)/bin
-
 	cp -pP scripts/emulator.sh $(DIBS_COMMON_DIR)/bin
 ifdef CONFIG_WIN32
 	cp -pP scripts/emulator.cmd $(DIBS_COMMON_DIR)/bin
@@ -335,11 +293,6 @@ endif
 	cp -pPR ui/resource/skins/tv $(DIBS_SKINS_DIR)
 endif
 
-# check capabilities of OpenGL, Webcam and proxy
-	cp -pP util/check-gl$(EXESUF) $(DIBS_COMMON_DIR)/bin
-	cp -pP util/check-cam$(EXESUF) $(DIBS_COMMON_DIR)/bin
-	cp -pP util/check-net$(EXESUF) $(DIBS_COMMON_DIR)/bin
-
 # Enable HW Virtualization on Linux
 ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/tizen-kvm $(DIBS_X86_DIR)/etc
@@ -350,11 +303,6 @@ endif
 ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
 	cp -pP ../supplements/SDK/tizen-usb $(DIBS_X86_DIR)/etc
 	cp -pP ../supplements/SDK/45-tizen-usb.rules $(DIBS_X86_DIR)/etc
-endif
-
-# check HW Virtualization on Windows and MAC OS X.
-ifndef CONFIG_LINUX
-	cp -pP util/check-hax$(EXESUF) $(DIBS_COMMON_DIR)/bin
 endif
 
 # give a title name for sdb terminal.
@@ -390,20 +338,7 @@ endif
 
 # change loading path of dynamic shared libraries on MAC OS X
 ifdef CONFIG_DARWIN
-	@BIN_ARR=(qemu-img check-gl check-net); \
-	LIB_LIST="libgthread-2.0.0.dylib libglib-2.0.0.dylib libintl.8.dylib libgcc_s.1.dylib libz.1.dylib libcurl.4.dylib libgcc_s.1.dylib libcurl.4.dylib libx264.142.dylib libncurses.5.dylib libpixman-1.0.dylib libpng16.16.dylib QtOpenGL QtWidgets QtGui QtCore"; \
-	for bin in $${BIN_ARR[@]}; do \
-		LIB_ARR=( $$(otool -L $(DIBS_COMMON_DIR)/bin/$$bin | awk '/\opt\/local\/lib/ { split($$1, lib, "/"); print lib[5]}') ); \
-		for lib in $${LIB_ARR[@]}; do \
-			[[ $$LIB_LIST =~ $$lib ]] && IS_LIB=true || IS_LIB=false; \
-			if [ "$$IS_LIB" == "true" ] ; then \
-				install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_COMMON_DIR)/bin/$$bin; \
-				echo "$$bin: the loading path of $$lib is changed."; \
-			else \
-				echo "$$bin: $$lib does not exit in the loading path."; \
-			fi; \
-		done \
-	done ; \
+	@LIB_LIST="libgthread-2.0.0.dylib libglib-2.0.0.dylib libintl.8.dylib libgcc_s.1.dylib libz.1.dylib libcurl.4.dylib libgcc_s.1.dylib libcurl.4.dylib libx264.142.dylib libncurses.5.dylib libpixman-1.0.dylib libpng16.16.dylib QtOpenGL QtWidgets QtGui QtCore"; \
 	for target in $(TARGET_DIRS); do \
 	case "$$target" in \
 	x86_64-softmmu) \
@@ -416,7 +351,7 @@ ifdef CONFIG_DARWIN
 					install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_X86_DIR)/bin/$$bin; \
 					echo "$$bin: the loading path of $$lib is changed."; \
 				else \
-					echo "$$bin: $$lib does not exit in the loading path."; \
+					echo "$$bin: $$lib does not exist in the loading path."; \
 				fi; \
 			done ; \
 			LIB_ARR=( $$(otool -L $(DIBS_X86_DIR)/bin/$$bin | awk '/\opt\/local\/Library/ { split($$1, lib, "/"); print lib[9]}') ); \
@@ -426,7 +361,7 @@ ifdef CONFIG_DARWIN
 					install_name_tool -change /opt/local/Library/Frameworks/$$lib.framework/Versions/5/$$lib @loader_path/$$lib $(DIBS_X86_DIR)/bin/$$bin ; \
 					echo "$$bin: the loading path of $$lib is changed."; \
 				else \
-					echo "$$bin: $$lib does not exit in the loading path."; \
+					echo "$$bin: $$lib does not exist in the loading path."; \
 				fi; \
 			done \
 		done \
@@ -439,38 +374,4 @@ else
 all:
 	@echo "Please call configure before running make!"
 	@exit 1
-endif
-
-install_supplements_dibs: build_supplements
-	mkdir -p $(DIBS_COMMON_DIR)/bin
-	cp -pP ../../qemu-img$(EXESUF) $(DIBS_COMMON_DIR)/bin
-
-# check capabilities of OpenGL, Webcam and proxy
-	cp -pP util/check-gl$(EXESUF) $(DIBS_COMMON_DIR)/bin
-	cp -pP util/check-cam$(EXESUF) $(DIBS_COMMON_DIR)/bin
-	cp -pP util/check-net$(EXESUF) $(DIBS_COMMON_DIR)/bin
-
-# check HW Virtualization on Windows and MAC OS X.
-ifndef CONFIG_LINUX
-	cp -pP util/check-hax$(EXESUF) $(DIBS_COMMON_DIR)/bin
-endif
-
-# change loading path of dynamic shared libraries on MAC OS X
-ifdef CONFIG_DARWIN
-	@BIN_ARR=(qemu-img check-gl check-net); \
-	for bin in $${BIN_ARR[@]}; do \
-		LIB_ARR=( $$(otool -L $(DIBS_COMMON_DIR)/bin/$$bin | awk '/\opt\/local\/lib/ { split($$1, lib, "/"); print lib[5]}') ); \
-		for lib in $${LIB_ARR[@]}; do \
-			echo "$$bin: the loading path of $$lib is changed."; \
-			install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_COMMON_DIR)/bin/$$bin; \
-		done \
-	done
-	@for target in $(TARGET_DIRS); do \
-	case "$$target" in \
-	i386-softmmu) \
-		;; \
-	arm-softmmu) \
-		;; \
-	esac; \
-	done
 endif

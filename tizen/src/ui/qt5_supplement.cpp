@@ -36,7 +36,7 @@
 #include "layout/hardwarekey.h"
 #include "xmllayoutparser.h"
 #include "uiutil.h"
-#include "uistrings.h"
+#include "resource/ui_strings.h"
 #include "displaybase.h"
 
 extern "C" {
@@ -114,8 +114,8 @@ void qt5_gui_init(void)
     uiInfo->vmName = QString(get_vm_name()).trimmed();
     qDebug() << "VM name :" <<  uiInfo->vmName;
 
-    uiInfo->resolution.setWidth(get_emul_resolution_width());
-    uiInfo->resolution.setHeight(get_emul_resolution_height());
+    uiInfo->resolution.setWidth(get_display_resolution_width());
+    uiInfo->resolution.setHeight(get_display_resolution_height());
     uiInfo->basePort = get_emul_vm_base_port();
 
     uiInfo->vmDataPath = QDir(get_vm_data_path()).canonicalPath();
@@ -458,10 +458,10 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
                 localMsg.trimmed().constData());
 
         QString err;
-        QMessageBox::critical(0, "Emulator",
-                              QString(INTERNAL_ERROR_OCCURRED) +
+        QMessageBox::critical(0, EMULATOR_TITLE,
+                              QString(MSG_INTERNAL_ERR) +
                               err.sprintf("%s", (localMsg.trimmed()).constData()) +
-                              EMULATOR_WILL_EXIT);
+                              MSG_EMULATOR_EXIT);
         abort();
     }
 }
@@ -469,12 +469,12 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
 void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
 {
     if (file->exists() == false) {
-        qFatal("%s %s", qPrintable(file->fileName()), IS_NOT_FOUND);
+        qFatal("%s %s", qPrintable(file->fileName()), MSG_NOT_FOUND);
         return;
     }
 
     if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qFatal("%s %s %s", COULD_NOT_OPEN_1, qPrintable(file->fileName()), COULD_NOT_OPEN_2);
+        qFatal("%s %s %s", MSG_NOT_OPEN_1, qPrintable(file->fileName()), MSG_NOT_OPEN_2);
         return;
     }
 
@@ -494,7 +494,7 @@ void loadMainFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     file->close();
 
     if (hasError == true) {
-        qFatal(INVALID_XML_FORMAT);
+        qFatal(MSG_INVALID_XML_FORMAT);
         return;
     }
 }
@@ -507,7 +507,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     }
 
     if (!file->open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qFatal("%s %s %s", COULD_NOT_OPEN_1, qPrintable(file->fileName()), COULD_NOT_OPEN_2);
+        qFatal("%s %s %s", MSG_NOT_OPEN_1, qPrintable(file->fileName()), MSG_NOT_OPEN_2);
         return;
     }
 
@@ -527,7 +527,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     file->close();
 
     if (hasError == true) {
-        qFatal(INVALID_XML_FORMAT);
+        qFatal(MSG_INVALID_XML_FORMAT);
         return;
     }
 }

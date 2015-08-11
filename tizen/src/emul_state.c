@@ -44,6 +44,7 @@ extern bool hax_allowed;
 extern bool hax_allowed;
 #endif
 
+#include "ui/console.h"
 #include "sysemu/sysemu.h"
 #include "block/block_int.h"
 #include "sysemu/block-backend.h"
@@ -51,10 +52,13 @@ extern bool hax_allowed;
 #include "qmp-commands.h"
 
 #include "emulator_options.h"
-#include "skin/maruskin_server.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "util/new_debug_ch.h"
+
+#ifdef CONFIG_JAVA_UI
+#include "skin/maruskin_server.h"
+#endif
 
 DECLARE_DEBUG_CHANNEL(emul_state);
 
@@ -93,26 +97,6 @@ const char *get_log_path(void)
     }
 
     return log_path;
-}
-
-/* display screen resolution */
-void set_emul_resolution(int width, int height)
-{
-    _emul_info.resolution_w = width;
-    _emul_info.resolution_h = height;
-
-    LOG_INFO("emulator graphic resolution : %dx%d\n",
-        _emul_info.resolution_w, _emul_info.resolution_h);
-}
-
-int get_emul_resolution_width(void)
-{
-    return _emul_info.resolution_w;
-}
-
-int get_emul_resolution_height(void)
-{
-    return _emul_info.resolution_h;
 }
 
 /* sdl bits per pixel */
@@ -647,6 +631,72 @@ const char* get_vm_data_path(void)
     LOG_INFO("VM data path: %s\n", vm_data_path);
 
     return vm_data_path;
+}
+
+// display resolution
+int initial_resolution_width = -1;
+int initial_resolution_height = -1;
+
+#ifdef CONFIG_JAVA_UI
+static void set_resolution_legacy(void)
+{
+    char *resolution = get_variable("resolution");
+    if (!resolution) {
+        error_report("variable [resolution] is required.");
+        exit(1);
+    }
+    char **splitted = g_strsplit(resolution, "x", 2);
+    if (!splitted[0] || !splitted[1]) {
+        error_report("resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"", resolution);
+        g_strfreev(splitted);
+        exit(1);
+    }
+    else {
+        set_initial_display_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
+                g_ascii_strtoull(splitted[1], NULL, 0));
+    }
+    g_strfreev(splitted);
+        }
+#endif
+
+void set_initial_display_resolution(int width, int height)
+{
+    initial_resolution_width = width;
+    initial_resolution_height = height;
+}
+
+int get_display_resolution_width(void)
+{
+#ifndef CONFIG_JAVA_UI
+    return qemu_console_get_width(NULL, -1);
+#else
+    if (display_type == DT_MARU_QT_ONSCREEN ||
+            display_type == DT_MARU_QT_OFFSCREEN) {
+        return qemu_console_get_width(NULL, -1);
+    }
+    if (initial_resolution_width == -1) {
+        set_resolution_legacy();
+    }
+    // for JAVA_UI
+    return initial_resolution_width;
+#endif
+}
+
+int get_display_resolution_height(void)
+{
+#ifndef CONFIG_JAVA_UI
+    return qemu_console_get_height(NULL, -1);
+#else
+    if (display_type == DT_MARU_QT_ONSCREEN ||
+            display_type == DT_MARU_QT_OFFSCREEN) {
+        return qemu_console_get_height(NULL, -1);
+    }
+    if (initial_resolution_height == -1) {
+        set_resolution_legacy();
+    }
+    // for JAVA_UI
+    return initial_resolution_height;
+#endif
 }
 
 #ifdef CONFIG_JAVA_UI

@@ -51,13 +51,14 @@
 
 MULTI_DEBUG_CHANNEL(qemu, backtrace);
 
-#ifdef CONFIG_WIN32
-static LPTOP_LEVEL_EXCEPTION_FILTER prevExceptionFilter;
+#ifdef CONFIG_JAVA_UI
+#include "skin/maruskin_client.h"
 #endif
 
-#ifdef CONFIG_LINUX
+#if defined(CONFIG_WIN32)
+static LPTOP_LEVEL_EXCEPTION_FILTER prevExceptionFilter;
+#elif defined(CONFIG_LINUX)
 static pthread_spinlock_t siglock;
-void maru_sighandler(int sig);
 #endif
 
 /* Print 'backtrace' */
@@ -219,7 +220,7 @@ static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExcepti
 #endif
 
 #ifdef CONFIG_LINUX
-void maru_sighandler(int sig)
+static void maru_sighandler(int sig)
 {
     ERR("Got signal %d\n", sig);
     // print system information again
@@ -279,7 +280,18 @@ static void report(const char *fmt, va_list ap)
     // We are wating for '\n'
     if (message[message_len - 1] == '\n') {
         fprintf(stderr, "%s", message);
-        start_simple_client(message);
+#ifdef CONFIG_QT
+        if (display_type == DT_MARU_QT_ONSCREEN ||
+            display_type == DT_MARU_QT_OFFSCREEN) {
+            // TODO: new pop-up dialog is needed
+        }
+#endif
+#ifdef CONFIG_JAVA_UI
+        if (display_type == DT_MARU_SDL ||
+            display_type == DT_MARU_SHM) {
+            start_simple_client(message);
+        }
+#endif
         message[0] = '\0';
         message_len = 0;
     }

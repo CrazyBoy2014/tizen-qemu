@@ -29,13 +29,21 @@
  */
 
 #include "contextmenu.h"
-#include "resource/maru_strings.h"
+#include "resource/ui_strings.h"
 #include "emulator_common.h"
 #include "mainwindow.h"
 #include "uiutil.h"
-#include "uistrings.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
+#include "emul_state.h"
+
+extern "C" {
+// FIXME: To avoid very complex header inclusion chains
+void qemu_system_graceful_shutdown_request(unsigned int sec);
+
+#include "util/device_hotplug.h"
+#include "util/ui_operations.h"
+}
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
@@ -572,9 +580,8 @@ void ContextMenu::slotShell()
 {
     qDebug("SDB shell");
 
-    if (is_sdbd_initialized == 0) {
-        showMsgBox(QMessageBox::Warning,
-            SDB_NOT_READY);
+    if (!is_sdb_daemon_initialized()) {
+        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
         return;
     }
 
@@ -583,8 +590,7 @@ void ContextMenu::slotShell()
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
         showMsgBox(QMessageBox::Warning,
-            SDB_NOT_EXIST
-            + sdbFileInfo.absoluteFilePath());
+            MSG_SDB_NOT_EXIST + sdbFileInfo.absoluteFilePath());
         return;
     }
 
@@ -598,19 +604,19 @@ void ContextMenu::slotControlPanel()
 
     QString basePortOpt = "base.port=" + QString::number(parent->uiInfo->basePort);
     QString vmNameOpt = "vmname=" + parent->uiInfo->vmName;
+    QString vmProfileOpt = "profile=" + QString::fromLocal8Bit(get_profile_name());
 
     QString ecpPath = QCoreApplication::applicationDirPath();
 #ifdef CONFIG_WIN32
-    ecpPath += "\\emulator-control-panel.jar";
+    ecpPath += "\\..\\..\\..\\common\\emulator\\bin\\emulator-control-panel.jar";
 #else
-    ecpPath += "/emulator-control-panel.jar";
+    ecpPath += "/../../../common/emulator/bin/emulator-control-panel.jar";
 #endif
 
     QFileInfo ecpFileInfo(ecpPath);
     if (!ecpFileInfo.exists()) {
         showMsgBox(QMessageBox::Warning,
-            CONTROLPANEL_NOT_EXIST
-            + ecpFileInfo.absoluteFilePath());
+            MSG_ECP_NOT_EXIST + ecpFileInfo.absoluteFilePath());
         return;
     }
 
@@ -626,7 +632,7 @@ void ContextMenu::slotControlPanel()
         if (get_java_path(&path)) {
             command = QString::fromLocal8Bit(path);
         } else {
-            showMsgBox(QMessageBox::Warning, FAILED_TO_GET_JAVA_PATH);
+            showMsgBox(QMessageBox::Warning, MSG_INVALID_JAVA_PATH);
             free(path);
             return;
         }
@@ -658,13 +664,13 @@ void ContextMenu::slotControlPanel()
         arguments << httpProxyAddr << httpProxyPort;
     }
 
-    arguments << "-jar" << ecpPath << vmNameOpt << basePortOpt;
+    arguments << "-jar" << ecpPath << vmNameOpt << basePortOpt << vmProfileOpt;
     qDebug() << command << arguments;
 
     try {
         QProcess::startDetached(command, arguments);
     } catch (QString &error) {
-        showMsgBox(QMessageBox::Warning, FAILED_TO_OPEN_CONTROLPANEL + error);
+        showMsgBox(QMessageBox::Warning, MSG_INVALID_ECP_OPEN + error);
         return;
     }
 }
@@ -696,7 +702,11 @@ void ContextMenu::slotHostKeyboard(bool on)
 {
     qDebug("host keyboard : %s", on? "on" : "off");
 
-    do_host_kbd_enable(on);
+    if (on) {
+        do_hotplug(ATTACH_HOST_KEYBOARD, NULL, 0);
+    } else {
+        do_hotplug(DETACH_HOST_KEYBOARD, NULL, 0);
+    }
 }
 
 void ContextMenu::slotAbout()
@@ -719,8 +729,8 @@ void ContextMenu::slotForceClose()
     qDebug("force close");
 
     QMessageBox *msgBox = showMsgBox(QMessageBox::Question,
-        FORCE_CLOSE_POPUP,
-        QMessageBox::Cancel | QMessageBox::Ok, QMessageBox::Cancel);
+        MSG_FORCE_CLOSE_POPUP,
+        QMessageBox::No | QMessageBox::Yes, QMessageBox::No);
 
     connect(msgBox, SIGNAL(buttonClicked(QAbstractButton *)),
         this, SLOT(slotForceCloseSelected(QAbstractButton *)));
@@ -737,7 +747,7 @@ void ContextMenu::slotForceCloseSelected(QAbstractButton *button)
     switch(msgBox->standardButton(button)) {
         case QMessageBox::Ok:
             qDebug() << "exit!";
-            shutdown_qemu_gracefully(3);
+            qemu_system_graceful_shutdown_request(3);
 
             break;
         case QMessageBox::Cancel:
@@ -795,7 +805,7 @@ QMessageBox *ContextMenu::showMsgBox(
     qDebug() << text;
 
     QMessageBox *msgBox = new QMessageBox(iconType,
-        "Emulator", text, buttons, parent);
+        EMULATOR_TITLE, text, buttons, parent);
     if (defaultButton != QMessageBox::NoButton) {
         msgBox->setDefaultButton(defaultButton);
     }

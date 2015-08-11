@@ -31,7 +31,6 @@
 #include "displayswapper.h"
 
 extern "C" {
-void qt5_graphic_hw_update(void);
 int qt5_graphic_hw_display(void);
 }
 

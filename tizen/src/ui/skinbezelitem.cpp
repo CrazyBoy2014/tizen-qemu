@@ -32,6 +32,11 @@
 
 #include "skinbezelitem.h"
 
+extern "C" {
+#include "util/ui_operations.h"
+#include "emul_state.h"
+}
+
 SkinBezelItem::SkinBezelItem(QImage bezelImg, QGraphicsItem *parent) :
     QGraphicsPixmapItem(QPixmap::fromImage(bezelImg), parent)
 {

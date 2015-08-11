@@ -28,7 +28,7 @@
  */
 
 #include "detailedinfodialog.h"
-#include "resource/maru_strings.h"
+#include "resource/ui_strings.h"
 #include "mainwindow.h"
 
 extern int _qemu_argc;

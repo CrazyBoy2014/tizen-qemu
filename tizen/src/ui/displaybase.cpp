@@ -29,10 +29,13 @@
  */
 
 #include "displaybase.h"
-#include "resource/maru_strings.h"
+#include "resource/ui_strings.h"
 #include "mainwindow.h"
 
 extern "C" {
+#include "util/ui_operations.h"
+
+void qt5_graphic_hw_invalidate(void);
 void req_set_sensor_accel_angle(int angle);
 void maru_tablet_event(int event_type, int x, int y, int btn, int btn_status);
 }

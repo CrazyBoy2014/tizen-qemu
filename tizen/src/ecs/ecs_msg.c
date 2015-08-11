@@ -193,6 +193,14 @@ bool send_msg_to_guest(const char* cmd, int group, int action, char* data, int d
     return true;
 }
 
+void send_shutdown_request(void)
+{
+    int ret = send_msg_to_guest("system", 0, 0, NULL, 0);
+    if (!ret) {
+        LOG_SEVERE("fail to send evdi shutdown system call to emuld.\n");
+    }
+}
+
 bool ntf_to_injector(const char* data, const int len) {
     type_length length = 0;
     type_group group = 0;

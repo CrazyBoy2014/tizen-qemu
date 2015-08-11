@@ -36,15 +36,20 @@
 
 #include "emulator.h"
 #include "emulator_common.h"
-#include "debug_ch.h"
 #include "emul_state.h"
 
 #include "hw/virtio/maru_virtio_hwkey.h"
-#include "skin/maruskin_server.h"
 #include "hw/maru_pm.h"
 #include "ecs/ecs.h"
+#include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, sdb);
+
+#ifdef CONFIG_JAVA_UI
+#include "skin/maruskin_server.h"
+#endif
+
+static bool sdb_daemon_is_initialized = false;
 
 #ifdef _WIN32
 #include "qemu/main-loop.h"
@@ -449,7 +454,10 @@ static void command_handler(char* readbuf, struct sockaddr_in* client_addr)
     TRACE("----------------------------------------\n");
     TRACE("command:%s\n", command);
     if (strcmp(command, "2\n" ) == 0) {
+#ifdef CONFIG_JAVA_UI
         notify_sdb_daemon_start();
+#endif
+        sdb_daemon_is_initialized = true;
     } else if (strcmp(command, "5\n") == 0) {
         register_sdb_server(readbuf, client_addr);
         set_sdb_connection(true);
@@ -624,3 +632,7 @@ static void start_sdb_noti_server(int server_port)
     emulator_add_exit_notifier(&sdb_noti_server_exit);
 }
 
+bool is_sdb_daemon_initialized(void)
+{
+    return sdb_daemon_is_initialized;
+}

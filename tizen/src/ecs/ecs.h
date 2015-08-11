@@ -188,6 +188,8 @@ bool ntf_to_monitor(const char* data, const int len);
 bool send_msg_to_guest(const char* cmd, int group, int action,
                        char* data, int data_len);
 
+void send_shutdown_request(void);
+
 void make_send_device_ntf (char* cmd, int group, int action, char* data);
 
 bool pb_to_all_clients(ECS__Master* master);

@@ -30,8 +30,14 @@
 #include "trace.h"
 #include "exec/memory.h"
 
-#ifdef SDL_THREAD
+#ifdef CONFIG_MARU
+#include "sysemu/sysemu.h"
+
+extern int initial_resolution_width;
+extern int initial_resolution_height;
+# ifdef SDL_THREAD
 extern QemuMutex sdl_mutex;
+# endif
 #endif
 
 #define DEFAULT_BACKSCROLL 512
@@ -1354,7 +1360,9 @@ void register_displaychangelistener(DisplayChangeListener *dcl)
     }
     if (dcl->ops->dpy_gfx_switch) {
 #ifdef SDL_THREAD
-        qemu_mutex_lock(&sdl_mutex);
+        if (display_type == DT_MARU_SDL) {
+            qemu_mutex_lock(&sdl_mutex);
+        }
 #endif
 
         if (con) {
@@ -1367,7 +1375,9 @@ void register_displaychangelistener(DisplayChangeListener *dcl)
         }
 
 #ifdef SDL_THREAD
-        qemu_mutex_unlock(&sdl_mutex);
+        if (display_type == DT_MARU_SDL) {
+            qemu_mutex_unlock(&sdl_mutex);
+        }
 #endif
     }
     text_console_update_cursor(NULL);
@@ -1440,7 +1450,9 @@ void dpy_gfx_replace_surface(QemuConsole *con,
     DisplayChangeListener *dcl;
 
 #ifdef SDL_THREAD
-    qemu_mutex_lock(&sdl_mutex);
+    if (display_type == DT_MARU_SDL) {
+        qemu_mutex_lock(&sdl_mutex);
+    }
 #endif
 
     con->surface = surface;
@@ -1454,7 +1466,9 @@ void dpy_gfx_replace_surface(QemuConsole *con,
     }
 
 #ifdef SDL_THREAD
-    qemu_mutex_unlock(&sdl_mutex);
+    if (display_type == DT_MARU_SDL) {
+        qemu_mutex_unlock(&sdl_mutex);
+    }
 #endif
 
     qemu_free_displaysurface(old_surface);
@@ -1714,6 +1728,13 @@ QemuConsole *graphic_console_init(DeviceState *dev, uint32_t head,
         "Guest has not initialized the display (yet).";
     int width = 640;
     int height = 480;
+#ifdef CONFIG_MARU
+    if (initial_resolution_width > 0 &&
+            initial_resolution_height > 0) {
+        width = initial_resolution_width;
+        height = initial_resolution_height;
+    }
+#endif
     QemuConsole *s;
     DisplayState *ds;
 

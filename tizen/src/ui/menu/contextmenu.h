@@ -44,9 +44,8 @@
 class MainWindow;
 
 extern "C" {
-#include "skin/maruskin_operation.h"
-#include "skin/maruskin_server.h"
 #include "emul_state.h"
+#include "util/sdb.h"
 }
 
 #define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */

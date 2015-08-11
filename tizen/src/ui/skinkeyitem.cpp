@@ -31,6 +31,11 @@
 
 #include "skinkeyitem.h"
 
+extern "C" {
+#include "emul_state.h"
+#include "util/ui_operations.h"
+}
+
 SkinKeyItem::SkinKeyItem(SkinBezelItem *parent,
     HardwareKey *hwKey, QImage pressedImg, HoverType *hover) :
     QGraphicsRectItem(hwKey->getRegion(), (QGraphicsItem *)parent)

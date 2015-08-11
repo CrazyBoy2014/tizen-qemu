@@ -28,13 +28,24 @@
  */
 
 #include "ui/console.h"
+
+#include "qt5.h"
 #include "emul_state.h"
-#include "maru_display.h"
 #include "qt5_supplement.h"
 #include "hw/pci/maru_brightness.h"
+#ifdef CONFIG_DARWIN
+#include "ns_event.h"
+#endif
 
-/* static Notifier mouse_mode_notifier; */
+
+#include "util/new_debug_ch.h"
+
+DECLARE_DEBUG_CHANNEL(qt5_console);
+
 static int qt5_num_outputs;
+
+// only for informing HW specification
+static int pixel_density_dpi;
 
 static struct qt5_state {
     DisplayChangeListener dcl;
@@ -63,21 +74,32 @@ int qt5_graphic_hw_display(void)
 static void qt5_update(DisplayChangeListener *dcl,
                        int x, int y, int w, int h)
 {
-    DisplaySurface *surf = qemu_console_surface(dcl->con);
-    if (!surf) {
-        return;
-    }
+    struct qt5_state *con = container_of(dcl, struct qt5_state, dcl);
 
-    composite_brightness_image(surf->image);
+    assert(con->surface);
 
-    qt5_update_internal(surface_data(surf),
-                        surface_width(surf),
-                        surface_height(surf));
+    composite_brightness_image(con->surface->image);
+
+    qt5_update_internal(surface_data(con->surface),
+                        surface_width(con->surface),
+                        surface_height(con->surface));
 }
 
 static void qt5_switch(DisplayChangeListener *dcl,
                        DisplaySurface *new_surface)
 {
+    struct qt5_state *con = container_of(dcl, struct qt5_state, dcl);
+
+    if (con->surface &&
+            (surface_width(con->surface) != surface_width(new_surface) ||
+             surface_height(con->surface) != surface_height(new_surface))) {
+        // TODO: we should adjust display size.
+        // We should warn to user since we can not adjust display size now.
+        LOG_WARNING("display size is changed.\n");
+    }
+
+    con->surface = new_surface;
+
 }
 
 static void qt5_refresh(DisplayChangeListener *dcl)
@@ -105,13 +127,7 @@ static const DisplayChangeListenerOps dcl_ops = {
     .dpy_cursor_define = qt5_mouse_define,
 };
 
-#ifdef CONFIG_DARWIN
-void ns_run_in_event_loop(void (*func)());
-void ns_run_in_event_loop_with_bool(void (*func)(bool bArg), bool isTrue);
-void set_application_icon(char *path);
-#endif
-
-void maru_qt5_display_early_init(bool isOnscreen)
+void maru_early_qt5_display_init(bool isOnscreen)
 {
 #ifdef CONFIG_DARWIN
     ns_run_in_event_loop_with_bool(&qt5_early_prepare, isOnscreen);
@@ -132,17 +148,28 @@ void maru_qt5_display_early_init(bool isOnscreen)
 #else
     qt5_early_prepare(isOnscreen);
 #endif
+    if (isOnscreen) {
+        LOG_INFO("Display Type: QT5 Onscreen\n");
+    } else {
+        LOG_INFO("Display Type: QT5 Offscreen\n");
+    }
 }
 
-void maru_qt5_display_quit(void)
+static void maru_qt5_display_fini(void)
 {
     if (qt5_console) {
         g_free(qt5_console);
         qt5_console = NULL;
     }
+    qt5_destroy();
 }
 
-void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
+void set_display_pixel_density(int dpi)
+{
+    pixel_density_dpi = dpi;
+}
+
+void maru_qt5_display_init(DisplayState *ds, int full_screen)
 {
     int i;
 
@@ -168,12 +195,11 @@ void maru_qt5_display_init(MaruDisplayChangeListener *mdcl, int full_screen)
         register_displaychangelistener(&qt5_console[i].dcl);
         qt5_console[i].idx = i;
     }
-    //mdcl->fini = maru_qt5_display_quit;
 
     if (full_screen) {
         /* TODO */
     }
-    atexit(qt5_destroy);
+    atexit(maru_qt5_display_fini);
 
     /* TODO
     mouse_mode_notifier.notify = qt2_mouse_mode_change;

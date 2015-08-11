@@ -89,8 +89,6 @@ enum {
 
 typedef  struct EmulatorConfigInfo {
     bool skin_enable;
-    int resolution_w;
-    int resolution_h;
     int sdl_bpp;
     bool input_mouse_enable;
     bool input_touch_enable;
@@ -128,7 +126,6 @@ char const *get_bin_path(void);
 char const *get_log_path(void);
 
 /* setter */
-void set_emul_resolution(int width, int height);
 void set_emul_win_scale(double scale);
 void set_emul_sdl_bpp(int bpp);
 void set_emul_input_mouse_enable(bool on);
@@ -149,8 +146,6 @@ void set_emuld_connection(bool connected);
 void set_sdb_connection(bool connected);
 
 /* getter */
-int get_emul_resolution_width(void);
-int get_emul_resolution_height(void);
 double get_emul_win_scale(void);
 int get_emul_sdl_bpp(void);
 bool is_emul_input_mouse_enable(void);
@@ -193,6 +188,9 @@ const char *get_vm_name(void);
 const char *get_profile_name(void);
 bool is_gpu_accel_enabled(void);
 const char *get_vm_data_path(void);
+void set_initial_display_resolution(int width, int height);
+int get_display_resolution_width(void);
+int get_display_resolution_height(void);
 #ifdef CONFIG_JAVA_UI
 void set_skin_enabled(bool enabled);
 bool is_skin_enabled(void);

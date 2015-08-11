@@ -39,7 +39,6 @@ DockingController::DockingController(ControllerForm *conForm,
     this->dockPos = dockPos;
 
     setStyleSheet("border-style: none");
-    setAttribute(Qt::WA_DeleteOnClose);
 
     QGraphicsScene *conScene = new QGraphicsScene(this);
     conScene->setBackgroundBrush(Qt::black);
@@ -98,7 +97,8 @@ void DockingController::closeEvent(QCloseEvent *event) {
 
     win->getUIState()->conState.dockingCon = NULL;
 
-    QWidget::closeEvent(event);
+    deleteLater();
+    event->accept();
 }
 
 DockingController::~DockingController()

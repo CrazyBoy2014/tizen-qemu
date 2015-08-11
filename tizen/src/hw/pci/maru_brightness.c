@@ -36,10 +36,13 @@
 #include "hw/pci/pci.h"
 #include "hw/maru_device_ids.h"
 #include "maru_brightness.h"
-#include "skin/maruskin_server.h"
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(tizen, brightness);
+
+#ifdef CONFIG_JAVA_UI
+#include "skin/maruskin_server.h"
+#endif
 
 #define QEMU_DEV_NAME           "maru-brightness"
 
@@ -74,7 +77,9 @@ uint8_t brightness_tbl[] = {155, /* level 0 : for dimming */
 /* level 81 ~ 90 */          29,  27,  26,  24,  23,  21,  20,  18,  17,  15,
 /* level 91 ~ 99 */          14,  12,  11,   9,   8,   6,   5,   3,   2,   0};
 
-QEMUBH *display_bh;
+#ifdef CONFIG_JAVA_UI
+QEMUBH *display_bh = NULL;
+#endif
 
 /* Image processing functions using the pixman library */
 void composite_brightness_image(pixman_image_t *dst_image)
@@ -178,8 +183,10 @@ static void brightness_reg_write(void *opaque,
             maru_pixman_image_set_alpha(brightness_tbl[brightness_level]);
         }
 
+#ifdef CONFIG_JAVA_UI
         /* notify to skin process */
         qemu_bh_schedule(display_bh);
+#endif
 
         return;
     default:
@@ -196,9 +203,11 @@ static const MemoryRegionOps brightness_mmio_ops = {
 
 static void brightness_exitfn(PCIDevice *dev)
 {
+#ifdef CONFIG_JAVA_UI
     if (display_bh) {
         qemu_bh_delete(display_bh);
     }
+#endif
     if (brightness_image) {
         pixman_image_unref(brightness_image);
         brightness_image = NULL;
@@ -207,10 +216,12 @@ static void brightness_exitfn(PCIDevice *dev)
     INFO("finalize maru-brightness device\n");
 }
 
+#ifdef CONFIG_JAVA_UI
 static void maru_display_bh(void *opaque)
 {
     notify_display_power(!display_off);
 }
+#endif
 
 static int brightness_initfn(PCIDevice *dev)
 {
@@ -225,7 +236,9 @@ static int brightness_initfn(PCIDevice *dev)
                             "maru-brightness-mmio", BRIGHTNESS_REG_SIZE);
     pci_register_bar(&s->dev, 1, PCI_BASE_ADDRESS_SPACE_MEMORY, &s->mmio_addr);
 
+#ifdef CONFIG_JAVA_UI
     display_bh = qemu_bh_new(maru_display_bh, s);
+#endif
     brightness_level = BRIGHTNESS_MAX;
     level_color.alpha = 0x0000;
     level_color.red = 0x0000;

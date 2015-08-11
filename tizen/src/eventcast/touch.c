@@ -145,8 +145,8 @@ static bool send_set_touch_resolution(void)
 
     LOG_TRACE("enter: %s\n", __func__);
 
-    resolution.width = get_emul_resolution_width();
-    resolution.height = get_emul_resolution_height();
+    resolution.width = get_display_resolution_width();
+    resolution.height = get_display_resolution_height();
 
     mt.type = EVENTCAST__TOUCH_MSG__TYPE__RESOLUTION;
     mt.resolution = &resolution;

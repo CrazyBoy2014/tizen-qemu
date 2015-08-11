@@ -37,9 +37,8 @@
 #include "monitor/qdev.h"
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"
-#include "skin/maruskin_operation.h"
-#include "skin/maruskin_server.h"
 
+#include "util/ui_operations.h"
 #include "util/device_hotplug.h"
 #include "util/hds.h"
 #include "emul_state.h"

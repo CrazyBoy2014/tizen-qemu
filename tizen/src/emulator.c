@@ -43,11 +43,15 @@
 #include "util/error_handler.h"
 #include "util/osutil.h"
 #include "util/sdb.h"
-#include "skin/maruskin_server.h"
 #include "util/new_debug_ch.h"
 #include "ecs/ecs.h"
 #include "util/device_hotplug.h"
 #include "util/exported_strings.h"
+
+#ifdef CONFIG_JAVA_UI
+#include "skin/maruskin_server.h"
+#include "skin/maruskin_client.h"
+#endif
 
 #ifdef CONFIG_SDL
 #include <SDL.h>
@@ -122,6 +126,49 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
 }
 
 static Notifier emulator_exit = { .notify = emulator_notify_exit };
+
+static void* run_timed_shutdown_thread(void* args)
+{
+    send_shutdown_request();
+
+    const int sleep_interval_time = 1000; /* milli-seconds */
+    const int timeout_for_shutdown = (uintptr_t)args;
+
+    int i;
+    for (i = 0; i < timeout_for_shutdown; i++) {
+#ifdef CONFIG_WIN32
+        Sleep(sleep_interval_time);
+#else
+        usleep(sleep_interval_time * 1000);
+#endif
+        /* do not use logger to help user see log in console */
+        fprintf(stdout, "Wait for shutdown qemu...%d\n", (i + 1));
+    }
+
+    LOG_INFO("Shutdown qemu !!!\n");
+
+    qemu_system_shutdown_request();
+
+    return NULL;
+}
+
+void qemu_system_graceful_shutdown_request(unsigned int sec)
+{
+    static bool requested_shutdown_qemu_gracefully = false;
+
+    if (!requested_shutdown_qemu_gracefully) {
+        requested_shutdown_qemu_gracefully = true;
+
+        LOG_INFO("shutdown_qemu_gracefully was called\n");
+        QemuThread thread_id;
+        qemu_thread_create(&thread_id, "shutdown_thread",
+            run_timed_shutdown_thread, (void *)(uintptr_t)sec,
+            QEMU_THREAD_DETACHED);
+    } else {
+        LOG_INFO("shutdown_qemu_gracefully was called twice\n");
+        qemu_system_shutdown_request();
+    }
+}
 
 void print_system_info(void)
 {
@@ -217,7 +264,7 @@ const char *prepare_maru(const char * const kernel_cmdline)
     // Assemble new kernel cmdline
     maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
             "vm_resolution=%dx%d", kernel_cmdline, get_emul_vm_base_port(),
-            get_emul_resolution_width(), get_emul_resolution_height());
+            get_display_resolution_width(), get_display_resolution_height());
     set_emul_host_ip(maru_kernel_cmdline);
     LOG_INFO("kernel commandline : %s\n", maru_kernel_cmdline);
 
@@ -308,26 +355,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
     if (launch_conf_file) {
         if (!load_conf(launch_conf_file)) {
             return -1;
-        }
-
-        // set emulator resolution
-        {
-            char *resolution = get_variable("resolution");
-            if (!resolution) {
-                fprintf(stderr, "[resolution] is required.\n");
-                return -1;
-            }
-            char **splitted = g_strsplit(resolution, "x", 2);
-            if (!splitted[0] || !splitted[1]) {
-                fprintf(stderr, "resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"\n", resolution);
-                g_strfreev(splitted);
-                return -1;
-            }
-            else {
-                set_emul_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
-                        g_ascii_strtoull(splitted[1], NULL, 0));
-            }
-            g_strfreev(splitted);
         }
 
         // assemble arguments for qemu and skin

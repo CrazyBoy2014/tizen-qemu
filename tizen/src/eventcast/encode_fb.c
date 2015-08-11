@@ -32,7 +32,6 @@
 
 #include "emulator_common.h"
 #include "emul_state.h"
-#include "skin/maruskin_operation.h"
 #include "encode_fb.h"
 
 #if defined(CONFIG_LINUX) && defined(ENCODE_DEBUG)
@@ -77,8 +76,8 @@ static void *encode_webp(void)
     container->buffer = NULL;
     container->length = 0;
 
-    width = get_emul_resolution_width();
-    height = get_emul_resolution_height();
+    width = get_display_resolution_width();
+    height = get_display_resolution_height();
 
     image_stride = width * 4;
     LOG_TRACE("width %d, height %d, stride %d, raw image %d\n",
@@ -164,8 +163,8 @@ static void *encode_png(void)
     png_infop info_ptr = NULL;
     png_bytepp row_pointers = NULL;
 
-    width = get_emul_resolution_width();
-    height = get_emul_resolution_height();
+    width = get_display_resolution_width();
+    height = get_display_resolution_height();
 
     image_stride = width * 4;
     LOG_TRACE("width %d, height %d, stride %d, raw image %d\n",

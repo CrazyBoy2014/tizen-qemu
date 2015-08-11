@@ -6,13 +6,13 @@
 #include "ui/input.h"
 #include "ui/console.h"
 
-#if defined CONFIG_MARU && defined CONFIG_LINUX
+#if defined CONFIG_MARU && defined CONFIG_SPICE && defined CONFIG_LINUX
 #include <pthread.h>
 
 extern void maru_hwkey_event(int event_type, int keycode);
 extern void do_rotation_event(int rotation_type);
 extern void do_host_kbd_enable(bool on);
-extern void shutdown_qemu_gracefully(unsigned int sec);
+extern void qemu_system_graceful_shutdown_request(unsigned int sec);
 extern void request_close(void);
 void* tizen_close_thread(void* data);
 #endif
@@ -513,7 +513,7 @@ void qemu_remove_mouse_mode_change_notifier(Notifier *notify)
     notifier_remove(notify);
 }
 
-#if defined CONFIG_MARU && defined CONFIG_LINUX
+#if defined CONFIG_MARU && defined CONFIG_SPICE && defined CONFIG_LINUX
 void hwkey_put_keycode(int type, int keycode)
 {
     if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED)) {
@@ -544,7 +544,7 @@ void* tizen_close_thread(void* type)
 
     if (data == 1) {
         /* force close */
-        shutdown_qemu_gracefully(10);
+        qemu_system_graceful_shutdown_request(10);
     } else {
         request_close();
     }
