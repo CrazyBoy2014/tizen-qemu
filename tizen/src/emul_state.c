@@ -435,17 +435,6 @@ bool get_emul_cpu_accel(void)
     return false;
 }
 
-/* VM ram size */
-void set_emul_ram_size(const char *size)
-{
-    _emul_info.vm_ram_size = size;
-}
-
-const char* get_emul_ram_size(void)
-{
-    return _emul_info.vm_ram_size;
-}
-
 /* file sharing path */
 void set_emul_file_sharing_path(const char *path)
 {
@@ -613,6 +602,12 @@ bool is_gpu_accel_enabled(void)
     is_done = true;
 
     return gpu_accel_enabled;
+}
+
+// ram size
+uint64_t get_ram_size(void)
+{
+    return ram_size;
 }
 
 // vm_data_path

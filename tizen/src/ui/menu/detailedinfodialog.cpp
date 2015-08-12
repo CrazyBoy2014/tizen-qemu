@@ -98,8 +98,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     setDataTable(vmInfoTable, DETAILED_INFO_CPU, "x86", index++);
 
     setDataTable(vmInfoTable, DETAILED_INFO_RAM_SIZE,
-        QString(get_emul_ram_size()) + " MB", index++);
-
+        QString::number(get_ram_size() >> 20) + " MiB", index++);
     setDataTable(vmInfoTable, DETAILED_INFO_DPY_RESOLUTION,
         QString::number(win->uiInfo->resolution.width()) + "x" +
         QString::number(win->uiInfo->resolution.height()), index++);
