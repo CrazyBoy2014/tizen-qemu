@@ -41,6 +41,7 @@ extern bool kvm_allowed;
 #include <windows.h>
 extern bool hax_allowed;
 #elif defined(CONFIG_DARWIN)
+#include <fcntl.h>
 extern bool hax_allowed;
 #endif
 
@@ -72,44 +73,6 @@ static EmulatorConfigState _emul_state;
 char log_path[PATH_MAX] = { 0, };
 #endif
 
-const char *get_bin_path(void)
-{
-    const char *bin_path = get_variable(KEYWORD_BIN_PATH);
-    // guarantee bin_path is not NULL
-    if (!bin_path) {
-        bin_path = "";
-    }
-    return bin_path;
-}
-
-const char *get_log_path(void)
-{
-#ifdef SUPPORT_LEGACY_ARGS
-    if (log_path[0]) {
-        return log_path;
-    }
-#endif
-    const char *log_path = get_variable("log_path");
-
-    // if "log_path" is not exist, make it first.
-    if (!log_path) {
-        char *vms_path = get_variable("vms_path");
-        char *vm_name = get_variable("vm_name");
-        if (!vms_path || !vm_name) {
-            // we can not specify log path.
-            // emulator may not be launched from emulator-manager.
-            log_path = "";
-        }
-        else {
-            log_path = g_strdup_printf("%s/%s/logs", vms_path, vm_name);
-        }
-
-        set_variable("log_path", log_path, false);
-    }
-
-    return log_path;
-}
-
 /* sdl bits per pixel */
 void set_emul_sdl_bpp(int bpp)
 {
@@ -123,26 +86,6 @@ void set_emul_sdl_bpp(int bpp)
 int get_emul_sdl_bpp(void)
 {
     return _emul_info.sdl_bpp;
-}
-
-bool is_netclient_tap_attached(void)
-{
-    NetClientState *ncs[MAX_QUEUE_NUM];
-    int queues, i;
-
-    queues = qemu_find_net_clients_except(NULL, ncs,
-                                          NET_CLIENT_OPTIONS_KIND_NIC,
-                                          MAX_QUEUE_NUM);
-    for (i = 0; i < queues; ++i) {
-        if (ncs[i]->info->type == NET_CLIENT_OPTIONS_KIND_TAP &&
-                (ncs[i]->peer->info->type == NET_CLIENT_OPTIONS_KIND_NIC ||
-                // for legacy -net option.
-                 ncs[i]->peer->info->type == NET_CLIENT_OPTIONS_KIND_HUBPORT)) {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 void set_emul_guest_ip(char *ip)
@@ -411,7 +354,83 @@ bool get_emul_cpu_accel(void)
 //
 
 // launch_conf_path
+// only set by emulator.c when start up
 const char *launch_conf_file = NULL;
+
+// bin path
+// only set by osutil-{OS}.c when start up
+const char *bin_path = "";
+
+const char *get_bin_path(void)
+{
+    return bin_path;
+}
+
+// log path
+static const char *log_redirect_path;
+
+#ifdef CONFIG_WIN32
+// for Windows version
+extern OSVERSIONINFO osvi;
+#endif
+
+const char *get_log_redirect_path(void)
+{
+#ifdef SUPPORT_LEGACY_ARGS
+    if (log_path[0]) {
+        return log_path;
+    }
+#endif
+    int result = -1;
+    char log_filename[PATH_MAX];
+
+    // should we compare stdout(fd/1) and stderr(fd/2) ??
+#if defined(CONFIG_LINUX)
+    result = readlink("/proc/self/fd/1", log_filename, PATH_MAX);
+#elif defined(CONFIG_DARWIN)
+    result = fcntl(STDOUT_FILENO, F_GETPATH, log_filename);
+#elif defined(CONFIG_WIN32)
+# if WINVER >= 0x600
+    // works only vista or newer...
+    if (osvi.dwMajorVersion >= 6) {
+        char win32_log_filename_normalized[PATH_MAX];
+        HANDLE handle_stdout = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD ret = GetFinalPathNameByHandle(handle_stdout,
+                win32_log_filename_normalized,
+                PATH_MAX, FILE_NAME_NORMALIZED);
+        // strip "\\?\"
+        if (ret > 0) {
+            g_stpcpy(log_filename, win32_log_filename_normalized + 4);
+            result = 0;
+        } else {
+            result = -1;
+        }
+    }
+# endif
+#endif
+    if (result >= 0) {
+        log_redirect_path = g_path_get_dirname(log_filename);
+    } else {
+    // fail safe
+        LOG_WARNING("Can not identify log redirection path, "
+                "We should assume it !!!\n");
+
+        char *vms_path = get_variable("vms_path");
+        char *vm_name = get_variable("vm_name");
+        if (!vms_path || !vm_name) {
+            // we can not specify log path.
+            // emulator may not be launched from emulator-manager.
+            log_redirect_path = "";
+        }
+        else {
+            log_redirect_path = g_strdup_printf("%s/%s/logs",
+                    vms_path, vm_name);
+        }
+    }
+
+    return log_redirect_path;
+}
+
 
 // drive image file
 static const char *drive_image_file = NULL;
@@ -623,6 +642,27 @@ bool is_touchscreen_enabled(void)
     return is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_TOUCHSCREEN);
 }
 
+// tap attached
+bool is_netclient_tap_attached(void)
+{
+    NetClientState *ncs[MAX_QUEUE_NUM];
+    int queues, i;
+
+    queues = qemu_find_net_clients_except(NULL, ncs,
+                                          NET_CLIENT_OPTIONS_KIND_NIC,
+                                          MAX_QUEUE_NUM);
+    for (i = 0; i < queues; ++i) {
+        if (ncs[i]->info->type == NET_CLIENT_OPTIONS_KIND_TAP &&
+                (ncs[i]->peer->info->type == NET_CLIENT_OPTIONS_KIND_NIC ||
+                // for legacy -net option.
+                 ncs[i]->peer->info->type == NET_CLIENT_OPTIONS_KIND_HUBPORT)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 // vm_data_path
 static const char *vm_data_path = NULL;
 
@@ -663,6 +703,7 @@ const char *get_vm_data_path(void)
 }
 
 // display resolution
+// only set by vl.c when start up
 int initial_resolution_width = -1;
 int initial_resolution_height = -1;
 

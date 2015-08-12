@@ -127,7 +127,7 @@ extern char log_path[];
 #endif
 
 char const *get_bin_path(void);
-char const *get_log_path(void);
+char const *get_log_redirect_path(void);
 
 /* setter */
 void set_emul_win_scale(double scale);
@@ -167,7 +167,6 @@ char* get_emul_host_ip(void);
 
 bool get_emuld_connection(void);
 bool get_sdb_connection(void);
-bool is_netclient_tap_attached(void);
 int get_max_touch_point(void);
 
 /* multi-touch */
@@ -177,18 +176,22 @@ int get_multi_touch_enable(void);
 
 // cleaned-up
 extern const char *launch_conf_file;
+extern const char *bin_path;
+extern int initial_resolution_width;
+extern int initial_resolution_height;
 
 const char *get_drive_image_file(void);
 const char *get_http_proxy_addr(void);
 const char *get_vm_name(void);
 const char *get_profile_name(void);
-const char* get_host_directory_sharing_path(void);
 const char *get_vm_data_path(void);
+const char* get_host_directory_sharing_path(void);
 
 bool is_gpu_accel_enabled(void);
 bool is_pci_device_enabled(int device_id);
 bool is_mouse_enabled(void);
 bool is_touchscreen_enabled(void);
+bool is_netclient_tap_attached(void);
 
 uint64_t get_ram_size(void);
 

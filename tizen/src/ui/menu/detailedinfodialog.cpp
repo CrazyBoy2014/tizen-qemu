@@ -149,7 +149,7 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
     }
 
     insertTableRow(vmInfoTable, QString(DETAILED_INFO_LOG_PATH),
-        QString(get_log_path()), QString(get_log_path()));
+        QString(get_log_redirect_path()), QString(get_log_redirect_path()));
 
 #if 0
     insertTableRow(vmInfoTable, DETAILED_INFO_TELNET_PORT,

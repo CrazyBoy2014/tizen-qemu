@@ -37,8 +37,6 @@
  #define SUPPORT_SKIN_OPTIONS
 #endif
 
-#define KEYWORD_BIN_PATH    "_BIN_PATH_"
-
 void set_variable(const char * const arg1, const char * const arg2, bool override);
 char *get_variable(const char * const name);
 void reset_variables(void);

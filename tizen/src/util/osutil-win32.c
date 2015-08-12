@@ -144,7 +144,7 @@ void remove_vm_lock_os(void)
 void set_bin_path_os(char const *const exec_argv)
 {
     char link_path[PATH_MAX] = { 0, };
-    char bin_path[PATH_MAX] = { 0, };
+    char bin_path_os[PATH_MAX] = { 0, };
     char *file_name = NULL;
 
     if (!GetModuleFileName(NULL, link_path, PATH_MAX)) {
@@ -152,10 +152,10 @@ void set_bin_path_os(char const *const exec_argv)
     }
 
     file_name = g_strrstr(link_path, "\\");
-    g_strlcpy(bin_path, link_path, strlen(link_path) - strlen(file_name) + 1);
-    g_strlcat(bin_path, "\\", PATH_MAX);
+    g_strlcpy(bin_path_os, link_path, strlen(link_path) - strlen(file_name) + 1);
+    g_strlcat(bin_path_os, "\\", PATH_MAX);
 
-    set_variable(KEYWORD_BIN_PATH, bin_path, true);
+    bin_path = g_strdup(bin_path_os);
 }
 
 int get_number_of_processors(void)
@@ -175,6 +175,9 @@ int get_number_of_processors(void)
     return num_processors;
 }
 
+// FIXME
+OSVERSIONINFO osvi;
+
 void print_system_info_os(void)
 {
     INFO("* Windows\n");
@@ -182,7 +185,6 @@ void print_system_info_os(void)
     INFO("* LibPNG Version : %s\n", PNG_LIBPNG_VER_STRING);
 
     /* Retrieves information about the current os */
-    OSVERSIONINFO osvi;
     ZeroMemory(&osvi, sizeof(OSVERSIONINFO));
     osvi.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
 
