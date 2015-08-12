@@ -60,6 +60,8 @@ static LPTOP_LEVEL_EXCEPTION_FILTER prevExceptionFilter;
 static pthread_spinlock_t siglock;
 #endif
 
+bool print_backtrace_at_normal_exit_enabled = false;
+
 /* Print 'backtrace' */
 #ifdef _WIN32
 struct frame_layout {
@@ -175,10 +177,15 @@ static void dump_backtrace(void *ptr, int depth)
 
 static void handle_error_at_exit(void)
 {
-    // dump backtrace log no matter what
-    INFO("Stack backtrace for tracing...\n");
-    INFO("This is not an error.\n");
-    dump_backtrace(NULL, 0);
+    if (print_backtrace_at_normal_exit_enabled) {
+        INFO("Stack backtrace for tracing...\n");
+        INFO("This is not an error.\n");
+        dump_backtrace(NULL, 0);
+    }
+}
+
+void enable_print_backtrace_at_normal_exit(void) {
+    print_backtrace_at_normal_exit_enabled = true;
 }
 
 #ifdef CONFIG_WIN32

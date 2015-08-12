@@ -136,6 +136,7 @@ int qemu_main(int argc, char **argv, char **envp);
 #include "tizen/src/ui/qt5.h"
 #include "tizen/src/util/ui_operations.h"
 #include "tizen/src/ecs/ecs.h"
+#include "tizen/src/util/error_handler.h"
 # ifdef CONFIG_JAVA_UI
 #include "tizen/src/display/maru_display.h"
 # endif
@@ -4632,6 +4633,9 @@ int main(int argc, char **argv, char **envp)
         }
     }
 
+#ifdef CONFIG_MARU
+    enable_print_backtrace_at_normal_exit();
+#endif
     main_loop();
     bdrv_close_all();
     pause_all_vcpus();
