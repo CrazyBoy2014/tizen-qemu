@@ -27,22 +27,13 @@
  *
  */
 
-#ifndef DETAILEDINFODIALOG_H
-#define DETAILEDINFODIALOG_H
+#ifndef DETAILEDINFO_DIALOG_H
+#define DETAILEDINFO_DIALOG_H
 
 #include <QtWidgets>
 #include <QDialog>
 
 #include "input/keyboardshortcut.h"
-
-#define TABLE_BORDER_SIZE 2
-#define TAB_BORDER_SIZE 4
-#define DIALOG_HORIZ_SPACE 20
-#define DIALOG_VERTIC_SPACE 60
-#define DIALOG_MIN_WIDTH 200
-#define DIALOG_MIN_HEIGHT 200
-#define DIALOG_DEF_WIDTH 320
-#define DIALOG_DEF_HEIGHT 473
 
 class DetailedInfoDialog : public QDialog
 {
@@ -52,30 +43,35 @@ public:
     explicit DetailedInfoDialog(QWidget *parent = 0);
     ~DetailedInfoDialog();
 
-    QTableWidget *getShortcutInfoTable();
+    void updateShortcutTableItems();
     void setShortcutInfoTable(QMap<QString, QString> map, QList<QShortcut *> list);
-    void setDataTable(QTableWidget* table, QString key, QString value, int index);
-    void removeDataTable(QTableWidget* table, int startIndex, int lastIndex);
+    void insertTableRow(QTableWidget *table, QString key, QString value, int index);
+    void removeTableRows(QTableWidget *table, int startIndex, int lastIndex);
+
+public slots:
+    void slotCellOpen(int nRow, int nCol);
 
 protected:
     void showEvent(QShowEvent *event);
     void resizeEvent(QResizeEvent *event);
 
-public slots:
-    void slotDoubleClicked(int nRow, int nCol);
-    void slotSetMaximumSize(int tab);
-
 private:
-    QStringList getImagePathList();
+    QTableWidget *createVmInfoTable();
+    QTableWidget *createShortcutInfoTable();
+    void resizeTableToContents(QTableWidget *table);
+
+    QStringList getImagePathList(); // TODO:
+
+    MainWindow *win;
     QVBoxLayout *baseLayout;
     QHBoxLayout *upsideLayout;
+    QHBoxLayout *downsideLayout;
+
+    QTabWidget *tabWidget;
     QTableWidget *vmInfoTable;
     QTableWidget *shortcutInfoTable;
     QTableWidgetItem *item;
-    QHBoxLayout *downsideLayout;
-    QPushButton *okBtn;
     KeyboardShortcut* keyboardShortcut;
-    QTabWidget *tabWidget;
 };
 
-#endif // DETAILEDINFODIALOG_H
+#endif // DETAILEDINFO_DIALOG_H

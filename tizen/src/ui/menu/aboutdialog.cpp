@@ -32,7 +32,7 @@
 #include "build_info.h"
 
 AboutDialog::AboutDialog(QWidget *parent) :
-    QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint | Qt::WindowStaysOnTopHint)
+    QDialog(parent, Qt::Dialog | Qt::WindowStaysOnTopHint)
 {
     setWindowTitle(ABOUT_TITLE);
 
@@ -119,6 +119,8 @@ AboutDialog::AboutDialog(QWidget *parent) :
 void AboutDialog::showEvent(QShowEvent *event)
 {
     Q_UNUSED(event)
+
+    setFixedSize(size());
 
     QWidget *win = parentWidget();
     move(win->geometry().center().x() - (geometry().size().width() / 2),
