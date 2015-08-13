@@ -130,7 +130,7 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
     insertTableRow(vmInfoTable, DETAILED_INFO_DPY_DENSITY,
         QString::number(get_display_pixel_density()), index++);
 
-    QString sharingPath(get_emul_file_sharing_path());
+    QString sharingPath(get_host_directory_sharing_path());
     insertTableRow(vmInfoTable, DETAILED_INFO_HDS_PATH,
         (sharingPath.isEmpty()) ? GENERIC_TEXT_NONE : sharingPath, index++);
 

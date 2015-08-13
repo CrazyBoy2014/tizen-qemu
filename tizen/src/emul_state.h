@@ -43,6 +43,8 @@
 #define MAX_HDS_PATH    256
 #define MAX_PROFILE     256
 
+#define DEFAULT_STATIC_HDS_ID   "fsdef0"
+
 enum {
     RESET = 0,
     BOOT_COMPLETED = 1,
@@ -137,7 +139,6 @@ void set_emul_vm_base_port(int port);
 void set_emul_ecs_port(int port);
 void set_emul_guest_ip(char *ip);
 void set_emul_host_ip(char *ip);
-void set_emul_file_sharing_path(const char *path);
 
 void set_emulator_condition(int state);
 void set_emul_rotation(short rotation_type);
@@ -159,7 +160,6 @@ int get_emul_serial_port(void);
 int get_emul_spice_port(void);
 const char* get_emul_skin_path(void);
 bool get_emul_cpu_accel(void);
-const char* get_emul_file_sharing_path(void);
 
 int get_emulator_condition(void);
 short get_emul_rotation(void);
@@ -188,6 +188,7 @@ const char *get_http_proxy_addr(void);
 const char *get_vm_name(void);
 const char *get_profile_name(void);
 bool is_gpu_accel_enabled(void);
+const char* get_host_directory_sharing_path(void);
 const char *get_vm_data_path(void);
 uint64_t get_ram_size(void);
 void set_initial_display_resolution(int width, int height);

@@ -329,7 +329,6 @@ static void* hds_mount_request_thread(void* args)
 }
 
 #define MSG_GROUP_HDS   100
-#define DEFAULT_STATIC_HDS_ID   "fsdef0"
 static void do_hds(char* cat, type_action action, const char* data)
 {
     FsDriverEntry *entry;

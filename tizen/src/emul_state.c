@@ -50,6 +50,7 @@ extern bool hax_allowed;
 #include "sysemu/block-backend.h"
 #include "net/net.h"
 #include "qmp-commands.h"
+#include "fsdev/qemu-fsdev.h"
 
 #include "emulator_options.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
@@ -436,14 +437,12 @@ bool get_emul_cpu_accel(void)
 }
 
 /* file sharing path */
-void set_emul_file_sharing_path(const char *path)
+const char* get_host_directory_sharing_path(void)
 {
-    _emul_info.file_sharing_path = path;
-}
+    FsDriverEntry *sharing_entry = get_fsdev_fsentry((char*)DEFAULT_STATIC_HDS_ID);
+    const char *sharing_path = (sharing_entry != NULL ? sharing_entry->path : NULL);
 
-const char* get_emul_file_sharing_path(void)
-{
-    return _emul_info.file_sharing_path;
+    return sharing_path;
 }
 
 //
