@@ -66,18 +66,6 @@ void KeyboardShortcut::removeHwKeyShortcut()
     qDebug() << "Removed hwKey shortcuts";
 }
 
-void KeyboardShortcut::removePopupMenuShortcut()
-{
-    for (int index = 0; index < popupMenuShortcutList.count(); index++) {
-        delete popupMenuShortcutList.at(index);
-    }
-
-    popupMenuShortcutList.clear();
-    popupMenuShortcutMap.clear();
-
-    qDebug() << "Removed popupMenu shortcuts";
-}
-
 void KeyboardShortcut::registShortcutKey(QShortcut *shortcut, QString item)
 {
     QSignalMapper *mapper = new QSignalMapper(this);
@@ -165,226 +153,6 @@ void KeyboardShortcut::setKeyboardShortcutHwKey()
     }
 }
 
-void KeyboardShortcut::setKeyboardShortcutContextMenu(
-    MenuItem *item, QString property, QString keySequence)
-{
-    QShortcut *shortcut = new QShortcut(QKeySequence::fromString(keySequence), parent);
-    int itemType = item->getType();
-    QString itemName = item->getName();
-
-    switch (itemType) {
-        case MenuItemType::closeItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutClose()));
-            break;
-        case MenuItemType::infoItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutDetailedInfo()));
-            if (itemName.isEmpty()) {
-                itemName = DETAILED_INFO_TITLE;
-            }
-            break;
-        case MenuItemType::onTopItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutTopMost()));
-            break;
-        case MenuItemType::hostKeyboardItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutHostKeyboard()));
-            break;
-        case MenuItemType::forceCloseItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutForceClose()));
-            break;
-        case MenuItemType::shellItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutShell()));
-            break;
-        case MenuItemType::controlPanelItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutControlPanel()));
-            break;
-        case MenuItemType::screenShotItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutRequestScreenshot()));
-            break;
-        case MenuItemType::controllerItem:
-            connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutController()));
-            break;
-        case MenuItemType::scaleItem:
-            if (property == "prev") {
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutScalePrev()));
-            } else if (property == "next") {
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutScaleNext()));
-            } else {
-                qDebug() << "undefined property: " << property;
-            }
-            break;
-        case MenuItemType::switchItem:
-            if (property == "prev") {
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutSwitchPrev()));
-            } else if (property == "next") {
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotShortcutSwitchNext()));
-            } else {
-                qDebug() << "undefined property: " << property;
-            }
-            break;
-        default:
-            qDebug() << "undefined item type: " << itemType;
-            return;
-    }
-
-    if (!property.isEmpty()) {
-        itemName.append(" " + property);
-    }
-
-    popupMenuShortcutList.append(shortcut);
-    popupMenuShortcutMap.insert(itemName, keySequence);
-}
-
-void KeyboardShortcut::slotShortcutClose()
-{
-    parent->getPopupMenu()->slotClose();
-}
-
-void KeyboardShortcut::slotShortcutDetailedInfo()
-{
-    parent->getPopupMenu()->slotDetailedInfo();
-}
-
-void KeyboardShortcut::slotShortcutShell()
-{
-    parent->getPopupMenu()->slotShell();
-}
-
-void KeyboardShortcut::slotShortcutRequestScreenshot()
-{
-    parent->getPopupMenu()->slotRequestScreenshot();
-}
-
-void KeyboardShortcut::slotShortcutForceClose()
-{
-    parent->getPopupMenu()->slotForceClose();
-}
-
-void KeyboardShortcut::slotShortcutControlPanel()
-{
-    parent->getPopupMenu()->slotControlPanel();
-}
-
-void KeyboardShortcut::slotShortcutTopMost()
-{
-    QAction *action = parent->getPopupMenu()->getActionTopMost();
-    parent->getPopupMenu()->slotTopMost(!action->isChecked());
-}
-
-void KeyboardShortcut::slotShortcutSwitchPrev()
-{
-    QAction *action = parent->getPopupMenu()->switchGroup->checkedAction();
-    QList<QAction *> switchList = parent->getPopupMenu()->switchGroup->actions();
-
-    if (!action) {
-        qWarning() << "switch prev failed.";
-        return;
-    }
-
-    int index = switchList.indexOf(action);
-    if (index == switchList.count() - 1) {
-        index = 0;
-    } else {
-        index++;
-    }
-
-    QAction *nextSwitchAction = switchList.at(index);
-    nextSwitchAction->setChecked(true);
-    nextSwitchAction->trigger();
-}
-
-void KeyboardShortcut::slotShortcutSwitchNext()
-{
-    QAction *action = parent->getPopupMenu()->switchGroup->checkedAction();
-    QList<QAction *> switchList = parent->getPopupMenu()->switchGroup->actions();
-
-    if (!action) {
-        qWarning() << "switch next failed.";
-        return;
-    }
-
-    int index = switchList.indexOf(action);
-    if (index == 0) {
-        index = switchList.count() - 1;
-    } else {
-        index--;
-    }
-
-    QAction *nextSwitchAction = switchList.at(index);
-    nextSwitchAction->setChecked(true);
-    nextSwitchAction->trigger();
-}
-
-void KeyboardShortcut::slotShortcutScaleNext()
-{
-    QAction *action = parent->getPopupMenu()->scaleGroup->checkedAction();
-    QList<QAction *> scaleList = parent->getPopupMenu()->scaleGroup->actions();
-
-    if (!action) {
-        qWarning() << "scale next failed.";
-        return;
-    }
-
-    int index = scaleList.indexOf(action);
-    if (index == 0) {
-        index = scaleList.count() - 1;
-    } else {
-        index--;
-    }
-
-    QAction *nextScaleAction = scaleList.at(index);
-    nextScaleAction->setChecked(true);
-    nextScaleAction->trigger();
-}
-
-void KeyboardShortcut::slotShortcutScalePrev()
-{
-    QAction *action = parent->getPopupMenu()->scaleGroup->checkedAction();
-    QList<QAction *> scaleList = parent->getPopupMenu()->scaleGroup->actions();
-
-    if (!action) {
-        qWarning() << "scale prev failed.";
-        return;
-    }
-
-    int index = scaleList.indexOf(action);
-    if (index == scaleList.count() - 1) {
-        index = 0;
-    } else {
-        index++;
-    }
-
-    QAction *nextScaleAction = scaleList.at(index);
-    nextScaleAction->setChecked(true);
-    nextScaleAction->trigger();
-}
-
-void KeyboardShortcut::slotShortcutController()
-{
-    QAction *action = parent->getPopupMenu()->controllerGroup->checkedAction();
-    QList<QAction *> controllerList = parent->getPopupMenu()->controllerGroup->actions();
-
-    if (!action) {
-        qWarning() << "change controller failed.";
-        return;
-    }
-
-    int last_index = controllerList.count() - 1;
-    int index = controllerList.indexOf(action) + 1;
-
-    if (index > last_index) {
-        index = 0;
-    }
-
-    QAction *nextControllerAction = controllerList.at(index);
-    if (!nextControllerAction) {
-        qWarning() << "controllerList.at(" << index << ") is NULL";
-        return;
-    }
-
-    nextControllerAction->setChecked(true);
-    nextControllerAction->trigger();
-}
-
 void KeyboardShortcut::slotShortcutHostKeyboard()
 {
     QAction *action = parent->getPopupMenu()->keyboardGroup->checkedAction();
@@ -459,19 +227,9 @@ QList<QShortcut *> KeyboardShortcut::getControllerShortcutList()
     return controllerShortcutList;
 }
 
-QList<QShortcut *> KeyboardShortcut::getPopupMenuShortcutList()
-{
-    return popupMenuShortcutList;
-}
-
 QList<QShortcut *> KeyboardShortcut::getHwKeyShortcutList()
 {
     return hwKeyShortcutList;
-}
-
-QMap<QString, QString> KeyboardShortcut::getPopupMenuShortcutMap()
-{
-    return popupMenuShortcutMap;
 }
 
 QMap<QString, QString> KeyboardShortcut::getHwKeyShortcutMap()
@@ -488,7 +246,6 @@ KeyboardShortcut::~KeyboardShortcut()
 {
     removeHwKeyShortcut();
     removeControllerShortcut();
-    removePopupMenuShortcut();
 
     qDebug("destroy keyboard shortcut");
 }

@@ -30,6 +30,7 @@
 #include "detailedinfodialog.h"
 #include "resource/ui_strings.h"
 #include "mainwindow.h"
+#include "menu/advancedmenuitem.h"
 
 extern "C" {
 int get_display_pixel_density(void);
@@ -187,15 +188,47 @@ void DetailedInfoDialog::updateShortcutTableItems()
     qDebug() << "clear" << shortcutInfoTable->rowCount() << "shortcut items";
     removeTableRows(shortcutInfoTable, 0, shortcutInfoTable->rowCount());
 
-    /* insert shortcut info */
-    setShortcutInfoTable(keyboardShortcut->getPopupMenuShortcutMap(),
-                         keyboardShortcut->getPopupMenuShortcutList());
+    /* insert menu shortcut info */
+    insertMenuShortcutInfo(win->uiInfo->menuList);
+
     setShortcutInfoTable(keyboardShortcut->getHwKeyShortcutMap(),
                          keyboardShortcut->getHwKeyShortcutList());
     setShortcutInfoTable(keyboardShortcut->getControllerShortcutMap(),
                          keyboardShortcut->getControllerShortcutList());
 
     qDebug() << shortcutInfoTable->rowCount() << "shortcut items have been inserted";
+}
+
+void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> list)
+{
+    for (int i = 0; i < list.count(); i++) {
+        MenuItem *item = list.at(i);
+        if (item != NULL) {
+            if (item->getType() == MenuItemType::separator) {
+                /* do nothing */
+            } else if (item->getType() == MenuItemType::advancedItem) {
+                /* insert advanced menu shortcut info */
+                AdvancedMenuItem *advItem = (AdvancedMenuItem *)item;
+                insertMenuShortcutInfo(advItem->getMenuList());
+            } else if (item->getAction() != NULL &&
+                item->getShortcutMap().isEmpty() == false) {
+
+                QMap<QString, QKeySequence>::iterator iter = item->getShortcutMap().begin();
+                for ( ; iter != item->getShortcutMap().end(); iter++) {
+                    QString function = item->getAction()->iconText().isEmpty() ?
+                        item->getAction()->text() : item->getAction()->iconText();
+                    function += " " + iter.key();
+
+                    QString keySequence = iter.value().toString();
+#ifdef CONFIG_DARWIN
+                    keySequence.replace("Ctrl", "Cmd");
+#endif
+
+                    insertTableRow(shortcutInfoTable, function, keySequence);
+                }
+            }
+        }
+    }
 }
 
 void DetailedInfoDialog::setShortcutInfoTable(
@@ -265,7 +298,7 @@ void DetailedInfoDialog::resizeTableToContents(QTableWidget *table)
     vmInfoTable->resizeColumnsToContents();
 }
 
-void DetailedInfoDialog::insertTableRow(QTableWidget* table,
+void DetailedInfoDialog::insertTableRow(QTableWidget *table,
     const QString& key, const QString& value, const QString& tooltip)
 {
     int row = table->rowCount();
@@ -278,7 +311,7 @@ void DetailedInfoDialog::insertTableRow(QTableWidget* table,
     }
 }
 
-void DetailedInfoDialog::insertTableRow(QTableWidget* table,
+void DetailedInfoDialog::insertTableRow(QTableWidget *table,
     const QString& key, const QString& value)
 {
     insertTableRow(table, QString(key), QString(value), QString());

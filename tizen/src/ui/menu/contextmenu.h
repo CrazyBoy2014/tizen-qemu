@@ -62,12 +62,11 @@ public:
     QSignalMapper *getScaleMapper();
     QSignalMapper *getControllerMapper();
 
+    QActionGroup *switchGroup;
     QActionGroup *scaleGroup;
     QActionGroup *keyboardGroup;
     QActionGroup *controllerGroup;
-    QActionGroup *switchGroup;
 
-    QAction *getActionTopMost();
     ScreenShotDialog *screenshotDialog;
 
 signals:
@@ -75,16 +74,28 @@ signals:
 public slots:
     void slotDetailedInfo();
     void slotTopMost(bool on);
+    void slotTopMostShortcut();
+
     void slotSwitch(int index);
+    void slotSwitchShortcutPrev();
+    void slotSwitchShortcutNext();
+
     void slotScale(int scale);
+    void slotScaleShortcutPrev();
+    void slotScaleShortcutNext();
+
     void slotController(int index);
     void slotCloseCon();
+    void slotConShortcutPrev();
+    void slotConShortcutNext();
+
     void slotShell();
     void slotControlPanel();
     void slotRequestScreenshot();
     void slotShowScreenshot(const QPixmap &);
     void slotHostKeyboard(bool on);
     void slotAbout();
+
     void slotForceClose();
     void slotForceCloseSelected(QAbstractButton *);
     void slotClose();
@@ -108,12 +119,10 @@ protected:
     void createForceCloseItem(QMenu *menu, MenuItem *item);
     void createCloseItem(QMenu *menu, MenuItem *item);
     bool eventFilter(QObject *obj, QEvent *event);
-    QString getShortcutKeySeq(QString key);
 
 private:
-    QAction *addGeneralAction(QMenu *menu,
-        const QIcon &icon, const QString &text, const char *slot,
-        const QString &shortcut);
+    QAction *addGeneralAction(QMenu *menu, const QIcon &icon,
+        const QString &text, QShortcut *shortcut, const char *slot);
     QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
         QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
         QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);

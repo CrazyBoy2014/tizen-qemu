@@ -31,6 +31,7 @@
 #define MENUITEM_H
 
 #include <QString>
+#include <QShortcut>
 #include <QMap>
 
 namespace MenuItemType
@@ -61,12 +62,15 @@ public:
 
     int getType();
     QString getName();
-    QMap<QString, QString> &getShortcutMap();
+    QMap<QString, QKeySequence> &getShortcutMap();
+    void setAction(QAction *action);
+    QAction *getAction();
 
 private:
     int type;
     QString name;
-    QMap<QString, QString> shortcutMap;
+    QMap<QString, QKeySequence> shortcutMap;
+    QAction *action;
 };
 
 #endif // MENUITEM_H

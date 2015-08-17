@@ -33,6 +33,7 @@
 #include <QtWidgets>
 #include <QDialog>
 
+#include "menu/menuitem.h"
 #include "input/keyboardshortcut.h"
 
 class DetailedInfoDialog : public QDialog
@@ -44,11 +45,13 @@ public:
     ~DetailedInfoDialog();
 
     void updateShortcutTableItems();
+    void insertMenuShortcutInfo(QList<MenuItem *> list);
+
     void setShortcutInfoTable(const QMap<QString, QString>& map,
             const QList<QShortcut *>& list);
-    void insertTableRow(QTableWidget* table, const QString& key,
+    void insertTableRow(QTableWidget *table, const QString& key,
             const QString& value, const QString& tooltip);
-    void insertTableRow(QTableWidget* table, const QString& key,
+    void insertTableRow(QTableWidget *table, const QString& key,
             const QString& value);
     void removeTableRows(QTableWidget *table, int startIndex, int lastIndex);
 
