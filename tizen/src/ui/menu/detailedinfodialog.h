@@ -44,8 +44,12 @@ public:
     ~DetailedInfoDialog();
 
     void updateShortcutTableItems();
-    void setShortcutInfoTable(QMap<QString, QString> map, QList<QShortcut *> list);
-    void insertTableRow(QTableWidget *table, QString key, QString value, int index);
+    void setShortcutInfoTable(const QMap<QString, QString>& map,
+            const QList<QShortcut *>& list);
+    void insertTableRow(QTableWidget* table, const QString& key,
+            const QString& value, const QString& tooltip);
+    void insertTableRow(QTableWidget* table, const QString& key,
+            const QString& value);
     void removeTableRows(QTableWidget *table, int startIndex, int lastIndex);
 
 public slots:
@@ -70,7 +74,6 @@ private:
     QTabWidget *tabWidget;
     QTableWidget *vmInfoTable;
     QTableWidget *shortcutInfoTable;
-    QTableWidgetItem *item;
     KeyboardShortcut* keyboardShortcut;
 };
 

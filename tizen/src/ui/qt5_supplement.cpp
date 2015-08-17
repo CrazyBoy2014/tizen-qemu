@@ -297,8 +297,11 @@ void qt5_destroy()
     qt5App->processEvents(QEventLoop::ExcludeUserInputEvents);
     qt5App->quit();
 
-    //TODO: fix me
-    //delete mainwindow;
+    if (mainwindow) {
+//      FIXME: It causes SIGSEGV now...
+//        delete mainwindow;
+        mainwindow = NULL;
+    }
 
     if (uiInfo) {
         delete uiInfo;

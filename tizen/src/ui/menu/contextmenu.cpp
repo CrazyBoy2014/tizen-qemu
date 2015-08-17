@@ -820,6 +820,11 @@ ContextMenu::~ContextMenu()
 {
     qDebug("destroy menu");
 
+    if (infoDialog) {
+        delete infoDialog;
+        infoDialog = NULL;
+    }
+
     delete shellOpener;
 
     longPressTimer->stop();

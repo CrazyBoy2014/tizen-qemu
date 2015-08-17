@@ -111,45 +111,45 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
     vmInfoTable->setAlternatingRowColors(true);
 
     /* insert table items */
-    int index = 0;
-    insertTableRow(vmInfoTable, DETAILED_INFO_VM_NAME,
-        win->uiInfo->vmName, index++);
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_VM_NAME),
+        win->uiInfo->vmName);
 
-    insertTableRow(vmInfoTable, DETAILED_INFO_SKIN_NAME,
-        win->uiInfo->skinName, index++);
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_SKIN_NAME),
+        win->uiInfo->skinName);
 
-    insertTableRow(vmInfoTable, DETAILED_INFO_CPU, "x86", index++);
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_CPU), "x86");
 
-    insertTableRow(vmInfoTable, DETAILED_INFO_RAM_SIZE,
-        QString::number(get_ram_size() >> 20) + " MiB", index++);
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_RAM_SIZE),
+        QString::number(get_ram_size() >> 20) + " MiB");
 
-    insertTableRow(vmInfoTable, DETAILED_INFO_DPY_RESOLUTION,
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_DPY_RESOLUTION),
         QString::number(win->uiInfo->resolution.width()) + "x" +
-        QString::number(win->uiInfo->resolution.height()), index++);
+        QString::number(win->uiInfo->resolution.height()));
 
-    insertTableRow(vmInfoTable, DETAILED_INFO_DPY_DENSITY,
-        QString::number(get_display_pixel_density()), index++);
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_DPY_DENSITY),
+        QString::number(get_display_pixel_density()));
 
     QString sharingPath(get_host_directory_sharing_path());
-    insertTableRow(vmInfoTable, DETAILED_INFO_HDS_PATH,
-        (sharingPath.isEmpty()) ? GENERIC_TEXT_NONE : sharingPath, index++);
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_HDS_PATH),
+        (sharingPath.isEmpty()) ? QString(GENERIC_TEXT_NONE) : sharingPath);
 
-    insertTableRow(vmInfoTable, DETAILED_INFO_CPU_VT,
-        (get_emul_cpu_accel()) ? GENERIC_TEXT_ENABLED : GENERIC_TEXT_DISABLED, index++);
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_CPU_VT),
+        (get_emul_cpu_accel()) ?
+        QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
 
-    insertTableRow(vmInfoTable, DETAILED_INFO_GPU_VT,
-        (is_gpu_accel_enabled()) ? GENERIC_TEXT_ENABLED : GENERIC_TEXT_DISABLED, index++);
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_GPU_VT),
+        (is_gpu_accel_enabled()) ?
+        QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
 
     QStringList imagePathList = getImagePathList();
     for (int i = 0; i < imagePathList.size(); i++) {
-        insertTableRow(vmInfoTable, QString(DETAILED_INFO_IMAGE_PATH) + " " +
-            QString::number(i + 1), imagePathList[i], index++);
-
-        item->setToolTip(imagePathList[i]);
+        insertTableRow(vmInfoTable, QString(DETAILED_INFO_IMAGE_PATH) +
+            " " + QString::number(i + 1), QString(imagePathList[i]),
+            QString(imagePathList[i]));
     }
 
-    insertTableRow(vmInfoTable, DETAILED_INFO_LOG_PATH, get_log_path(), index++);
-    item->setToolTip(get_log_path());
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_LOG_PATH),
+        QString(get_log_path()), QString(get_log_path()));
 
 #if 0
     insertTableRow(vmInfoTable, DETAILED_INFO_TELNET_PORT,
@@ -199,9 +199,8 @@ void DetailedInfoDialog::updateShortcutTableItems()
 }
 
 void DetailedInfoDialog::setShortcutInfoTable(
-    QMap<QString, QString> map, QList<QShortcut *> list)
+    const QMap<QString, QString>& map, const QList<QShortcut *>& list)
 {
-    int row = shortcutInfoTable->rowCount();
     QMap<QString, QString>::const_iterator mapIter = map.constBegin();
 
     for (int index = 0; index < list.count(); index++) {
@@ -210,9 +209,9 @@ void DetailedInfoDialog::setShortcutInfoTable(
 #ifdef CONFIG_DARWIN
                 QString value = mapIter.value();
                 value.replace("Ctrl", "Cmd");
-                insertTableRow(shortcutInfoTable, mapIter.key(), value, row++);
+                insertTableRow(shortcutInfoTable, mapIter.key(), value);
 #else
-                insertTableRow(shortcutInfoTable, mapIter.key(), mapIter.value(), row++);
+                insertTableRow(shortcutInfoTable, mapIter.key(), mapIter.value());
 #endif
                 break;
             }
@@ -266,14 +265,23 @@ void DetailedInfoDialog::resizeTableToContents(QTableWidget *table)
     vmInfoTable->resizeColumnsToContents();
 }
 
-void DetailedInfoDialog::insertTableRow(
-    QTableWidget *table, QString key, QString value, int index)
+void DetailedInfoDialog::insertTableRow(QTableWidget* table,
+    const QString& key, const QString& value, const QString& tooltip)
 {
-    table->insertRow(index);
-    item = new QTableWidgetItem(key);
-    table->setItem(index, 0, item);
-    item = new QTableWidgetItem(value);
-    table->setItem(index, 1, item);
+    int row = table->rowCount();
+    table->insertRow(row);
+    table->setItem(row, 0, new QTableWidgetItem(key));
+    QTableWidgetItem* item = new QTableWidgetItem(value);
+    table->setItem(row, 1, item);
+    if (!tooltip.isNull() && !tooltip.isEmpty()) {
+        item->setToolTip(tooltip);
+    }
+}
+
+void DetailedInfoDialog::insertTableRow(QTableWidget* table,
+    const QString& key, const QString& value)
+{
+    insertTableRow(table, QString(key), QString(value), QString());
 }
 
 void DetailedInfoDialog::removeTableRows(
@@ -344,4 +352,21 @@ void DetailedInfoDialog::slotCellOpen(int nRow, int nCol)
 DetailedInfoDialog::~DetailedInfoDialog()
 {
     qDebug("destroy detailed info dialog");
+
+    if (vmInfoTable) {
+        delete vmInfoTable;
+        vmInfoTable = NULL;
+    }
+    if (upsideLayout) {
+        delete upsideLayout;
+        upsideLayout = NULL;
+    }
+    if (downsideLayout) {
+        delete downsideLayout;
+        downsideLayout = NULL;
+    }
+    if (baseLayout) {
+        delete baseLayout;
+        baseLayout = NULL;
+    }
 }
