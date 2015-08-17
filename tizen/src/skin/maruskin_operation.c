@@ -381,7 +381,7 @@ DetailInfo* get_detail_info(int qemu_argc, char** qemu_argv)
 
     /* collect log path information */
 #define LOGPATH_TEXT "log_path="
-    const char* log_path = get_log_redirect_path();
+    char* log_path = g_path_get_dirname(get_log_redirect_file());
     int log_path_len = strlen(LOGPATH_TEXT) + strlen(log_path) + delimiter_len;
     total_len += (log_path_len + 1);
 
@@ -417,6 +417,8 @@ DetailInfo* get_detail_info(int qemu_argc, char** qemu_argv)
 
     detail_info->data = info_data;
     detail_info->data_length = total_len;
+
+    g_free(log_path);
 
     return detail_info;
 }

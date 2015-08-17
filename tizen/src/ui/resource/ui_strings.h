@@ -96,7 +96,8 @@
 #define DETAILED_INFO_CPU_VT "CPU Virtualization"
 #define DETAILED_INFO_GPU_VT "GPU Virtualization"
 #define DETAILED_INFO_IMAGE_PATH "Image Path"
-#define DETAILED_INFO_LOG_PATH "Log Path"
+#define DETAILED_INFO_LOG_FILE "Emulator Log File"
+#define DETAILED_INFO_KERNEL_LOG_FILE "Kernel Log File"
 #define DETAILED_INFO_TELNET_PORT "Logging Telnet Port"
 
 /* screen shot dialog */

@@ -366,15 +366,40 @@ const char *get_bin_path(void)
     return bin_path;
 }
 
-// log path
-static const char *log_redirect_path;
+// emulator kernel log file
+static const char *kernel_log_redirect_file;
+
+const char *get_kernel_log_redirect_file(void)
+{
+    // TODO: kernel log path should be aquired from char device.
+    if (kernel_log_redirect_file) {
+        return kernel_log_redirect_file;
+    }
+
+    char *vms_path = get_variable("vms_path");
+    char *vm_name = get_variable("vm_name");
+    if (!vms_path || !vm_name) {
+        // we can not specify log path.
+        // emulator may not be launched from emulator-manager.
+        kernel_log_redirect_file = g_strdup("");
+    }
+    else {
+        kernel_log_redirect_file =
+            g_strdup_printf("%s/%s/logs/emulator.klog", vms_path, vm_name);
+    }
+
+    return kernel_log_redirect_file;
+}
+
+// emulator log file
+static const char *log_redirect_file;
 
 #ifdef CONFIG_WIN32
-// for Windows version
+// for checking Windows version
 extern OSVERSIONINFO osvi;
 #endif
 
-const char *get_log_redirect_path(void)
+const char *get_log_redirect_file(void)
 {
 #ifdef SUPPORT_LEGACY_ARGS
     if (log_path[0]) {
@@ -387,6 +412,9 @@ const char *get_log_redirect_path(void)
     // should we compare stdout(fd/1) and stderr(fd/2) ??
 #if defined(CONFIG_LINUX)
     result = readlink("/proc/self/fd/1", log_filename, PATH_MAX);
+    if (result >= 0) {
+        log_filename[result] = '\0';
+    }
 #elif defined(CONFIG_DARWIN)
     result = fcntl(STDOUT_FILENO, F_GETPATH, log_filename);
 #elif defined(CONFIG_WIN32)
@@ -408,8 +436,12 @@ const char *get_log_redirect_path(void)
     }
 # endif
 #endif
+    if (log_redirect_file) {
+        g_free((void *)log_redirect_file);
+    }
+
     if (result >= 0) {
-        log_redirect_path = g_path_get_dirname(log_filename);
+        log_redirect_file = g_strdup(log_filename);
     } else {
     // fail safe
         LOG_WARNING("Can not identify log redirection path, "
@@ -420,15 +452,15 @@ const char *get_log_redirect_path(void)
         if (!vms_path || !vm_name) {
             // we can not specify log path.
             // emulator may not be launched from emulator-manager.
-            log_redirect_path = "";
+            log_redirect_file = g_strdup("");
         }
         else {
-            log_redirect_path = g_strdup_printf("%s/%s/logs",
-                    vms_path, vm_name);
+            log_redirect_file =
+                g_strdup_printf("%s/%s/logs/emulator.log", vms_path, vm_name);
         }
     }
 
-    return log_redirect_path;
+    return log_redirect_file;
 }
 
 

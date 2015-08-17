@@ -149,8 +149,13 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
             QString(imagePathList[i]));
     }
 
-    insertTableRow(vmInfoTable, QString(DETAILED_INFO_LOG_PATH),
-        QString(get_log_redirect_path()), QString(get_log_redirect_path()));
+    QString log_redirect_file(get_log_redirect_file());
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_LOG_FILE),
+        log_redirect_file, log_redirect_file);
+
+    QString kernel_log_redirect_file(get_kernel_log_redirect_file());
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_KERNEL_LOG_FILE),
+        kernel_log_redirect_file, kernel_log_redirect_file);
 
 #if 0
     insertTableRow(vmInfoTable, DETAILED_INFO_TELNET_PORT,
@@ -350,13 +355,14 @@ void DetailedInfoDialog::slotCellOpen(int nRow, int nCol)
     QTableWidgetItem *item = vmInfoTable->item(nRow, 0);
     qDebug() << item->text() << "item was double clicked";
 
-    if (item->text().compare(DETAILED_INFO_HDS_PATH, Qt::CaseInsensitive) == 0 ||
-        item->text().compare(DETAILED_INFO_LOG_PATH, Qt::CaseInsensitive) == 0 ||
+    if (item->text().compare(DETAILED_INFO_HDS_PATH) == 0 ||
+        item->text().compare(DETAILED_INFO_LOG_FILE) == 0 ||
+        item->text().compare(DETAILED_INFO_KERNEL_LOG_FILE) == 0 ||
         item->text().startsWith(DETAILED_INFO_IMAGE_PATH) == true) {
         /* get path item */
         item = vmInfoTable->item(nRow, nCol);
 
-        if (item->text().compare(GENERIC_TEXT_NONE, Qt::CaseInsensitive) == 0 ||
+        if (item->text().compare(GENERIC_TEXT_NONE) == 0 ||
             item->text().isEmpty() == true) {
             /* ignore this event */
             return;

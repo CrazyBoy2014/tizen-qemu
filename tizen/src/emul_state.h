@@ -126,9 +126,6 @@ typedef struct EmulatorConfigState {
 extern char log_path[];
 #endif
 
-char const *get_bin_path(void);
-char const *get_log_redirect_path(void);
-
 /* setter */
 void set_emul_win_scale(double scale);
 void set_emul_sdl_bpp(int bpp);
@@ -180,6 +177,9 @@ extern const char *bin_path;
 extern int initial_resolution_width;
 extern int initial_resolution_height;
 
+char const *get_bin_path(void);
+char const *get_log_redirect_file(void);
+char const *get_kernel_log_redirect_file(void);
 const char *get_drive_image_file(void);
 const char *get_http_proxy_addr(void);
 const char *get_vm_name(void);
