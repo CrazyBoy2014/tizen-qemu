@@ -10,7 +10,7 @@ clean()
 	if test -e "Makefile"
 	then
 		./emulator_configure.sh x86
-		make distclean
+		make clean
 	fi
 	rm -rf $SRCDIR/*.zip
 	rm -rf $SRCDIR/*.tar.gz
@@ -52,7 +52,6 @@ build()
 	export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${ROOTDIR}/remote/lib
 
 	cd $SRCDIR/tizen/
-	./emulator_configure.sh x86
 	make all_dibs
 	if [ $? -eq 0 ]
 	then
@@ -66,10 +65,10 @@ build()
 # install
 install()
 {
-	X86_BIN_DIR=$SRCDIR/package/emulator-qemu-x86.package.${TARGET_OS}/data/tools
-	COMMON_BIN_DIR=$SRCDIR/package/emulator-qemu-common.package.${TARGET_OS}/data/tools
-	MOBILE_2_3_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-2.3.1-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/mobile-2.3.1/emulator-resources/skins
-	WEARABLE_2_3_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-2.3.1-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/wearable-2.3.1/emulator-resources/skins
+	X86_BIN_DIR=$SRCDIR/package/2.3.1-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-2.3.1/common
+	COMMON_BIN_DIR=$SRCDIR/package/2.3.1-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-2.3.1/common
+	MOBILE_2_3_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-2.3.1-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.3.1/mobile/emulator-resources/skins
+	WEARABLE_2_3_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-2.3.1-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.3.1/wearable/emulator-resources/skins
 
 	mkdir -p $X86_BIN_DIR
 	mkdir -p $COMMON_BIN_DIR
