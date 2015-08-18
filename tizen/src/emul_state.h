@@ -206,4 +206,5 @@ bool is_skin_enabled(void);
 void set_vm_data_path(const char *path);
 #endif
 
+void init_emul_state(void);
 #endif /* __EMUL_STATE_H__ */

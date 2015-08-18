@@ -380,6 +380,8 @@ static int emulator_main(int argc, char *argv[], char **envp)
     LOG_INFO("Start emulator...\n");
     print_options_info();
 
+    init_emul_state();
+
     LOG_INFO("qemu main start...\n");
     qemu_main(_qemu_argc, _qemu_argv, envp);
 
