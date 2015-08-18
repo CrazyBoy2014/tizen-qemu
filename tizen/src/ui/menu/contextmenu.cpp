@@ -775,18 +775,28 @@ void ContextMenu::slotScaleShortcutNext()
 
 void ContextMenu::slotController(int index)
 {
-    qDebug("controller : %d", index);
+    qDebug("controller: %d", index);
 
     parent->openController(index,
         parent->getUIState()->conState.recentlyDockPos);
+
+    if (infoDialog != NULL && infoDialog->isVisible() == true) {
+        /* update controller shortcut info */
+        infoDialog->updateShortcutTableItems();
+    }
 }
 
 void ContextMenu::slotCloseCon()
 {
-    qDebug("controller : None");
+    qDebug("controller: None");
 
     parent->closeController();
     parent->getUIState()->conState.conFormIndex = -1;
+
+    if (infoDialog != NULL && infoDialog->isVisible() == true) {
+        /* update controller shortcut info */
+        infoDialog->updateShortcutTableItems();
+    }
 }
 
 void ContextMenu::slotConShortcutPrev()
