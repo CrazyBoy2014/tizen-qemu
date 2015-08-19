@@ -1,3 +1,6 @@
+* 2.2.44
+- Merge branch 'tizen_2.4_develop' into tizen_3.0_develop
+== Sooyoung Ha <yoosah.ha@samsung.com> 2015-08-19
 * 2.2.43
 - enable DPI information on Detailed Info dialog
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-08-13
