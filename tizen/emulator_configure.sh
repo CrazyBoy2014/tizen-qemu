@@ -76,72 +76,80 @@ if [ -z "$EMUL_TARGET_LIST" ] ; then
   set_target all
 fi
 
-# append common flags
-CONFIGURE_APPEND="--target-list=$EMUL_TARGET_LIST --enable-yagl --enable-curl --disable-gtk --disable-quorum --enable-vigs --enable-maru --enable-libav --enable-libpng --enable-qt $CONFIGURE_APPEND"
-
 if [ -z ${PKG_CONFIG_PATH} ] ; then	# avoid pkg-config bug on Windows
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
 else
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig:${PKG_CONFIG_PATH}
 fi
 
+# append common options
+CONFIGURE_APPEND="
+ --target-list=$EMUL_TARGET_LIST
+ --enable-yagl
+ --enable-curl
+ --disable-gtk
+ --disable-quorum
+ --enable-vigs
+ --enable-maru
+ --enable-libav
+ --enable-libpng
+ --enable-qt
+ $CONFIGURE_APPEND"
+
+# append platform specific options
 case $targetos in
 Linux*)
-cd ..
-echo ""
-echo "##### QEMU configuring for emulator"
-echo "##### QEMU configure append:" $CONFIGURE_APPEND
-exec ./configure \
- --enable-werror \
- --extra-ldflags=-Wl,--export-dynamic \
- --audio-drv-list=alsa \
- --disable-vnc \
- --disable-pie \
- --enable-virtfs \
- --disable-xen \
- --enable-java-ui \
- $CONFIGURE_APPEND \
+CONFIGURE_APPEND="
+ --enable-werror
+ --extra-ldflags=-Wl,--export-dynamic
+ --audio-drv-list=alsa
+ --disable-vnc
+ --disable-pie
+ --enable-virtfs
+ --disable-xen
+ --enable-java-ui
+ $CONFIGURE_APPEND
+"
 ;;
 MINGW*)
-cd ..
-echo ""
-echo "##### QEMU configuring for emulator"
-echo "##### QEMU configure append:" $CONFIGURE_APPEND
-exec ./configure \
- --enable-werror \
- --extra-cflags=-Wno-error=format \
- --extra-cflags=-Wno-error=format-extra-args \
- --extra-cflags=-Wno-error=redundant-decls \
- --extra-ldflags=-Wl,--large-address-aware \
- --extra-ldflags=-Wl,--export-all-symbols \
- --cc=gcc \
- --audio-drv-list=winwave \
- --enable-hax \
- --disable-vnc \
- --enable-java-ui \
- $CONFIGURE_APPEND \
+CONFIGURE_APPEND="
+ --enable-werror
+ --extra-cflags=-Wno-error=format
+ --extra-cflags=-Wno-error=format-extra-args
+ --extra-cflags=-Wno-error=redundant-decls
+ --extra-ldflags=-Wl,--large-address-aware
+ --extra-ldflags=-Wl,--export-all-symbols
+ --cc=gcc
+ --audio-drv-list=winwave
+ --enable-hax
+ --disable-vnc
+ --enable-java-ui
+ $CONFIGURE_APPEND
+"
 ;;
 Darwin*)
+CONFIGURE_APPEND="
+ --enable-werror
+ --cc=clang
+ --cxx=clang
+ --extra-cflags=-mmacosx-version-min=10.4
+ --extra-ldflags=-lstdc++
+ --audio-drv-list=coreaudio
+ --enable-shm
+ --enable-hax
+ --disable-vnc
+ --disable-cocoa
+ --disable-sdl
+ --enable-java-ui
+ $CONFIGURE_APPEND
+"
 # FIXME: "-export_dynamic" causes error on old version clang
-cd ..
-echo ""
-echo "##### QEMU configuring for emulator"
-echo "##### QEMU configure append:" $CONFIGURE_APPEND
-./configure \
- --enable-werror \
- --cc=clang \
- --cxx=clang \
- --extra-cflags=-mmacosx-version-min=10.4 \
- --extra-ldflags=-lstdc++ \
- --audio-drv-list=coreaudio \
- --enable-shm \
- --enable-hax \
- --disable-vnc \
- --disable-cocoa \
- --disable-sdl \
- --enable-java-ui \
- $CONFIGURE_APPEND \
-
 # --extra-ldflags="-Xlinker -export_dynamic" \
 ;;
 esac
+
+cd ..
+echo ""
+echo "##### QEMU configuring for emulator"
+echo "##### QEMU configure append:" $CONFIGURE_APPEND
+exec ./configure $CONFIGURE_APPEND
