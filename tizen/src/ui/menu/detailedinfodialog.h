@@ -67,8 +67,6 @@ private:
     QTableWidget *createShortcutInfoTable();
     void resizeTableToContents(QTableWidget *table);
 
-    QStringList getImagePathList(); // TODO:
-
     MainWindow *win;
     QVBoxLayout *baseLayout;
     QHBoxLayout *upsideLayout;
@@ -77,7 +75,7 @@ private:
     QTabWidget *tabWidget;
     QTableWidget *vmInfoTable;
     QTableWidget *shortcutInfoTable;
-    KeyboardShortcut* keyboardShortcut;
+    KeyboardShortcut *keyboardShortcut;
 };
 
 #endif // DETAILEDINFO_DIALOG_H
