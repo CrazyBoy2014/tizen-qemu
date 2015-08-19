@@ -10,7 +10,7 @@ clean()
 	if test -e "Makefile"
 	then
 		./emulator_configure.sh x86
-		make distclean
+		make clean
 	fi
 	rm -rf $SRCDIR/*.zip
 	rm -rf $SRCDIR/*.tar.gz
@@ -52,7 +52,6 @@ build()
 	export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${ROOTDIR}/remote/lib
 
 	cd $SRCDIR/tizen/
-	./emulator_configure.sh x86
 	make all_dibs -j4
 	if [ $? -eq 0 ]
 	then
