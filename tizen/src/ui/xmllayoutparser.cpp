@@ -357,10 +357,10 @@ int XmlLayoutParser::parseFactorList(
 }
 
 int XmlLayoutParser::parseShortcut(
-    QXmlStreamReader &xml, QMap<QString, QString> &map)
+    QXmlStreamReader &xml, QMap<QString, QKeySequence> &map)
 {
     QString key = xml.attributes().value(PROP_ATTR_KEYWORD).toString();
-    map.insert(key, xml.readElementText());
+    map.insert(key, QKeySequence::fromString(xml.readElementText()));
 
     return map.count();
 }

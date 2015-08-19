@@ -345,7 +345,7 @@ static bool msgproc_eventcast_event_msg(Eventcast__EventMsg *msg)
         // TODO: check sensor device whether it exists or not
         set_eventcast_sensor_status(EVENTCAST__STATE__ENABLED);
 
-        if (is_emul_input_touch_enable()) {
+        if (is_touchscreen_enabled()) {
             touch_status = EVENTCAST__STATE__ENABLED;
         } else {
             touch_status = EVENTCAST__STATE__DISABLED;

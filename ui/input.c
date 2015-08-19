@@ -7,6 +7,7 @@
 #include "ui/console.h"
 
 #if defined CONFIG_MARU && defined CONFIG_SPICE && defined CONFIG_LINUX
+# ifdef CONFIG_JAVA_UI
 #include <pthread.h>
 
 extern void maru_hwkey_event(int event_type, int keycode);
@@ -15,6 +16,7 @@ extern void do_host_kbd_enable(bool on);
 extern void qemu_system_graceful_shutdown_request(unsigned int sec);
 extern void request_close(void);
 void* tizen_close_thread(void* data);
+# endif
 #endif
 
 //#include "tizen/src/debug_ch.h"
@@ -514,6 +516,7 @@ void qemu_remove_mouse_mode_change_notifier(Notifier *notify)
 }
 
 #if defined CONFIG_MARU && defined CONFIG_SPICE && defined CONFIG_LINUX
+# ifdef CONFIG_JAVA_UI
 void hwkey_put_keycode(int type, int keycode)
 {
     if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED)) {
@@ -566,6 +569,7 @@ void tizen_close_put_type(int type)
         printf("created tizen_close thread\n");
     }
 }
+# endif
 #endif
 
 MouseInfoList *qmp_query_mice(Error **errp)

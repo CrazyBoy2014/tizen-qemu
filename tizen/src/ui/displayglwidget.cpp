@@ -39,9 +39,9 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent, QGLContext *context,
     QGLWidget(context, parent), DisplayBase(displayForm, resolution, scaleFactor, this)
 {
     setAutoBufferSwap(false);
-    isMouse = is_emul_input_mouse_enable();
+    isTouch = is_touchscreen_enabled();
     /* mouse mode */
-    if (isMouse) {
+    if (!isTouch) {
         setCursor(Qt::BlankCursor);
         setMouseTracking(true);
     }

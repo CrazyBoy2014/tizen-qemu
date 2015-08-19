@@ -311,7 +311,6 @@ smartcard_nss=""
 libusb=""
 libtizenusb="no"
 usb_redir=""
-opengl=""
 efence="no"
 yagl="no"
 yagl_stats="no"
@@ -330,19 +329,6 @@ libnfs=""
 coroutine=""
 coroutine_pool=""
 seccomp=""
-
-# for TIZEN-maru
-java_ui="no"
-maru="no"
-shm="no"
-libav=""
-libpng="no"
-dxva2=""
-vaapi=""
-qt="no"
-qtabi="5.0"
-extension_path=""
-#
 glusterfs=""
 glusterfs_discard="no"
 glusterfs_zerofill="no"
@@ -355,6 +341,19 @@ libssh2=""
 vhdx=""
 quorum=""
 numa=""
+# for TIZEN-maru
+winver="0x501"
+java_ui="no"
+maru="no"
+shm="no"
+libav=""
+libpng="no"
+dxva2=""
+vaapi=""
+qt="no"
+qtabi="5.0"
+extension_path=""
+#
 
 # parse CC options first
 for opt do
@@ -723,7 +722,7 @@ fi
 if test "$mingw32" = "yes" ; then
   EXESUF=".exe"
   DSOSUF=".dll"
-  QEMU_CFLAGS="-DWIN32_LEAN_AND_MEAN -DWINVER=0x501 $QEMU_CFLAGS"
+  QEMU_CFLAGS="-DWIN32_LEAN_AND_MEAN $QEMU_CFLAGS"
   # enable C99/POSIX format strings (needs mingw32-runtime 3.15 or later)
   QEMU_CFLAGS="-D__USE_MINGW_ANSI_STDIO=1 $QEMU_CFLAGS"
   LIBS="-lwinmm -lws2_32 -liphlpapi $LIBS"
@@ -1064,13 +1063,9 @@ for opt do
   ;;
   --disable-yagl-stats) yagl_stats="no"
   ;;
-  --enable-opengl) opengl="yes"
-  ;;
   --enable-vigs) vigs="yes"
   ;;
   --disable-vigs) vigs="no"
-  ;;
-  --disable-opengl) opengl="no"
   ;;
   --disable-vhost-scsi) vhost_scsi="no"
   ;;
@@ -1138,34 +1133,6 @@ for opt do
   ;;
   --disable-seccomp) seccomp="no"
   ;;
-# for TIZEN-maru
-  --enable-maru) maru="yes"
-  ;;
-  --enable-java-ui) java_ui="yes"
-  ;;
-  --enable-shm) shm="yes"
-  ;;
-  --enable-libav) libav="yes"
-  ;;
-  --disable-libav) libav="no"
-  ;;
-  --enable-libpng) libpng="yes"
-  ;;
-  --enable-dxva2) dxva2="yes"
-  ;;
-  --disable-dxva2) dxva2="no"
-  ;;
-  --enable-vaapi) vaapi="yes"
-  ;;
-  --disable-vaapi) vaapi="no"
-  ;;
-  --disable-qt) qt="no"
-  ;;
-  --enable-qt) qt="yes"
-  ;;
-  --extension-path=*) extension_path="$optarg"
-  ;;
-#
   --disable-glusterfs) glusterfs="no"
   ;;
   --enable-glusterfs) glusterfs="yes"
@@ -1211,6 +1178,36 @@ for opt do
   ;;
   --enable-numa) numa="yes"
   ;;
+# for TIZEN-maru
+  --enable-maru) maru="yes"
+  ;;
+  --winver=*) winver="$optarg"
+  ;;
+  --enable-java-ui) java_ui="yes"
+  ;;
+  --enable-shm) shm="yes"
+  ;;
+  --enable-libav) libav="yes"
+  ;;
+  --disable-libav) libav="no"
+  ;;
+  --enable-libpng) libpng="yes"
+  ;;
+  --enable-dxva2) dxva2="yes"
+  ;;
+  --disable-dxva2) dxva2="no"
+  ;;
+  --enable-vaapi) vaapi="yes"
+  ;;
+  --disable-vaapi) vaapi="no"
+  ;;
+  --disable-qt) qt="no"
+  ;;
+  --enable-qt) qt="yes"
+  ;;
+  --extension-path=*) extension_path="$optarg"
+  ;;
+#
   *)
       echo "ERROR: unknown option $opt"
       echo "Try '$0 --help' for more information"
@@ -1495,6 +1492,7 @@ Advanced options (experts only):
   --disable-vigs           disable VIGS device
 
 TIZEN-maru options:
+  --winver=WINVER          set WINVER
   --enable-maru            enable maru board
   --enable-java-ui         enable java UI
   --enable-shm             enable shared memory for framebuffer
@@ -4310,6 +4308,13 @@ else
 fi
 
 ########################################
+# set WINVER
+
+if test "$mingw32" = "yes" ; then
+  QEMU_CFLAGS="-DWINVER=$winver $QEMU_CFLAGS"
+fi
+
+########################################
 # check extension path
 
 if [ ! -d "$source_path/tizen/src/$extension_path" ] ; then
@@ -4691,19 +4696,22 @@ echo "NUMA host support $numa"
 echo "HAX support       $hax"
 echo "YaGL support      $yagl"
 echo "YaGL stats        $yagl_stats"
-echo "OpenGL support    $opengl"
 echo "VIGS support      $vigs"
 
 # for TIZEN-maru
-echo "TIZEN-maru support $maru"
-echo "TIZEN-maru Java UI support $java_ui"
-echo "TIZEN-maru shared framebuffer support $shm"
-echo "TIZEN-maru libav support $libav"
-echo "TIZEN-maru libpng support $libpng"
-echo "TIZEN-maru DXVA2 support $dxva2"
-echo "TIZEN-maru vaapi support $vaapi"
-echo "TIZEN-maru libtizenusb support $libtizenusb"
-echo "TIZEN-maru extension path $extension_path"
+echo "TIZEN-maru options:"
+echo "maru enabled               $maru"
+if test "$mingw32" = "yes"; then
+echo "WINVER                     $winver"
+fi
+echo "Java UI enabled            $java_ui"
+echo "shared framebuffer enabled $shm"
+echo "libav support              $libav"
+echo "libpng support             $libpng"
+echo "DXVA2 support              $dxva2"
+echo "vaapi support              $vaapi"
+echo "libtizenusb support        $libtizenusb"
+echo "extension path             $extension_path"
 #
 
 if test "$sdl_too_old" = "yes"; then
@@ -5203,48 +5211,6 @@ elif test "$libtizenusb" = "yes"; then
   echo "HOST_USB=tizenusb legacy" >> $config_host_mak
 else
   echo "HOST_USB=stub" >> $config_host_mak
-fi
-
-# for TIZEN-maru
-if test "$maru" = "yes" ; then
-  echo "CONFIG_MARU=y" >> $config_host_mak
-fi
-# java ui is deprecated
-if test "$java_ui" = "yes" ; then
-  if test "$shm" = "yes" || test "$sdl" = "yes" ; then
-    echo "CONFIG_JAVA_UI=y" >> $config_host_mak
-  else
-    error_exit "Java UI is only available with SDL or SHM"
-  fi
-fi
-if test "$shm" = "yes" ; then
-  if test "$java_ui" = "yes" ; then
-    echo "CONFIG_USE_SHM=y" >> $config_host_mak
-  else
-    error_exit "SHM is only available whith Java UI"
-  fi
-fi
-if test "$libav" = "yes" ; then
-  echo "CONFIG_LIBAV=y" >> $config_host_mak
-  echo "LIBAV_CFLAGS=$libav_cflags" >> $config_host_mak
-  echo "LIBAV_LIBS=$libav_libs" >> $config_host_mak
-fi
-if test "$libpng" = "yes" ; then
-  echo "CONFIG_PNG=y" >> $config_host_mak
-  echo "LIBPNG_CFLAGS=$libpng_cflags" >> $config_host_mak
-fi
-if test "$dxva2" = "yes" ; then
-  echo "CONFIG_DXVA2=y" >> $config_host_mak
-fi
-if test "$vaapi" = "yes" ; then
-  echo "CONFIG_VAAPI=y" >> $config_host_mak
-  echo "LIBVA_CFLAGS=$libva_cflags $libva_x11_cflags" >> $config_host_mak
-fi
-if test "$libtizenusb" = "yes" ; then
-  echo "CONFIG_TIZENUSB=y" >> $config_host_mak
-fi
-if [ ! -z "$extension_path" ] ; then
-  echo "CONFIG_EXTENSION_PATH=$extension_path" >> $config_host_mak
 fi
 
 # TPM passthrough support?
@@ -5847,6 +5813,49 @@ fi
 if test "$numa" = "yes"; then
   echo "CONFIG_NUMA=y" >> $config_host_mak
 fi
+
+# for TIZEN-maru
+if test "$maru" = "yes" ; then
+  echo "CONFIG_MARU=y" >> $config_host_mak
+fi
+# java ui is deprecated
+if test "$java_ui" = "yes" ; then
+  if test "$shm" = "yes" || test "$sdl" = "yes" ; then
+    echo "CONFIG_JAVA_UI=y" >> $config_host_mak
+  else
+    error_exit "Java UI is only available with SDL or SHM"
+  fi
+fi
+if test "$shm" = "yes" ; then
+  if test "$java_ui" = "yes" ; then
+    echo "CONFIG_USE_SHM=y" >> $config_host_mak
+  else
+    error_exit "SHM is only available whith Java UI"
+  fi
+fi
+if test "$libav" = "yes" ; then
+  echo "CONFIG_LIBAV=y" >> $config_host_mak
+  echo "LIBAV_CFLAGS=$libav_cflags" >> $config_host_mak
+  echo "LIBAV_LIBS=$libav_libs" >> $config_host_mak
+fi
+if test "$libpng" = "yes" ; then
+  echo "CONFIG_PNG=y" >> $config_host_mak
+  echo "LIBPNG_CFLAGS=$libpng_cflags" >> $config_host_mak
+fi
+if test "$dxva2" = "yes" ; then
+  echo "CONFIG_DXVA2=y" >> $config_host_mak
+fi
+if test "$vaapi" = "yes" ; then
+  echo "CONFIG_VAAPI=y" >> $config_host_mak
+  echo "LIBVA_CFLAGS=$libva_cflags $libva_x11_cflags" >> $config_host_mak
+fi
+if test "$libtizenusb" = "yes" ; then
+  echo "CONFIG_TIZENUSB=y" >> $config_host_mak
+fi
+if [ ! -z "$extension_path" ] ; then
+  echo "CONFIG_EXTENSION_PATH=$extension_path" >> $config_host_mak
+fi
+
 
 # build tree in object directory in case the source is not in the current directory
 DIRS="tests tests/tcg tests/tcg/cris tests/tcg/lm32 tests/libqos tests/qapi-schema tests/tcg/xtensa tests/qemu-iotests"

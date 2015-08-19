@@ -33,6 +33,7 @@ MenuItem::MenuItem(int type, QString name)
 {
     this->type = type;
     this->name = name;
+    this->action = NULL;
 }
 
 int MenuItem::getType()
@@ -45,9 +46,19 @@ QString MenuItem::getName()
     return name;
 }
 
-QMap<QString, QString> &MenuItem::getShortcutMap()
+QMap<QString, QKeySequence> &MenuItem::getShortcutMap()
 {
     return shortcutMap;
+}
+
+void MenuItem::setAction(QAction *action)
+{
+    this->action = action;
+}
+
+QAction *MenuItem::getAction()
+{
+    return action;
 }
 
 MenuItem::~MenuItem()

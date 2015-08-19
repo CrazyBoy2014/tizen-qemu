@@ -32,5 +32,6 @@
 #define __ERROR_HANDLER_H__
 
 void init_error_handler(void);
+void enable_print_backtrace_at_normal_exit(void);
 
 #endif /* __ERROR_HANDLER_H__ */

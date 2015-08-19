@@ -35,12 +35,15 @@
 
 #include "display/maru_finger.h"
 #include "config-host.h"
+#include "hw/maru_device_ids.h"
 
 #define MAX_ADDR_LEN    256
 #define MAX_PORT_LEN    256
 
 #define MAX_HDS_PATH    256
 #define MAX_PROFILE     256
+
+#define DEFAULT_STATIC_HDS_ID   "fsdef0"
 
 enum {
     RESET = 0,
@@ -88,10 +91,7 @@ enum {
 };
 
 typedef  struct EmulatorConfigInfo {
-    bool skin_enable;
     int sdl_bpp;
-    bool input_mouse_enable;
-    bool input_touch_enable;
     int vm_base_port;
     int device_serial_number;
     int ecs_port;
@@ -102,7 +102,6 @@ typedef  struct EmulatorConfigInfo {
     int spice_port;
     const char *skin_path;
     const char *file_sharing_path;
-    const char *vm_ram_size;
     int serial_port;
     /* add here */
 } EmulatorConfigInfo;
@@ -121,21 +120,13 @@ typedef struct EmulatorConfigState {
     bool sdb_connection;
 } EmulatorConfigState;
 
-/* misc */
-char const *get_bin_path(void);
-char const *get_log_path(void);
-
 /* setter */
 void set_emul_win_scale(double scale);
 void set_emul_sdl_bpp(int bpp);
-void set_emul_input_mouse_enable(bool on);
-void set_emul_input_touch_enable(bool on);
 void set_emul_vm_base_port(int port);
 void set_emul_ecs_port(int port);
 void set_emul_guest_ip(char *ip);
 void set_emul_host_ip(char *ip);
-void set_emul_file_sharing_path(const char *path);
-void set_emul_ram_size(const char *size);
 
 void set_emulator_condition(int state);
 void set_emul_rotation(short rotation_type);
@@ -148,8 +139,6 @@ void set_sdb_connection(bool connected);
 /* getter */
 double get_emul_win_scale(void);
 int get_emul_sdl_bpp(void);
-bool is_emul_input_mouse_enable(void);
-bool is_emul_input_touch_enable(void);
 int get_emul_vm_base_port(void);
 int get_device_serial_number(void);
 int get_emul_ecs_port(void);
@@ -157,8 +146,6 @@ int get_emul_serial_port(void);
 int get_emul_spice_port(void);
 const char* get_emul_skin_path(void);
 bool get_emul_cpu_accel(void);
-const char* get_emul_file_sharing_path(void);
-const char* get_emul_ram_size(void);
 
 int get_emulator_condition(void);
 short get_emul_rotation(void);
@@ -171,7 +158,6 @@ char* get_emul_host_ip(void);
 
 bool get_emuld_connection(void);
 bool get_sdb_connection(void);
-bool is_netclient_tap_attached(void);
 int get_max_touch_point(void);
 
 /* multi-touch */
@@ -181,13 +167,29 @@ int get_multi_touch_enable(void);
 
 // cleaned-up
 extern const char *launch_conf_file;
+extern const char *bin_path;
+extern int initial_resolution_width;
+extern int initial_resolution_height;
 
+char const *get_bin_path(void);
+char const *get_log_redirect_file(void);
+char const *get_kernel_log_redirect_file(void);
 const char *get_drive_image_file(void);
+const char *get_swap_image_file(void);
 const char *get_http_proxy_addr(void);
 const char *get_vm_name(void);
 const char *get_profile_name(void);
-bool is_gpu_accel_enabled(void);
 const char *get_vm_data_path(void);
+const char* get_host_directory_sharing_path(void);
+
+bool is_gpu_accel_enabled(void);
+bool is_pci_device_enabled(int device_id);
+bool is_mouse_enabled(void);
+bool is_touchscreen_enabled(void);
+bool is_netclient_tap_attached(void);
+
+uint64_t get_ram_size(void);
+
 void set_initial_display_resolution(int width, int height);
 int get_display_resolution_width(void);
 int get_display_resolution_height(void);
@@ -196,4 +198,5 @@ void set_skin_enabled(bool enabled);
 bool is_skin_enabled(void);
 #endif
 
+void init_emul_state(void);
 #endif /* __EMUL_STATE_H__ */

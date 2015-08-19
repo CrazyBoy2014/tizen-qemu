@@ -58,8 +58,8 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     this->gImg = new QImage();
     this->gPxmImg = new QPixmap();
 
-    isMouse = is_emul_input_mouse_enable();
-    if (isMouse) {
+    isTouch = is_touchscreen_enabled();
+    if (!isTouch) {
         prevX = 0;
         prevY = 0;
         lastMouseTime.tv_sec = 0;
@@ -248,10 +248,10 @@ void DisplayBase::handleMousePress(QMouseEvent *event)
     if (event->button() == Qt::LeftButton) {
         isDragging = true;
 
-        if (isMouse) {
-            do_mouse_event(1, PS2_PRESS, 0, 0, 0, 0, 0);
-        } else {
+        if (isTouch) {
             tsHelper->mousePressed(event, getGuestPos(event->pos()));
+        } else {
+            do_mouse_event(1, PS2_PRESS, 0, 0, 0, 0, 0);
         }
     }
 }
@@ -263,34 +263,17 @@ void DisplayBase::handleMouseRelease(QMouseEvent *event)
             isDragging = false;
         }
 
-        if (isMouse) {
-            do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
-        } else {
+        if (isTouch) {
             tsHelper->mouseReleased(event, getGuestPos(event->pos()));
+        } else {
+            do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
         }
     }
 }
 
 void DisplayBase::handleMouseMove(QMouseEvent *event)
 {
-    if (isMouse) {
-        int event_type = MOUSE_MOVE;
-        int clientX = event->x();
-        int clientY = event->y();
-
-        if (clientX < 0 || clientX > widget->width() ||
-                    clientY < 0 || clientY > widget->height()) {
-            if (isDragging == true) {
-                isDragging = false;
-                qDebug("auto released...");
-                do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
-                return;
-            } else {
-                /* do nothing */
-            }
-        }
-        sendMouseEvent(event_type, clientX, clientY);
-    } else { /* touch device */
+    if (isTouch) { /* touch device */
         if (isDragging == true) {
             int hostPosX = event->x();
             int hostPosY = event->y();
@@ -322,6 +305,23 @@ void DisplayBase::handleMouseMove(QMouseEvent *event)
                 tsHelper->mouseMoved(event, getGuestPos(event->pos()));
             }
         }
+    } else {
+        int event_type = MOUSE_MOVE;
+        int clientX = event->x();
+        int clientY = event->y();
+
+        if (clientX < 0 || clientX > widget->width() ||
+                    clientY < 0 || clientY > widget->height()) {
+            if (isDragging == true) {
+                isDragging = false;
+                qDebug("auto released...");
+                do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
+                return;
+            } else {
+                /* do nothing */
+            }
+        }
+        sendMouseEvent(event_type, clientX, clientY);
     }
 }
 
@@ -337,7 +337,7 @@ void DisplayBase::handleMouseInit(QMouseEvent *event)
 
 void DisplayBase::handleMouseEnter(QEvent *event)
 {
-    if (isMouse) {
+    if (!isTouch) {
         if (mouseStatus == MOUSE_LEAVE) {
             mouseStatus = MOUSE_ENTER;
         }
@@ -346,7 +346,7 @@ void DisplayBase::handleMouseEnter(QEvent *event)
 
 void DisplayBase::handleMouseLeave(QEvent *event)
 {
-    if (isMouse) {
+    if (!isTouch) {
         mouseStatus = MOUSE_LEAVE;
     }
 }

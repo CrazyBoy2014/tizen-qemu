@@ -65,11 +65,6 @@ static void (*captureRequestHandler)(void *);
 static MainWindow *mainwindow;
 static UIInformation *uiInfo;
 
-#define GUI_PROPERTIES_FILE_NAME "gui.property"
-#define SKIN_INFO_FILE_NAME "info.ini"
-#define FORM_FILE_NAME "layout.xml"
-#define CON_FORM_SUBPATH "controller"
-
 class ConFile {
 public:
     QFile *formFile;
@@ -100,11 +95,12 @@ bool EventFilter::nativeEventFilter(const QByteArray &eventType, void *message, 
 
 void qt5_gui_init(void)
 {
-    QCoreApplication::setApplicationName("Tizen Emulator");
+    QCoreApplication::setApplicationName(EMULATOR_TITLE);
 
-    qDebug() << "* Qt version :" << QT_VERSION_STR;
-    qDebug() << "* working path :" << QDir::currentPath();
-    qDebug() << "* binary path :" << QCoreApplication::applicationDirPath();
+    qDebug() << "* Qt version (compile time):" << QT_VERSION_STR;
+    qDebug() << "* Qt version (runtime):" << qVersion();
+    qDebug() << "* working path:" << QDir::currentPath();
+    qDebug() << "* binary path:" << QCoreApplication::applicationDirPath();
 
     uiInfo = new UIInformation();
 
@@ -112,7 +108,7 @@ void qt5_gui_init(void)
     // TODO:
 
     uiInfo->vmName = QString(get_vm_name()).trimmed();
-    qDebug() << "VM name :" <<  uiInfo->vmName;
+    qDebug() << "VM name:" <<  uiInfo->vmName;
 
     uiInfo->resolution.setWidth(get_display_resolution_width());
     uiInfo->resolution.setHeight(get_display_resolution_height());
@@ -122,16 +118,16 @@ void qt5_gui_init(void)
     if (uiInfo->vmDataPath.endsWith(QDir::separator()) == false) {
         uiInfo->vmDataPath += QDir::separator();
     }
-    qDebug() << "VM path :" <<  uiInfo->vmDataPath;
+    qDebug() << "VM path:" <<  uiInfo->vmDataPath;
 
     uiInfo->skinPath = QDir(get_emul_skin_path()).canonicalPath();
     if (uiInfo->skinPath.endsWith(QDir::separator()) == false) {
         uiInfo->skinPath += QDir::separator();
     }
-    qDebug() << "skin path :" <<  uiInfo->skinPath;
+    qDebug() << "skin path:" <<  uiInfo->skinPath;
 
     /* read skin information */
-    QSettings skinInfo(uiInfo->skinPath + SKIN_INFO_FILE_NAME,
+    QSettings skinInfo(uiInfo->skinPath + LAYOUT_SKIN_INFO_FILE,
         QSettings::IniFormat);
     QString skinName = skinInfo.value(SKIN_PROPERTY_NAME).toString();
     if (skinName.isEmpty() == true) {
@@ -140,16 +136,16 @@ void qt5_gui_init(void)
     uiInfo->skinName = skinName;
 
     /* open most recently used data information file */
-    QFile::remove(uiInfo->vmDataPath + GUI_PROPERTIES_FILE_NAME + ".lock");
+    QFile::remove(uiInfo->vmDataPath + GUI_PROPERTIES_FILE + ".lock");
     const QSettings mruInfo(
-        uiInfo->vmDataPath + GUI_PROPERTIES_FILE_NAME, QSettings::IniFormat);
+        uiInfo->vmDataPath + GUI_PROPERTIES_FILE, QSettings::IniFormat);
 
     /* XML layout */
-    QFile mainXMLFile(uiInfo->skinPath + FORM_FILE_NAME);
+    QFile mainXMLFile(uiInfo->skinPath + LAYOUT_FORM_FILE_NAME);
     /* load main form */
     loadMainFormFromXML(&mainXMLFile, uiInfo);
 
-    QDir skinDir(uiInfo->skinPath + CON_FORM_SUBPATH);
+    QDir skinDir(uiInfo->skinPath + LAYOUT_CON_FORM_SUBPATH);
     /* load controller forms */
     QFileInfoList entries = skinDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
 
@@ -161,8 +157,8 @@ void qt5_gui_init(void)
             ConFile *conFile = new ConFile();
 
             QString conPath = entries.at(i).filePath() + QDir::separator();
-            conFile->formFile = new QFile(conPath + FORM_FILE_NAME);
-            QSettings conInfo(conPath + SKIN_INFO_FILE_NAME, QSettings::IniFormat);
+            conFile->formFile = new QFile(conPath + LAYOUT_FORM_FILE_NAME);
+            QSettings conInfo(conPath + LAYOUT_SKIN_INFO_FILE, QSettings::IniFormat);
             conFile->priority = conInfo.value("priority").toInt();
 
             int j = 0;
@@ -270,7 +266,7 @@ void qt5_destroy()
     qDebug("qt5 destroy");
 
     /* write most recently used data information */
-    QString path(uiInfo->vmDataPath + GUI_PROPERTIES_FILE_NAME);
+    QString path(uiInfo->vmDataPath + GUI_PROPERTIES_FILE);
     qDebug() <<  "save MRU data:" << path;
 
     QSettings mruInfo(path, QSettings::IniFormat);
@@ -301,8 +297,11 @@ void qt5_destroy()
     qt5App->processEvents(QEventLoop::ExcludeUserInputEvents);
     qt5App->quit();
 
-    //TODO: fix me
-    //delete mainwindow;
+    if (mainwindow) {
+//      FIXME: It causes SIGSEGV now...
+//        delete mainwindow;
+        mainwindow = NULL;
+    }
 
     if (uiInfo) {
         delete uiInfo;

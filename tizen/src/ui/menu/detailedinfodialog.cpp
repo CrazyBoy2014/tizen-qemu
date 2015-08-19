@@ -30,119 +30,60 @@
 #include "detailedinfodialog.h"
 #include "resource/ui_strings.h"
 #include "mainwindow.h"
+#include "menu/advancedmenuitem.h"
 
-extern int _qemu_argc;
-extern char **_qemu_argv;
+extern "C" {
+int get_display_pixel_density(void);
+}
+
+#define TABLE_BORDER_SIZE 2
+#define TAB_BORDER_SIZE 4
+#define DIALOG_HORIZ_SPACE 20
+#define DIALOG_VERTIC_SPACE 60
+#define DIALOG_MIN_WIDTH 200
+#define DIALOG_MIN_HEIGHT 200
+#define DIALOG_DEF_WIDTH 320
+#define DIALOG_DEF_HEIGHT 480
 
 DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
-    QDialog(parent, Qt::Tool | Qt::WindowTitleHint |
-                    Qt::WindowCloseButtonHint | Qt::CustomizeWindowHint)
+    QDialog(parent)
 {
-    QStringList imagePathList = getImagePathList();
-    MainWindow *win = ((MainWindow *)parent);
+    win = ((MainWindow *)parent);
     keyboardShortcut = win->getKeyboardShortcut();
 
     setWindowTitle(DETAILED_INFO_TITLE);
+    setMinimumWidth(DIALOG_MIN_WIDTH);
+    setMinimumHeight(DIALOG_MIN_HEIGHT);
 
     baseLayout = new QVBoxLayout(this);
     baseLayout->setMargin(10);
     baseLayout->setSpacing(10);
 
     /* upside */
-    upsideLayout = new QHBoxLayout(this);
+    upsideLayout = new QHBoxLayout();
     upsideLayout->setMargin(0);
     upsideLayout->setSpacing(0);
 
     /* tab */
     tabWidget = new QTabWidget(this);
-    QWidget *vmInfo = new QWidget;
-    QWidget *shortcutInfo = new QWidget;
-    tabWidget->addTab(vmInfo, tr(DETAILED_INFO_VMTAB_TITLE));
-    tabWidget->addTab(shortcutInfo, tr(DETAILED_INFO_SHORTCUTTAB_TITLE));
-    connect(tabWidget, SIGNAL(currentChanged(int)), this, SLOT(slotSetMaximumSize(int)));
 
     /* VM information table */
-    vmInfoTable = new QTableWidget(vmInfo);
-    vmInfoTable->setColumnCount(2);
-    vmInfoTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    vmInfoTable->setAlternatingRowColors(true);
-    vmInfoTable->verticalHeader()->hide();
-
-    QStringList header;
-    header << DETAILED_INFO_VMTAB_HEADER1 << DETAILED_INFO_VMTAB_HEADER2;
-    vmInfoTable->setHorizontalHeaderLabels(header);
+    QTableWidget *vmInfo = createVmInfoTable();
+    tabWidget->addTab(vmInfo, tr(DETAILED_INFO_VMTAB_TITLE));
 
     /* shortcut info table */
-    shortcutInfoTable = new QTableWidget(shortcutInfo);
-    shortcutInfoTable->setColumnCount(2);
-    shortcutInfoTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    shortcutInfoTable->setAlternatingRowColors(true);
-    shortcutInfoTable->verticalHeader()->hide();
-
-    header.clear();
-    header << DETAILED_INFO_SHORTCUTTAB_HEADER1 << DETAILED_INFO_SHORTCUTTAB_HEADER2;
-    shortcutInfoTable->setHorizontalHeaderLabels(header);
-
-    /* table items */
-    int index = 0;
-    setDataTable(vmInfoTable, DETAILED_INFO_VM_NAME,
-        win->uiInfo->vmName, index++);
-    setDataTable(vmInfoTable, DETAILED_INFO_SKIN_NAME,
-        win->uiInfo->skinName, index++);
-    setDataTable(vmInfoTable, DETAILED_INFO_CPU, "x86", index++);
-    setDataTable(vmInfoTable, DETAILED_INFO_RAM_SIZE,
-        QString(get_emul_ram_size()) + " MB", index++);
-    setDataTable(vmInfoTable, DETAILED_INFO_DPY_RESOLUTION,
-        QString::number(win->uiInfo->resolution.width()) + "x" +
-        QString::number(win->uiInfo->resolution.height()), index++);
-#if 0
-    setDataTable(vmInfoTable, "Display Density", "0"/* TODO: */, index++);
-#endif
-
-    QString sharingPath(get_emul_file_sharing_path());
-    setDataTable(vmInfoTable, DETAILED_INFO_HDS_PATH,
-        (sharingPath.isEmpty()) ? "None" : sharingPath, index++);
-    setDataTable(vmInfoTable, DETAILED_INFO_CPU_VT,
-        (get_emul_cpu_accel()) ? "Enabled" : "Disabled", index++);
-    setDataTable(vmInfoTable, DETAILED_INFO_GPU_VT,
-        (is_gpu_accel_enabled()) ? "Enabled" : "Disabled", index++);
-
-    for (int i = 0; i < imagePathList.size(); i++) {
-        setDataTable(vmInfoTable, QString(DETAILED_INFO_IMAGE_PATH) + " " +
-            QString::number(i + 1), imagePathList[i], index++);
-
-        item->setToolTip(imagePathList[i]);
-    }
-    setDataTable(vmInfoTable, DETAILED_INFO_LOG_PATH, get_log_path(), index++);
-    item->setToolTip(get_log_path());
-
-    /* temp */
-    setDataTable(vmInfoTable, DETAILED_INFO_TELNET_PORT,
-        QString::number(get_emul_serial_port()), index++);
-
-    /* add double click event listener */
-    connect(vmInfoTable, SIGNAL(cellDoubleClicked(int, int)),
-        this, SLOT(slotDoubleClicked(int, int)));
-
-    int tableHeight = vmInfoTable->horizontalHeader()->height();
-    for (int i = 0; i < vmInfoTable->rowCount(); i++) {
-        tableHeight += vmInfoTable->rowHeight(i);
-    }
-
-    setMinimumWidth(DIALOG_MIN_WIDTH);
-    setMinimumHeight(DIALOG_MIN_HEIGHT);
-    slotSetMaximumSize(tabWidget->currentIndex());
-
+    QTableWidget *shortcutInfo = createShortcutInfoTable();
+    tabWidget->addTab(shortcutInfo, tr(DETAILED_INFO_SHORTCUTTAB_TITLE));
     upsideLayout->addWidget(tabWidget);
 
     baseLayout->addLayout(upsideLayout);
 
     /* downside */
-    downsideLayout = new QHBoxLayout(this);
+    downsideLayout = new QHBoxLayout();
     downsideLayout->setAlignment(Qt::AlignRight);
     downsideLayout->setMargin(0);
 
-    okBtn = new QPushButton("OK", this);
+    QPushButton *okBtn = new QPushButton("OK", this);
     connect(okBtn, SIGNAL(clicked()), this, SLOT(close()));
     downsideLayout->addWidget(okBtn);
 
@@ -151,51 +92,159 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     resize(DIALOG_DEF_WIDTH, DIALOG_DEF_HEIGHT);
 }
 
-void DetailedInfoDialog::slotSetMaximumSize(int tab)
+QTableWidget *DetailedInfoDialog::createVmInfoTable()
 {
-    QTableWidget *table = NULL;
-    int tRow = 0;
-    int tHeight = 0;
-    int tWidth = 0;
+    vmInfoTable = new QTableWidget();
 
-    switch (tab) {
-        case 0: /* vmInfoTab */
-            table = vmInfoTable;
-            break;
-        case 1: /* shortcutInfoTab */
-            table = shortcutInfoTable;
-            break;
-        default:
-            qWarning() << "unimplemented tab: " << tab;
-            return;
+    /* horizontal headers */
+    QStringList headers;
+    headers << DETAILED_INFO_VMTAB_HEADER1 << DETAILED_INFO_VMTAB_HEADER2;
+
+    vmInfoTable->setColumnCount(headers.count());
+    vmInfoTable->setHorizontalHeaderLabels(headers);
+    vmInfoTable->horizontalHeader()->setStretchLastSection(true);
+    vmInfoTable->verticalHeader()->hide();
+
+    vmInfoTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    vmInfoTable->setAlternatingRowColors(true);
+
+    /* insert table items */
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_VM_NAME),
+        win->uiInfo->vmName);
+
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_SKIN_NAME),
+        win->uiInfo->skinName);
+
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_CPU), "x86");
+
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_RAM_SIZE),
+        QString::number(get_ram_size() >> 20) + " MiB");
+
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_DPY_RESOLUTION),
+        QString::number(win->uiInfo->resolution.width()) + "x" +
+        QString::number(win->uiInfo->resolution.height()));
+
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_DPY_DENSITY),
+        QString::number(get_display_pixel_density()));
+
+    QString sharingPath(get_host_directory_sharing_path());
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_HDS_PATH),
+        (sharingPath.isEmpty()) ? QString(GENERIC_TEXT_NONE) : sharingPath);
+
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_CPU_VT),
+        (get_emul_cpu_accel()) ?
+        QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
+
+    insertTableRow(vmInfoTable, QString(DETAILED_INFO_GPU_VT),
+        (is_gpu_accel_enabled()) ?
+        QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
+
+    QString drive_image_file(get_drive_image_file());
+    if (drive_image_file.isEmpty() == false) {
+        insertTableRow(vmInfoTable, QString(DETAILED_INFO_DRIVE_IMAGE_FILE),
+            drive_image_file, drive_image_file);
     }
 
-    table->resizeColumnsToContents();
-
-    /* width */
-    tWidth = table->columnWidth(0) + table->columnWidth(1);
-    tWidth = (tWidth < DIALOG_DEF_WIDTH) ? DIALOG_DEF_WIDTH : tWidth;
-
-    setMaximumWidth(tWidth + TABLE_BORDER_SIZE +
-                             TAB_BORDER_SIZE +
-                             DIALOG_HORIZ_SPACE);
-
-    /* height */
-    tHeight = table->horizontalHeader()->height();
-    for (tRow = 0; tRow < table->rowCount(); tRow++) {
-        tHeight += table->rowHeight(tRow);
+    QString swap_image_file(get_swap_image_file());
+    if (swap_image_file.isEmpty() == false) {
+        insertTableRow(vmInfoTable, QString(DETAILED_INFO_SWAP_IMAGE_FILE),
+            swap_image_file, swap_image_file);
     }
 
-    setMaximumHeight(tHeight + TABLE_BORDER_SIZE +
-                               tabWidget->tabBar()->sizeHint().height() +
-                               DIALOG_VERTIC_SPACE);
+    QString log_redirect_file(get_log_redirect_file());
+    if (log_redirect_file.isEmpty() == false) {
+        insertTableRow(vmInfoTable, QString(DETAILED_INFO_EMUL_LOG_FILE),
+            log_redirect_file, log_redirect_file);
+    }
 
-    table->horizontalHeader()->setStretchLastSection(true);
+    QString kernel_log_redirect_file(get_kernel_log_redirect_file());
+    if (kernel_log_redirect_file.isEmpty() == false) {
+        insertTableRow(vmInfoTable, QString(DETAILED_INFO_KERNEL_LOG_FILE),
+            kernel_log_redirect_file, kernel_log_redirect_file);
+    }
+
+#if 0
+    insertTableRow(vmInfoTable, DETAILED_INFO_TELNET_PORT,
+        QString::number(get_emul_serial_port()), index++);
+#endif
+
+    /* add double click event listener */
+    connect(vmInfoTable, SIGNAL(cellDoubleClicked(int, int)),
+        this, SLOT(slotCellOpen(int, int)));
+
+    return vmInfoTable;
 }
 
-void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map, QList<QShortcut *> list)
+QTableWidget *DetailedInfoDialog::createShortcutInfoTable()
 {
-    int row = shortcutInfoTable->rowCount();
+    shortcutInfoTable = new QTableWidget();
+
+    /* horizontal headers */
+    QStringList headers;
+    headers << DETAILED_INFO_SHORTCUTTAB_HEADER1 << DETAILED_INFO_SHORTCUTTAB_HEADER2;
+
+    shortcutInfoTable->setColumnCount(headers.count());
+    shortcutInfoTable->setHorizontalHeaderLabels(headers);
+    shortcutInfoTable->horizontalHeader()->setStretchLastSection(true);
+    shortcutInfoTable->verticalHeader()->hide();
+
+    shortcutInfoTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    shortcutInfoTable->setAlternatingRowColors(true);
+
+    return shortcutInfoTable;
+}
+
+void DetailedInfoDialog::updateShortcutTableItems()
+{
+    qDebug() << "clear" << shortcutInfoTable->rowCount() << "shortcut items";
+    removeTableRows(shortcutInfoTable, 0, shortcutInfoTable->rowCount());
+
+    /* insert menu shortcut info */
+    insertMenuShortcutInfo(win->uiInfo->menuList);
+
+    setShortcutInfoTable(keyboardShortcut->getHwKeyShortcutMap(),
+                         keyboardShortcut->getHwKeyShortcutList());
+    setShortcutInfoTable(keyboardShortcut->getControllerShortcutMap(),
+                         keyboardShortcut->getControllerShortcutList());
+
+    qDebug() << shortcutInfoTable->rowCount() << "shortcut items have been inserted";
+}
+
+void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> list)
+{
+    for (int i = 0; i < list.count(); i++) {
+        MenuItem *item = list.at(i);
+        if (item != NULL) {
+            if (item->getType() == MenuItemType::separator) {
+                /* do nothing */
+            } else if (item->getType() == MenuItemType::advancedItem) {
+                /* insert advanced menu shortcut info */
+                AdvancedMenuItem *advItem = (AdvancedMenuItem *)item;
+                insertMenuShortcutInfo(advItem->getMenuList());
+            } else if (item->getAction() != NULL &&
+                item->getShortcutMap().isEmpty() == false) {
+
+                QMap<QString, QKeySequence>::iterator iter = item->getShortcutMap().begin();
+                for ( ; iter != item->getShortcutMap().end(); iter++) {
+                    QString function = item->getAction()->iconText().isEmpty() ?
+                        item->getAction()->text() : item->getAction()->iconText();
+                    function += " " + iter.key();
+
+                    QString keySequence = iter.value().toString();
+#ifdef CONFIG_DARWIN
+                    keySequence.replace("Ctrl", "Cmd");
+#endif
+
+                    insertTableRow(shortcutInfoTable, function, keySequence);
+                }
+            }
+        }
+    }
+}
+
+void DetailedInfoDialog::setShortcutInfoTable(
+    const QMap<QString, QString>& map, const QList<QShortcut *>& list)
+{
     QMap<QString, QString>::const_iterator mapIter = map.constBegin();
 
     for (int index = 0; index < list.count(); index++) {
@@ -204,9 +253,9 @@ void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map, QList<
 #ifdef CONFIG_DARWIN
                 QString value = mapIter.value();
                 value.replace("Ctrl", "Cmd");
-                setDataTable(shortcutInfoTable, mapIter.key(), value, row++);
+                insertTableRow(shortcutInfoTable, mapIter.key(), value);
 #else
-                setDataTable(shortcutInfoTable, mapIter.key(), mapIter.value(), row++);
+                insertTableRow(shortcutInfoTable, mapIter.key(), mapIter.value());
 #endif
                 break;
             }
@@ -216,66 +265,97 @@ void DetailedInfoDialog::setShortcutInfoTable(QMap<QString, QString> map, QList<
     }
 }
 
-void DetailedInfoDialog::setDataTable(QTableWidget* table, QString key, QString value, int index)
+/* override */
+void DetailedInfoDialog::showEvent(QShowEvent *event)
 {
-    table->insertRow(index);
-    item = new QTableWidgetItem(key);
-    table->setItem(index, 0, item);
-    item = new QTableWidgetItem(value);
-    table->setItem(index, 1, item);
+    updateShortcutTableItems();
+
+    if ((windowState() & Qt::WindowMaximized) == 0) {
+        tabWidget->setCurrentIndex(0);
+        resizeTableToContents(vmInfoTable);
+    }
+
+    move(win->geometry().center().x() - (geometry().size().width() / 2),
+        win->geometry().center().y() - (geometry().size().height() / 2));
+
+    QDialog::showEvent(event);
 }
 
-void DetailedInfoDialog::resizeEvent(QResizeEvent* event)
+/* override */
+void DetailedInfoDialog::resizeEvent(QResizeEvent *event)
 {
-    int tWidth = 0, tHeight = 0;
-    tWidth = event->size().width() - TAB_BORDER_SIZE - DIALOG_HORIZ_SPACE;
-    tHeight = event->size().height() - tabWidget->tabBar()->sizeHint().height() -
-                                       DIALOG_VERTIC_SPACE;
+    /* do nothing */
 
-    vmInfoTable->resize(tWidth, tHeight);
-    shortcutInfoTable->resize(tWidth, tHeight);
+    QDialog::resizeEvent(event);
 }
 
-void DetailedInfoDialog::removeDataTable(QTableWidget* table, int startIndex, int lastIndex)
+void DetailedInfoDialog::resizeTableToContents(QTableWidget *table)
 {
-    for (int cnt = startIndex; cnt < lastIndex; cnt++) {
+    /* width */
+    int tWidth = qMin(table->columnWidth(0) + table->columnWidth(1), DIALOG_DEF_WIDTH);
+    tWidth += TABLE_BORDER_SIZE + TAB_BORDER_SIZE + DIALOG_HORIZ_SPACE;
+
+    /* height */
+    int tHeight = table->horizontalHeader()->height();
+    for (int tRow = 0; tRow < table->rowCount(); tRow++) {
+        tHeight += table->rowHeight(tRow);
+    }
+    tHeight += TABLE_BORDER_SIZE +
+        tabWidget->tabBar()->sizeHint().height() + DIALOG_VERTIC_SPACE;
+
+    resize(tWidth, tHeight);
+
+    shortcutInfoTable->resizeColumnsToContents();
+    vmInfoTable->resizeColumnsToContents();
+}
+
+void DetailedInfoDialog::insertTableRow(QTableWidget *table,
+    const QString& key, const QString& value, const QString& tooltip)
+{
+    const int row = table->rowCount();
+    table->insertRow(row);
+    table->setItem(row, 0, new QTableWidgetItem(key));
+    QTableWidgetItem *item = new QTableWidgetItem(value);
+    table->setItem(row, 1, item);
+
+    if (!tooltip.isNull() && !tooltip.isEmpty()) {
+        item->setToolTip(tooltip);
+    }
+}
+
+void DetailedInfoDialog::insertTableRow(QTableWidget *table,
+    const QString& key, const QString& value)
+{
+    insertTableRow(table, QString(key), QString(value), QString());
+}
+
+void DetailedInfoDialog::removeTableRows(
+    QTableWidget *table, int startIndex, int lastIndex)
+{
+    for (int index = startIndex; index < lastIndex; index++) {
         table->removeRow(startIndex);
     }
 }
 
-QStringList DetailedInfoDialog::getImagePathList()
+void DetailedInfoDialog::slotCellOpen(int nRow, int nCol)
 {
-    QStringList imagePathList;
-    for (int i = 0; i <_qemu_argc; i++) {
-        if (QString(_qemu_argv[i]).compare("-drive") == 0) {
-            i += 1;
-            QStringList splitString = QString(_qemu_argv[i]).split(",");
-            QStringList splitString2 = splitString[0].split("=");
-            QString drivePath = splitString2[splitString2.length() -1];
-            imagePathList << drivePath;
-        }
-    }
-    qDebug() << imagePathList;
-    return imagePathList;
-}
-
-void DetailedInfoDialog::slotDoubleClicked(int nRow, int nCol)
-{
-    QTableWidgetItem *item;
-    QString string;
-
-    /* Feature side double click event is occured, ignore it */
-    if (nCol == 0)
+    if (nCol <= 0 || nRow >= vmInfoTable->rowCount()) {
         return;
+    }
 
-    item = vmInfoTable->item(nRow, 0);
-    if (item->text().compare(DETAILED_INFO_HDS_PATH, Qt::CaseInsensitive) == 0 ||
-            item->text().startsWith(DETAILED_INFO_IMAGE_PATH) == true ||
-            item->text().compare(DETAILED_INFO_LOG_PATH, Qt::CaseInsensitive) == 0) {
-        /* get path name */
+    QTableWidgetItem *item = vmInfoTable->item(nRow, 0);
+    qDebug() << item->text() << "item was double clicked";
+
+    if (item->text().compare(DETAILED_INFO_HDS_PATH) == 0 ||
+        item->text().compare(DETAILED_INFO_EMUL_LOG_FILE) == 0 ||
+        item->text().compare(DETAILED_INFO_KERNEL_LOG_FILE) == 0 ||
+        item->text().compare(DETAILED_INFO_DRIVE_IMAGE_FILE) == 0 ||
+        item->text().compare(DETAILED_INFO_SWAP_IMAGE_FILE) == 0) {
+        /* get path item */
         item = vmInfoTable->item(nRow, nCol);
-        if (item->text().compare("None", Qt::CaseInsensitive) == 0 ||
-                item->text().compare("", Qt::CaseInsensitive) == 0) {
+
+        if (item->text().compare(GENERIC_TEXT_NONE) == 0 ||
+            item->text().isEmpty() == true) {
             /* ignore this event */
             return;
         }
@@ -284,59 +364,38 @@ void DetailedInfoDialog::slotDoubleClicked(int nRow, int nCol)
         return;
     }
 
-    if (QFileInfo(item->text()).isDir() == true) {
-        /* path name is a directory name */
-        QDesktopServices::openUrl(QUrl("file:///" + item->text(), QUrl::TolerantMode));
-    } else if (QFileInfo(item->text()).isFile() == true) {
-        /* path name is a file name */
-        QDesktopServices::openUrl(QUrl(
-            "file:///" + QFileInfo(item->text()).absolutePath(), QUrl::TolerantMode));
+    QFileInfo pathInfo(item->text());
+    if (pathInfo.isDir() == true) {
+        /* directory path */
+        QDesktopServices::openUrl(
+            QUrl("file:///" + item->text(), QUrl::TolerantMode));
+    } else if (pathInfo.isFile() == true) {
+        /* file path */
+        QDesktopServices::openUrl(
+            QUrl("file:///" + pathInfo.absolutePath(), QUrl::TolerantMode));
     } else {
-        qWarning("wrong path name");
+        qWarning() << "invalid path info:" << item->text();
     }
-
-    return;
-}
-
-void DetailedInfoDialog::showEvent(QShowEvent *event)
-{
-    Q_UNUSED(event)
-
-    QWidget *win = parentWidget();
-    move(win->geometry().center().x() - (geometry().size().width() / 2),
-        win->geometry().center().y() - (geometry().size().height() / 2));
-
-    /* insert shortcut info */
-    removeDataTable(shortcutInfoTable, 0, shortcutInfoTable->rowCount());
-    setShortcutInfoTable(keyboardShortcut->getPopupMenuShortcutMap(),
-                         keyboardShortcut->getPopupMenuShortcutList());
-    setShortcutInfoTable(keyboardShortcut->getHwKeyShortcutMap(),
-                         keyboardShortcut->getHwKeyShortcutList());
-    setShortcutInfoTable(keyboardShortcut->getControllerShortcutMap(),
-                         keyboardShortcut->getControllerShortcutList());
-
-    vmInfoTable->horizontalHeader()->setStretchLastSection(true);
-    shortcutInfoTable->horizontalHeader()->setStretchLastSection(true);
-}
-
-QTableWidget *DetailedInfoDialog::getShortcutInfoTable()
-{
-    return shortcutInfoTable;
 }
 
 DetailedInfoDialog::~DetailedInfoDialog()
 {
     qDebug("destroy detailed info dialog");
 
-    for (int i = 0; i < vmInfoTable->rowCount(); i++) {
-        for (int j = 0; j < vmInfoTable->columnCount(); j++) {
-            delete vmInfoTable->item(i, j);
-        }
+    if (vmInfoTable) {
+        delete vmInfoTable;
+        vmInfoTable = NULL;
     }
-
-    for (int i = 0; i < shortcutInfoTable->rowCount(); i++) {
-        for (int j = 0; j < shortcutInfoTable->columnCount(); j++) {
-            delete shortcutInfoTable->item(i, j);
-        }
+    if (upsideLayout) {
+        delete upsideLayout;
+        upsideLayout = NULL;
+    }
+    if (downsideLayout) {
+        delete downsideLayout;
+        downsideLayout = NULL;
+    }
+    if (baseLayout) {
+        delete baseLayout;
+        baseLayout = NULL;
     }
 }

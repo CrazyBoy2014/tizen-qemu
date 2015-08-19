@@ -512,6 +512,11 @@ MainWindow::~MainWindow()
 {
     qDebug("destroy main window");
 
+    if (popupMenu) {
+        delete popupMenu;
+        popupMenu = NULL;
+    }
+
     if (rotary != NULL) {
         delete rotary;
         rotary = NULL;

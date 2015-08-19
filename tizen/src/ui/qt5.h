@@ -37,5 +37,6 @@ void maru_early_qt5_display_init(bool isOnscreen);
 void maru_qt5_display_init(DisplayState *ds, int full_screen);
 
 void set_display_pixel_density(int dpi);
+int get_display_pixel_density(void);
 
 #endif // __QT5_H__

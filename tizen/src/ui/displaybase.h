@@ -104,7 +104,7 @@ private:
     void sendMouseEvent(int eventType, int clientX, int clientY);
 
     QSize resolution;
-    bool isMouse;
+    bool isTouch;
 
     int prevX;
     int prevY;

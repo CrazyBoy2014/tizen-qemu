@@ -26,83 +26,6 @@ qemu_clean:
 qemu_distclean:
 	cd ../../ && $(MAKE) distclean
 
-# Building check-net
-CHECK_NET_OBJS = util/check_net.o
-CHECK_NET_CFLAGS = -c $(GLIB_CFLAGS) $(CURL_CFLAGS)
-CHECK_NET_LDFLAGS =
-CHECK_NET_TARGET = util/check-net$(EXESUF)
-ifdef CONFIG_LINUX
-CHECK_NET_OBJS += util/check_net_linux.o
-CHECK_NET_LDFLAGS += ${CURL_LIBS} `pkg-config --libs glib-2.0`
-endif
-ifdef CONFIG_WIN32
-CHECK_NET_OBJS += util/check_net_win32.o
-CHECK_NET_LDFLAGS += -liphlpapi -lws2_32 ${CURL_LIBS} `pkg-config --libs glib-2.0`
-endif
-ifdef CONFIG_DARWIN
-CHECK_NET_OBJS += util/check_net_darwin.o
-CHECK_NET_LDFLAGS += -mmacosx-version-min=10.4 ${CURL_LIBS} -framework CoreFoundation -framework SystemConfiguration `pkg-config --libs glib-2.0`
-endif
-
-util/check-net$(EXESUF): $(CHECK_NET_OBJS)
-	$(CC) $(CHECK_NET_OBJS) $(CHECK_NET_LDFLAGS) -o $@
-$(CHECK_NET_OBJS): %.o: %.c
-	$(CC) $< $(CHECK_NET_CFLAGS) -o $@
-
-# Building check-gl
-CHECK_GL_OBJS = util/check_gl.o util/check_gl_core.o
-CHECK_GL_CFLAGS = -c -I$(SRC_PATH)/hw/yagl/yagl_inc
-CHECK_GL_LDFLAGS =
-CHECK_GL_TARGET = util/check-gl$(EXESUF)
-ifdef CONFIG_LINUX
-CHECK_GL_OBJS += util/check_gl_glx.o
-CHECK_GL_LDFLAGS += -lX11 -lXext -lglib-2.0 -ldl
-endif
-ifdef CONFIG_WIN32
-CHECK_GL_OBJS += util/check_gl_wgl.o
-CHECK_GL_LDFLAGS += -fstack-protector `pkg-config --libs glib-2.0` -lgdi32
-endif
-ifdef CONFIG_DARWIN
-CHECK_GL_OBJS += util/check_gl_cgl.o
-CHECK_GL_LDFLAGS += -mmacosx-version-min=10.4 `pkg-config --cflags --libs glib-2.0` -framework OpenGL
-endif
-
-util/check-gl$(EXESUF): $(CHECK_GL_OBJS)
-	$(CC) $(CHECK_GL_OBJS) $(CHECK_GL_LDFLAGS) -o $@
-$(CHECK_GL_OBJS): %.o: %.c
-	$(CC) $< $(CHECK_GL_CFLAGS) -o $@
-
-# Building check-cam
-CHECK_CAM_CFLAGS = -c
-ifdef CONFIG_LINUX
-CHECK_CAM_LDFLAGS = -lv4l2 -lv4lconvert
-endif
-ifdef CONFIG_WIN32
-CHECK_CAM_CFLAGS += -I.
-CHECK_CAM_LDFLAGS = -lole32 -loleaut32 -luuid -lstrmiids
-endif
-ifdef CONFIG_DARWIN
-endif
-
-util/check-cam$(EXESUF): util/check_cam.o
-	$(CC) $< -o $@ $(CHECK_CAM_LDFLAGS)
-util/check_cam.o: %.o: %.c
-	$(CC) $< -o $@ $(CHECK_CAM_CFLAGS)
-
-# Building check-hax
-CHECK_HAX_CFLAGS = -c
-ifdef CONFIG_LINUX
-endif
-ifdef CONFIG_WIN32
-endif
-ifdef CONFIG_DARWIN
-CHECK_HAX_CFLAGS += -mmacosx-version-min=10.4
-endif
-util/check-hax$(EXESUF): util/check_hax.o
-	$(CC) $< -o $@
-util/check_hax.o: %.o: %.c
-	$(CC) $< $(CHECK_HAX_CFLAGS) -o $@
-
 # Building java skin
 skin_client:
 ifdef CONFIG_JAVA_UI
@@ -125,7 +48,7 @@ build_info:
 
 
 clean: qemu_clean
-	rm -f util/check-hax$(EXESUF) util/check-cam$(EXESUF) util/check-gl$(EXESUF) util/check-net$(EXESUF)
+	rm -rf ../emulator/
 distclean: clean qemu_distclean
 
 install: all

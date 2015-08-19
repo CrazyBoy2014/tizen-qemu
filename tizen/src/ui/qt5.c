@@ -33,10 +33,11 @@
 #include "emul_state.h"
 #include "qt5_supplement.h"
 #include "hw/pci/maru_brightness.h"
+#include "resource/ui_strings.h"
+
 #ifdef CONFIG_DARWIN
 #include "ns_event.h"
 #endif
-
 
 #include "util/new_debug_ch.h"
 
@@ -133,21 +134,20 @@ void maru_early_qt5_display_init(bool isOnscreen)
     ns_run_in_event_loop_with_bool(&qt5_early_prepare, isOnscreen);
 
     /* set emulator icon */
-#define ICON_RESOURCE_PATH "../icons/"
-#define ICON_FILE_NAME "emulator_icon.ico"
     const int path_len = strlen(get_bin_path()) +
-        strlen(ICON_RESOURCE_PATH) + strlen(ICON_FILE_NAME) + 1;
+        strlen(SDK_EMULATOR_ICONS_PATH) + strlen(EMULATOR_ICON_FILE) + 1;
 
     char *icon_path = g_malloc0(sizeof(char) * path_len);
     snprintf(icon_path, path_len, "%s%s%s",
-        get_bin_path(), ICON_RESOURCE_PATH, ICON_FILE_NAME);
-    fprintf(stdout, "application icon path : %s\n", icon_path);
+        get_bin_path(), SDK_EMULATOR_ICONS_PATH, EMULATOR_ICON_FILE);
+    fprintf(stdout, "application icon path: %s\n", icon_path);
 
     set_application_icon(icon_path);
     g_free(icon_path);
 #else
     qt5_early_prepare(isOnscreen);
 #endif
+
     if (isOnscreen) {
         LOG_INFO("Display Type: QT5 Onscreen\n");
     } else {
@@ -166,7 +166,14 @@ static void maru_qt5_display_fini(void)
 
 void set_display_pixel_density(int dpi)
 {
+    LOG_INFO("display density: %d\n", dpi);
+
     pixel_density_dpi = dpi;
+}
+
+int get_display_pixel_density(void)
+{
+    return pixel_density_dpi;
 }
 
 void maru_qt5_display_init(DisplayState *ds, int full_screen)

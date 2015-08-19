@@ -36,7 +36,6 @@
 #include <QMap>
 
 #include "layout/hardwarekey.h"
-#include "menu/menuitem.h"
 
 class MainWindow;
 
@@ -50,33 +49,17 @@ public:
 
     void setKeyboardShortcutHwKey();
     void setKeyboardShortcutController();
-    void setKeyboardShortcutContextMenu(MenuItem *item, QString property, QString keySequence);
     void removeControllerShortcut();
     void removeHwKeyShortcut();
-    void removePopupMenuShortcut();
 
     QList<QShortcut *> getControllerShortcutList();
-    QList<QShortcut *> getPopupMenuShortcutList();
     QList<QShortcut *> getHwKeyShortcutList();
-    QMap<QString, QString> getPopupMenuShortcutMap();
     QMap<QString, QString> getHwKeyShortcutMap();
     QMap<QString, QString> getControllerShortcutMap();
 
 public slots:
     void slotShortcutHwKey(const QString &name);
-    void slotShortcutClose();
-    void slotShortcutDetailedInfo();
-    void slotShortcutControlPanel();
-    void slotShortcutShell();
-    void slotShortcutRequestScreenshot();
-    void slotShortcutForceClose();
     void slotShortcutHostKeyboard();
-    void slotShortcutController();
-    void slotShortcutScalePrev();
-    void slotShortcutScaleNext();
-    void slotShortcutSwitchPrev();
-    void slotShortcutSwitchNext();
-    void slotShortcutTopMost();
 
 private:
     void registShortcutKey(QShortcut *shortcut, QString item);
@@ -86,10 +69,8 @@ private:
     MainWindow *parent;
     QList<HardwareKey *> hwKeyList;
     QList<HardwareKey *> controllerKeyList;
-    QList<QShortcut *> popupMenuShortcutList;
     QList<QShortcut *> controllerShortcutList;
     QList<QShortcut *> hwKeyShortcutList;
-    QMap<QString, QString> popupMenuShortcutMap;
     QMap<QString, QString> hwKeyShortcutMap;
     QMap<QString, QString> controllerShortcutMap;
 };

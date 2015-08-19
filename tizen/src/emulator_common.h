@@ -49,6 +49,10 @@
 
 #include "config-host.h"
 
+#ifdef CONFIG_DARWIN
+#include "sys/syslimits.h"
+#endif
+
 #if !defined(PATH_MAX)
 #if defined(MAX_PATH)
 #define PATH_MAX    MAX_PATH

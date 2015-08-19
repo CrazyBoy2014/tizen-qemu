@@ -98,6 +98,7 @@ static void kbd_leds(void *opaque, int ledstate)
 }
 
 #ifdef CONFIG_MARU
+# ifdef CONFIG_JAVA_UI
 /* hwkey bits */
 
 typedef struct QemuSpiceHwkey {
@@ -199,6 +200,7 @@ static void qemu_get_sdb_port(SpiceSdbPortInstance *sin, int* sdb_port)
     printf("%d\n", get_emul_vm_base_port());
     *sdb_port = get_emul_vm_base_port();
 }
+# endif
 #endif
 
 /* mouse bits */
