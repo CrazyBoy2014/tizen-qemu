@@ -50,6 +50,7 @@ protected:
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
+    void focusInEvent(QFocusEvent *event);
 
     int isDockable(QWidget *object, QWidget *subject);
 

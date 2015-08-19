@@ -149,7 +149,6 @@ void SkinView::mouseMoveEvent(QMouseEvent *event)
 /* override */
 void SkinView::focusOutEvent(QFocusEvent *event)
 {
-    qDebug() << "focus out!";
     kbdHelper->autoKeyRelease();
 }
 

@@ -228,6 +228,14 @@ void FloatingConView::mouseMoveEvent(QMouseEvent *event)
     }
 }
 
+/* override */
+void FloatingConView::focusInEvent(QFocusEvent *event)
+{
+    const FloatingController *con = parent;
+    MainWindow *win = ((MainWindow *)con->parent());
+    win->activateWindow();
+}
+
 QList<HardwareKey *> FloatingConView::getKeyList()
 {
     return keyList;
