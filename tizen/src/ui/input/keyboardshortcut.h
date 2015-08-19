@@ -31,9 +31,7 @@
 #ifndef KEYBOARDSHORTCUT_H
 #define KEYBOARDSHORTCUT_H
 
-#include <QObject>
-#include <QShortcut>
-#include <QMap>
+#include <QtWidgets>
 
 #include "layout/hardwarekey.h"
 
@@ -47,32 +45,19 @@ public:
     KeyboardShortcut(QWidget *parent = 0);
     ~KeyboardShortcut();
 
-    void setKeyboardShortcutHwKey();
-    void setKeyboardShortcutController();
-    void removeControllerShortcut();
-    void removeHwKeyShortcut();
-
-    QList<QShortcut *> getControllerShortcutList();
-    QList<QShortcut *> getHwKeyShortcutList();
-    QMap<QString, QString> getHwKeyShortcutMap();
-    QMap<QString, QString> getControllerShortcutMap();
+    void registerHwKeyShortcuts(QList<HardwareKey *> list);
+    void cancelHwKeyShortcuts(QList<HardwareKey *> list);
+    QMap<HardwareKey *, QShortcut *> getHwKeyShortcutMap();
 
 public slots:
-    void slotShortcutHwKey(const QString &name);
+    void slotHwKeyShortcut(int keycode);
     void slotShortcutHostKeyboard();
 
 private:
-    void registShortcutKey(QShortcut *shortcut, QString item);
-    int getHwKeyCode(QString item);
-    void doHwKeyEvent(int keyCode);
+    MainWindow *win;
+    QSignalMapper *mapper;
 
-    MainWindow *parent;
-    QList<HardwareKey *> hwKeyList;
-    QList<HardwareKey *> controllerKeyList;
-    QList<QShortcut *> controllerShortcutList;
-    QList<QShortcut *> hwKeyShortcutList;
-    QMap<QString, QString> hwKeyShortcutMap;
-    QMap<QString, QString> controllerShortcutMap;
+    QMap<HardwareKey *, QShortcut *> hwKeyShortcutMap;
 };
 
 #endif // KEYBOARDSHORTCUT_H

@@ -75,7 +75,7 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
         return;
     }
 
-    const int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
+    const int keycode = hwKey->getKeycode();
 
     qDebug() << hwKey->getName() << "key pressed:" << keycode;
     do_hw_key_event(KEY_PRESSED, keycode);
@@ -89,7 +89,7 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
     bezelParent->setHWKeyHandling(isPressed = false);
 
-    int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
+    int keycode = hwKey->getKeycode();
 
     if (hwKey->hasLongPressKeycode() == true) {
         if (longPressTimer->remainingTime() <= 0) {

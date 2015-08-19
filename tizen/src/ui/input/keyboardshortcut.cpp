@@ -38,125 +38,53 @@ extern "C" {
 
 KeyboardShortcut::KeyboardShortcut(QWidget *parent) : QWidget(parent)
 {
-    this->parent = (MainWindow *)parent;
-    this->hide();
+    this->win = (MainWindow *)parent;
+
+    mapper = new QSignalMapper(this);
+    connect(mapper, SIGNAL(mapped(int)), this, SLOT(slotHwKeyShortcut(int)));
+
+    hide();
+
+    registerHwKeyShortcuts(win->uiInfo->getMainForm()->keyList);
 }
 
-void KeyboardShortcut::removeControllerShortcut()
+QMap<HardwareKey *, QShortcut *> KeyboardShortcut::getHwKeyShortcutMap()
 {
-    for (int index = 0; index < controllerShortcutList.count(); index++) {
-        delete controllerShortcutList.at(index);
-    }
-
-    controllerShortcutList.clear();
-    controllerShortcutMap.clear();
-
-    qDebug() << "Removed controller shortcuts";
+    return hwKeyShortcutMap;
 }
 
-void KeyboardShortcut::removeHwKeyShortcut()
+void KeyboardShortcut::registerHwKeyShortcuts(QList<HardwareKey *> list)
 {
-    for (int index = 0; index < hwKeyShortcutList.count(); index++) {
-        delete hwKeyShortcutList.at(index);
-    }
+    for (int index = 0; index < list.count(); index++) {
+        HardwareKey *hwKey = list.at(index);
+        if (hwKey && hwKey->getKeySequence().isEmpty() == false) {
+            QShortcut *shortcut = new QShortcut(hwKey->getKeySequence(), win);
 
-    hwKeyShortcutList.clear();
-    hwKeyShortcutMap.clear();
+            connect(shortcut, SIGNAL(activated()), mapper, SLOT(map()));
+            mapper->setMapping(shortcut, hwKey->getKeycode());
 
-    qDebug() << "Removed hwKey shortcuts";
-}
-
-void KeyboardShortcut::registShortcutKey(QShortcut *shortcut, QString item)
-{
-    QSignalMapper *mapper = new QSignalMapper(this);
-    if (!mapper || !shortcut) {
-        qDebug() << "regist HwKey shortcut failed.";
-        return;
-    }
-
-    connect(shortcut, SIGNAL(activated()), mapper, SLOT(map()));
-    mapper->setMapping(shortcut, item);
-    connect(mapper, SIGNAL(mapped(const QString &)), this, SLOT(slotShortcutHwKey(const QString &)));
-}
-
-void KeyboardShortcut::setKeyboardShortcutController()
-{
-    DockingController *dct = parent->getDockingCon();
-    FloatingController *fct = parent->getFloatingCon();
-
-    if (dct) {
-        controllerKeyList = dct->getConView()->getKeyList();
-    } else if (fct) {
-        controllerKeyList = fct->getConView()->getKeyList();
-    } else {
-        qDebug() << "controllerKeyList is not exist!";
-        return;
-    }
-
-    qDebug() << "Set keyboard shortcut ControllerKeys.";
-    for (int index = 0; index < controllerKeyList.count(); index++) {
-        HardwareKey *controllerKey = controllerKeyList.at(index);
-        if (controllerKey) {
-            if (!controllerKey->getKeySequence().isEmpty()) {
-                QShortcut *shortcut = new QShortcut(
-                    QKeySequence::fromString(controllerKey->getKeySequence()), parent);
-                registShortcutKey(shortcut, controllerKey->getName());
-
-                controllerShortcutList.append(shortcut);
-                controllerShortcutMap.insert(
-                    controllerKey->getName(), controllerKey->getKeySequence());
-            }
-        } else {
-            qDebug() << "controllerKeyList.at(" << index << ") is NULL";
+            hwKeyShortcutMap.insert(hwKey, shortcut);
         }
     }
+
+    qDebug() << hwKeyShortcutMap.count() << "shortcuts have been registered";
 }
 
-void KeyboardShortcut::setKeyboardShortcutHwKey()
+void KeyboardShortcut::cancelHwKeyShortcuts(QList<HardwareKey *> list)
 {
-    UIInformation *uiInfo = parent->uiInfo;
-
-    if (uiInfo) {
-        if (uiInfo->getMainForm() != NULL) {
-            if (uiInfo->getMainForm()->keyList.count() > 0) {
-                hwKeyList = uiInfo->getMainForm()->keyList;
-            } else if (uiInfo->getMainForm()->keyList.count() == 0) {
-                qWarning() << "hwKey is not exist";
-                return;
-            } else {
-                qWarning() << "hwKeyList is not exist";
-                return;
-            }
-        } else {
-            qWarning() << "uiInfo->getMainForm() is NULL";
-        }
-    } else {
-        qWarning() << "uiInfo is NULL";
-        return;
+    for (int index = 0; index < list.count(); index++) {
+        delete hwKeyShortcutMap.value(list.at(index));
+        hwKeyShortcutMap.remove(list.at(index));
     }
 
-    qDebug() << "Set keyboard shortcut HwKeys.";
-    for (int index = 0; index < hwKeyList.count(); index++) {
-        HardwareKey *hwKey = hwKeyList.at(index);
-        if (hwKey) {
-            if (!hwKey->getKeySequence().isEmpty()) {
-                QShortcut *shortcut = new QShortcut(
-                    QKeySequence::fromString(hwKey->getKeySequence()), parent);
-                registShortcutKey(shortcut, hwKey->getName());
-
-                hwKeyShortcutList.append(shortcut);
-                hwKeyShortcutMap.insert(hwKey->getName(), hwKey->getKeySequence());
-            }
-        } else {
-            qDebug() << "hwKeyList.at(" << index << ") is NULL";
-        }
-    }
+    qDebug() << hwKeyShortcutMap.count() << "shortcuts have been registered";
 }
 
+// TODO: move to context menu class
 void KeyboardShortcut::slotShortcutHostKeyboard()
 {
-    QAction *action = parent->getPopupMenu()->keyboardGroup->checkedAction();
-    QList<QAction *> keyboardStatusList = parent->getPopupMenu()->keyboardGroup->actions();
+    QAction *action = win->getPopupMenu()->keyboardGroup->checkedAction();
+    QList<QAction *> keyboardStatusList = win->getPopupMenu()->keyboardGroup->actions();
 
     if (!action) {
         qWarning() << "HostKeyboard enable/disable failed";
@@ -181,71 +109,17 @@ void KeyboardShortcut::slotShortcutHostKeyboard()
     keyboardStatusList.at(index)->setChecked(true);
 }
 
-int KeyboardShortcut::getHwKeyCode(QString item)
+void KeyboardShortcut::slotHwKeyShortcut(int keycode)
 {
-    int index = 0, keyCode = 0;
+    qDebug() << "shortcut: \"HW key\"" << keycode;
 
-    for (index = 0; index < hwKeyList.count(); index++) {
-        if (hwKeyList.at(index)->getName().compare(item) == 0) {
-            keyCode = hwKeyList.at(index)->
-                getKeycodeType()->getShortPressKeycode();
-            break;
-        }
-    }
-
-    if (index == hwKeyList.count()) {
-        for (index = 0; index < controllerKeyList.count(); index++) {
-            if (controllerKeyList.at(index)->getName().compare(item) == 0) {
-                keyCode = controllerKeyList.at(index)->
-                    getKeycodeType()->getShortPressKeycode();
-                break;
-            }
-        }
-
-        if (index == controllerKeyList.count()) {
-            qWarning() << item << "is not exist in KeyList";
-        }
-    }
-
-    return keyCode;
-}
-
-void KeyboardShortcut::doHwKeyEvent(int keyCode)
-{
-    do_hw_key_event(KEY_PRESSED, keyCode);
-    do_hw_key_event(KEY_RELEASED, keyCode);
-}
-
-void KeyboardShortcut::slotShortcutHwKey(const QString &name)
-{
-    int keyCode = getHwKeyCode(name);
-    doHwKeyEvent(keyCode);
-}
-
-QList<QShortcut *> KeyboardShortcut::getControllerShortcutList()
-{
-    return controllerShortcutList;
-}
-
-QList<QShortcut *> KeyboardShortcut::getHwKeyShortcutList()
-{
-    return hwKeyShortcutList;
-}
-
-QMap<QString, QString> KeyboardShortcut::getHwKeyShortcutMap()
-{
-    return hwKeyShortcutMap;
-}
-
-QMap<QString, QString> KeyboardShortcut::getControllerShortcutMap()
-{
-    return controllerShortcutMap;
+    do_hw_key_event(KEY_PRESSED, keycode);
+    do_hw_key_event(KEY_RELEASED, keycode);
 }
 
 KeyboardShortcut::~KeyboardShortcut()
 {
-    removeHwKeyShortcut();
-    removeControllerShortcut();
-
     qDebug("destroy keyboard shortcut");
+
+    hwKeyShortcutMap.clear();
 }

@@ -47,6 +47,11 @@ DockingController::DockingController(ControllerForm *conForm,
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 }
 
+ControllerForm *DockingController::getConForm()
+{
+    return conForm;
+}
+
 DockingConView *DockingController::getConView()
 {
     return conView;

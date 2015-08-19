@@ -99,7 +99,6 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     /* set HW Key shortcut */
     keyboardShortcut = new KeyboardShortcut(this);
-    keyboardShortcut->setKeyboardShortcutHwKey();
 
     /* popup menu */
     popupMenu = new ContextMenu(this);
@@ -267,12 +266,13 @@ void MainWindow::openController(int index, int dockPos)
         return;
     }
 
+    getUIState()->conState.conFormIndex = index;
+
     QAction *action = NULL;
     if (popupMenu != NULL && popupMenu->getControllerMapper() != NULL) {
         action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
+        qDebug() << "open controller:" << action->text();
     }
-
-    getUIState()->conState.conFormIndex = index;
 
     /* create */
     if (dockPos == -1) {
@@ -292,6 +292,9 @@ void MainWindow::openController(int index, int dockPos)
         getUIState()->conState.dockingCon->getConView()->resize(conViewSize);
 #endif
     }
+
+    /* register controller's HW key shortcuts */
+    keyboardShortcut->registerHwKeyShortcuts(conForm->keyList);
 
     /* update layout */
     resize(uiInfo->getUiSize());
@@ -315,9 +318,6 @@ void MainWindow::openController(int index, int dockPos)
      * So, we need an additional updating for display. */
     display->update();
 
-    /* set controller shortcut */
-    keyboardShortcut->setKeyboardShortcutController();
-
 #ifdef CONFIG_LINUX
     popupMenu->slotTopMost(getUIState()->isOnTop());
 #endif
@@ -328,6 +328,9 @@ void MainWindow::closeController()
     if (getDockingCon() != NULL) {
         qDebug("close docking controller");
 
+        /* cancel controller's HW key shortcuts */
+        keyboardShortcut->cancelHwKeyShortcuts(
+            getDockingCon()->getConForm()->keyList);
         getDockingCon()->close();
 
         getUIState()->conState.dockingCon = NULL;
@@ -339,6 +342,10 @@ void MainWindow::closeController()
         qDebug("close floating controller");
 
         getUIState()->conState.recentlyFloatPos = getFloatingCon()->pos();
+
+        /* cancel controller's HW key shortcuts */
+        keyboardShortcut->cancelHwKeyShortcuts(
+            getFloatingCon()->getConForm()->keyList);
         getFloatingCon()->close();
 
         getUIState()->conState.floatingCon = NULL;
@@ -347,9 +354,6 @@ void MainWindow::closeController()
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
      * So, we need an additional updating for display. */
     display->update();
-
-    /* remove controller shortcut */
-    keyboardShortcut->removeControllerShortcut();
 }
 
 /* override */
@@ -399,10 +403,16 @@ void MainWindow::updateDisplayMatrix()
 
 void MainWindow::switchForm(int index)
 {
-    qDebug("window switch : %d", index);
+    qDebug("window switch: %d", index);
+
+    /* cancel HW key shortcuts */
+    keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->keyList);
 
     /* layout switching */
     getUIState()->mainFormIndex = index;
+
+    /* register new HW key shortcuts */
+    keyboardShortcut->registerHwKeyShortcuts(uiInfo->getMainForm()->keyList);
 
     updateDisplayMatrix();
 
@@ -427,7 +437,7 @@ void MainWindow::switchForm(int index)
 
 void MainWindow::scaleForm(int scale)
 {
-    qDebug("window scale : %d", scale);
+    qDebug("window scale: %d", scale);
 
     /* scale changing */
     getUIState()->mainFormScale = scale;

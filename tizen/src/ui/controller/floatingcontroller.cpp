@@ -54,6 +54,11 @@ FloatingController::FloatingController(ControllerForm *conForm,
     layout->addWidget(conView);
 }
 
+ControllerForm *FloatingController::getConForm()
+{
+    return conForm;
+}
+
 FloatingConView *FloatingController::getConView()
 {
     return conView;

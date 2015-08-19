@@ -73,7 +73,7 @@ MainForm *UIInformation::getMainForm()
     if (index > (mainFormList.count() - 1) || index < 0) {
         qWarning("invalid form found");
 
-        uiState.mainFormIndex = 0;
+        index = uiState.mainFormIndex = 0;
     }
 
     return mainFormList.at(index);
@@ -91,7 +91,7 @@ ControllerForm *UIInformation::getConForm()
     if (index > (conFormList.count() - 1) || index < 0) {
         qWarning("invalid form found");
 
-        uiState.conState.conFormIndex = 0;
+        return NULL;
     }
 
     return conFormList.at(index);

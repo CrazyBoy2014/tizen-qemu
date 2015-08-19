@@ -43,6 +43,7 @@ public:
     explicit FloatingController(ControllerForm *conForm, QAction *menu, QWidget *parent = 0);
     ~FloatingController();
 
+    ControllerForm *getConForm();
     FloatingConView *getConView();
 
 protected:

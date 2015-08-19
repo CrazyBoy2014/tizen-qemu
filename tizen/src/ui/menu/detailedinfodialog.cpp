@@ -202,18 +202,26 @@ void DetailedInfoDialog::updateShortcutTableItems()
     /* insert menu shortcut info */
     insertMenuShortcutInfo(win->uiInfo->menuList);
 
-    setShortcutInfoTable(keyboardShortcut->getHwKeyShortcutMap(),
-                         keyboardShortcut->getHwKeyShortcutList());
-    setShortcutInfoTable(keyboardShortcut->getControllerShortcutMap(),
-                         keyboardShortcut->getControllerShortcutList());
+    // TODO: consider getHwKeyShortcutMap()
+    /* insert HW key shortcut info */
+    insertHwKeyShortcutInfo(win->uiInfo->getMainForm()->keyList);
+
+    /* insert Controller's HW key shortcut info */
+    ControllerForm *conForm = win->uiInfo->getConForm();
+    if (conForm != NULL) {
+        insertHwKeyShortcutInfo(win->uiInfo->getConForm()->keyList,
+            QString(" (controller)"));
+    }
 
     qDebug() << shortcutInfoTable->rowCount() << "shortcut items have been inserted";
 }
 
 void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> list)
 {
+    MenuItem *item = NULL;
+
     for (int i = 0; i < list.count(); i++) {
-        MenuItem *item = list.at(i);
+        item = list.at(i);
         if (item != NULL) {
             if (item->getType() == MenuItemType::separator) {
                 /* do nothing */
@@ -242,26 +250,18 @@ void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> list)
     }
 }
 
-void DetailedInfoDialog::setShortcutInfoTable(
-    const QMap<QString, QString>& map, const QList<QShortcut *>& list)
+void DetailedInfoDialog::insertHwKeyShortcutInfo(
+    QList<HardwareKey *> list, QString source)
 {
-    QMap<QString, QString>::const_iterator mapIter = map.constBegin();
+    HardwareKey *hwKey = NULL;
 
-    for (int index = 0; index < list.count(); index++) {
-        while (mapIter != map.constEnd()) {
-            if (mapIter.value() == list.at(index)->key().toString()) {
-#ifdef CONFIG_DARWIN
-                QString value = mapIter.value();
-                value.replace("Ctrl", "Cmd");
-                insertTableRow(shortcutInfoTable, mapIter.key(), value);
-#else
-                insertTableRow(shortcutInfoTable, mapIter.key(), mapIter.value());
-#endif
-                break;
-            }
-            ++mapIter;
+    for (int i = 0; i < list.count(); i++) {
+        hwKey = list.at(i);
+        if (hwKey && hwKey->getKeySequence().isEmpty() == false &&
+            hwKey->getName().isEmpty() == false) {
+            insertTableRow(shortcutInfoTable,
+                hwKey->getName() + source, hwKey->getKeySequence().toString());
         }
-        mapIter = map.constBegin();
     }
 }
 
@@ -305,8 +305,7 @@ void DetailedInfoDialog::resizeTableToContents(QTableWidget *table)
 
     resize(tWidth, tHeight);
 
-    shortcutInfoTable->resizeColumnsToContents();
-    vmInfoTable->resizeColumnsToContents();
+    table->resizeColumnsToContents();
 }
 
 void DetailedInfoDialog::insertTableRow(QTableWidget *table,
