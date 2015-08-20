@@ -8,7 +8,7 @@ clean()
 	if test -e "Makefile"
 	then
 		./emulator_configure.sh x86_64 -e "$BUILD_CFLAGS $BUILD_LDFLAGS"
-		make distclean
+		make clean
 	fi
 	rm -rf $SRCDIR/*.zip
 	rm -rf $SRCDIR/*.tar.gz
@@ -70,7 +70,6 @@ build()
 
 	cd $SRCDIR/tizen/
 
-	./emulator_configure.sh x86_64 -e "$BUILD_CFLAGS $BUILD_LDFLAGS"
 	make all_dibs -j4
 	if [ $? -eq 0 ]
 	then
