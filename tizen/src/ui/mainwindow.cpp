@@ -527,13 +527,15 @@ MainWindow::~MainWindow()
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     int result = QMessageBox::question(this, EMULATOR_TITLE,
-        MSG_CLOSE_POPUP, QMessageBox::Yes | QMessageBox::Default, QMessageBox::No);
+        MSG_FORCE_CLOSE_POPUP, QMessageBox::Yes, QMessageBox::No | QMessageBox::Default);
 
     if (result == QMessageBox::Yes) {
         /* force close */
+        qDebug() << "exit!";
         qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
         event->accept();
     } else {
+        qDebug() << "cancel";
         event->ignore();
     }
 }

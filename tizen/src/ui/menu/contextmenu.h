@@ -97,7 +97,6 @@ public slots:
     void slotAbout();
 
     void slotForceClose();
-    void slotForceCloseSelected(QAbstractButton *);
     void slotClose();
     void slotPwkeyRelease();
 

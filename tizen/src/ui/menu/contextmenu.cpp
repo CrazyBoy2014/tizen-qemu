@@ -999,37 +999,7 @@ void ContextMenu::slotForceClose()
 {
     qDebug("force close");
 
-    QMessageBox *msgBox = showMsgBox(QMessageBox::Question,
-        MSG_FORCE_CLOSE_POPUP,
-        QMessageBox::No | QMessageBox::Yes, QMessageBox::No);
-
-    connect(msgBox, SIGNAL(buttonClicked(QAbstractButton *)),
-        this, SLOT(slotForceCloseSelected(QAbstractButton *)));
-}
-
-void ContextMenu::slotForceCloseSelected(QAbstractButton *button)
-{
-    QMessageBox *msgBox = (QMessageBox *)button->parent()->parent();
-    if (msgBox == NULL) {
-        qWarning() << "invalid slot call";
-        return;
-    }
-
-    switch(msgBox->standardButton(button)) {
-        case QMessageBox::Yes:
-            qDebug() << "exit!";
-            qemu_system_graceful_shutdown_request(3);
-
-            break;
-        case QMessageBox::No:
-            qDebug() << "cancel";
-
-            break;
-        default:
-            /* do nothing */
-            qWarning() << "invalid return value";
-            break;
-    }
+    parent->close();
 }
 
 void ContextMenu::slotPwkeyRelease()
