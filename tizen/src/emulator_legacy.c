@@ -168,8 +168,6 @@ static void set_image_and_log_path(char *qemu_argv)
 
 static void emulator_notify_exit(Notifier *notifier, void *data)
 {
-    remove_vm_lock_os();
-
     INFO("Exit emulator...\n");
 }
 

@@ -100,6 +100,21 @@ void check_vm_lock_os(void)
     }
 }
 
+static void remove_vm_lock_os(void)
+{
+    if (shmctl(g_shmid, IPC_RMID, 0) == -1) {
+        ERR("shmctl failed\n");
+        perror("osutil-linux: ");
+    }
+}
+
+static void notify_remove_lock(Notifier *notifier, void *data)
+{
+    remove_vm_lock_os();
+}
+
+static Notifier remove_lock = { .notify = notify_remove_lock };
+
 void make_vm_lock_os(void)
 {
     int base_port;
@@ -130,16 +145,9 @@ void make_vm_lock_os(void)
         ERR("shmdt failed\n");
         perror("osutil-linux: ");
     }
-}
 
-void remove_vm_lock_os(void)
-{
-    if (shmctl(g_shmid, IPC_RMID, 0) == -1) {
-        ERR("shmctl failed\n");
-        perror("osutil-linux: ");
-    }
+    emulator_add_exit_notifier(&remove_lock);
 }
-
 
 void set_bin_path_os(char const *const exec_argv)
 {
