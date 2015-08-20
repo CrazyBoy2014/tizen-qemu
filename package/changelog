@@ -1,3 +1,6 @@
+* 2.1.30
+- cherry-pick the codes for enable tizen_2.3.1_multi profile
+== Sooyoung Ha <yoosah.ha@samsung.com> 2015-08-20
 * 2.1.29
 - add wearableO-360x360-2btn skin resource
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-08-04
