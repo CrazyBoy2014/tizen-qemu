@@ -1,3 +1,6 @@
+* 2.1.17
+- modified About Dialog message
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-08-21
 * 2.1.16
 - emul_state: enable the "image_file_path"
 - emulator: some jobs prepared after device init
