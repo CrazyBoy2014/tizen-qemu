@@ -107,6 +107,7 @@ CONFIGURE_APPEND="
  --disable-pie
  --enable-virtfs
  --disable-xen
+ --enable-sdl
  --enable-java-ui
  $CONFIGURE_APPEND
 "
@@ -123,6 +124,7 @@ CONFIGURE_APPEND="
  --audio-drv-list=winwave
  --enable-hax
  --disable-vnc
+ --enable-sdl
  --enable-java-ui
  $CONFIGURE_APPEND
 "
