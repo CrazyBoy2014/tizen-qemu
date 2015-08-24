@@ -4089,7 +4089,7 @@ int main(int argc, char **argv, char **envp)
                 break;
             case QEMU_OPTION_enable_hax:
                 olist = qemu_find_opts("machine");
-                qemu_opts_parse(olist, "accel=hax", 0);
+                qemu_opts_parse_noisily(olist, "accel=hax", false);
                 break;
             case QEMU_OPTION_add_fd:
 #ifndef _WIN32
@@ -4232,7 +4232,7 @@ int main(int argc, char **argv, char **envp)
     kernel_cmdline = qemu_opt_get(qemu_get_machine_opts(), "append");
     // Returned variable points different address from input variable.
     kernel_cmdline = prepare_maru(kernel_cmdline);
-    qemu_opt_set(qemu_get_machine_opts(), "append", kernel_cmdline);
+    qemu_opt_set(qemu_get_machine_opts(), "append", kernel_cmdline, &error_abort);
 #endif
 
     /* Open the logfile at this point and set the log mask if necessary.

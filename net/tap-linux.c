@@ -37,6 +37,8 @@
 #define PATH_NET_TUN "/dev/net/tun"
 
 #if defined(CONFIG_MARU)
+#include "tizen/src/emul_state.h"
+
 static int launch_openvpn(bool ismake, const char *ifname)
 {
     int pid, status;

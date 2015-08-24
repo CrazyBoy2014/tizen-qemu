@@ -1875,7 +1875,7 @@ static void audio_init (void)
         dolog ("Can not allocate voice `%s' size %d\n",
                s->drv->name, s->drv->voice_size_out);
     }
-    if(s->drv->pcm_ops->init_out(hw, &conf.fixed_out.settings)) {
+    if(s->drv->pcm_ops->init_out(hw, &conf.fixed_out.settings, s->drv)) {
         INFO("Host audio out [%s] is malfunction. Change to noaudio driver\n",
                 s->drv->name);
         done = 0;

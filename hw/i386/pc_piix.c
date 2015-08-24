@@ -341,11 +341,11 @@ static void pc_compat_2_2(MachineState *machine)
 }
 
 #ifdef CONFIG_MARU
-void maru_pc_init_pci(MachineState *machine);
+void maru_pc_init(MachineState *machine);
 
-void maru_pc_init_pci(MachineState *machine)
+void maru_pc_init(MachineState *machine)
 {
-    pc_init_pci(machine);
+    pc_init1(machine);
 }
 #endif
 

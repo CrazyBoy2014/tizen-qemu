@@ -1286,7 +1286,8 @@ bool qmp_get_link(const char *name, Error **errp)
                                           MAX_QUEUE_NUM);
 
     if (queues == 0) {
-        error_set(errp, QERR_DEVICE_NOT_FOUND, name);
+        error_set(errp, ERROR_CLASS_DEVICE_NOT_FOUND,
+                    "Device '%s' not found", name);
         return false;
     }
 

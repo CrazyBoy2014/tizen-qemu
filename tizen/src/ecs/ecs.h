@@ -126,7 +126,7 @@ struct Monitor {
     uint8_t outbuf[OUT_BUF_SIZE];
     int outbuf_index;
     void *password_opaque;
-    QError *error;
+    Error *error;
     QLIST_HEAD(,mon_fd_t) fds;
     QLIST_ENTRY(Monitor) entry;
 };

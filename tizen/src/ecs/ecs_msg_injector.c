@@ -31,6 +31,7 @@
 #include <stdlib.h>
 
 #include "qemu-common.h"
+#include "qemu/error-report.h"
 #include "fsdev/qemu-fsdev.h"
 
 #include "hw/virtio/maru_virtio_vmodem.h"

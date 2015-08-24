@@ -627,8 +627,8 @@ bool is_gpu_accel_enabled(void)
         for (dev = info->value->devices; dev; dev = dev->next) {
             /* TODO: use defines in the pci_regs.h
                      instead of the hard coding */
-            if (dev->value->id.vendor == 0x19B1
-                && dev->value->id.device == 0x1010) {
+            if (dev->value->id->vendor == 0x19B1
+                && dev->value->id->device == 0x1010) {
                 gpu_accel_enabled = true;
             }
         }
@@ -663,7 +663,7 @@ bool is_pci_device_enabled(int device_id)
     for (info = info_list; info; info = info->next) {
         PciDeviceInfoList *dev;
         for (dev = info->value->devices; dev; dev = dev->next) {
-            if (dev->value->id.device == device_id) {
+            if (dev->value->id->device == device_id) {
                 is_enabled = true;
                 break;
             }
