@@ -1,6 +1,8 @@
 #ifndef CONSOLE_H
 #define CONSOLE_H
 
+#include "errno.h"
+
 #ifndef __cplusplus
 #include "ui/qemu-pixman.h"
 #endif
