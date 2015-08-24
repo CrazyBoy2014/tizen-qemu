@@ -66,6 +66,7 @@
 #include "hw/mem/pc-dimm.h"
 #include "qapi/visitor.h"
 #include "qapi-visit.h"
+#include "sysemu/hax.h"
 
 /* debug PC/ISA interrupts */
 //#define DEBUG_IRQ
@@ -1848,6 +1849,8 @@ bool pc_machine_is_smm_enabled(PCMachineState *pcms)
         smm_available = true;
     } else if (kvm_enabled()) {
         smm_available = kvm_has_smm();
+    } else if (hax_enabled()) {
+        smm_available = false;
     }
 
     if (smm_available) {
