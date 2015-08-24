@@ -254,8 +254,8 @@ void qt5_gui_init(void)
      * on Windows Aero theme. We need to indirectly repaint the items
      * through these lines. */
     const QSize viewSize = uiInfo->getUiSize();
-    mainwindow->getSkinView()->resize(viewSize / 2);
-    mainwindow->getSkinView()->resize(viewSize);
+    mainwindow->getMainView()->resize(viewSize / 2);
+    mainwindow->getMainView()->resize(viewSize);
 #endif
 
     mainwindow->startDisplaySwapper();

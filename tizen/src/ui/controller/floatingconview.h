@@ -33,15 +33,15 @@
 #include <QRubberBand>
 
 #include "skinview.h"
-#include "skinbezelitem.h"
 #include "layout/controllerform.h"
 
 class FloatingController;
 
-class FloatingConView : public QGraphicsView
+class FloatingConView : public SkinView
 {
 public:
-    FloatingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
+    FloatingConView(QWidget *parent,
+        ControllerForm *conForm, QGraphicsScene *scene);
     ~FloatingConView();
 
 protected:
@@ -53,7 +53,6 @@ protected:
 
     int isDockable(QWidget *object, QWidget *subject);
 
-    QPoint grabPos;
     QPoint conPos;
 
 private:

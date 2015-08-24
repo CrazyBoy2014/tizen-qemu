@@ -43,7 +43,7 @@ DockingController::DockingController(ControllerForm *conForm,
     QGraphicsScene *conScene = new QGraphicsScene(this);
     conScene->setBackgroundBrush(Qt::black);
 
-    conView = new DockingConView(conForm, conScene, this);
+    conView = new DockingConView(this, conForm, conScene);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 }
 

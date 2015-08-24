@@ -33,17 +33,17 @@
 #include <QRubberBand>
 
 #include "skinview.h"
-#include "skinbezelitem.h"
 #include "layout/controllerform.h"
 
 class DockingController;
 
-class DockingConView : public QGraphicsView
+class DockingConView : public SkinView
 {
     Q_ENUMS(conViewStatus)
 
 public:
-    DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
+    DockingConView(QWidget *parent,
+        ControllerForm *conForm, QGraphicsScene *scene);
     ~DockingConView();
 
     enum conViewStatus {
@@ -63,7 +63,6 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
 
-    QPoint grabPos;
     QPoint eventPos;
     QPoint rubberPos;
 

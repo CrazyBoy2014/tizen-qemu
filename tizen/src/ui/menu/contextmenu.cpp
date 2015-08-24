@@ -575,8 +575,8 @@ bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
                 return true;
             }
         } else if (event->type() == QEvent::Show) {
-            if (parent->getSkinView()->isGrabWindow() == true) {
-                parent->getSkinView()->releaseWindow();
+            if (parent->getMainView()->isGrabWindow() == true) {
+                parent->getMainView()->releaseWindow();
             }
         }
     }

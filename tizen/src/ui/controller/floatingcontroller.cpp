@@ -49,7 +49,7 @@ FloatingController::FloatingController(ControllerForm *conForm,
     QGraphicsScene *conScene = new QGraphicsScene(this);
     conScene->setBackgroundBrush(Qt::black);
 
-    conView = new FloatingConView(conForm, conScene, this);
+    conView = new FloatingConView(this, conForm, conScene);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
     layout->addWidget(conView);
 }

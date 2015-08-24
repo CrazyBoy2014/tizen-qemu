@@ -27,148 +27,26 @@
  *
  */
 
-#include <QtWidgets>
-
 #include "skinview.h"
-#include "mainwindow.h"
-#include "skinkeyitem.h"
 
-SkinView::SkinView(QGraphicsScene *scene, QWidget *parent) :
+SkinView::SkinView(QWidget *parent, QGraphicsScene *scene) :
     QGraphicsView(scene, parent)
 {
-    this->win = ((MainWindow *)parent);
-    this->kbdHelper = new KeyboardHelper(this);
-    this->grabWinPos = QPoint(-1, -1);
     this->grabPos = QPoint(-1, -1);
 
     setStyleSheet("border-style: none");
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setAlignment(Qt::AlignLeft | Qt::AlignTop);
-
-    updateLayout();
 }
 
-void SkinView::createItems(MainForm *form)
+SkinBezelItem *SkinView::createBezelItem(LayoutForm *form)
 {
-    /* bezel */
-    SkinBezelItem *bezelItem = new SkinBezelItem(form->skinImg[LayoutForm::normal]);
-    scene()->addItem(bezelItem);
-
-    /* HW keys */
-    QList<HardwareKey *> &keyList = form->getKeyList();
-
-    HardwareKey *hwKey = NULL;
-    for (int i = 0; i < keyList.count(); i++) {
-        hwKey = keyList.at(i);
-        if (hwKey != NULL) {
-            new SkinKeyItem(bezelItem, hwKey,
-                form->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
-                form->getHoverType());
-        }
-    }
-}
-
-KeyboardHelper *SkinView::getKbdHelper()
-{
-    return kbdHelper;
-}
-
-bool SkinView::isGrabWindow()
-{
-    return (grabPos != QPoint(-1, -1));
-}
-
-void SkinView::grabWindow(QPoint globalPos)
-{
-    grabWinPos = parentWidget()->pos();
-    grabPos = globalPos;
-}
-
-void SkinView::releaseWindow()
-{
-    grabPos = QPoint(-1, -1);
-}
-
-void SkinView::updateLayout()
-{
-    qDebug("update skin view layout");
-
-    scene()->clear();
-
-    /* resizing */
-    resize(win->uiInfo->getUiSize());
-    scene()->setSceneRect(0, 0, size().width(), size().height());
-
-    createItems(win->uiInfo->getMainForm());
-}
-
-/* override */
-void SkinView::resizeEvent(QResizeEvent *event)
-{
-    qDebug() << "resize skin view :" << size();
-
-    /* scaling */
-    const qreal sx = win->getUIState()->getScaleFactor();
-    const qreal sy = win->getUIState()->getScaleFactor();
-    setTransform(QTransform(sx, 0, 0, 0, sy, 0, 0, 0, 1));
-
-    QGraphicsView::resizeEvent(event);
-}
-
-/* override */
-void SkinView::mousePressEvent(QMouseEvent *event)
-{
-    if (event->button() == Qt::LeftButton) {
-        grabWindow(event->globalPos());
-    }
-
-    QGraphicsView::mousePressEvent(event);
-}
-
-/* override */
-void SkinView::mouseReleaseEvent(QMouseEvent *event)
-{
-    if (event->button() == Qt::LeftButton) {
-        releaseWindow();
-    }
-
-    QGraphicsView::mouseReleaseEvent(event);
-}
-
-/* override */
-void SkinView::mouseMoveEvent(QMouseEvent *event)
-{
-    if (isGrabWindow() == true) {
-        win->move(grabWinPos + (event->globalPos() - grabPos));
-    }
-
-    QGraphicsView::mouseMoveEvent(event);
-}
-
-/* override */
-void SkinView::focusOutEvent(QFocusEvent *event)
-{
-    kbdHelper->autoKeyRelease();
-}
-
-/* override */
-void SkinView::keyPressEvent(QKeyEvent *event)
-{
-    kbdHelper->keyPressed(event);
-}
-
-/* override */
-void SkinView::keyReleaseEvent(QKeyEvent *event)
-{
-    kbdHelper->keyReleased(event);
+    return new SkinBezelItem(NULL,
+        QPixmap::fromImage(form->skinImg[LayoutForm::normal]));
 }
 
 SkinView::~SkinView()
 {
-    qDebug("destroy skin view");
-
-    if (kbdHelper != NULL) {
-        delete kbdHelper;
-    }
+    /* do nothing */
 }

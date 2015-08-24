@@ -32,41 +32,19 @@
 
 #include <QGraphicsView>
 
-#include "layout/mainform.h"
-#include "input/keyboardhelper.h"
-
-class MainWindow;
+#include "skinbezelitem.h"
+#include "layout/layoutform.h"
 
 class SkinView : public QGraphicsView
 {
 public:
-    SkinView(QGraphicsScene *scene, QWidget *parent = 0);
+    SkinView(QWidget *parent, QGraphicsScene *scene);
     ~SkinView();
 
-    KeyboardHelper *getKbdHelper();
-    bool isGrabWindow();
-    void grabWindow(QPoint globalPos);
-    void releaseWindow();
-    void updateLayout();
-
 protected:
-    void resizeEvent(QResizeEvent *event);
+    SkinBezelItem *createBezelItem(LayoutForm *form);
 
-    void mousePressEvent(QMouseEvent *event);
-    void mouseReleaseEvent(QMouseEvent *event);
-    void mouseMoveEvent(QMouseEvent *event);
-    void keyPressEvent(QKeyEvent *event);
-    void keyReleaseEvent(QKeyEvent *event);
-    void focusOutEvent(QFocusEvent *event);
-
-    MainWindow *win;
-    KeyboardHelper *kbdHelper;
-
-    QPoint grabWinPos;
     QPoint grabPos;
-
-private:
-    void createItems(MainForm *form);
 };
 
 #endif // SKINVIEW_H

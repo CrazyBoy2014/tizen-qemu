@@ -7,6 +7,7 @@
  * Hyunjin Lee <hyunjin816.lee@samsung.com>
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
  * Sangho Park <sangho1206.park@samsung.com>
  * Stanislav Vorobiov
  *
@@ -52,7 +53,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 {
     /* initialize */
     this->uiInfo = uiInfo;
-    this->skinView = NULL;
+    this->mainView = NULL;
     this->popupMenu = NULL;
 
     this->display = NULL;
@@ -71,12 +72,12 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     setMinimumSize(0, 0);
 
     /* scene */
-    skinScene = new QGraphicsScene(this);
-    skinScene->setBackgroundBrush(Qt::black);
+    mainScene = new QGraphicsScene(this);
+    mainScene->setBackgroundBrush(Qt::black);
 
     /* view */
-    skinView = new SkinView(skinScene, this);
-    skinView->updateLayout();
+    mainView = new MainView(mainScene, this);
+    mainView->updateLayout();
 
     /* rotary */
     MainForm *form = NULL;
@@ -213,9 +214,9 @@ const QMatrix &MainWindow::getDisplayMatrix()
     return dpyMatrix;
 }
 
-SkinView *MainWindow::getSkinView()
+MainView *MainWindow::getMainView()
 {
-    return skinView;
+    return mainView;
 }
 
 ContextMenu *MainWindow::getPopupMenu()
@@ -422,7 +423,7 @@ void MainWindow::switchForm(int index)
 
     resize(uiInfo->getUiSize());
 
-    skinView->updateLayout();
+    mainView->updateLayout();
 
     if (rotary != NULL) {
         rotary->updateLayout();
@@ -450,7 +451,7 @@ void MainWindow::scaleForm(int scale)
 
     resize(uiInfo->getUiSize());
 
-    skinView->updateLayout();
+    mainView->updateLayout();
 
     if (rotary != NULL) {
         rotary->updateLayout();
