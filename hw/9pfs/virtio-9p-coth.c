@@ -75,7 +75,6 @@ int v9fs_init_worker_threads(void)
         ret = -1;
         goto err_out;
     }
-
     event_notifier_init(&p->e, 0);
 
     event_notifier_set_handler(&p->e, v9fs_qemu_process_req_done);
