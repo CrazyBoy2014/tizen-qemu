@@ -1275,11 +1275,13 @@ static void net_vm_change_state_handler(void *opaque, int running,
     }
 }
 
-bool qmp_get_link(const char *name, Error **errp)
+#if defined(CONFIG_MARU)
+LinkInfo *qmp_get_link(const char *name, Error **errp)
 {
     NetClientState *ncs[MAX_QUEUE_NUM];
     int queues, i;
-    bool down = false;
+    LinkInfo *info;
+    info = g_malloc0(sizeof (struct LinkInfo));
 
     queues = qemu_find_net_clients_except(name, ncs,
                                           NET_CLIENT_OPTIONS_KIND_MAX,
@@ -1288,14 +1290,15 @@ bool qmp_get_link(const char *name, Error **errp)
     if (queues == 0) {
         error_set(errp, ERROR_CLASS_DEVICE_NOT_FOUND,
                     "Device '%s' not found", name);
-        return false;
+        return info;
     }
 
     for (i = 0; i < queues; i++) {
-        down = ncs[i]->link_down;
+        info->is_up = !(ncs[i]->link_down);
     }
-    return !down;
+    return info;
 }
+#endif
 
 void net_cleanup(void)
 {

@@ -1467,7 +1467,9 @@
 #        will succeed even if the network adapter does not support link status
 #        notification.
 ##
-{ 'command': 'get_link', 'data': {'name': 'str'}, 'returns': 'bool' }
+
+{ 'struct': 'LinkInfo', 'data': {'is_up': 'bool'} }
+{ 'command': 'get_link', 'data': {'name': 'str'}, 'returns': 'LinkInfo' }
 
 ##
 # @balloon:
@@ -2813,22 +2815,6 @@
 # Since: 1.2.0
 ##
 { 'command': 'query-target', 'returns': 'TargetInfo' }
-
-## Eric 2013.3.7 ##
-
-##
-# @AccelInfo:
-#
-# Information describing the acceleration sensor value
-#
-# @Xaxis: x axis value of the acceleration sensor
-# @Yaxis: y axis value of the acceleration sensor
-# @Zaxis: z axis value of the acceleration sensor
-#
-# Since: 1.2.0
-##
-{ 'type': 'AccelInfo',
-  'data': { 'Xaxis': 'int', 'Yaxis': 'int', 'Zaxis' : 'int'} }
 
 ##
 # @QKeyCode:
