@@ -71,7 +71,7 @@ void FloatingController::showEvent(QShowEvent *event)
         menu->setChecked(true);
     }
 
-    QImage *baseImage = &(conForm->conImg[ControllerForm::normal]);
+    QImage *baseImage = &(conForm->skinImg[LayoutForm::normal]);
     if (baseImage->isNull() == true) {
         qWarning("invalid image for region");
     } else {

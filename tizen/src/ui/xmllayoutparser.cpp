@@ -52,15 +52,12 @@ QColor XmlLayoutParser::parseColor(QXmlStreamReader &xml)
 
         if (attributes.hasAttribute(COLOR_RED_ATTR_KEYWORD)) {
             red = attributes.value(COLOR_RED_ATTR_KEYWORD).toString().toInt();
-            qDebug() << red;
         }
         if (attributes.hasAttribute(COLOR_GREEN_ATTR_KEYWORD)) {
             green = attributes.value(COLOR_GREEN_ATTR_KEYWORD).toString().toInt();
-            qDebug() << green;
         }
         if (attributes.hasAttribute(COLOR_BLUE_ATTR_KEYWORD)) {
             blue = attributes.value(COLOR_BLUE_ATTR_KEYWORD).toString().toUInt();
-            qDebug() << blue;
         }
     }
 
@@ -254,7 +251,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                 QString normalImageFileName = xml.readElementText();
                 qDebug() << "-" << NORMAL_IMG_KEYWORD << ":" << normalImageFileName;
 
-                if (form->skinImg[MainForm::normal].load(
+                if (form->skinImg[LayoutForm::normal].load(
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
                     qWarning() << "failed to load normal image";
                 }
@@ -263,7 +260,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                 QString pressedImageFileName = xml.readElementText();
                 qDebug() << "-" << PRESSED_IMG_KEYWORD << ":" << pressedImageFileName;
 
-                if (form->skinImg[MainForm::pressed].load(
+                if (form->skinImg[LayoutForm::pressed].load(
                     xmlPath + QDir::separator() + pressedImageFileName) == false) {
                     qWarning() << "failed to load pressed image";
                 }
@@ -279,7 +276,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                 }
             } else if (xml.name() == KEYLIST_KEYWORD) {
                 /* HW keys */
-                int cnt = parseKeyList(xml, form->keyList);
+                int cnt = parseKeyList(xml, form->getKeyList());
                 qDebug() << "-" << KEYLIST_KEYWORD << ":" << cnt;
             } else {
                 qWarning() << "undefined element :" << xml.name();
@@ -308,7 +305,7 @@ int XmlLayoutParser::parseMainFormList(
                 form = parseMainForm(xml);
                 if (form != NULL) {
                     /* image validation */
-                    if (form->skinImg[MainForm::normal].size() == QSize(0, 0)) {
+                    if (form->skinImg[LayoutForm::normal].size() == QSize(0, 0)) {
                         qDebug("- general purpose skin form");
 
                         SkinPainter painter("main-skin",
@@ -316,7 +313,7 @@ int XmlLayoutParser::parseMainFormList(
                             QPoint(30, 16), uiInfo->getVMColor());
                         form->setGeneralPurpose(true);
 
-                        form->skinImg[MainForm::normal] = painter.getSkinImage();
+                        form->skinImg[LayoutForm::normal] = painter.getSkinImage();
                         form->displayType->setRect(painter.getCenterRect());
                     }
 
@@ -591,7 +588,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
                 QString normalImageFileName = xml.readElementText();
                 qDebug() << "-" << NORMAL_IMG_KEYWORD << ":" <<  normalImageFileName;
 
-                if (form->conImg[ControllerForm::normal].load(
+                if (form->skinImg[LayoutForm::normal].load(
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
                     qWarning() << "failed to load normal image";
                 }
@@ -600,13 +597,13 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
                 QString pressedImageFileName = xml.readElementText();
                 qDebug() << "-" << PRESSED_IMG_KEYWORD << ":" << pressedImageFileName;
 
-                if (form->conImg[ControllerForm::pressed].load(
+                if (form->skinImg[LayoutForm::pressed].load(
                     xmlPath + QDir::separator() + pressedImageFileName) == false) {
                     qWarning() << "failed to load pressed image";
                 }
             } else if (xml.name() == KEYLIST_KEYWORD) {
                 /* HW keys */
-                int cnt = parseKeyList(xml, form->keyList);
+                int cnt = parseKeyList(xml, form->getKeyList());
                 qDebug() << "-" << KEYLIST_KEYWORD << ":" << cnt;
             } else if (xml.name() == HOVER_KEYWORD) {
                 /* hover */
@@ -650,10 +647,10 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                 form = parseControllerForm(xml);
                 if (form != NULL) {
                     /* image validation */
-                    if (form->conImg[ControllerForm::normal].size() == QSize(0, 0)) {
+                    if (form->skinImg[LayoutForm::normal].size() == QSize(0, 0)) {
                         qDebug("- general purpose con form");
 
-                        int keyCount = form->keyList.count();
+                        int keyCount = form->getKeyList().count();
 
                         int width = GPC_KEYBUTTON_WIDTH;
                         int height = GPC_HEAD_SPACING;
@@ -674,7 +671,7 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                             uiInfo->getVMColor());
                         form->setGeneralPurpose(true);
 
-                        form->conImg[ControllerForm::normal] = painter.getSkinImage();
+                        form->skinImg[LayoutForm::normal] = painter.getSkinImage();
                         form->centerRect = painter.getCenterRect();
                     }
 

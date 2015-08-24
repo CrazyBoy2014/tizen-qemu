@@ -204,19 +204,19 @@ void DetailedInfoDialog::updateShortcutTableItems()
 
     // TODO: consider getHwKeyShortcutMap()
     /* insert HW key shortcut info */
-    insertHwKeyShortcutInfo(win->uiInfo->getMainForm()->keyList);
+    insertHwKeyShortcutInfo(win->uiInfo->getMainForm()->getKeyList());
 
     /* insert Controller's HW key shortcut info */
     ControllerForm *conForm = win->uiInfo->getConForm();
     if (conForm != NULL) {
-        insertHwKeyShortcutInfo(win->uiInfo->getConForm()->keyList,
+        insertHwKeyShortcutInfo(win->uiInfo->getConForm()->getKeyList(),
             QString(" (controller)"));
     }
 
     qDebug() << shortcutInfoTable->rowCount() << "shortcut items have been inserted";
 }
 
-void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> list)
+void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> &list)
 {
     MenuItem *item = NULL;
 
@@ -251,7 +251,7 @@ void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> list)
 }
 
 void DetailedInfoDialog::insertHwKeyShortcutInfo(
-    QList<HardwareKey *> list, QString source)
+    QList<HardwareKey *> &list, QString source)
 {
     HardwareKey *hwKey = NULL;
 

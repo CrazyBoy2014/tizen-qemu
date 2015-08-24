@@ -294,7 +294,7 @@ void MainWindow::openController(int index, int dockPos)
     }
 
     /* register controller's HW key shortcuts */
-    keyboardShortcut->registerHwKeyShortcuts(conForm->keyList);
+    keyboardShortcut->registerHwKeyShortcuts(conForm->getKeyList());
 
     /* update layout */
     resize(uiInfo->getUiSize());
@@ -330,7 +330,7 @@ void MainWindow::closeController()
 
         /* cancel controller's HW key shortcuts */
         keyboardShortcut->cancelHwKeyShortcuts(
-            getDockingCon()->getConForm()->keyList);
+            getDockingCon()->getConForm()->getKeyList());
         getDockingCon()->close();
 
         getUIState()->conState.dockingCon = NULL;
@@ -345,7 +345,7 @@ void MainWindow::closeController()
 
         /* cancel controller's HW key shortcuts */
         keyboardShortcut->cancelHwKeyShortcuts(
-            getFloatingCon()->getConForm()->keyList);
+            getFloatingCon()->getConForm()->getKeyList());
         getFloatingCon()->close();
 
         getUIState()->conState.floatingCon = NULL;
@@ -406,13 +406,13 @@ void MainWindow::switchForm(int index)
     qDebug("window switch: %d", index);
 
     /* cancel HW key shortcuts */
-    keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->keyList);
+    keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
 
     /* layout switching */
     getUIState()->mainFormIndex = index;
 
     /* register new HW key shortcuts */
-    keyboardShortcut->registerHwKeyShortcuts(uiInfo->getMainForm()->keyList);
+    keyboardShortcut->registerHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
 
     updateDisplayMatrix();
 

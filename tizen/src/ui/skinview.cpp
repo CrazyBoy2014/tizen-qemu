@@ -52,18 +52,18 @@ SkinView::SkinView(QGraphicsScene *scene, QWidget *parent) :
 void SkinView::createItems(MainForm *form)
 {
     /* bezel */
-    SkinBezelItem *bezelItem = new SkinBezelItem(form->skinImg[MainForm::normal]);
+    SkinBezelItem *bezelItem = new SkinBezelItem(form->skinImg[LayoutForm::normal]);
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    QList<HardwareKey *> keyList = form->keyList;
+    QList<HardwareKey *> &keyList = form->getKeyList();
 
     HardwareKey *hwKey = NULL;
     for (int i = 0; i < keyList.count(); i++) {
         hwKey = keyList.at(i);
         if (hwKey != NULL) {
             new SkinKeyItem(bezelItem, hwKey,
-                form->skinImg[MainForm::pressed].copy(hwKey->getRegion()),
+                form->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
                 form->getHoverType());
         }
     }

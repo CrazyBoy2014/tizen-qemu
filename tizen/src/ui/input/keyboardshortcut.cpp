@@ -45,15 +45,15 @@ KeyboardShortcut::KeyboardShortcut(QWidget *parent) : QWidget(parent)
 
     hide();
 
-    registerHwKeyShortcuts(win->uiInfo->getMainForm()->keyList);
+    registerHwKeyShortcuts(win->uiInfo->getMainForm()->getKeyList());
 }
 
-QMap<HardwareKey *, QShortcut *> KeyboardShortcut::getHwKeyShortcutMap()
+QMap<HardwareKey *, QShortcut *> &KeyboardShortcut::getHwKeyShortcutMap()
 {
     return hwKeyShortcutMap;
 }
 
-void KeyboardShortcut::registerHwKeyShortcuts(QList<HardwareKey *> list)
+void KeyboardShortcut::registerHwKeyShortcuts(QList<HardwareKey *> &list)
 {
     for (int index = 0; index < list.count(); index++) {
         HardwareKey *hwKey = list.at(index);
@@ -70,7 +70,7 @@ void KeyboardShortcut::registerHwKeyShortcuts(QList<HardwareKey *> list)
     qDebug() << hwKeyShortcutMap.count() << "shortcuts have been registered";
 }
 
-void KeyboardShortcut::cancelHwKeyShortcuts(QList<HardwareKey *> list)
+void KeyboardShortcut::cancelHwKeyShortcuts(QList<HardwareKey *> &list)
 {
     for (int index = 0; index < list.count(); index++) {
         delete hwKeyShortcutMap.value(list.at(index));

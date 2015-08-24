@@ -45,9 +45,9 @@ public:
     KeyboardShortcut(QWidget *parent = 0);
     ~KeyboardShortcut();
 
-    void registerHwKeyShortcuts(QList<HardwareKey *> list);
-    void cancelHwKeyShortcuts(QList<HardwareKey *> list);
-    QMap<HardwareKey *, QShortcut *> getHwKeyShortcutMap();
+    void registerHwKeyShortcuts(QList<HardwareKey *> &list);
+    void cancelHwKeyShortcuts(QList<HardwareKey *> &list);
+    QMap<HardwareKey *, QShortcut *> &getHwKeyShortcutMap();
 
 public slots:
     void slotHwKeyShortcut(int keycode);

@@ -55,11 +55,11 @@ DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, Q
 void DockingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
-    bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
+    bezelItem = new SkinBezelItem(conForm->skinImg[LayoutForm::normal]);
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    keyList = conForm->keyList;
+    QList<HardwareKey *> &keyList = conForm->getKeyList();
 
     if (conForm->isGeneralPurpose() == false) {
         HardwareKey *hwKey = NULL;
@@ -67,7 +67,7 @@ void DockingConView::createItems(ControllerForm *conForm)
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
                 new SkinKeyItem(bezelItem, hwKey,
-                    conForm->conImg[ControllerForm::pressed].copy(hwKey->getRegion()),
+                    conForm->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
                     conForm->getHoverType());
             }
         }
@@ -187,11 +187,6 @@ void DockingConView::setConViewStatus(conViewStatus status)
 int DockingConView::getConViewStatus()
 {
     return conViewStat;
-}
-
-QList<HardwareKey *> DockingConView::getKeyList()
-{
-    return keyList;
 }
 
 DockingConView::~DockingConView()

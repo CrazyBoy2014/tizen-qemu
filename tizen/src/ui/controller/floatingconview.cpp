@@ -56,11 +56,11 @@ FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene,
 void FloatingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
-    bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
+    bezelItem = new SkinBezelItem(conForm->skinImg[LayoutForm::normal]);
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    keyList = conForm->keyList;
+    QList<HardwareKey *> &keyList = conForm->getKeyList();
 
     if (conForm->isGeneralPurpose() == false) {
         HardwareKey *hwKey = NULL;
@@ -68,7 +68,7 @@ void FloatingConView::createItems(ControllerForm *conForm)
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
                 new SkinKeyItem(bezelItem, hwKey,
-                    conForm->conImg[ControllerForm::pressed].copy(hwKey->getRegion()),
+                    conForm->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
                     conForm->getHoverType());
             }
         }
@@ -234,11 +234,6 @@ void FloatingConView::focusInEvent(QFocusEvent *event)
     const FloatingController *con = parent;
     MainWindow *win = ((MainWindow *)con->parent());
     win->activateWindow();
-}
-
-QList<HardwareKey *> FloatingConView::getKeyList()
-{
-    return keyList;
 }
 
 FloatingConView::~FloatingConView()

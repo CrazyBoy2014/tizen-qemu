@@ -45,7 +45,6 @@ class DockingConView : public QGraphicsView
 public:
     DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
     ~DockingConView();
-    QList<HardwareKey *> getKeyList();
 
     enum conViewStatus {
         CONVIEW_PRESSED,
@@ -74,7 +73,6 @@ private:
     DockingController *parent;
     SkinBezelItem *bezelItem;
     QRubberBand *rubberBand;
-    QList<HardwareKey *> keyList;
 
     conViewStatus conViewStat;
 };

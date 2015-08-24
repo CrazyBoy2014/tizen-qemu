@@ -33,7 +33,6 @@
 #include <QWidget>
 
 #include "layoutform.h"
-#include "hardwarekey.h"
 
 class ControllerForm : public LayoutForm
 {
@@ -43,14 +42,7 @@ public:
     ControllerForm(const QString &name);
     ~ControllerForm();
 
-    QImage conImg[2];
-    QList<HardwareKey *> keyList;
     QRect centerRect;
-
-    enum ConImgType {
-        normal = 0,
-        pressed = 1
-    };
 };
 
 #endif // CONTROLLERFORM_H
