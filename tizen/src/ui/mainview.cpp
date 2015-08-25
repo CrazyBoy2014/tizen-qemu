@@ -38,8 +38,8 @@ MainView::MainView(QGraphicsScene *scene, QWidget *parent) :
     SkinView(parent, scene)
 {
     this->win = ((MainWindow *)parent);
-    this->kbdHelper = new KeyboardHelper(this);
     this->grabWinPos = QPoint(-1, -1);
+    this->kbdHelper = new KeyboardHelper(this);
 
     updateLayout();
 }
@@ -47,7 +47,7 @@ MainView::MainView(QGraphicsScene *scene, QWidget *parent) :
 void MainView::createItems(MainForm *form)
 {
     /* bezel */
-    SkinBezelItem *bezelItem = createBezelItem(form);
+    bezelItem = createBezelItem(NULL, form);
     scene()->addItem(bezelItem);
 
     /* HW keys */
@@ -57,11 +57,16 @@ void MainView::createItems(MainForm *form)
     for (int i = 0; i < keyList.count(); i++) {
         hwKey = keyList.at(i);
         if (hwKey != NULL) {
-            new SkinKeyItem(bezelItem, hwKey,
-                form->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
-                form->getHoverType());
+            createKeyItem(bezelItem, form, hwKey);
         }
     }
+}
+
+/* override */
+QRegion MainView::getKeyWinRegion(
+    QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
+{
+    return win->uiInfo->getMainKeyRegion(base, keyRect, type);
 }
 
 KeyboardHelper *MainView::getKbdHelper()
@@ -114,31 +119,46 @@ void MainView::resizeEvent(QResizeEvent *event)
 /* override */
 void MainView::mousePressEvent(QMouseEvent *event)
 {
+    SkinView::mousePressEvent(event);
+
+    if (bezelItem->isHWKeyHandling() == true) {
+        /* do nothing */
+        return;
+    }
+
     if (event->button() == Qt::LeftButton) {
         grabWindow(event->globalPos());
     }
-
-    SkinView::mousePressEvent(event);
 }
 
 /* override */
 void MainView::mouseReleaseEvent(QMouseEvent *event)
 {
+    SkinView::mouseReleaseEvent(event);
+
+    if (bezelItem->isHWKeyHandling() == true) {
+        /* do nothing */
+        return;
+    }
+
     if (event->button() == Qt::LeftButton) {
         releaseWindow();
     }
-
-    SkinView::mouseReleaseEvent(event);
 }
 
 /* override */
 void MainView::mouseMoveEvent(QMouseEvent *event)
 {
+    SkinView::mouseMoveEvent(event);
+
+    if (bezelItem->isHWKeyHandling() == true) {
+        /* do nothing */
+        return;
+    }
+
     if (isGrabWindow() == true) {
         win->move(grabWinPos + (event->globalPos() - grabPos));
     }
-
-    SkinView::mouseMoveEvent(event);
 }
 
 /* override */

@@ -76,7 +76,12 @@ MainForm *UIInformation::getMainForm()
         index = uiState.mainFormIndex = 0;
     }
 
-    return mainFormList.at(index);
+    MainForm *mainForm = mainFormList.at(index);
+    if (mainForm == NULL) {
+        qFatal(MSG_INVALID_MAIN_FORM);
+    }
+
+    return mainForm;
 }
 
 DisplayType *UIInformation::getMainFormDisplayType()
@@ -100,12 +105,8 @@ ControllerForm *UIInformation::getConForm()
 /* size */
 QSize UIInformation::getMainSize()
 {
-    MainForm *mainForm = getMainForm();
-    if (mainForm == NULL) {
-        qFatal(MSG_INVALID_MAIN_FORM);
-    }
-
-    return mainForm->skinImg[LayoutForm::normal].size() * uiState.getScaleFactor();
+    return getMainForm()->
+        skinImg[LayoutForm::normal].size() * uiState.getScaleFactor();
 }
 
 QSize UIInformation::getConSize()
@@ -136,13 +137,7 @@ QSize UIInformation::getUiSize()
 /* region */
 QRegion UIInformation::getMainRegion()
 {
-    MainForm *mainForm = getMainForm();
-    if (mainForm == NULL) {
-        qWarning("main form is null");
-        return QRegion(0, 0, 0, 0);
-    }
-
-    QImage *mainImage = &(mainForm->skinImg[LayoutForm::normal]);
+    QImage *mainImage = &(getMainForm()->skinImg[LayoutForm::normal]);
     QImage regionImage = mainImage->scaled(
         mainImage->width() * uiState.getScaleFactor(),
         mainImage->height() * uiState.getScaleFactor()).createAlphaMask();
@@ -186,6 +181,58 @@ QRegion UIInformation::getUiRegion()
     }
 
     return uiRegion;
+}
+
+QRegion UIInformation::getMainKeyRegion(
+    QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
+{
+    QRegion baseRegion = base->mask().subtracted(QRect(
+        keyRect.topLeft() * uiState.getScaleFactor(),
+        keyRect.size() * uiState.getScaleFactor()));
+
+    QImage keyImage = getMainForm()->skinImg[type].copy(keyRect);
+    QImage regionImage = keyImage.scaled(
+        keyImage.width() * uiState.getScaleFactor(),
+        keyImage.height() * uiState.getScaleFactor()).createAlphaMask();
+
+    QRegion keyRegion(QBitmap::fromImage(regionImage));
+    keyRegion.translate(keyRect.topLeft() * uiState.getScaleFactor());
+
+    return baseRegion.united(keyRegion);
+}
+
+QRegion UIInformation::getConKeyRegion(
+    QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
+{
+    if (getConForm() == NULL) {
+        qWarning("controller form is null");
+        return QRegion();
+    }
+
+    QRegion baseRegion;
+    QRegion keyRegion;
+
+    if (uiState.conState.dockingCon != NULL) {
+        /* docking controller */
+        const int shiftW = getMainSize().width();
+
+        baseRegion = getUiRegion().subtracted(QRect(
+            keyRect.x() + shiftW, keyRect.y(),
+            keyRect.width(), keyRect.height()));
+
+        QImage keyImage = getConForm()->skinImg[type].copy(keyRect);
+        keyRegion = QRegion(QBitmap::fromImage(keyImage.createAlphaMask()));
+        keyRegion.translate(keyRect.left() + shiftW, keyRect.top());
+    } else {
+        baseRegion = base->mask().subtracted(QRect(
+            keyRect.x(), keyRect.y(), keyRect.width(), keyRect.height()));
+
+        QImage keyImage = getConForm()->skinImg[type].copy(keyRect);
+        keyRegion = QRegion(QBitmap::fromImage(keyImage.createAlphaMask()));
+        keyRegion.translate(keyRect.left(), keyRect.top());
+    }
+
+    return baseRegion.united(keyRegion);
 }
 
 UIInformation::~UIInformation()

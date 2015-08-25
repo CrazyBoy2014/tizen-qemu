@@ -63,7 +63,7 @@ bool HardwareKey::hasLongPressKeycode()
     return (keycodeType->getLongPressKeycode() > 0);
 }
 
-QRect HardwareKey::getRegion()
+QRect &HardwareKey::getRect()
 {
     return region;
 }

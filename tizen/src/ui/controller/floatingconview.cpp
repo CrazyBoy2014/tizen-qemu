@@ -50,7 +50,7 @@ FloatingConView::FloatingConView(QWidget *parent,
 void FloatingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
-    bezelItem = createBezelItem(conForm);
+    bezelItem = createBezelItem(NULL, conForm);
     scene()->addItem(bezelItem);
 
     /* HW keys */
@@ -61,9 +61,7 @@ void FloatingConView::createItems(ControllerForm *conForm)
         for (int i = 0; i < keyList.count(); i++) {
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
-                new SkinKeyItem(bezelItem, hwKey,
-                    conForm->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
-                    conForm->getHoverType());
+                createKeyItem(bezelItem, conForm, hwKey);
             }
         }
     } else {
@@ -76,6 +74,15 @@ void FloatingConView::createItems(ControllerForm *conForm)
     }
 }
 
+/* override */
+QRegion FloatingConView::getKeyWinRegion(
+    QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
+{
+    return ((MainWindow *)parent->parentWidget())->
+        uiInfo->getConKeyRegion(base, keyRect, type);
+}
+
+/* override */
 void FloatingConView::resizeEvent(QResizeEvent *event)
 {
     /* do nothing */
@@ -140,6 +147,7 @@ int FloatingConView::isDockable(QWidget *object, QWidget *subject)
     return -1;
 }
 
+/* override */
 void FloatingConView::mousePressEvent(QMouseEvent *event)
 {
     SkinView::mousePressEvent(event);
@@ -155,6 +163,7 @@ void FloatingConView::mousePressEvent(QMouseEvent *event)
     }
 }
 
+/* override */
 void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
 {
     SkinView::mouseReleaseEvent(event);
@@ -182,6 +191,7 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
     }
 }
 
+/* override */
 void FloatingConView::mouseMoveEvent(QMouseEvent *event)
 {
     SkinView::mouseMoveEvent(event);
