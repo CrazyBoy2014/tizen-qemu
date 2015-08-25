@@ -2343,7 +2343,7 @@ if test "$qt" != "no"; then
         if $pkg_config --exists "$qtpackage >= $qtversion"; then
             qt_cflags=`$pkg_config --cflags $qtpackage`
             qt_libs=`$pkg_config --libs $qtpackage`
-
+            qt_libs="$qt_libs $x11_libs"
             if test "$mingw32" = "no" ; then
                 libs_softmmu="$qt_libs $libs_softmmu"
             else
