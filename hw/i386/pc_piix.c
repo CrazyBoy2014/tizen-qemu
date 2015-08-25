@@ -304,6 +304,15 @@ static void pc_init1(MachineState *machine)
     }
 }
 
+#ifdef CONFIG_MARU
+void maru_pc_init(MachineState *machine);
+
+void maru_pc_init(MachineState *machine)
+{
+    pc_init1(machine);
+}
+#endif
+
 static void pc_compat_2_3(MachineState *machine)
 {
     PCMachineState *pcms = PC_MACHINE(machine);
@@ -339,15 +348,6 @@ static void pc_compat_2_2(MachineState *machine)
     x86_cpu_compat_set_features("Broadwell", FEAT_1_ECX, 0, CPUID_EXT_RDRAND);
     machine->suppress_vmdesc = true;
 }
-
-#ifdef CONFIG_MARU
-void maru_pc_init(MachineState *machine);
-
-void maru_pc_init(MachineState *machine)
-{
-    pc_init1(machine);
-}
-#endif
 
 static void pc_compat_2_1(MachineState *machine)
 {
