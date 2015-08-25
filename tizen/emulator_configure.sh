@@ -113,7 +113,7 @@ exec ./configure \
  --extra-cflags=-Wno-error=redundant-decls \
  --extra-ldflags=-Wl,--large-address-aware \
  --extra-ldflags=-Wl,--export-all-symbols \
- --audio-drv-list=winwave \
+ --audio-drv-list=dsound \
  --enable-hax \
  $CONFIGURE_APPEND \
 ;;
