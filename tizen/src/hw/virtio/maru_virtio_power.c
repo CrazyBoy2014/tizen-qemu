@@ -237,8 +237,8 @@ static void virtio_power_reset(VirtIODevice *vdev)
     TRACE("virtio_power_reset.\n");
 }
 
-static uint32_t virtio_power_get_features(VirtIODevice *vdev,
-                                            uint32_t request_feature)
+static uint64_t virtio_power_get_features(VirtIODevice *vdev,
+        uint64_t request_feature, Error **errp)
 {
     TRACE("virtio_power_get_features.\n");
     return 0;

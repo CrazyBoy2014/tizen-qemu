@@ -691,7 +691,8 @@ static void virtio_sensor_realize(DeviceState *dev, Error **errp)
 
     if (vsensor == NULL) {
         LOG_SEVERE("failed to initialize sensor device\n");
-        error_set(errp, QERR_DEVICE_INIT_FAILED, SENSOR_DEVICE_NAME);
+        //error_set(errp, QERR_DEVICE_INIT_FAILED, SENSOR_DEVICE_NAME);
+        error_setg(errp, "Failed to initialize sensor device\n");
         return;
     }
 
@@ -738,8 +739,8 @@ static void virtio_sensor_reset(VirtIODevice *vdev)
     LOG_TRACE("virtio_sensor_reset.\n");
 }
 
-static uint32_t virtio_sensor_get_features(VirtIODevice *vdev,
-                                            uint32_t request_feature)
+static uint64_t virtio_sensor_get_features(VirtIODevice *vdev,
+        uint64_t request_feature, Error **errp)
 {
     LOG_TRACE("virtio_sensor_get_features.\n");
     return 0;

@@ -182,8 +182,8 @@ void maru_virtio_hwkey_notify(void)
     }
 }
 
-static uint32_t virtio_hwkey_get_features(
-    VirtIODevice *vdev, uint32_t request_features)
+static uint64_t virtio_hwkey_get_features(
+        VirtIODevice *vdev, uint64_t request_features, Error **errp)
 {
     return request_features;
 }

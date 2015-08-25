@@ -180,8 +180,8 @@ void maru_virtio_tablet_notify(void)
     }
 }
 
-static uint32_t virtio_tablet_get_features(
-    VirtIODevice *vdev, uint32_t request_features)
+static uint64_t virtio_tablet_get_features(
+        VirtIODevice *vdev, uint64_t request_features, Error **errp)
 {
     return request_features;
 }

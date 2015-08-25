@@ -112,7 +112,8 @@ static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
     virtio_notify(&vesm->vdev, vesm->vq);
 }
 
-static uint32_t virtio_esm_get_features(VirtIODevice *vdev, uint32_t feature)
+static uint64_t virtio_esm_get_features(VirtIODevice *vdev,
+        uint64_t feature, Error **Errp)
 {
     TRACE("virtio_esm_get_features.\n");
     return feature;

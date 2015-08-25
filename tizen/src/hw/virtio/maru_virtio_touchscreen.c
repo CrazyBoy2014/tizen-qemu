@@ -289,8 +289,8 @@ static void virtio_touchscreen_set_config(
     /* do nothing */
 }
 
-static uint32_t virtio_touchscreen_get_features(
-    VirtIODevice *vdev, uint32_t request_features)
+static uint64_t virtio_touchscreen_get_features(
+        VirtIODevice *vdev, uint64_t request_features, Error **errp)
 {
     /* do nothing */
 

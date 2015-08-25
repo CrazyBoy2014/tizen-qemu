@@ -145,8 +145,8 @@ static void virtio_rotary_bh(void *opaque)
     LOG_TRACE("[%s] LEAVE\n", __func__);
 }
 
-static uint32_t virtio_rotary_get_features(VirtIODevice *vdev,
-                                           uint32_t request_features)
+static uint64_t virtio_rotary_get_features(VirtIODevice *vdev,
+        uint64_t request_features, Error **errp)
 {
     return request_features;
 }
