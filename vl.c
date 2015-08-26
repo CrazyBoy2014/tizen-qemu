@@ -4677,6 +4677,7 @@ int main(int argc, char **argv, char **envp)
 
     qdev_machine_init();
 
+    current_machine->ram_size = ram_size;
     current_machine->maxram_size = maxram_size;
     current_machine->ram_slots = ram_slots;
     current_machine->boot_order = boot_order;
