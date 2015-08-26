@@ -127,7 +127,8 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
  --enable-werror \
  --cc=clang \
  --cxx=clang \
- --extra-cflags=-mmacosx-version-min=10.4 \
+ --extra-cflags=-mmacosx-version-min=10.7 \
+ --extra-cflags=-Wno-error=deprecated-declarations \
  --extra-ldflags=-lstdc++ \
  --audio-drv-list=coreaudio \
  --enable-hax \
