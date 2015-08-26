@@ -72,7 +72,7 @@ static int hax_prepare_emulation(CPUArchState *env)
 {
     /* Flush all emulation states */
     tlb_flush(ENV_GET_CPU(env), 1);
-    tb_flush(env);
+    tb_flush(ENV_GET_CPU(env));
     /* Sync the vcpu state from hax kernel module */
     hax_vcpu_sync_state(env, 0);
     return 0;
@@ -411,12 +411,12 @@ static void hax_log_global_stop(struct MemoryListener *listener)
 }
 
 static void hax_log_start(MemoryListener *listener,
-                           MemoryRegionSection *section)
+                           MemoryRegionSection *section, int old, int new)
 {
 }
 
 static void hax_log_stop(MemoryListener *listener,
-                          MemoryRegionSection *section)
+                          MemoryRegionSection *section, int old, int new)
 {
 }
 

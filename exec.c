@@ -1523,7 +1523,7 @@ static ram_addr_t ram_block_add(RAMBlock *new_block, Error **errp)
      */
     if (hax_enabled()) {
         int ret = hax_populate_ram((uint64_t)(uintptr_t)new_block->host,
-                                new_block->length);
+                                new_block->max_length);
         if (ret < 0) {
             fprintf(stderr, "HAX failed to populate ram\n");
             exit(-1);
