@@ -18,7 +18,7 @@ QT5_MSGBOX_TARGET = qt5_msgbox$(EXESUF)
 
 $(QT5_MSGBOX_TARGET): qt5_msgbox.cpp
 ifdef CONFIG_WIN32
-	$(shell windres qt5_msgbox.rc -O coff -o qt5_msgbox.res)
+	$(shell $(WINDRES) qt5_msgbox.rc -O coff -o qt5_msgbox.res)
 	$(CXX) -o $(QT5_MSGBOX_OBJS) qt5_msgbox.res $< $(QT5_MSGBOX_CFLAGS) $(QT5_MSGBOX_LDFLAGS)
 else
 	$(CXX) -o $(QT5_MSGBOX_OBJS) $< $(QT5_MSGBOX_CFLAGS) $(QT5_MSGBOX_LDFLAGS)
