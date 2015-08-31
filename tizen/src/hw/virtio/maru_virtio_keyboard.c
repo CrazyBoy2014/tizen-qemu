@@ -330,7 +330,7 @@ static void virtio_keyboard_bh(void *opaque)
 static void virtio_keyboard_device_realize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    VirtIOKeyboard *vkbd = VIRTIO_KEYBOARD(vdev);
+    VirtIOKeyboard *vkbd = VIRTIO_MARU_KEYBOARD(vdev);
 
     INFO("initialize virtio-keyboard device\n");
 
@@ -339,7 +339,7 @@ static void virtio_keyboard_device_realize(DeviceState *dev, Error **errp)
         return;
     }
 
-    virtio_init(vdev, TYPE_VIRTIO_KEYBOARD, VIRTIO_ID_KEYBOARD, 0);
+    virtio_init(vdev, TYPE_VIRTIO_MARU_KEYBOARD, VIRTIO_ID_MARU_KEYBOARD, 0);
 
     memset(&vkbd->kbdqueue, 0x00, sizeof(vkbd->kbdqueue));
     vkbd->extension_key = 0;
@@ -381,7 +381,7 @@ static void virtio_keyboard_device_unrealize(DeviceState *dev, Error **errp)
 static void virtio_keyboard_device_reset(VirtIODevice *vdev)
 {
     VirtIOKeyboard *vkbd = curr->vkbd;
-    vkbd = VIRTIO_KEYBOARD(vdev);
+    vkbd = VIRTIO_MARU_KEYBOARD(vdev);
 
     INFO("reset keyboard device\n");
     vkbd->kbdqueue.rptr = 0;
@@ -398,7 +398,7 @@ static void virtio_keyboard_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_keyboard_info = {
-    .name = TYPE_VIRTIO_KEYBOARD,
+    .name = TYPE_VIRTIO_MARU_KEYBOARD,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOKeyboard),
     .class_init = virtio_keyboard_class_init,

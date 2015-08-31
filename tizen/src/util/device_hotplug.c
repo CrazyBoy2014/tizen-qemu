@@ -38,7 +38,7 @@
 #include "hds.h"
 #include "ecs/ecs_sdcard.h"
 
-#define HOST_KEYBOARD_DRIVER        "virtio-keyboard-pci"
+#define HOST_KEYBOARD_DRIVER        "virtio-maru-keyboard-pci"
 #define HOST_KEYBOARD_DEFAULT_ID    "HOSTKBD0"
 
 #define FS_MOUNT_TAG                "fileshare"

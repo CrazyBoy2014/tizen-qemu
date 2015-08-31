@@ -69,11 +69,11 @@ struct VirtIOTouchscreenPCI {
 };
 
 /*
- * virtio-keyboard-pci: This extends VirtioPCIProxy.
+ * virtio-maru-keyboard-pci: This extends VirtioPCIProxy.
  */
-#define TYPE_VIRTIO_KEYBOARD_PCI "virtio-keyboard-pci"
-#define VIRTIO_KEYBOARD_PCI(obj) \
-        OBJECT_CHECK(VirtIOKeyboardPCI, (obj), TYPE_VIRTIO_KEYBOARD_PCI)
+#define TYPE_VIRTIO_MARU_KEYBOARD_PCI "virtio-maru-keyboard-pci"
+#define VIRTIO_MARU_KEYBOARD_PCI(obj) \
+        OBJECT_CHECK(VirtIOKeyboardPCI, (obj), TYPE_VIRTIO_MARU_KEYBOARD_PCI)
 
 struct VirtIOKeyboardPCI {
     VirtIOPCIProxy parent_obj;
@@ -115,11 +115,11 @@ struct VirtIOHWKeyPCI {
 };
 
 /*
- * virtio-tablet-pci: This extends VirtioPCIProxy.
+ * virtio-maru-tablet-pci: This extends VirtioPCIProxy.
  */
-#define TYPE_VIRTIO_TABLET_PCI "virtio-tablet-pci"
-#define VIRTIO_TABLET_PCI(obj) \
-        OBJECT_CHECK(VirtIOTabletPCI, (obj), TYPE_VIRTIO_TABLET_PCI)
+#define TYPE_VIRTIO_MARU_TABLET_PCI "virtio-maru-tablet-pci"
+#define VIRTIO_MARU_TABLET_PCI(obj) \
+        OBJECT_CHECK(VirtIOTabletPCI, (obj), TYPE_VIRTIO_MARU_TABLET_PCI)
 struct VirtIOTabletPCI {
     VirtIOPCIProxy parent_obj;
     VirtIOTablet vdev;
@@ -242,11 +242,11 @@ static TypeInfo virtio_touchscreen_pci_info = {
     .class_init    = virtio_touchscreen_pci_class_init,
 };
 
-/* virtio-keyboard-pci */
+/* virtio-maru-keyboard-pci */
 
 static void virtio_keyboard_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    VirtIOKeyboardPCI *dev = VIRTIO_KEYBOARD_PCI(vpci_dev);
+    VirtIOKeyboardPCI *dev = VIRTIO_MARU_KEYBOARD_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
 
     qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
@@ -260,20 +260,20 @@ static void virtio_keyboard_pci_class_init(ObjectClass *klass, void *data)
 
     k->realize = virtio_keyboard_pci_realize;
     pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_KEYBOARD;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_KEYBOARD;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
 }
 
 static void virtio_keyboard_pci_instance_init(Object *obj)
 {
-    VirtIOKeyboardPCI *dev = VIRTIO_KEYBOARD_PCI(obj);
+    VirtIOKeyboardPCI *dev = VIRTIO_MARU_KEYBOARD_PCI(obj);
     virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_KEYBOARD);
+                                TYPE_VIRTIO_MARU_KEYBOARD);
 }
 
 static TypeInfo virtio_keyboard_pci_info = {
-    .name          = TYPE_VIRTIO_KEYBOARD_PCI,
+    .name          = TYPE_VIRTIO_MARU_KEYBOARD_PCI,
     .parent        = TYPE_VIRTIO_PCI,
     .instance_size = sizeof(VirtIOKeyboardPCI),
     .instance_init = virtio_keyboard_pci_instance_init,
@@ -356,11 +356,11 @@ static TypeInfo virtio_hwkey_pci_info = {
     .class_init    = virtio_hwkey_pci_class_init,
 };
 
-/* virtio-tablet-pci */
+/* virtio-maru-tablet-pci */
 
 static void virtio_tablet_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    VirtIOTabletPCI *dev = VIRTIO_TABLET_PCI(vpci_dev);
+    VirtIOTabletPCI *dev = VIRTIO_MARU_TABLET_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
 
     qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
@@ -374,20 +374,20 @@ static void virtio_tablet_pci_class_init(ObjectClass *klass, void *data)
 
     k->realize = virtio_tablet_pci_realize;
     pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_TABLET;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_TABLET;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
 }
 
 static void virtio_tablet_pci_instance_init(Object *obj)
 {
-    VirtIOTabletPCI *dev = VIRTIO_TABLET_PCI(obj);
+    VirtIOTabletPCI *dev = VIRTIO_MARU_TABLET_PCI(obj);
     virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_TABLET);
+                                TYPE_VIRTIO_MARU_TABLET);
 }
 
 static TypeInfo virtio_tablet_pci_info = {
-    .name          = TYPE_VIRTIO_TABLET_PCI,
+    .name          = TYPE_VIRTIO_MARU_TABLET_PCI,
     .parent        = TYPE_VIRTIO_PCI,
     .instance_size = sizeof(VirtIOTabletPCI),
     .instance_init = virtio_tablet_pci_instance_init,

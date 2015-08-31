@@ -195,14 +195,14 @@ static void virtio_tablet_device_realize(DeviceState *dev, Error **errp)
 {
     INFO("initialize the tablet device\n");
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    vtk = VIRTIO_TABLET(dev);
+    vtk = VIRTIO_MARU_TABLET(dev);
 
     if (vdev == NULL) {
         ERR("failed to initialize the tablet device\n");
         return;
     }
 
-    virtio_init(vdev, TYPE_VIRTIO_TABLET, VIRTIO_ID_TABLET, 0);
+    virtio_init(vdev, TYPE_VIRTIO_MARU_TABLET, VIRTIO_ID_MARU_TABLET, 0);
 
     vtk->vq = virtio_add_queue(vdev, MAX_BUF_COUNT, maru_virtio_tablet_handle);
 
@@ -250,7 +250,7 @@ static void virtio_tablet_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_tablet_info = {
-    .name = TYPE_VIRTIO_TABLET,
+    .name = TYPE_VIRTIO_MARU_TABLET,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOTablet),
     .class_init = virtio_tablet_class_init,

@@ -32,9 +32,9 @@
 #include "ui/console.h"
 #include "hw/virtio/virtio.h"
 
-#define TYPE_VIRTIO_TABLET "virtio-tablet-device"
-#define VIRTIO_TABLET(obj) \
-        OBJECT_CHECK(VirtIOTablet, (obj), TYPE_VIRTIO_TABLET)
+#define TYPE_VIRTIO_MARU_TABLET "virtio-maru-tablet-device"
+#define VIRTIO_MARU_TABLET(obj) \
+        OBJECT_CHECK(VirtIOTablet, (obj), TYPE_VIRTIO_MARU_TABLET)
 
 typedef struct VirtIOTablet
 {
