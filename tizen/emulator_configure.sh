@@ -123,6 +123,7 @@ CONFIGURE_APPEND="
  --cc=gcc
  --audio-drv-list=winwave
  --enable-hax
+ --enable-virtfs
  --disable-vnc
  --enable-sdl
  --enable-java-ui
@@ -139,6 +140,7 @@ CONFIGURE_APPEND="
  --audio-drv-list=coreaudio
  --enable-shm
  --enable-hax
+ --enable-virtfs
  --disable-vnc
  --disable-cocoa
  --disable-sdl
