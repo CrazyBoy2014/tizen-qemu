@@ -69,7 +69,7 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     loadGuideImg();
 
     MainWindow *win = (MainWindow *)widget->parentWidget();
-    win->getSkinView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
+    win->getMainView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
 
     updateGeometry();
 

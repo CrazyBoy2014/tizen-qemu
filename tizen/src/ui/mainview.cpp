@@ -1,0 +1,169 @@
+/*
+ * Qt UI
+ *
+ * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * GiWoong Kim <giwoong.kim@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho1206.park@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#include <QtWidgets>
+
+#include "mainview.h"
+#include "mainwindow.h"
+#include "skinkeyitem.h"
+
+MainView::MainView(QGraphicsScene *scene, QWidget *parent) :
+    SkinView(parent, scene)
+{
+    this->win = ((MainWindow *)parent);
+    this->kbdHelper = new KeyboardHelper(this);
+    this->grabWinPos = QPoint(-1, -1);
+
+    updateLayout();
+}
+
+void MainView::createItems(MainForm *form)
+{
+    /* bezel */
+    SkinBezelItem *bezelItem = createBezelItem(form);
+    scene()->addItem(bezelItem);
+
+    /* HW keys */
+    QList<HardwareKey *> &keyList = form->getKeyList();
+
+    HardwareKey *hwKey = NULL;
+    for (int i = 0; i < keyList.count(); i++) {
+        hwKey = keyList.at(i);
+        if (hwKey != NULL) {
+            new SkinKeyItem(bezelItem, hwKey,
+                form->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
+                form->getHoverType());
+        }
+    }
+}
+
+KeyboardHelper *MainView::getKbdHelper()
+{
+    return kbdHelper;
+}
+
+bool MainView::isGrabWindow()
+{
+    return (grabPos != QPoint(-1, -1));
+}
+
+void MainView::grabWindow(QPoint globalPos)
+{
+    grabWinPos = parentWidget()->pos();
+    grabPos = globalPos;
+}
+
+void MainView::releaseWindow()
+{
+    grabPos = QPoint(-1, -1);
+}
+
+void MainView::updateLayout()
+{
+    qDebug("update skin view layout");
+
+    scene()->clear();
+
+    /* resizing */
+    resize(win->uiInfo->getUiSize());
+    scene()->setSceneRect(0, 0, size().width(), size().height());
+
+    createItems(win->uiInfo->getMainForm());
+}
+
+/* override */
+void MainView::resizeEvent(QResizeEvent *event)
+{
+    qDebug() << "resize skin view :" << size();
+
+    /* scaling */
+    const qreal sx = win->getUIState()->getScaleFactor();
+    const qreal sy = win->getUIState()->getScaleFactor();
+    setTransform(QTransform(sx, 0, 0, 0, sy, 0, 0, 0, 1));
+
+    SkinView::resizeEvent(event);
+}
+
+/* override */
+void MainView::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        grabWindow(event->globalPos());
+    }
+
+    SkinView::mousePressEvent(event);
+}
+
+/* override */
+void MainView::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        releaseWindow();
+    }
+
+    SkinView::mouseReleaseEvent(event);
+}
+
+/* override */
+void MainView::mouseMoveEvent(QMouseEvent *event)
+{
+    if (isGrabWindow() == true) {
+        win->move(grabWinPos + (event->globalPos() - grabPos));
+    }
+
+    SkinView::mouseMoveEvent(event);
+}
+
+/* override */
+void MainView::focusOutEvent(QFocusEvent *event)
+{
+    kbdHelper->autoKeyRelease();
+}
+
+/* override */
+void MainView::keyPressEvent(QKeyEvent *event)
+{
+    kbdHelper->keyPressed(event);
+}
+
+/* override */
+void MainView::keyReleaseEvent(QKeyEvent *event)
+{
+    kbdHelper->keyReleased(event);
+}
+
+MainView::~MainView()
+{
+    qDebug("destroy main view");
+
+    if (kbdHelper != NULL) {
+        delete kbdHelper;
+    }
+}

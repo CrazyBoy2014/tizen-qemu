@@ -34,20 +34,14 @@
 
 #define DOCKABLE_AREA_WIDTH 30
 
-FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent)
-    : QGraphicsView(scene, parent)
+FloatingConView::FloatingConView(QWidget *parent,
+    ControllerForm *conForm, QGraphicsScene *scene) : SkinView(parent, scene)
 {
     this->parent = (FloatingController *)parent;
 
     setStyleSheet("background: transparent");
-    setStyleSheet("border-style: none");
-
-    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
     conPos = QPoint(-1, -1);
-    grabPos = QPoint(-1, -1);
     rubberBand = new QRubberBand(QRubberBand::Rectangle, NULL);
 
     createItems(conForm);
@@ -56,11 +50,11 @@ FloatingConView::FloatingConView(ControllerForm *conForm, QGraphicsScene *scene,
 void FloatingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
-    bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
+    bezelItem = createBezelItem(conForm);
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    keyList = conForm->keyList;
+    QList<HardwareKey *> &keyList = conForm->getKeyList();
 
     if (conForm->isGeneralPurpose() == false) {
         HardwareKey *hwKey = NULL;
@@ -68,7 +62,7 @@ void FloatingConView::createItems(ControllerForm *conForm)
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
                 new SkinKeyItem(bezelItem, hwKey,
-                    conForm->conImg[ControllerForm::pressed].copy(hwKey->getRegion()),
+                    conForm->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
                     conForm->getHoverType());
             }
         }
@@ -86,7 +80,7 @@ void FloatingConView::resizeEvent(QResizeEvent *event)
 {
     /* do nothing */
 
-    QGraphicsView::resizeEvent(event);
+    SkinView::resizeEvent(event);
 }
 
 int FloatingConView::isDockable(QWidget *object, QWidget *subject)
@@ -148,7 +142,7 @@ int FloatingConView::isDockable(QWidget *object, QWidget *subject)
 
 void FloatingConView::mousePressEvent(QMouseEvent *event)
 {
-    QGraphicsView::mousePressEvent(event);
+    SkinView::mousePressEvent(event);
 
     if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
@@ -163,7 +157,7 @@ void FloatingConView::mousePressEvent(QMouseEvent *event)
 
 void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
 {
-    QGraphicsView::mouseReleaseEvent(event);
+    SkinView::mouseReleaseEvent(event);
 
     if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
@@ -190,7 +184,7 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
 
 void FloatingConView::mouseMoveEvent(QMouseEvent *event)
 {
-    QGraphicsView::mouseMoveEvent(event);
+    SkinView::mouseMoveEvent(event);
 
     if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
@@ -228,9 +222,12 @@ void FloatingConView::mouseMoveEvent(QMouseEvent *event)
     }
 }
 
-QList<HardwareKey *> FloatingConView::getKeyList()
+/* override */
+void FloatingConView::focusInEvent(QFocusEvent *event)
 {
-    return keyList;
+    const FloatingController *con = parent;
+    MainWindow *win = ((MainWindow *)con->parent());
+    win->activateWindow();
 }
 
 FloatingConView::~FloatingConView()

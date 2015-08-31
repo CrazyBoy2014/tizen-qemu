@@ -53,6 +53,11 @@ bool LayoutForm::isGeneralPurpose()
     return generalPurpose;
 }
 
+QList<HardwareKey *> &LayoutForm::getKeyList()
+{
+    return keyList;
+}
+
 void LayoutForm::setHoverType(HoverType *hover)
 {
     hoverType = hover;
@@ -65,6 +70,11 @@ HoverType *LayoutForm::getHoverType()
 
 LayoutForm::~LayoutForm()
 {
+    for (int i = 0; i < keyList.count(); i++) {
+        delete keyList.at(i);
+    }
+    keyList.clear();
+
     if (hoverType != NULL) {
         delete hoverType;
     }

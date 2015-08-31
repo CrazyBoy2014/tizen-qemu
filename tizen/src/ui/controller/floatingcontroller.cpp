@@ -49,9 +49,14 @@ FloatingController::FloatingController(ControllerForm *conForm,
     QGraphicsScene *conScene = new QGraphicsScene(this);
     conScene->setBackgroundBrush(Qt::black);
 
-    conView = new FloatingConView(conForm, conScene, this);
+    conView = new FloatingConView(this, conForm, conScene);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
     layout->addWidget(conView);
+}
+
+ControllerForm *FloatingController::getConForm()
+{
+    return conForm;
 }
 
 FloatingConView *FloatingController::getConView()
@@ -66,7 +71,7 @@ void FloatingController::showEvent(QShowEvent *event)
         menu->setChecked(true);
     }
 
-    QImage *baseImage = &(conForm->conImg[ControllerForm::normal]);
+    QImage *baseImage = &(conForm->skinImg[LayoutForm::normal]);
     if (baseImage->isNull() == true) {
         qWarning("invalid image for region");
     } else {

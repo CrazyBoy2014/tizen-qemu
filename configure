@@ -342,9 +342,9 @@ vhdx=""
 quorum=""
 numa=""
 # for TIZEN-maru
+maru="no"
 winver="0x501"
 java_ui="no"
-maru="no"
 shm="no"
 libav=""
 libpng="no"
@@ -1492,8 +1492,8 @@ Advanced options (experts only):
   --disable-vigs           disable VIGS device
 
 TIZEN-maru options:
-  --winver=WINVER          set WINVER
   --enable-maru            enable maru board
+  --winver=WINVER          set WINVER
   --enable-java-ui         enable java UI
   --enable-shm             enable shared memory for framebuffer
   --enable-libav           enable libav library
@@ -4699,11 +4699,12 @@ echo "YaGL stats        $yagl_stats"
 echo "VIGS support      $vigs"
 
 # for TIZEN-maru
+if test "$maru" = "yes"; then
 echo "TIZEN-maru options:"
 echo "maru enabled               $maru"
-if test "$mingw32" = "yes"; then
+    if test "$mingw32" = "yes"; then
 echo "WINVER                     $winver"
-fi
+    fi
 echo "Java UI enabled            $java_ui"
 echo "shared framebuffer enabled $shm"
 echo "libav support              $libav"
@@ -4712,6 +4713,7 @@ echo "DXVA2 support              $dxva2"
 echo "vaapi support              $vaapi"
 echo "libtizenusb support        $libtizenusb"
 echo "extension path             $extension_path"
+fi
 #
 
 if test "$sdl_too_old" = "yes"; then
@@ -5817,43 +5819,44 @@ fi
 # for TIZEN-maru
 if test "$maru" = "yes" ; then
   echo "CONFIG_MARU=y" >> $config_host_mak
-fi
+
 # java ui is deprecated
-if test "$java_ui" = "yes" ; then
-  if test "$shm" = "yes" || test "$sdl" = "yes" ; then
-    echo "CONFIG_JAVA_UI=y" >> $config_host_mak
-  else
-    error_exit "Java UI is only available with SDL or SHM"
-  fi
-fi
-if test "$shm" = "yes" ; then
   if test "$java_ui" = "yes" ; then
-    echo "CONFIG_USE_SHM=y" >> $config_host_mak
-  else
-    error_exit "SHM is only available whith Java UI"
+    if test "$shm" = "yes" || test "$sdl" = "yes" ; then
+      echo "CONFIG_JAVA_UI=y" >> $config_host_mak
+    else
+      error_exit "Java UI is only available with SDL or SHM"
+    fi
   fi
-fi
-if test "$libav" = "yes" ; then
-  echo "CONFIG_LIBAV=y" >> $config_host_mak
-  echo "LIBAV_CFLAGS=$libav_cflags" >> $config_host_mak
-  echo "LIBAV_LIBS=$libav_libs" >> $config_host_mak
-fi
-if test "$libpng" = "yes" ; then
-  echo "CONFIG_PNG=y" >> $config_host_mak
-  echo "LIBPNG_CFLAGS=$libpng_cflags" >> $config_host_mak
-fi
-if test "$dxva2" = "yes" ; then
-  echo "CONFIG_DXVA2=y" >> $config_host_mak
-fi
-if test "$vaapi" = "yes" ; then
-  echo "CONFIG_VAAPI=y" >> $config_host_mak
-  echo "LIBVA_CFLAGS=$libva_cflags $libva_x11_cflags" >> $config_host_mak
-fi
-if test "$libtizenusb" = "yes" ; then
-  echo "CONFIG_TIZENUSB=y" >> $config_host_mak
-fi
-if [ ! -z "$extension_path" ] ; then
-  echo "CONFIG_EXTENSION_PATH=$extension_path" >> $config_host_mak
+  if test "$shm" = "yes" ; then
+    if test "$java_ui" = "yes" ; then
+      echo "CONFIG_USE_SHM=y" >> $config_host_mak
+    else
+      error_exit "SHM is only available with Java UI"
+    fi
+  fi
+  if test "$libav" = "yes" ; then
+    echo "CONFIG_LIBAV=y" >> $config_host_mak
+    echo "LIBAV_CFLAGS=$libav_cflags" >> $config_host_mak
+    echo "LIBAV_LIBS=$libav_libs" >> $config_host_mak
+  fi
+  if test "$libpng" = "yes" ; then
+    echo "CONFIG_PNG=y" >> $config_host_mak
+    echo "LIBPNG_CFLAGS=$libpng_cflags" >> $config_host_mak
+  fi
+  if test "$dxva2" = "yes" ; then
+    echo "CONFIG_DXVA2=y" >> $config_host_mak
+  fi
+  if test "$vaapi" = "yes" ; then
+    echo "CONFIG_VAAPI=y" >> $config_host_mak
+    echo "LIBVA_CFLAGS=$libva_cflags $libva_x11_cflags" >> $config_host_mak
+  fi
+  if test "$libtizenusb" = "yes" ; then
+    echo "CONFIG_TIZENUSB=y" >> $config_host_mak
+  fi
+  if [ ! -z "$extension_path" ] ; then
+    echo "CONFIG_EXTENSION_PATH=$extension_path" >> $config_host_mak
+  fi
 fi
 
 

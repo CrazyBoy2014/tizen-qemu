@@ -33,27 +33,26 @@
 #include <QRubberBand>
 
 #include "skinview.h"
-#include "skinbezelitem.h"
 #include "layout/controllerform.h"
 
 class FloatingController;
 
-class FloatingConView : public QGraphicsView
+class FloatingConView : public SkinView
 {
 public:
-    FloatingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
+    FloatingConView(QWidget *parent,
+        ControllerForm *conForm, QGraphicsScene *scene);
     ~FloatingConView();
-    QList<HardwareKey *> getKeyList();
 
 protected:
     void resizeEvent(QResizeEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
+    void focusInEvent(QFocusEvent *event);
 
     int isDockable(QWidget *object, QWidget *subject);
 
-    QPoint grabPos;
     QPoint conPos;
 
 private:
@@ -62,7 +61,6 @@ private:
     FloatingController *parent;
     SkinBezelItem *bezelItem;
     QRubberBand *rubberBand;
-    QList<HardwareKey *> keyList;
 };
 
 #endif // FLOATINGCONVIEW_H

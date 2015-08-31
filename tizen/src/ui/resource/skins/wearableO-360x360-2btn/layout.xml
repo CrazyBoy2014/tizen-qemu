@@ -122,7 +122,6 @@
                 <separator/>
                 <aboutItem name="About"/>
                 <forceCloseItem name="Force Close">
-                    <shortcut>Ctrl+F4</shortcut>
                 </forceCloseItem>
             </menuList>
         </advancedItem>
@@ -134,7 +133,7 @@
         </controlPanelItem>
         <separator/>
         <closeItem name="Close">
-            <shortcut>F4</shortcut>
+            <shortcut>Ctrl+F4</shortcut>
         </closeItem>
     </menuList>
 

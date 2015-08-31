@@ -112,6 +112,25 @@ static void vigs_winsys_sw_surface_draw_pixels(struct winsys_surface *sfc,
     vigs_sfc->parent->base.is_dirty = true;
 }
 
+static void vigs_winsys_sw_surface_draw_pixels_scaled(struct winsys_surface *sfc,
+                                                      uint8_t *pixels,
+                                                      uint32_t width,
+                                                      uint32_t height)
+{
+    struct vigs_winsys_sw_surface *vigs_sfc = (struct vigs_winsys_sw_surface*)sfc;
+
+    if (!vigs_sfc->parent) {
+        return;
+    }
+
+    vigs_sfc->parent->base.draw_pixels_scaled(&vigs_sfc->parent->base,
+                                              pixels,
+                                              width,
+                                              height);
+
+    vigs_sfc->parent->base.is_dirty = true;
+}
+
 static void vigs_winsys_sw_surface_destroy(struct vigs_ref *ref)
 {
     struct vigs_winsys_sw_surface *vigs_sfc =
@@ -137,6 +156,7 @@ static struct vigs_winsys_sw_surface
     ws_sfc->base.release = &vigs_winsys_sw_surface_release;
     ws_sfc->base.set_dirty = &vigs_winsys_sw_surface_set_dirty;
     ws_sfc->base.draw_pixels = &vigs_winsys_sw_surface_draw_pixels;
+    ws_sfc->base.draw_pixels_scaled = &vigs_winsys_sw_surface_draw_pixels_scaled;
     ws_sfc->parent = parent;
 
     vigs_ref_init(&ws_sfc->ref, &vigs_winsys_sw_surface_destroy);
@@ -206,6 +226,14 @@ static void vigs_sw_surface_draw_pixels(struct vigs_surface *sfc,
             dest += sfc->stride;
         }
     }
+}
+
+static void vigs_sw_surface_draw_pixels_scaled(struct vigs_surface *sfc,
+                                               uint8_t *pixels,
+                                               uint32_t width,
+                                               uint32_t height)
+{
+    /* TODO: implement */
 }
 
 static void vigs_sw_surface_copy(struct vigs_surface *dst,
@@ -369,6 +397,7 @@ static struct vigs_surface *vigs_sw_backend_create_surface(struct vigs_backend *
 
     sw_sfc->base.read_pixels = &vigs_sw_surface_read_pixels;
     sw_sfc->base.draw_pixels = &vigs_sw_surface_draw_pixels;
+    sw_sfc->base.draw_pixels_scaled = &vigs_sw_surface_draw_pixels_scaled;
     sw_sfc->base.copy = &vigs_sw_surface_copy;
     sw_sfc->base.solid_fill = &vigs_sw_surface_solid_fill;
     sw_sfc->base.ga_copy = &vigs_sw_surface_ga_copy;

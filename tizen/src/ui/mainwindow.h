@@ -7,6 +7,7 @@
  * Hyunjin Lee <hyunjin816.lee@samsung.com>
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
  * Sangho Park <sangho1206.park@samsung.com>
  * Stanislav Vorobiov
  *
@@ -37,7 +38,7 @@
 #include <QGLContext>
 
 #include "menu/contextmenu.h"
-#include "skinview.h"
+#include "mainview.h"
 #include "displaybase.h"
 #include "displayswapper.h"
 #include "rotaryview.h"
@@ -56,7 +57,7 @@ public:
 
     UIState *getUIState(void);
     const QMatrix &getDisplayMatrix();
-    SkinView *getSkinView();
+    MainView *getMainView();
     ContextMenu *getPopupMenu();
     DisplayBase *getDisplay();
     KeyboardShortcut *getKeyboardShortcut();
@@ -97,8 +98,8 @@ private:
 
     /* windowing */
     QMatrix dpyMatrix;
-    QGraphicsScene *skinScene;
-    SkinView *skinView;
+    QGraphicsScene *mainScene;
+    MainView *mainView;
     DisplayBase *display;
     RotaryView *rotary;
 

@@ -7,6 +7,7 @@
  * Hyunjin Lee <hyunjin816.lee@samsung.com>
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
  * Sangho Park <sangho1206.park@samsung.com>
  * Stanislav Vorobiov
  *
@@ -52,7 +53,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 {
     /* initialize */
     this->uiInfo = uiInfo;
-    this->skinView = NULL;
+    this->mainView = NULL;
     this->popupMenu = NULL;
 
     this->display = NULL;
@@ -71,12 +72,12 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     setMinimumSize(0, 0);
 
     /* scene */
-    skinScene = new QGraphicsScene(this);
-    skinScene->setBackgroundBrush(Qt::black);
+    mainScene = new QGraphicsScene(this);
+    mainScene->setBackgroundBrush(Qt::black);
 
     /* view */
-    skinView = new SkinView(skinScene, this);
-    skinView->updateLayout();
+    mainView = new MainView(mainScene, this);
+    mainView->updateLayout();
 
     /* rotary */
     MainForm *form = NULL;
@@ -99,7 +100,6 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     /* set HW Key shortcut */
     keyboardShortcut = new KeyboardShortcut(this);
-    keyboardShortcut->setKeyboardShortcutHwKey();
 
     /* popup menu */
     popupMenu = new ContextMenu(this);
@@ -214,9 +214,9 @@ const QMatrix &MainWindow::getDisplayMatrix()
     return dpyMatrix;
 }
 
-SkinView *MainWindow::getSkinView()
+MainView *MainWindow::getMainView()
 {
-    return skinView;
+    return mainView;
 }
 
 ContextMenu *MainWindow::getPopupMenu()
@@ -267,12 +267,13 @@ void MainWindow::openController(int index, int dockPos)
         return;
     }
 
+    getUIState()->conState.conFormIndex = index;
+
     QAction *action = NULL;
     if (popupMenu != NULL && popupMenu->getControllerMapper() != NULL) {
         action = (QAction *)popupMenu->getControllerMapper()->mapping(index);
+        qDebug() << "open controller:" << action->text();
     }
-
-    getUIState()->conState.conFormIndex = index;
 
     /* create */
     if (dockPos == -1) {
@@ -292,6 +293,9 @@ void MainWindow::openController(int index, int dockPos)
         getUIState()->conState.dockingCon->getConView()->resize(conViewSize);
 #endif
     }
+
+    /* register controller's HW key shortcuts */
+    keyboardShortcut->registerHwKeyShortcuts(conForm->getKeyList());
 
     /* update layout */
     resize(uiInfo->getUiSize());
@@ -315,9 +319,6 @@ void MainWindow::openController(int index, int dockPos)
      * So, we need an additional updating for display. */
     display->update();
 
-    /* set controller shortcut */
-    keyboardShortcut->setKeyboardShortcutController();
-
 #ifdef CONFIG_LINUX
     popupMenu->slotTopMost(getUIState()->isOnTop());
 #endif
@@ -328,6 +329,9 @@ void MainWindow::closeController()
     if (getDockingCon() != NULL) {
         qDebug("close docking controller");
 
+        /* cancel controller's HW key shortcuts */
+        keyboardShortcut->cancelHwKeyShortcuts(
+            getDockingCon()->getConForm()->getKeyList());
         getDockingCon()->close();
 
         getUIState()->conState.dockingCon = NULL;
@@ -339,6 +343,10 @@ void MainWindow::closeController()
         qDebug("close floating controller");
 
         getUIState()->conState.recentlyFloatPos = getFloatingCon()->pos();
+
+        /* cancel controller's HW key shortcuts */
+        keyboardShortcut->cancelHwKeyShortcuts(
+            getFloatingCon()->getConForm()->getKeyList());
         getFloatingCon()->close();
 
         getUIState()->conState.floatingCon = NULL;
@@ -347,9 +355,6 @@ void MainWindow::closeController()
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
      * So, we need an additional updating for display. */
     display->update();
-
-    /* remove controller shortcut */
-    keyboardShortcut->removeControllerShortcut();
 }
 
 /* override */
@@ -399,10 +404,16 @@ void MainWindow::updateDisplayMatrix()
 
 void MainWindow::switchForm(int index)
 {
-    qDebug("window switch : %d", index);
+    qDebug("window switch: %d", index);
+
+    /* cancel HW key shortcuts */
+    keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
 
     /* layout switching */
     getUIState()->mainFormIndex = index;
+
+    /* register new HW key shortcuts */
+    keyboardShortcut->registerHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
 
     updateDisplayMatrix();
 
@@ -412,7 +423,7 @@ void MainWindow::switchForm(int index)
 
     resize(uiInfo->getUiSize());
 
-    skinView->updateLayout();
+    mainView->updateLayout();
 
     if (rotary != NULL) {
         rotary->updateLayout();
@@ -427,7 +438,7 @@ void MainWindow::switchForm(int index)
 
 void MainWindow::scaleForm(int scale)
 {
-    qDebug("window scale : %d", scale);
+    qDebug("window scale: %d", scale);
 
     /* scale changing */
     getUIState()->mainFormScale = scale;
@@ -440,7 +451,7 @@ void MainWindow::scaleForm(int scale)
 
     resize(uiInfo->getUiSize());
 
-    skinView->updateLayout();
+    mainView->updateLayout();
 
     if (rotary != NULL) {
         rotary->updateLayout();
@@ -527,13 +538,15 @@ MainWindow::~MainWindow()
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     int result = QMessageBox::question(this, EMULATOR_TITLE,
-        MSG_CLOSE_POPUP, QMessageBox::Yes | QMessageBox::Default, QMessageBox::No);
+        MSG_FORCE_CLOSE_POPUP, QMessageBox::Yes, QMessageBox::No | QMessageBox::Default);
 
     if (result == QMessageBox::Yes) {
         /* force close */
+        qDebug() << "exit!";
         qemu_system_graceful_shutdown_request(TIMEOUT_FOR_SHUTDOWN);
         event->accept();
     } else {
+        qDebug() << "cancel";
         event->ignore();
     }
 }

@@ -95,6 +95,23 @@ void check_vm_lock_os(void)
     }
 }
 
+static void remove_vm_lock_os(void)
+{
+    if (g_pBuf != NULL) {
+        UnmapViewOfFile(g_pBuf);
+    }
+    if (g_hMapFile != NULL) {
+        CloseHandle(g_hMapFile);
+    }
+}
+
+static void notify_remove_lock(Notifier *notifier, void *data)
+{
+    remove_vm_lock_os();
+}
+
+static Notifier remove_lock = { .notify = notify_remove_lock };
+
 void make_vm_lock_os(void)
 {
     char *port_in_use;
@@ -128,18 +145,9 @@ void make_vm_lock_os(void)
     CopyMemory((PVOID)g_pBuf, shared_memory, strlen(shared_memory));
     free(port_in_use);
     free(shared_memory);
-}
 
-void remove_vm_lock_os(void)
-{
-    if (g_pBuf != NULL) {
-        UnmapViewOfFile(g_pBuf);
-    }
-    if (g_hMapFile != NULL) {
-        CloseHandle(g_hMapFile);
-    }
+    emulator_add_exit_notifier(&remove_lock);
 }
-
 
 void set_bin_path_os(char const *const exec_argv)
 {

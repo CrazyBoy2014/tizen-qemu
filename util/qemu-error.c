@@ -43,9 +43,14 @@ void error_vprintf(const char *fmt, va_list ap)
     if (cur_mon && !monitor_cur_is_qmp()) {
         monitor_vprintf(cur_mon, fmt, ap);
     } else {
-        vfprintf(stderr, fmt, ap);
 #ifdef CONFIG_MARU
+        va_list ap_copy;
+        va_copy(ap_copy, ap);
+        vfprintf(stderr, fmt, ap_copy);
+        va_end(ap_copy);
         report_to_clients(fmt, ap);
+#else
+        vfprintf(stderr, fmt, ap);
 #endif
     }
 }

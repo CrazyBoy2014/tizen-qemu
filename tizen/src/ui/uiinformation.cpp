@@ -73,7 +73,7 @@ MainForm *UIInformation::getMainForm()
     if (index > (mainFormList.count() - 1) || index < 0) {
         qWarning("invalid form found");
 
-        uiState.mainFormIndex = 0;
+        index = uiState.mainFormIndex = 0;
     }
 
     return mainFormList.at(index);
@@ -91,7 +91,7 @@ ControllerForm *UIInformation::getConForm()
     if (index > (conFormList.count() - 1) || index < 0) {
         qWarning("invalid form found");
 
-        uiState.conState.conFormIndex = 0;
+        return NULL;
     }
 
     return conFormList.at(index);
@@ -105,7 +105,7 @@ QSize UIInformation::getMainSize()
         qFatal(MSG_INVALID_MAIN_FORM);
     }
 
-    return mainForm->skinImg[MainForm::normal].size() * uiState.getScaleFactor();
+    return mainForm->skinImg[LayoutForm::normal].size() * uiState.getScaleFactor();
 }
 
 QSize UIInformation::getConSize()
@@ -116,7 +116,7 @@ QSize UIInformation::getConSize()
         return QSize(0, 0);
     }
 
-    return conForm->conImg[ControllerForm::normal].size();
+    return conForm->skinImg[LayoutForm::normal].size();
 }
 
 QSize UIInformation::getUiSize()
@@ -142,7 +142,7 @@ QRegion UIInformation::getMainRegion()
         return QRegion(0, 0, 0, 0);
     }
 
-    QImage *mainImage = &(mainForm->skinImg[MainForm::normal]);
+    QImage *mainImage = &(mainForm->skinImg[LayoutForm::normal]);
     QImage regionImage = mainImage->scaled(
         mainImage->width() * uiState.getScaleFactor(),
         mainImage->height() * uiState.getScaleFactor()).createAlphaMask();
@@ -158,7 +158,7 @@ QRegion UIInformation::getConRegion()
         return QRegion(0, 0, 0, 0);
     }
 
-    QImage *conImage = &(conForm->conImg[ControllerForm::normal]);
+    QImage *conImage = &(conForm->skinImg[LayoutForm::normal]);
 
     return QRegion(QBitmap::fromImage(conImage->createAlphaMask()));
 }

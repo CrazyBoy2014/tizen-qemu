@@ -33,8 +33,9 @@
 #ifndef __EMUL_STATE_H__
 #define __EMUL_STATE_H__
 
-#include "display/maru_finger.h"
 #include "config-host.h"
+
+#include "display/maru_finger.h"
 #include "hw/maru_device_ids.h"
 
 #define MAX_ADDR_LEN    256

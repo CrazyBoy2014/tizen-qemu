@@ -108,8 +108,6 @@ static void construct_main_window(bool skin_enabled,
 
 static void emulator_notify_exit(Notifier *notifier, void *data)
 {
-    remove_vm_lock_os();
-
     int i;
     for (i = 0; i < _qemu_argc; ++i) {
         g_free(_qemu_argv[i]);
@@ -236,14 +234,27 @@ static void print_options_info(void)
 
 const char *prepare_maru(const char * const kernel_cmdline)
 {
-    emulator_add_exit_notifier(&emulator_exit);
+    // FIXME: we needs modified kernel commandline now.
+    // So we need independent kernel to use QEMU linux bootloader.
+    // TODO: we should remove kernel commandline dependencies.
+    const char *kernel_filename =
+        qemu_opt_get(qemu_get_machine_opts(), "kernel");
+    if (!kernel_filename) {
+        error_report("Independent kernel must be specified!");
+        exit(1);
+    }
+
     print_system_info();
+
+    init_emul_state();
 
     // We should call socket_init() here since this function called
     // before calling socket_init() in "vl.c".
     // It is safe to call socket_init() multiple times.
     socket_init();
     init_vm_base_port();
+    // try to lock ASAP
+    make_vm_lock_os();
 
     // Assemble new kernel cmdline
     maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
@@ -257,7 +268,6 @@ const char *prepare_maru(const char * const kernel_cmdline)
 
 void prepare_maru_after_device_init(void)
 {
-    make_vm_lock_os();
     init_device_hotplug();
     start_ecs();
     init_sdb(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
@@ -370,10 +380,10 @@ static int emulator_main(int argc, char *argv[], char **envp)
         }
     }
 
+    emulator_add_exit_notifier(&emulator_exit);
+
     LOG_INFO("Start emulator...\n");
     print_options_info();
-
-    init_emul_state();
 
     LOG_INFO("qemu main start...\n");
     qemu_main(_qemu_argc, _qemu_argv, envp);

@@ -749,9 +749,9 @@ int initial_resolution_height = -1;
 #ifdef CONFIG_JAVA_UI
 static void set_resolution_legacy(void)
 {
-    char *resolution = get_variable("resolution");
+    char *resolution = get_variable("display_resolution");
     if (!resolution) {
-        error_report("variable [resolution] is required.");
+        error_report("variable [display_resolution] is required.");
         exit(1);
     }
     char **splitted = g_strsplit(resolution, "x", 2);
