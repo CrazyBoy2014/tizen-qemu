@@ -25,32 +25,32 @@ prepare()
         exit 1
     fi
 
-    PATH=$PATH:$ROOTDIR/Qt_5.3.1/bin
+    PATH=$PATH:$ROOTDIR/bin
     export PATH
 
-    export PKG_CONFIG_PATH=$ROOTDIR/glib2/lib/pkgconfig:$ROOTDIR/curl/lib/pkgconfig:$ROOTDIR/libffi/lib/pkgconfig:$ROOTDIR/libidn/lib/pkgconfig:$ROOTDIR/libxml2/lib/pkgconfig:$ROOTDIR/ncurses/lib/pkgconfig:$ROOTDIR/openssl/lib/pkgconfig:$ROOTDIR/pixman/lib/pkgconfig:$ROOTDIR/zlib/lib/pkgconfig:$ROOTDIR/libav/lib/pkgconfig:$ROOTDIR/libpng/lib/pkgconfig:$ROOTDIR/x264/lib/pkgconfig:$ROOTDIR/Qt_5.3.1/lib/pkgconfig:$PKG_CONFIG_PATH
+    export PKG_CONFIG_PATH=$ROOTDIR/libav/lib/pkgconfig:$ROOTDIR/lib/pkgconfig:$PKG_CONFIG_PATH
 
-    BUILD_CFLAGS="--extra-cflags=-I$ROOTDIR/libiconv/include "
-    BUILD_LDFLAGS="--extra-ldflags=-L$ROOTDIR/libiconv/lib "
+    BUILD_CFLAGS="--extra-cflags=-I$ROOTDIR/include "
+    BUILD_LDFLAGS="--extra-ldflags=-L$ROOTDIR/lib "
 }
 
 modify_files(){
-    LIBIDN_PC=$ROOTDIR/libidn/lib/pkgconfig/libidn.pc
-    GLIB_PC=$ROOTDIR/glib2/lib/pkgconfig/glib-2.0.pc
-    PIXMAN_PC=$ROOTDIR/pixman/lib/pkgconfig/pixman-1.pc
+    LIBIDN_PC=$ROOTDIR/lib/pkgconfig/libidn.pc
+    GLIB_PC=$ROOTDIR/lib/pkgconfig/glib-2.0.pc
+    PIXMAN_PC=$ROOTDIR/lib/pkgconfig/pixman-1.pc
 
     #modify .pc files
     ROOT_TMP=`echo $ROOTDIR | sed 's,/,\\\\\\/,g'`
     sed "s/prefix=\/opt\/local/prefix="$ROOT_TMP"\/libidn/g" $LIBIDN_PC > tmpfile
-    cp -f tmpfile $LIBIDN_PC
+    cp -f tmpfile "$LIBIDN_PC"
     rm -f tmpfile
 
     sed "s/prefix=\/opt\/local/prefix="$ROOT_TMP"\/glib2/g" $GLIB_PC > tmpfile
-    cp -f tmpfile $GLIB_PC
+    cp -f tmpfile "$GLIB_PC"
     rm -f tmpfile
 
     sed "s/prefix=\/opt\/local/prefix="$ROOT_TMP"\/pixman/g" $PIXMAN_PC > tmpfile
-    cp -f tmpfile $PIXMAN_PC
+    cp -f tmpfile "$PIXMAN_PC"
     rm -f tmpfile
 
     #modify Makefile.target
