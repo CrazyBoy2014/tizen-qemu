@@ -56,8 +56,8 @@ QApplication *qt5App = NULL;
 static int argc = 0;
 static char *argv[0];
 
-#define MAX_BLANK_FRAME_CNT 10
-static unsigned int blank_cnt;
+#define MAX_DPY_BLANK_FRAME_CNT 10
+static unsigned int dpy_blank_cnt;
 
 static void *captureRequestListener;
 static void (*captureRequestHandler)(void *);
@@ -365,28 +365,25 @@ void qt5_refresh_internal(void)
 {
     qt5App->processEvents();
 
-    DisplayBase *db = mainwindow->getDisplay();
-    if (db) {
-        if (db->getIsGimgReady()) {
-            if (is_display_off()) {
-                if (db->getGimgState() == false) {
-                    if (blank_cnt > MAX_BLANK_FRAME_CNT) {
-                        db->startGuideImg();
-                        blank_cnt = 0;
-                    } else {
-                        blank_cnt++;
-                    }
+    DisplayBase *display = mainwindow->getDisplay();
+    if (display && display->isOffGuideReady() == true) {
+        if (is_display_off() == true) {
+            /* show guide image for display off */
+            if (display->isOffGuideShown() == false) {
+                if (dpy_blank_cnt > MAX_DPY_BLANK_FRAME_CNT) {
+                    display->showOffGuideImg();
+                    dpy_blank_cnt = 0;
+                } else {
+                    dpy_blank_cnt++;
                 }
-            } else {
-                if (db->getGimgState() == true) {
-                    db->stopGuideImg();
-                }
-
-                blank_cnt = 0;
             }
+        } else {
+            if (display->isOffGuideShown() == true) {
+                display->hideOffGuideImg();
+            }
+
+            dpy_blank_cnt = 0;
         }
-    } else {
-        qDebug() << "Display is not ready.";
     }
 }
 

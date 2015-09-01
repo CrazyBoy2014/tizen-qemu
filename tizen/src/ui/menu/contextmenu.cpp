@@ -634,18 +634,9 @@ void ContextMenu::slotTopMostShortcut()
 
 void ContextMenu::slotSwitch(int index)
 {
-    qDebug("switch : %d", index);
+    qDebug("switch: %d", index);
 
     parent->switchForm(index);
-
-    DisplayBase *db = parent->getDisplay();
-    if (db) {
-        if (db->getGimgState() == true) {
-            db->stopGuideImg();
-        }
-    } else {
-        qDebug() << "Display is not ready.";
-    }
 }
 
 void ContextMenu::slotSwitchShortcutPrev()
@@ -702,18 +693,9 @@ void ContextMenu::slotSwitchShortcutNext()
 
 void ContextMenu::slotScale(int scale)
 {
-    qDebug("scale : %d", scale);
+    qDebug("scale: %d", scale);
 
     parent->scaleForm(scale);
-
-    DisplayBase *db = parent->getDisplay();
-    if (db) {
-        if (db->getGimgState() == true) {
-            db->stopGuideImg();
-        }
-    } else {
-        qDebug() << "Display is not ready.";
-    }
 }
 
 void ContextMenu::slotScaleShortcutPrev()
