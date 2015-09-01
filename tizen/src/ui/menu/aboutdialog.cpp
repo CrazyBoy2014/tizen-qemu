@@ -56,14 +56,18 @@ AboutDialog::AboutDialog(QWidget *parent) :
     }
     upsideLayout->addWidget(imageLabel);
 
+    /* SDK version */
     QString versionFilePath = QDir(QCoreApplication::applicationDirPath() +
         QDir::separator() + SDK_ROOT_PATH + SDK_VERSION_FILE).absolutePath();
     QSettings versionFile(versionFilePath, QSettings::IniFormat);
-    QString version = versionFile.value(SDK_VERSION_FILE_KEY).toString();
-    if (version.isEmpty() == true) {
+    QString sdkVer = versionFile.value(SDK_VERSION_FILE_KEY).toString();
+    if (sdkVer.isEmpty() == true) {
         qWarning() << "failed to load SDK version file from" << versionFilePath;
-        version = "Undefined";
+        sdkVer = GENERIC_TEXT_UNDEFINED;
     }
+
+    /* Package version */
+    QString pkgVer = QString(pkginfo_version).section(':', 1);
 
     /*
     QString SnapshotName = "Undefined";
@@ -85,8 +89,9 @@ AboutDialog::AboutDialog(QWidget *parent) :
     }
     */
 
-    QString aboutText = QString(SDK_OFFICIAL_NAME) + "<p>" +
-        ABOUT_VERSION_TEXT + " : " + version + "<br>" +
+    QString aboutText = "<b>" + QString(EMULATOR_TITLE) + "</b><p>" +
+        ABOUT_SDK_VERSION_TEXT + " : " + sdkVer + "<br>" +
+        ABOUT_PKG_VERSION_TEXT + " : " + pkgVer + "<br>" +
         /* "Snapshot : " + SnapshotName + "<br>" + */
         ABOUT_BUILD_DATE_TEXT + " : " + QString(build_date) + "<p><br>" +
         ABOUT_VISIT_TEXT + " <a href=\"" + SDK_OFFICIAL_URL + "\">" +

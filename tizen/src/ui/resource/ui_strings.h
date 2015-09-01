@@ -60,6 +60,7 @@
 #define GENERIC_TEXT_NONE "None"
 #define GENERIC_TEXT_ENABLED "Enabled"
 #define GENERIC_TEXT_DISABLED "Disabled"
+#define GENERIC_TEXT_UNDEFINED "Undefined"
 
 /* context menu */
 #define MENU_ONTOP_ITEM_TEXT "Always on Top"
@@ -112,7 +113,8 @@
 
 /* about dialog */
 #define ABOUT_TITLE "About Emulator"
-#define ABOUT_VERSION_TEXT "Version"
+#define ABOUT_SDK_VERSION_TEXT "SDK Version"
+#define ABOUT_PKG_VERSION_TEXT "Package Version"
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
 #define ABOUT_VISIT_TEXT "Visit"
 
