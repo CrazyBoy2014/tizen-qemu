@@ -47,6 +47,9 @@ function makesysctl {
 function generate_tap_kext_cmd {
     echo "cp -pR \"${TIZEN_PLATFORM_ETC_PATH}/emulator-ifup.sh\"  /etc/" >> "$TMP_FILE"
     echo "mkdir -p /Library/Extensions" >> $TMP_FILE
+    echo "rm -rf \"${TIZEN_TOOL_ETC_PATH}/tap.kext\"" >> "$TMP_FILE"
+    echo "ditto -x -k \"${TIZEN_TOOL_ETC_PATH}/tap.zip\" \"${TIZEN_TOOL_ETC_PATH}\"" >> "$TMP_FILE"
+    echo "rm -f \"${TIZEN_TOOL_ETC_PATH}/tap.zip\"" >> "$TMP_FILE"
     echo "cp -pR \"${TIZEN_TOOL_ETC_PATH}/tap.kext\" /Library/Extensions" >> "$TMP_FILE"
     echo "chown -R root:wheel /Library/Extensions/tap.kext" >> "$TMP_FILE"
     echo "mkdir -p /Library/LaunchDaemons" >> "$TMP_FILE"
@@ -146,13 +149,6 @@ function prepare {
     echo "#!/bin/sh" > "$TMP_FILE"
     echo "TIZEN_SDK_INSTALL_PATH=$TIZEN_SDK_INSTALL_PATH" >> "$TMP_FILE"
     echo "USER=$USER" >> "$TMP_FILE"
-
-    # extract preserving zip archieve
-    if [ -d "$TAP_KEXT" ] then;
-        rm -rf "$TAP_KEXT"
-    fi
-    ditto -x -k "${TAP_ZIP_FILE}" "${TIZEN_TOOL_ETC_PATH}/"
-    rm -f "${TAP_ZIP_FILE}"
 }
 
 function generate {
