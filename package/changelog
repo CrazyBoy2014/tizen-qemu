@@ -1,3 +1,6 @@
+* 2.2.46
+- wrap path with double quotes
+== Munkyu Im <munkyu.im@samsung.com> 2015-09-02
 * 2.2.45
 - shortcut: modified default close shortcut
 == SungMin Ha <sungmin82.ha@samsung.com> 2015-08-20
