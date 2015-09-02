@@ -4125,10 +4125,10 @@ int main(void) {
     return 0;
 }
 EOF
-if test "$force_werror" != "yes"; then
-  if compile_prog "-Werror" "" ; then
-    pragma_diagnostic_available=yes
-  else
+if compile_prog "-Werror" "" ; then
+  pragma_diagnostic_available=yes
+else
+  if test "$force_werror" != "yes"; then
     werror=no
   fi
 fi
