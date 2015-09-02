@@ -28,11 +28,11 @@
 
 #include <string.h>
 #include <assert.h>
+#include <locale.h>
 #include "qemu/queue.h"
 
 #include "emulator_options.h"
 #include "emul_state.h"
-
 #define LINE_LIMIT 1024
 #define TOKEN_LIMIT 1024
 #define OPTION_LIMIT 256
@@ -227,7 +227,7 @@ bool load_conf(const char * const conf)
     assert(!!conf);
     filename = g_strdup(conf);
 
-    file = fopen(filename, "r");
+    file = fopen(filename, "r,css=UTF-8");
     if (!file) {
         fprintf(stderr,
             "Profile configuration file [%s] is not found.\n", filename);
