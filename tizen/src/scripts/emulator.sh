@@ -8,7 +8,7 @@ EMULATOR_BIN_PATH=$EMULATOR_INSTALLED_PATH/bin
 EMULATOR_TOOL_PATH=$EMULATOR_INSTALLED_PATH/../../../../tools/emulator
 
 # set env variables for linux
-export LD_LIBRARY_PATH=$EMULATOR_BIN_PATH:$EMULATOR_TOOL_PATH/remote/lib:
+export LD_LIBRARY_PATH="$EMULATOR_BIN_PATH":"$EMULATOR_TOOL_PATH/remote/lib":
 elif [ "$(uname | cut -c 1-6)" = "Darwin" ]; then
 # under darwin
 EMULATOR_INSTALLED_PATH=$(cd "$(dirname "$0")"; cd ..; pwd)
