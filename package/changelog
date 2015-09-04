@@ -1,3 +1,6 @@
+* 2.2.62
+- fix sdb launching error on windows
+== Munkyu Im <munkyu.im@samsung.com> 2015-09-04
 * 2.2.61
 - support multibyte string
 == Munkyu Im <munkyu.im@samsung.com> 2015-09-03
