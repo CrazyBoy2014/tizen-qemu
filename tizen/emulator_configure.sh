@@ -76,7 +76,8 @@ if [ -z "$EMUL_TARGET_LIST" ] ; then
   set_target all
 fi
 
-if [ -z ${PKG_CONFIG_PATH} ] ; then	# avoid pkg-config bug on Windows
+# avoid pkg-config bug on Windows
+if [ -z ${PKG_CONFIG_PATH} ] ; then
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
 else
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig:${PKG_CONFIG_PATH}

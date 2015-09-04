@@ -1,19 +1,4 @@
 #!/bin/sh -xe
-# clean
-clean()
-{
-	prepare
-
-	cd $SRCDIR/tizen
-	if test -e "Makefile"
-	then
-		./emulator_configure.sh x86 -e "$BUILD_CFLAGS $BUILD_LDFLAGS"
-		make clean
-	fi
-	rm -rf $SRCDIR/*.zip
-	rm -rf $SRCDIR/*.tar.gz
-}
-
 #prepare
 prepare()
 {
@@ -33,67 +18,28 @@ prepare()
 		exit 1
 	fi
 
-	PURIFIED_ROOTDIR=${MSYS_ROOTDIR}
-	PATH=$PATH:$PURIFIED_ROOTDIR/bin
-	export PATH
-
-	if [ -z ${PKG_CONFIG_PATH} ]
-	then
-		PKG_CONFIG_PATH=$PURIFIED_ROOTDIR/libav/lib/pkgconfig:$PURIFIED_ROOTDIR/lib/pkgconfig
-	else
-		PKG_CONFIG_PATH=$PURIFIED_ROOTDIR/libav/lib/pkgconfig:$PURIFIED_ROOTDIR/lib/pkgconfig:${PKG_CONFIG_PATH}
-	fi
-	export PKG_CONFIG_PATH
-
-	echo $PKG_CONFIG_PATH
-	BUILD_CFLAGS+=--extra-cflags="-I$PURIFIED_ROOTDIR/include "
-	BUILD_LDFLAGS+=--extra-ldflags="-L$PURIFIED_ROOTDIR/lib "
-	echo $PURIFIED_ROOTDIR
+    ROOTDIR=$MSYS_ROOTDIR
 }
+
+# clean
+clean()
+{
+    echo "nothing to do"
+}
+
 
 # build
 build()
 {
-	prepare
-
-	cd $SRCDIR/tizen
-	make all_dibs -j4
-	if [ $? -eq 0 ]
-	then
-		echo "x86 build success"
-	else
-		echo "x86 build failure"
-		exit 1
-	fi
+    . $SRCDIR/package/build.common
+    build_common
 }
 
 # install
 install()
 {
-	prepare
-
-    X86_BIN_DIR=$SRCDIR/package/2.4-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-2.4/common
-	COMMON_BIN_DIR=$SRCDIR/package/2.4-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-2.4/common
-	MOBILE_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-2.4-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.4/mobile/emulator-resources/skins
-	WEARABLE_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-2.4-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.4/wearable/emulator-resources/skins
-	TV_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-2.4-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.4/tv/emulator-resources/skins
-
-	mkdir -p $X86_BIN_DIR
-	mkdir -p $COMMON_BIN_DIR
-	mkdir -p $MOBILE_2_4_SKIN_RESOURCE_DIR
-	mkdir -p $WEARABLE_2_4_SKIN_RESOURCE_DIR
-	mkdir -p $TV_2_4_SKIN_RESOURCE_DIR
-
-	cd $SRCDIR/tizen
-	make install_dibs
-
-	mv x86 $X86_BIN_DIR/emulator
-	mv common $COMMON_BIN_DIR/emulator
-
-	#profile skins
-	mv skins/mobile/* $MOBILE_2_4_SKIN_RESOURCE_DIR
-	mv skins/wearable/* $WEARABLE_2_4_SKIN_RESOURCE_DIR
-	mv skins/tv/* $TV_2_4_SKIN_RESOURCE_DIR
+    . $SRCDIR/package/build.common
+    install_common
 }
 
 [ "$1" = "clean" ] && clean

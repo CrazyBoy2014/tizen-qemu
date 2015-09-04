@@ -1,0 +1,51 @@
+# build_common
+build_common()
+{
+	prepare
+
+	cd ${SRCDIR}/tizen
+
+	PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig:${ROOTDIR}/remote/lib/pkgconfig:${ROOTDIR}/libav/lib/pkgconfig
+	PATH=${PATH}:${ROOTDIR}/bin
+
+	PKG_CONFIG_PATH=${PKG_CONFIG_PATH} ./emulator_configure.sh x86
+
+	make clean
+	# FIXME: PKG_CONFIG_PATH is only for qt5_msg_box
+	PATH=${PATH} PKG_CONFIG_PATH=${PKG_CONFIG_PATH} make all_dibs -j8
+	make install_dibs
+
+	if [ $? -eq 0 ]
+	then
+		echo "x86 build success"
+	else
+		echo "x86 build failure"
+		exit 1
+	fi
+}
+
+# install_common
+install_common()
+{
+	X86_BIN_DIR=$SRCDIR/package/2.4-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-2.4/common
+	COMMON_BIN_DIR=$SRCDIR/package/2.4-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-2.4/common
+	MOBILE_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-2.4-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.4/mobile/emulator-resources/skins
+	WEARABLE_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-2.4-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.4/wearable/emulator-resources/skins
+	TV_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-2.4-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.4/tv/emulator-resources/skins
+
+	cd $SRCDIR/tizen
+
+	mkdir -p $X86_BIN_DIR
+	mkdir -p $COMMON_BIN_DIR
+	mkdir -p $MOBILE_2_4_SKIN_RESOURCE_DIR
+	mkdir -p $WEARABLE_2_4_SKIN_RESOURCE_DIR
+	mkdir -p $TV_2_4_SKIN_RESOURCE_DIR
+
+	mv x86 $X86_BIN_DIR/emulator
+	mv common $COMMON_BIN_DIR/emulator
+
+	#profile skins
+	mv skins/mobile/* $MOBILE_2_4_SKIN_RESOURCE_DIR
+	mv skins/wearable/* $WEARABLE_2_4_SKIN_RESOURCE_DIR
+	mv skins/tv/* $TV_2_4_SKIN_RESOURCE_DIR
+}
