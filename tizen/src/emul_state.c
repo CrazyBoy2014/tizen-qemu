@@ -520,6 +520,12 @@ const char *get_swap_image_file(void)
     return "";
 }
 
+// kernel file
+const char *get_kernel_file(void)
+{
+    return qemu_opt_get(qemu_get_machine_opts(), "kernel");
+}
+
 // http proxy
 static const char *http_proxy_addr = NULL;
 

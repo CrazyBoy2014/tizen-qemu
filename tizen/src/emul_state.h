@@ -183,6 +183,7 @@ char const *get_log_redirect_file(void);
 char const *get_kernel_log_redirect_file(void);
 const char *get_drive_image_file(void);
 const char *get_swap_image_file(void);
+const char *get_kernel_file(void);
 const char *get_http_proxy_addr(void);
 const char *get_vm_name(void);
 const char *get_profile_name(void);

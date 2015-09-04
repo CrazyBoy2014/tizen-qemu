@@ -153,6 +153,12 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
             swap_image_file, swap_image_file);
     }
 
+    QString kernel_file(QString::fromLocal8Bit(get_kernel_file()));
+    if (kernel_file.isEmpty() == false) {
+        insertTableRow(vmInfo, QString(DETAILED_INFO_KERNEL_FILE),
+            kernel_file, kernel_file);
+    }
+
     QString log_redirect_file(QString::fromLocal8Bit(get_log_redirect_file()));
     if (log_redirect_file.isEmpty() == false) {
         insertTableRow(vmInfo, QString(DETAILED_INFO_EMUL_LOG_FILE),
@@ -352,7 +358,8 @@ void DetailedInfoDialog::slotCellOpen(int nRow, int nCol)
         item->text().compare(DETAILED_INFO_EMUL_LOG_FILE) == 0 ||
         item->text().compare(DETAILED_INFO_KERNEL_LOG_FILE) == 0 ||
         item->text().compare(DETAILED_INFO_DRIVE_IMAGE_FILE) == 0 ||
-        item->text().compare(DETAILED_INFO_SWAP_IMAGE_FILE) == 0) {
+        item->text().compare(DETAILED_INFO_SWAP_IMAGE_FILE) == 0 ||
+        item->text().compare(DETAILED_INFO_KERNEL_FILE) == 0) {
         /* get path item */
         item = vmInfoTable->item(nRow, nCol);
 
