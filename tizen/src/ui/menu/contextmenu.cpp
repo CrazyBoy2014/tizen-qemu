@@ -833,17 +833,16 @@ void ContextMenu::slotShell()
 {
     qDebug("SDB shell");
 
-    if (!is_sdb_daemon_initialized()) {
-        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
-        return;
-    }
-
     const QString sdbPath = shellOpener->getSdbPath();
 
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
-        showMsgBox(QMessageBox::Warning,
-            MSG_SDB_NOT_EXIST + sdbFileInfo.absoluteFilePath());
+        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_EXIST + sdbPath);
+        return;
+    }
+
+    if (!is_sdb_daemon_initialized()) {
+        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
         return;
     }
 
@@ -1017,7 +1016,7 @@ QMessageBox *ContextMenu::showMsgBox(
     QMessageBox::StandardButtons buttons,
     QMessageBox::StandardButton defaultButton)
 {
-    qDebug() << text;
+    qWarning() << text;
 
     QMessageBox *msgBox = new QMessageBox(iconType,
         EMULATOR_TITLE, text, buttons, parent);
