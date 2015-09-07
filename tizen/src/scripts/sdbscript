@@ -8,7 +8,7 @@ else
     osascript > /dev/null << END
     tell application "Terminal"
         activate
-        do script "`pwd`/../../sdb -s $TITLE shell"
+        do script "\"`pwd`/../../sdb\" -s $TITLE shell"
         set custom title of first window to "$TITLE"
     end tell
 END
