@@ -1,3 +1,6 @@
+* 2.2.63
+- version up: for spice enable
+== SungMin Ha <sungmin82.ha@samsung.com> 2015-09-07
 * 2.2.62
 - fix sdb launching error on windows
 == Munkyu Im <munkyu.im@samsung.com> 2015-09-04
