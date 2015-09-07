@@ -8,7 +8,7 @@ then
 fi
 
 TIZEN_SDK_INSTALL_PATH=`echo ${INSTALLED_PATH}`
-if [ -z ${TIZEN_SDK_INSTALL_PATH} ]
+if [ -z "${TIZEN_SDK_INSTALL_PATH}" ]
 then
 #   echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
    exit 2;
@@ -43,7 +43,7 @@ if [ "${TSUDO}" != "" ] # since installer v2.27
 then
 	TSUDO_MSG="Enter your password to remove /etc/init.d/tizen-kvm."
 	TMP_PATH="`pwd`/${TMP_FILE}"
-	$TSUDO -m "${TSUDO_MSG}" sh ${TMP_PATH}
+	"$TSUDO" -m "${TSUDO_MSG}" sh "${TMP_PATH}"
 else
 	GKSUDO=`which gksudo`
 	if [ "${GKSUDO}" = "" ]
