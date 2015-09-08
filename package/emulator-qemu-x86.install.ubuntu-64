@@ -1,6 +1,6 @@
 #!/bin/bash -x
 
-TIZEN_KVM_SCRIPT="/etc/init.d/tizen-kvm-multi"
+TIZEN_KVM_SCRIPT=/etc/init.d/tizen-kvm-multi
 if [ -f ${TIZEN_KVM_SCRIPT} ]
 then
 	echo "tizen-kvm-multi does exist. tizen-kvm does not need to be installed."
@@ -8,10 +8,10 @@ then
 fi
 
 TIZEN_SDK_INSTALL_PATH=`echo ${INSTALLED_PATH}`
-if [ -z ${TIZEN_SDK_INSTALL_PATH} ]
+if [ -z "${TIZEN_SDK_INSTALL_PATH}" ]
 then
 #   echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
-   exit 2;
+	exit 2;
 fi
 
 LSB_RELEASE=`which lsb_release`
@@ -31,8 +31,8 @@ echo "Linux Distribution: ${OS_NAME}"
 
 TMP_FILE=init_tizen-kvm.sh
 echo "#!/bin/bash -ex" >> ${TMP_FILE}
-echo "cp ${TIZEN_SDK_INSTALL_PATH}/tools/emulator/etc/tizen-kvm /etc/init.d/" >> ${TMP_FILE}
-echo "cp ${TIZEN_SDK_INSTALL_PATH}/tools/emulator/etc/45-tizen-kvm.rules /lib/udev/rules.d/" >> ${TMP_FILE}
+echo "cp \"${TIZEN_SDK_INSTALL_PATH}/tools/emulator/etc/tizen-kvm\" /etc/init.d/" >> ${TMP_FILE}
+echo "cp \"${TIZEN_SDK_INSTALL_PATH}/tools/emulator/etc/45-tizen-kvm.rules\" /lib/udev/rules.d/" >> ${TMP_FILE}
 echo "/etc/init.d/tizen-kvm start" >> ${TMP_FILE}
 if [ "ubuntu" = "${OS_NAME}" ] ; then
 	echo "update-rc.d tizen-kvm defaults" >> ${TMP_FILE}
@@ -44,7 +44,7 @@ if [ "${TSUDO}" != "" ] # since installer v2.27
 then
 	TSUDO_MSG="Enter your password to enable kvm module if your machine supports hardware virtualization."
 	TMP_PATH="`pwd`/${TMP_FILE}"
-	${TSUDO} -m "${TSUDO_MSG}" sh ${TMP_PATH}
+	"${TSUDO}" -m "${TSUDO_MSG}" sh "${TMP_PATH}"
 else
 	GKSUDO=`which gksudo`
 	if [ "${GKSUDO}" = "" ]
