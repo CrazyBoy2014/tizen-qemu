@@ -1833,7 +1833,7 @@ public class EmulatorSkin {
 					 * + portSdb, "-e", sdbPath, "shell");
 					 */
 				} else { /* Linux */
-					String sdbCmd = sdbPath + " -s" + " emulator-" + portSdb + " shell";
+					String sdbCmd = "\"" + sdbPath + "\"" + " -s" + " emulator-" + portSdb + " shell";
 
 					/* Work Around :
 					 * To close a factory gnome-terminal(first instance) after the SDB session
