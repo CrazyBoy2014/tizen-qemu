@@ -33,9 +33,9 @@ qemu_distclean:
 
 # DIBS classpath for emulator-skin.jar
 ifdef CONFIG_WIN32
-DIBS_SWT_DIR=-Dclasspath.dibs=$(MSYS_ROOTDIR)/swt/4.332
+DIBS_SWT_DIR=-Dclasspath.dibs=$(MSYS_ROOTDIR)/swt_4.3
 else
-DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)/swt/4.332
+DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)/swt_4.3
 endif
 
 # Building check-gl
