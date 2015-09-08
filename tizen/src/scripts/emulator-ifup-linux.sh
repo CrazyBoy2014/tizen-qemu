@@ -5,7 +5,7 @@
 
 if [ "$2" == "" ];then
     NETMASK=""
-elif
+else
     NETMASK=`ifconfig $2 | grep "inet " | awk '{print $4}' | cut -d : -f2`
 fi
 GW=`netstat -rn | grep ^0.0.0.0 | awk '{print $2}'`
@@ -42,7 +42,7 @@ if [ "$NETMASK" == "" ];then
     echo "netmask is NULL"
     echo ifconfig $BR $BASEIPADDR
     ifconfig $BR $BASEIPADDR
-elif
+else
     echo ifconfig $BR $BASEIPADDR netmask $NETMASK
     ifconfig $BR $BASEIPADDR netmask $NETMASK
 fi
