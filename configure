@@ -4330,56 +4330,41 @@ libavresample_version="1.0.1"
 libx264_package="x264"
 
 check_libav() {
-# echo "check $1"
+	yes=0
+	no=1
+	enabled="yes"
+	disabled="no"
+	exists_libav=$no
+	exists_x264=$no
+	if $pkg_config --exists "$libavcodec_package >= $libavcodec_version" ; then
+		if $pkg_config --exists "$libavformat_package >= $libavformat_version" ; then
+			if $pkg_config --exists "$libavutil_package >= $libavutil_version" ; then
+				if $pkg_config --exists "$libavresample_package >= $libavresample_version" ; then
+					exists_libav=$yes
+					if $pkg_config --exists "$libx264_package" ; then
+						exists_x264=$yes
+						libav_cflags=`$pkg_config --cflags $libavcodec_package` #Header files are in same place.
+						libav_libs=`$pkg_config --libs $libavcodec_package $libavformat_package $libavutil_package $libavresample_package $libx264_package`
+					fi
+				fi
+			fi
+		fi
+	fi
 
-if $pkg_config --exists "$1 >= $2" ; then
-	libav_cflags=`$pkg_config --cflags $1`
-	libav_libs=`$pkg_config --libs $1`
-	libs_softmmu="$libav_libs $libs_softmmu"
-	libav="yes"
-else
-	libav="no"
-fi
-
+	if [ "$libav" = "$enabled" ]; then
+		if [ "$exists_libav" -eq "$no" ]; then
+			feature_not_found "$libav_package"
+		elif [ "$exists_x264" -eq "$no" ]; then
+			feature_not_found "$libx264_package"
+		fi
+	elif [ "$exists_libav" -eq "$yes" ] && [ "$exists_x264" -eq "$yes" ]; then
+		libav="$enabled"
+	else
+		libav="$disabled"
+	fi
 }
 
-if test "$libav" = "yes"; then
-	check_libav $libavcodec_package $libavcodec_version
-	if test "$libav" != "yes"; then
-		feature_not_found "libav"
-	fi
-
-	check_libav $libavformat_package $libavformat_version
-	if test "$libav" != "yes"; then
-		feature_not_found "libav"
-	fi
-
-	check_libav $libavutil_package $libavutil_version
-	if test "$libav" != "yes"; then
-		feature_not_found "libav"
-	fi
-
-	check_libav $libavresample_package $libavresample_version
-	if test "$libav" != "yes"; then
-		feature_not_found "libav"
-	fi
-else
-	if test "$libav" != "no"; then
-		check_libav $libavcodec_package $libavcodec_version
-
-		check_libav $libavformat_package $libavformat_version
-
-		check_libav $libavutil_package $libavutil_version
-
-		check_libav $libavresample_package $libavresample_version
-	fi
-fi
-if $pkg_config --exists "$libx264_package" ; then
-	libav_libs="$libav_libs `$pkg_config --libs $libx264_package`"
-	libav="yes"
-else
-	libav="no"
-fi
+check_libav
 
 ##########################################
 # libpng probe
