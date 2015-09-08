@@ -9,7 +9,7 @@ TITLE=$2
 osascript > /dev/null << END
 tell application "Terminal"
 activate
-do script "$1 -s $TITLE shell"
+do script "\"$1\" -s $TITLE shell"
 set custom title of first window to "$TITLE"
 end tell
 END

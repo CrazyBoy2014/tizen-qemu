@@ -2,23 +2,23 @@
 
 if [ "$(uname | cut -c 1-5)" = "Linux" ]; then
 # under linux
-SCRIPT_DIR=$(dirname $(readlink -f "$0"))
+SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
 EMULATOR_INSTALLED_PATH=$(readlink -f "$SCRIPT_DIR/..")
 EMULATOR_BIN_PATH=$EMULATOR_INSTALLED_PATH/bin
 EMULATOR_TOOL_PATH=$EMULATOR_INSTALLED_PATH/../../../../tools/emulator
 
 # set env variables for linux
-export LD_LIBRARY_PATH=$EMULATOR_BIN_PATH:$EMULATOR_TOOL_PATH/remote/lib:
+export LD_LIBRARY_PATH="$EMULATOR_BIN_PATH":"$EMULATOR_TOOL_PATH/remote/lib":
 elif [ "$(uname | cut -c 1-6)" = "Darwin" ]; then
 # under darwin
-EMULATOR_INSTALLED_PATH=$(cd $(dirname "$0"); cd ..; pwd)
+EMULATOR_INSTALLED_PATH=$(cd "$(dirname "$0")"; cd ..; pwd)
 EMULATOR_BIN_PATH=$EMULATOR_INSTALLED_PATH/bin
 
 # set env variables for darwin
 # nothing now...
 elif [ "$(uname | cut -c 1-5)" = "MINGW" ]; then
 # under mingw
-SCRIPT_DIR=$(dirname $(readlink -f "$0"))
+SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
 EMULATOR_INSTALLED_PATH=$(readlink -f "$SCRIPT_DIR/..")
 EMULATOR_BIN_PATH=$EMULATOR_INSTALLED_PATH/bin
 # set env variables for windows
@@ -46,7 +46,7 @@ fi
 
 # run emulator
 if [ "$WITH_GDB" = "yes" ]; then
-	gdb --args $EMULATOR_BIN_PATH/emulator-x86 $@
+	gdb --args "$EMULATOR_BIN_PATH/emulator-x86" "$@"
 else
-	$EMULATOR_BIN_PATH/emulator-x86 $@
+	"$EMULATOR_BIN_PATH/emulator-x86" "$@"
 fi
