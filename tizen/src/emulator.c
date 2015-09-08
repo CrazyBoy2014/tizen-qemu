@@ -253,8 +253,6 @@ const char *prepare_maru(const char * const kernel_cmdline)
     // It is safe to call socket_init() multiple times.
     socket_init();
     init_vm_base_port();
-    // try to lock ASAP
-    make_vm_lock_os();
 
     // Assemble new kernel cmdline
     maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
@@ -268,6 +266,7 @@ const char *prepare_maru(const char * const kernel_cmdline)
 
 void prepare_maru_after_device_init(void)
 {
+    make_vm_lock_os();
     init_device_hotplug();
     start_ecs();
     init_sdb(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
