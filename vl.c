@@ -2189,6 +2189,13 @@ static DisplayType select_display(const char *p)
         fprintf(stderr, "maru_shm is disabled\n");
         exit(1);
 # endif
+    } else if (strstart(p, "maru_remote_spice", &opts)) {
+# ifdef CONFIG_SPICE
+        display = DT_MARU_REMOTE_SPICE;
+# else
+        fprintf(stderr, "maru_remote_spice is disabled\n");
+        exit(1);
+# endif
     } else if (strstart(p, "maru_qt", &opts)) {
 # ifdef CONFIG_QT
         display = DT_MARU_QT_ONSCREEN;
