@@ -30,19 +30,22 @@
 #include <QDebug>
 
 #include "skinkeyitem.h"
+#include "skinview.h"
 
 extern "C" {
 #include "emul_state.h"
 #include "util/ui_operations.h"
 }
 
-SkinKeyItem::SkinKeyItem(SkinBezelItem *parent,
-    HardwareKey *hwKey, QImage pressedImg, HoverType *hover) :
-    QGraphicsRectItem(hwKey->getRegion(), (QGraphicsItem *)parent)
+SkinKeyItem::SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
+    QImage pressedImg, bool reMasking, HoverType *hover) :
+    QGraphicsRectItem(hwKey->getRect(), parent)
 {
-    this->bezelParent = parent;
-    this->pressedImg = pressedImg;
+    this->viewer = (SkinView *)scene()->views().at(0);
+    this->bezelParent = (SkinBezelItem *)parent;
     this->hwKey = hwKey;
+    this->pressedImg = pressedImg;
+    this->reMasking = reMasking;
     this->isPressed = false;
 
     if (hover != NULL) {
@@ -69,19 +72,27 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
     bezelParent->setHWKeyHandling(isPressed = true);
 
+    hoverPen.setColor(Qt::transparent);
+    update();
+
+    if (reMasking == true && viewer != NULL) {
+        /* re-masking for HW key region */
+        qDebug() << "HW key re-masking:" << hwKey->getName();
+
+        QWidget *target = viewer->topLevelWidget();
+        target->setMask(viewer->getKeyWinRegion(
+            target, hwKey->getRect(), LayoutForm::pressed));
+    }
+
     if (hwKey->hasLongPressKeycode() == true) {
         /* long press checking first */
         longPressTimer->start();
         return;
     }
 
-    const int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
-
+    const int keycode = hwKey->getKeycode();
     qDebug() << hwKey->getName() << "key pressed:" << keycode;
     do_hw_key_event(KEY_PRESSED, keycode);
-
-    hoverPen.setColor(Qt::transparent);
-    update();
 }
 
 /* override */
@@ -89,7 +100,16 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
     bezelParent->setHWKeyHandling(isPressed = false);
 
-    int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
+    update();
+
+    if (reMasking == true && viewer != NULL) {
+        /* reset re-masking */
+        QWidget *target = viewer->topLevelWidget();
+        target->setMask(viewer->getKeyWinRegion(
+            target, hwKey->getRect(), LayoutForm::normal));
+    }
+
+    int keycode = hwKey->getKeycode();
 
     if (hwKey->hasLongPressKeycode() == true) {
         if (longPressTimer->remainingTime() <= 0) {
@@ -108,8 +128,6 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 
     qDebug() << hwKey->getName() << "key released:" << keycode;
     do_hw_key_event(KEY_RELEASED, keycode);
-
-    update();
 }
 
 /* override */
@@ -139,7 +157,8 @@ void SkinKeyItem::paint(QPainter *painter,
 
     if (hoverPen.color() != Qt::transparent) {
         painter->setPen(hoverPen);
-        painter->drawRect(rect());
+        painter->drawRect(rect().x(), rect().y(),
+            rect().width() - 1, rect().height() - 1);
     }
 
     if (isPressed == true) {

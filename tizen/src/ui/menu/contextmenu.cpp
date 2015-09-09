@@ -575,8 +575,8 @@ bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
                 return true;
             }
         } else if (event->type() == QEvent::Show) {
-            if (parent->getSkinView()->isGrabWindow() == true) {
-                parent->getSkinView()->releaseWindow();
+            if (parent->getMainView()->isGrabWindow() == true) {
+                parent->getMainView()->releaseWindow();
             }
         }
     }
@@ -634,23 +634,9 @@ void ContextMenu::slotTopMostShortcut()
 
 void ContextMenu::slotSwitch(int index)
 {
-    qDebug("switch : %d", index);
+    qDebug("switch: %d", index);
 
     parent->switchForm(index);
-
-    DisplayBase *db = parent->getDisplay();
-    if (db) {
-        if (db->getGimgState() == true) {
-            db->stopGuideImg();
-        }
-    } else {
-        qDebug() << "Display is not ready.";
-    }
-
-    /* reset HwKey shortcut */
-    KeyboardShortcut *keyboardShortcut = parent->getKeyboardShortcut();
-    keyboardShortcut->removeHwKeyShortcut();
-    keyboardShortcut->setKeyboardShortcutHwKey();
 }
 
 void ContextMenu::slotSwitchShortcutPrev()
@@ -707,18 +693,9 @@ void ContextMenu::slotSwitchShortcutNext()
 
 void ContextMenu::slotScale(int scale)
 {
-    qDebug("scale : %d", scale);
+    qDebug("scale: %d", scale);
 
     parent->scaleForm(scale);
-
-    DisplayBase *db = parent->getDisplay();
-    if (db) {
-        if (db->getGimgState() == true) {
-            db->stopGuideImg();
-        }
-    } else {
-        qDebug() << "Display is not ready.";
-    }
 }
 
 void ContextMenu::slotScaleShortcutPrev()
@@ -845,27 +822,27 @@ void ContextMenu::slotConShortcutNext()
     }
 
     QAction *nextAction = conActions.at(index);
+    qDebug() << "shortcut next:" << controllerMenu->title() <<
+        '<' << nextAction->text();
+
     nextAction->setChecked(true);
     nextAction->trigger();
-
-    qDebug() << "shortcut: next" << controllerMenu->title() << nextAction->text();
 }
 
 void ContextMenu::slotShell()
 {
     qDebug("SDB shell");
 
-    if (!is_sdb_daemon_initialized()) {
-        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
-        return;
-    }
-
     const QString sdbPath = shellOpener->getSdbPath();
 
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
-        showMsgBox(QMessageBox::Warning,
-            MSG_SDB_NOT_EXIST + sdbFileInfo.absoluteFilePath());
+        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_EXIST + sdbPath);
+        return;
+    }
+
+    if (!is_sdb_daemon_initialized()) {
+        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
         return;
     }
 
@@ -999,37 +976,7 @@ void ContextMenu::slotForceClose()
 {
     qDebug("force close");
 
-    QMessageBox *msgBox = showMsgBox(QMessageBox::Question,
-        MSG_FORCE_CLOSE_POPUP,
-        QMessageBox::No | QMessageBox::Yes, QMessageBox::No);
-
-    connect(msgBox, SIGNAL(buttonClicked(QAbstractButton *)),
-        this, SLOT(slotForceCloseSelected(QAbstractButton *)));
-}
-
-void ContextMenu::slotForceCloseSelected(QAbstractButton *button)
-{
-    QMessageBox *msgBox = (QMessageBox *)button->parent()->parent();
-    if (msgBox == NULL) {
-        qWarning() << "invalid slot call";
-        return;
-    }
-
-    switch(msgBox->standardButton(button)) {
-        case QMessageBox::Yes:
-            qDebug() << "exit!";
-            qemu_system_graceful_shutdown_request(3);
-
-            break;
-        case QMessageBox::No:
-            qDebug() << "cancel";
-
-            break;
-        default:
-            /* do nothing */
-            qWarning() << "invalid return value";
-            break;
-    }
+    parent->close();
 }
 
 void ContextMenu::slotPwkeyRelease()
@@ -1069,7 +1016,7 @@ QMessageBox *ContextMenu::showMsgBox(
     QMessageBox::StandardButtons buttons,
     QMessageBox::StandardButton defaultButton)
 {
-    qDebug() << text;
+    qWarning() << text;
 
     QMessageBox *msgBox = new QMessageBox(iconType,
         EMULATOR_TITLE, text, buttons, parent);

@@ -1,0 +1,50 @@
+# build_common
+build_common()
+{
+	prepare
+
+	cd ${SRCDIR}/tizen
+
+	PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig:${ROOTDIR}/remote/lib/pkgconfig:${ROOTDIR}/libav/lib/pkgconfig
+	PATH=${PATH}:${ROOTDIR}/bin
+
+	PKG_CONFIG_PATH=${PKG_CONFIG_PATH} ./emulator_configure.sh x86_64
+
+	make clean
+	PATH=${PATH} make all_dibs -j8
+	make install_dibs
+
+	if [ $? -eq 0 ]
+	then
+		echo "x86 build success"
+	else
+		echo "x86 build failure"
+		exit 1
+	fi
+}
+
+# install_common
+install_common()
+{
+	X86_BIN_DIR=$SRCDIR/package/3.0-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+	COMMON_BIN_DIR=$SRCDIR/package/3.0-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+	MOBILE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/mobile/emulator-resources/skins
+	WEARABLE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/wearable/emulator-resources/skins
+	TV_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/tv/emulator-resources/skins
+
+	cd $SRCDIR/tizen
+
+	mkdir -p $X86_BIN_DIR
+	mkdir -p $COMMON_BIN_DIR
+	mkdir -p $MOBILE_3_0_SKIN_RESOURCE_DIR
+	mkdir -p $WEARABLE_3_0_SKIN_RESOURCE_DIR
+	mkdir -p $TV_3_0_SKIN_RESOURCE_DIR
+
+	mv x86 $X86_BIN_DIR/emulator
+	mv common $COMMON_BIN_DIR/emulator
+
+	#profile skins
+	mv skins/mobile/* $MOBILE_3_0_SKIN_RESOURCE_DIR
+	mv skins/wearable/* $WEARABLE_3_0_SKIN_RESOURCE_DIR
+	mv skins/tv/* $TV_3_0_SKIN_RESOURCE_DIR
+}

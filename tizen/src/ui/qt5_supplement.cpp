@@ -56,8 +56,8 @@ QApplication *qt5App = NULL;
 static int argc = 0;
 static char *argv[0];
 
-#define MAX_BLANK_FRAME_CNT 10
-static unsigned int blank_cnt;
+#define MAX_DPY_BLANK_FRAME_CNT 10
+static unsigned int dpy_blank_cnt;
 
 static void *captureRequestListener;
 static void (*captureRequestHandler)(void *);
@@ -107,20 +107,22 @@ void qt5_gui_init(void)
     /* parameter parsing */
     // TODO:
 
-    uiInfo->vmName = QString(get_vm_name()).trimmed();
+    uiInfo->vmName = QString(QString::fromLocal8Bit(get_vm_name())).trimmed();
     qDebug() << "VM name:" <<  uiInfo->vmName;
 
     uiInfo->resolution.setWidth(get_display_resolution_width());
     uiInfo->resolution.setHeight(get_display_resolution_height());
     uiInfo->basePort = get_emul_vm_base_port();
 
-    uiInfo->vmDataPath = QDir(get_vm_data_path()).canonicalPath();
+    uiInfo->vmDataPath = QDir(
+        QString::fromLocal8Bit(get_vm_data_path())).canonicalPath();
     if (uiInfo->vmDataPath.endsWith(QDir::separator()) == false) {
         uiInfo->vmDataPath += QDir::separator();
     }
     qDebug() << "VM path:" <<  uiInfo->vmDataPath;
 
-    uiInfo->skinPath = QDir(get_emul_skin_path()).canonicalPath();
+    uiInfo->skinPath = QDir(
+        QString::fromLocal8Bit(get_emul_skin_path())).canonicalPath();
     if (uiInfo->skinPath.endsWith(QDir::separator()) == false) {
         uiInfo->skinPath += QDir::separator();
     }
@@ -131,7 +133,7 @@ void qt5_gui_init(void)
         QSettings::IniFormat);
     QString skinName = skinInfo.value(SKIN_PROPERTY_NAME).toString();
     if (skinName.isEmpty() == true) {
-        skinName = "Undefined";
+        skinName = GENERIC_TEXT_UNDEFINED;
     }
     uiInfo->skinName = skinName;
 
@@ -207,7 +209,7 @@ void qt5_gui_init(void)
 
     /* position */
     QRect hostBounds = UIUtil::getHostScreenBounds();
-    qDebug() << "host geometry :" << hostBounds;
+    qDebug() << "host geometry:" << hostBounds;
 
     int defaultValueX = hostBounds.x() - 1;
     int defaultValueY = hostBounds.y() - 1;
@@ -217,7 +219,7 @@ void qt5_gui_init(void)
     if (xx == defaultValueX || yy == defaultValueY) {
         xx = yy = 80 + (uiInfo->basePort % 100); /* default position */
     } else {
-        qDebug("previous position value : (%d, %d)", xx, yy);
+        qDebug("previous position: (%d, %d)", xx, yy);
 
         xx = qMax(xx, hostBounds.x());
         xx = qMin(xx, hostBounds.x() + hostBounds.width() - 100);
@@ -226,7 +228,7 @@ void qt5_gui_init(void)
     }
 
     mainwindow->move(xx, yy);
-    qDebug("current position value : (%d, %d)", xx, yy);
+    qDebug("current position: (%d, %d)", xx, yy);
 
     bool onTop = mruInfo.value(SKIN_PROPERTY_WINDOW_TOPMOST).toBool();
     if (onTop == true) {
@@ -254,8 +256,8 @@ void qt5_gui_init(void)
      * on Windows Aero theme. We need to indirectly repaint the items
      * through these lines. */
     const QSize viewSize = uiInfo->getUiSize();
-    mainwindow->getSkinView()->resize(viewSize / 2);
-    mainwindow->getSkinView()->resize(viewSize);
+    mainwindow->getMainView()->resize(viewSize / 2);
+    mainwindow->getMainView()->resize(viewSize);
 #endif
 
     mainwindow->startDisplaySwapper();
@@ -365,28 +367,25 @@ void qt5_refresh_internal(void)
 {
     qt5App->processEvents();
 
-    DisplayBase *db = mainwindow->getDisplay();
-    if (db) {
-        if (db->getIsGimgReady()) {
-            if (is_display_off()) {
-                if (db->getGimgState() == false) {
-                    if (blank_cnt > MAX_BLANK_FRAME_CNT) {
-                        db->startGuideImg();
-                        blank_cnt = 0;
-                    } else {
-                        blank_cnt++;
-                    }
+    DisplayBase *display = mainwindow->getDisplay();
+    if (display && display->isOffGuideReady() == true) {
+        if (is_display_off() == true) {
+            /* show guide image for display off */
+            if (display->isOffGuideShown() == false) {
+                if (dpy_blank_cnt > MAX_DPY_BLANK_FRAME_CNT) {
+                    display->showOffGuideImg();
+                    dpy_blank_cnt = 0;
+                } else {
+                    dpy_blank_cnt++;
                 }
-            } else {
-                if (db->getGimgState() == true) {
-                    db->stopGuideImg();
-                }
-
-                blank_cnt = 0;
             }
+        } else {
+            if (display->isOffGuideShown() == true) {
+                display->hideOffGuideImg();
+            }
+
+            dpy_blank_cnt = 0;
         }
-    } else {
-        qDebug() << "Display is not ready.";
     }
 }
 

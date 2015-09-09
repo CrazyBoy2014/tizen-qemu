@@ -33,19 +33,18 @@
 #include <QRubberBand>
 
 #include "skinview.h"
-#include "skinbezelitem.h"
 #include "layout/controllerform.h"
 
 class DockingController;
 
-class DockingConView : public QGraphicsView
+class DockingConView : public SkinView
 {
     Q_ENUMS(conViewStatus)
 
 public:
-    DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent = 0);
+    DockingConView(QWidget *parent,
+        ControllerForm *conForm, QGraphicsScene *scene);
     ~DockingConView();
-    QList<HardwareKey *> getKeyList();
 
     enum conViewStatus {
         CONVIEW_PRESSED,
@@ -58,13 +57,15 @@ public:
     int getConViewStatus();
 
 protected:
+    QRegion getKeyWinRegion(
+        QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
+
     void resizeEvent(QResizeEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseDoubleClickEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
 
-    QPoint grabPos;
     QPoint eventPos;
     QPoint rubberPos;
 
@@ -74,7 +75,6 @@ private:
     DockingController *parent;
     SkinBezelItem *bezelItem;
     QRubberBand *rubberBand;
-    QList<HardwareKey *> keyList;
 
     conViewStatus conViewStat;
 };

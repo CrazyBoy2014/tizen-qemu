@@ -46,7 +46,7 @@
 #include <glib.h>
 #include <glib/gstdio.h>
 #include <glib/gprintf.h>
-
+#include <limits.h>
 #include "config-host.h"
 
 #ifdef CONFIG_DARWIN

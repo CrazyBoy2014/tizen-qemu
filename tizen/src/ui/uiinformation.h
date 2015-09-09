@@ -63,10 +63,13 @@ public:
     ControllerForm *getConForm();
     QSize getMainSize();
     QSize getConSize();
-    QSize getUiSize(); /* size included main, docking con */
+    QSize getUiSize(); /* main + docking con */
+
     QRegion getMainRegion();
     QRegion getConRegion();
-    QRegion getUiRegion(); /* size included main, docking con */
+    QRegion getUiRegion(); /* main + docking con */
+    QRegion getMainKeyRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
+    QRegion getConKeyRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
 };
 
 #endif // UIINFORMATION_H

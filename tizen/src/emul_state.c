@@ -507,6 +507,12 @@ const char *get_swap_image_file(void)
     return "";
 }
 
+// kernel file
+const char *get_kernel_file(void)
+{
+    return qemu_opt_get(qemu_get_machine_opts(), "kernel");
+}
+
 // http proxy
 static const char *http_proxy_addr = NULL;
 
@@ -741,6 +747,30 @@ const char* get_vm_data_path(void)
     return vm_data_path;
 }
 
+const char *get_sdcard_image_path(void)
+{
+    const char *vm_data_path = get_vm_data_path();
+#ifndef CONFIG_WIN32
+    const gchar* sdcard_rel_path = g_strdup_printf("%s/../../sdcard/", vm_data_path);
+#else
+    const gchar* sdcard_rel_path = g_strdup_printf("%s\\..\\..\\sdcard\\", vm_data_path);
+#endif
+    char sdcard_abs_path[PATH_MAX + 1];
+
+    char *ptr = realpath(sdcard_rel_path, sdcard_abs_path);
+    if (!ptr) {
+        LOG_WARNING("fail to get absolute path!\n");
+        return sdcard_rel_path;
+    }
+#ifndef CONFIG_WIN32
+    const char *sdcard_path = g_strdup_printf("%s/", sdcard_abs_path);
+#else
+    const char *sdcard_path = g_strdup_printf("%s\\", sdcard_abs_path);
+#endif
+    LOG_INFO("SD card path: %s\n", sdcard_path);
+    return sdcard_path;
+}
+
 // display resolution
 // only set by vl.c when start up
 int initial_resolution_width = -1;
@@ -749,9 +779,9 @@ int initial_resolution_height = -1;
 #ifdef CONFIG_JAVA_UI
 static void set_resolution_legacy(void)
 {
-    char *resolution = get_variable("resolution");
+    char *resolution = get_variable("display_resolution");
     if (!resolution) {
-        error_report("variable [resolution] is required.");
+        error_report("variable [display_resolution] is required.");
         exit(1);
     }
     char **splitted = g_strsplit(resolution, "x", 2);

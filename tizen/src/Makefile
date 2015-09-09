@@ -1,7 +1,4 @@
 EMUL_DIR=../emulator
-DIBS_X86_DIR=../x86
-DIBS_COMMON_DIR=../common
-DIBS_SKINS_DIR=../skins
 
 ifeq ($(CC),"")
 	@echo "cc does not exist"
@@ -142,12 +139,13 @@ ifdef CONFIG_LINUX
 endif
 
 ####### for dibs system...
+DIBS_X86_DIR=../x86
+DIBS_ARM_DIR=../arm
+DIBS_COMMON_DIR=../common
+DIBS_SKINS_DIR=../skins
+
 # DIBS classpath for emulator-skin.jar
-ifdef CONFIG_WIN32
-DIBS_SWT_DIR=-Dclasspath.dibs=${MSYS_ROOTDIR}/swt/4.332
-else
-DIBS_SWT_DIR=-Dclasspath.dibs=${ROOTDIR}/swt/4.332
-endif
+DIBS_SWT_DIR=-Dclasspath.dibs=${ROOTDIR}/swt_4.3
 
 all_dibs: qemu skin_client_dibs
 skin_client_dibs:

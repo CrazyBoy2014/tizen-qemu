@@ -73,7 +73,7 @@ static unsigned int sdl_skip_count;
 
 static bool blank_guide_enable;
 static unsigned int blank_cnt;
-#define MAX_BLANK_FRAME_CNT 10
+#define MAX_DPY_BLANK_FRAME_CNT 10
 #define BLANK_GUIDE_IMAGE_PATH "../images/"
 #define BLANK_GUIDE_IMAGE_NAME "display_off_guide.png"
 
@@ -219,7 +219,7 @@ static void qemu_ds_sdl_refresh(DisplayChangeListener *dcl)
 
     /* draw cover image */
     if (sdl_skip_update && display_off) {
-        if (blank_cnt > MAX_BLANK_FRAME_CNT) {
+        if (blank_cnt > MAX_DPY_BLANK_FRAME_CNT) {
 #ifdef CONFIG_WIN32
             if (sdl_invalidate && is_skin_enabled()) {
                 draw_image(surface_screen, get_blank_guide_image());
@@ -227,7 +227,7 @@ static void qemu_ds_sdl_refresh(DisplayChangeListener *dcl)
 #endif
 
             return;
-        } else if (blank_cnt == MAX_BLANK_FRAME_CNT) {
+        } else if (blank_cnt == MAX_DPY_BLANK_FRAME_CNT) {
             if (blank_guide_enable == true && is_skin_enabled()) {
                 INFO("draw a blank guide image\n");
 

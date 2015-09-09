@@ -116,7 +116,9 @@ tizen/src/skin/client/emulator-skin.jar
 tizen/src/skin/client/lib
 tizen/src/skin/client/native_src/*.so
 tizen/src/skin/client/native_src/*.dynlib
+tizen/standalone-src/qt5_msgbox
 fsdev/virtfs-proxy-helper
+.settings
 .cproject
 .project
 check-hax

@@ -55,6 +55,10 @@ MULTI_DEBUG_CHANNEL(qemu, backtrace);
 #include "skin/maruskin_client.h"
 #endif
 
+#ifdef CONFIG_QT
+#include "qt5_error_report.h"
+#endif
+
 #if defined(CONFIG_WIN32)
 static LPTOP_LEVEL_EXCEPTION_FILTER prevExceptionFilter;
 #elif defined(CONFIG_LINUX)
@@ -286,11 +290,10 @@ static void report(const char *fmt, va_list ap)
 
     // We are wating for '\n'
     if (message[message_len - 1] == '\n') {
-        fprintf(stderr, "%s", message);
 #ifdef CONFIG_QT
         if (display_type == DT_MARU_QT_ONSCREEN ||
             display_type == DT_MARU_QT_OFFSCREEN) {
-            // TODO: new pop-up dialog is needed
+            start_qt5_msgbox(CRITICAL_ICON, message);
         }
 #endif
 #ifdef CONFIG_JAVA_UI

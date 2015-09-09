@@ -47,16 +47,17 @@ int qt5_window_angle = 0;
 DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor,
     QWidget *w) : resolution(resolution), widget(w)
 {
+    this->win = (MainWindow *)widget->parentWidget();
     this->rect = displayForm->getRect();
     this->maskImage = displayForm->getMask();
     this->rotateAngle = displayForm->getAngle();
     this->scaleFactor = scaleFactor;
     this->isDragging = false;
-    this->gImgState = false;
+
+    this->offGuide = NULL;
+    this->offGuideShown = false;
 
     this->tsHelper = new TouchScreenHelper(this);
-    this->gImg = new QImage();
-    this->gPxmImg = new QPixmap();
 
     isTouch = is_touchscreen_enabled();
     if (!isTouch) {
@@ -66,10 +67,9 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
         mouseStatus = MOUSE_LEAVE;
     }
 
-    loadGuideImg();
+    win->getMainView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
 
-    MainWindow *win = (MainWindow *)widget->parentWidget();
-    win->getSkinView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
+    loadGuideImg();
 
     updateGeometry();
 
@@ -79,60 +79,56 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
 
 void DisplayBase::loadGuideImg()
 {
-    QString guide_img_path(SDK_EMULATOR_IMAGES_PATH);
-    guide_img_path.append(DISPLAY_OFF_GUIDE_IMAGE_FILE);
+    QString offImage = QDir(QCoreApplication::applicationDirPath() +
+        QDir::separator() + SDK_EMULATOR_IMAGES_PATH +
+        DISPLAY_OFF_GUIDE_IMAGE_FILE).absolutePath();
 
-    bool ret = gImg->load(guide_img_path);
-    if (ret == false) {
-        qDebug() << guide_img_path << ": No such file";
-        isGimgReady = false;
-    } else {
-        isGimgReady = true;
+    if (offGuideImg.load(offImage) == false) {
+        qWarning() << "failed to load image from" << offImage;
     }
 }
 
-void DisplayBase::startGuideImg()
+bool DisplayBase::isOffGuideReady()
 {
-    MainWindow *win = (MainWindow *)widget->parentWidget();
-    int rWidth = rect.width() * scaleFactor;
-    int rHeight = rect.height() * scaleFactor;
-    int x = rect.x() * scaleFactor;
-    int y = rect.y() * scaleFactor;
-
-    gLabel = new QLabel(win);
-    gLabel->setAttribute(Qt::WA_DeleteOnClose);
-    gLabel->setStyleSheet("background-color: black");
-
-    *gPxmImg = QPixmap::fromImage(*gImg);
-    *gPxmImg = gPxmImg->scaled(rWidth, rHeight, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-
-    gLabel->setPixmap(*gPxmImg);
-    gLabel->setGeometry(x, y, rWidth, rHeight);
-    gLabel->setAlignment(Qt::AlignCenter);
-    gLabel->show();
-
-    gImgState = true;
+    return !offGuideImg.isNull();
 }
 
-void DisplayBase::stopGuideImg()
+void DisplayBase::showOffGuideImg()
 {
-    gLabel->close();
-    gImgState = false;
+    offGuideShown = true;
+
+    offGuide = new QLabel(win);
+    offGuide->setAttribute(Qt::WA_DeleteOnClose);
+    offGuide->setStyleSheet(
+        "background-color: black; border-style: none;");
+    offGuide->setAlignment(Qt::AlignCenter);
+
+    offGuide->setGeometry(getGeometry());
+    offGuide->setPixmap(offGuideImg.scaled(
+        getGeometry().width(), getGeometry().height(),
+        Qt::KeepAspectRatio, Qt::SmoothTransformation));
+
+    offGuide->show();
 }
 
-bool DisplayBase::getIsGimgReady()
+void DisplayBase::hideOffGuideImg()
 {
-    return isGimgReady;
+    if (offGuide != NULL) {
+        offGuide->close();
+        offGuide = NULL;
+    }
+
+    offGuideShown = false;
 }
 
-bool DisplayBase::getGimgState()
+bool DisplayBase::isOffGuideShown()
 {
-    return gImgState;
+    return offGuideShown;
 }
 
 void DisplayBase::switchForm(DisplayType *displayForm)
 {
-    qDebug() << "display switch angle :" << displayForm->getAngle();
+    qDebug() << "display switch angle:" << displayForm->getAngle();
 
     qt5_window_angle = rotateAngle = displayForm->getAngle();
 
@@ -150,7 +146,7 @@ void DisplayBase::switchForm(DisplayType *displayForm)
 
 void DisplayBase::scaleForm(qreal scaleFactor)
 {
-    qDebug() << "display scale factor :" << scaleFactor;
+    qDebug() << "display scale factor:" << scaleFactor;
 
     this->scaleFactor = scaleFactor;
 
@@ -167,10 +163,13 @@ void DisplayBase::update()
 
 void DisplayBase::updateGeometry()
 {
+    if (isOffGuideShown() == true) {
+        hideOffGuideImg();
+    }
+
     qreal sx = rect.x() * scaleFactor;
     qreal sy = rect.y() * scaleFactor;
-    widget->setGeometry( qRound(sx),
-        qRound(sy),
+    widget->setGeometry(qRound(sx), qRound(sy),
         rect.width() * scaleFactor,
         rect.height() * scaleFactor);
 }
@@ -192,7 +191,7 @@ void DisplayBase::handlePaint(QPaintEvent *event)
 
 void DisplayBase::handleResize(QResizeEvent *event)
 {
-    qDebug() << "resize display :" << event->size();
+    qDebug() << "resize display:" << event->size();
 
     qt5_window_width = widget->width();
     qt5_window_height = widget->height();
@@ -407,6 +406,8 @@ void DisplayBase::sendMouseEvent(int eventType, int clientX, int clientY)
 DisplayBase::~DisplayBase()
 {
     qDebug("destroy display");
+
+    hideOffGuideImg();
 
     if (tsHelper != NULL) {
         delete tsHelper;

@@ -33,8 +33,9 @@
 #ifndef __EMUL_STATE_H__
 #define __EMUL_STATE_H__
 
-#include "display/maru_finger.h"
 #include "config-host.h"
+
+#include "display/maru_finger.h"
 #include "hw/maru_device_ids.h"
 
 #define MAX_ADDR_LEN    256
@@ -176,10 +177,12 @@ char const *get_log_redirect_file(void);
 char const *get_kernel_log_redirect_file(void);
 const char *get_drive_image_file(void);
 const char *get_swap_image_file(void);
+const char *get_kernel_file(void);
 const char *get_http_proxy_addr(void);
 const char *get_vm_name(void);
 const char *get_profile_name(void);
 const char *get_vm_data_path(void);
+const char *get_sdcard_image_path(void);
 const char* get_host_directory_sharing_path(void);
 
 bool is_gpu_accel_enabled(void);

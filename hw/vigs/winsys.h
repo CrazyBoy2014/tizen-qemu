@@ -16,6 +16,11 @@ struct winsys_surface
     void (*set_dirty)(struct winsys_surface */*sfc*/);
 
     void (*draw_pixels)(struct winsys_surface */*sfc*/, uint8_t */*pixels*/);
+
+    void (*draw_pixels_scaled)(struct winsys_surface */*sfc*/,
+                               uint8_t */*pixels*/,
+                               uint32_t /*width*/,
+                               uint32_t /*height*/);
 };
 
 struct winsys_info

@@ -46,6 +46,7 @@ public:
         QAction *menu, int dockPos, QWidget *parent = 0);
     ~DockingController();
 
+    ControllerForm *getConForm();
     DockingConView *getConView();
     int getDockPos();
     void updateGeometry();

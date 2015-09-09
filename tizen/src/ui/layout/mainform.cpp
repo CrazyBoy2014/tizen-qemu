@@ -56,9 +56,4 @@ MainForm::~MainForm()
     if (rotaryImg != NULL) {
         delete rotaryImg;
     }
-
-    for (int i = 0; i < keyList.count(); i++) {
-        delete keyList.at(i);
-    }
-    keyList.clear();
 }

@@ -1,19 +1,4 @@
 #!/bin/sh -xe
-# clean
-clean()
-{
-	prepare
-
-	cd $SRCDIR/tizen
-	if test -e "Makefile"
-	then
-		./emulator_configure.sh x86_64 -e "$BUILD_CFLAGS $BUILD_LDFLAGS"
-		make clean
-	fi
-	rm -rf $SRCDIR/*.zip
-	rm -rf $SRCDIR/*.tar.gz
-}
-
 #prepare
 prepare()
 {
@@ -33,67 +18,28 @@ prepare()
 		exit 1
 	fi
 
-	PURIFIED_ROOTDIR=${MSYS_ROOTDIR}
-	PATH=$PATH:$PURIFIED_ROOTDIR/bin:$PURIFIED_ROOTDIR/apache-ant_1.9.2/bin:$PURIFIED_ROOTDIR/SDL_1.2.15/bin:$PURIFIED_ROOTDIR/pixman_0.30.0/bin:$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/bin:$PURIFIED_ROOTDIR/libcurl-4_1.0.1/bin:$PURIFIED_ROOTDIR/Qt_5.3.1/bin
-	export PATH
-
-	if [ -z ${PKG_CONFIG_PATH} ]
-	then
-		PKG_CONFIG_PATH=$PURIFIED_ROOTDIR/libav/lib/pkgconfig:$PURIFIED_ROOTDIR/SDL_1.2.15/lib/pkgconfig:$PURIFIED_ROOTDIR/pixman_0.30.0/lib/pkgconfig:$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/lib/pkgconfig:$PURIFIED_ROOTDIR/libcurl-4_1.0.1/lib/pkgconfig:$PURIFIED_ROOTDIR/x264/lib/pkgconfig:$PURIFIED_ROOTDIR/Qt_5.3.1/lib/pkgconfig
-	else
-		PKG_CONFIG_PATH=$PURIFIED_ROOTDIR/libav/lib/pkgconfig:$PURIFIED_ROOTDIR/SDL_1.2.15/lib/pkgconfig:$PURIFIED_ROOTDIR/pixman_0.30.0/lib/pkgconfig:$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/lib/pkgconfig:$PURIFIED_ROOTDIR/libcurl-4_1.0.1/lib/pkgconfig:$PURIFIED_ROOTDIR/x264/lib/pkgconfig:$PURIFIED_ROOTDIR/Qt_5.3.1/lib/pkgconfig:${PKG_CONFIG_PATH}
-	fi
-	export PKG_CONFIG_PATH
-
-	echo $PKG_CONFIG_PATH
-	BUILD_CFLAGS+=--extra-cflags="-I$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/include "
-	BUILD_LDFLAGS+=--extra-ldflags="-L$PURIFIED_ROOTDIR/gtk-bundle_2.24.10/lib "
-	echo $PURIFIED_ROOTDIR
+    ROOTDIR=$MSYS_ROOTDIR
 }
+
+# clean
+clean()
+{
+    echo "nothing to do"
+}
+
 
 # build
 build()
 {
-	prepare
-
-	cd $SRCDIR/tizen
-	make all_dibs -j4
-	if [ $? -eq 0 ]
-	then
-		echo "x86 build success"
-	else
-		echo "x86 build failure"
-		exit 1
-	fi
+    . $SRCDIR/package/build.common
+    build_common
 }
 
 # install
 install()
 {
-	prepare
-
-	X86_BIN_DIR=$SRCDIR/package/3.0-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-3.0/common
-	COMMON_BIN_DIR=$SRCDIR/package/3.0-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-3.0/common
-	MOBILE_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/mobile/emulator-resources/skins
-	WEARABLE_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/wearable/emulator-resources/skins
-	TV_2_4_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/tv/emulator-resources/skins
-
-	mkdir -p $X86_BIN_DIR
-	mkdir -p $COMMON_BIN_DIR
-	mkdir -p $MOBILE_2_4_SKIN_RESOURCE_DIR
-	mkdir -p $WEARABLE_2_4_SKIN_RESOURCE_DIR
-	mkdir -p $TV_2_4_SKIN_RESOURCE_DIR
-
-	cd $SRCDIR/tizen
-	make install_dibs
-
-	mv x86 $X86_BIN_DIR/emulator
-	mv common $COMMON_BIN_DIR/emulator
-
-	#profile skins
-	mv skins/mobile/* $MOBILE_2_4_SKIN_RESOURCE_DIR
-	mv skins/wearable/* $WEARABLE_2_4_SKIN_RESOURCE_DIR
-	mv skins/tv/* $TV_2_4_SKIN_RESOURCE_DIR
+    . $SRCDIR/package/build.common
+    install_common
 }
 
 [ "$1" = "clean" ] && clean

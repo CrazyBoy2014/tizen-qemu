@@ -35,7 +35,7 @@
 class SkinBezelItem : public QGraphicsPixmapItem
 {
 public:
-    SkinBezelItem(QImage bezelImg, QGraphicsItem *parent = 0);
+    SkinBezelItem(QGraphicsItem *parent, QPixmap bezelImg);
     ~SkinBezelItem();
 
     void setHWKeyHandling(bool doing);
