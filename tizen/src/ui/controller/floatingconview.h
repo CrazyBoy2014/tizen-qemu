@@ -45,6 +45,9 @@ public:
     ~FloatingConView();
 
 protected:
+    QRegion getKeyWinRegion(
+        QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
+
     void resizeEvent(QResizeEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);

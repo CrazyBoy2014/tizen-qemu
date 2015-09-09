@@ -45,7 +45,7 @@ public:
     KeycodeType *getKeycodeType();
     int getKeycode();
     bool hasLongPressKeycode();
-    QRect getRegion();
+    QRect &getRect();
     QString getTooltip();
     QKeySequence getKeySequence();
 

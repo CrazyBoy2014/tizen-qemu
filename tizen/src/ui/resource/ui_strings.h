@@ -60,6 +60,7 @@
 #define GENERIC_TEXT_NONE "None"
 #define GENERIC_TEXT_ENABLED "Enabled"
 #define GENERIC_TEXT_DISABLED "Disabled"
+#define GENERIC_TEXT_UNDEFINED "Undefined"
 
 /* context menu */
 #define MENU_ONTOP_ITEM_TEXT "Always on Top"
@@ -97,6 +98,7 @@
 #define DETAILED_INFO_GPU_VT "GPU Virtualization"
 #define DETAILED_INFO_DRIVE_IMAGE_FILE "Target Image File"
 #define DETAILED_INFO_SWAP_IMAGE_FILE "Swap Image File"
+#define DETAILED_INFO_KERNEL_FILE "Kernel File"
 #define DETAILED_INFO_EMUL_LOG_FILE "Emulator Log File"
 #define DETAILED_INFO_KERNEL_LOG_FILE "Kernel Log File"
 #define DETAILED_INFO_TELNET_PORT "Logging Telnet Port"
@@ -112,7 +114,8 @@
 
 /* about dialog */
 #define ABOUT_TITLE "About Emulator"
-#define ABOUT_VERSION_TEXT "Version"
+#define ABOUT_SDK_VERSION_TEXT "SDK Version"
+#define ABOUT_PKG_VERSION_TEXT "Package Version"
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
 #define ABOUT_VISIT_TEXT "Visit"
 

@@ -27,6 +27,8 @@
  *
  */
 
+#include <QtWidgets>
+
 #include "skinview.h"
 
 SkinView::SkinView(QWidget *parent, QGraphicsScene *scene) :
@@ -40,10 +42,27 @@ SkinView::SkinView(QWidget *parent, QGraphicsScene *scene) :
     setAlignment(Qt::AlignLeft | Qt::AlignTop);
 }
 
-SkinBezelItem *SkinView::createBezelItem(LayoutForm *form)
+SkinBezelItem *SkinView::createBezelItem(QGraphicsItem *parent, LayoutForm *form)
 {
-    return new SkinBezelItem(NULL,
+    return new SkinBezelItem(parent,
         QPixmap::fromImage(form->skinImg[LayoutForm::normal]));
+}
+
+SkinKeyItem *SkinView::createKeyItem(QGraphicsItem *parent,
+    LayoutForm *form, HardwareKey *hwKey)
+{
+    bool reMasking = false;
+
+    QImage normalKeyImg = form->skinImg[LayoutForm::normal].copy(hwKey->getRect());
+    QImage pressedKeyImg = form->skinImg[LayoutForm::pressed].copy(hwKey->getRect());
+    QImage normalMask = normalKeyImg.createAlphaMask();
+    QImage pressedMask = pressedKeyImg.createAlphaMask();
+    if (normalMask != pressedMask) {
+        reMasking = true;
+    }
+
+    return new SkinKeyItem(parent, hwKey,
+        pressedKeyImg, reMasking, form->getHoverType());
 }
 
 SkinView::~SkinView()

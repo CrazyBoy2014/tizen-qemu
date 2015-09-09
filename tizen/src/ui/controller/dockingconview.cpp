@@ -49,7 +49,7 @@ DockingConView::DockingConView(QWidget *parent,
 void DockingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
-    bezelItem = createBezelItem(conForm);
+    bezelItem = createBezelItem(NULL, conForm);
     scene()->addItem(bezelItem);
 
     /* HW keys */
@@ -60,9 +60,7 @@ void DockingConView::createItems(ControllerForm *conForm)
         for (int i = 0; i < keyList.count(); i++) {
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
-                new SkinKeyItem(bezelItem, hwKey,
-                    conForm->skinImg[LayoutForm::pressed].copy(hwKey->getRegion()),
-                    conForm->getHoverType());
+                createKeyItem(bezelItem, conForm, hwKey);
             }
         }
     } else {
@@ -75,6 +73,15 @@ void DockingConView::createItems(ControllerForm *conForm)
     }
 }
 
+/* override */
+QRegion DockingConView::getKeyWinRegion(
+    QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
+{
+    return ((MainWindow *)parent->parentWidget())->
+        uiInfo->getConKeyRegion(base, keyRect, type);
+}
+
+/* override */
 void DockingConView::resizeEvent(QResizeEvent *event)
 {
     /* do nothing */
@@ -82,6 +89,7 @@ void DockingConView::resizeEvent(QResizeEvent *event)
     SkinView::resizeEvent(event);
 }
 
+/* override */
 void DockingConView::mousePressEvent(QMouseEvent *event)
 {
     SkinView::mousePressEvent(event);
@@ -108,6 +116,7 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
     setConViewStatus(CONVIEW_PRESSED);
 }
 
+/* override */
 void DockingConView::mouseDoubleClickEvent(QMouseEvent *event)
 {
     SkinView::mouseDoubleClickEvent(event);
@@ -125,6 +134,7 @@ void DockingConView::mouseDoubleClickEvent(QMouseEvent *event)
     setConViewStatus(CONVIEW_DOUBLECLICKED);
 }
 
+/* override */
 void DockingConView::mouseReleaseEvent(QMouseEvent *event)
 {
     SkinView::mouseReleaseEvent(event);
@@ -152,6 +162,7 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
     setConViewStatus(CONVIEW_RELEASED);
 }
 
+/* override */
 void DockingConView::mouseMoveEvent(QMouseEvent *event)
 {
     SkinView::mouseMoveEvent(event);

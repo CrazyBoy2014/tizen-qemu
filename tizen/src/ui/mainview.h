@@ -52,8 +52,9 @@ public:
     void updateLayout();
 
 protected:
-    void resizeEvent(QResizeEvent *event);
+    QRegion getKeyWinRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
 
+    void resizeEvent(QResizeEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
@@ -62,6 +63,7 @@ protected:
     void focusOutEvent(QFocusEvent *event);
 
     MainWindow *win;
+    SkinBezelItem *bezelItem;
     QPoint grabWinPos;
     KeyboardHelper *kbdHelper;
 

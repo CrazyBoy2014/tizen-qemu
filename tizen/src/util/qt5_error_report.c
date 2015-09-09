@@ -69,7 +69,7 @@ void start_qt5_msgbox(qt5_msgbox_icon icon, const char *message)
 
 #ifdef CONFIG_WIN32
     INFO("qt5_msgbox starts... \n");
-    if (spawnv(P_NOWAIT, app_path, argv) == -1)
+    if (_spawnv(P_NOWAIT, app_path, (const char * const *) argv) == -1)
         ERR("qt5_msgbox can not be executed \n");
 #else
     pid_t child_pid = fork();
