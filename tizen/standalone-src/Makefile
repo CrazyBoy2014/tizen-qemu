@@ -8,9 +8,7 @@ EMUL_DIR=../emulator
 DIBS_COMMON_DIR=../common
 
 # for building qt5_msgbox
-QT5_MSGBOX_TARGET = qt5_msgbox$(EXESUF)
-
-$(QT5_MSGBOX_TARGET): qt5_msgbox.cpp
+$(TARGET_EXE): qt5_msgbox.cpp
 ifdef CONFIG_WIN32
 	$(shell $(WINDRES) qt5_msgbox.rc -O coff -o qt5_msgbox.res)
 	$(CXX) -o $(TARGET_EXE) qt5_msgbox.res $< $(QT_CFLAGS) $(libs_softmmu) -lstdc++
@@ -78,7 +76,7 @@ ifdef CONFIG_DARWIN
 	esac; \
 	done
 endif
-	cp -pP qt5_msgbox $(DIBS_COMMON_DIR)/bin
+	cp -pP $(TARGET_EXE) $(DIBS_COMMON_DIR)/bin
 else
 all:
 #nothing to do
