@@ -5,14 +5,13 @@ build_common()
 
 	cd ${SRCDIR}/tizen
 
-	PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig:${ROOTDIR}/remote/lib/pkgconfig:${ROOTDIR}/libav/lib/pkgconfig
+	PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig
 	PATH=${PATH}:${ROOTDIR}/bin
 
 	PKG_CONFIG_PATH=${PKG_CONFIG_PATH} ./emulator_configure.sh x86
 
 	make clean
-	# FIXME: PKG_CONFIG_PATH is only for qt5_msg_box
-	PATH=${PATH} PKG_CONFIG_PATH=${PKG_CONFIG_PATH} make all_dibs -j8
+	PATH=${PATH} make all_dibs -j8
 	make install_dibs
 
 	if [ $? -eq 0 ]
