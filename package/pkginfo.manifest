@@ -16,7 +16,7 @@ C-Prerequisites : libsdl1.2debian
 
 Package: 3.0-emulator-qemu-common
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Description: Common binaries for Tizen Emulator
 
 Package: 3.0-emulator-qemu-common
@@ -53,14 +53,14 @@ Description: Tizen x86 Emulator
 #
 Package: 3.0-emulator-qemu-x86
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Build-dependency: 3.0-emulator-lib-dev [ windows-32 ], 3.0-libav-dev [ windows-32 ]
 Install-dependency: 3.0-emulator-kernel-x86, 3.0-libav
 Description: Tizen x86 Emulator
 
 #Package: 3.0-emulator-qemu-arm
 #OS: windows-32, windows-64
-#Build-host-os: windows-32
+#Build-host-os: ubuntu-64
 #Build-dependency: 3.0-emulator-lib-dev [ windows-32 ]
 #Install-dependency: 3.0-emulator-kernel-arm [ windows-32 ]
 #Description: Tizen ARM Emulator
@@ -92,7 +92,7 @@ Description: Skin images for Mobile 3.0 Tizen Emulator
 
 Package: mobile-3.0-emulator-qemu-skins
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Description: Skin images for Mobile 3.0 Tizen Emulator
 
 Package: mobile-3.0-emulator-qemu-skins
@@ -112,7 +112,7 @@ Description: Skin images for Wearable 3.0 Tizen Emulator
 
 Package: wearable-3.0-emulator-qemu-skins
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Description: Skin images for Wearable 3.0 Tizen Emulator
 
 Package: wearable-3.0-emulator-qemu-skins
@@ -132,7 +132,7 @@ Description: Skin images for TV 3.0 Tizen Emulator
 
 Package: tv-3.0-emulator-qemu-skins
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Description: Skin images for TV 3.0 Tizen Emulator
 
 Package: tv-3.0-emulator-qemu-skins
