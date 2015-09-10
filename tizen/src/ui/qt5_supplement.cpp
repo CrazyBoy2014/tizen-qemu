@@ -518,7 +518,7 @@ void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
     xml.clear();
     file->close();
 
-    if (hasError == false) {
+    if (hasError == true) {
         qFatal("%s %s%s", MSG_INVALID_XML_FORMAT, MSG_CHECK_PATH,
             qPrintable(fileInfo.absoluteFilePath()));
         return;
