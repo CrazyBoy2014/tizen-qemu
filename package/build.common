@@ -5,7 +5,7 @@ build_common()
 
 	cd ${SRCDIR}/tizen
 
-	PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig:${ROOTDIR}/remote/lib/pkgconfig:${ROOTDIR}/libav/lib/pkgconfig
+	PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig
 	PATH=${PATH}:${ROOTDIR}/bin
 
 	PKG_CONFIG_PATH=${PKG_CONFIG_PATH} ./emulator_configure.sh x86_64

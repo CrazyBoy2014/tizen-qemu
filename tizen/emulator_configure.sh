@@ -83,13 +83,17 @@ if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
     fi
 fi
 
+if [ ! -z "$EXTRA_CFLAGS" ] ; then
+        CONFIGURE_APPEND="$CONFIGURE_APPEND --extra-cflags=$EXTRA_CFLAGS"
+fi
+
+if [ ! -z "$EXTRA_LDFLAGS" ] ; then
+        CONFIGURE_APPEND="$CONFIGURE_APPEND --extra-ldflags=$EXTRA_LDFLAGS"
+fi
+
 echo "##### checking for os... Host OS $hostos, Target OS $targetos"
 echo "##### TIZEN_SDK_DEV_PATH: ${TIZEN_SDK_DEV_PATH}"
 echo "$*"
-
-if [ -z "$EMUL_TARGET_LIST" ] ; then
-  set_target all
-fi
 
 # avoid pkg-config bug on Windows
 if [ -z ${PKG_CONFIG_PATH} ] ; then

@@ -100,6 +100,7 @@ typedef enum DisplayType
     DT_GTK,
     DT_NOGRAPHIC,
 #ifdef CONFIG_MARU
+    DT_MARU_REMOTE_SPICE,
 # ifdef CONFIG_JAVA_UI
     DT_MARU_SDL,
     DT_MARU_SHM,

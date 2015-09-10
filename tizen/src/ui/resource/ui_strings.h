@@ -130,12 +130,15 @@
 #define MSG_CLOSE_POPUP "Do you really want to quit this program?"
 
 /* qFatal messages */
-#define MSG_INTERNAL_ERR "An internal error occurred.\n: "
+#define MSG_INTERNAL_ERR "An internal error occurred : \n\n"
+#define MSG_CHECK_PATH "Check if the file is corrupted or missing from the following path.\n"
+
+// TODO: refine
 #define MSG_EMULATOR_EXIT "\n\nEmulator will now exit."
 #define MSG_INVALID_MAIN_FORM "main form is null"
 #define MSG_NOT_FOUND "is not found"
 #define MSG_NOT_OPEN_1 "Couldn't open"
 #define MSG_NOT_OPEN_2 "file"
-#define MSG_INVALID_XML_FORMAT "Invalid XML format"
+#define MSG_INVALID_XML_FORMAT "Invalid XML format, the file cannot be loaded."
 
 #endif // UI_STRINGS_H
