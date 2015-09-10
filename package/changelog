@@ -1,3 +1,6 @@
+* 2.1.32
+- support multibyte string and space
+== Munkyu Im <munkyu.im@samsung.com> 2015-09-10
 * 2.1.31
 - set maximum count value of multitouch point at device
 - change sdb path
