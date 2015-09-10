@@ -10,11 +10,3 @@ distclean:
 install:
 	cd src && $(MAKE) install
 	cd standalone-src && $(MAKE) install
-
-# for dibs system...
-all_dibs:
-	cd src && $(MAKE) all_dibs
-	cd standalone-src && $(MAKE) all
-install_dibs:
-	cd src && $(MAKE) install_dibs
-	cd standalone-src && $(MAKE) install_dibs

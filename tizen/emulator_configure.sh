@@ -115,6 +115,7 @@ CONFIGURE_APPEND="
  --disable-bzip2
  --disable-lzo
  --disable-snappy
+ --disable-gnutls
  --disable-gtk
  --disable-vnc
  --disable-spice

@@ -27,9 +27,9 @@ qemu_distclean:
 skin_client:
 ifdef CONFIG_JAVA_UI
 ifdef CONFIG_USE_SHM
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=true -buildfile skin/client/build.xml make-jar
+	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=true -Dswt.path=${SWT_PATH} -buildfile skin/client/build.xml make-jar
 else
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=false -buildfile skin/client/build.xml make-jar
+	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=false -Dswt.path=${SWT_PATH} -buildfile skin/client/build.xml make-jar
 endif
 endif
 
@@ -55,27 +55,15 @@ install: all
 	mkdir -p $(EMUL_DIR)/icons
 	mkdir -p $(EMUL_DIR)/images
 
-	@for target in $(TARGET_DIRS); do \
-	arch=$$(echo $$target | cut -f1 -d"-") ;\
-	src_bin="../../$${arch}-softmmu/qemu-system-$${arch}$(EXESUF)" ;\
-	dest_bin="$(EMUL_DIR)/bin/emulator-$${arch}$(EXESUF)" ;\
-	\
-	echo "Copying $${src_bin} to $${dest_bin}" ;\
-	cp -pP $${src_bin} $${dest_bin} ;\
-	\
-	case $${arch} in \
-	i386|x86_64) \
-		echo "Copying bioses to $(EMUL_DIR)/data/bios" ;\
-		mkdir -p $(EMUL_DIR)/data/bios ;\
-		cp -pP ../../pc-bios/bios-256k.bin $(EMUL_DIR)/data/bios ;\
-		cp -pP ../../pc-bios/linuxboot.bin $(EMUL_DIR)/data/bios ;\
-		cp -pP ../../pc-bios/efi-virtio.rom $(EMUL_DIR)/data/bios ;\
-		cp -pP ../../pc-bios/acpi-dsdt.aml $(EMUL_DIR)/data/bios ;\
-		;;\
-	arm) \
-		;;\
-	esac ;\
-	done
+	@echo "Copying emulator binary"
+	cp -pP $(SRC_PATH)/x86_64-softmmu/qemu-system-x86_64$(EXESUF) $(EMUL_DIR)/bin/emulator-x86_64$(EXESUF)
+
+	@echo "Copying bioses to $(EMUL_DIR)/data/bios"
+	mkdir -p $(EMUL_DIR)/data/bios
+	cp -pP ../../pc-bios/bios-256k.bin $(EMUL_DIR)/data/bios
+	cp -pP ../../pc-bios/linuxboot.bin $(EMUL_DIR)/data/bios
+	cp -pP ../../pc-bios/efi-virtio.rom $(EMUL_DIR)/data/bios
+	cp -pP ../../pc-bios/acpi-dsdt.aml $(EMUL_DIR)/data/bios
 
 	cp -pP scripts/emulator.sh $(EMUL_DIR)/bin
 ifdef CONFIG_WIN32
@@ -136,159 +124,6 @@ endif
 # use GTK for CopyToClipboard on Ubuntu 12.04 64bit
 ifdef CONFIG_LINUX
 	cp -pP skin/client/native_src/clipboard.py $(EMUL_DIR)/bin
-endif
-
-####### for dibs system...
-DIBS_X86_DIR=../x86
-DIBS_ARM_DIR=../arm
-DIBS_COMMON_DIR=../common
-DIBS_SKINS_DIR=../skins
-
-# DIBS classpath for emulator-skin.jar
-DIBS_SWT_DIR=-Dclasspath.dibs=${ROOTDIR}/swt_4.3
-
-all_dibs: qemu skin_client_dibs
-skin_client_dibs:
-ifdef CONFIG_JAVA_UI
-ifdef CONFIG_USE_SHM
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=true ${DIBS_SWT_DIR} -buildfile skin/client/build.xml make-jar
-else
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=false ${DIBS_SWT_DIR} -buildfile skin/client/build.xml make-jar
-endif
-endif
-
-install_dibs: all_dibs
-# we care about only x86_64 in DIBS now
-	mkdir -p $(DIBS_COMMON_DIR)/bin
-	mkdir -p $(DIBS_COMMON_DIR)/etc
-	mkdir -p $(DIBS_COMMON_DIR)/icons
-	mkdir -p $(DIBS_COMMON_DIR)/images
-	mkdir -p $(DIBS_X86_DIR)/bin
-	mkdir -p $(DIBS_X86_DIR)/data
-	mkdir -p $(DIBS_X86_DIR)/etc
-	mkdir -p $(DIBS_SKINS_DIR)/mobile
-	mkdir -p $(DIBS_SKINS_DIR)/wearable
-	mkdir -p $(DIBS_SKINS_DIR)/tv
-	@for target in $(TARGET_DIRS); do \
-	arch=$$(echo $$target | cut -f1 -d"-") ;\
-	src_bin="../../$${arch}-softmmu/qemu-system-$${arch}$(EXESUF)" ;\
-	dest_bin="$(DIBS_X86_DIR)/bin/emulator-$${arch}$(EXESUF)" ;\
-	case $${arch} in \
-	x86_64) \
-		echo "Copying $${src_bin} to $${dest_bin}" ;\
-		cp -pP $${src_bin} $${dest_bin} ;\
-		mkdir -p $(DIBS_X86_DIR)/data/bios ;\
-		echo "Copying bioses to $(DIBS_X86_DIR)/data/bios" ;\
-		cp -pP ../../pc-bios/bios-256k.bin $(DIBS_X86_DIR)/data/bios ;\
-		cp -pP ../../pc-bios/linuxboot.bin $(DIBS_X86_DIR)/data/bios ;\
-		cp -pP ../../pc-bios/efi-virtio.rom $(DIBS_X86_DIR)/data/bios ;\
-		cp -pP ../../pc-bios/acpi-dsdt.aml $(DIBS_X86_DIR)/data/bios ;\
-		;; \
-	esac; \
-	done
-
-	cp -pP scripts/emulator.sh $(DIBS_COMMON_DIR)/bin
-ifdef CONFIG_WIN32
-	cp -pP scripts/emulator.cmd $(DIBS_COMMON_DIR)/bin
-endif
-
-# resources and jar for skin
-ifdef CONFIG_JAVA_UI
-	cp -pP skin/client/emulator-skin.jar $(DIBS_COMMON_DIR)/bin
-
-	#temporary support
-	cp -pPR skin/client/skins/mobile $(DIBS_SKINS_DIR)
-	cp -pPR skin/client/skins/wearable $(DIBS_SKINS_DIR)
-	cp -pPR skin/client/skins/tv $(DIBS_SKINS_DIR)
-endif
-
-ifdef CONFIG_QT
-	cp -pP ui/resource/images/display_off_guide.png $(DIBS_COMMON_DIR)/images
-	cp -pP ui/resource/images/tizen_sdk.png $(DIBS_COMMON_DIR)/images
-ifdef CONFIG_DARWIN
-	cp -pP ui/resource/icons/emulator_icon.ico $(DIBS_COMMON_DIR)/icons
-endif
-
-	cp -pPR ui/resource/skins/mobile $(DIBS_SKINS_DIR)
-	cp -pPR ui/resource/skins/wearable $(DIBS_SKINS_DIR)
-	cp -pPR ui/resource/skins/tv $(DIBS_SKINS_DIR)
-endif
-
-# Enable HW Virtualization on Linux
-ifdef CONFIG_LINUX
-	cp -pP ../supplements/SDK/tizen-kvm $(DIBS_X86_DIR)/etc
-	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(DIBS_X86_DIR)/etc
-endif
-
-# Enable USB pass-through on Linux
-ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
-	cp -pP ../supplements/SDK/tizen-usb $(DIBS_X86_DIR)/etc
-	cp -pP ../supplements/SDK/45-tizen-usb.rules $(DIBS_X86_DIR)/etc
-endif
-
-# give a title name for sdb terminal.
-ifdef CONFIG_DARWIN
-	cp -pP scripts/sdbscript $(DIBS_COMMON_DIR)/bin
-endif
-
-# for bridged network
-ifdef CONFIG_LINUX
-	cp -pP scripts/emulator-ifup-linux.sh $(DIBS_X86_DIR)/etc/emulator-ifup.sh
-endif
-ifdef CONFIG_DARWIN
-	cp -pP scripts/emulator-ifup-darwin.sh $(DIBS_X86_DIR)/etc/emulator-ifup.sh
-endif
-ifdef CONFIG_WIN32
-	cp -pP scripts/tap-uninstall.bat $(DIBS_COMMON_DIR)/bin
-endif
-
-# use shared memory for display framebuffer
-ifdef CONFIG_USE_SHM
-ifdef CONFIG_LINUX
-	cp -pP skin/client/native_src/libshared.so $(DIBS_COMMON_DIR)/bin
-endif
-ifdef CONFIG_DARWIN
-	cp -pP skin/client/native_src/libshared.dylib $(DIBS_COMMON_DIR)/bin
-endif
-endif
-
-# use GTK for CopyToClipboard on Ubuntu 12.04 64bit
-ifdef CONFIG_LINUX
-	cp -pP skin/client/native_src/clipboard.py $(DIBS_COMMON_DIR)/bin
-endif
-
-# change loading path of dynamic shared libraries on MAC OS X
-ifdef CONFIG_DARWIN
-	@LIB_LIST="libgthread-2.0.0.dylib libglib-2.0.0.dylib libintl.8.dylib libgcc_s.1.dylib libz.1.dylib libcurl.4.dylib libgcc_s.1.dylib libcurl.4.dylib libx264.142.dylib libncurses.5.dylib libpixman-1.0.dylib libpng16.16.dylib QtOpenGL QtWidgets QtGui QtCore"; \
-	for target in $(TARGET_DIRS); do \
-	case "$$target" in \
-	x86_64-softmmu) \
-		BIN_ARR=( emulator-x86_64 ); \
-		for bin in $${BIN_ARR[@]}; do \
-			LIB_ARR=( $$(otool -L $(DIBS_X86_DIR)/bin/$$bin | awk '/\opt\/local\/lib/ { split($$1, lib, "/"); print lib[5]}') ); \
-			for lib in $${LIB_ARR[@]}; do \
-				[[ $$LIB_LIST =~ $$lib ]] && IS_LIB=true || IS_LIB=false; \
-				if [ "$$IS_LIB" == "true" ] ; then \
-					install_name_tool -change /opt/local/lib/$$lib @loader_path/$$lib $(DIBS_X86_DIR)/bin/$$bin; \
-					echo "$$bin: the loading path of $$lib is changed."; \
-				else \
-					echo "$$bin: $$lib does not exist in the loading path."; \
-				fi; \
-			done ; \
-			LIB_ARR=( $$(otool -L $(DIBS_X86_DIR)/bin/$$bin | awk '/\opt\/local\/Library/ { split($$1, lib, "/"); print lib[9]}') ); \
-			for lib in $${LIB_ARR[@]}; do \
-				[[ $$LIB_LIST =~ $$lib ]] && IS_LIB=true || IS_LIB=false; \
-				if [ "$$IS_LIB" == "true" ] ; then \
-					install_name_tool -change /opt/local/Library/Frameworks/$$lib.framework/Versions/5/$$lib @loader_path/$$lib $(DIBS_X86_DIR)/bin/$$bin ; \
-					echo "$$bin: the loading path of $$lib is changed."; \
-				else \
-					echo "$$bin: $$lib does not exist in the loading path."; \
-				fi; \
-			done \
-		done \
-		;; \
-	esac; \
-	done
 endif
 
 else

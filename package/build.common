@@ -11,8 +11,10 @@ build_common()
 	PKG_CONFIG_PATH=${PKG_CONFIG_PATH} ./emulator_configure.sh x86_64
 
 	make clean
-	PATH=${PATH} make all_dibs -j8
-	make install_dibs
+    # needed for building java UI
+    #export SWT_PATH=${ROOTDIR}/swt_4.3
+	PATH=${PATH} make all -j8
+	make install
 
 	if [ $? -eq 0 ]
 	then
@@ -26,25 +28,64 @@ build_common()
 # install_common
 install_common()
 {
-	X86_BIN_DIR=$SRCDIR/package/3.0-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-3.0/common
-	COMMON_BIN_DIR=$SRCDIR/package/3.0-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+	cd $SRCDIR/tizen
+
+	# emulator
+	EMULATOR_COMMON_DIR=$SRCDIR/package/3.0-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+	mkdir -p $EMULATOR_COMMON_DIR
+	# we have nothing for common now
+
+	EMULATOR_X86_DIR=$SRCDIR/package/3.0-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+
+	mkdir -p $EMULATOR_X86_DIR
+	cp -pPR $SRCDIR/tizen/emulator $EMULATOR_X86_DIR/emulator
+
+	EMULATOR_BIN_DIR=$EMULATOR_X86_DIR/emulator/bin
+
+	# change loading path of dynamic shared libraries on MAC OS X
+	if [ "${TARGET_OS}" = "macos-64" ]; then
+		LIB_LIST="libgthread-2.0.0.dylib libglib-2.0.0.dylib libintl.8.dylib libgcc_s.1.dylib libz.1.dylib libcurl.4.dylib libgcc_s.1.dylib libcurl.4.dylib libx264.142.dylib libncurses.5.dylib libpixman-1.0.dylib libpng16.16.dylib QtOpenGL QtWidgets QtGui QtCore"
+		BIN_ARR=( emulator-x86_64 qt5_msgbox )
+		for bin in ${BIN_ARR[@]}; do
+			LIB_ARR=( $(otool -L ${EMULATOR_BIN_DIR}/$bin | awk '/\opt\/local\/lib/ { split($1, lib, "/"); print lib[5]}') )
+			for lib in ${LIB_ARR[@]}; do
+			[[ $LIB_LIST =~ $lib ]] && IS_LIB=true || IS_LIB=false
+			if [ "$IS_LIB" == "true" ] ; then
+				install_name_tool -change /opt/local/lib/$lib @loader_path/$lib ${EMULATOR_BIN_DIR}/$bin
+				echo "$bin: the loading path of $lib is changed."
+			else
+				echo "$bin: $lib does not exist in the loading path."
+			fi
+			done
+			LIB_ARR=( $(otool -L ${EMULATOR_BIN_DIR}/$bin | awk '/\opt\/local\/Library/ { split($1, lib, "/"); print lib[9]}') )
+			for lib in ${LIB_ARR[@]}; do
+				[[ $LIB_LIST =~ $lib ]] && IS_LIB=true || IS_LIB=false
+				if [ "$IS_LIB" == "true" ] ; then
+					install_name_tool -change /opt/local/Library/Frameworks/$lib.framework/Versions/5/$lib @loader_path/$lib ${EMULATOR_BIN_DIR}/$bin
+					echo "$bin: the loading path of $lib is changed."
+				else
+					echo "$bin: $lib does not exist in the loading path."
+				fi
+			done
+		done
+	fi
+
+	# profile skins
 	MOBILE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/mobile/emulator-resources/skins
 	WEARABLE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/wearable/emulator-resources/skins
 	TV_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/tv/emulator-resources/skins
 
-	cd $SRCDIR/tizen
-
-	mkdir -p $X86_BIN_DIR
-	mkdir -p $COMMON_BIN_DIR
 	mkdir -p $MOBILE_3_0_SKIN_RESOURCE_DIR
 	mkdir -p $WEARABLE_3_0_SKIN_RESOURCE_DIR
 	mkdir -p $TV_3_0_SKIN_RESOURCE_DIR
 
-	mv x86 $X86_BIN_DIR/emulator
-	mv common $COMMON_BIN_DIR/emulator
+	# for java UI
+	#cp -pPR $SRCDIR/tizen/src/skin/client/skins/mobile/* $MOBILE_3_0_SKIN_RESOURCE_DIR
+	#cp -pPR $SRCDIR/tizen/src/skin/client/skins/wearable/* $WEARABLE_3_0_SKIN_RESOURCE_DIR
+	#cp -pPR $SRCDIR/tizen/src/skin/client/skins/tv/* $TV_3_0_SKIN_RESOURCE_DIR
 
-	#profile skins
-	mv skins/mobile/* $MOBILE_3_0_SKIN_RESOURCE_DIR
-	mv skins/wearable/* $WEARABLE_3_0_SKIN_RESOURCE_DIR
-	mv skins/tv/* $TV_3_0_SKIN_RESOURCE_DIR
+	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/mobile/* $MOBILE_3_0_SKIN_RESOURCE_DIR
+	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/wearable/* $WEARABLE_3_0_SKIN_RESOURCE_DIR
+	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/tv/* $TV_3_0_SKIN_RESOURCE_DIR
+
 }
