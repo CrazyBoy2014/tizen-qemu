@@ -1,3 +1,6 @@
+* 2.1.33
+- emulator: Modified code about java path in WOW64
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2015-09-11
 * 2.1.32
 - support multibyte string and space
 == Munkyu Im <munkyu.im@samsung.com> 2015-09-10
