@@ -127,7 +127,6 @@ CONFIGURE_APPEND="
  --enable-virtfs
  --disable-xen
  --enable-sdl
- --enable-java-ui
  $CONFIGURE_APPEND
 "
 ;;
@@ -142,7 +141,6 @@ CONFIGURE_APPEND="
  --enable-virtfs
  --disable-vnc
  --enable-sdl
- --enable-java-ui
  $CONFIGURE_APPEND
 "
 ;;
@@ -160,7 +158,6 @@ CONFIGURE_APPEND="
  --enable-virtfs
  --disable-vnc
  --enable-sdl
- --enable-java-ui
  $CONFIGURE_APPEND
 "
 ;;
@@ -178,7 +175,6 @@ CONFIGURE_APPEND="
  --disable-vnc
  --disable-cocoa
  --disable-sdl
- --enable-java-ui
  $CONFIGURE_APPEND
 "
 # FIXME: "-export_dynamic" causes error on old version clang
