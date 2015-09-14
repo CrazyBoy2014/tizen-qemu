@@ -41,12 +41,13 @@ public:
     MainForm(const QString &name);
     ~MainForm();
 
+    void setDpyType(DisplayType *dpyType);
+    DisplayType *getDpyType();
     void setRotaryImage(QPixmap *image);
     QPixmap *getRotaryImage();
 
-    DisplayType *displayType;
-
 private:
+    DisplayType *displayType;
     QPixmap *rotaryImg;
 };
 

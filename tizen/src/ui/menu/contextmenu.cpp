@@ -66,7 +66,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     actionForceClose = NULL;
     actionClose = NULL;
 
-    vmName = this->parent->uiInfo->vmName + " : "
+    vmName = this->parent->getUiInfo()->vmName + " : "
         + QString::number(get_device_serial_number());
 
     /* for SDB shell */
@@ -75,7 +75,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     /* for close */
     longPressTimer = new QTimer(this);
 
-    createItems(this, this->parent->uiInfo->menuList);
+    createItems(this, this->parent->getUiInfo()->menuList);
 
     installEventFilter(this);
 }
@@ -219,7 +219,7 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
         return;
     }
 
-    QList<MainForm *> mainFormList = parent->uiInfo->mainFormList;
+    QList<MainForm *> mainFormList = parent->getUiInfo()->mainFormList;
 
     if (mainFormList.isEmpty() == false) {
         QString menuName = item->getName();
@@ -268,7 +268,7 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
         }
 
         action = (QAction *) switchMapper->mapping(
-            parent->getUIState()->getMainFormIndex());
+            parent->getUiState()->getMainFormIndex());
         action->setChecked(true);
     } else {
         qWarning("cannot create a switchItem");
@@ -341,7 +341,7 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
         // TODO: interpolation
 
         action = (QAction *) scaleMapper->mapping(
-            parent->getUIState()->mainFormScale);
+            parent->getUiState()->mainFormScale);
         action->setChecked(true);
     } else {
         qWarning("cannot create a scaleItem");
@@ -356,7 +356,7 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
         return;
     }
 
-    QList<ControllerForm *> conFormList = parent->uiInfo->conFormList;
+    QList<ControllerForm *> conFormList = parent->getUiInfo()->conFormList;
 
     if (conFormList.isEmpty() == false) {
         QString menuName = item->getName();
@@ -595,7 +595,7 @@ void ContextMenu::slotDetailedInfo()
     infoDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUIState()->isOnTop());
+    slotTopMost(parent->getUiState()->isOnTop());
 #endif
 }
 
@@ -621,7 +621,7 @@ void ContextMenu::slotTopMost(bool on)
     UIUtil::setTopMost(parent, on);
 
     actionTopMost->setChecked(on);
-    parent->getUIState()->setOnTop(on);
+    parent->getUiState()->setOnTop(on);
 }
 
 void ContextMenu::slotTopMostShortcut()
@@ -755,7 +755,7 @@ void ContextMenu::slotController(int index)
     qDebug("controller: %d", index);
 
     parent->openController(index,
-        parent->getUIState()->conState.recentlyDockPos);
+        parent->getUiState()->conState.recentlyDockPos);
 
     if (infoDialog != NULL && infoDialog->isVisible() == true) {
         /* update controller shortcut info */
@@ -768,7 +768,7 @@ void ContextMenu::slotCloseCon()
     qDebug("controller: None");
 
     parent->closeController();
-    parent->getUIState()->conState.conFormIndex = -1;
+    parent->getUiState()->conState.conFormIndex = -1;
 
     if (infoDialog != NULL && infoDialog->isVisible() == true) {
         /* update controller shortcut info */
@@ -864,8 +864,8 @@ void ContextMenu::slotControlPanel()
         return;
     }
 
-    QString basePortOpt = "base.port=" + QString::number(parent->uiInfo->basePort);
-    QString vmNameOpt = "vmname=" + parent->uiInfo->vmName;
+    QString basePortOpt = "base.port=" + QString::number(parent->getUiInfo()->basePort);
+    QString vmNameOpt = "vmname=" + parent->getUiInfo()->vmName;
     QString vmProfileOpt = "profile=" + QString::fromLocal8Bit(get_profile_name());
 
     QString command;
@@ -942,7 +942,7 @@ void ContextMenu::slotShowScreenshot(const QPixmap &screenshot)
     screenshotDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUIState()->isOnTop());
+    slotTopMost(parent->getUiState()->isOnTop());
 #endif
 }
 
@@ -968,7 +968,7 @@ void ContextMenu::slotAbout()
     aboutDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUIState()->isOnTop());
+    slotTopMost(parent->getUiState()->isOnTop());
 #endif
 }
 
@@ -1027,7 +1027,7 @@ QMessageBox *ContextMenu::showMsgBox(
     msgBox->show(); /* non-blocking */
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUIState()->isOnTop());
+    slotTopMost(parent->getUiState()->isOnTop());
 #endif
 
     return msgBox;

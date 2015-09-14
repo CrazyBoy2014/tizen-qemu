@@ -55,7 +55,8 @@ public:
     explicit MainWindow(UIInformation *uiInfo, QWidget *parent = 0);
     ~MainWindow();
 
-    UIState *getUIState(void);
+    UIInformation *getUiInfo(void);
+    UIState *getUiState(void);
     const QMatrix &getDisplayMatrix();
     MainView *getMainView();
     ContextMenu *getPopupMenu();
@@ -78,8 +79,6 @@ public:
     void startDisplaySwapper();
     void terminateDisplaySwapper();
 
-    UIInformation *uiInfo;
-
 public slots:
     void showContextMenu(const QPoint& pos);
 
@@ -95,6 +94,8 @@ protected:
 private:
     DisplayBase *createDisplay(DisplayType *displayForm);
     RotaryView *createRotary();
+
+    UIInformation *uiInfo;
 
     /* windowing */
     QMatrix dpyMatrix;

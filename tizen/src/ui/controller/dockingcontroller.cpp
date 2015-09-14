@@ -64,8 +64,8 @@ int DockingController::getDockPos()
 
 void DockingController::updateGeometry()
 {
-    const QSize mainSize = win->uiInfo->getMainSize();
-    const QSize conSize = win->uiInfo->getConSize();
+    const QSize mainSize = win->getUiInfo()->getMainSize();
+    const QSize conSize = win->getUiInfo()->getConSize();
 
     int vShift = 0;
 
@@ -100,7 +100,7 @@ void DockingController::closeEvent(QCloseEvent *event) {
         menu->setChecked(false);
     }
 
-    win->getUIState()->conState.dockingCon = NULL;
+    win->getUiState()->conState.dockingCon = NULL;
 
     deleteLater();
     event->accept();

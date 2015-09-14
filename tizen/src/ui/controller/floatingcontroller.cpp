@@ -98,7 +98,7 @@ void FloatingController::closeEvent(QCloseEvent *event) {
     }
 
     MainWindow *win = ((MainWindow *)this->parent());
-    win->getUIState()->conState.floatingCon = NULL;
+    win->getUiState()->conState.floatingCon = NULL;
 
     deleteLater();
     event->accept();

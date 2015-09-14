@@ -66,7 +66,7 @@ void MainView::createItems(MainForm *form)
 QRegion MainView::getKeyWinRegion(
     QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
 {
-    return win->uiInfo->getMainKeyRegion(base, keyRect, type);
+    return win->getUiInfo()->getMainKeyRegion(base, keyRect, type);
 }
 
 KeyboardHelper *MainView::getKbdHelper()
@@ -97,10 +97,10 @@ void MainView::updateLayout()
     scene()->clear();
 
     /* resizing */
-    resize(win->uiInfo->getUiSize());
+    resize(win->getUiInfo()->getUiSize());
     scene()->setSceneRect(0, 0, size().width(), size().height());
 
-    createItems(win->uiInfo->getMainForm());
+    createItems(win->getUiInfo()->getMainForm());
 }
 
 /* override */
@@ -109,8 +109,8 @@ void MainView::resizeEvent(QResizeEvent *event)
     qDebug() << "resize skin view :" << size();
 
     /* scaling */
-    const qreal sx = win->getUIState()->getScaleFactor();
-    const qreal sy = win->getUIState()->getScaleFactor();
+    const qreal sx = win->getUiState()->getScaleFactor();
+    const qreal sy = win->getUiState()->getScaleFactor();
     setTransform(QTransform(sx, 0, 0, 0, sy, 0, 0, 0, 1));
 
     SkinView::resizeEvent(event);

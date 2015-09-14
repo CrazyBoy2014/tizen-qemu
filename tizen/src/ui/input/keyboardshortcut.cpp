@@ -45,7 +45,7 @@ KeyboardShortcut::KeyboardShortcut(QWidget *parent) : QWidget(parent)
 
     hide();
 
-    registerHwKeyShortcuts(win->uiInfo->getMainForm()->getKeyList());
+    registerHwKeyShortcuts(win->getUiInfo()->getMainForm()->getKeyList());
 }
 
 QMap<HardwareKey *, QShortcut *> &KeyboardShortcut::getHwKeyShortcutMap()

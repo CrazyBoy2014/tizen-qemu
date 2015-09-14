@@ -96,7 +96,7 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
 
     /* display */
     updateDisplayMatrix();
-    display = createDisplay(uiInfo->getMainFormDisplayType());
+    display = createDisplay(uiInfo->getMainFormDpyType());
 
     /* set HW Key shortcut */
     keyboardShortcut = new KeyboardShortcut(this);
@@ -134,7 +134,7 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
         QGLContext *context = new QGLContext(format);
 
         displayWidget = new DisplayGLWidget(this, context,
-            displayForm, uiInfo->resolution, getUIState()->getScaleFactor());
+            displayForm, uiInfo->resolution, getUiState()->getScaleFactor());
 
         context->setFormat(format);
         context->create(wrapperContext);
@@ -158,7 +158,7 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
         swapperThread->start();
     } else { /* off-screen rendering */
         DisplaySWWidget *widget = new DisplaySWWidget(this,
-            displayForm, uiInfo->resolution, getUIState()->getScaleFactor());
+            displayForm, uiInfo->resolution, getUiState()->getScaleFactor());
 
         screenWidget = widget;
         displayWidget = widget;
@@ -204,7 +204,12 @@ void MainWindow::showContextMenu(const QPoint& pos)
     }
 }
 
-UIState *MainWindow::getUIState()
+UIInformation *MainWindow::getUiInfo()
+{
+    return uiInfo;
+}
+
+UIState *MainWindow::getUiState()
 {
     return &(uiInfo->uiState);
 }
@@ -231,12 +236,12 @@ DisplayBase *MainWindow::getDisplay()
 
 DockingController *MainWindow::getDockingCon()
 {
-    return getUIState()->conState.dockingCon;
+    return getUiState()->conState.dockingCon;
 }
 
 FloatingController *MainWindow::getFloatingCon()
 {
-    return getUIState()->conState.floatingCon;
+    return getUiState()->conState.floatingCon;
 }
 
 void MainWindow::openController(int index, int dockPos)
@@ -267,7 +272,7 @@ void MainWindow::openController(int index, int dockPos)
         return;
     }
 
-    getUIState()->conState.conFormIndex = index;
+    getUiState()->conState.conFormIndex = index;
 
     QAction *action = NULL;
     if (popupMenu != NULL && popupMenu->getControllerMapper() != NULL) {
@@ -277,20 +282,20 @@ void MainWindow::openController(int index, int dockPos)
 
     /* create */
     if (dockPos == -1) {
-        getUIState()->conState.floatingCon =
+        getUiState()->conState.floatingCon =
             new FloatingController(conForm, action, this);
     } else {
-        getUIState()->conState.dockingCon =
+        getUiState()->conState.dockingCon =
             new DockingController(conForm, action, dockPos, this);
-        getUIState()->conState.recentlyDockPos = dockPos;
+        getUiState()->conState.recentlyDockPos = dockPos;
 
 #ifdef CONFIG_WIN32
         /* W/A: Sometimes, QGrahpicsItem's update() does not work with QGLWidget
          * on Windows Aero theme. We need to indirectly repaint the items
          * through these lines. */
         const QSize conViewSize = uiInfo->getConSize();
-        getUIState()->conState.dockingCon->getConView()->resize(conViewSize / 2);
-        getUIState()->conState.dockingCon->getConView()->resize(conViewSize);
+        getUiState()->conState.dockingCon->getConView()->resize(conViewSize / 2);
+        getUiState()->conState.dockingCon->getConView()->resize(conViewSize);
 #endif
     }
 
@@ -302,12 +307,12 @@ void MainWindow::openController(int index, int dockPos)
 
     /* arrange */
     if (dockPos == -1) {
-        if (getUIState()->conState.recentlyFloatPos == QPoint(-1, -1)) {
+        if (getUiState()->conState.recentlyFloatPos == QPoint(-1, -1)) {
             QPoint globalPos = mapToGlobal(QPoint(0, 0));
             getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
         } else {
-            getFloatingCon()->move(getUIState()->conState.recentlyFloatPos);
-            getUIState()->conState.recentlyFloatPos = QPoint(-1, -1);
+            getFloatingCon()->move(getUiState()->conState.recentlyFloatPos);
+            getUiState()->conState.recentlyFloatPos = QPoint(-1, -1);
         }
 
         getFloatingCon()->show();
@@ -320,7 +325,7 @@ void MainWindow::openController(int index, int dockPos)
     display->update();
 
 #ifdef CONFIG_LINUX
-    popupMenu->slotTopMost(getUIState()->isOnTop());
+    popupMenu->slotTopMost(getUiState()->isOnTop());
 #endif
 }
 
@@ -334,7 +339,7 @@ void MainWindow::closeController()
             getDockingCon()->getConForm()->getKeyList());
         getDockingCon()->close();
 
-        getUIState()->conState.dockingCon = NULL;
+        getUiState()->conState.dockingCon = NULL;
 
         resize(uiInfo->getUiSize());
     }
@@ -342,14 +347,14 @@ void MainWindow::closeController()
     if (getFloatingCon() != NULL) {
         qDebug("close floating controller");
 
-        getUIState()->conState.recentlyFloatPos = getFloatingCon()->pos();
+        getUiState()->conState.recentlyFloatPos = getFloatingCon()->pos();
 
         /* cancel controller's HW key shortcuts */
         keyboardShortcut->cancelHwKeyShortcuts(
             getFloatingCon()->getConForm()->getKeyList());
         getFloatingCon()->close();
 
-        getUIState()->conState.floatingCon = NULL;
+        getUiState()->conState.floatingCon = NULL;
     }
 
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
@@ -378,7 +383,7 @@ void MainWindow::showEvent(QShowEvent *event)
 /* override */
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
-    qDebug() << "resize main window :" << size();
+    qDebug() << "resize main window:" << size();
 
     setMask(uiInfo->getUiRegion());
 
@@ -398,8 +403,8 @@ void MainWindow::updateDisplayMatrix()
 {
     dpyMatrix.reset();
     dpyMatrix.scale(
-        getUIState()->getScaleFactor(), getUIState()->getScaleFactor());
-    dpyMatrix.rotate(uiInfo->getMainFormDisplayType()->getAngle());
+        getUiState()->getScaleFactor(), getUiState()->getScaleFactor());
+    dpyMatrix.rotate(uiInfo->getMainFormDpyType()->getAngle());
 }
 
 void MainWindow::switchForm(int index)
@@ -410,7 +415,7 @@ void MainWindow::switchForm(int index)
     keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
 
     /* layout switching */
-    getUIState()->mainFormIndex = index;
+    getUiState()->mainFormIndex = index;
 
     /* register new HW key shortcuts */
     keyboardShortcut->registerHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
@@ -430,7 +435,7 @@ void MainWindow::switchForm(int index)
     }
 
     if (display != NULL) {
-        display->switchForm(uiInfo->getMainFormDisplayType());
+        display->switchForm(uiInfo->getMainFormDpyType());
     }
 
     setMask(uiInfo->getUiRegion());
@@ -441,7 +446,7 @@ void MainWindow::scaleForm(int scale)
     qDebug("window scale: %d", scale);
 
     /* scale changing */
-    getUIState()->mainFormScale = scale;
+    getUiState()->mainFormScale = scale;
 
     updateDisplayMatrix();
 
@@ -458,7 +463,7 @@ void MainWindow::scaleForm(int scale)
     }
 
     if (display != NULL) {
-        display->scaleForm(getUIState()->getScaleFactor());
+        display->scaleForm(getUiState()->getScaleFactor());
     }
 
     setMask(uiInfo->getUiRegion());
@@ -493,7 +498,7 @@ void MainWindow::processCaptured(bool captured, void *pixels,
             captured, pixels, width, height);
 
     if (captured) {
-        qDebug("save captured image : %p", pixels);
+        qDebug("save captured image: %p", pixels);
 
         QImage image = QImage((uchar *)pixels, width, height, QImage::Format_RGB32);
         QPixmap pixmap = QPixmap::fromImage(image); /* deep copy the data */

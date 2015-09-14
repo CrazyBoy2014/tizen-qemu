@@ -59,7 +59,7 @@ public:
 
     QColor getVMColor();
     MainForm *getMainForm(); /* current */
-    DisplayType *getMainFormDisplayType();
+    DisplayType *getMainFormDpyType();
     ControllerForm *getConForm();
     QSize getMainSize();
     QSize getConSize();

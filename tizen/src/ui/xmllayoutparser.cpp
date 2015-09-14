@@ -245,7 +245,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == DISPLAY_KEYWORD) {
                 /* display */
-                form->displayType = parseDisplay(xml);
+                form->setDpyType(parseDisplay(xml));
             } else if (xml.name() == NORMAL_IMG_KEYWORD) {
                 /* normal image */
                 QString normalImageFileName = xml.readElementText();
@@ -309,12 +309,12 @@ int XmlLayoutParser::parseMainFormList(
                         qDebug("- general purpose skin form");
 
                         SkinPainter painter("main-skin",
-                            uiInfo->resolution, form->displayType->getAngle(),
+                            uiInfo->resolution, form->getDpyType()->getAngle(),
                             QPoint(30, 16), uiInfo->getVMColor());
                         form->setGeneralPurpose(true);
 
                         form->skinImg[LayoutForm::normal] = painter.getSkinImage();
-                        form->displayType->setRect(painter.getCenterRect());
+                        form->getDpyType()->setRect(painter.getCenteralRect());
                     }
 
                     list.append(form);
@@ -672,7 +672,7 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                         form->setGeneralPurpose(true);
 
                         form->skinImg[LayoutForm::normal] = painter.getSkinImage();
-                        form->centerRect = painter.getCenterRect();
+                        form->setCenteralRect(painter.getCenteralRect());
                     }
 
                     uiInfo->conFormList.append(form);

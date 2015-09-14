@@ -66,10 +66,11 @@ void FloatingConView::createItems(ControllerForm *conForm)
         }
     } else {
         GeneralPurposeCon *generalCon = new GeneralPurposeCon(this, keyList,
-            QSize(conForm->centerRect.width(),
-                conForm->centerRect.height() - (GPC_HEAD_SPACING + GPC_TAIL_SPACING)));
+            QSize(conForm->getCenteralRect().width(),
+                conForm->getCenteralRect().height() -
+                (GPC_HEAD_SPACING + GPC_TAIL_SPACING)));
 
-        QPoint topLeft = conForm->centerRect.topLeft();
+        QPoint topLeft = conForm->getCenteralRect().topLeft();
             generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);
     }
 }
@@ -79,7 +80,7 @@ QRegion FloatingConView::getKeyWinRegion(
     QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
 {
     return ((MainWindow *)parent->parentWidget())->
-        uiInfo->getConKeyRegion(base, keyRect, type);
+        getUiInfo()->getConKeyRegion(base, keyRect, type);
 }
 
 /* override */
@@ -186,7 +187,7 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
     int dockPos = isDockable((QWidget *)win, (QWidget *)parent);
     if (dockPos != -1) {
         /* toggle */
-        win->openController(win->getUIState()->conState.conFormIndex, dockPos);
+        win->openController(win->getUiState()->conState.conFormIndex, dockPos);
         return;
     }
 }

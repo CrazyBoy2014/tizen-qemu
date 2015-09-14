@@ -234,7 +234,7 @@ void qt5_gui_init(void)
 
     /* controller */
     const int defaultDockPos = Qt::AlignRight | Qt::AlignCenter;
-    mainwindow->getUIState()->conState.recentlyDockPos = defaultDockPos;
+    mainwindow->getUiState()->conState.recentlyDockPos = defaultDockPos;
 
     int conIndex = mruInfo.value(SKIN_PROPERTY_CONTROLLER_INDEX).toInt();
     if (conIndex >= 0 && conIndex < uiInfo->conFormList.count()) {

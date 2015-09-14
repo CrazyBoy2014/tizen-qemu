@@ -84,9 +84,9 @@ MainForm *UIInformation::getMainForm()
     return mainForm;
 }
 
-DisplayType *UIInformation::getMainFormDisplayType()
+DisplayType *UIInformation::getMainFormDpyType()
 {
-    return getMainForm()->displayType;
+    return getMainForm()->getDpyType();
 }
 
 ControllerForm *UIInformation::getConForm()

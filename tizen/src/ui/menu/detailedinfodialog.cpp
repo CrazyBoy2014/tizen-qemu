@@ -110,10 +110,10 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
 
     /* insert table items */
     insertTableRow(vmInfo, QString(DETAILED_INFO_VM_NAME),
-        win->uiInfo->vmName);
+        win->getUiInfo()->vmName);
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_SKIN_NAME),
-        win->uiInfo->skinName);
+        win->getUiInfo()->skinName);
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_CPU), "x86");
 
@@ -121,8 +121,8 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
         QString::number(get_ram_size() >> 20) + " MiB");
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_DPY_RESOLUTION),
-        QString::number(win->uiInfo->resolution.width()) + "x" +
-        QString::number(win->uiInfo->resolution.height()));
+        QString::number(win->getUiInfo()->resolution.width()) + "x" +
+        QString::number(win->getUiInfo()->resolution.height()));
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_DPY_DENSITY),
         QString::number(get_display_pixel_density()));
@@ -209,16 +209,16 @@ void DetailedInfoDialog::updateShortcutTableItems()
     removeTableRows(shortcutInfoTable, 0, shortcutInfoTable->rowCount());
 
     /* insert menu shortcut info */
-    insertMenuShortcutInfo(win->uiInfo->menuList);
+    insertMenuShortcutInfo(win->getUiInfo()->menuList);
 
     // TODO: consider getHwKeyShortcutMap()
     /* insert HW key shortcut info */
-    insertHwKeyShortcutInfo(win->uiInfo->getMainForm()->getKeyList());
+    insertHwKeyShortcutInfo(win->getUiInfo()->getMainForm()->getKeyList());
 
     /* insert Controller's HW key shortcut info */
-    ControllerForm *conForm = win->uiInfo->getConForm();
+    ControllerForm *conForm = win->getUiInfo()->getConForm();
     if (conForm != NULL) {
-        insertHwKeyShortcutInfo(win->uiInfo->getConForm()->getKeyList(),
+        insertHwKeyShortcutInfo(win->getUiInfo()->getConForm()->getKeyList(),
             QString(" (controller)"));
     }
 

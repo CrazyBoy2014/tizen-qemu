@@ -35,6 +35,16 @@ MainForm::MainForm(const QString &name) : LayoutForm(name)
     this->rotaryImg = NULL;
 }
 
+void MainForm::setDpyType(DisplayType *dpyType)
+{
+    displayType = dpyType;
+}
+
+DisplayType *MainForm::getDpyType()
+{
+    return displayType;
+}
+
 void MainForm::setRotaryImage(QPixmap *image)
 {
     rotaryImg = image;
