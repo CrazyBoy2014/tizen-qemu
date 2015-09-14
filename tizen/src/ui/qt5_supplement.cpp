@@ -195,8 +195,8 @@ void qt5_gui_init(void)
             }
         }
     }
-    uiInfo->uiState.mainFormScale = scale;
-    qDebug("default scale value is %d", uiInfo->uiState.mainFormScale);
+    uiInfo->getUiState()->setScalePct(scale);
+    qDebug("default scale value is %d", uiInfo->getUiState()->getScalePct());
 
     /* GUI */
     qDebug("start!");
@@ -234,7 +234,7 @@ void qt5_gui_init(void)
 
     /* controller */
     const int defaultDockPos = Qt::AlignRight | Qt::AlignCenter;
-    mainwindow->getUiState()->conState.recentlyDockPos = defaultDockPos;
+    mainwindow->getUiState()->getConState()->setRecentlyDockPos(defaultDockPos);
 
     int conIndex = mruInfo.value(SKIN_PROPERTY_CONTROLLER_INDEX).toInt();
     if (conIndex >= 0 && conIndex < uiInfo->conFormList.count()) {
@@ -271,11 +271,14 @@ void qt5_destroy()
     QSettings mruInfo(path, QSettings::IniFormat);
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_X, mainwindow->pos().x());
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_Y, mainwindow->pos().y());
-    mruInfo.setValue(SKIN_PROPERTY_WINDOW_SCALE, uiInfo->uiState.mainFormScale);
-    mruInfo.setValue(SKIN_PROPERTY_WINDOW_TOPMOST, uiInfo->uiState.isOnTop());
-    mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_INDEX, uiInfo->uiState.conState.conFormIndex);
+    mruInfo.setValue(SKIN_PROPERTY_WINDOW_SCALE,
+        uiInfo->getUiState()->getScalePct());
+    mruInfo.setValue(SKIN_PROPERTY_WINDOW_TOPMOST,
+        uiInfo->getUiState()->isOnTop());
+    mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_INDEX,
+        uiInfo->getUiState()->getConState()->getConFormIndex());
 
-    DockingController *con = uiInfo->uiState.conState.dockingCon;
+    DockingController *con = uiInfo->getUiState()->getConState()->getDockingCon();
     if (con != NULL) {
         mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_DOCK, con->getDockPos());
     } else {

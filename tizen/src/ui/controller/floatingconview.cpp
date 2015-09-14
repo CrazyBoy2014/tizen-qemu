@@ -187,7 +187,8 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
     int dockPos = isDockable((QWidget *)win, (QWidget *)parent);
     if (dockPos != -1) {
         /* toggle */
-        win->openController(win->getUiState()->conState.conFormIndex, dockPos);
+        win->openController(
+            win->getUiState()->getConState()->getConFormIndex(), dockPos);
         return;
     }
 }

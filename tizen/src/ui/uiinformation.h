@@ -53,9 +53,8 @@ public:
     QList<MainForm *> mainFormList;
     QList<ControllerForm *> conFormList;
     QList<MenuItem *> menuList;
-    QColor hoverColor;
 
-    UIState uiState; /* runtime information */
+    UIState *getUiState();
 
     QColor getVMColor();
     MainForm *getMainForm(); /* current */
@@ -70,6 +69,9 @@ public:
     QRegion getUiRegion(); /* main + docking con */
     QRegion getMainKeyRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
     QRegion getConKeyRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
+
+private:
+    UIState uiState; /* runtime information */
 };
 
 #endif // UIINFORMATION_H

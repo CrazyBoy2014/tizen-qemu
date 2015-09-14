@@ -211,7 +211,7 @@ UIInformation *MainWindow::getUiInfo()
 
 UIState *MainWindow::getUiState()
 {
-    return &(uiInfo->uiState);
+    return uiInfo->getUiState();
 }
 
 const QMatrix &MainWindow::getDisplayMatrix()
@@ -236,12 +236,12 @@ DisplayBase *MainWindow::getDisplay()
 
 DockingController *MainWindow::getDockingCon()
 {
-    return getUiState()->conState.dockingCon;
+    return getUiState()->getConState()->getDockingCon();
 }
 
 FloatingController *MainWindow::getFloatingCon()
 {
-    return getUiState()->conState.floatingCon;
+    return getUiState()->getConState()->getFloatingCon();
 }
 
 void MainWindow::openController(int index, int dockPos)
@@ -272,7 +272,7 @@ void MainWindow::openController(int index, int dockPos)
         return;
     }
 
-    getUiState()->conState.conFormIndex = index;
+    getUiState()->getConState()->setConFormIndex(index);
 
     QAction *action = NULL;
     if (popupMenu != NULL && popupMenu->getControllerMapper() != NULL) {
@@ -282,20 +282,22 @@ void MainWindow::openController(int index, int dockPos)
 
     /* create */
     if (dockPos == -1) {
-        getUiState()->conState.floatingCon =
-            new FloatingController(conForm, action, this);
+        getUiState()->getConState()->setFloatingCon(
+            new FloatingController(conForm, action, this));
     } else {
-        getUiState()->conState.dockingCon =
-            new DockingController(conForm, action, dockPos, this);
-        getUiState()->conState.recentlyDockPos = dockPos;
+        getUiState()->getConState()->setDockingCon(
+            new DockingController(conForm, action, dockPos, this));
+        getUiState()->getConState()->setRecentlyDockPos(dockPos);
 
 #ifdef CONFIG_WIN32
         /* W/A: Sometimes, QGrahpicsItem's update() does not work with QGLWidget
          * on Windows Aero theme. We need to indirectly repaint the items
          * through these lines. */
         const QSize conViewSize = uiInfo->getConSize();
-        getUiState()->conState.dockingCon->getConView()->resize(conViewSize / 2);
-        getUiState()->conState.dockingCon->getConView()->resize(conViewSize);
+        getUiState()->getConState()->
+            getDockingCon()->getConView()->resize(conViewSize / 2);
+        getUiState()->getConState()->
+            getDockingCon()->getConView()->resize(conViewSize);
 #endif
     }
 
@@ -307,12 +309,12 @@ void MainWindow::openController(int index, int dockPos)
 
     /* arrange */
     if (dockPos == -1) {
-        if (getUiState()->conState.recentlyFloatPos == QPoint(-1, -1)) {
+        if (getUiState()->getConState()->getRecentlyFloatPos() == QPoint(-1, -1)) {
             QPoint globalPos = mapToGlobal(QPoint(0, 0));
             getFloatingCon()->move(globalPos.x() + size().width(), globalPos.y());
         } else {
-            getFloatingCon()->move(getUiState()->conState.recentlyFloatPos);
-            getUiState()->conState.recentlyFloatPos = QPoint(-1, -1);
+            getFloatingCon()->move(getUiState()->getConState()->getRecentlyFloatPos());
+            getUiState()->getConState()->setRecentlyFloatPos(QPoint(-1, -1));
         }
 
         getFloatingCon()->show();
@@ -339,7 +341,7 @@ void MainWindow::closeController()
             getDockingCon()->getConForm()->getKeyList());
         getDockingCon()->close();
 
-        getUiState()->conState.dockingCon = NULL;
+        getUiState()->getConState()->setDockingCon(NULL);
 
         resize(uiInfo->getUiSize());
     }
@@ -347,14 +349,14 @@ void MainWindow::closeController()
     if (getFloatingCon() != NULL) {
         qDebug("close floating controller");
 
-        getUiState()->conState.recentlyFloatPos = getFloatingCon()->pos();
+        getUiState()->getConState()->setRecentlyFloatPos(getFloatingCon()->pos());
 
         /* cancel controller's HW key shortcuts */
         keyboardShortcut->cancelHwKeyShortcuts(
             getFloatingCon()->getConForm()->getKeyList());
         getFloatingCon()->close();
 
-        getUiState()->conState.floatingCon = NULL;
+        getUiState()->getConState()->setFloatingCon(NULL);
     }
 
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
@@ -415,7 +417,7 @@ void MainWindow::switchForm(int index)
     keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
 
     /* layout switching */
-    getUiState()->mainFormIndex = index;
+    getUiState()->setMainFormIndex(index);
 
     /* register new HW key shortcuts */
     keyboardShortcut->registerHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
@@ -446,7 +448,7 @@ void MainWindow::scaleForm(int scale)
     qDebug("window scale: %d", scale);
 
     /* scale changing */
-    getUiState()->mainFormScale = scale;
+    getUiState()->setScalePct(scale);
 
     updateDisplayMatrix();
 

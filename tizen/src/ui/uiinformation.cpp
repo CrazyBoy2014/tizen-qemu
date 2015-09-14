@@ -37,6 +37,11 @@ UIInformation::UIInformation() :
     skinPath = "./";
 }
 
+UIState *UIInformation::getUiState()
+{
+    return &uiState;
+}
+
 QColor UIInformation::getVMColor()
 {
     switch(basePort % 10) {
@@ -73,7 +78,8 @@ MainForm *UIInformation::getMainForm()
     if (index > (mainFormList.count() - 1) || index < 0) {
         qWarning("invalid form found");
 
-        index = uiState.mainFormIndex = 0;
+        uiState.setMainFormIndex(0);
+        index = uiState.getMainFormIndex();
     }
 
     MainForm *mainForm = mainFormList.at(index);
@@ -91,7 +97,7 @@ DisplayType *UIInformation::getMainFormDpyType()
 
 ControllerForm *UIInformation::getConForm()
 {
-    int index = uiState.conState.getConFormIndex();
+    int index = uiState.getConState()->getConFormIndex();
 
     if (index > (conFormList.count() - 1) || index < 0) {
         qWarning("invalid form found");
@@ -125,7 +131,7 @@ QSize UIInformation::getUiSize()
     QSize uiSize = getMainSize();
 
     /* docking controller */
-    if (uiState.conState.dockingCon != NULL) {
+    if (uiState.getConState()->getDockingCon() != NULL) {
         QSize conSize = getConSize();
         uiSize.setWidth(uiSize.width() + conSize.width());
         uiSize.setHeight(qMax(uiSize.height(), conSize.height()));
@@ -163,7 +169,7 @@ QRegion UIInformation::getUiRegion()
     QRegion uiRegion = getMainRegion();
 
     /* docking controller */
-    DockingController *con = uiState.conState.dockingCon;
+    DockingController *con = uiState.getConState()->getDockingCon();
     if (con != NULL) {
         QRegion conRegion = getConRegion();
 
@@ -212,7 +218,7 @@ QRegion UIInformation::getConKeyRegion(
     QRegion baseRegion;
     QRegion keyRegion;
 
-    if (uiState.conState.dockingCon != NULL) {
+    if (uiState.getConState()->getDockingCon() != NULL) {
         /* docking controller */
         const int shiftW = getMainSize().width();
 

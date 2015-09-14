@@ -150,11 +150,14 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
                 rubberBand->hide();
             }
 
-            if (getConViewStatus() != CONVIEW_PRESSED && getConViewStatus() != CONVIEW_DOUBLECLICKED) {
+            if (getConViewStatus() != CONVIEW_PRESSED &&
+                getConViewStatus() != CONVIEW_DOUBLECLICKED) {
                 /* toggle */
                 MainWindow *win = ((MainWindow *)parent->parent());
-                win->getUiState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
-                win->openController(win->getUiState()->conState.conFormIndex, -1);
+                win->getUiState()->getConState()->setRecentlyFloatPos(
+                    event->globalPos() - eventPos);
+                win->openController(
+                    win->getUiState()->getConState()->getConFormIndex(), -1);
             }
         }
     }

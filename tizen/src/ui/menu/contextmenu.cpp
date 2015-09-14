@@ -341,7 +341,7 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
         // TODO: interpolation
 
         action = (QAction *) scaleMapper->mapping(
-            parent->getUiState()->mainFormScale);
+            parent->getUiState()->getScalePct());
         action->setChecked(true);
     } else {
         qWarning("cannot create a scaleItem");
@@ -755,7 +755,7 @@ void ContextMenu::slotController(int index)
     qDebug("controller: %d", index);
 
     parent->openController(index,
-        parent->getUiState()->conState.recentlyDockPos);
+        parent->getUiState()->getConState()->getRecentlyDockPos());
 
     if (infoDialog != NULL && infoDialog->isVisible() == true) {
         /* update controller shortcut info */
@@ -768,7 +768,7 @@ void ContextMenu::slotCloseCon()
     qDebug("controller: None");
 
     parent->closeController();
-    parent->getUiState()->conState.conFormIndex = -1;
+    parent->getUiState()->getConState()->setConFormIndex(-1);
 
     if (infoDialog != NULL && infoDialog->isVisible() == true) {
         /* update controller shortcut info */

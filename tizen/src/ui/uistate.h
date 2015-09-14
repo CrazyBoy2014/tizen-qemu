@@ -36,14 +36,26 @@
 class ControllerState
 {
 public:
-    inline int getConFormIndex() {
-        return conFormIndex;
-    }
+    ControllerState();
 
+    void setConFormIndex(int index);
+    int getConFormIndex();
+
+    void setDockingCon(DockingController *con);
+    DockingController *getDockingCon();
+    void setRecentlyDockPos(int pos);
+    int getRecentlyDockPos();
+
+    void setFloatingCon(FloatingController *con);
+    FloatingController *getFloatingCon();
+    void setRecentlyFloatPos(QPoint pos);
+    QPoint getRecentlyFloatPos();
+
+private:
     int conFormIndex;
     DockingController *dockingCon;
-    FloatingController *floatingCon;
     int recentlyDockPos;
+    FloatingController *floatingCon;
     QPoint recentlyFloatPos;
 };
 
@@ -52,20 +64,22 @@ class UIState
 public:
     UIState();
 
+    void setMainFormIndex(int index);
     int getMainFormIndex(); /* current */
+    void setScalePct(int scalePct);
+    int getScalePct();
     qreal getScaleFactor(int scale);
     qreal getScaleFactor(); /* current */
-
     void setOnTop(bool on);
     bool isOnTop();
 
-    int mainFormIndex;
-    int mainFormScale; /* percentage */
-
-    ControllerState conState;
+    ControllerState *getConState();
 
 private:
+    int mainFormIndex;
+    int mainFormScalePct; /* percentage */
     bool onTop;
+    ControllerState conState;
 };
 
 #endif // UISTATE_H

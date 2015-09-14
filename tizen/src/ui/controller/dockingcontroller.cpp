@@ -100,7 +100,7 @@ void DockingController::closeEvent(QCloseEvent *event) {
         menu->setChecked(false);
     }
 
-    win->getUiState()->conState.dockingCon = NULL;
+    win->getUiState()->getConState()->setDockingCon(NULL);
 
     deleteLater();
     event->accept();
