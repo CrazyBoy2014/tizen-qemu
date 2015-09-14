@@ -48,7 +48,7 @@ void qemu_system_graceful_shutdown_request(unsigned int sec);
 QOpenGLContext *qt5GLContext = NULL;
 QSurfaceFormat qt5GLFormat;
 
-MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
+MainWindow::MainWindow(UiInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
 {
     /* initialize */
@@ -82,8 +82,8 @@ MainWindow::MainWindow(UIInformation *uiInfo, QWidget *parent) :
     /* rotary */
     MainForm *form = NULL;
     bool needRotary = false;
-    for(int i = 0; i < uiInfo->mainFormList.count(); i++) {
-        form = uiInfo->mainFormList.at(i);
+    for(int i = 0; i < uiInfo->getMainFormList().count(); i++) {
+        form = uiInfo->getMainFormList().at(i);
         if (form->getRotaryImage() != NULL &&
             form->getRotaryImage()->isNull() == false) {
             needRotary = true;
@@ -134,7 +134,7 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
         QGLContext *context = new QGLContext(format);
 
         displayWidget = new DisplayGLWidget(this, context,
-            displayForm, uiInfo->resolution, getUiState()->getScaleFactor());
+            displayForm, uiInfo->getResolution(), getUiState()->getScaleFactor());
 
         context->setFormat(format);
         context->create(wrapperContext);
@@ -158,7 +158,7 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
         swapperThread->start();
     } else { /* off-screen rendering */
         DisplaySWWidget *widget = new DisplaySWWidget(this,
-            displayForm, uiInfo->resolution, getUiState()->getScaleFactor());
+            displayForm, uiInfo->getResolution(), getUiState()->getScaleFactor());
 
         screenWidget = widget;
         displayWidget = widget;
@@ -204,7 +204,7 @@ void MainWindow::showContextMenu(const QPoint& pos)
     }
 }
 
-UIInformation *MainWindow::getUiInfo()
+UiInformation *MainWindow::getUiInfo()
 {
     return uiInfo;
 }
@@ -261,12 +261,12 @@ void MainWindow::openController(int index, int dockPos)
 
     closeController();
 
-    if (uiInfo->conFormList.count() <= index) {
+    if (uiInfo->getConFormList().count() <= index) {
         qWarning("controller index out of range");
         return;
     }
 
-    ControllerForm *conForm = uiInfo->conFormList.at(index);
+    ControllerForm *conForm = uiInfo->getConFormList().at(index);
     if (conForm == NULL) {
         qWarning("controller is null");
         return;
@@ -510,7 +510,7 @@ void MainWindow::processCaptured(bool captured, void *pixels,
     } else {
         qDebug("save blank image");
 
-        QPixmap pixmap(uiInfo->resolution.width(), uiInfo->resolution.height());
+        QPixmap pixmap(uiInfo->getResolution().width(), uiInfo->getResolution().height());
         QMetaObject::invokeMethod(popupMenu, "slotShowScreenshot",
             Qt::QueuedConnection, Q_ARG(QPixmap, pixmap));
     }

@@ -30,19 +30,53 @@
 #include "uiinformation.h"
 #include "resource/ui_strings.h"
 
-UIInformation::UIInformation() :
-    resolution(0, 0), basePort(0)
+UiInformation::UiInformation() :
+    basePort(0)
 {
-    vmDataPath = "./";
-    skinPath = "./";
+    this->resolution = QSize(0, 0);
+    this->vmDataPath = "./";
+    this->skinPath = "./";
 }
 
-UIState *UIInformation::getUiState()
+void UiInformation::setVmName(QString name) { vmName = name; }
+QString UiInformation::getVmName() { return vmName; }
+
+void UiInformation::setResolution(QSize size) { resolution = size; }
+QSize UiInformation::getResolution() { return resolution; }
+
+void UiInformation::setBasePort(int port) { basePort = port; }
+int UiInformation::getBasePort() { return basePort; }
+
+void UiInformation::setVmDataPath(QString path) { vmDataPath = path; }
+QString UiInformation::getVmDataPath() { return vmDataPath; }
+
+void UiInformation::setSkinPath(QString path) { skinPath = path; }
+QString UiInformation::getSkinPath() { return skinPath; }
+
+void UiInformation::setSkinName(QString name) { skinName = name; }
+QString UiInformation::getSkinName() { return skinName; }
+
+QList<MainForm *> &UiInformation::getMainFormList()
+{
+    return mainFormList;
+}
+
+QList<ControllerForm *> &UiInformation::getConFormList()
+{
+    return conFormList;
+}
+
+QList<MenuItem *> &UiInformation::getMenuList()
+{
+    return menuList;
+}
+
+UIState *UiInformation::getUiState()
 {
     return &uiState;
 }
 
-QColor UIInformation::getVMColor()
+QColor UiInformation::getVMColor()
 {
     switch(basePort % 10) {
     case 0:
@@ -71,7 +105,7 @@ QColor UIInformation::getVMColor()
 }
 
 /* form */
-MainForm *UIInformation::getMainForm()
+MainForm *UiInformation::getMainForm()
 {
     int index = uiState.getMainFormIndex();
 
@@ -90,12 +124,12 @@ MainForm *UIInformation::getMainForm()
     return mainForm;
 }
 
-DisplayType *UIInformation::getMainFormDpyType()
+DisplayType *UiInformation::getMainFormDpyType()
 {
     return getMainForm()->getDpyType();
 }
 
-ControllerForm *UIInformation::getConForm()
+ControllerForm *UiInformation::getConForm()
 {
     int index = uiState.getConState()->getConFormIndex();
 
@@ -109,13 +143,13 @@ ControllerForm *UIInformation::getConForm()
 }
 
 /* size */
-QSize UIInformation::getMainSize()
+QSize UiInformation::getMainSize()
 {
     return getMainForm()->
         skinImg[LayoutForm::normal].size() * uiState.getScaleFactor();
 }
 
-QSize UIInformation::getConSize()
+QSize UiInformation::getConSize()
 {
     ControllerForm *conForm = getConForm();
     if (conForm == NULL) {
@@ -126,7 +160,7 @@ QSize UIInformation::getConSize()
     return conForm->skinImg[LayoutForm::normal].size();
 }
 
-QSize UIInformation::getUiSize()
+QSize UiInformation::getUiSize()
 {
     QSize uiSize = getMainSize();
 
@@ -141,7 +175,7 @@ QSize UIInformation::getUiSize()
 }
 
 /* region */
-QRegion UIInformation::getMainRegion()
+QRegion UiInformation::getMainRegion()
 {
     QImage *mainImage = &(getMainForm()->skinImg[LayoutForm::normal]);
     QImage regionImage = mainImage->scaled(
@@ -151,7 +185,7 @@ QRegion UIInformation::getMainRegion()
     return QRegion(QBitmap::fromImage(regionImage));
 }
 
-QRegion UIInformation::getConRegion()
+QRegion UiInformation::getConRegion()
 {
     ControllerForm *conForm = getConForm();
     if (conForm == NULL) {
@@ -164,7 +198,7 @@ QRegion UIInformation::getConRegion()
     return QRegion(QBitmap::fromImage(conImage->createAlphaMask()));
 }
 
-QRegion UIInformation::getUiRegion()
+QRegion UiInformation::getUiRegion()
 {
     QRegion uiRegion = getMainRegion();
 
@@ -189,7 +223,7 @@ QRegion UIInformation::getUiRegion()
     return uiRegion;
 }
 
-QRegion UIInformation::getMainKeyRegion(
+QRegion UiInformation::getMainKeyRegion(
     QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
 {
     QRegion baseRegion = base->mask().subtracted(QRect(
@@ -207,7 +241,7 @@ QRegion UIInformation::getMainKeyRegion(
     return baseRegion.united(keyRegion);
 }
 
-QRegion UIInformation::getConKeyRegion(
+QRegion UiInformation::getConKeyRegion(
     QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
 {
     if (getConForm() == NULL) {
@@ -241,7 +275,7 @@ QRegion UIInformation::getConKeyRegion(
     return baseRegion.united(keyRegion);
 }
 
-UIInformation::~UIInformation()
+UiInformation::~UiInformation()
 {
     qDebug("destroy UI info");
 

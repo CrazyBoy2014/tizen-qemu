@@ -44,7 +44,7 @@
 class XmlLayoutParser
 {
 public:
-    XmlLayoutParser(QString path, UIInformation *uiInfo /* out */);
+    XmlLayoutParser(QString path, UiInformation *uiInfo /* out */);
 
     QString parseEmulatorUI(QXmlStreamReader &xml);
     QString parseControllerUI(QXmlStreamReader &xml);
@@ -70,7 +70,7 @@ private:
     ControllerForm *parseControllerForm(QXmlStreamReader &xml);
 
     QString xmlPath;
-    UIInformation *uiInfo;
+    UiInformation *uiInfo;
 };
 
 #endif // XMLLAYOUTPARSER_H

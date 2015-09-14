@@ -52,10 +52,10 @@ class MainWindow : public QWidget
     Q_OBJECT
 
 public:
-    explicit MainWindow(UIInformation *uiInfo, QWidget *parent = 0);
+    explicit MainWindow(UiInformation *uiInfo, QWidget *parent = 0);
     ~MainWindow();
 
-    UIInformation *getUiInfo(void);
+    UiInformation *getUiInfo(void);
     UIState *getUiState(void);
     const QMatrix &getDisplayMatrix();
     MainView *getMainView();
@@ -95,7 +95,7 @@ private:
     DisplayBase *createDisplay(DisplayType *displayForm);
     RotaryView *createRotary();
 
-    UIInformation *uiInfo;
+    UiInformation *uiInfo;
 
     /* windowing */
     QMatrix dpyMatrix;

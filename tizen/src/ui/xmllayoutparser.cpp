@@ -36,7 +36,7 @@
 /* Qt Qlayout has a minimum size */
 #define QT_LAYOUT_MINIMUM (73)
 
-XmlLayoutParser::XmlLayoutParser(QString path, UIInformation *uiInfo)
+XmlLayoutParser::XmlLayoutParser(QString path, UiInformation *uiInfo)
 {
     this->xmlPath = path;
     this->uiInfo = uiInfo;
@@ -309,7 +309,7 @@ int XmlLayoutParser::parseMainFormList(
                         qDebug("- general purpose skin form");
 
                         SkinPainter painter("main-skin",
-                            uiInfo->resolution, form->getDpyType()->getAngle(),
+                            uiInfo->getResolution(), form->getDpyType()->getAngle(),
                             QPoint(30, 16), uiInfo->getVMColor());
                         form->setGeneralPurpose(true);
 
@@ -555,10 +555,10 @@ QString XmlLayoutParser::parseEmulatorUI(QXmlStreamReader &xml)
                 layoutVersion = xml.readElementText();
                 continue;
             } else if (xml.name() == FORMLIST_KEYWORD) {
-                int cnt = parseMainFormList(xml, uiInfo->mainFormList);
+                int cnt = parseMainFormList(xml, uiInfo->getMainFormList());
                 qDebug() << FORMLIST_KEYWORD << ":" << cnt;
             } else if (xml.name() == MENULIST_KEYWORD) {
-                int cnt = parseMenuList(xml, uiInfo->menuList);
+                int cnt = parseMenuList(xml, uiInfo->getMenuList());
                 qDebug() << MENULIST_KEYWORD << ":" << cnt;
             }
         }
@@ -675,7 +675,7 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                         form->setCenteralRect(painter.getCenteralRect());
                     }
 
-                    uiInfo->conFormList.append(form);
+                    uiInfo->getConFormList().append(form);
                 }
             }
         }

@@ -110,10 +110,10 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
 
     /* insert table items */
     insertTableRow(vmInfo, QString(DETAILED_INFO_VM_NAME),
-        win->getUiInfo()->vmName);
+        win->getUiInfo()->getVmName());
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_SKIN_NAME),
-        win->getUiInfo()->skinName);
+        win->getUiInfo()->getSkinName());
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_CPU), "x86");
 
@@ -121,8 +121,8 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
         QString::number(get_ram_size() >> 20) + " MiB");
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_DPY_RESOLUTION),
-        QString::number(win->getUiInfo()->resolution.width()) + "x" +
-        QString::number(win->getUiInfo()->resolution.height()));
+        QString::number(win->getUiInfo()->getResolution().width()) + "x" +
+        QString::number(win->getUiInfo()->getResolution().height()));
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_DPY_DENSITY),
         QString::number(get_display_pixel_density()));
@@ -209,7 +209,7 @@ void DetailedInfoDialog::updateShortcutTableItems()
     removeTableRows(shortcutInfoTable, 0, shortcutInfoTable->rowCount());
 
     /* insert menu shortcut info */
-    insertMenuShortcutInfo(win->getUiInfo()->menuList);
+    insertMenuShortcutInfo(win->getUiInfo()->getMenuList());
 
     // TODO: consider getHwKeyShortcutMap()
     /* insert HW key shortcut info */

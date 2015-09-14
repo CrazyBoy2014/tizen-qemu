@@ -51,8 +51,9 @@ ScreenShotDialog::ScreenShotDialog(QWidget *parent) :
         3.0 <<
         4.0;
 
-    setWindowTitle(QString(SCREENSHOT_TITLE) + " - " + win->getUiInfo()->vmName +
-        " : " + QString::number(get_device_serial_number()));
+    setWindowTitle(QString(SCREENSHOT_TITLE) + " - " +
+        win->getUiInfo()->getVmName() + " : " +
+        QString::number(get_device_serial_number()));
     setWindowIcon(QIcon(":/icons/screen_shot.png"));
 
     dialogLayout = new QGridLayout(this);
@@ -153,7 +154,7 @@ bool ScreenShotDialog::slotSave()
 {
     qDebug("save");
 
-    QString vmname = win->getUiInfo()->vmName;
+    QString vmname = win->getUiInfo()->getVmName();
     QDateTime currentDateTime = QDateTime::currentDateTime();
     QString date = currentDateTime.toString("yyyy-MM-dd-HHmmss");
     QString filePath = QDir::homePath() + QDir::separator() + vmname + "-" + date + ".png";
