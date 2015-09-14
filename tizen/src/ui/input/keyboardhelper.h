@@ -68,6 +68,7 @@ private:
 
     void pressFilterMtChecking(QKeyEvent *event);
     void releaseFilterMtChecking(QKeyEvent *event);
+    void changeCapsLockState(void);
 };
 
 #endif // KEYBOARDHELPER_H
