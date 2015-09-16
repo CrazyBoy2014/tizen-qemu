@@ -24,9 +24,3 @@ install()
 	. $SRCDIR/package/build.common
 	install_common
 }
-
-[ "$1" = "clean" ] && clean
-[ "$1" = "build" ] && build
-[ "$1" = "install" ] && install
-
-echo "success"
