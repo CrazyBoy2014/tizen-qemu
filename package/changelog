@@ -1,3 +1,6 @@
+* 2.1.34
+- ecs: modify sdb and sdk.info path
+== Chulho Song <ch81.song@samsung.com> 2015-09-16
 * 2.1.33
 - emulator: Modified code about java path in WOW64
 == Jinhyung Jo <jinhyung.jo@samsung.com> 2015-09-11
