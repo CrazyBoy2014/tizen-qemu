@@ -61,9 +61,9 @@ static char* get_addon_path(void)
         return NULL;
     }
 
-    ret = sprintf(extra_path, "%s%s%s%s%s%s%s%s%s",
-            get_bin_path(), parent, PLATFORM_DIRECTORY,
-            separator, get_emul_profile(), separator,
+    ret = sprintf(extra_path, "%s%s%s%s%s%s%s",
+            get_bin_path(), parent,
+            get_emul_profile(), separator,
             IMAGE_DIRECTORY, separator, ADDON_DIRECTORY);
     if (ret < 0) {
         LOG_SEVERE("ADDON PATH composition is failed.\n");
