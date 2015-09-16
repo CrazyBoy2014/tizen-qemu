@@ -1,6 +1,18 @@
 # build_common
+prepare_common()
+{
+	if [ "$JAVA_HOME" = "" ]
+	then
+		echo "Make sure that you have installed JDK"
+		echo "and then set installed JDK/bin path into JAVA_HOME"
+		echo "as a system environment variable on your PC!!"
+		exit 1
+	fi
+}
+
 build_common()
 {
+	prepare_common
 	prepare
 
 	cd ${SRCDIR}/tizen
@@ -11,8 +23,8 @@ build_common()
 	PKG_CONFIG_PATH=${PKG_CONFIG_PATH} ./emulator_configure.sh x86_64
 
 	make clean
-    # needed for building java UI
-    #export SWT_PATH=${ROOTDIR}/swt_4.3
+	# needed for building java UI
+	#export SWT_PATH=${ROOTDIR}/swt_4.3
 	PATH=${PATH} make all -j8
 	make install
 

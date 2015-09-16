@@ -1,45 +1,37 @@
 #!/bin/sh -xe
-#prepare
+# check build environment
 prepare()
 {
-	if [ "$JAVA_HOME" = "" ]
-	then
-		echo "Make sure that you have installed JDK"
-        echo "and then set installed JDK/bin path into JAVA_HOME"
-        echo "as a system environment variable on your PC!!"
-		exit 1
-	fi
-
 	PYTHON_DIR=`env | grep PATH | grep Python`
 	if [ "$PYTHON_DIR" = "" ]
 	then
 		echo "Make sure that you have installed Python 2.x version"
-        echo "and then set installed Python/bin path into PATH system variable on your PC!"
+		echo "and then set installed Python/bin path into PATH system variable on your PC!"
 		exit 1
 	fi
 
-    ROOTDIR=$MSYS_ROOTDIR
+	ROOTDIR=$MSYS_ROOTDIR
 }
 
 # clean
 clean()
 {
-    echo "nothing to do"
+	echo "nothing to do"
 }
 
 
 # build
 build()
 {
-    . $SRCDIR/package/build.common
-    build_common
+	. $SRCDIR/package/build.common
+	build_common
 }
 
 # install
 install()
 {
-    . $SRCDIR/package/build.common
-    install_common
+	. $SRCDIR/package/build.common
+	install_common
 }
 
 [ "$1" = "clean" ] && clean

@@ -2,14 +2,6 @@
 # check build environment
 prepare()
 {
-	if [ "$JAVA_HOME" = "" ]
-	then
-		echo "Make sure that you have installed JDK"
-		echo "and then set installed JDK/bin path into JAVA_HOME"
-		echo "as a system environment variable on your PC!!"
-		exit 1
-	fi
-
 	if [ "${TARGET_OS}" = "windows-32" ] || [ "${TARGET_OS}" = "windows-64" ]
 	then
 		# for Windows target (cross compiling)

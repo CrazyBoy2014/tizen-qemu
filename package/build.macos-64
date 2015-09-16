@@ -2,33 +2,27 @@
 # check build environment
 prepare()
 {
-    if [ "$JAVA_HOME" = "" ]
-    then
-        echo "Make sure that you have installed JDK"
-        echo "and then set installed JDK/bin path into JAVA_HOME"
-        echo "as a system environment variable on your PC!!"
-        exit 1
-    fi
+	echo "nothing to do"
 }
 
 # clean
 clean()
 {
-    echo "nothing to do"
+	echo "nothing to do"
 }
 
 # build
 build()
 {
-    . $SRCDIR/package/build.common
-    build_common
+	. $SRCDIR/package/build.common
+	build_common
 }
 
 # install
 install()
 {
-    . $SRCDIR/package/build.common
-    install_common
+	. $SRCDIR/package/build.common
+	install_common
 }
 
 [ "$1" = "clean" ] && clean
