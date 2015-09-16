@@ -380,7 +380,7 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
         } else if (event->nativeModifiers() == 0) {
             capsLockState = OFF;
         }
-#elif CONFIG_DARWIN
+#elif defined(CONFIG_DARWIN)
         capsLockState = ON;
         changeCapsLockState();
 #else
