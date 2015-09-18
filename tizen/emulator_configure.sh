@@ -140,6 +140,8 @@ CROSS_MINGW*)
 CONFIGURE_APPEND="
  --cross-prefix=$CROSS_PREFIX
  --enable-werror
+ --extra-cflags=-static-libgcc
+ --extra-cflags=-static-libstdc++
  --extra-ldflags=-Wl,--large-address-aware
  --extra-ldflags=-Wl,--export-all-symbols
  --audio-drv-list=dsound
@@ -154,6 +156,8 @@ CONFIGURE_APPEND="
  --cc=gcc
  --cxx=g++
  --enable-werror
+ --extra-cflags=-static-libgcc
+ --extra-cflags=-static-libstdc++
  --extra-ldflags=-Wl,--large-address-aware
  --extra-ldflags=-Wl,--export-all-symbols
  --audio-drv-list=dsound
