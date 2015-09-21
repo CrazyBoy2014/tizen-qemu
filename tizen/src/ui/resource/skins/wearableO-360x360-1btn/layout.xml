@@ -102,7 +102,7 @@
             </menuList>
         </advancedItem>
         <shellItem name="Shell">
-            <shortcut>Ctrl+F5</shortcut>
+            <shortcut>Ctrl+Shift+S</shortcut>
         </shellItem>
         <controlPanelItem name="Control Panel">
             <shortcut>Ctrl+F6</shortcut>
