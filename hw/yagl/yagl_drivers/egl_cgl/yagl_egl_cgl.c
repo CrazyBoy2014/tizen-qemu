@@ -58,7 +58,6 @@ static const CGLPixelFormatAttribute prefered_pixel_format_legacy_attrs[] =
     kCGLPFAMultisample,
     kCGLPFASampleBuffers, 1,
     kCGLPFASamples, 4,
-    kCGLPFAPBuffer,
     kCGLPFAOpenGLProfile, kCGLOGLPVersion_Legacy,
     0
 };
@@ -86,7 +85,6 @@ static const CGLPixelFormatAttribute pixel_format_legacy_attrs[] =
     kCGLPFAAlphaSize, 8,
     kCGLPFADepthSize, 24,
     kCGLPFAStencilSize, 8,
-    kCGLPFAPBuffer,
     kCGLPFAOpenGLProfile, kCGLOGLPVersion_Legacy,
     0
 };
