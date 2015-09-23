@@ -1,5 +1,5 @@
-Version: 2.1.19
-Maintainer: Yeong-Kyoon Lee<yeongkyoon.lee@samsung.com>
+Version: 2.1.20
+Maintainer: Sangho Park<sangho.p@samsung.com>
 Source: emulator
 
 Package: 2.3-emulator-qemu-common
