@@ -1,3 +1,6 @@
+* 2.2.66
+- bug fix of second sdcard attach
+== haken Kim <haken.kim@samsung.com> 2015-09-24
 * 2.2.65
 - fix wrong condition
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-09-10
