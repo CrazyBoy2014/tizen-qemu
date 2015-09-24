@@ -54,8 +54,8 @@ BlockBackend *blk_new(const char *name, Error **errp)
         return NULL;
     }
     if (blk_by_name(name)) {
-        error_setg(errp, "Device with id '%s' already exists", name);
-        return NULL;
+//        error_setg(errp, "Device with id '%s' already exists", name);
+        return blk_by_name(name);
     }
     if (bdrv_find_node(name)) {
         error_setg(errp,
