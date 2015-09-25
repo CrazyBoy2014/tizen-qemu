@@ -65,7 +65,8 @@ private:
     void removeTableRows(QTableWidget *table, int startIndex, int lastIndex);
 
     void insertMenuShortcutInfo(QList<MenuItem *> &list);
-    void insertHwKeyShortcutInfo(QList<HardwareKey *> &list, QString source = "");
+    void insertHwKeyShortcutInfo(
+        QList<HardwareKey *> &list, QString source = "");
 
     MainWindow *win;
     QVBoxLayout *baseLayout;
@@ -74,7 +75,8 @@ private:
 
     QTabWidget *tabWidget;
     QTableWidget *vmInfoTable;
-    QTableWidget *shortcutInfoTable;
+    QTableWidget *menuShortcutTable;
+    QTableWidget *keyShortcutTable;
     KeyboardShortcut *keyboardShortcut;
 };
 
