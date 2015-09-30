@@ -1,3 +1,6 @@
+* 2.2.67
+- allocate "DriveInfo" to delete the "BlockBackend" automatically
+== Chulho Song <ch81.song@samsung.com> 2015-09-30
 * 2.2.66
 - bug fix of second sdcard attach
 == haken Kim <haken.kim@samsung.com> 2015-09-24
