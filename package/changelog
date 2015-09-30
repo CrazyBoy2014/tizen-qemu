@@ -1,3 +1,7 @@
+* 2.2.65
+- YaGL: Removed a deprecated attribute
+- Merge branch 'tizen_2.4_develop' into tizen_3.0_develop
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-09-30
 * 2.2.64
 - fix failing launching multiple VM
 == Munkyu Im <munkyu.im@samsung.com> 2015-09-08
