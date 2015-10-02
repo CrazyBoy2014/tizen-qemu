@@ -31,6 +31,7 @@
 
 #include "generalpurposecon.h"
 #include "hwkeybutton.h"
+#include "resource/ui_strings.h"
 
 GeneralPurposeCon::GeneralPurposeCon(QWidget *parent,
     QList<HardwareKey *> keyList, QSize size) : QWidget(parent)
@@ -43,6 +44,7 @@ GeneralPurposeCon::GeneralPurposeCon(QWidget *parent,
 void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
 {
     QWidget *buttonGroup = new QWidget(this);
+    buttonGroup->setStyleSheet(STYLE_TOOLTIP);
 
     QVBoxLayout *layout = new QVBoxLayout(buttonGroup);
     layout->setMargin(0);

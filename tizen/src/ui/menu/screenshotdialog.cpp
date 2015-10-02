@@ -73,6 +73,7 @@ void ScreenShotDialog::createItems(QGridLayout *layout)
 {
     /* === tool bar === */
     toolBar = new QToolBar(this);
+    toolBar->setStyleSheet(STYLE_TOOLTIP);
 
     /* Save */
     actionSave = new QAction(SCREENSHOT_SAVE_TEXT, this);

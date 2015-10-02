@@ -102,6 +102,7 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
 QTableWidget *DetailedInfoDialog::createVmInfoTable()
 {
     QTableWidget *vmInfo = new QTableWidget();
+    vmInfo->setStyleSheet(STYLE_TOOLTIP);
 
     /* horizontal headers */
     QStringList headers;
@@ -347,6 +348,7 @@ void DetailedInfoDialog::insertTableRow(QTableWidget *table,
     table->insertRow(row);
     table->setItem(row, 0, new QTableWidgetItem(key));
     QTableWidgetItem *item = new QTableWidgetItem(value);
+
     table->setItem(row, 1, item);
 
     if (!tooltip.isNull() && !tooltip.isEmpty()) {

@@ -127,6 +127,10 @@
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
 #define ABOUT_VISIT_TEXT "Visit"
 
+/* style sheet*/
+#define STYLE_TOOLTIP "QToolTip {"\
+                  "color: black; background-color: white; border: 1px solid black; }"
+
 /* messages */
 #define MSG_SDB_NOT_READY "SDB is not ready.\nPlease wait until the emulator is completely boot up."
 #define MSG_SDB_NOT_EXIST "SDB file does not exist in the following path.\n"

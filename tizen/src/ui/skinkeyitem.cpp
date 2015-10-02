@@ -61,8 +61,7 @@ SkinKeyItem::SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
     longPressTimer->setSingleShot(true);
     connect(longPressTimer, SIGNAL(timeout()), this, SLOT(longPressHook()));
 
-    setToolTip("<span style=background-color:white><font color=black>"
-        + hwKey->getTooltip() + "</font></span>");
+    setToolTip(hwKey->getTooltip());
 
     setAcceptHoverEvents(true);
 }
