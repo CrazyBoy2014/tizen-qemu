@@ -35,9 +35,9 @@ extern "C" {
 
 #include "hw/virtio/virtio.h"
 
-#define TYPE_VIRTIO_ESM "virtio-esm-device"
-#define VIRTIO_ESM(obj) \
-        OBJECT_CHECK(VirtIOESM, (obj), TYPE_VIRTIO_ESM)
+#define TYPE_VIRTIO_MARU_ESM "virtio-maru-esm-device"
+#define VIRTIO_MARU_ESM(obj) \
+        OBJECT_CHECK(VirtIOESM, (obj), TYPE_VIRTIO_MARU_ESM)
 
 typedef struct VirtIOEmulatorStatusMedium {
     VirtIODevice    vdev;

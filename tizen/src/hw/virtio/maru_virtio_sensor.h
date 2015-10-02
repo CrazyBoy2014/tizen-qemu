@@ -125,9 +125,9 @@ enum sensor_capabilities {
 
 #define SENSOR_CAP_TOKEN "&"
 
-#define TYPE_VIRTIO_SENSOR "virtio-sensor-device"
-#define VIRTIO_SENSOR(obj) \
-        OBJECT_CHECK(VirtIOSENSOR, (obj), TYPE_VIRTIO_SENSOR)
+#define TYPE_VIRTIO_MARU_SENSOR "virtio-maru-sensor-device"
+#define VIRTIO_MARU_SENSOR(obj) \
+        OBJECT_CHECK(VirtIOSENSOR, (obj), TYPE_VIRTIO_MARU_SENSOR)
 
 typedef struct VirtIOSENSOR {
     VirtIODevice    vdev;

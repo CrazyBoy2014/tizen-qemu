@@ -685,9 +685,9 @@ static void virtio_sensor_realize(DeviceState *dev, Error **errp)
     LOG_INFO("initialize virtio-sensor device\n");
 
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    vsensor = VIRTIO_SENSOR(vdev);
+    vsensor = VIRTIO_MARU_SENSOR(vdev);
 
-    virtio_init(vdev, SENSOR_DEVICE_NAME, VIRTIO_ID_SENSOR, 0);
+    virtio_init(vdev, SENSOR_DEVICE_NAME, VIRTIO_ID_MARU_SENSOR, 0);
 
     if (vsensor == NULL) {
         LOG_SEVERE("failed to initialize sensor device\n");
@@ -763,7 +763,7 @@ static void virtio_sensor_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_device_info = {
-    .name = TYPE_VIRTIO_SENSOR,
+    .name = TYPE_VIRTIO_MARU_SENSOR,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOSENSOR),
     .class_init = virtio_sensor_class_init,

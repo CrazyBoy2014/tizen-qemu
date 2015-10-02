@@ -184,14 +184,14 @@ static void virtio_vmodem_realize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
 
-    vio_vmodem = VIRTIO_VMODEM(vdev);
+    vio_vmodem = VIRTIO_MARU_VMODEM(vdev);
 
     if (vio_vmodem == NULL) {
         LOG_SEVERE("failed to initialize vmodem device\n");
         return;
     }
 
-    virtio_init(vdev, TYPE_VIRTIO_VMODEM, VIRTIO_ID_VMODEM, 0); //VMODEM_DEVICE_NAME
+    virtio_init(vdev, TYPE_VIRTIO_MARU_VMODEM, VIRTIO_ID_MARU_VMODEM, 0); //VMODEM_DEVICE_NAME
     qemu_mutex_init(&vio_vmodem->mutex);
 
     vio_vmodem->rvq = virtio_add_queue(&vio_vmodem->vdev, 256, virtio_vmodem_recv);
@@ -236,7 +236,7 @@ static void virtio_vmodem_class_init(ObjectClass *klass, void *data)
 
 
 static const TypeInfo virtio_device_info = {
-    .name = TYPE_VIRTIO_VMODEM,
+    .name = TYPE_VIRTIO_MARU_VMODEM,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOVModem),
     .class_init = virtio_vmodem_class_init,

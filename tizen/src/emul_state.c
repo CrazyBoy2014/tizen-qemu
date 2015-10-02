@@ -687,13 +687,13 @@ bool is_mouse_enabled(void)
     /* TODO: If the maru mouse device is added,
      * the device id should to be changed for it.
     */
-    return !is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_TOUCHSCREEN);
+    return !is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_MARU_TOUCHSCREEN);
 }
 
 // touchscreen input
 bool is_touchscreen_enabled(void)
 {
-    return is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_TOUCHSCREEN);
+    return is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_MARU_TOUCHSCREEN);
 }
 
 // tap attached

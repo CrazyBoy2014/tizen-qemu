@@ -33,9 +33,9 @@
 #include "ui/console.h"
 #include "hw/virtio/virtio.h"
 
-#define TYPE_VIRTIO_HWKEY "virtio-hwkey-device"
-#define VIRTIO_HWKEY(obj) \
-        OBJECT_CHECK(VirtIOHWKey, (obj), TYPE_VIRTIO_HWKEY)
+#define TYPE_VIRTIO_MARU_HWKEY "virtio-maru-hwkey-device"
+#define VIRTIO_MARU_HWKEY(obj) \
+        OBJECT_CHECK(VirtIOHWKey, (obj), TYPE_VIRTIO_MARU_HWKEY)
 
 
 typedef struct VirtIOHWKey

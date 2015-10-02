@@ -32,9 +32,9 @@
 
 #include "hw/virtio/virtio.h"
 
-#define TYPE_VIRTIO_TOUCHSCREEN "virtio-touchscreen-device"
-#define VIRTIO_TOUCHSCREEN(obj) \
-        OBJECT_CHECK(VirtIOTouchscreen, (obj), TYPE_VIRTIO_TOUCHSCREEN)
+#define TYPE_VIRTIO_MARU_TOUCHSCREEN "virtio-maru-touchscreen-device"
+#define VIRTIO_MARU_TOUCHSCREEN(obj) \
+        OBJECT_CHECK(VirtIOTouchscreen, (obj), TYPE_VIRTIO_MARU_TOUCHSCREEN)
 
 #define TOUCHSCREEN_OPTION_NAME "max_point"
 #define DEFAULT_MAX_FINGER (1)

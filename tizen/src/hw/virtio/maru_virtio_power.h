@@ -36,9 +36,9 @@ extern "C" {
 
 #include "hw/virtio/virtio.h"
 
-#define TYPE_VIRTIO_POWER "virtio-power-device"
-#define VIRTIO_POWER(obj) \
-        OBJECT_CHECK(VirtIOPOWER, (obj), TYPE_VIRTIO_POWER)
+#define TYPE_VIRTIO_MARU_POWER "virtio-maru-power-device"
+#define VIRTIO_MARU_POWER(obj) \
+        OBJECT_CHECK(VirtIOPOWER, (obj), TYPE_VIRTIO_MARU_POWER)
 
 enum power_types {
     power_type_capacity = 0,

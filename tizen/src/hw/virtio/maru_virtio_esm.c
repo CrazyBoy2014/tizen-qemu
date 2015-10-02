@@ -51,7 +51,7 @@ struct progress_info progress;
 
 static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
 {
-    VirtIOESM *vesm = VIRTIO_ESM(vdev);
+    VirtIOESM *vesm = VIRTIO_MARU_ESM(vdev);
     int index = 0;
 
     TRACE("virtqueue handler.\n");
@@ -131,10 +131,10 @@ static void virtio_esm_reset(VirtIODevice* vdev)
 static void virtio_esm_device_realize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    VirtIOESM *vesm = VIRTIO_ESM(dev);
+    VirtIOESM *vesm = VIRTIO_MARU_ESM(dev);
 
     INFO("initialize virtio-esm device\n");
-    virtio_init(vdev, "virtio-esm", VIRTIO_ID_ESM, 0);
+    virtio_init(vdev, "virtio-esm", VIRTIO_ID_MARU_ESM, 0);
 
     vesm->vq = virtio_add_queue(vdev, 1, virtio_esm_handle);
 
@@ -160,7 +160,7 @@ static void virtio_esm_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_device_info = {
-    .name = TYPE_VIRTIO_ESM,
+    .name = TYPE_VIRTIO_MARU_ESM,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOESM),
     .class_init = virtio_esm_class_init,

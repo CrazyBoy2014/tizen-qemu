@@ -61,9 +61,9 @@ typedef struct VirtIORotary {
     VirtIORotaryQueue   queue;
 } VirtIORotary;
 
-#define TYPE_VIRTIO_ROTARY "virtio-rotary-device"
-#define VIRTIO_ROTARY(obj) \
-        OBJECT_CHECK(VirtIORotary, (obj), TYPE_VIRTIO_ROTARY)
+#define TYPE_VIRTIO_MARU_ROTARY "virtio-maru-rotary-device"
+#define VIRTIO_MARU_ROTARY(obj) \
+        OBJECT_CHECK(VirtIORotary, (obj), TYPE_VIRTIO_MARU_ROTARY)
 
 void maru_rotary_event(int32_t delta, int32_t type);
 

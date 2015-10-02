@@ -38,7 +38,7 @@ static VirtQueueElement elem;
 
 static void virtio_rotary_handle(VirtIODevice *vdev, VirtQueue *vq)
 {
-    VirtIORotary *vrtr = VIRTIO_ROTARY(vdev);
+    VirtIORotary *vrtr = VIRTIO_MARU_ROTARY(vdev);
     int index = 0;
 
     if (virtio_queue_empty(vrtr->vq)) {
@@ -154,14 +154,14 @@ static uint64_t virtio_rotary_get_features(VirtIODevice *vdev,
 static void virtio_rotary_device_realize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    VirtIORotary *vrtr = VIRTIO_ROTARY(vdev);
+    VirtIORotary *vrtr = VIRTIO_MARU_ROTARY(vdev);
 
     if (!vrtr) {
         LOG_SEVERE("failed to initialize rotary device\n");
         return;
     }
 
-    virtio_init(vdev, TYPE_VIRTIO_ROTARY, VIRTIO_ID_ROTARY, 0);
+    virtio_init(vdev, TYPE_VIRTIO_MARU_ROTARY, VIRTIO_ID_MARU_ROTARY, 0);
     qemu_mutex_init(&vrtr->mutex);
 
     vrtr->vq = virtio_add_queue(&vrtr->vdev,
@@ -180,7 +180,7 @@ static void virtio_rotary_device_realize(DeviceState *dev, Error **errp)
 static void virtio_rotary_device_unrealize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    VirtIORotary *vrtr = VIRTIO_ROTARY(vdev);
+    VirtIORotary *vrtr = VIRTIO_MARU_ROTARY(vdev);
 
     if (vrtr->bh) {
         qemu_bh_delete(vrtr->bh);
@@ -194,7 +194,7 @@ static void virtio_rotary_device_unrealize(DeviceState *dev, Error **errp)
 
 static void virtio_rotary_device_reset(VirtIODevice *vdev)
 {
-    VirtIORotary *vrtr = VIRTIO_ROTARY(vdev);
+    VirtIORotary *vrtr = VIRTIO_MARU_ROTARY(vdev);
 
     memset(&vrtr->queue, 0x00, sizeof(VirtIORotaryQueue));
     LOG_INFO("reset roraty device\n");
@@ -210,7 +210,7 @@ static void virtio_rotary_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_rotary_info = {
-    .name = TYPE_VIRTIO_ROTARY,
+    .name = TYPE_VIRTIO_MARU_ROTARY,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIORotary),
     .class_init = virtio_rotary_class_init,

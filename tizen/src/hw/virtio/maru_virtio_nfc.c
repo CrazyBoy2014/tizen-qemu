@@ -247,7 +247,7 @@ static void maru_nfc_bh(void *opaque)
 static void virtio_nfc_realize(DeviceState* dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    vio_nfc = VIRTIO_NFC(vdev);
+    vio_nfc = VIRTIO_MARU_NFC(vdev);
     if (vio_nfc == NULL) {
         ERR("failed to initialize nfc device\n");
         return;
@@ -255,7 +255,7 @@ static void virtio_nfc_realize(DeviceState* dev, Error **errp)
 
     INFO("initialize nfc device\n");
 
-    virtio_init(vdev, NFC_DEVICE_NAME, VIRTIO_ID_NFC, 0);
+    virtio_init(vdev, NFC_DEVICE_NAME, VIRTIO_ID_MARU_NFC, 0);
 
     vio_nfc->rvq = virtio_add_queue(&vio_nfc->vdev, 256, virtio_nfc_recv);
     vio_nfc->svq = virtio_add_queue(&vio_nfc->vdev, 256, virtio_nfc_send);
@@ -296,7 +296,7 @@ static void virtio_nfc_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_device_info = {
-    .name = TYPE_VIRTIO_NFC,
+    .name = TYPE_VIRTIO_MARU_NFC,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIONFC),
     .class_init = virtio_nfc_class_init,

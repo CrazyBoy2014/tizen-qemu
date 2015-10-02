@@ -265,9 +265,9 @@ static void virtio_jack_realize(DeviceState *dev, Error **errp)
     INFO("initialize virtio-jack device\n");
 
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    vjack = VIRTIO_JACK(vdev);
+    vjack = VIRTIO_MARU_JACK(vdev);
 
-    virtio_init(vdev, JACK_DEVICE_NAME, VIRTIO_ID_JACK, 0);
+    virtio_init(vdev, JACK_DEVICE_NAME, VIRTIO_ID_MARU_JACK, 0);
 
     if (vjack == NULL) {
         ERR("failed to initialize jack device\n");
@@ -321,7 +321,7 @@ static void virtio_jack_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_device_info = {
-    .name = TYPE_VIRTIO_JACK,
+    .name = TYPE_VIRTIO_MARU_JACK,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOJACK),
     .class_init = virtio_jack_class_init,

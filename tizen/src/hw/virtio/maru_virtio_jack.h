@@ -36,9 +36,9 @@ extern "C" {
 
 #include "hw/virtio/virtio.h"
 
-#define TYPE_VIRTIO_JACK "virtio-jack-device"
-#define VIRTIO_JACK(obj) \
-        OBJECT_CHECK(VirtIOJACK, (obj), TYPE_VIRTIO_JACK)
+#define TYPE_VIRTIO_MARU_JACK "virtio-maru-jack-device"
+#define VIRTIO_MARU_JACK(obj) \
+        OBJECT_CHECK(VirtIOJACK, (obj), TYPE_VIRTIO_MARU_JACK)
 
 enum jack_types {
     jack_type_list = 0,

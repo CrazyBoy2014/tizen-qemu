@@ -226,7 +226,7 @@ static void maru_evdi_bh(void *opaque)
 static void virtio_evdi_realize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    vio_evdi = VIRTIO_EVDI(dev);
+    vio_evdi = VIRTIO_MARU_EVDI(dev);
     if (vio_evdi == NULL) {
         ERR("failed to initialize evdi device\n");
         return;
@@ -234,7 +234,7 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
 
     INFO("initialize evdi device\n");
 
-    virtio_init(vdev, TYPE_VIRTIO_EVDI, VIRTIO_ID_EVDI, 0); //EVDI_DEVICE_NAME
+    virtio_init(vdev, TYPE_VIRTIO_MARU_EVDI, VIRTIO_ID_MARU_EVDI, 0); //EVDI_DEVICE_NAME
 
     vio_evdi->rvq = virtio_add_queue(&vio_evdi->vdev, 256, virtio_evdi_recv);
     vio_evdi->svq = virtio_add_queue(&vio_evdi->vdev, 256, virtio_evdi_send);
@@ -284,7 +284,7 @@ static void virtio_evdi_class_init(ObjectClass *klass, void *data)
 
 
 static const TypeInfo virtio_device_info = {
-    .name = TYPE_VIRTIO_EVDI,
+    .name = TYPE_VIRTIO_MARU_EVDI,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOEVDI),
     .class_init = virtio_evdi_class_init,

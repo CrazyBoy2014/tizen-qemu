@@ -57,9 +57,9 @@ typedef struct VirtIONFC{
 } VirtIONFC;
 
 
-#define TYPE_VIRTIO_NFC "virtio-nfc-device"
-#define VIRTIO_NFC(obj) \
-        OBJECT_CHECK(VirtIONFC, (obj), TYPE_VIRTIO_NFC)
+#define TYPE_VIRTIO_MARU_NFC "virtio-maru-nfc-device"
+#define VIRTIO_MARU_NFC(obj) \
+        OBJECT_CHECK(VirtIONFC, (obj), TYPE_VIRTIO_MARU_NFC)
 
 
 bool send_to_nfc(unsigned char id, unsigned char type, const char* data, const uint32_t len);

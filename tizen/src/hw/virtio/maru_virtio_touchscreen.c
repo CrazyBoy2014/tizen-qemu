@@ -307,11 +307,11 @@ static void maru_touchscreen_bh(void *opaque)
 static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    ts = VIRTIO_TOUCHSCREEN(dev);
+    ts = VIRTIO_MARU_TOUCHSCREEN(dev);
 
     INFO("initialize touchscreen device : %d\n", ts->max_finger);
 
-    virtio_init(vdev, DEVICE_NAME, VIRTIO_ID_TOUCHSCREEN, 4);
+    virtio_init(vdev, DEVICE_NAME, VIRTIO_ID_MARU_TOUCHSCREEN, 4);
     /*if (ts == NULL) {
         ERR("failed to initialize the touchscreen device\n");
         return NULL;
@@ -395,7 +395,7 @@ static void virtio_touchscreen_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_touchscreen_info = {
-    .name = TYPE_VIRTIO_TOUCHSCREEN,
+    .name = TYPE_VIRTIO_MARU_TOUCHSCREEN,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOTouchscreen),
     .class_init = virtio_touchscreen_class_init,
