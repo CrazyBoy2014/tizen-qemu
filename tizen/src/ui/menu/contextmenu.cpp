@@ -52,19 +52,23 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->aboutDialog = NULL;
     this->screenshotDialog = NULL;
 
-    advancedMenu = NULL;
-    switchMenu = NULL;
-    scaleMenu = NULL;
-    controllerMenu = NULL;
+    this->advancedMenu = NULL;
+    this->switchMenu = NULL;
+    this->scaleMenu = NULL;
+    this->controllerMenu = NULL;
 
-    actionDetailedInfo = NULL;
-    actionTopMost = NULL;
-    actionShell = NULL;
-    actionControlPanel = NULL;
-    actionScreenShot = NULL;
-    actionAbout = NULL;
-    actionForceClose = NULL;
-    actionClose = NULL;
+    this->actionDetailedInfo = NULL;
+    this->actionTopMost = NULL;
+    this->actionShell = NULL;
+    this->actionControlPanel = NULL;
+    this->actionScreenShot = NULL;
+    this->actionAbout = NULL;
+    this->actionForceClose = NULL;
+    this->actionClose = NULL;
+
+    this->switchMapper = NULL;
+    this->scaleMapper = NULL;
+    this->controllerMapper = NULL;
 
     vmName = this->parent->getUiInfo()->getVmName() + " : "
         + QString::number(get_device_serial_number());

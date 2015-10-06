@@ -84,6 +84,8 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
     }
 
     if (hwKey->hasLongPressKeycode() == true) {
+        qDebug() << "dual key pressed";
+
         /* long press checking first */
         longPressTimer->start();
         return;
@@ -108,25 +110,37 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
             target, hwKey->getRect(), LayoutForm::normal));
     }
 
-    int keycode = hwKey->getKeycode();
+    const int keycode = hwKey->getKeycode();
 
     if (hwKey->hasLongPressKeycode() == true) {
         if (longPressTimer->remainingTime() <= 0) {
             /* long press */
-            keycode = hwKey->getKeycodeType()->getLongPressKeycode();
-            qDebug() << hwKey->getName() << "key long pressed:" << keycode;
+            qDebug() << "dual key released";
+            return;
         } else {
             /* short press */
             longPressTimer->stop();
 
-           qDebug() << hwKey->getName() << "key short pressed:" << keycode;
+            qDebug() << hwKey->getName() << "key short pressed:" << keycode;
+            do_hw_key_event(KEY_PRESSED, keycode);
         }
-
-        do_hw_key_event(KEY_PRESSED, keycode);
     }
 
     qDebug() << hwKey->getName() << "key released:" << keycode;
     do_hw_key_event(KEY_RELEASED, keycode);
+}
+
+void SkinKeyItem::longPressHook()
+{
+    /* long press detected */
+
+    if (hwKey->hasLongPressKeycode() == true) {
+        const int keycode = hwKey->getKeycodeType()->getLongPressKeycode();
+        qDebug() << hwKey->getName() << "key long pressed:" << keycode;
+        do_hw_key_event(KEY_PRESSED, keycode);
+        qDebug() << hwKey->getName() << "key released:" << keycode;
+        do_hw_key_event(KEY_RELEASED, keycode);
+    }
 }
 
 /* override */
@@ -163,13 +177,6 @@ void SkinKeyItem::paint(QPainter *painter,
     if (isPressed == true) {
         painter->drawImage(rect().x(), rect().y(), pressedImg);
     }
-}
-
-void SkinKeyItem::longPressHook()
-{
-    qDebug("key long press detected");
-
-    /* do nothing */
 }
 
 SkinKeyItem::~SkinKeyItem()
