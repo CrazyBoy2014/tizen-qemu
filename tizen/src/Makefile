@@ -89,6 +89,12 @@ ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(EMUL_DIR)/etc
 endif
 
+# Enable vhost-net on Linux
+ifdef CONFIG_LINUX
+	cp -pP ../supplements/SDK/tizen-vhost-net $(EMUL_DIR)/etc
+	cp -pP ../supplements/SDK/45-tizen-vhost-net.rules $(EMUL_DIR)/etc
+endif
+
 # Enable USB pass-through on Linux
 ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
 	cp -pP ../supplements/SDK/tizen-usb $(EMUL_DIR)/etc
