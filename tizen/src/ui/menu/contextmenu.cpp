@@ -106,6 +106,10 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
             /* Always On Top menu */
             createOnTopItem(menu, item);
             break;
+        case MenuItemType::moveItem:
+            /* Move menu */
+            createMoveItem(menu, item);
+            break;
         case MenuItemType::switchItem:
             /* Rotate menu */
             createSwitchItem(menu, item);
@@ -215,6 +219,32 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     }
 
     item->setAction(actionTopMost);
+}
+
+void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
+{
+    if (menu == NULL || item == NULL) {
+        return;
+    }
+
+    QString menuName = item->getName();
+    actionMove = menu->addAction(
+        menuName.isEmpty() ? MENU_MOVE_ITEM_TEXT : menuName);
+    connect(actionMove, SIGNAL(triggered()), this, SLOT(slotMove()));
+
+    /* shortcut */
+    QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
+    QShortcut *shortcut = NULL;
+
+    if (shortcutMap.isEmpty() == false) {
+        shortcut = new QShortcut(
+            item->getShortcutMap().begin().value(), parent);
+        connect(shortcut, SIGNAL(activated()), this, SLOT(slotMove()));
+
+        actionMove->setShortcut(shortcut->key());
+    }
+
+    item->setAction(actionMove);
 }
 
 void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
@@ -634,6 +664,14 @@ void ContextMenu::slotTopMostShortcut()
     slotTopMost(!actionTopMost->isChecked());
 
     qDebug() << "shortcut:" << actionTopMost->text() << actionTopMost->isChecked();
+}
+
+void ContextMenu::slotMove()
+{
+    if (parent->getTransWidget() == NULL) {
+        parent->createTransWidget();
+        parent->getTransWidget()->setCursor(Qt::SizeAllCursor);
+    }
 }
 
 void ContextMenu::slotSwitch(int index)

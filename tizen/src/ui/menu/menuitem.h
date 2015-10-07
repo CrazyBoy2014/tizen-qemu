@@ -41,6 +41,7 @@ namespace MenuItemType
         advancedItem,
         infoItem,
         onTopItem,
+        moveItem,
         switchItem,
         scaleItem,
         controllerItem,

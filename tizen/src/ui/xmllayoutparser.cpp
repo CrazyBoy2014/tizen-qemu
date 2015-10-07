@@ -459,74 +459,38 @@ int XmlLayoutParser::parseMenuList(
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == SEPARATOR_MENU_KEYWORD) {
                 item = new MenuItem(MenuItemType::separator, NULL);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == ADVANCED_MENU_KEYWORD) {
                 item = (MenuItem *)parseAdvancedMenuItem(xml);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == INFO_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::infoItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == ONTOP_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::onTopItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
+            } else if (xml.name() == MOVE_MENU_KEYWORD) {
+                item = parseGeneralMenuItem(xml, MenuItemType::moveItem);
             } else if (xml.name() == SWITCH_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::switchItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == SCALE_MENU_KEYWORD) {
                 item = (MenuItem *)parseScaleMenuItem(xml);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == CONTROLLER_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::controllerItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == HOSTKBD_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::hostKeyboardItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == SHELL_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::shellItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == ECP_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::controlPanelItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == SCREENSHOT_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::screenShotItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == ABOUT_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::aboutItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == FORCECLOSE_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::forceCloseItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == CLOSE_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::closeItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
+            }
+
+            if (item != NULL) {
+                list.append(item);
             }
         }
 

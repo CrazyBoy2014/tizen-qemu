@@ -4,6 +4,7 @@
  * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
+ * Jihye Won <jihye.won1@samsung.com>
  * Hyunjin Lee <hyunjin816.lee@samsung.com>
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
@@ -46,6 +47,7 @@
 #include "controller/dockingcontroller.h"
 #include "controller/floatingcontroller.h"
 #include "input/keyboardshortcut.h"
+#include "transwidget.h"
 
 class MainWindow : public QWidget
 {
@@ -79,6 +81,11 @@ public:
     void startDisplaySwapper();
     void terminateDisplaySwapper();
 
+    /* emulator move function */
+    void createTransWidget();
+    void setTransWidget(TransWidget *widget);
+    TransWidget *getTransWidget();
+
 public slots:
     void showContextMenu(const QPoint& pos);
 
@@ -111,6 +118,9 @@ private:
 
     void (*captureRequestHandler)(void *data);
     void *captureRequestData;
+
+    /* emulator move function */
+    TransWidget *transWidget;
 };
 
 #endif // MAINWINDOW_H
