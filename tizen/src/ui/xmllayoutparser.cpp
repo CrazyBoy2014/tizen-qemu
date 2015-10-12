@@ -77,7 +77,7 @@ HoverType *XmlLayoutParser::parseHover(QXmlStreamReader &xml)
             if (xml.name() == COLOR_KEYWORD) {
                 /* color */
                 color = parseColor(xml);
-                qDebug() << "hover color :" << color;
+                qDebug() << "hover color:" << color.name();
             }
         }
 
@@ -278,8 +278,11 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                 /* HW keys */
                 int cnt = parseKeyList(xml, form->getKeyList());
                 qDebug() << "-" << KEYLIST_KEYWORD << ":" << cnt;
+            } else if (xml.name() == HOVER_KEYWORD) {
+                /* hover */
+                form->setHoverType(parseHover(xml));
             } else {
-                qWarning() << "undefined element :" << xml.name();
+                qWarning() << "undefined element:" << xml.name();
             }
         }
 
