@@ -1,3 +1,8 @@
+* 2.2.67
+- allocate "DriveInfo" to delete the "BlockBackend" automatically
+- fix wrong condition
+- bug fix of second sdcard attach
+== Chulho Song <ch81.song@samsung.com> 2015-09-30
 * 2.2.66
 - virtio: change device id name
 - emul_state: change display resolution fallback

@@ -108,7 +108,7 @@ void send_target_image_information(ECS_Client* ccli) {
         ans.data.len = length;
         memcpy(ans.data.data, drive_image_file, length);
 
-        LOG_TRACE("data = %s, length = %hu\n", drive_image_file, length);
+        LOG_INFO("target image path = %s, length = %hu\n", drive_image_file, length);
     }
 
     master.type = ECS__MASTER__TYPE__DEVICE_ANS;

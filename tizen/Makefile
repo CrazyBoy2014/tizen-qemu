@@ -5,8 +5,8 @@ clean:
 	cd src && $(MAKE) clean
 	cd standalone-src && $(MAKE) clean
 distclean:
-	cd src && $(MAKE) distclean
 	cd standalone-src && $(MAKE) clean
+	cd src && $(MAKE) distclean
 install:
 	cd src && $(MAKE) install
 	cd standalone-src && $(MAKE) install

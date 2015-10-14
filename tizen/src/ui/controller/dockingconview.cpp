@@ -65,10 +65,10 @@ void DockingConView::createItems(ControllerForm *conForm)
         }
     } else {
         GeneralPurposeCon *generalCon = new GeneralPurposeCon(parentWidget(), keyList,
-            QSize(conForm->centerRect.width(),
-                conForm->centerRect.height() - GPC_HEAD_SPACING));
+            QSize(conForm->getCenteralRect().width(),
+                conForm->getCenteralRect().height() - GPC_HEAD_SPACING));
 
-        QPoint topLeft = conForm->centerRect.topLeft();
+        QPoint topLeft = conForm->getCenteralRect().topLeft();
         generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);
     }
 }
@@ -78,7 +78,7 @@ QRegion DockingConView::getKeyWinRegion(
     QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
 {
     return ((MainWindow *)parent->parentWidget())->
-        uiInfo->getConKeyRegion(base, keyRect, type);
+        getUiInfo()->getConKeyRegion(base, keyRect, type);
 }
 
 /* override */
@@ -150,11 +150,14 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
                 rubberBand->hide();
             }
 
-            if (getConViewStatus() != CONVIEW_PRESSED && getConViewStatus() != CONVIEW_DOUBLECLICKED) {
+            if (getConViewStatus() != CONVIEW_PRESSED &&
+                getConViewStatus() != CONVIEW_DOUBLECLICKED) {
                 /* toggle */
                 MainWindow *win = ((MainWindow *)parent->parent());
-                win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
-                win->openController(win->getUIState()->conState.conFormIndex, -1);
+                win->getUiState()->getConState()->setRecentlyFloatPos(
+                    event->globalPos() - eventPos);
+                win->openController(
+                    win->getUiState()->getConState()->getConFormIndex(), -1);
             }
         }
     }

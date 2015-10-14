@@ -74,13 +74,14 @@ void RotaryView::updateLayout()
 {
     scene()->clear();
 
-    rotaryImg = win->uiInfo->getMainForm()->getRotaryImage();
-    const QRect displayRect = win->uiInfo->getMainFormDisplayType()->getRect();
+    rotaryImg = win->getUiInfo()->getMainForm()->getRotaryImage();
+    const QRect displayRect =
+        win->getUiInfo()->getMainFormDpyType()->getRect();
 
     /* repositioning & resizing */
     const int alignOffsetX = (rotaryImg->width() - displayRect.width()) / 2;
     const int alignOffsetY = (rotaryImg->height() - displayRect.height()) / 2;
-    const qreal scaleFactor = win->getUIState()->getScaleFactor();
+    const qreal scaleFactor = win->getUiState()->getScaleFactor();
 
     setGeometry(
         (displayRect.x() - alignOffsetX) * scaleFactor,
@@ -103,14 +104,14 @@ void RotaryView::resizeEvent(QResizeEvent *event)
     qDebug() << "resize rotary view :" << size();
 
     /* scaling */
-    const qreal sx = win->getUIState()->getScaleFactor();
-    const qreal sy = win->getUIState()->getScaleFactor();
+    const qreal sx = win->getUiState()->getScaleFactor();
+    const qreal sy = win->getUiState()->getScaleFactor();
     setTransform(QTransform(sx, 0, 0, 0, sy, 0, 0, 0, 1));
 
     /* masking */
     QPixmap scaledRotaryImg = rotaryImg->scaled(
-        rotaryImg->width() * win->getUIState()->getScaleFactor(),
-        rotaryImg->height() * win->getUIState()->getScaleFactor());
+        rotaryImg->width() * win->getUiState()->getScaleFactor(),
+        rotaryImg->height() * win->getUiState()->getScaleFactor());
     setMask(scaledRotaryImg.mask());
 
     QGraphicsView::resizeEvent(event);

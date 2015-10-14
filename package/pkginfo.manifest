@@ -1,18 +1,16 @@
-Version: 2.2.66
-Maintainer: Sangho Park <sangho.p@samsung.com>
+Version: 2.2.67
+Maintainer: SeokYeon Hwang <syeon.hwang@samsung.com>
 Source: emulator
 
 Package: 3.0-emulator-qemu-common
 OS: ubuntu-32
 Build-host-os: ubuntu-32
 Description: Common binaries for Tizen Emulator
-C-Prerequisites : libsdl1.2debian
 
 Package: 3.0-emulator-qemu-common
 OS: ubuntu-64
 Build-host-os: ubuntu-64
 Description: Common binaries for Tizen Emulator
-C-Prerequisites : libsdl1.2debian
 
 Package: 3.0-emulator-qemu-common
 OS: windows-32, windows-64
@@ -29,6 +27,7 @@ OS: ubuntu-32
 Build-host-os: ubuntu-32
 Build-dependency: 3.0-emulator-lib-dev [ ubuntu-32 ], emulator-spice-server-dev [ ubuntu-32 ], 3.0-libav-dev [ ubuntu-32 ]
 Install-dependency: 3.0-emulator-kernel-x86 [ ubuntu-32 ], emulator-spice-server [ ubuntu-32 ], 3.0-libav [ ubuntu-32 ]
+C-Prerequisites: libsdl1.2debian, libglib2.0-0, acl, zlib1g, libpixman-1-0, bridge-utils, openvpn
 Description: Tizen x86 Emulator
 
 #Package: 3.0-emulator-qemu-arm
@@ -42,6 +41,7 @@ OS: ubuntu-64
 Build-host-os: ubuntu-64
 Build-dependency: 3.0-emulator-lib-dev [ ubuntu-64 ], emulator-spice-server-dev [ ubuntu-64 ], 3.0-libav-dev [ ubuntu-64]
 Install-dependency: 3.0-emulator-kernel-x86 [ ubuntu-64 ], emulator-spice-server [ ubuntu-64 ], 3.0-libav [ ubuntu-64 ]
+C-Prerequisites: libsdl1.2debian, libglib2.0-0, acl, zlib1g, libpixman-1-0, bridge-utils, openvpn
 Description: Tizen x86 Emulator
 
 #Package: 3.0-emulator-qemu-arm

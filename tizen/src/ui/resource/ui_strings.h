@@ -55,6 +55,14 @@
 #define LAYOUT_FORM_FILE_NAME "layout.xml"
 #define LAYOUT_CON_FORM_SUBPATH "controller/"
 #define DISPLAY_OFF_GUIDE_IMAGE_FILE "display_off_guide.png"
+#define GENERAL_SKIN_LEFTTOP_FILE "LT.png"
+#define GENERAL_SKIN_LEFTCENTER_FILE "LC.png"
+#define GENERAL_SKIN_LEFTBOTTOM_FILE "LB.png"
+#define GENERAL_SKIN_TOPCENTER_FILE "TC.png"
+#define GENERAL_SKIN_BOTTOMCENTER_FILE "BC.png"
+#define GENERAL_SKIN_RIGHTTOP_FILE "RT.png"
+#define GENERAL_SKIN_RIGHTCENTER_FILE "RC.png"
+#define GENERAL_SKIN_RIGHTBOTTOM_FILE "RB.png"
 
 /* generic text */
 #define GENERIC_TEXT_NONE "None"
@@ -118,6 +126,10 @@
 #define ABOUT_PKG_VERSION_TEXT "Package Version"
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
 #define ABOUT_VISIT_TEXT "Visit"
+
+/* style sheet*/
+#define STYLE_TOOLTIP "QToolTip {"\
+                  "color: black; background-color: white; border: 1px solid black; }"
 
 /* messages */
 #define MSG_SDB_NOT_READY "SDB is not ready.\nPlease wait until the emulator is completely boot up."

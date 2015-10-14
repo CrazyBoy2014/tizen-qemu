@@ -42,7 +42,11 @@ public:
     ControllerForm(const QString &name);
     ~ControllerForm();
 
-    QRect centerRect;
+    void setCenteralRect(QRect rect);
+    QRect getCenteralRect();
+
+private:
+    QRect centeralRect;
 };
 
 #endif // CONTROLLERFORM_H

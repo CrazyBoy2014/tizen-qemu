@@ -41,14 +41,14 @@ public:
         QPoint tagLeftTop, QColor tagColor);
 
     QImage getSkinImage();
-    QRect getCenterRect();
+    QRect getCenteralRect();
 
 private:
     void drawSkin(QString patchPath, QSize center, int degree,
         QPoint tagLeftTop, QColor tagColor);
 
     QPixmap *skin;
-    QRect centerRect;
+    QRect centeralRect;
 };
 
 #endif // SKINPAINTER_H

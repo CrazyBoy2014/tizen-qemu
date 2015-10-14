@@ -4620,7 +4620,6 @@ check_libav() {
 }
 
 set_libav_config() {
-
 	if [ "$libav" = "yes" ]; then
 		if [ "$exists_libav" = "no" ]; then
 			feature_not_found "$libav_package"

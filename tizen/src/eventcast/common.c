@@ -581,7 +581,7 @@ static int start_eventcast_socket(const char *ipaddress, int port)
     qemu_set_nonblock(sock);
 
     set_eventcast_connection_status(CONNECTING);
-
+    int conn_err_count = 0;
     while (1) {
         ret = connect(sock, (struct sockaddr *)&addr, sizeof(addr));
 
@@ -619,6 +619,11 @@ static int start_eventcast_socket(const char *ipaddress, int port)
                 continue;
             } else if (connection_errno == EALREADY) {
                 LOG_INFO("a previous connection has not yet been completed\n");
+                if(conn_err_count++ > 50){
+                    LOG_INFO("too much waiting. connect failure\n");
+                    ret = -connection_errno;
+                    break;
+                }
                 ret = 0;
                 continue;
             } else if (connection_errno == EISCONN) {

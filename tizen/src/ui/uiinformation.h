@@ -37,29 +37,34 @@
 #include "layout/controllerform.h"
 #include "menu/menuitem.h"
 
-class UIInformation
+class UiInformation
 {
 public:
-    UIInformation();
-    ~UIInformation();
+    UiInformation();
+    ~UiInformation();
 
-    QString vmName;
-    QSize resolution;
-    int basePort;
-    QString vmDataPath;
+    void setVmName(QString name);
+    QString getVmName();
+    void setResolution(QSize size);
+    QSize getResolution();
+    void setBasePort(int port);
+    int getBasePort();
+    void setVmDataPath(QString path);
+    QString getVmDataPath();
+    void setSkinPath(QString path);
+    QString getSkinPath();
+    void setSkinName(QString name);
+    QString getSkinName();
 
-    QString skinPath;
-    QString skinName;
-    QList<MainForm *> mainFormList;
-    QList<ControllerForm *> conFormList;
-    QList<MenuItem *> menuList;
-    QColor hoverColor;
+    QList<MainForm *> &getMainFormList();
+    QList<ControllerForm *> &getConFormList();
+    QList<MenuItem *> &getMenuList();
 
-    UIState uiState; /* runtime information */
+    UIState *getUiState();
 
     QColor getVMColor();
     MainForm *getMainForm(); /* current */
-    DisplayType *getMainFormDisplayType();
+    DisplayType *getMainFormDpyType();
     ControllerForm *getConForm();
     QSize getMainSize();
     QSize getConSize();
@@ -70,6 +75,20 @@ public:
     QRegion getUiRegion(); /* main + docking con */
     QRegion getMainKeyRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
     QRegion getConKeyRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
+
+private:
+    QString vmName;
+    QSize resolution;
+    int basePort;
+    QString vmDataPath;
+    QString skinPath;
+    QString skinName;
+
+    QList<MainForm *> mainFormList;
+    QList<ControllerForm *> conFormList;
+    QList<MenuItem *> menuList;
+
+    UIState uiState; /* runtime information */
 };
 
 #endif // UIINFORMATION_H

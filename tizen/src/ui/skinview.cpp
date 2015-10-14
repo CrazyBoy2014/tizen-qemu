@@ -30,6 +30,7 @@
 #include <QtWidgets>
 
 #include "skinview.h"
+#include "resource/ui_strings.h"
 
 SkinView::SkinView(QWidget *parent, QGraphicsScene *scene) :
     QGraphicsView(scene, parent)
@@ -37,6 +38,8 @@ SkinView::SkinView(QWidget *parent, QGraphicsScene *scene) :
     this->grabPos = QPoint(-1, -1);
 
     setStyleSheet("border-style: none");
+    setStyleSheet(STYLE_TOOLTIP);
+
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setAlignment(Qt::AlignLeft | Qt::AlignTop);

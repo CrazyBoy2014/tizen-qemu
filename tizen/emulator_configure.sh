@@ -112,6 +112,7 @@ CONFIGURE_APPEND="
  --enable-qt
  --enable-libav
  --enable-libpng
+ --enable-virtfs
  --disable-bzip2
  --disable-lzo
  --disable-snappy
@@ -131,7 +132,6 @@ CONFIGURE_APPEND="
  --extra-ldflags=-Wl,--export-dynamic
  --audio-drv-list=alsa
  --enable-sdl
- --enable-virtfs
  --enable-kvm
  $CONFIGURE_APPEND
 "
@@ -146,7 +146,6 @@ CONFIGURE_APPEND="
  --extra-ldflags=-Wl,--export-all-symbols
  --audio-drv-list=dsound
  --enable-sdl
- --enable-virtfs
  --enable-hax
  $CONFIGURE_APPEND
 "
@@ -162,7 +161,6 @@ CONFIGURE_APPEND="
  --extra-ldflags=-Wl,--export-all-symbols
  --audio-drv-list=dsound
  --enable-sdl
- --enable-virtfs
  --enable-hax
  $CONFIGURE_APPEND
 "
@@ -179,7 +177,6 @@ CONFIGURE_APPEND="
  --enable-virtfs
  --disable-sdl
  --disable-cocoa
- --enable-virtfs
  --enable-hax
  $CONFIGURE_APPEND
 "

@@ -47,8 +47,8 @@ bool is_display_off(void);
 
 //using namespace std;
 void qMessageOutput(QtMsgType, const QMessageLogContext &, const QString &);
-void loadMainFormFromXML(QString, UIInformation *);
-void loadConFormFromXML(QFile *, UIInformation *);
+void loadMainFormFromXML(QString, UiInformation *);
+void loadConFormFromXML(QFile *, UiInformation *);
 
 bool qt5IsOnscreen;
 QApplication *qt5App = NULL;
@@ -63,7 +63,7 @@ static void *captureRequestListener;
 static void (*captureRequestHandler)(void *);
 
 static MainWindow *mainwindow;
-static UIInformation *uiInfo;
+static UiInformation *uiInfo;
 
 class ConFile {
 public:
@@ -102,50 +102,49 @@ void qt5_gui_init(void)
     qDebug() << "* working path:" << QDir::currentPath();
     qDebug() << "* binary path:" << QCoreApplication::applicationDirPath();
 
-    uiInfo = new UIInformation();
+    uiInfo = new UiInformation();
 
     /* parameter parsing */
     // TODO:
 
-    uiInfo->vmName = QString(QString::fromLocal8Bit(get_vm_name())).trimmed();
-    qDebug() << "VM name:" <<  uiInfo->vmName;
+    uiInfo->setVmName(QString(QString::fromLocal8Bit(get_vm_name())).trimmed());
+    qDebug() << "VM name:" <<  uiInfo->getVmName();
 
-    uiInfo->resolution.setWidth(get_display_resolution_width());
-    uiInfo->resolution.setHeight(get_display_resolution_height());
-    uiInfo->basePort = get_emul_vm_base_port();
+    uiInfo->setResolution(QSize(
+        get_display_resolution_width(), get_display_resolution_height()));
+    uiInfo->setBasePort(get_emul_vm_base_port());
 
-    uiInfo->vmDataPath = QDir(
-        QString::fromLocal8Bit(get_vm_data_path())).canonicalPath();
-    if (uiInfo->vmDataPath.endsWith(QDir::separator()) == false) {
-        uiInfo->vmDataPath += QDir::separator();
-    }
-    qDebug() << "VM path:" <<  uiInfo->vmDataPath;
+    uiInfo->setVmDataPath(QDir(
+        QString::fromLocal8Bit(get_vm_data_path())).canonicalPath());
+    qDebug() << "VM path:" <<  uiInfo->getVmDataPath();
 
-    uiInfo->skinPath = QDir::toNativeSeparators(
-        QString::fromLocal8Bit(get_emul_skin_path()));
-    qDebug() << "skin path:" <<  uiInfo->skinPath;
+    uiInfo->setSkinPath(QDir::toNativeSeparators(
+        QString::fromLocal8Bit(get_emul_skin_path())));
+    qDebug() << "skin path:" <<  uiInfo->getSkinPath();
 
     /* read skin information */
-    QSettings skinInfo(uiInfo->skinPath + QDir::separator() +
-        LAYOUT_SKIN_INFO_FILE, QSettings::IniFormat);
+    QSettings skinInfo(uiInfo->getSkinPath() +
+        QDir::separator() + LAYOUT_SKIN_INFO_FILE, QSettings::IniFormat);
     QString skinName = skinInfo.value(SKIN_PROPERTY_NAME).toString();
     if (skinName.isEmpty() == true) {
         skinName = GENERIC_TEXT_UNDEFINED;
     }
-    uiInfo->skinName = skinName;
+    uiInfo->setSkinName(skinName);
 
     /* open most recently used data information file */
-    QFile::remove(uiInfo->vmDataPath + GUI_PROPERTIES_FILE + ".lock");
-    const QSettings mruInfo(
-        uiInfo->vmDataPath + GUI_PROPERTIES_FILE, QSettings::IniFormat);
+    QFile::remove(uiInfo->getVmDataPath() +
+        QDir::separator() + GUI_PROPERTIES_FILE + ".lock");
+    const QSettings mruInfo(uiInfo->getVmDataPath() +
+        QDir::separator() + GUI_PROPERTIES_FILE, QSettings::IniFormat);
 
     /* XML layout */
     /* load main form */
-    loadMainFormFromXML(uiInfo->skinPath + QDir::separator() +
-        LAYOUT_FORM_FILE_NAME, uiInfo);
+    loadMainFormFromXML(uiInfo->getSkinPath() +
+        QDir::separator() + LAYOUT_FORM_FILE_NAME, uiInfo);
 
     /* load controller forms */
-    QDir skinDir(uiInfo->skinPath + QDir::separator() + LAYOUT_CON_FORM_SUBPATH);
+    QDir skinDir(uiInfo->getSkinPath() +
+        QDir::separator() + LAYOUT_CON_FORM_SUBPATH);
     QFileInfoList entries = skinDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
 
     if (entries.isEmpty() == false) {
@@ -185,8 +184,8 @@ void qt5_gui_init(void)
         scale = 100;
 
         MenuItem *item = NULL;
-        for (int i = 0; i < uiInfo->menuList.count(); i++) {
-            item = uiInfo->menuList.at(i);
+        for (int i = 0; i < uiInfo->getMenuList().count(); i++) {
+            item = uiInfo->getMenuList().at(i);
             if (item->getType() == MenuItemType::scaleItem) {
                 ScaleMenuItem *scaleItem = (ScaleMenuItem *)item;
                 if (scaleItem->getDefaultScaleFactor() > 0) {
@@ -195,8 +194,8 @@ void qt5_gui_init(void)
             }
         }
     }
-    uiInfo->uiState.mainFormScale = scale;
-    qDebug("default scale value is %d", uiInfo->uiState.mainFormScale);
+    uiInfo->getUiState()->setScalePct(scale);
+    qDebug("default scale value is %d", uiInfo->getUiState()->getScalePct());
 
     /* GUI */
     qDebug("start!");
@@ -214,7 +213,7 @@ void qt5_gui_init(void)
     int yy = mruInfo.value(SKIN_PROPERTY_WINDOW_Y, defaultValueY).toInt();
 
     if (xx == defaultValueX || yy == defaultValueY) {
-        xx = yy = 80 + (uiInfo->basePort % 100); /* default position */
+        xx = yy = 80 + (uiInfo->getBasePort() % 100); /* default position */
     } else {
         qDebug("previous position: (%d, %d)", xx, yy);
 
@@ -234,10 +233,10 @@ void qt5_gui_init(void)
 
     /* controller */
     const int defaultDockPos = Qt::AlignRight | Qt::AlignCenter;
-    mainwindow->getUIState()->conState.recentlyDockPos = defaultDockPos;
+    mainwindow->getUiState()->getConState()->setRecentlyDockPos(defaultDockPos);
 
     int conIndex = mruInfo.value(SKIN_PROPERTY_CONTROLLER_INDEX).toInt();
-    if (conIndex >= 0 && conIndex < uiInfo->conFormList.count()) {
+    if (conIndex >= 0 && conIndex < uiInfo->getConFormList().count()) {
         int conDockPos = mruInfo.value(SKIN_PROPERTY_CONTROLLER_DOCK).toInt();
         if (conDockPos <= 0) {
             conDockPos = defaultDockPos;
@@ -265,17 +264,21 @@ void qt5_destroy()
     qDebug("qt5 destroy");
 
     /* write most recently used data information */
-    QString path(uiInfo->vmDataPath + GUI_PROPERTIES_FILE);
-    qDebug() <<  "save MRU data:" << path;
+    QString mruPath(
+        uiInfo->getVmDataPath() + QDir::separator() + GUI_PROPERTIES_FILE);
+    qDebug() << "save MRU data:" << mruPath;
 
-    QSettings mruInfo(path, QSettings::IniFormat);
+    QSettings mruInfo(mruPath, QSettings::IniFormat);
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_X, mainwindow->pos().x());
     mruInfo.setValue(SKIN_PROPERTY_WINDOW_Y, mainwindow->pos().y());
-    mruInfo.setValue(SKIN_PROPERTY_WINDOW_SCALE, uiInfo->uiState.mainFormScale);
-    mruInfo.setValue(SKIN_PROPERTY_WINDOW_TOPMOST, uiInfo->uiState.isOnTop());
-    mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_INDEX, uiInfo->uiState.conState.conFormIndex);
+    mruInfo.setValue(SKIN_PROPERTY_WINDOW_SCALE,
+        uiInfo->getUiState()->getScalePct());
+    mruInfo.setValue(SKIN_PROPERTY_WINDOW_TOPMOST,
+        uiInfo->getUiState()->isOnTop());
+    mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_INDEX,
+        uiInfo->getUiState()->getConState()->getConFormIndex());
 
-    DockingController *con = uiInfo->uiState.conState.dockingCon;
+    DockingController *con = uiInfo->getUiState()->getConState()->getDockingCon();
     if (con != NULL) {
         mruInfo.setValue(SKIN_PROPERTY_CONTROLLER_DOCK, con->getDockPos());
     } else {
@@ -461,7 +464,7 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
     }
 }
 
-void loadMainFormFromXML(QString xmlPath, UIInformation *uiInfo/* out */)
+void loadMainFormFromXML(QString xmlPath, UiInformation *uiInfo/* out */)
 {
     QFile file(xmlPath);
 
@@ -494,7 +497,7 @@ void loadMainFormFromXML(QString xmlPath, UIInformation *uiInfo/* out */)
     }
 }
 
-void loadConFormFromXML(QFile *file, UIInformation *uiInfo/* out */)
+void loadConFormFromXML(QFile *file, UiInformation *uiInfo/* out */)
 {
     if (file->exists() == false ||
         file->open(QIODevice::ReadOnly | QIODevice::Text) == false) {

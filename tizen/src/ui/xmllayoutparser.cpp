@@ -36,7 +36,7 @@
 /* Qt Qlayout has a minimum size */
 #define QT_LAYOUT_MINIMUM (73)
 
-XmlLayoutParser::XmlLayoutParser(QString path, UIInformation *uiInfo)
+XmlLayoutParser::XmlLayoutParser(QString path, UiInformation *uiInfo)
 {
     this->xmlPath = path;
     this->uiInfo = uiInfo;
@@ -245,7 +245,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == DISPLAY_KEYWORD) {
                 /* display */
-                form->displayType = parseDisplay(xml);
+                form->setDpyType(parseDisplay(xml));
             } else if (xml.name() == NORMAL_IMG_KEYWORD) {
                 /* normal image */
                 QString normalImageFileName = xml.readElementText();
@@ -309,12 +309,12 @@ int XmlLayoutParser::parseMainFormList(
                         qDebug("- general purpose skin form");
 
                         SkinPainter painter("main-skin",
-                            uiInfo->resolution, form->displayType->getAngle(),
+                            uiInfo->getResolution(), form->getDpyType()->getAngle(),
                             QPoint(30, 16), uiInfo->getVMColor());
                         form->setGeneralPurpose(true);
 
                         form->skinImg[LayoutForm::normal] = painter.getSkinImage();
-                        form->displayType->setRect(painter.getCenterRect());
+                        form->getDpyType()->setRect(painter.getCenteralRect());
                     }
 
                     list.append(form);
@@ -555,10 +555,10 @@ QString XmlLayoutParser::parseEmulatorUI(QXmlStreamReader &xml)
                 layoutVersion = xml.readElementText();
                 continue;
             } else if (xml.name() == FORMLIST_KEYWORD) {
-                int cnt = parseMainFormList(xml, uiInfo->mainFormList);
+                int cnt = parseMainFormList(xml, uiInfo->getMainFormList());
                 qDebug() << FORMLIST_KEYWORD << ":" << cnt;
             } else if (xml.name() == MENULIST_KEYWORD) {
-                int cnt = parseMenuList(xml, uiInfo->menuList);
+                int cnt = parseMenuList(xml, uiInfo->getMenuList());
                 qDebug() << MENULIST_KEYWORD << ":" << cnt;
             }
         }
@@ -672,10 +672,10 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                         form->setGeneralPurpose(true);
 
                         form->skinImg[LayoutForm::normal] = painter.getSkinImage();
-                        form->centerRect = painter.getCenterRect();
+                        form->setCenteralRect(painter.getCenteralRect());
                     }
 
-                    uiInfo->conFormList.append(form);
+                    uiInfo->getConFormList().append(form);
                 }
             }
         }
