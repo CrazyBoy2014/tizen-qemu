@@ -422,7 +422,7 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
     QByteArray dateMsg = QDateTime::currentDateTime().toString("hh:mm:ss.zzz").toLocal8Bit();
 
     QString path = context.file;
-    char *fname = NULL;
+    QByteArray fname = NULL;
     int posFname = path.lastIndexOf('/') + 1;
     int posDot = path.lastIndexOf('.');
 
@@ -432,27 +432,27 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
         fnameLen = posDot - posFname;
         path.truncate(fnameLen);
     }
-    fname = path.toLocal8Bit().data();
+    fname = path.toLocal8Bit();
 
     switch (type) {
     case QtDebugMsg:
         fprintf(stdout, "%s|%5d|I|%10.10s|%4u|%s\n", dateMsg.constData(),
-                qemu_get_thread_id(), fname, context.line,
+                qemu_get_thread_id(), fname.trimmed().constData(), context.line,
                 localMsg.trimmed().constData());
         break;
     case QtWarningMsg:
         fprintf(stdout, "%s|%5d|W|%10.10s|%4u|%s\n", dateMsg.constData(),
-                qemu_get_thread_id(), fname, context.line,
+                qemu_get_thread_id(), fname.trimmed().constData(), context.line,
                 localMsg.trimmed().constData());
         break;
     case QtCriticalMsg:
         fprintf(stderr, "%s|%5d|S|%10.10s|%4u|%s\n", dateMsg.constData(),
-                qemu_get_thread_id(), fname, context.line,
+                qemu_get_thread_id(), fname.trimmed().constData(), context.line,
                 localMsg.trimmed().constData());
         break;
     case QtFatalMsg:
         fprintf(stderr, "%s|%5d|S|%10.10s|%4u|%s\n", dateMsg.constData(),
-                qemu_get_thread_id(), fname, context.line,
+                qemu_get_thread_id(), fname.trimmed().constData(), context.line,
                 localMsg.trimmed().constData());
 
         QString err;
