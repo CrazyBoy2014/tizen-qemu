@@ -27,10 +27,7 @@
  *
  */
 
-#include <QWidget>
-#include <QPainter>
-#include <QImage>
-#include <QDebug>
+#include <QtWidgets>
 
 #include "qt5_supplement.h"
 #include "multitouchtracker.h"
@@ -166,7 +163,14 @@ TouchPoint *MultiTouchTracker::searchTouchPoint(QPoint targetPos)
                 targetPos.x() < point->getHostPos().x() + pointRadius &&
                 targetPos.y() >= point->getHostPos().y() - pointRadius &&
                 targetPos.y() < point->getHostPos().y() + pointRadius) {
-                return point;
+
+                /* more precise distinction with circular region */
+                qreal distance = qSqrt(
+                    qPow(targetPos.x() - point->getHostPos().x(), 2) +
+                    qPow(targetPos.y() - point->getHostPos().y(), 2));
+                if (distance <= pointRadius) {
+                    return point;
+                }
             }
         }
     }
