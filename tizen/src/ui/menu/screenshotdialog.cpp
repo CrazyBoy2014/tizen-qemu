@@ -208,7 +208,7 @@ void ScreenShotDialog::slotRefresh(const QPixmap &pixmap)
 
 void ScreenShotDialog::slotSliderChanged(int level)
 {
-    qDebug("slider changed : %d", level);
+    qDebug("slider changed: %d", level);
 
     updateRatio(getSliderLevel());
 
@@ -222,7 +222,7 @@ void ScreenShotDialog::updateRatio(int level)
 {
     ratio = ratioList.at(level);
     if (ratio <= 0) {
-        qWarning() << "invalid screenshot ratio :" << ratio;
+        qWarning() << "invalid screenshot ratio:" << ratio;
         return;
     }
 

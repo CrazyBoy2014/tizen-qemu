@@ -101,7 +101,7 @@ void RotaryView::rotateRotaryItem()
 /* override */
 void RotaryView::resizeEvent(QResizeEvent *event)
 {
-    qDebug() << "resize rotary view :" << size();
+    qDebug() << "resize rotary view:" << size();
 
     /* scaling */
     const qreal sx = win->getUiState()->getScaleFactor();

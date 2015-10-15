@@ -147,7 +147,7 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
             createCloseItem(menu, item);
             break;
         default:
-            qWarning("unknown menu item type : %d", item->getType());
+            qWarning("unknown menu item type: %d", item->getType());
         }
     }
 }
@@ -605,7 +605,7 @@ void ContextMenu::slotDetailedInfo()
 
 void ContextMenu::slotTopMost(bool on)
 {
-    qDebug("stays on top : %s", on? "on" : "off");
+    qDebug("stays on top: %s", on? "on" : "off");
 
 #ifdef CONFIG_LINUX
     /* On Ubuntu, all of the child windows which are higher than parent window in z-order
@@ -953,7 +953,7 @@ void ContextMenu::slotShowScreenshot(const QPixmap &screenshot)
 
 void ContextMenu::slotHostKeyboard(bool on)
 {
-    qDebug("host keyboard : %s", on? "on" : "off");
+    qDebug("host keyboard: %s", on? "on" : "off");
 
     if (on) {
         do_hotplug(ATTACH_HOST_KEYBOARD, NULL, 0);

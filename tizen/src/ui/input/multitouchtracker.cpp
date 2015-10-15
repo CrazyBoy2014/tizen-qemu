@@ -229,7 +229,7 @@ void MultiTouchTracker::mtProcessing(int mode, QPoint hostPos, QPoint guestPos)
     if (mode >= MT_OFF && mode < MT_MAX) {
         (this->*(mtProcessingFunc[mode]))(hostPos, guestPos);
     } else {
-        qWarning() << "invalid MT mode :" << mode;
+        qWarning() << "invalid MT mode:" << mode;
     }
 }
 

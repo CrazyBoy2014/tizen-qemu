@@ -130,7 +130,7 @@ DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
             if (xml.name() == REGION_KEYWORD) {
                 /* region */
                 displayRect = parseRegion(xml);
-                qDebug("- rect : (%d,%d %dx%d)",
+                qDebug("- rect: (%d,%d %dx%d)",
                     displayRect.x(), displayRect.y(),
                     displayRect.width(), displayRect.height());
             } else if (xml.name() == ANGLE_KEYWORD) {
@@ -381,7 +381,7 @@ AdvancedMenuItem *XmlLayoutParser::parseAdvancedMenuItem(QXmlStreamReader &xml)
                 parseShortcuts(xml, item->getShortcutMap());
             } else if (xml.name() == MENULIST_KEYWORD) {
                 int cnt = parseMenuList(xml, item->getMenuList());
-                qDebug("- advanced menuList : %d", cnt);
+                qDebug("- advanced menuList: %d", cnt);
             }
         }
 
@@ -408,7 +408,7 @@ ScaleMenuItem *XmlLayoutParser::parseScaleMenuItem(QXmlStreamReader &xml)
             } else if (xml.name() == FACTORLIST_KEYWORD) {
                 int defaultFactor = 0;
                 int cnt = parseFactorList(xml, item->getFactorMap(), &defaultFactor);
-                qDebug("- scale factorList : %d", cnt);
+                qDebug("- scale factorList: %d", cnt);
 
                 item->setDefaultScaleFactor(defaultFactor);
             }
@@ -612,7 +612,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
                 /* hover */
                 form->setHoverType(parseHover(xml));
             } else {
-                qWarning() << "undefined element :" << xml.name();
+                qWarning() << "undefined element:" << xml.name();
             }
         }
 

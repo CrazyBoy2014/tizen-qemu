@@ -220,7 +220,7 @@ void KeyboardHelper::setMtTracker(MultiTouchTracker *mtTracker)
 void KeyboardHelper::autoKeyRelease(void)
 {
     while (!keyCodeList.isEmpty()) {
-        qDebug() << "auto release scancode :" << keyCodeList.last();
+        qDebug() << "auto release scancode:" << keyCodeList.last();
 
         do_qt_keyboard_key_event(KEY_RELEASED, keyCodeList.last());
         keyCodeList.removeLast();
@@ -260,7 +260,7 @@ int KeyboardHelper::keyCodeOperation(QKeyEvent *event, int keyCode)
     }
 
     if (keyMapIter == keyMap.end()) {
-        qWarning() << "unsupported keycode pressed :" << keyCode;
+        qWarning() << "unsupported keycode pressed:" << keyCode;
         return -1;
     }
 
@@ -293,7 +293,7 @@ void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
     switch(event->key()) {
     case Qt::Key_Alt:
         if (event->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
-            qDebug() << "enable multi-touch mode : SYMM";
+            qDebug() << "enable multi-touch mode: SYMM";
             set_multi_touch_enable(MultiTouchTracker::MT_SYMM);
 
             mtTracker->leaveTouchPoint(MT_SYMM_MAX_POINT);
@@ -302,20 +302,20 @@ void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
         break;
     case Qt::Key_Shift:
         if (event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
-            qDebug() << "enable multi-touch mode : PARA";
+            qDebug() << "enable multi-touch mode: PARA";
             set_multi_touch_enable(MultiTouchTracker::MT_PARA);
         } else if (event->modifiers() == Qt::ShiftModifier) {
-            qDebug() << "enable multi-touch mode : SEPA";
+            qDebug() << "enable multi-touch mode: SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         }
 
         break;
     case Qt::Key_Control:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enable multi-touch mode : SEPA";
+            qDebug() << "enable multi-touch mode: SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else if (event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
-            qDebug() << "enable multi-touch mode : PARA";
+            qDebug() << "enable multi-touch mode: PARA";
             set_multi_touch_enable(MultiTouchTracker::MT_PARA);
         }
 
@@ -347,7 +347,7 @@ void KeyboardHelper::changeCapsLockState(void)
 void KeyboardHelper::keyPressed(QKeyEvent *event)
 {
     const int keyCode = event->key();
-    qDebug() << "key pressed :" << keyCode << event->text() <<
+    qDebug() << "key pressed:" << keyCode << event->text() <<
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
@@ -371,7 +371,7 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
             numLockState = OFF;
         }
 #endif
-        qDebug() << "num_lock state : " << numLockState << "pressed";
+        qDebug() << "num_lock state:" << numLockState << "pressed";
         return;
     } else if (keyCode == Qt::Key_CapsLock) {
 #ifdef CONFIG_WIN32
@@ -456,7 +456,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
     switch(event->key()) {
     case Qt::Key_Alt:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enabled multi-touch mode : SYMM -> SEPA";
+            qDebug() << "enabled multi-touch mode: SYMM -> SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
@@ -468,7 +468,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
         break;
     case Qt::Key_Shift:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enabled multi-touch mode : PARA -> SEPA";
+            qDebug() << "enabled multi-touch mode: PARA -> SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
@@ -480,7 +480,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
         break;
     case Qt::Key_Control:
         if (event->modifiers() == Qt::ShiftModifier) {
-            qDebug() << "enabled multi-touch mode : PARA -> SEPA";
+            qDebug() << "enabled multi-touch mode: PARA -> SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
@@ -498,7 +498,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
 void KeyboardHelper::keyReleased(QKeyEvent *event)
 {
     int keyCode = event->key();
-    qDebug() << "key released :" <<  event->key() << event->text() <<
+    qDebug() << "key released:" <<  event->key() << event->text() <<
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
@@ -509,14 +509,14 @@ void KeyboardHelper::keyReleased(QKeyEvent *event)
 
     /* NumLock or CapsLock key */
     if (keyCode == Qt::Key_NumLock) {
-        qDebug() << "num_lock state : " << numLockState << "released";
+        qDebug() << "num_lock state:" << numLockState << "released";
         return;
     } else if (keyCode == Qt::Key_CapsLock) {
 #ifdef CONFIG_DARWIN
         capsLockState = OFF;
         changeCapsLockState();
 #endif
-        qDebug() << "caps_lock state : " << capsLockState << "released";
+        qDebug() << "caps_lock state:" << capsLockState << "released";
         return;
     }
 
