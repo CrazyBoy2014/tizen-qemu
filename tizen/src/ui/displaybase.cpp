@@ -296,7 +296,7 @@ void DisplayBase::handleMouseMove(QMouseEvent *event)
 
             if (isDragging == false) {
                 QPoint clientPos(hostPosX, hostPosY);
-                qDebug() << "drag out of touch screen :" << clientPos;
+                qDebug() << "drag out of touch screen:" << clientPos;
 
                 // TODO: modify event
                 tsHelper->mouseReleased(event, getGuestPos(clientPos));

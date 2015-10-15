@@ -47,11 +47,13 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent, QGLContext *context,
     }
 }
 
+/* override */
 void DisplayGLWidget::initializeGL()
 {
     qDebug("initialize GL");
 }
 
+/* override */
 void DisplayGLWidget::paintEvent(QPaintEvent *event)
 {
     /*
@@ -63,6 +65,7 @@ void DisplayGLWidget::paintEvent(QPaintEvent *event)
     handlePaint(event);
 }
 
+/* override */
 void DisplayGLWidget::resizeEvent(QResizeEvent *event)
 {
     /*
@@ -74,26 +77,31 @@ void DisplayGLWidget::resizeEvent(QResizeEvent *event)
     handleResize(event);
 }
 
+/* override */
 void DisplayGLWidget::mousePressEvent(QMouseEvent *event)
 {
     handleMousePress(event);
 }
 
+/* override */
 void DisplayGLWidget::mouseReleaseEvent(QMouseEvent *event)
 {
     handleMouseRelease(event);
 }
 
+/* override */
 void DisplayGLWidget::enterEvent(QEvent *event)
 {
     handleMouseEnter(event);
 }
 
+/* override */
 void DisplayGLWidget::leaveEvent(QEvent *event)
 {
     handleMouseLeave(event);
 }
 
+/* override */
 void DisplayGLWidget::mouseMoveEvent(QMouseEvent *event)
 {
     handleMouseMove(event);

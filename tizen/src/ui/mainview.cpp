@@ -106,7 +106,7 @@ void MainView::updateLayout()
 /* override */
 void MainView::resizeEvent(QResizeEvent *event)
 {
-    qDebug() << "resize skin view :" << size();
+    qDebug() << "resize skin view:" << size();
 
     /* scaling */
     const qreal sx = win->getUiState()->getScaleFactor();

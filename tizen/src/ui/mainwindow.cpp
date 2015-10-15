@@ -255,7 +255,7 @@ void MainWindow::openController(int index, int dockPos)
     } else if (dockPos == -1) {
         qDebug("open floating controller %d", index);
     } else {
-        qDebug("invalid dock position : %d", dockPos);
+        qDebug("invalid dock position: %d", dockPos);
         dockPos = -1;
     }
 
