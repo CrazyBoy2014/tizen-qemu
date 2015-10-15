@@ -21,6 +21,9 @@
         <onTopItem name="Always on Top">
             <shortcut>Ctrl+F2</shortcut>
         </onTopItem>
+        <moveItem name="Move">
+            <shortcut>Ctrl+Shift+M</shortcut>
+        </moveItem>
         <scaleItem name="Scale">
             <shortcut property="prev">Ctrl+F9</shortcut>
             <shortcut property="next">Ctrl+F10</shortcut>

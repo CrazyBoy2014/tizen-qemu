@@ -77,6 +77,9 @@
         <onTopItem name="Always on Top">
             <shortcut>Ctrl+F2</shortcut>
         </onTopItem>
+        <moveItem name="Move">
+            <shortcut>Ctrl+Shift+M</shortcut>
+        </moveItem>
         <switchItem name="Rotate">
             <shortcut property="prev">Ctrl+F11</shortcut>
             <shortcut property="next">Ctrl+F12</shortcut>
