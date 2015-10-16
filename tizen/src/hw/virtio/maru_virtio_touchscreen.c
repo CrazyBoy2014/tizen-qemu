@@ -82,6 +82,14 @@ VirtIOTouchscreen *ts;
 static pthread_mutex_t event_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t elem_mutex = PTHREAD_MUTEX_INITIALIZER;
 
+bool virtio_touchscreen_ready(void)
+{
+    if (ts == NULL) {
+        return false;
+    }
+
+    return virtio_queue_ready(ts->vq) != 0;
+}
 
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state)
 {

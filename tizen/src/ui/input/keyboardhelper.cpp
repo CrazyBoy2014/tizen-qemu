@@ -351,8 +351,10 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
-    if (mtTracker != NULL && get_max_touch_point() > 1) {
-        pressFilterMtChecking(event);
+    if (mtTracker != NULL && mtTracker->isTrackingReady() == true) {
+        if (get_max_touch_point() > 1) {
+            pressFilterMtChecking(event);
+        }
         /* fall through */
     }
 

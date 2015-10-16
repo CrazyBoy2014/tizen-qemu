@@ -63,6 +63,7 @@ public:
     const QImage &getPointImage();
     int getMaxTouchPoint();
     QList<TouchPoint *> getTouchPointList();
+    bool isTrackingReady();
 
     int addTouchPoint(QPoint hostPos, QPoint guestPos);
     TouchPoint *searchTouchPoint(QPoint targetPos);

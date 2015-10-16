@@ -40,6 +40,7 @@ int qt5_mt_width = 0;
 int qt5_mt_height = 0;
 
 extern "C" {
+bool virtio_touchscreen_ready(void);
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state);
 }
 
@@ -129,6 +130,16 @@ int MultiTouchTracker::getMaxTouchPoint()
 QList<TouchPoint *> MultiTouchTracker::getTouchPointList()
 {
     return touchPointList;
+}
+
+bool MultiTouchTracker::isTrackingReady()
+{
+    if (touchPointImage.isNull() == true) {
+        qWarning() << "touch point image is null";
+        return false;
+    }
+
+    return virtio_touchscreen_ready();
 }
 
 int MultiTouchTracker::addTouchPoint(QPoint hostPos, QPoint guestPos)
