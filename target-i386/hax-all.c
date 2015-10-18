@@ -30,6 +30,8 @@
 #include "sysemu/accel.h"
 #include "exec/address-spaces.h"
 #include "qemu/main-loop.h"
+#include "qemu/error-report.h"
+#include "tizen/src/util/exported_strings.h"
 
 #define HAX_EMUL_ONE    0x1
 #define HAX_EMUL_REAL   0x2
@@ -54,6 +56,28 @@ struct hax_state hax_global;
 int ug_support = 0;
 
 bool hax_allowed;
+
+/* for error report */
+typedef enum enum_hax_error_code {
+    EHAXUNKNOWN = 0,
+    EHAXOPENFAIL,
+    EHAXVTXDISABLE,
+    EHAXNXDISABLE,
+    EHAXMEMEXCEED,
+    EHAXINCOMPAT,
+    EHAXCREATEFAIL,
+    EHAXENUMMAX
+} HAX_ERROR_CODE;
+static HAX_ERROR_CODE err_code = EHAXUNKNOWN;
+static const char *err_string[EHAXENUMMAX] = {
+    HAX_UNKNOWN,
+    HAX_OPENFAIL,
+    HAX_VTXDISABLE,
+    HAX_NXDISABLE,
+    HAX_MEMEXCEED,
+    HAX_INCOMPAT,
+    HAX_CREATEFAIL
+};
 
 /* Called after hax_init_internal */
 int hax_ug_platform(void)
@@ -162,16 +186,22 @@ static int hax_get_capability(struct hax_state *hax)
     struct hax_capabilityinfo capinfo, *cap = &capinfo;
 
     ret = hax_capability(hax, cap);
-    if (ret)
+    if (ret) {
+        err_code = EHAXOPENFAIL;
         return ret;
+    }
 
     if ( ((cap->wstatus & HAX_CAP_WORKSTATUS_MASK) ==
         HAX_CAP_STATUS_NOTWORKING ))
     {
-        if (cap->winfo & HAX_CAP_FAILREASON_VT)
+        if (cap->winfo & HAX_CAP_FAILREASON_VT) {
             dprint("VTX feature is not enabled. which will cause HAX driver not working.\n");
-        else if (cap->winfo & HAX_CAP_FAILREASON_NX)
+            err_code = EHAXVTXDISABLE;
+        }
+        else if (cap->winfo & HAX_CAP_FAILREASON_NX) {
             dprint("NX feature is not enabled, which will cause HAX driver not working.\n");
+            err_code = EHAXNXDISABLE;
+        }
         return -ENXIO;
     }
 
@@ -183,6 +213,7 @@ static int hax_get_capability(struct hax_state *hax)
         if (cap->mem_quota < hax->mem_quota)
         {
             dprint("The memory needed by this VM exceeds the driver limit.\n");
+            err_code = EHAXMEMEXCEED;
             return -ENOSPC;
         }
     }
@@ -471,6 +502,7 @@ static int hax_init_internal(void)
     {
         hax->fd = 0;
         ret = -ENODEV;
+        err_code = EHAXOPENFAIL;
         goto error;
     }
 
@@ -488,6 +520,7 @@ static int hax_init_internal(void)
         dprint("Incompat Hax version. Qemu current version %x ", hax_cur_version );
         dprint("requires least HAX version %x\n", hax_lest_version);
         ret = -EINVAL;
+        err_code = EHAXINCOMPAT;
         goto error;
     }
 
@@ -496,6 +529,7 @@ static int hax_init_internal(void)
     {
         dprint("Failed to create HAX VM\n");
         ret = -EINVAL;
+        err_code = EHAXCREATEFAIL;
         goto error;
     }
 
@@ -513,6 +547,7 @@ error:
     if (hax->fd)
         hax_mod_close(hax);
 
+    error_report("%s\n%s", CANNOT_INITIALIZE, err_string[err_code]);
     return ret;
 }
 
