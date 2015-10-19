@@ -20,7 +20,11 @@
 #include "block/coroutine_int.h"
 
 enum {
+#if defined(_WIN32) && !defined(_WIN64)
+    POOL_BATCH_SIZE = 32,
+#else
     POOL_BATCH_SIZE = 64,
+#endif
 };
 
 /** Free list to speed up creation */
