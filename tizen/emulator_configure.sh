@@ -145,6 +145,7 @@ CONFIGURE_APPEND="
  --extra-ldflags=-Wl,--large-address-aware
  --extra-ldflags=-Wl,--export-all-symbols
  --audio-drv-list=dsound
+ --winver=0x0600
  --enable-sdl
  --enable-hax
  $CONFIGURE_APPEND
@@ -160,6 +161,7 @@ CONFIGURE_APPEND="
  --extra-ldflags=-Wl,--large-address-aware
  --extra-ldflags=-Wl,--export-all-symbols
  --audio-drv-list=dsound
+ --winver=0x0600
  --enable-sdl
  --enable-hax
  $CONFIGURE_APPEND
