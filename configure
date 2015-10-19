@@ -604,6 +604,8 @@ MINGW32*)
   else
     audio_drv_list=""
   fi
+  LIBS="-lole32 $LIBS"
+  libs_qga="-lole32 $libs_qga"
 ;;
 GNU/kFreeBSD)
   bsd="yes"
@@ -4572,7 +4574,7 @@ fi
 # set WINVER
 
 if test "$mingw32" = "yes" ; then
-  QEMU_CFLAGS="-DWINVER=$winver $QEMU_CFLAGS"
+  QEMU_CFLAGS="-DWINVER=$winver -D_WIN32_WINNT=$winver $QEMU_CFLAGS"
 fi
 
 ########################################
