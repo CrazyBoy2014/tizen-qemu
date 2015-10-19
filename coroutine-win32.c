@@ -75,6 +75,9 @@ Coroutine *qemu_coroutine_new(void)
 
     co = g_malloc0(sizeof(*co));
     co->fiber = CreateFiber(stack_size, coroutine_trampoline, &co->base);
+
+    g_assert(co->fiber);
+
     return &co->base;
 }
 
