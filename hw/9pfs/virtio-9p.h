@@ -126,10 +126,17 @@ static inline char *rpath(FsContext *ctx, const char *path)
     return g_strdup_printf("%s/%s", ctx->fs_root, path);
 #else
     char *buffer;
+    unsigned int len;
 
-    buffer =  g_strdup_printf("%s\\%s", ctx->fs_root, path);
-    while(buffer[strlen(buffer)-1] == '\\'){
-        buffer[strlen(buffer)-1] = '\0';
+    buffer = g_strdup_printf("%s\\%s", ctx->fs_root, path);
+    len = strlen(buffer);
+
+    // TODO : need to remove backslash??
+    while (len && buffer[len-1] == '\\') {
+        if (len > 1 && buffer[len-2] == ':') {
+            return buffer;
+        }
+        buffer[--len] = '\0';
     }
     return buffer;
 #endif

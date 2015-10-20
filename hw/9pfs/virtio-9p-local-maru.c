@@ -250,6 +250,9 @@ err_out:
         GetDiskFreeSpace(RootPathName, NULL, &BytesPerSector, NULL, NULL);
         hostBytesPerSector = BytesPerSector;
     }
+    /* TODO
+     * We should check how this works.
+     */
     err = stat(pathname, stbuf);
 
     /* Modify the permission to 777 except the directories. */
