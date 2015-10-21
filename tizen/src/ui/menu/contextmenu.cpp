@@ -598,20 +598,21 @@ QAction *ContextMenu::addGeneralAction(QMenu *menu,
 bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
 {
     ContextMenu *menu = dynamic_cast<ContextMenu *>(obj);
+    if (menu == NULL) {
+        return QObject::eventFilter(obj, event);
+    }
 
-    if (menu != NULL) {
-        if (event->type() == QEvent::MouseButtonPress ||
-            event->type() == QEvent::MouseButtonRelease) {
-            QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent *>(event);
+    if (event->type() == QEvent::MouseButtonPress ||
+        event->type() == QEvent::MouseButtonRelease) {
+        QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent *>(event);
 
-            if (mouseEvent != NULL && mouseEvent->button() == Qt::RightButton) {
-                mouseEvent->ignore(); /* filtering */
-                return true;
-            }
-        } else if (event->type() == QEvent::Show) {
-            if (parent->getMainView()->isGrabWindow() == true) {
-                parent->getMainView()->releaseWindow();
-            }
+        if (mouseEvent != NULL && mouseEvent->button() == Qt::RightButton) {
+            mouseEvent->ignore(); /* filtering */
+            return true;
+        }
+    } else if (event->type() == QEvent::Show) {
+        if (parent->getMainView()->isGrabWindow() == true) {
+            parent->getMainView()->releaseWindow();
         }
     }
 
