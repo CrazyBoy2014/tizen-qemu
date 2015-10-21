@@ -2,6 +2,12 @@
 # check build environment
 prepare()
 {
+	if [ "${TARGET_OS}" != "windows-32" ] && [ "${TARGET_OS}" != "windows-64" ] \
+		&& ["${TARGET_OS}" != "ubuntu-32" ] && ["${TARGET_OS}" != "ubuntu-64" ]
+	then
+		exit 1
+	fi
+
 	if [ "${TARGET_OS}" = "windows-32" ] || [ "${TARGET_OS}" = "windows-64" ]
 	then
 		# for Windows target (cross compiling)

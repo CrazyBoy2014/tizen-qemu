@@ -40,8 +40,6 @@ build_common()
 # install_common
 install_common()
 {
-	cd $SRCDIR/tizen
-
 	# emulator
 	EMULATOR_COMMON_DIR=$SRCDIR/package/3.0-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-3.0/common
 	mkdir -p $EMULATOR_COMMON_DIR
@@ -51,36 +49,6 @@ install_common()
 
 	mkdir -p $EMULATOR_X86_DIR
 	cp -pPR $SRCDIR/tizen/emulator $EMULATOR_X86_DIR/emulator
-
-	EMULATOR_BIN_DIR=$EMULATOR_X86_DIR/emulator/bin
-
-	# change loading path of dynamic shared libraries on MAC OS X
-	if [ "${TARGET_OS}" = "macos-64" ]; then
-		LIB_LIST="libgthread-2.0.0.dylib libglib-2.0.0.dylib libintl.8.dylib libgcc_s.1.dylib libz.1.dylib libcurl.4.dylib libgcc_s.1.dylib libcurl.4.dylib libx264.142.dylib libncurses.5.dylib libpixman-1.0.dylib libpng16.16.dylib QtOpenGL QtWidgets QtGui QtCore"
-		BIN_ARR=( emulator-x86_64 qt5_msgbox )
-		for bin in ${BIN_ARR[@]}; do
-			LIB_ARR=( $(otool -L ${EMULATOR_BIN_DIR}/$bin | awk '/\opt\/local\/lib/ { split($1, lib, "/"); print lib[5]}') )
-			for lib in ${LIB_ARR[@]}; do
-			[[ $LIB_LIST =~ $lib ]] && IS_LIB=true || IS_LIB=false
-			if [ "$IS_LIB" == "true" ] ; then
-				install_name_tool -change /opt/local/lib/$lib @loader_path/$lib ${EMULATOR_BIN_DIR}/$bin
-				echo "$bin: the loading path of $lib is changed."
-			else
-				echo "$bin: $lib does not exist in the loading path."
-			fi
-			done
-			LIB_ARR=( $(otool -L ${EMULATOR_BIN_DIR}/$bin | awk '/\opt\/local\/Library/ { split($1, lib, "/"); print lib[9]}') )
-			for lib in ${LIB_ARR[@]}; do
-				[[ $LIB_LIST =~ $lib ]] && IS_LIB=true || IS_LIB=false
-				if [ "$IS_LIB" == "true" ] ; then
-					install_name_tool -change /opt/local/Library/Frameworks/$lib.framework/Versions/5/$lib @loader_path/$lib ${EMULATOR_BIN_DIR}/$bin
-					echo "$bin: the loading path of $lib is changed."
-				else
-					echo "$bin: $lib does not exist in the loading path."
-				fi
-			done
-		done
-	fi
 
 	# profile skins
 	MOBILE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/mobile/emulator-resources/skins
