@@ -65,6 +65,10 @@ extern bool hax_allowed;
 
 DECLARE_DEBUG_CHANNEL(emul_state);
 
+#define MAXLEN  512
+#define HTTP_PROXY_PREFIX "http_proxy="
+#define HOST_IP_PREFIX "host_ip="
+
 static EmulatorConfigInfo _emul_info = {0,};
 static EmulatorConfigState _emul_state;
 

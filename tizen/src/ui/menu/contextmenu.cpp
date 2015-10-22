@@ -41,6 +41,7 @@ extern "C" {
 // FIXME: To avoid very complex header inclusion chains
 void qemu_system_graceful_shutdown_request(unsigned int sec);
 
+#include "util/osutil.h"
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
 }

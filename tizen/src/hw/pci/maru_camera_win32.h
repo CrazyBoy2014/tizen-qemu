@@ -100,7 +100,9 @@ DECLARE_INTERFACE_(IGrabCallback, IUnknown)
 #define IGrabCallback_Grab(T,a,b) (T)->lpVtbl->Grab(T,a,b)
 #endif /* COBJMACROS */
 
-#if defined(__MINGW64_VERSION_MAJOR)
+#include "emulator_common.h"
+
+#ifdef __MINGW_W64__
 #include <strmif.h>
 #include <control.h>
 #include <amvideo.h>
