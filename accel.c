@@ -123,7 +123,7 @@ int configure_accelerator(MachineState *ms)
         if (!init_failed) {
 // CONFIG_MARU MODIFICATION
 //          fprintf(stderr, "No accelerator found!\n");
-            error_report("No accelerator found!\n");
+            error_report("No accelerator found!");
         }
         exit(1);
     }
