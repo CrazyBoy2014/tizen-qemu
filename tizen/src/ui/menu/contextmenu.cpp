@@ -45,6 +45,7 @@ void qemu_system_reset_request(void);
 #define MENU_ACTION_REBOOT      1
 void send_shutdown_request(int action);
 
+#include "util/osutil.h"
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
 }
