@@ -39,6 +39,7 @@ class SkinPainter
 public:
     SkinPainter(QString patchPath, QSize centerPatch, int degree,
         QPoint tagLeftTop, QColor tagColor);
+    ~SkinPainter();
 
     QImage getSkinImage();
     QRect getCenteralRect();

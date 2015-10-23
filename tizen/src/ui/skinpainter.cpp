@@ -105,3 +105,12 @@ QRect SkinPainter::getCenteralRect()
 {
     return centeralRect;
 }
+
+SkinPainter::~SkinPainter()
+{
+    qDebug("destroy skin painter");
+
+    if (skin != NULL) {
+        delete skin;
+    }
+}

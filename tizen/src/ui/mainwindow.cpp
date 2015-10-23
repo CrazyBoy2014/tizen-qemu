@@ -142,10 +142,8 @@ DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
         /* display swapper */
         swapperThread = new QThread(this);
 
-        if (context) {
-            context->doneCurrent();
-            context->moveToThread(swapperThread);
-        }
+        context->doneCurrent();
+        context->moveToThread(swapperThread);
 
         swapper = new DisplaySwapper(context);
         swapper->moveToThread(swapperThread);
