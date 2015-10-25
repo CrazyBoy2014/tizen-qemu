@@ -36,6 +36,7 @@ DockingConView::DockingConView(QWidget *parent,
     ControllerForm *conForm, QGraphicsScene *scene) : SkinView(parent, scene)
 {
     this->parent = (DockingController *)parent;
+    this->conViewStat = CONVIEW_RELEASED;
 
     setFocusPolicy(Qt::NoFocus);
     setStyleSheet("background: transparent");
