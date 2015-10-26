@@ -57,15 +57,16 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     this->offGuide = NULL;
     this->offGuideShown = false;
 
+    this->isTouch = is_touchscreen_enabled();
+
+    /* touch screen */
     this->tsHelper = new TouchScreenHelper(this);
 
-    isTouch = is_touchscreen_enabled();
-    if (!isTouch) {
-        prevX = 0;
-        prevY = 0;
-        lastMouseTime.tv_sec = 0;
-        mouseStatus = MOUSE_LEAVE;
-    }
+    /* mouse */
+    this->prevX = 0;
+    this->prevY = 0;
+    this->lastMouseTime.tv_sec = 0;
+    this->mouseStatus = MOUSE_LEAVE;
 
     win->getMainView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
 

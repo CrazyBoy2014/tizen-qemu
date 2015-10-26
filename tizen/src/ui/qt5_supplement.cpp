@@ -299,16 +299,14 @@ void qt5_destroy()
     qt5App->processEvents(QEventLoop::ExcludeUserInputEvents);
     qt5App->quit();
 
-    if (mainwindow) {
-//      FIXME: It causes SIGSEGV now...
-//        delete mainwindow;
-        mainwindow = NULL;
-    }
+#if 0
+    //FIXME: It causes SIGSEGV now...
+    delete mainwindow;
+    mainwindow = NULL;
+#endif
 
-    if (uiInfo) {
-        delete uiInfo;
-        uiInfo = NULL;
-    }
+    delete uiInfo;
+    uiInfo = NULL;
 }
 
 void qt5_early_prepare(bool isOnscreen)
