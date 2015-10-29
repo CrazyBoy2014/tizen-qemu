@@ -60,7 +60,7 @@ import org.tizen.emulator.skin.util.SwtUtil;
 
 public class AboutDialog extends SkinDialog {
 	public static final String ABOUT_DIALOG_TITLE = "About Emulator";
-	public static final String SDK_NAME = "Tizen SDK";
+	public static final String SDK_NAME = "Tizen Emulator for 2.3.1";
 	public static final String ABOUT_PROP_FILENAME = "about.properties";
 
 	public static final String PROP_KEY_VERSION = "version";
@@ -175,7 +175,7 @@ public class AboutDialog extends SkinDialog {
 		String version = config.getSkinProperty(
 				EmulatorConfig.SkinInfoConstants.SDK_VERSION_NAME);
 
-		versionText.setText("Version : " + version);
+		versionText.setText("SDK Version : " + version);
 		versionText.setEditable(false);
 		versionText.setBackground(white);
 
@@ -185,7 +185,7 @@ public class AboutDialog extends SkinDialog {
 		if (time.isEmpty()) {
 			time = "Not identified";
 		}
-		buildText.setText("Build id : " + time);
+		buildText.setText("Build ID : " + time);
 		buildText.setEditable(false);
 		buildText.setBackground(white);
 
