@@ -14,6 +14,8 @@ IF "%1"=="--with-gdb" (
 	SHIFT
 )
 
+rem Workaround for windows audio problem
+set QEMU_AUDIO_DRV=none
 rem run emulator
 IF %WITH_GDB%=="yes" (
 	gdb --args "%EMULATOR_BIN_PATH%\emulator-x86_64" %*
