@@ -4,9 +4,11 @@
  * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
+ * Jihye Won <jihye.won1@samsung.com>
  * Hyunjin Lee <hyunjin816.lee@samsung.com>
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
  * Sangho Park <sangho1206.park@samsung.com>
  * Stanislav Vorobiov
  *
@@ -37,7 +39,7 @@
 #include <QGLContext>
 
 #include "menu/contextmenu.h"
-#include "skinview.h"
+#include "mainview.h"
 #include "displaybase.h"
 #include "displayswapper.h"
 #include "rotaryview.h"
@@ -45,18 +47,20 @@
 #include "controller/dockingcontroller.h"
 #include "controller/floatingcontroller.h"
 #include "input/keyboardshortcut.h"
+#include "transwidget.h"
 
 class MainWindow : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit MainWindow(UIInformation *uiInfo, QWidget *parent = 0);
+    explicit MainWindow(UiInformation *uiInfo, QWidget *parent = 0);
     ~MainWindow();
 
-    UIState *getUIState(void);
+    UiInformation *getUiInfo(void);
+    UIState *getUiState(void);
     const QMatrix &getDisplayMatrix();
-    SkinView *getSkinView();
+    MainView *getMainView();
     ContextMenu *getPopupMenu();
     DisplayBase *getDisplay();
     KeyboardShortcut *getKeyboardShortcut();
@@ -77,7 +81,10 @@ public:
     void startDisplaySwapper();
     void terminateDisplaySwapper();
 
-    UIInformation *uiInfo;
+    /* emulator move function */
+    void createTransWidget();
+    void setTransWidget(TransWidget *widget);
+    TransWidget *getTransWidget();
 
 public slots:
     void showContextMenu(const QPoint& pos);
@@ -95,10 +102,12 @@ private:
     DisplayBase *createDisplay(DisplayType *displayForm);
     RotaryView *createRotary();
 
+    UiInformation *uiInfo;
+
     /* windowing */
     QMatrix dpyMatrix;
-    QGraphicsScene *skinScene;
-    SkinView *skinView;
+    QGraphicsScene *mainScene;
+    MainView *mainView;
     DisplayBase *display;
     RotaryView *rotary;
 
@@ -109,6 +118,9 @@ private:
 
     void (*captureRequestHandler)(void *data);
     void *captureRequestData;
+
+    /* emulator move function */
+    TransWidget *transWidget;
 };
 
 #endif // MAINWINDOW_H

@@ -28,6 +28,9 @@ obj-$(CONFIG_DARWIN) += check_gl_cgl.o
 # hotplug
 obj-y += device_hotplug.o
 
+# qt5 error handler
+obj-y += qt5_error_report.o
+
 # error handler
 obj-y += error_handler.o
 

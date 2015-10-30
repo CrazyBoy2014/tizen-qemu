@@ -41,6 +41,7 @@ extern "C" {
 // FIXME: To avoid very complex header inclusion chains
 void qemu_system_graceful_shutdown_request(unsigned int sec);
 
+#include "util/osutil.h"
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
 }
@@ -52,21 +53,25 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->aboutDialog = NULL;
     this->screenshotDialog = NULL;
 
-    advancedMenu = NULL;
-    switchMenu = NULL;
-    scaleMenu = NULL;
-    controllerMenu = NULL;
+    this->advancedMenu = NULL;
+    this->switchMenu = NULL;
+    this->scaleMenu = NULL;
+    this->controllerMenu = NULL;
 
-    actionDetailedInfo = NULL;
-    actionTopMost = NULL;
-    actionShell = NULL;
-    actionControlPanel = NULL;
-    actionScreenShot = NULL;
-    actionAbout = NULL;
-    actionForceClose = NULL;
-    actionClose = NULL;
+    this->actionDetailedInfo = NULL;
+    this->actionTopMost = NULL;
+    this->actionShell = NULL;
+    this->actionControlPanel = NULL;
+    this->actionScreenShot = NULL;
+    this->actionAbout = NULL;
+    this->actionForceClose = NULL;
+    this->actionClose = NULL;
 
-    vmName = this->parent->uiInfo->vmName + " : "
+    this->switchMapper = NULL;
+    this->scaleMapper = NULL;
+    this->controllerMapper = NULL;
+
+    vmName = this->parent->getUiInfo()->getVmName() + " : "
         + QString::number(get_device_serial_number());
 
     /* for SDB shell */
@@ -75,7 +80,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     /* for close */
     longPressTimer = new QTimer(this);
 
-    createItems(this, this->parent->uiInfo->menuList);
+    createItems(this, this->parent->getUiInfo()->getMenuList());
 
     installEventFilter(this);
 }
@@ -101,6 +106,10 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
         case MenuItemType::onTopItem:
             /* Always On Top menu */
             createOnTopItem(menu, item);
+            break;
+        case MenuItemType::moveItem:
+            /* Move menu */
+            createMoveItem(menu, item);
             break;
         case MenuItemType::switchItem:
             /* Rotate menu */
@@ -143,7 +152,7 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
             createCloseItem(menu, item);
             break;
         default:
-            qWarning("unknown menu item type : %d", item->getType());
+            qWarning("unknown menu item type: %d", item->getType());
         }
     }
 }
@@ -213,13 +222,39 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     item->setAction(actionTopMost);
 }
 
+void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
+{
+    if (menu == NULL || item == NULL) {
+        return;
+    }
+
+    QString menuName = item->getName();
+    actionMove = menu->addAction(
+        menuName.isEmpty() ? MENU_MOVE_ITEM_TEXT : menuName);
+    connect(actionMove, SIGNAL(triggered()), this, SLOT(slotMove()));
+
+    /* shortcut */
+    QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
+    QShortcut *shortcut = NULL;
+
+    if (shortcutMap.isEmpty() == false) {
+        shortcut = new QShortcut(
+            item->getShortcutMap().begin().value(), parent);
+        connect(shortcut, SIGNAL(activated()), this, SLOT(slotMove()));
+
+        actionMove->setShortcut(shortcut->key());
+    }
+
+    item->setAction(actionMove);
+}
+
 void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
 {
     if (menu == NULL || item == NULL) {
         return;
     }
 
-    QList<MainForm *> mainFormList = parent->uiInfo->mainFormList;
+    QList<MainForm *> &mainFormList = parent->getUiInfo()->getMainFormList();
 
     if (mainFormList.isEmpty() == false) {
         QString menuName = item->getName();
@@ -268,7 +303,7 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
         }
 
         action = (QAction *) switchMapper->mapping(
-            parent->getUIState()->getMainFormIndex());
+            parent->getUiState()->getMainFormIndex());
         action->setChecked(true);
     } else {
         qWarning("cannot create a switchItem");
@@ -341,7 +376,7 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
         // TODO: interpolation
 
         action = (QAction *) scaleMapper->mapping(
-            parent->getUIState()->mainFormScale);
+            parent->getUiState()->getScalePct());
         action->setChecked(true);
     } else {
         qWarning("cannot create a scaleItem");
@@ -356,7 +391,7 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
         return;
     }
 
-    QList<ControllerForm *> conFormList = parent->uiInfo->conFormList;
+    QList<ControllerForm *> &conFormList = parent->getUiInfo()->getConFormList();
 
     if (conFormList.isEmpty() == false) {
         QString menuName = item->getName();
@@ -396,7 +431,7 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
         }
 
         QAction *action = NULL;
-        action = controllerMenu->addAction("None");
+        action = controllerMenu->addAction(GENERIC_TEXT_NONE);
         action->setActionGroup(controllerGroup);
         action->setCheckable(true);
         action->setChecked(true);
@@ -564,20 +599,21 @@ QAction *ContextMenu::addGeneralAction(QMenu *menu,
 bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
 {
     ContextMenu *menu = dynamic_cast<ContextMenu *>(obj);
+    if (menu == NULL) {
+        return QObject::eventFilter(obj, event);
+    }
 
-    if (menu != NULL) {
-        if (event->type() == QEvent::MouseButtonPress ||
-            event->type() == QEvent::MouseButtonRelease) {
-            QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent *>(event);
+    if (event->type() == QEvent::MouseButtonPress ||
+        event->type() == QEvent::MouseButtonRelease) {
+        QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent *>(event);
 
-            if (mouseEvent != NULL && mouseEvent->button() == Qt::RightButton) {
-                mouseEvent->ignore(); /* filtering */
-                return true;
-            }
-        } else if (event->type() == QEvent::Show) {
-            if (parent->getSkinView()->isGrabWindow() == true) {
-                parent->getSkinView()->releaseWindow();
-            }
+        if (mouseEvent != NULL && mouseEvent->button() == Qt::RightButton) {
+            mouseEvent->ignore(); /* filtering */
+            return true;
+        }
+    } else if (event->type() == QEvent::Show) {
+        if (parent->getMainView()->isGrabWindow() == true) {
+            parent->getMainView()->releaseWindow();
         }
     }
 
@@ -595,13 +631,13 @@ void ContextMenu::slotDetailedInfo()
     infoDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUIState()->isOnTop());
+    slotTopMost(parent->getUiState()->isOnTop());
 #endif
 }
 
 void ContextMenu::slotTopMost(bool on)
 {
-    qDebug("stays on top : %s", on? "on" : "off");
+    qDebug("stays on top: %s", on? "on" : "off");
 
 #ifdef CONFIG_LINUX
     /* On Ubuntu, all of the child windows which are higher than parent window in z-order
@@ -621,7 +657,7 @@ void ContextMenu::slotTopMost(bool on)
     UIUtil::setTopMost(parent, on);
 
     actionTopMost->setChecked(on);
-    parent->getUIState()->setOnTop(on);
+    parent->getUiState()->setOnTop(on);
 }
 
 void ContextMenu::slotTopMostShortcut()
@@ -632,25 +668,19 @@ void ContextMenu::slotTopMostShortcut()
     qDebug() << "shortcut:" << actionTopMost->text() << actionTopMost->isChecked();
 }
 
+void ContextMenu::slotMove()
+{
+    if (parent->getTransWidget() == NULL) {
+        parent->createTransWidget();
+        parent->getTransWidget()->setCursor(Qt::SizeAllCursor);
+    }
+}
+
 void ContextMenu::slotSwitch(int index)
 {
-    qDebug("switch : %d", index);
+    qDebug("switch: %d", index);
 
     parent->switchForm(index);
-
-    DisplayBase *db = parent->getDisplay();
-    if (db) {
-        if (db->getGimgState() == true) {
-            db->stopGuideImg();
-        }
-    } else {
-        qDebug() << "Display is not ready.";
-    }
-
-    /* reset HwKey shortcut */
-    KeyboardShortcut *keyboardShortcut = parent->getKeyboardShortcut();
-    keyboardShortcut->removeHwKeyShortcut();
-    keyboardShortcut->setKeyboardShortcutHwKey();
 }
 
 void ContextMenu::slotSwitchShortcutPrev()
@@ -707,18 +737,9 @@ void ContextMenu::slotSwitchShortcutNext()
 
 void ContextMenu::slotScale(int scale)
 {
-    qDebug("scale : %d", scale);
+    qDebug("scale: %d", scale);
 
     parent->scaleForm(scale);
-
-    DisplayBase *db = parent->getDisplay();
-    if (db) {
-        if (db->getGimgState() == true) {
-            db->stopGuideImg();
-        }
-    } else {
-        qDebug() << "Display is not ready.";
-    }
 }
 
 void ContextMenu::slotScaleShortcutPrev()
@@ -778,7 +799,7 @@ void ContextMenu::slotController(int index)
     qDebug("controller: %d", index);
 
     parent->openController(index,
-        parent->getUIState()->conState.recentlyDockPos);
+        parent->getUiState()->getConState()->getRecentlyDockPos());
 
     if (infoDialog != NULL && infoDialog->isVisible() == true) {
         /* update controller shortcut info */
@@ -791,7 +812,7 @@ void ContextMenu::slotCloseCon()
     qDebug("controller: None");
 
     parent->closeController();
-    parent->getUIState()->conState.conFormIndex = -1;
+    parent->getUiState()->getConState()->setConFormIndex(-1);
 
     if (infoDialog != NULL && infoDialog->isVisible() == true) {
         /* update controller shortcut info */
@@ -845,27 +866,27 @@ void ContextMenu::slotConShortcutNext()
     }
 
     QAction *nextAction = conActions.at(index);
+    qDebug() << "shortcut next:" << controllerMenu->title() <<
+        '<' << nextAction->text();
+
     nextAction->setChecked(true);
     nextAction->trigger();
-
-    qDebug() << "shortcut: next" << controllerMenu->title() << nextAction->text();
 }
 
 void ContextMenu::slotShell()
 {
     qDebug("SDB shell");
 
-    if (!is_sdb_daemon_initialized()) {
-        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
-        return;
-    }
-
     const QString sdbPath = shellOpener->getSdbPath();
 
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
-        showMsgBox(QMessageBox::Warning,
-            MSG_SDB_NOT_EXIST + sdbFileInfo.absoluteFilePath());
+        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_EXIST + sdbPath);
+        return;
+    }
+
+    if (!is_sdb_daemon_initialized()) {
+        showMsgBox(QMessageBox::Warning, MSG_SDB_NOT_READY);
         return;
     }
 
@@ -887,8 +908,9 @@ void ContextMenu::slotControlPanel()
         return;
     }
 
-    QString basePortOpt = "base.port=" + QString::number(parent->uiInfo->basePort);
-    QString vmNameOpt = "vmname=" + parent->uiInfo->vmName;
+    QString basePortOpt =
+        "base.port=" + QString::number(parent->getUiInfo()->getBasePort());
+    QString vmNameOpt = "vmname=" + parent->getUiInfo()->getVmName();
     QString vmProfileOpt = "profile=" + QString::fromLocal8Bit(get_profile_name());
 
     QString command;
@@ -965,13 +987,13 @@ void ContextMenu::slotShowScreenshot(const QPixmap &screenshot)
     screenshotDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUIState()->isOnTop());
+    slotTopMost(parent->getUiState()->isOnTop());
 #endif
 }
 
 void ContextMenu::slotHostKeyboard(bool on)
 {
-    qDebug("host keyboard : %s", on? "on" : "off");
+    qDebug("host keyboard: %s", on? "on" : "off");
 
     if (on) {
         do_hotplug(ATTACH_HOST_KEYBOARD, NULL, 0);
@@ -991,7 +1013,7 @@ void ContextMenu::slotAbout()
     aboutDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUIState()->isOnTop());
+    slotTopMost(parent->getUiState()->isOnTop());
 #endif
 }
 
@@ -999,37 +1021,7 @@ void ContextMenu::slotForceClose()
 {
     qDebug("force close");
 
-    QMessageBox *msgBox = showMsgBox(QMessageBox::Question,
-        MSG_FORCE_CLOSE_POPUP,
-        QMessageBox::No | QMessageBox::Yes, QMessageBox::No);
-
-    connect(msgBox, SIGNAL(buttonClicked(QAbstractButton *)),
-        this, SLOT(slotForceCloseSelected(QAbstractButton *)));
-}
-
-void ContextMenu::slotForceCloseSelected(QAbstractButton *button)
-{
-    QMessageBox *msgBox = (QMessageBox *)button->parent()->parent();
-    if (msgBox == NULL) {
-        qWarning() << "invalid slot call";
-        return;
-    }
-
-    switch(msgBox->standardButton(button)) {
-        case QMessageBox::Yes:
-            qDebug() << "exit!";
-            qemu_system_graceful_shutdown_request(3);
-
-            break;
-        case QMessageBox::No:
-            qDebug() << "cancel";
-
-            break;
-        default:
-            /* do nothing */
-            qWarning() << "invalid return value";
-            break;
-    }
+    parent->close();
 }
 
 void ContextMenu::slotPwkeyRelease()
@@ -1069,7 +1061,7 @@ QMessageBox *ContextMenu::showMsgBox(
     QMessageBox::StandardButtons buttons,
     QMessageBox::StandardButton defaultButton)
 {
-    qDebug() << text;
+    qWarning() << text;
 
     QMessageBox *msgBox = new QMessageBox(iconType,
         EMULATOR_TITLE, text, buttons, parent);
@@ -1080,7 +1072,7 @@ QMessageBox *ContextMenu::showMsgBox(
     msgBox->show(); /* non-blocking */
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUIState()->isOnTop());
+    slotTopMost(parent->getUiState()->isOnTop());
 #endif
 
     return msgBox;

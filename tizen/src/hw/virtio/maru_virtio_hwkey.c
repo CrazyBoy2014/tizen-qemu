@@ -182,8 +182,8 @@ void maru_virtio_hwkey_notify(void)
     }
 }
 
-static uint32_t virtio_hwkey_get_features(
-    VirtIODevice *vdev, uint32_t request_features)
+static uint64_t virtio_hwkey_get_features(
+        VirtIODevice *vdev, uint64_t request_features, Error **errp)
 {
     return request_features;
 }
@@ -197,14 +197,14 @@ static void virtio_hwkey_device_realize(DeviceState *dev, Error **errp)
 {
     INFO("initialize the hwkey device\n");
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    vhk = VIRTIO_HWKEY(dev);
+    vhk = VIRTIO_MARU_HWKEY(dev);
 
     if (vdev == NULL) {
         ERR("failed to initialize the hwkey device\n");
         return;
     }
 
-    virtio_init(vdev, TYPE_VIRTIO_HWKEY, VIRTIO_ID_HWKEY, 0);
+    virtio_init(vdev, TYPE_VIRTIO_MARU_HWKEY, VIRTIO_ID_MARU_HWKEY, 0);
 
     vhk->vq = virtio_add_queue(vdev, MAX_BUF_COUNT, maru_virtio_hwkey_handle);
 
@@ -252,7 +252,7 @@ static void virtio_hwkey_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_hwkey_info = {
-    .name = TYPE_VIRTIO_HWKEY,
+    .name = TYPE_VIRTIO_MARU_HWKEY,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOHWKey),
     .class_init = virtio_hwkey_class_init,

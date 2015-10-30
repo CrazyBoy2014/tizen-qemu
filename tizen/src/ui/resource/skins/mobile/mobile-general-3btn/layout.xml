@@ -33,6 +33,9 @@
         <onTopItem name="Always on Top">
             <shortcut>Ctrl+F2</shortcut>
         </onTopItem>
+        <moveItem name="Move">
+            <shortcut>Ctrl+Shift+M</shortcut>
+        </moveItem>
         <switchItem name="Rotate">
             <shortcut property="prev">Ctrl+F11</shortcut>
             <shortcut property="next">Ctrl+F12</shortcut>
@@ -59,19 +62,18 @@
                 <separator/>
                 <aboutItem name="About"/>
                 <forceCloseItem name="Force Close">
-                    <shortcut>Ctrl+F4</shortcut>
                 </forceCloseItem>
             </menuList>
         </advancedItem>
         <shellItem name="Shell">
-            <shortcut>Ctrl+F5</shortcut>
+            <shortcut>Ctrl+Shift+S</shortcut>
         </shellItem>
         <controlPanelItem name="Control Panel">
             <shortcut>Ctrl+F6</shortcut>
         </controlPanelItem>
         <separator/>
         <closeItem name="Close">
-            <shortcut>F4</shortcut>
+            <shortcut>Ctrl+F4</shortcut>
         </closeItem>
     </menuList>
 

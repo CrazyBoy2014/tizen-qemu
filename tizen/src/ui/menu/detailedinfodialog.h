@@ -45,15 +45,6 @@ public:
     ~DetailedInfoDialog();
 
     void updateShortcutTableItems();
-    void insertMenuShortcutInfo(QList<MenuItem *> list);
-
-    void setShortcutInfoTable(const QMap<QString, QString>& map,
-            const QList<QShortcut *>& list);
-    void insertTableRow(QTableWidget *table, const QString& key,
-            const QString& value, const QString& tooltip);
-    void insertTableRow(QTableWidget *table, const QString& key,
-            const QString& value);
-    void removeTableRows(QTableWidget *table, int startIndex, int lastIndex);
 
 public slots:
     void slotCellOpen(int nRow, int nCol);
@@ -67,6 +58,16 @@ private:
     QTableWidget *createShortcutInfoTable();
     void resizeTableToContents(QTableWidget *table);
 
+    void insertTableRow(QTableWidget *table, const QString& key,
+            const QString& value, const QString& tooltip);
+    void insertTableRow(QTableWidget *table, const QString& key,
+            const QString& value);
+    void removeTableRows(QTableWidget *table, int startIndex, int lastIndex);
+
+    void insertMenuShortcutInfo(QList<MenuItem *> &list);
+    void insertHwKeyShortcutInfo(
+        QList<HardwareKey *> &list, QString source = "");
+
     MainWindow *win;
     QVBoxLayout *baseLayout;
     QHBoxLayout *upsideLayout;
@@ -74,7 +75,8 @@ private:
 
     QTabWidget *tabWidget;
     QTableWidget *vmInfoTable;
-    QTableWidget *shortcutInfoTable;
+    QTableWidget *menuShortcutTable;
+    QTableWidget *keyShortcutTable;
     KeyboardShortcut *keyboardShortcut;
 };
 

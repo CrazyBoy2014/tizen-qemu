@@ -60,6 +60,11 @@ struct vigs_surface
                         const struct vigsp_rect */*entries*/,
                         uint32_t /*num_entries*/);
 
+    void (*draw_pixels_scaled)(struct vigs_surface */*sfc*/,
+                               uint8_t */*pixels*/,
+                               uint32_t /*width*/,
+                               uint32_t /*height*/);
+
     void (*copy)(struct vigs_surface */*dst*/,
                  struct vigs_surface */*src*/,
                  const struct vigsp_copy */*entries*/,

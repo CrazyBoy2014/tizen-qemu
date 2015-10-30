@@ -65,6 +65,10 @@ extern bool hax_allowed;
 
 DECLARE_DEBUG_CHANNEL(emul_state);
 
+#define MAXLEN  512
+#define HTTP_PROXY_PREFIX "http_proxy="
+#define HOST_IP_PREFIX "host_ip="
+
 static EmulatorConfigInfo _emul_info = {0,};
 static EmulatorConfigState _emul_state;
 
@@ -507,6 +511,12 @@ const char *get_swap_image_file(void)
     return "";
 }
 
+// kernel file
+const char *get_kernel_file(void)
+{
+    return qemu_opt_get(qemu_get_machine_opts(), "kernel");
+}
+
 // http proxy
 static const char *http_proxy_addr = NULL;
 
@@ -627,8 +637,8 @@ bool is_gpu_accel_enabled(void)
         for (dev = info->value->devices; dev; dev = dev->next) {
             /* TODO: use defines in the pci_regs.h
                      instead of the hard coding */
-            if (dev->value->id.vendor == 0x19B1
-                && dev->value->id.device == 0x1010) {
+            if (dev->value->id->vendor == 0x19B1
+                && dev->value->id->device == 0x1010) {
                 gpu_accel_enabled = true;
             }
         }
@@ -663,7 +673,7 @@ bool is_pci_device_enabled(int device_id)
     for (info = info_list; info; info = info->next) {
         PciDeviceInfoList *dev;
         for (dev = info->value->devices; dev; dev = dev->next) {
-            if (dev->value->id.device == device_id) {
+            if (dev->value->id->device == device_id) {
                 is_enabled = true;
                 break;
             }
@@ -681,13 +691,13 @@ bool is_mouse_enabled(void)
     /* TODO: If the maru mouse device is added,
      * the device id should to be changed for it.
     */
-    return !is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_TOUCHSCREEN);
+    return !is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_MARU_TOUCHSCREEN);
 }
 
 // touchscreen input
 bool is_touchscreen_enabled(void)
 {
-    return is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_TOUCHSCREEN);
+    return is_pci_device_enabled(PCI_DEVICE_ID_VIRTIO_MARU_TOUCHSCREEN);
 }
 
 // tap attached
@@ -741,6 +751,30 @@ const char* get_vm_data_path(void)
     return vm_data_path;
 }
 
+const char *get_sdcard_image_path(void)
+{
+    const char *vm_data_path = get_vm_data_path();
+#ifndef CONFIG_WIN32
+    const gchar* sdcard_rel_path = g_strdup_printf("%s/../../sdcard/", vm_data_path);
+#else
+    const gchar* sdcard_rel_path = g_strdup_printf("%s\\..\\..\\sdcard\\", vm_data_path);
+#endif
+    char sdcard_abs_path[PATH_MAX + 1];
+
+    char *ptr = realpath(sdcard_rel_path, sdcard_abs_path);
+    if (!ptr) {
+        LOG_WARNING("fail to get absolute path!\n");
+        return sdcard_rel_path;
+    }
+#ifndef CONFIG_WIN32
+    const char *sdcard_path = g_strdup_printf("%s/", sdcard_abs_path);
+#else
+    const char *sdcard_path = g_strdup_printf("%s\\", sdcard_abs_path);
+#endif
+    LOG_INFO("SD card path: %s\n", sdcard_path);
+    return sdcard_path;
+}
+
 // display resolution
 // only set by vl.c when start up
 int initial_resolution_width = -1;
@@ -749,9 +783,9 @@ int initial_resolution_height = -1;
 #ifdef CONFIG_JAVA_UI
 static void set_resolution_legacy(void)
 {
-    char *resolution = get_variable("resolution");
+    char *resolution = get_variable("display_resolution");
     if (!resolution) {
-        error_report("variable [resolution] is required.");
+        error_report("variable [display_resolution] is required.");
         exit(1);
     }
     char **splitted = g_strsplit(resolution, "x", 2);

@@ -34,6 +34,16 @@ ControllerForm::ControllerForm(const QString &name) : LayoutForm(name)
     /* do nothing */
 }
 
+void ControllerForm::setCenteralRect(QRect rect)
+{
+    centeralRect = rect;
+}
+
+QRect ControllerForm::getCenteralRect()
+{
+    return centeralRect;
+}
+
 ControllerForm::~ControllerForm()
 {
     qDebug("destroy con layout");

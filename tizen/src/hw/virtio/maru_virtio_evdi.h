@@ -52,9 +52,9 @@ typedef struct VirtIOEVDI{
 
 extern VirtIOEVDI *vio_evdi;
 
-#define TYPE_VIRTIO_EVDI "virtio-evdi-device"
-#define VIRTIO_EVDI(obj) \
-        OBJECT_CHECK(VirtIOEVDI, (obj), TYPE_VIRTIO_EVDI)
+#define TYPE_VIRTIO_MARU_EVDI "virtio-maru-evdi-device"
+#define VIRTIO_MARU_EVDI(obj) \
+        OBJECT_CHECK(VirtIOEVDI, (obj), TYPE_VIRTIO_MARU_EVDI)
 
 //VirtIODevice *virtio_evdi_init(DeviceState *dev);
 

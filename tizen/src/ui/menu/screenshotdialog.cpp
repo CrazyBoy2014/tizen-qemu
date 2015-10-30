@@ -51,8 +51,9 @@ ScreenShotDialog::ScreenShotDialog(QWidget *parent) :
         3.0 <<
         4.0;
 
-    setWindowTitle(QString(SCREENSHOT_TITLE) + " - " + win->uiInfo->vmName +
-        " : " + QString::number(get_device_serial_number()));
+    setWindowTitle(QString(SCREENSHOT_TITLE) + " - " +
+        win->getUiInfo()->getVmName() + " : " +
+        QString::number(get_device_serial_number()));
     setWindowIcon(QIcon(":/icons/screen_shot.png"));
 
     dialogLayout = new QGridLayout(this);
@@ -65,13 +66,14 @@ ScreenShotDialog::ScreenShotDialog(QWidget *parent) :
     createItems(dialogLayout);
 
     setLayout(dialogLayout);
-    resize(win->uiInfo->getMainSize());
+    resize(win->getUiInfo()->getMainSize());
 }
 
 void ScreenShotDialog::createItems(QGridLayout *layout)
 {
     /* === tool bar === */
     toolBar = new QToolBar(this);
+    toolBar->setStyleSheet(STYLE_TOOLTIP);
 
     /* Save */
     actionSave = new QAction(SCREENSHOT_SAVE_TEXT, this);
@@ -126,7 +128,7 @@ void ScreenShotDialog::createItems(QGridLayout *layout)
 // TODO: UIState
 int ScreenShotDialog::getDisplayAngle()
 {
-    return win->uiInfo->getMainFormDisplayType()->getAngle();
+    return win->getUiInfo()->getMainFormDpyType()->getAngle();
 }
 
 float ScreenShotDialog::getRatio()
@@ -153,7 +155,7 @@ bool ScreenShotDialog::slotSave()
 {
     qDebug("save");
 
-    QString vmname = win->uiInfo->vmName;
+    QString vmname = win->getUiInfo()->getVmName();
     QDateTime currentDateTime = QDateTime::currentDateTime();
     QString date = currentDateTime.toString("yyyy-MM-dd-HHmmss");
     QString filePath = QDir::homePath() + QDir::separator() + vmname + "-" + date + ".png";
@@ -193,7 +195,7 @@ void ScreenShotDialog::slotRefresh(const QPixmap &pixmap)
     shotData = pixmap;
 
     /* masking */
-    QPixmap maskImage = win->uiInfo->getMainFormDisplayType()->getMask();
+    QPixmap maskImage = win->getUiInfo()->getMainFormDpyType()->getMask();
     if (maskImage.size() != QSize(0, 0)) {
         shotData.setMask(maskImage.mask());
     }
@@ -206,7 +208,7 @@ void ScreenShotDialog::slotRefresh(const QPixmap &pixmap)
 
 void ScreenShotDialog::slotSliderChanged(int level)
 {
-    qDebug("slider changed : %d", level);
+    qDebug("slider changed: %d", level);
 
     updateRatio(getSliderLevel());
 
@@ -220,7 +222,7 @@ void ScreenShotDialog::updateRatio(int level)
 {
     ratio = ratioList.at(level);
     if (ratio <= 0) {
-        qWarning() << "invalid screenshot ratio :" << ratio;
+        qWarning() << "invalid screenshot ratio:" << ratio;
         return;
     }
 

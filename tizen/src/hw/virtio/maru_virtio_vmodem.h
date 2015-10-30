@@ -47,9 +47,9 @@ typedef struct VirtIOVirtualModem{
     QEMUBH *bh;
 } VirtIOVModem;
 
-#define TYPE_VIRTIO_VMODEM "virtio-vmodem-device"
-#define VIRTIO_VMODEM(obj) \
-        OBJECT_CHECK(VirtIOVModem, (obj), TYPE_VIRTIO_VMODEM)
+#define TYPE_VIRTIO_MARU_VMODEM "virtio-maru-vmodem-device"
+#define VIRTIO_MARU_VMODEM(obj) \
+        OBJECT_CHECK(VirtIOVModem, (obj), TYPE_VIRTIO_MARU_VMODEM)
 
 bool send_to_vmodem(const uint32_t route, char *data, const uint32_t len);
 

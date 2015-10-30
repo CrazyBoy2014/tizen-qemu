@@ -24,10 +24,10 @@
 	<property name="swt.file" value="swt.jar" />
 
 	<path id="classpath">
-		<pathelement location="${env.TIZEN_SDK_DEV_PATH}/distrib/lib/${swt.file}" />
+		<pathelement location="${env.TIZEN_SDK_DEV_PATH}/distrib/swt_4.3/${swt.file}" />
 		<pathelement location="lib/${swt.file}" />
 		<pathelement location="build/" />
-		<pathelement location="${classpath.dibs}/${swt.file}" />
+		<pathelement location="${swt.path}/${swt.file}" />
 	</path>
 
 	<target name="clean">

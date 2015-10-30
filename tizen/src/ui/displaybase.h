@@ -40,6 +40,8 @@
 #include "layout/displaytype.h"
 #include "input/touchscreenhelper.h"
 
+class MainWindow;
+
 enum {
     TOUCH_PRESS = 1,
     TOUCH_RELEASE = 2,
@@ -65,11 +67,10 @@ enum {
 class DisplayBase
 {
 public:
-    void loadGuideImg();
-    void startGuideImg();
-    void stopGuideImg();
-    bool getIsGimgReady();
-    bool getGimgState();
+    bool isOffGuideReady();
+    void showOffGuideImg();
+    void hideOffGuideImg();
+    bool isOffGuideShown();
 
     void switchForm(DisplayType *displayForm);
     void scaleForm(qreal scaleFactor);
@@ -101,6 +102,8 @@ protected:
     bool isDragging;
 
 private:
+    void loadGuideImg();
+
     void sendMouseEvent(int eventType, int clientX, int clientY);
 
     QSize resolution;
@@ -111,16 +114,15 @@ private:
     int mouseStatus;
     struct timeval lastMouseTime;
 
-    QLabel *gLabel;
-    QPixmap *gPxmImg;
-    QImage *gImg;
-    QWidget *widget;
-    TouchScreenHelper *tsHelper;
-
+    MainWindow *win;
+    QWidget *widget; /* child */
     QRect rect;
     QPixmap maskImage;
-    bool isGimgReady;
-    bool gImgState;
+    TouchScreenHelper *tsHelper;
+
+    QLabel *offGuide;
+    QPixmap offGuideImg;
+    bool offGuideShown;
 };
 
 #endif

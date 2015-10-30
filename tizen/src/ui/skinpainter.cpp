@@ -31,6 +31,7 @@
 #include <QDebug>
 
 #include "skinpainter.h"
+#include "resource/ui_strings.h"
 
 #define COLOR_TAG_SIZE (4)
 
@@ -45,18 +46,18 @@ SkinPainter::SkinPainter(QString patchPath, QSize centerPatch, int degree,
 void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
     QPoint tagLeftTop, QColor tagColor)
 {
-    qDebug() << "load skin patches from :" << patchPath;
+    qDebug() << "load skin patches from:" << patchPath;
 
-    QImage LT(patchPath + "LT.png");
-    QImage LC(patchPath + "LC.png");
-    QImage LB(patchPath + "LB.png");
-    QImage TC(patchPath + "TC.png");
-    QImage BC(patchPath + "BC.png");
-    QImage RT(patchPath + "RT.png");
-    QImage RC(patchPath + "RC.png");
-    QImage RB(patchPath + "RB.png");
+    QImage LT(patchPath + GENERAL_SKIN_LEFTTOP_FILE);
+    QImage LC(patchPath + GENERAL_SKIN_LEFTCENTER_FILE);
+    QImage LB(patchPath + GENERAL_SKIN_LEFTBOTTOM_FILE);
+    QImage TC(patchPath + GENERAL_SKIN_TOPCENTER_FILE);
+    QImage BC(patchPath + GENERAL_SKIN_BOTTOMCENTER_FILE);
+    QImage RT(patchPath + GENERAL_SKIN_RIGHTTOP_FILE);
+    QImage RC(patchPath + GENERAL_SKIN_RIGHTCENTER_FILE);
+    QImage RB(patchPath + GENERAL_SKIN_RIGHTBOTTOM_FILE);
 
-    QRect centerRect0(LT.width(), LT.height(), center.width(), center.height());
+    QRect centeralRect0(LT.width(), LT.height(), center.width(), center.height());
 
     QPixmap image(center.width() + (LT.width() * 2),
         center.height() + (LT.height() * 2));
@@ -71,7 +72,7 @@ void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
 
     /* middle side */
     painter.drawImage(QRect(0, LT.height(), LT.width(), center.height()), LC);
-    painter.fillRect(centerRect0, QBrush(QColor(38, 38, 38)));
+    painter.fillRect(centeralRect0, QBrush(QColor(38, 38, 38)));
     painter.drawImage(QRect(
         center.width() + LT.width(), LT.height(), RT.width(), center.height()), RC);
 
@@ -91,7 +92,8 @@ void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
     matrix.rotate(degree);
     skin = new QPixmap(image.transformed(matrix));
 
-    centerRect = QRect(centerRect0.topLeft(), matrix.mapRect(centerRect0).size());
+    centeralRect = QRect(
+        centeralRect0.topLeft(), matrix.mapRect(centeralRect0).size());
 }
 
 QImage SkinPainter::getSkinImage()
@@ -99,7 +101,16 @@ QImage SkinPainter::getSkinImage()
     return skin->toImage();
 }
 
-QRect SkinPainter::getCenterRect()
+QRect SkinPainter::getCenteralRect()
 {
-    return centerRect;
+    return centeralRect;
+}
+
+SkinPainter::~SkinPainter()
+{
+    qDebug("destroy skin painter");
+
+    if (skin != NULL) {
+        delete skin;
+    }
 }

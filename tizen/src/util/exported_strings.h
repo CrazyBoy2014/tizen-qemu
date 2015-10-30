@@ -30,8 +30,8 @@
  */
 
 
-#ifndef __MARU_UTIL_STRINGS_H__
-#define __MARU_UTIL_STRINGS_H__
+#ifndef __MARU_EXPORTED_STRINGS_H__
+#define __MARU_EXPORTED_STRINGS_H__
 
 #define FAILED_TO_ALLOCATE_MEMORY "Failed to allocate memory in qemu."
 #define FAILED_TO_LOAD_KERNEL "Failed to load a kernel file the following path."
@@ -42,6 +42,18 @@
 #define FAILED_TO_INSTALL_EXTRAPACKAGE_1 "Extra package installation is failed.\n"
 #define FAILED_TO_INSTALL_EXTRAPACKAGE_2 " must be installed MANUALLY!"
 #define EMULATOR_HAS_STOPPED "Emulator has stopped working.\nA problem caused the program to stop working correctly."
-#define NO_ACCELERATOR_FOUND "No accelerator found."
 
-#endif /* __MARU_UTIL_STRINGS_H__ */
+/* hax error strings */
+#define NO_ACCELERATOR_FOUND "No accelerator found."
+#define CANNOT_INITIALIZE "Cannot initialize HAX."
+#define HAX_UNKNOWN "See the emulator.log file for details."
+#define HAX_OPENFAIL "Failed to open the HAX device. It might not be installed.\n"HAX_REINSTALL
+#define HAX_VTXDISABLE "VT-x feature is not enabled.\n"HAX_CHECKBIOS
+#define HAX_NXDISABLE "NX(Execute Disable Bit) feature is not enabled.\n"HAX_CHECKBIOS
+#define HAX_CHECKBIOS "Please check your BIOS settings."
+#define HAX_MEMEXCEED "The memory needed by this VM exceeds the driver limit."
+#define HAX_INCOMPAT "Incompatible version of HAX is installed.\n"HAX_REINSTALL
+#define HAX_CREATEFAIL "Failed to create HAX VM.\n"HAX_UNKNOWN
+#define HAX_REINSTALL "Please try to install the latest Tizen HAX driver, again."
+
+#endif /* __MARU_EXPORTED_STRINGS_H__ */

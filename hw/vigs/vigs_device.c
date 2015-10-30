@@ -41,6 +41,7 @@
 #include "hw/pci/pci.h"
 #include "ui/console.h"
 #include "qemu/main-loop.h"
+#include "qemu/error-report.h"
 
 #define PCI_VENDOR_ID_VIGS 0x19B2
 #define PCI_DEVICE_ID_VIGS 0x1011
@@ -419,8 +420,7 @@ static int vigs_device_init(PCIDevice *dev)
         object_unref(&wsiobj->base);
 
         if (err) {
-            qerror_report_err(err);
-            error_free(err);
+            error_report_err(err);
             return -1;
         }
     }

@@ -1,9 +1,5 @@
 #!/bin/sh
 
-if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
-    TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev
-fi
-
 CONFIGURE_APPEND=""
 EMUL_TARGET_LIST="x86_64-softmmu"
 
@@ -16,7 +12,9 @@ usage() {
     echo "options:"
     echo "-d, --debug"
     echo "    build debug configuration"
-    echo "-e|--extra"
+    echo "-e|--extra EXTRA"
+    echo "    extra options for QEMU configure"
+    echo "-p|--cross-prefix CROSS_PREFIX"
     echo "    extra options for QEMU configure"
     echo "-u|-h|--help|--usage"
     echo "    display this help message and exit"
@@ -39,15 +37,6 @@ set_target() {
   esac
 }
 
-
-# OS specific
-targetos=`uname -s`
-echo "##### checking for os... targetos $targetos"
-
-echo "##### TIZEN_SDK_DEV_PATH: ${TIZEN_SDK_DEV_PATH}"
-
-echo "$*"
-
 while [ "$#" -gt "0" ]
 do
     case $1 in
@@ -60,6 +49,10 @@ do
     -e|--extra)
         shift
         CONFIGURE_APPEND="$CONFIGURE_APPEND $1"
+    ;;
+    -p|--cross-prefix)
+        shift
+        CROSS_PREFIX="$1"
     ;;
     -u|-h|--help|--usage)
         usage
@@ -74,66 +67,126 @@ do
     shift
 done
 
-if [ -z "$EMUL_TARGET_LIST" ] ; then
-  set_target all
+hostos=`uname -s`
+if [ -z "$CROSS_PREFIX" ] ; then
+    targetos=$hostos
+else
+    # FIXME
+    targetos="CROSS_MINGW";
 fi
 
-# append common flags
-CONFIGURE_APPEND="--target-list=$EMUL_TARGET_LIST --enable-yagl --enable-curl --enable-vigs --enable-maru --enable-qt --enable-libav --enable-libpng --disable-sdl --disable-gtk --disable-vnc --disable-spice --disable-curses --disable-quorum --disable-xen $CONFIGURE_APPEND"
+if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
+    if [ -z "$CROSS_PREFIX" ] ; then
+        TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev
+    else
+        TIZEN_SDK_DEV_PATH=${HOME}/${CROSS_PREFIX}tizen-sdk-dev
+    fi
+fi
 
-if [ -z ${PKG_CONFIG_PATH} ] ; then	# avoid pkg-config bug on Windows
+if [ ! -z "$EXTRA_CFLAGS" ] ; then
+        CONFIGURE_APPEND="$CONFIGURE_APPEND --extra-cflags=$EXTRA_CFLAGS"
+fi
+
+if [ ! -z "$EXTRA_LDFLAGS" ] ; then
+        CONFIGURE_APPEND="$CONFIGURE_APPEND --extra-ldflags=$EXTRA_LDFLAGS"
+fi
+
+echo "##### checking for os... Host OS $hostos, Target OS $targetos"
+echo "##### TIZEN_SDK_DEV_PATH: ${TIZEN_SDK_DEV_PATH}"
+echo "$*"
+
+# avoid pkg-config bug on Windows
+if [ -z ${PKG_CONFIG_PATH} ] ; then
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
 else
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig:${PKG_CONFIG_PATH}
 fi
 
+# append common options
+CONFIGURE_APPEND="
+ --target-list=$EMUL_TARGET_LIST
+ --enable-maru
+ --enable-yagl
+ --enable-curl
+ --enable-vigs
+ --enable-qt
+ --enable-libav
+ --enable-libpng
+ --enable-virtfs
+ --disable-bzip2
+ --disable-lzo
+ --disable-snappy
+ --disable-gnutls
+ --disable-gtk
+ --disable-vnc
+ --disable-spice
+ --disable-curses
+ --disable-xen
+ $CONFIGURE_APPEND"
+
+# append platform specific options
 case $targetos in
 Linux*)
-cd ..
-echo ""
-echo "##### QEMU configuring for emulator"
-echo "##### QEMU configure append:" $CONFIGURE_APPEND
-exec ./configure \
- --enable-werror \
- --extra-ldflags=-Wl,--export-dynamic \
- --audio-drv-list=alsa \
- --enable-virtfs \
- $CONFIGURE_APPEND \
+CONFIGURE_APPEND="
+ --enable-werror
+ --extra-ldflags=-rdynamic
+ --audio-drv-list=alsa
+ --enable-sdl
+ --enable-kvm
+ $CONFIGURE_APPEND
+"
+;;
+CROSS_MINGW*)
+CONFIGURE_APPEND="
+ --cross-prefix=$CROSS_PREFIX
+ --enable-werror
+ --extra-ldflags=-static-libgcc
+ --extra-ldflags=-static-libstdc++
+ --extra-ldflags=-Wl,--large-address-aware
+ --audio-drv-list=dsound
+ --winver=0x0600
+ --enable-sdl
+ --enable-hax
+ $CONFIGURE_APPEND
+"
 ;;
 MINGW*)
-cd ..
-echo ""
-echo "##### QEMU configuring for emulator"
-echo "##### QEMU configure append:" $CONFIGURE_APPEND
-exec ./configure \
- --enable-werror \
- --cc=gcc \
- --extra-cflags=-Wno-error=format \
- --extra-cflags=-Wno-error=format-extra-args \
- --extra-cflags=-Wno-error=redundant-decls \
- --extra-ldflags=-Wl,--large-address-aware \
- --extra-ldflags=-Wl,--export-all-symbols \
- --audio-drv-list=winwave \
- --enable-hax \
- $CONFIGURE_APPEND \
+CONFIGURE_APPEND="
+ --cc=gcc
+ --cxx=g++
+ --enable-werror
+ --extra-ldflags=-static-libgcc
+ --extra-ldflags=-static-libstdc++
+ --extra-ldflags=-Wl,--large-address-aware
+ --audio-drv-list=dsound
+ --winver=0x0600
+ --enable-sdl
+ --enable-hax
+ $CONFIGURE_APPEND
+"
 ;;
 Darwin*)
-# FIXME: "-export_dynamic" causes error on old version clang
+CONFIGURE_APPEND="
+ --cc=clang
+ --cxx=clang
+ --enable-werror
+ --extra-cflags=-mmacosx-version-min=10.7
+ --extra-cflags=-Wno-error=deprecated-declarations
+ --extra-ldflags=-lstdc++
+ --audio-drv-list=coreaudio
+ --disable-cocoa
+ --disable-sdl
+ --enable-hax
+ $CONFIGURE_APPEND
+"
+#--extra-ldflags=-rdynamic
+# TODO: we need general GUI for MacOS
+# we should use cocoa or sdl
+;;
+esac
+
 cd ..
 echo ""
 echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
-./configure \
- --enable-werror \
- --cc=clang \
- --cxx=clang \
- --extra-cflags=-mmacosx-version-min=10.4 \
- --extra-ldflags=-lstdc++ \
- --audio-drv-list=coreaudio \
- --enable-hax \
- --disable-cocoa \
- $CONFIGURE_APPEND \
-
-# --extra-ldflags="-Xlinker -export_dynamic" \
-;;
-esac
+exec ./configure $CONFIGURE_APPEND

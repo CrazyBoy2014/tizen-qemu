@@ -27,10 +27,7 @@
  *
  */
 
-#include <QWidget>
-#include <QPainter>
-#include <QImage>
-#include <QDebug>
+#include <QtWidgets>
 
 #include "qt5_supplement.h"
 #include "multitouchtracker.h"
@@ -43,6 +40,7 @@ int qt5_mt_width = 0;
 int qt5_mt_height = 0;
 
 extern "C" {
+bool virtio_touchscreen_ready(void);
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state);
 }
 
@@ -134,6 +132,16 @@ QList<TouchPoint *> MultiTouchTracker::getTouchPointList()
     return touchPointList;
 }
 
+bool MultiTouchTracker::isTrackingReady()
+{
+    if (touchPointImage.isNull() == true) {
+        qWarning() << "touch point image is null";
+        return false;
+    }
+
+    return virtio_touchscreen_ready();
+}
+
 int MultiTouchTracker::addTouchPoint(QPoint hostPos, QPoint guestPos)
 {
     const int touchCnt = touchPointList.count();
@@ -166,7 +174,14 @@ TouchPoint *MultiTouchTracker::searchTouchPoint(QPoint targetPos)
                 targetPos.x() < point->getHostPos().x() + pointRadius &&
                 targetPos.y() >= point->getHostPos().y() - pointRadius &&
                 targetPos.y() < point->getHostPos().y() + pointRadius) {
-                return point;
+
+                /* more precise distinction with circular region */
+                qreal distance = qSqrt(
+                    qPow(targetPos.x() - point->getHostPos().x(), 2) +
+                    qPow(targetPos.y() - point->getHostPos().y(), 2));
+                if (distance <= pointRadius) {
+                    return point;
+                }
             }
         }
     }
@@ -229,7 +244,7 @@ void MultiTouchTracker::mtProcessing(int mode, QPoint hostPos, QPoint guestPos)
     if (mode >= MT_OFF && mode < MT_MAX) {
         (this->*(mtProcessingFunc[mode]))(hostPos, guestPos);
     } else {
-        qWarning() << "invalid MT mode :" << mode;
+        qWarning() << "invalid MT mode:" << mode;
     }
 }
 

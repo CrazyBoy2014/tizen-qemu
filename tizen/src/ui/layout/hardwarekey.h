@@ -38,22 +38,23 @@ class HardwareKey
 {
 public:
     HardwareKey(QString name, KeycodeType *keycodeType,
-        QRect region, QString tooltip, QString keySequence);
+        QRect region, QString tooltip, QKeySequence keySequence);
     ~HardwareKey();
 
     QString getName();
     KeycodeType *getKeycodeType();
+    int getKeycode();
     bool hasLongPressKeycode();
-    QRect getRegion();
+    QRect &getRect();
     QString getTooltip();
-    QString getKeySequence();
+    QKeySequence getKeySequence();
 
 private:
     QString name;
     KeycodeType *keycodeType;
     QRect region;
     QString tooltip;
-    QString keySequence;
+    QKeySequence keySequence;
 };
 
 #endif // HARDWAREKEY_H

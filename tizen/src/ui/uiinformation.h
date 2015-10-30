@@ -37,36 +37,58 @@
 #include "layout/controllerform.h"
 #include "menu/menuitem.h"
 
-class UIInformation
+class UiInformation
 {
 public:
-    UIInformation();
-    ~UIInformation();
+    UiInformation();
+    ~UiInformation();
 
+    void setVmName(QString name);
+    QString getVmName();
+    void setResolution(QSize size);
+    QSize getResolution();
+    void setBasePort(int port);
+    int getBasePort();
+    void setVmDataPath(QString path);
+    QString getVmDataPath();
+    void setSkinPath(QString path);
+    QString getSkinPath();
+    void setSkinName(QString name);
+    QString getSkinName();
+
+    QList<MainForm *> &getMainFormList();
+    QList<ControllerForm *> &getConFormList();
+    QList<MenuItem *> &getMenuList();
+
+    UIState *getUiState();
+
+    QColor getVMColor();
+    MainForm *getMainForm(); /* current */
+    DisplayType *getMainFormDpyType();
+    ControllerForm *getConForm();
+    QSize getMainSize();
+    QSize getConSize();
+    QSize getUiSize(); /* main + docking con */
+
+    QRegion getMainRegion();
+    QRegion getConRegion();
+    QRegion getUiRegion(); /* main + docking con */
+    QRegion getMainKeyRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
+    QRegion getConKeyRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
+
+private:
     QString vmName;
     QSize resolution;
     int basePort;
     QString vmDataPath;
-
     QString skinPath;
     QString skinName;
+
     QList<MainForm *> mainFormList;
     QList<ControllerForm *> conFormList;
     QList<MenuItem *> menuList;
-    QColor hoverColor;
 
     UIState uiState; /* runtime information */
-
-    QColor getVMColor();
-    MainForm *getMainForm(); /* current */
-    DisplayType *getMainFormDisplayType();
-    ControllerForm *getConForm();
-    QSize getMainSize();
-    QSize getConSize();
-    QSize getUiSize(); /* size included main, docking con */
-    QRegion getMainRegion();
-    QRegion getConRegion();
-    QRegion getUiRegion(); /* size included main, docking con */
 };
 
 #endif // UIINFORMATION_H

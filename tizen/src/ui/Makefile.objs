@@ -5,7 +5,6 @@ obj-$(CONFIG_QT) += qt5.o
 obj-$(CONFIG_QT) += qt5_supplement.o
 obj-$(CONFIG_QT) += xmllayoutparser.o
 
-$(obj)/qrc_resource.o: $(obj)/qrc_resource.cpp
 $(obj)/qrc_resource.cpp: $(TIZEN_UI)/resource/resource.qrc
 	rcc -name resource $< -o $@
 
@@ -13,10 +12,12 @@ obj-$(CONFIG_QT) += displaybase.o
 obj-$(CONFIG_QT) += displayglwidget.o moc_displayglwidget.o
 obj-$(CONFIG_QT) += displayswwidget.o moc_displayswwidget.o
 obj-$(CONFIG_QT) += displayswapper.o moc_displayswapper.o
+obj-$(CONFIG_QT) += transwidget.o
 obj-$(CONFIG_QT) += mainwindow.o moc_mainwindow.o
 obj-$(CONFIG_QT) += skinbezelitem.o
 obj-$(CONFIG_QT) += skinkeyitem.o moc_skinkeyitem.o
 obj-$(CONFIG_QT) += skinview.o
+obj-$(CONFIG_QT) += mainview.o
 obj-$(CONFIG_QT) += rotaryview.o moc_rotaryview.o
 obj-$(CONFIG_QT) += skinpainter.o
 obj-$(CONFIG_QT) += uiinformation.o
@@ -29,21 +30,15 @@ obj-$(CONFIG_QT) += input/
 obj-$(CONFIG_QT) += layout/
 obj-$(CONFIG_QT) += menu/
 
-$(obj)/moc_displayglwidget.o: $(obj)/moc_displayglwidget.cpp
 $(obj)/moc_displayglwidget.cpp: $(obj)/displayglwidget.h
 	moc $< -o $@
-$(obj)/moc_displayswwidget.o: $(obj)/moc_displayswwidget.cpp
 $(obj)/moc_displayswwidget.cpp: $(obj)/displayswwidget.h
 	moc $< -o $@
-$(obj)/moc_displayswapper.o: $(obj)/moc_displayswapper.cpp
 $(obj)/moc_displayswapper.cpp: $(obj)/displayswapper.h
 	moc $< -o $@
-$(obj)/moc_mainwindow.o: $(obj)/moc_mainwindow.cpp
 $(obj)/moc_mainwindow.cpp: $(obj)/mainwindow.h
 	moc $< -o $@
-$(obj)/moc_skinkeyitem.o: $(obj)/moc_skinkeyitem.cpp
 $(obj)/moc_skinkeyitem.cpp: $(obj)/skinkeyitem.h
 	moc $< -o $@
-$(obj)/moc_rotaryview.o: $(obj)/moc_rotaryview.cpp
 $(obj)/moc_rotaryview.cpp: $(obj)/rotaryview.h
 	moc $< -o $@

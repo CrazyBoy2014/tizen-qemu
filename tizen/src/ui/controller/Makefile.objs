@@ -5,9 +5,7 @@ obj-$(CONFIG_QT) += floatingconview.o
 obj-$(CONFIG_QT) += generalpurposecon.o
 obj-$(CONFIG_QT) += hwkeybutton.o
 
-$(obj)/moc_dockingcontroller.o: $(obj)/moc_dockingcontroller.cpp
 $(obj)/moc_dockingcontroller.cpp: $(obj)/dockingcontroller.h
 	moc $< -o $@
-$(obj)/moc_floatingcontroller.o: $(obj)/moc_floatingcontroller.cpp
 $(obj)/moc_floatingcontroller.cpp: $(obj)/floatingcontroller.h
 	moc $< -o $@

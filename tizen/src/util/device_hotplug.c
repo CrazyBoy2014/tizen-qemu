@@ -30,6 +30,7 @@
 #include "qemu/config-file.h"
 #include "hw/qdev.h"
 #include "qemu/event_notifier.h"
+#include "sysemu/block-backend.h"
 
 #include "emulator.h"
 #include "emul_state.h"
@@ -38,7 +39,7 @@
 #include "hds.h"
 #include "ecs/ecs_sdcard.h"
 
-#define HOST_KEYBOARD_DRIVER        "virtio-keyboard-pci"
+#define HOST_KEYBOARD_DRIVER        "virtio-maru-keyboard-pci"
 #define HOST_KEYBOARD_DEFAULT_ID    "HOSTKBD0"
 
 #define FS_MOUNT_TAG                "fileshare"
@@ -66,11 +67,7 @@ static bool do_host_keyboard_attach(void)
     qdict_put(qdict, "driver", qstring_from_str(HOST_KEYBOARD_DRIVER));
     qdict_put(qdict, "id", qstring_from_str(HOST_KEYBOARD_DEFAULT_ID));
 
-    if (do_device_add(default_mon, qdict, NULL)) {
-        QDECREF(qdict);
-        // TODO error reporting
-        return false;
-    }
+    qmp_device_add(qdict, NULL, &error_abort);
 
     QDECREF(qdict);
 
@@ -84,11 +81,7 @@ static bool do_host_keyboard_detach(void)
     QDict *qdict = qdict_new();
     qdict_put(qdict, "id", qstring_from_str(HOST_KEYBOARD_DEFAULT_ID));
 
-    if (qmp_marshal_input_device_del(default_mon, qdict, NULL)) {
-        QDECREF(qdict);
-        // TODO error reporting
-        return false;
-    }
+    qmp_marshal_input_device_del(qdict, NULL, &error_abort);
 
     QDECREF(qdict);
 
@@ -105,6 +98,7 @@ static bool do_sdcard_attach(const char * const file)
     gchar *sdcard_img = g_path_get_basename(file);
     gchar *sdcard_device_id = g_strdup_printf("device_id_%s", sdcard_img);
     gchar *sdcard_drive_id = g_strdup_printf("drive_id_%s", sdcard_img);
+    DriveInfo* dinfo = NULL;
 
     g_free(sdcard_img);
 
@@ -114,7 +108,11 @@ static bool do_sdcard_attach(const char * const file)
     qdict_put(qdict_options, "id", qstring_from_str(sdcard_device_id));
     qdict_put(qdict, "options", qdict_options);
 
-    qmp_marshal_input_blockdev_add(default_mon, qdict, NULL);
+    qmp_marshal_input_blockdev_add(qdict, NULL, &error_abort);
+
+    dinfo = g_malloc0(sizeof(*dinfo));
+    dinfo->type = IF_VIRTIO;
+    blk_set_legacy_dinfo(blk_by_name(sdcard_device_id), dinfo);
 
     QDECREF(qdict);
 
@@ -124,13 +122,7 @@ static bool do_sdcard_attach(const char * const file)
     /* set sdcard id as sdcard image file name */
     qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
 
-    if (do_device_add(default_mon, qdict, NULL)) {
-        QDECREF(qdict);
-        LOG_WARNING("failed to attach sdcard: %s", file);
-        g_free(sdcard_device_id);
-        g_free(sdcard_drive_id);
-        return false;
-    }
+    qmp_device_add(qdict, NULL, &error_abort);
 
     QDECREF(qdict);
     g_free(sdcard_device_id);
@@ -145,12 +137,7 @@ static bool do_sdcard_detach(const char * const file)
     gchar *sdcard_drive_id = g_strdup_printf("drive_id_%s", g_path_get_basename(file));
     qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
 
-    if (qmp_marshal_input_device_del(cur_mon, qdict, NULL)) {
-        QDECREF(qdict);
-        g_free(sdcard_drive_id);
-        LOG_WARNING("failed to detach sdcard: %s", file);
-        return false;
-    }
+    qmp_marshal_input_device_del(qdict, NULL, &error_abort);
 
     QDECREF(qdict);
     state->sdcard_attached = false;
@@ -182,9 +169,9 @@ static bool do_hds_attach(const char * const id)
         return false;
     }
 
-    qemu_opt_set(fsdev, "fsdriver", "local");
-    qemu_opt_set(fsdev, "path", host);
-    qemu_opt_set(fsdev, "security_model", "none");
+    qemu_opt_set(fsdev, "fsdriver", "local", &error_abort);
+    qemu_opt_set(fsdev, "path", host, &error_abort);
+    qemu_opt_set(fsdev, "security_model", "none", &error_abort);
 
     ret = qemu_fsdev_add(fsdev);
     if (ret != 0) {
@@ -197,10 +184,7 @@ static bool do_hds_attach(const char * const id)
     qdict_put(qdict, "mount_tag", qstring_from_str(id));
     qdict_put(qdict, "id", qstring_from_str(id));
 
-    if (do_device_add(default_mon, qdict, NULL)) {
-        QDECREF(qdict);
-        return false;
-    }
+    qmp_device_add(qdict, NULL, &error_abort);
 
     set_hds_attached(id, true);
 
@@ -228,10 +212,7 @@ static bool do_hds_detach(const char * const id)
 
     qdict_put(qdict, "id", qstring_from_str(id));
 
-    if (qmp_marshal_input_device_del(cur_mon, qdict, NULL)) {
-        QDECREF(qdict);
-        return false;
-    }
+    qmp_marshal_input_device_del(qdict, NULL, &error_abort);
 
     QDECREF(qdict);
 

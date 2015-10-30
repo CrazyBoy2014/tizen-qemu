@@ -155,7 +155,11 @@ void KeyboardHelper::createKeyMap()
 
     /* modifiers */
     keyMap.insert(Qt::Key_Shift, 42); /* shift */
+#ifdef CONFIG_DARWIN
+    keyMap.insert(Qt::Key_Meta, 29); /* ctrl for Mac */
+#else
     keyMap.insert(Qt::Key_Control, 29); /* ctrl */
+#endif
     keyMap.insert(Qt::Key_Alt, 56); /* alt */
 
     /* numbers */
@@ -216,7 +220,7 @@ void KeyboardHelper::setMtTracker(MultiTouchTracker *mtTracker)
 void KeyboardHelper::autoKeyRelease(void)
 {
     while (!keyCodeList.isEmpty()) {
-        qDebug() << "auto release scancode :" << keyCodeList.last();
+        qDebug() << "auto release scancode:" << keyCodeList.last();
 
         do_qt_keyboard_key_event(KEY_RELEASED, keyCodeList.last());
         keyCodeList.removeLast();
@@ -256,7 +260,7 @@ int KeyboardHelper::keyCodeOperation(QKeyEvent *event, int keyCode)
     }
 
     if (keyMapIter == keyMap.end()) {
-        qWarning() << "unsupported keycode pressed :" << keyCode;
+        qWarning() << "unsupported keycode pressed:" << keyCode;
         return -1;
     }
 
@@ -289,7 +293,7 @@ void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
     switch(event->key()) {
     case Qt::Key_Alt:
         if (event->modifiers() == (Qt::ControlModifier | Qt::AltModifier)) {
-            qDebug() << "enable multi-touch mode : SYMM";
+            qDebug() << "enable multi-touch mode: SYMM";
             set_multi_touch_enable(MultiTouchTracker::MT_SYMM);
 
             mtTracker->leaveTouchPoint(MT_SYMM_MAX_POINT);
@@ -298,20 +302,20 @@ void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
         break;
     case Qt::Key_Shift:
         if (event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
-            qDebug() << "enable multi-touch mode : PARA";
+            qDebug() << "enable multi-touch mode: PARA";
             set_multi_touch_enable(MultiTouchTracker::MT_PARA);
         } else if (event->modifiers() == Qt::ShiftModifier) {
-            qDebug() << "enable multi-touch mode : SEPA";
+            qDebug() << "enable multi-touch mode: SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         }
 
         break;
     case Qt::Key_Control:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enable multi-touch mode : SEPA";
+            qDebug() << "enable multi-touch mode: SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else if (event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
-            qDebug() << "enable multi-touch mode : PARA";
+            qDebug() << "enable multi-touch mode: PARA";
             set_multi_touch_enable(MultiTouchTracker::MT_PARA);
         }
 
@@ -328,15 +332,29 @@ void KeyboardHelper::pressFilterMtChecking(QKeyEvent *event)
     }
 }
 
+void KeyboardHelper::changeCapsLockState(void)
+{
+    if (get_emul_caps_lock_state() != capsLockState) {
+        virtio_keyboard_event(58);
+        virtio_keyboard_event(58 | 0x80);
+        set_emul_caps_lock_state(get_emul_caps_lock_state() ^ 1);
+
+        qDebug() << "qemu CapsLock state was synchronized with host key value (" <<
+               get_emul_caps_lock_state() << ")";
+    }
+}
+
 void KeyboardHelper::keyPressed(QKeyEvent *event)
 {
     const int keyCode = event->key();
-    qDebug() << "key pressed :" << keyCode << event->text() <<
+    qDebug() << "key pressed:" << keyCode << event->text() <<
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
-    if (mtTracker != NULL && get_max_touch_point() > 1) {
-        pressFilterMtChecking(event);
+    if (mtTracker != NULL && mtTracker->isTrackingReady() == true) {
+        if (get_max_touch_point() > 1) {
+            pressFilterMtChecking(event);
+        }
         /* fall through */
     }
 
@@ -355,7 +373,7 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
             numLockState = OFF;
         }
 #endif
-        qDebug() << "num_lock state : " << numLockState << "pressed";
+        qDebug() << "num_lock state:" << numLockState << "pressed";
         return;
     } else if (keyCode == Qt::Key_CapsLock) {
 #ifdef CONFIG_WIN32
@@ -364,6 +382,9 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
         } else if (event->nativeModifiers() == 0) {
             capsLockState = OFF;
         }
+#elif defined(CONFIG_DARWIN)
+        capsLockState = ON;
+        changeCapsLockState();
 #else
         if (event->nativeModifiers() == 18) {
             capsLockState = ON;
@@ -371,7 +392,7 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
             capsLockState = OFF;
         }
 #endif
-        qDebug() << "caps_lock state : " << capsLockState << "pressed";
+        qDebug() << "caps_lock state(" << capsLockState << ") pressed";
         return;
     }
 
@@ -406,14 +427,10 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
         }
     }
 
-    if (get_emul_caps_lock_state() != capsLockState) {
-        virtio_keyboard_event(58);
-        virtio_keyboard_event(58 | 0x80);
-        set_emul_caps_lock_state(get_emul_caps_lock_state() ^ 1);
+#ifndef CONFIG_DARWIN
+    changeCapsLockState();
+#endif
 
-        qDebug() << "qemu CapsLock state was synchronized with host key value (" <<
-            get_emul_caps_lock_state() << ")";
-    }
     if (get_emul_num_lock_state() != numLockState) {
         virtio_keyboard_event(69);
         virtio_keyboard_event(69 | 0x80);
@@ -428,6 +445,11 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
         /* for auto release */
         keyCodeList.append(ret);
         do_qt_keyboard_key_event(KEY_PRESSED, ret);
+#ifdef CONFIG_DARWIN
+        if ((event->modifiers() & Qt::ControlModifier) && event->nativeModifiers()) {
+            keyReleased(event);
+        }
+#endif
     }
 }
 
@@ -436,7 +458,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
     switch(event->key()) {
     case Qt::Key_Alt:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enabled multi-touch mode : SYMM -> SEPA";
+            qDebug() << "enabled multi-touch mode: SYMM -> SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
@@ -448,7 +470,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
         break;
     case Qt::Key_Shift:
         if (event->modifiers() == Qt::ControlModifier) {
-            qDebug() << "enabled multi-touch mode : PARA -> SEPA";
+            qDebug() << "enabled multi-touch mode: PARA -> SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
@@ -460,7 +482,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
         break;
     case Qt::Key_Control:
         if (event->modifiers() == Qt::ShiftModifier) {
-            qDebug() << "enabled multi-touch mode : PARA -> SEPA";
+            qDebug() << "enabled multi-touch mode: PARA -> SEPA";
             set_multi_touch_enable(MultiTouchTracker::MT_SEPA);
         } else {
             qDebug() << "disable multi-touch";
@@ -478,7 +500,7 @@ void KeyboardHelper::releaseFilterMtChecking(QKeyEvent *event)
 void KeyboardHelper::keyReleased(QKeyEvent *event)
 {
     int keyCode = event->key();
-    qDebug() << "key released :" <<  event->key() << event->text() <<
+    qDebug() << "key released:" <<  event->key() << event->text() <<
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
     /* multi-touch checking */
@@ -489,10 +511,14 @@ void KeyboardHelper::keyReleased(QKeyEvent *event)
 
     /* NumLock or CapsLock key */
     if (keyCode == Qt::Key_NumLock) {
-        qDebug() << "num_lock state : " << numLockState << "released";
+        qDebug() << "num_lock state:" << numLockState << "released";
         return;
     } else if (keyCode == Qt::Key_CapsLock) {
-        qDebug() << "caps_lock state : " << capsLockState << "released";
+#ifdef CONFIG_DARWIN
+        capsLockState = OFF;
+        changeCapsLockState();
+#endif
+        qDebug() << "caps_lock state:" << capsLockState << "released";
         return;
     }
 

@@ -34,29 +34,20 @@
 
 #include "layoutform.h"
 #include "displaytype.h"
-#include "hardwarekey.h"
 
 class MainForm : public LayoutForm
 {
-    Q_ENUMS(SkinImgType)
-
 public:
     MainForm(const QString &name);
     ~MainForm();
 
+    void setDpyType(DisplayType *dpyType);
+    DisplayType *getDpyType();
     void setRotaryImage(QPixmap *image);
     QPixmap *getRotaryImage();
 
-    DisplayType *displayType;
-    QImage skinImg[2];
-    QList<HardwareKey *> keyList;
-
-    enum SkinImgType {
-        normal = 0,
-        pressed = 1
-    };
-
 private:
+    DisplayType *displayType;
     QPixmap *rotaryImg;
 };
 

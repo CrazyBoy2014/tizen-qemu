@@ -38,18 +38,16 @@
 #include "layout/hardwarekey.h"
 #include "layout/hovertype.h"
 
+class SkinView;
+
 class SkinKeyItem : public QObject, public QGraphicsRectItem
 {
     Q_OBJECT
 
 public:
-    SkinKeyItem(SkinBezelItem *parent,
-        HardwareKey *hwKey, QImage pressedImg, HoverType *hover);
+    SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
+        QImage pressedImg, bool reMasking, HoverType *hover);
     ~SkinKeyItem();
-
-    HardwareKey *hwKey;
-    QImage pressedImg;
-    QTimer *longPressTimer;
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent *event);
@@ -64,11 +62,17 @@ protected slots:
     void longPressHook();
 
 private:
+    SkinView *viewer;
     SkinBezelItem *bezelParent;
+    HardwareKey *hwKey;
+
+    QImage pressedImg;
+    bool reMasking;
     bool isPressed;
     QColor hoverColor;
     QPen hoverPen;
     QBrush brush;
+    QTimer *longPressTimer;
 };
 
 #endif // SKINKEYITEM_H

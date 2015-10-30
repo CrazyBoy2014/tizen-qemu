@@ -211,9 +211,9 @@ static void virtio_power_realize(DeviceState *dev, Error **errp)
     INFO("initialize virtio-power device\n");
 
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    vpower = VIRTIO_POWER(vdev);
+    vpower = VIRTIO_MARU_POWER(vdev);
 
-    virtio_init(vdev, POWER_DEVICE_NAME, VIRTIO_ID_POWER, 0);
+    virtio_init(vdev, POWER_DEVICE_NAME, VIRTIO_ID_MARU_POWER, 0);
 
     if (vpower == NULL) {
         ERR("failed to initialize power device\n");
@@ -237,8 +237,8 @@ static void virtio_power_reset(VirtIODevice *vdev)
     TRACE("virtio_power_reset.\n");
 }
 
-static uint32_t virtio_power_get_features(VirtIODevice *vdev,
-                                            uint32_t request_feature)
+static uint64_t virtio_power_get_features(VirtIODevice *vdev,
+        uint64_t request_feature, Error **errp)
 {
     TRACE("virtio_power_get_features.\n");
     return 0;
@@ -254,7 +254,7 @@ static void virtio_power_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_device_info = {
-    .name = TYPE_VIRTIO_POWER,
+    .name = TYPE_VIRTIO_MARU_POWER,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOPOWER),
     .class_init = virtio_power_class_init,

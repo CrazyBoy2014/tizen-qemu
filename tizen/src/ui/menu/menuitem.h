@@ -41,6 +41,7 @@ namespace MenuItemType
         advancedItem,
         infoItem,
         onTopItem,
+        moveItem,
         switchItem,
         scaleItem,
         controllerItem,
@@ -58,7 +59,7 @@ class MenuItem
 {
 public:
     MenuItem(int type, QString name);
-    ~MenuItem();
+    virtual ~MenuItem();
 
     int getType();
     QString getName();

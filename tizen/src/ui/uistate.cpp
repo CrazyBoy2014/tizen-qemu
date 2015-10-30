@@ -29,20 +29,91 @@
 
 #include "uistate.h"
 
-UIState::UIState() :
-    mainFormIndex(0), mainFormScale(100)
+ControllerState::ControllerState()
 {
-    onTop = false;
-    conState.conFormIndex = 0;
-    conState.dockingCon = NULL;
-    conState.floatingCon = NULL;
-    conState.recentlyDockPos = -1;
-    conState.recentlyFloatPos = QPoint(-1, -1);
+    this->conFormIndex = 0;
+    this->dockingCon = NULL;
+    this->recentlyDockPos = -1;
+    this->floatingCon = NULL;
+    this->recentlyFloatPos = QPoint(-1, -1);
+}
+
+void ControllerState::setConFormIndex(int index) {
+    conFormIndex = index;
+}
+
+int ControllerState::getConFormIndex() {
+    return conFormIndex;
+}
+
+/* docking controller */
+void ControllerState::setDockingCon(DockingController *con)
+{
+    dockingCon = con;
+}
+
+DockingController *ControllerState::getDockingCon()
+{
+    return dockingCon;
+}
+
+void ControllerState::setRecentlyDockPos(int pos)
+{
+    recentlyDockPos = pos;
+}
+
+int ControllerState::getRecentlyDockPos()
+{
+    return recentlyDockPos;
+}
+
+/* floating controller */
+void ControllerState::setFloatingCon(FloatingController *con)
+{
+  floatingCon = con;
+}
+
+FloatingController *ControllerState::getFloatingCon()
+{
+    return floatingCon;
+}
+
+void ControllerState::setRecentlyFloatPos(QPoint pos)
+{
+    recentlyFloatPos = pos;
+}
+
+QPoint ControllerState::getRecentlyFloatPos()
+{
+    return recentlyFloatPos;
+}
+
+
+UIState::UIState()
+{
+    this->mainFormIndex = 0;
+    this->mainFormScalePct = 100;
+    this->onTop = false;
+}
+
+void UIState::setMainFormIndex(int index)
+{
+    mainFormIndex = index;
 }
 
 int UIState::getMainFormIndex()
 {
     return mainFormIndex;
+}
+
+void UIState::setScalePct(int scalePct)
+{
+    mainFormScalePct = scalePct;
+}
+
+int UIState::getScalePct()
+{
+    return mainFormScalePct;
 }
 
 qreal UIState::getScaleFactor(int scale)
@@ -52,12 +123,12 @@ qreal UIState::getScaleFactor(int scale)
 
 qreal UIState::getScaleFactor()
 {
-    return getScaleFactor(this->mainFormScale);
+    return getScaleFactor(mainFormScalePct);
 }
 
 void UIState::setOnTop(bool on)
 {
-    qDebug("set on top : %d", on);
+    qDebug("set on top: %d", on);
 
     onTop = on;
 }
@@ -65,4 +136,9 @@ void UIState::setOnTop(bool on)
 bool UIState::isOnTop()
 {
     return onTop;
+}
+
+ControllerState *UIState::getConState()
+{
+    return &conState;
 }

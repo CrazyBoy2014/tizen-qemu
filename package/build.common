@@ -1,0 +1,71 @@
+# build_common
+prepare_common()
+{
+	if [ "$JAVA_HOME" = "" ]
+	then
+		echo "Make sure that you have installed JDK"
+		echo "and then set installed JDK/bin path into JAVA_HOME"
+		echo "as a system environment variable on your PC!!"
+		exit 1
+	fi
+}
+
+build_common()
+{
+	prepare_common
+	prepare
+
+	cd ${SRCDIR}/tizen
+
+	PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig
+	PATH=${PATH}:${ROOTDIR}/bin
+
+	PKG_CONFIG_PATH=${PKG_CONFIG_PATH} ./emulator_configure.sh x86_64
+
+	make clean
+	# needed for building java UI
+	#export SWT_PATH=${ROOTDIR}/swt_4.3
+	PATH=${PATH} make all -j8
+	make install
+
+	if [ $? -eq 0 ]
+	then
+		echo "x86 build success"
+	else
+		echo "x86 build failure"
+		exit 1
+	fi
+}
+
+# install_common
+install_common()
+{
+	# emulator
+	EMULATOR_COMMON_DIR=$SRCDIR/package/3.0-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+	mkdir -p $EMULATOR_COMMON_DIR
+	# we have nothing for common now
+
+	EMULATOR_X86_DIR=$SRCDIR/package/3.0-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+
+	mkdir -p $EMULATOR_X86_DIR
+	cp -pPR $SRCDIR/tizen/emulator $EMULATOR_X86_DIR/emulator
+
+	# profile skins
+	MOBILE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/mobile/emulator-resources/skins
+	WEARABLE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/wearable/emulator-resources/skins
+	TV_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/tv/emulator-resources/skins
+
+	mkdir -p $MOBILE_3_0_SKIN_RESOURCE_DIR
+	mkdir -p $WEARABLE_3_0_SKIN_RESOURCE_DIR
+	mkdir -p $TV_3_0_SKIN_RESOURCE_DIR
+
+	# for java UI
+	#cp -pPR $SRCDIR/tizen/src/skin/client/skins/mobile/* $MOBILE_3_0_SKIN_RESOURCE_DIR
+	#cp -pPR $SRCDIR/tizen/src/skin/client/skins/wearable/* $WEARABLE_3_0_SKIN_RESOURCE_DIR
+	#cp -pPR $SRCDIR/tizen/src/skin/client/skins/tv/* $TV_3_0_SKIN_RESOURCE_DIR
+
+	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/mobile/* $MOBILE_3_0_SKIN_RESOURCE_DIR
+	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/wearable/* $WEARABLE_3_0_SKIN_RESOURCE_DIR
+	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/tv/* $TV_3_0_SKIN_RESOURCE_DIR
+
+}

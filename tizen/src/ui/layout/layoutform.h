@@ -32,10 +32,13 @@
 
 #include <QWidget>
 
+#include "hardwarekey.h"
 #include "hovertype.h"
 
 class LayoutForm
 {
+    Q_ENUMS(SkinImgType)
+
 public:
     LayoutForm(const QString &name);
     ~LayoutForm();
@@ -43,12 +46,22 @@ public:
     QString getName();
     void setGeneralPurpose(bool general);
     bool isGeneralPurpose();
+
+    QList<HardwareKey *> &getKeyList();
     void setHoverType(HoverType *hover);
     HoverType *getHoverType();
+
+    QImage skinImg[2];
+    enum SkinImgType {
+        normal = 0,
+        pressed = 1
+    };
 
 private:
     QString name;
     bool generalPurpose;
+
+    QList<HardwareKey *> keyList;
     HoverType *hoverType;
 };
 

@@ -95,6 +95,23 @@ void check_vm_lock_os(void)
     }
 }
 
+static void remove_vm_lock_os(void)
+{
+    if (g_pBuf != NULL) {
+        UnmapViewOfFile(g_pBuf);
+    }
+    if (g_hMapFile != NULL) {
+        CloseHandle(g_hMapFile);
+    }
+}
+
+static void notify_remove_lock(Notifier *notifier, void *data)
+{
+    remove_vm_lock_os();
+}
+
+static Notifier remove_lock = { .notify = notify_remove_lock };
+
 void make_vm_lock_os(void)
 {
     char *port_in_use;
@@ -128,18 +145,9 @@ void make_vm_lock_os(void)
     CopyMemory((PVOID)g_pBuf, shared_memory, strlen(shared_memory));
     free(port_in_use);
     free(shared_memory);
-}
 
-void remove_vm_lock_os(void)
-{
-    if (g_pBuf != NULL) {
-        UnmapViewOfFile(g_pBuf);
-    }
-    if (g_hMapFile != NULL) {
-        CloseHandle(g_hMapFile);
-    }
+    emulator_add_exit_notifier(&remove_lock);
 }
-
 
 void set_bin_path_os(char const *const exec_argv)
 {
@@ -272,4 +280,109 @@ int remove_sdcard_lock_os(char *sdcard)
         CloseHandle(hFile2);
         return ERR_UNLCK;
     }
+}
+
+typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
+int is_wow64(void)
+{
+    int result = 0;
+    LPFN_ISWOW64PROCESS fnIsWow64Process;
+
+    /* IsWow64Process is not available on all supported versions of Windows.
+       Use GetModuleHandle to get a handle to the DLL that contains the function
+       and GetProcAddress to get a pointer to the function if available. */
+
+    fnIsWow64Process = (LPFN_ISWOW64PROCESS)GetProcAddress(
+        GetModuleHandle(TEXT("kernel32")), "IsWow64Process");
+
+    if (NULL != fnIsWow64Process) {
+        if (!fnIsWow64Process(GetCurrentProcess(), &result)) {
+            /* No need to handle error,
+               just check whether is this WoW64 process */
+        }
+    }
+    return result;
+}
+
+#define MY_KEY_WOW64_64KEY 0x0100
+static char wow64_java_path[PATH_MAX];
+bool get_java_path(char **java_path)
+{
+    int index;
+    LONG res;
+    HKEY hKey, hSubKey;
+    char strChoosenName[PATH_MAX] = {0};
+    char strSubKeyName[PATH_MAX] = {0};
+    char strJavaHome[PATH_MAX] = {0};
+    DWORD dwSubKeyNameMax = PATH_MAX;
+    DWORD dwBufLen = PATH_MAX;
+    char strKeyList[4][64] = {
+                /* 64bit runtime */
+                "SOFTWARE\\JavaSoft\\Java Runtime Environment",
+                "SOFTWARE\\JavaSoft\\Java Development Kit",
+                /* 32bit runtime */
+                "SOFTWARE\\Wow6432Node\\JavaSoft\\Java Runtime Environment",
+                "SOFTWARE\\Wow6432Node\\JavaSoft\\Java Development Kit"
+            };
+
+    if (wow64_java_path[0] != '\0') {
+        strcpy(*java_path, wow64_java_path);
+        return true;
+    }
+
+    for (index = 0; index < ARRAY_SIZE(strKeyList); index++) {
+        res = RegOpenKeyEx(HKEY_LOCAL_MACHINE,
+                           strKeyList[index],
+                           0,
+                           KEY_QUERY_VALUE |
+                           KEY_ENUMERATE_SUB_KEYS |
+                           MY_KEY_WOW64_64KEY,
+                           &hKey);
+        if (res == ERROR_SUCCESS) {
+            break;
+        }
+    }
+
+    if (res == ERROR_SUCCESS) {
+        index = 0;
+        do {
+            dwSubKeyNameMax = PATH_MAX;
+            res = RegEnumKeyEx(hKey,
+                               index++,
+                               (LPSTR)strSubKeyName,
+                               &dwSubKeyNameMax,
+                               NULL, NULL, NULL, NULL);
+            if (strcmp(strChoosenName, strSubKeyName) < 0) {
+                strcpy(strChoosenName, strSubKeyName);
+            }
+        } while (res == ERROR_SUCCESS);
+
+        RegOpenKeyEx(hKey, strChoosenName, 0,
+                     KEY_QUERY_VALUE | MY_KEY_WOW64_64KEY, &hSubKey);
+        RegQueryValueEx(hSubKey, "JavaHome", NULL,
+                        NULL, (LPBYTE)strJavaHome, &dwBufLen);
+        RegCloseKey(hSubKey);
+        RegCloseKey(hKey);
+    } else {
+        /* TODO:
+           get from %winDir%\System32
+           but, is this really needed?
+        */
+        DWORD dwRet = 0;
+        char strJavaHomeVar[PATH_MAX] = {0,};
+        dwRet = GetEnvironmentVariable("JAVA_HOME",
+                                       strJavaHomeVar,
+                                       PATH_MAX);
+        if (dwRet != 0 && dwRet < PATH_MAX) {
+            strcpy(strJavaHome, strJavaHomeVar);
+        }
+    }
+    if (strJavaHome[0] != '\0') {
+        sprintf(*java_path, "\"%s\\bin\\javaw.exe\"", strJavaHome);
+        strcpy(wow64_java_path, *java_path);
+    } else {
+        return false;
+    }
+
+    return true;
 }

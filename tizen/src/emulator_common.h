@@ -46,11 +46,18 @@
 #include <glib.h>
 #include <glib/gstdio.h>
 #include <glib/gprintf.h>
-
+#include <limits.h>
+#include <errno.h>
 #include "config-host.h"
 
 #ifdef CONFIG_DARWIN
 #include "sys/syslimits.h"
+#endif
+
+#ifdef CONFIG_WIN32
+#if defined(__MINGW64_VERSION_MAJOR)
+#define __MINGW_W64__
+#endif
 #endif
 
 #if !defined(PATH_MAX)
@@ -62,33 +69,17 @@
 #endif
 
 #define JAVA_MAX_COMMAND_LENGTH 1024
-#define MAXLEN  512
-#define HTTP_PROXY_PREFIX "http_proxy="
-#define HOST_IP_PREFIX "host_ip="
 
-
+#ifdef CONFIG_JAVA_UI
 #define JAR_SKINFILE "emulator-skin.jar"
 #define JAVA_LIBRARY_PATH "-Djava.library.path"
-
+#define JAVA_SIMPLEMODE_OPTION "simple.msg"
+#define JAVA_EXEFILE_PATH "java"
 #ifndef CONFIG_DARWIN
 #define JAVA_EXEOPTION "-jar"
 #else
 #define JAVA_EXEOPTION "-XstartOnFirstThread -jar" // Must start the Java window on the first thread on Mac
 #endif
-#define JAVA_SIMPLEMODE_OPTION "simple.msg"
-
-#ifdef CONFIG_WIN32
-#define MY_KEY_WOW64_64KEY 0x0100
-#ifdef __cplusplus
-extern "C" {
-#endif
-int is_wow64(void);
-bool get_java_path(char **java_path);
-#ifdef __cplusplus
-}
-#endif
-#else
-#define JAVA_EXEFILE_PATH "java"
 #endif
 
 #endif /* __EMULATOR_COMMON_H__ */

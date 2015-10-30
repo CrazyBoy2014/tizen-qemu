@@ -32,7 +32,15 @@
 #ifndef __OSUTIL_H__
 #define __OSUTIL_H__
 
-#include "qemu-common.h"
+#include <unistd.h>
+#include <fcntl.h>
+
+#include "emulator_common.h"
+#ifdef CONFIG_WIN32
+#include "sysemu/os-win32.h"
+#else
+#include "sysemu/os-posix.h"
+#endif
 
 #define DEFAULTBUFLEN 512
 #define ERR_SUCCESS 0
@@ -44,7 +52,6 @@ extern const char *pac_tempfile;
 
 void check_vm_lock_os(void);
 void make_vm_lock_os(void);
-void remove_vm_lock_os(void);
 bool make_sdcard_lock_os(char *sdcard);
 int remove_sdcard_lock_os(char *sdcard);
 
@@ -61,6 +68,9 @@ typedef struct sdcard_info
 #ifndef CONFIG_WIN32
 bool make_sdcard_lock_posix(char *sdcard);
 int remove_sdcard_lock_posix(char *sdcard);
+#else
+int is_wow64(void);
+bool get_java_path(char **java_path);
 #endif
 
 void print_system_info_os(void);

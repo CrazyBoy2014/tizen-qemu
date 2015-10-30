@@ -70,6 +70,7 @@
 #define ADVANCED_MENU_KEYWORD "advancedItem"
 #define INFO_MENU_KEYWORD "infoItem"
 #define ONTOP_MENU_KEYWORD "onTopItem"
+#define MOVE_MENU_KEYWORD "moveItem"
 #define SWITCH_MENU_KEYWORD "switchItem"
 #define SCALE_MENU_KEYWORD "scaleItem"
 #define CONTROLLER_MENU_KEYWORD "controllerItem"

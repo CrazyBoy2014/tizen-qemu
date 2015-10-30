@@ -55,14 +55,24 @@
 #define LAYOUT_FORM_FILE_NAME "layout.xml"
 #define LAYOUT_CON_FORM_SUBPATH "controller/"
 #define DISPLAY_OFF_GUIDE_IMAGE_FILE "display_off_guide.png"
+#define GENERAL_SKIN_LEFTTOP_FILE "LT.png"
+#define GENERAL_SKIN_LEFTCENTER_FILE "LC.png"
+#define GENERAL_SKIN_LEFTBOTTOM_FILE "LB.png"
+#define GENERAL_SKIN_TOPCENTER_FILE "TC.png"
+#define GENERAL_SKIN_BOTTOMCENTER_FILE "BC.png"
+#define GENERAL_SKIN_RIGHTTOP_FILE "RT.png"
+#define GENERAL_SKIN_RIGHTCENTER_FILE "RC.png"
+#define GENERAL_SKIN_RIGHTBOTTOM_FILE "RB.png"
 
 /* generic text */
 #define GENERIC_TEXT_NONE "None"
 #define GENERIC_TEXT_ENABLED "Enabled"
 #define GENERIC_TEXT_DISABLED "Disabled"
+#define GENERIC_TEXT_UNDEFINED "Undefined"
 
 /* context menu */
 #define MENU_ONTOP_ITEM_TEXT "Always on Top"
+#define MENU_MOVE_ITEM_TEXT "Move"
 #define MENU_SWITCH_ITEM_TEXT "Switch"
 #define MENU_SCALE_ITEM_TEXT "Scale"
 #define MENU_CONTROLLER_ITEM_TEXT "Controller"
@@ -97,6 +107,7 @@
 #define DETAILED_INFO_GPU_VT "GPU Virtualization"
 #define DETAILED_INFO_DRIVE_IMAGE_FILE "Target Image File"
 #define DETAILED_INFO_SWAP_IMAGE_FILE "Swap Image File"
+#define DETAILED_INFO_KERNEL_FILE "Kernel File"
 #define DETAILED_INFO_EMUL_LOG_FILE "Emulator Log File"
 #define DETAILED_INFO_KERNEL_LOG_FILE "Kernel Log File"
 #define DETAILED_INFO_TELNET_PORT "Logging Telnet Port"
@@ -112,9 +123,14 @@
 
 /* about dialog */
 #define ABOUT_TITLE "About Emulator"
-#define ABOUT_VERSION_TEXT "Version"
+#define ABOUT_SDK_VERSION_TEXT "SDK Version"
+#define ABOUT_PKG_VERSION_TEXT "Package Version"
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
 #define ABOUT_VISIT_TEXT "Visit"
+
+/* style sheet*/
+#define STYLE_TOOLTIP "QToolTip {"\
+                  "color: black; background-color: white; border: 1px solid black; }"
 
 /* messages */
 #define MSG_SDB_NOT_READY "SDB is not ready.\nPlease wait until the emulator is completely boot up."
@@ -127,12 +143,15 @@
 #define MSG_CLOSE_POPUP "Do you really want to quit this program?"
 
 /* qFatal messages */
-#define MSG_INTERNAL_ERR "An internal error occurred.\n: "
+#define MSG_INTERNAL_ERR "An internal error occurred : \n\n"
+#define MSG_CHECK_PATH "Check if the file is corrupted or missing from the following path.\n"
+
+// TODO: refine
 #define MSG_EMULATOR_EXIT "\n\nEmulator will now exit."
 #define MSG_INVALID_MAIN_FORM "main form is null"
 #define MSG_NOT_FOUND "is not found"
 #define MSG_NOT_OPEN_1 "Couldn't open"
 #define MSG_NOT_OPEN_2 "file"
-#define MSG_INVALID_XML_FORMAT "Invalid XML format"
+#define MSG_INVALID_XML_FORMAT "Invalid XML format, the file cannot be loaded."
 
 #endif // UI_STRINGS_H

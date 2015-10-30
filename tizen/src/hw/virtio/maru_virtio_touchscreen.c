@@ -82,6 +82,14 @@ VirtIOTouchscreen *ts;
 static pthread_mutex_t event_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t elem_mutex = PTHREAD_MUTEX_INITIALIZER;
 
+bool virtio_touchscreen_ready(void)
+{
+    if (ts == NULL) {
+        return false;
+    }
+
+    return virtio_queue_ready(ts->vq) != 0;
+}
 
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state)
 {
@@ -289,8 +297,8 @@ static void virtio_touchscreen_set_config(
     /* do nothing */
 }
 
-static uint32_t virtio_touchscreen_get_features(
-    VirtIODevice *vdev, uint32_t request_features)
+static uint64_t virtio_touchscreen_get_features(
+        VirtIODevice *vdev, uint64_t request_features, Error **errp)
 {
     /* do nothing */
 
@@ -307,11 +315,11 @@ static void maru_touchscreen_bh(void *opaque)
 static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
-    ts = VIRTIO_TOUCHSCREEN(dev);
+    ts = VIRTIO_MARU_TOUCHSCREEN(dev);
 
     INFO("initialize touchscreen device : %d\n", ts->max_finger);
 
-    virtio_init(vdev, DEVICE_NAME, VIRTIO_ID_TOUCHSCREEN, 4);
+    virtio_init(vdev, DEVICE_NAME, VIRTIO_ID_MARU_TOUCHSCREEN, 4);
     /*if (ts == NULL) {
         ERR("failed to initialize the touchscreen device\n");
         return NULL;
@@ -395,7 +403,7 @@ static void virtio_touchscreen_class_init(ObjectClass *klass, void *data)
 }
 
 static const TypeInfo virtio_touchscreen_info = {
-    .name = TYPE_VIRTIO_TOUCHSCREEN,
+    .name = TYPE_VIRTIO_MARU_TOUCHSCREEN,
     .parent = TYPE_VIRTIO_DEVICE,
     .instance_size = sizeof(VirtIOTouchscreen),
     .class_init = virtio_touchscreen_class_init,

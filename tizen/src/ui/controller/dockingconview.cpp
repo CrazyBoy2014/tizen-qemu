@@ -32,21 +32,16 @@
 #include "skinkeyitem.h"
 #include "controller/generalpurposecon.h"
 
-DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, QWidget *parent)
-    : QGraphicsView(scene, parent)
+DockingConView::DockingConView(QWidget *parent,
+    ControllerForm *conForm, QGraphicsScene *scene) : SkinView(parent, scene)
 {
     this->parent = (DockingController *)parent;
+    this->conViewStat = CONVIEW_RELEASED;
 
     setFocusPolicy(Qt::NoFocus);
     setStyleSheet("background: transparent");
-    setStyleSheet("border-style: none");
-
-    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
     rubberPos = QPoint(-1, -1);
-    grabPos = QPoint(-1, -1);
     rubberBand = new QRubberBand(QRubberBand::Rectangle, NULL);
 
     createItems(conForm);
@@ -55,42 +50,50 @@ DockingConView::DockingConView(ControllerForm *conForm, QGraphicsScene *scene, Q
 void DockingConView::createItems(ControllerForm *conForm)
 {
     /* bezel */
-    bezelItem = new SkinBezelItem(conForm->conImg[ControllerForm::normal]);
+    bezelItem = createBezelItem(NULL, conForm);
     scene()->addItem(bezelItem);
 
     /* HW keys */
-    keyList = conForm->keyList;
+    QList<HardwareKey *> &keyList = conForm->getKeyList();
 
     if (conForm->isGeneralPurpose() == false) {
         HardwareKey *hwKey = NULL;
         for (int i = 0; i < keyList.count(); i++) {
             hwKey = keyList.at(i);
             if (hwKey != NULL) {
-                new SkinKeyItem(bezelItem, hwKey,
-                    conForm->conImg[ControllerForm::pressed].copy(hwKey->getRegion()),
-                    conForm->getHoverType());
+                createKeyItem(bezelItem, conForm, hwKey);
             }
         }
     } else {
         GeneralPurposeCon *generalCon = new GeneralPurposeCon(parentWidget(), keyList,
-            QSize(conForm->centerRect.width(),
-                conForm->centerRect.height() - GPC_HEAD_SPACING));
+            QSize(conForm->getCenteralRect().width(),
+                conForm->getCenteralRect().height() - GPC_HEAD_SPACING));
 
-        QPoint topLeft = conForm->centerRect.topLeft();
+        QPoint topLeft = conForm->getCenteralRect().topLeft();
         generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);
     }
 }
 
+/* override */
+QRegion DockingConView::getKeyWinRegion(
+    QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
+{
+    return ((MainWindow *)parent->parentWidget())->
+        getUiInfo()->getConKeyRegion(base, keyRect, type);
+}
+
+/* override */
 void DockingConView::resizeEvent(QResizeEvent *event)
 {
     /* do nothing */
 
-    QGraphicsView::resizeEvent(event);
+    SkinView::resizeEvent(event);
 }
 
+/* override */
 void DockingConView::mousePressEvent(QMouseEvent *event)
 {
-    QGraphicsView::mousePressEvent(event);
+    SkinView::mousePressEvent(event);
 
     if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
@@ -114,9 +117,10 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
     setConViewStatus(CONVIEW_PRESSED);
 }
 
+/* override */
 void DockingConView::mouseDoubleClickEvent(QMouseEvent *event)
 {
-    QGraphicsView::mouseDoubleClickEvent(event);
+    SkinView::mouseDoubleClickEvent(event);
 
     if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
@@ -131,9 +135,10 @@ void DockingConView::mouseDoubleClickEvent(QMouseEvent *event)
     setConViewStatus(CONVIEW_DOUBLECLICKED);
 }
 
+/* override */
 void DockingConView::mouseReleaseEvent(QMouseEvent *event)
 {
-    QGraphicsView::mouseReleaseEvent(event);
+    SkinView::mouseReleaseEvent(event);
 
     if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
@@ -146,11 +151,14 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
                 rubberBand->hide();
             }
 
-            if (getConViewStatus() != CONVIEW_PRESSED && getConViewStatus() != CONVIEW_DOUBLECLICKED) {
+            if (getConViewStatus() != CONVIEW_PRESSED &&
+                getConViewStatus() != CONVIEW_DOUBLECLICKED) {
                 /* toggle */
                 MainWindow *win = ((MainWindow *)parent->parent());
-                win->getUIState()->conState.recentlyFloatPos = event->globalPos() - eventPos;
-                win->openController(win->getUIState()->conState.conFormIndex, -1);
+                win->getUiState()->getConState()->setRecentlyFloatPos(
+                    event->globalPos() - eventPos);
+                win->openController(
+                    win->getUiState()->getConState()->getConFormIndex(), -1);
             }
         }
     }
@@ -158,9 +166,10 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
     setConViewStatus(CONVIEW_RELEASED);
 }
 
+/* override */
 void DockingConView::mouseMoveEvent(QMouseEvent *event)
 {
-    QGraphicsView::mouseMoveEvent(event);
+    SkinView::mouseMoveEvent(event);
 
     if (bezelItem->isHWKeyHandling() == true) {
         /* do nothing */
@@ -187,11 +196,6 @@ void DockingConView::setConViewStatus(conViewStatus status)
 int DockingConView::getConViewStatus()
 {
     return conViewStat;
-}
-
-QList<HardwareKey *> DockingConView::getKeyList()
-{
-    return keyList;
 }
 
 DockingConView::~DockingConView()

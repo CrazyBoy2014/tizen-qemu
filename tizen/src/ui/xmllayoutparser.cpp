@@ -36,7 +36,7 @@
 /* Qt Qlayout has a minimum size */
 #define QT_LAYOUT_MINIMUM (73)
 
-XmlLayoutParser::XmlLayoutParser(QString path, UIInformation *uiInfo)
+XmlLayoutParser::XmlLayoutParser(QString path, UiInformation *uiInfo)
 {
     this->xmlPath = path;
     this->uiInfo = uiInfo;
@@ -52,15 +52,12 @@ QColor XmlLayoutParser::parseColor(QXmlStreamReader &xml)
 
         if (attributes.hasAttribute(COLOR_RED_ATTR_KEYWORD)) {
             red = attributes.value(COLOR_RED_ATTR_KEYWORD).toString().toInt();
-            qDebug() << red;
         }
         if (attributes.hasAttribute(COLOR_GREEN_ATTR_KEYWORD)) {
             green = attributes.value(COLOR_GREEN_ATTR_KEYWORD).toString().toInt();
-            qDebug() << green;
         }
         if (attributes.hasAttribute(COLOR_BLUE_ATTR_KEYWORD)) {
             blue = attributes.value(COLOR_BLUE_ATTR_KEYWORD).toString().toUInt();
-            qDebug() << blue;
         }
     }
 
@@ -80,7 +77,7 @@ HoverType *XmlLayoutParser::parseHover(QXmlStreamReader &xml)
             if (xml.name() == COLOR_KEYWORD) {
                 /* color */
                 color = parseColor(xml);
-                qDebug() << "hover color :" << color;
+                qDebug() << "hover color:" << color.name();
             }
         }
 
@@ -133,7 +130,7 @@ DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
             if (xml.name() == REGION_KEYWORD) {
                 /* region */
                 displayRect = parseRegion(xml);
-                qDebug("- rect : (%d,%d %dx%d)",
+                qDebug("- rect: (%d,%d %dx%d)",
                     displayRect.x(), displayRect.y(),
                     displayRect.width(), displayRect.height());
             } else if (xml.name() == ANGLE_KEYWORD) {
@@ -176,7 +173,7 @@ HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
     QRect keyRegion;
     KeycodeType *keycodeType = NULL;
     QString keyTooptip;
-    QString keySequence;
+    QKeySequence keySequence;
 
     /* attribute */
     QString keyName = xml.attributes().value(NAME_ATTR_KEYWORD).toString();
@@ -198,7 +195,7 @@ HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
                 keyTooptip = xml.readElementText();
             } else if (xml.name() == SHORTCUT_KEYWORD) {
                 /* shortcut */
-                keySequence = xml.readElementText();
+                keySequence = QKeySequence::fromString(xml.readElementText());
             }
         }
 
@@ -248,13 +245,13 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == DISPLAY_KEYWORD) {
                 /* display */
-                form->displayType = parseDisplay(xml);
+                form->setDpyType(parseDisplay(xml));
             } else if (xml.name() == NORMAL_IMG_KEYWORD) {
                 /* normal image */
                 QString normalImageFileName = xml.readElementText();
                 qDebug() << "-" << NORMAL_IMG_KEYWORD << ":" << normalImageFileName;
 
-                if (form->skinImg[MainForm::normal].load(
+                if (form->skinImg[LayoutForm::normal].load(
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
                     qWarning() << "failed to load normal image";
                 }
@@ -263,7 +260,7 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                 QString pressedImageFileName = xml.readElementText();
                 qDebug() << "-" << PRESSED_IMG_KEYWORD << ":" << pressedImageFileName;
 
-                if (form->skinImg[MainForm::pressed].load(
+                if (form->skinImg[LayoutForm::pressed].load(
                     xmlPath + QDir::separator() + pressedImageFileName) == false) {
                     qWarning() << "failed to load pressed image";
                 }
@@ -279,10 +276,13 @@ MainForm *XmlLayoutParser::parseMainForm(QXmlStreamReader &xml)
                 }
             } else if (xml.name() == KEYLIST_KEYWORD) {
                 /* HW keys */
-                int cnt = parseKeyList(xml, form->keyList);
+                int cnt = parseKeyList(xml, form->getKeyList());
                 qDebug() << "-" << KEYLIST_KEYWORD << ":" << cnt;
+            } else if (xml.name() == HOVER_KEYWORD) {
+                /* hover */
+                form->setHoverType(parseHover(xml));
             } else {
-                qWarning() << "undefined element :" << xml.name();
+                qWarning() << "undefined element:" << xml.name();
             }
         }
 
@@ -308,16 +308,16 @@ int XmlLayoutParser::parseMainFormList(
                 form = parseMainForm(xml);
                 if (form != NULL) {
                     /* image validation */
-                    if (form->skinImg[MainForm::normal].size() == QSize(0, 0)) {
+                    if (form->skinImg[LayoutForm::normal].size() == QSize(0, 0)) {
                         qDebug("- general purpose skin form");
 
                         SkinPainter painter("main-skin",
-                            uiInfo->resolution, form->displayType->getAngle(),
+                            uiInfo->getResolution(), form->getDpyType()->getAngle(),
                             QPoint(30, 16), uiInfo->getVMColor());
                         form->setGeneralPurpose(true);
 
-                        form->skinImg[MainForm::normal] = painter.getSkinImage();
-                        form->displayType->setRect(painter.getCenterRect());
+                        form->skinImg[LayoutForm::normal] = painter.getSkinImage();
+                        form->getDpyType()->setRect(painter.getCenteralRect());
                     }
 
                     list.append(form);
@@ -356,7 +356,7 @@ int XmlLayoutParser::parseFactorList(
     return map.count();
 }
 
-int XmlLayoutParser::parseShortcut(
+int XmlLayoutParser::parseShortcuts(
     QXmlStreamReader &xml, QMap<QString, QKeySequence> &map)
 {
     QString key = xml.attributes().value(PROP_ATTR_KEYWORD).toString();
@@ -378,10 +378,10 @@ AdvancedMenuItem *XmlLayoutParser::parseAdvancedMenuItem(QXmlStreamReader &xml)
     {
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == SHORTCUT_KEYWORD) {
-                parseShortcut(xml, item->getShortcutMap());
+                parseShortcuts(xml, item->getShortcutMap());
             } else if (xml.name() == MENULIST_KEYWORD) {
                 int cnt = parseMenuList(xml, item->getMenuList());
-                qDebug("- advanced menuList : %d", cnt);
+                qDebug("- advanced menuList: %d", cnt);
             }
         }
 
@@ -404,11 +404,11 @@ ScaleMenuItem *XmlLayoutParser::parseScaleMenuItem(QXmlStreamReader &xml)
     {
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == SHORTCUT_KEYWORD) {
-                parseShortcut(xml, item->getShortcutMap());
+                parseShortcuts(xml, item->getShortcutMap());
             } else if (xml.name() == FACTORLIST_KEYWORD) {
                 int defaultFactor = 0;
                 int cnt = parseFactorList(xml, item->getFactorMap(), &defaultFactor);
-                qDebug("- scale factorList : %d", cnt);
+                qDebug("- scale factorList: %d", cnt);
 
                 item->setDefaultScaleFactor(defaultFactor);
             }
@@ -437,7 +437,7 @@ MenuItem *XmlLayoutParser::parseGeneralMenuItem(
     {
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == SHORTCUT_KEYWORD) {
-                parseShortcut(xml, item->getShortcutMap());
+                parseShortcuts(xml, item->getShortcutMap());
             }
         }
 
@@ -459,74 +459,38 @@ int XmlLayoutParser::parseMenuList(
         if (token == QXmlStreamReader::StartElement) {
             if (xml.name() == SEPARATOR_MENU_KEYWORD) {
                 item = new MenuItem(MenuItemType::separator, NULL);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == ADVANCED_MENU_KEYWORD) {
                 item = (MenuItem *)parseAdvancedMenuItem(xml);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == INFO_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::infoItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == ONTOP_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::onTopItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
+            } else if (xml.name() == MOVE_MENU_KEYWORD) {
+                item = parseGeneralMenuItem(xml, MenuItemType::moveItem);
             } else if (xml.name() == SWITCH_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::switchItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == SCALE_MENU_KEYWORD) {
                 item = (MenuItem *)parseScaleMenuItem(xml);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == CONTROLLER_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::controllerItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == HOSTKBD_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::hostKeyboardItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == SHELL_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::shellItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == ECP_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::controlPanelItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == SCREENSHOT_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::screenShotItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == ABOUT_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::aboutItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == FORCECLOSE_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::forceCloseItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
             } else if (xml.name() == CLOSE_MENU_KEYWORD) {
                 item = parseGeneralMenuItem(xml, MenuItemType::closeItem);
-                if (item != NULL) {
-                    list.append(item);
-                }
+            }
+
+            if (item != NULL) {
+                list.append(item);
             }
         }
 
@@ -558,10 +522,10 @@ QString XmlLayoutParser::parseEmulatorUI(QXmlStreamReader &xml)
                 layoutVersion = xml.readElementText();
                 continue;
             } else if (xml.name() == FORMLIST_KEYWORD) {
-                int cnt = parseMainFormList(xml, uiInfo->mainFormList);
+                int cnt = parseMainFormList(xml, uiInfo->getMainFormList());
                 qDebug() << FORMLIST_KEYWORD << ":" << cnt;
             } else if (xml.name() == MENULIST_KEYWORD) {
-                int cnt = parseMenuList(xml, uiInfo->menuList);
+                int cnt = parseMenuList(xml, uiInfo->getMenuList());
                 qDebug() << MENULIST_KEYWORD << ":" << cnt;
             }
         }
@@ -591,7 +555,7 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
                 QString normalImageFileName = xml.readElementText();
                 qDebug() << "-" << NORMAL_IMG_KEYWORD << ":" <<  normalImageFileName;
 
-                if (form->conImg[ControllerForm::normal].load(
+                if (form->skinImg[LayoutForm::normal].load(
                     xmlPath + QDir::separator() + normalImageFileName) == false) {
                     qWarning() << "failed to load normal image";
                 }
@@ -600,19 +564,19 @@ ControllerForm *XmlLayoutParser::parseControllerForm(QXmlStreamReader &xml)
                 QString pressedImageFileName = xml.readElementText();
                 qDebug() << "-" << PRESSED_IMG_KEYWORD << ":" << pressedImageFileName;
 
-                if (form->conImg[ControllerForm::pressed].load(
+                if (form->skinImg[LayoutForm::pressed].load(
                     xmlPath + QDir::separator() + pressedImageFileName) == false) {
                     qWarning() << "failed to load pressed image";
                 }
             } else if (xml.name() == KEYLIST_KEYWORD) {
                 /* HW keys */
-                int cnt = parseKeyList(xml, form->keyList);
+                int cnt = parseKeyList(xml, form->getKeyList());
                 qDebug() << "-" << KEYLIST_KEYWORD << ":" << cnt;
             } else if (xml.name() == HOVER_KEYWORD) {
                 /* hover */
                 form->setHoverType(parseHover(xml));
             } else {
-                qWarning() << "undefined element :" << xml.name();
+                qWarning() << "undefined element:" << xml.name();
             }
         }
 
@@ -650,10 +614,10 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                 form = parseControllerForm(xml);
                 if (form != NULL) {
                     /* image validation */
-                    if (form->conImg[ControllerForm::normal].size() == QSize(0, 0)) {
+                    if (form->skinImg[LayoutForm::normal].size() == QSize(0, 0)) {
                         qDebug("- general purpose con form");
 
-                        int keyCount = form->keyList.count();
+                        int keyCount = form->getKeyList().count();
 
                         int width = GPC_KEYBUTTON_WIDTH;
                         int height = GPC_HEAD_SPACING;
@@ -674,11 +638,11 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
                             uiInfo->getVMColor());
                         form->setGeneralPurpose(true);
 
-                        form->conImg[ControllerForm::normal] = painter.getSkinImage();
-                        form->centerRect = painter.getCenterRect();
+                        form->skinImg[LayoutForm::normal] = painter.getSkinImage();
+                        form->setCenteralRect(painter.getCenteralRect());
                     }
 
-                    uiInfo->conFormList.append(form);
+                    uiInfo->getConFormList().append(form);
                 }
             }
         }

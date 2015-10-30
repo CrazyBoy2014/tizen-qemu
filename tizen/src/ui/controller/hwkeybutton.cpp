@@ -60,7 +60,7 @@ HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
 
 void HWKeyButton::mousePressEvent(QMouseEvent *event)
 {
-    const int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
+    const int keycode = hwKey->getKeycode();
 
     qDebug() << hwKey->getName() << "key button pressed:" << keycode;
     do_hw_key_event(KEY_PRESSED, keycode);
@@ -70,7 +70,7 @@ void HWKeyButton::mousePressEvent(QMouseEvent *event)
 
 void HWKeyButton::mouseReleaseEvent(QMouseEvent *event)
 {
-    const int keycode = hwKey->getKeycodeType()->getShortPressKeycode();
+    const int keycode = hwKey->getKeycode();
 
     qDebug() << hwKey->getName() << "key button released:" << keycode;
     do_hw_key_event(KEY_RELEASED, keycode);

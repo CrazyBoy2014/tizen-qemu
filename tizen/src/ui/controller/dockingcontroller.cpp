@@ -43,8 +43,13 @@ DockingController::DockingController(ControllerForm *conForm,
     QGraphicsScene *conScene = new QGraphicsScene(this);
     conScene->setBackgroundBrush(Qt::black);
 
-    conView = new DockingConView(conForm, conScene, this);
+    conView = new DockingConView(this, conForm, conScene);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+}
+
+ControllerForm *DockingController::getConForm()
+{
+    return conForm;
 }
 
 DockingConView *DockingController::getConView()
@@ -59,8 +64,8 @@ int DockingController::getDockPos()
 
 void DockingController::updateGeometry()
 {
-    const QSize mainSize = win->uiInfo->getMainSize();
-    const QSize conSize = win->uiInfo->getConSize();
+    const QSize mainSize = win->getUiInfo()->getMainSize();
+    const QSize conSize = win->getUiInfo()->getConSize();
 
     int vShift = 0;
 
@@ -95,7 +100,7 @@ void DockingController::closeEvent(QCloseEvent *event) {
         menu->setChecked(false);
     }
 
-    win->getUIState()->conState.dockingCon = NULL;
+    win->getUiState()->getConState()->setDockingCon(NULL);
 
     deleteLater();
     event->accept();

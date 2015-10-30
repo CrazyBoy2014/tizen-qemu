@@ -1,6 +1,6 @@
 #!/bin/bash -x
 
-TIZEN_KVM_SCRIPT="/etc/init.d/tizen-kvm-multi"
+TIZEN_KVM_SCRIPT=/etc/init.d/tizen-kvm-multi
 if [ -f ${TIZEN_KVM_SCRIPT} ]
 then
 	echo "tizen-kvm-multi does exist. tizen-kvm does not need to be installed."
@@ -9,13 +9,13 @@ fi
 
 TIZEN_SDK_INSTALL_PATH=`echo ${INSTALLED_PATH}`
 TIZEN_PLATFORM_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-3.0/common/emulator/etc
-if [ -z ${TIZEN_SDK_INSTALL_PATH} ]
+if [ -z "${TIZEN_SDK_INSTALL_PATH}" ]
 then
 #   echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
    exit 2;
 fi
 
-PLATFORM_VERSION="tizen-3.0"
+PLATFORM_VERSION=tizen-3.0
 
 LSB_RELEASE=`which lsb_release`
 if [ "${LSB_RELEASE}" = "" ]; then
@@ -39,10 +39,10 @@ echo "#!/bin/bash -x" >> ${TMP_FILE}
 echo "TIZEN_SDK_INSTALL_PATH=$TIZEN_SDK_INSTALL_PATH" >> ${TMP_FILE}
 echo "OS_NAME=$OS_NAME" >> ${TMP_FILE}
 echo "USER=$USER" >> ${TMP_FILE}
-echo "cp ${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/tizen-kvm /etc/init.d/" >> ${TMP_FILE}
-echo "cp ${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/45-tizen-kvm.rules /lib/udev/rules.d/" >> ${TMP_FILE}
+echo "cp \"${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/tizen-kvm\" /etc/init.d/" >> ${TMP_FILE}
+echo "cp \"${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/45-tizen-kvm.rules\" /lib/udev/rules.d/" >> ${TMP_FILE}
 echo "/etc/init.d/tizen-kvm start" >> ${TMP_FILE}
-echo "cp -pR ${TIZEN_PLATFORM_ETC_PATH}/emulator-ifup.sh /etc" >> $TMP_FILE
+echo "cp -pR \"${TIZEN_PLATFORM_ETC_PATH}/emulator-ifup.sh\" /etc" >> $TMP_FILE
 cat << 'EOF' >> $TMP_FILE
 if [ "ubuntu" = "${OS_NAME}" ] ; then
 	update-rc.d tizen-kvm defaults
@@ -108,7 +108,7 @@ if [ "${TSUDO}" != "" ] # since installer v2.27
 then
 	TSUDO_MSG="Enter your password to install Tizen Emulator"
 	TMP_PATH="`pwd`/${TMP_FILE}"
-	${TSUDO} -m "${TSUDO_MSG}" bash -x ${TMP_PATH}
+	${TSUDO} -m "${TSUDO_MSG}" bash -x "${TMP_PATH}"
 else
 	GKSUDO=`which gksudo`
 	if [ "${GKSUDO}" = "" ]

@@ -37,8 +37,8 @@ extern "C" {
 #include "emul_state.h"
 }
 
-SkinBezelItem::SkinBezelItem(QImage bezelImg, QGraphicsItem *parent) :
-    QGraphicsPixmapItem(QPixmap::fromImage(bezelImg), parent)
+SkinBezelItem::SkinBezelItem(QGraphicsItem *parent, QPixmap bezelImg) :
+    QGraphicsPixmapItem(bezelImg, parent)
 {
     hwKeyHandling = false;
 }
