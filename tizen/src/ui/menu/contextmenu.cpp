@@ -216,6 +216,9 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     QString menuName = item->getName();
     actionTopMost = menu->addAction(
         menuName.isEmpty() ? MENU_ONTOP_ITEM_TEXT : menuName);
+#ifdef CONFIG_DARWIN
+    actionTopMost->setIcon(QIcon(QPixmap(":/icons/alwaysontop.png")));
+#endif
     actionTopMost->setCheckable(true);
     connect(actionTopMost, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
 
@@ -238,6 +241,7 @@ void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
     QString menuName = item->getName();
     actionMove = menu->addAction(
         menuName.isEmpty() ? MENU_MOVE_ITEM_TEXT : menuName);
+    actionMove->setIcon(QIcon(QPixmap(":/icons/move.png")));
     connect(actionMove, SIGNAL(triggered()), this, SLOT(slotMove()));
 
     /* shortcut */

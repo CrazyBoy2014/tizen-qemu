@@ -49,5 +49,7 @@
         <file>icons/save_screenshot_dialog.png</file>
         <file>icons/copy_screenshot_dialog.png</file>
         <file>icons/refresh_screenshot_dialog.png</file>
+        <file>icons/alwaysontop.png</file>
+        <file>icons/move.png</file>
     </qresource>
 </RCC>
