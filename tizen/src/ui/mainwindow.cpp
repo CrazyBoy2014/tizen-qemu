@@ -396,6 +396,9 @@ void MainWindow::setMask(const QRegion &region)
 {
     if (region.isEmpty() == false) {
         QWidget::setMask(region);
+    } else if (mask().isEmpty() == false) {
+        qDebug("removes any mask set");
+        clearMask();
     }
 }
 
