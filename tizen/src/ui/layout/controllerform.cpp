@@ -34,7 +34,7 @@ ControllerForm::ControllerForm(const QString &name) : LayoutForm(name)
     /* do nothing */
 }
 
-void ControllerForm::setCenteralRect(QRect rect)
+void ControllerForm::setCenteralRect(const QRect &rect)
 {
     centeralRect = rect;
 }
