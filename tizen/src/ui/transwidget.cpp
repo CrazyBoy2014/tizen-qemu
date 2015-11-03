@@ -99,10 +99,6 @@ TransWidget::~TransWidget()
 {
     qDebug("destroy transparent widget");
     removeEventFilter(this);
-    MainWindow *parent = qobject_cast<MainWindow*>(this->parent());
-    if (parent == NULL) {
-        qWarning() << "parent object(MainWindow) is null.";
-    } else {
-        parent->setTransWidget(NULL);
-    }
+    MainWindow *parent = (MainWindow *)(this->parent());
+    parent->setTransWidget(NULL);
 }
