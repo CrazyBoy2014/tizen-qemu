@@ -57,6 +57,7 @@ struct yagl_process_state
 
 #ifdef CONFIG_KVM
     target_ulong cr[5];
+    uint32_t hflags;
 #endif
 };
 

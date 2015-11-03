@@ -48,8 +48,13 @@ struct yagl_process_state
     QLIST_INIT(&ps->threads);
 
 #ifdef CONFIG_KVM
-    cpu_synchronize_state(current_cpu);
-    memcpy(&ps->cr[0], &((CPUX86State*)current_cpu->env_ptr)->cr[0], sizeof(ps->cr));
+    if (kvm_enabled()) {
+        cpu_synchronize_state(current_cpu);
+        memcpy(&ps->cr[0],
+               &((CPUX86State *)current_cpu->env_ptr)->cr[0],
+               sizeof(ps->cr));
+        ps->hflags = ((CPUX86State *)current_cpu->env_ptr)->hflags;
+    }
 #endif
 
     return ps;
