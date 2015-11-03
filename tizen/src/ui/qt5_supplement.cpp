@@ -113,6 +113,7 @@ void qt5_gui_init(void)
     uiInfo->setResolution(QSize(
         get_display_resolution_width(), get_display_resolution_height()));
     uiInfo->setBasePort(get_emul_vm_base_port());
+    qDebug() << "VM base port:" <<  uiInfo->getBasePort();
 
     uiInfo->setVmDataPath(QDir(
         QString::fromLocal8Bit(get_vm_data_path())).canonicalPath());
