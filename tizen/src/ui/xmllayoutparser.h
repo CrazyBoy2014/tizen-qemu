@@ -51,10 +51,10 @@ public:
 
 private:
     QColor parseColor(QXmlStreamReader &xml);
-    HoverType *parseHover(QXmlStreamReader &xml);
+    HoverType parseHover(QXmlStreamReader &xml);
     QRect parseRegion(QXmlStreamReader &xml);
     DisplayType *parseDisplay(QXmlStreamReader &xml);
-    KeycodeType *parseKeycode(QXmlStreamReader &xml);
+    KeycodeType parseKeycode(QXmlStreamReader &xml);
     HardwareKey *parseKey(QXmlStreamReader &xml);
     int parseKeyList(QXmlStreamReader &xml, QList<HardwareKey *> &list);
     MainForm *parseMainForm(QXmlStreamReader &xml);

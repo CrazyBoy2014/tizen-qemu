@@ -48,8 +48,8 @@ public:
     bool isGeneralPurpose();
 
     QList<HardwareKey *> &getKeyList();
-    void setHoverType(HoverType *hover);
-    HoverType *getHoverType();
+    void setHoverType(const HoverType &hover);
+    HoverType &getHoverType();
 
     QImage skinImg[2];
     enum SkinImgType {
@@ -62,7 +62,7 @@ private:
     bool generalPurpose;
 
     QList<HardwareKey *> keyList;
-    HoverType *hoverType;
+    HoverType hoverType;
 };
 
 #endif // LAYOUTFORM_H

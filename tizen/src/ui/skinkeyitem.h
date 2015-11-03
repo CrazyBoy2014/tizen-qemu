@@ -46,7 +46,7 @@ class SkinKeyItem : public QObject, public QGraphicsRectItem
 
 public:
     SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
-        QImage pressedImg, bool reMasking, HoverType *hover);
+        QImage pressedImg, bool reMasking, HoverType &hover);
     ~SkinKeyItem();
 
 protected:

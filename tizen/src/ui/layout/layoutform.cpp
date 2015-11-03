@@ -35,7 +35,6 @@ LayoutForm::LayoutForm(const QString &name)
 {
     this->name = name;
     this->generalPurpose = false;
-    this->hoverType = NULL;
 }
 
 QString LayoutForm::getName()
@@ -58,12 +57,12 @@ QList<HardwareKey *> &LayoutForm::getKeyList()
     return keyList;
 }
 
-void LayoutForm::setHoverType(HoverType *hover)
+void LayoutForm::setHoverType(const HoverType &hover)
 {
     hoverType = hover;
 }
 
-HoverType *LayoutForm::getHoverType()
+HoverType &LayoutForm::getHoverType()
 {
     return hoverType;
 }
@@ -74,8 +73,4 @@ LayoutForm::~LayoutForm()
         delete keyList.at(i);
     }
     keyList.clear();
-
-    if (hoverType != NULL) {
-        delete hoverType;
-    }
 }
