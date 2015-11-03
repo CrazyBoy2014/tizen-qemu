@@ -38,7 +38,7 @@ extern "C" {
 }
 
 SkinKeyItem::SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
-    QImage pressedImg, bool reMasking, HoverType *hover) :
+    QImage pressedImg, bool reMasking, HoverType &hover) :
     QGraphicsRectItem(hwKey->getRect(), parent)
 {
     this->viewer = (SkinView *)scene()->views().at(0);
@@ -46,14 +46,9 @@ SkinKeyItem::SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
     this->hwKey = hwKey;
     this->pressedImg = pressedImg;
     this->reMasking = reMasking;
+    this->hoverColor = hover.getColor();
+
     this->isPressed = false;
-
-    if (hover != NULL) {
-        hoverColor = hover->getColor();
-    } else {
-        hoverColor = QColor(Qt::white);
-    }
-
     hoverPen.setColor(Qt::transparent);
 
     longPressTimer = new QTimer();
@@ -135,7 +130,7 @@ void SkinKeyItem::longPressHook()
     /* long press detected */
 
     if (hwKey->hasLongPressKeycode() == true) {
-        const int keycode = hwKey->getKeycodeType()->getLongPressKeycode();
+        const int keycode = hwKey->getKeycodeType().getLongPressKeycode();
         qDebug() << hwKey->getName() << "key long pressed:" << keycode;
         do_hw_key_event(KEY_PRESSED, keycode);
         qDebug() << hwKey->getName() << "key released:" << keycode;

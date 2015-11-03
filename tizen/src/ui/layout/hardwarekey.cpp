@@ -29,7 +29,7 @@
 
 #include "hardwarekey.h"
 
-HardwareKey::HardwareKey(QString name, KeycodeType *keycodeType,
+HardwareKey::HardwareKey(QString name, const KeycodeType &keycodeType,
     QRect region, QString tooltip, QKeySequence keySequence)
 {
     this->name = name;
@@ -37,10 +37,6 @@ HardwareKey::HardwareKey(QString name, KeycodeType *keycodeType,
     this->region = region;
     this->tooltip = tooltip;
     this->keySequence = keySequence;
-
-    if (keycodeType == NULL) {
-        this->keycodeType = new KeycodeType(-1, -1);
-    }
 }
 
 QString HardwareKey::getName()
@@ -48,19 +44,19 @@ QString HardwareKey::getName()
     return name;
 }
 
-KeycodeType *HardwareKey::getKeycodeType()
+KeycodeType &HardwareKey::getKeycodeType()
 {
     return keycodeType;
 }
 
 int HardwareKey::getKeycode()
 {
-    return getKeycodeType()->getShortPressKeycode();
+    return keycodeType.getShortPressKeycode();
 }
 
 bool HardwareKey::hasLongPressKeycode()
 {
-    return (keycodeType->getLongPressKeycode() > 0);
+    return (keycodeType.getLongPressKeycode() > 0);
 }
 
 QRect &HardwareKey::getRect()
@@ -80,7 +76,5 @@ QKeySequence HardwareKey::getKeySequence()
 
 HardwareKey::~HardwareKey()
 {
-    if (keycodeType != NULL) {
-        delete keycodeType;
-    }
+    /* do nothing */
 }

@@ -65,7 +65,7 @@ QColor XmlLayoutParser::parseColor(QXmlStreamReader &xml)
     return QColor(red, green, blue, 255);
 }
 
-HoverType *XmlLayoutParser::parseHover(QXmlStreamReader &xml)
+HoverType XmlLayoutParser::parseHover(QXmlStreamReader &xml)
 {
     QColor color(255, 255, 255);
 
@@ -87,7 +87,7 @@ HoverType *XmlLayoutParser::parseHover(QXmlStreamReader &xml)
         token = xml.readNext();
     }
 
-    return new HoverType(color);
+    return HoverType(color);
 }
 
 QRect XmlLayoutParser::parseRegion(QXmlStreamReader &xml)
@@ -161,7 +161,7 @@ DisplayType *XmlLayoutParser::parseDisplay(QXmlStreamReader &xml)
     return new DisplayType(displayRect, angle, maskImage);
 }
 
-KeycodeType *XmlLayoutParser::parseKeycode(QXmlStreamReader &xml)
+KeycodeType XmlLayoutParser::parseKeycode(QXmlStreamReader &xml)
 {
     int longPress = -1, shortPress = 0;
 
@@ -170,13 +170,13 @@ KeycodeType *XmlLayoutParser::parseKeycode(QXmlStreamReader &xml)
 
     shortPress = xml.readElementText().toInt();
 
-    return new KeycodeType(shortPress, longPress);
+    return KeycodeType(shortPress, longPress);
 }
 
 HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml)
 {
     QRect keyRegion;
-    KeycodeType *keycodeType = NULL;
+    KeycodeType keycodeType;
     QString keyTooptip;
     QKeySequence keySequence;
 

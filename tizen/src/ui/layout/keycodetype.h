@@ -35,6 +35,7 @@
 class KeycodeType
 {
 public:
+    KeycodeType();
     KeycodeType(int shortPress);
     KeycodeType(int shortPress, int longPress);
     ~KeycodeType();
