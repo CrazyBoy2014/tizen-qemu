@@ -29,7 +29,7 @@
 
 #include "hovertype.h"
 
-HoverType::HoverType(QColor color)
+HoverType::HoverType(const QColor &color)
 {
     this->color = color;
     this->fill = false;

@@ -483,7 +483,7 @@ void loadMainFormFromXML(QString xmlPath, UiInformation *uiInfo/* out */)
     QFileInfo fileInfo(xmlPath);
     XmlLayoutParser parser(fileInfo.absolutePath(), uiInfo);
     QString version = parser.parseEmulatorUI(xml);
-    qDebug() << "layout version:" << version;
+    qDebug() << "* main layout version:" << version;
 
     const bool hasError = xml.hasError();
     xml.clear();
@@ -514,7 +514,7 @@ void loadConFormFromXML(QFile *file, UiInformation *uiInfo/* out */)
     QFileInfo fileInfo(*file);
     XmlLayoutParser parser(fileInfo.absolutePath(), uiInfo);
     QString version = parser.parseControllerUI(xml);
-    qDebug() << "layout version:" << version;
+    qDebug() << "* con layout version:" << version;
 
     const bool hasError = xml.hasError();
     xml.clear();

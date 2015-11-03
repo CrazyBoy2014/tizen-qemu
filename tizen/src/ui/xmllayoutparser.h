@@ -44,7 +44,7 @@
 class XmlLayoutParser
 {
 public:
-    XmlLayoutParser(QString path, UiInformation *uiInfo /* out */);
+    XmlLayoutParser(const QString &path, UiInformation *uiInfo /* out */);
 
     QString parseEmulatorUI(QXmlStreamReader &xml);
     QString parseControllerUI(QXmlStreamReader &xml);
@@ -68,6 +68,7 @@ private:
     int parseMenuList(QXmlStreamReader &xml, QList<MenuItem *> &list);
 
     ControllerForm *parseControllerForm(QXmlStreamReader &xml);
+    void makeGeneralCon(ControllerForm *form);
 
     QString xmlPath;
     UiInformation *uiInfo;
