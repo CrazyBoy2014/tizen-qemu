@@ -62,6 +62,9 @@
             <shortcut>Ctrl+F6</shortcut>
         </controlPanelItem>
         <separator/>
+        <rebootItem name="Reboot">
+            <shortcut>Ctrl+Shift+F4</shortcut>
+        </rebootItem>
         <closeItem name="Close">
             <shortcut>Ctrl+F4</shortcut>
         </closeItem>
