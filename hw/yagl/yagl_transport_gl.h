@@ -78,4 +78,9 @@ static __inline GLuint yagl_transport_get_out_GLuint(struct yagl_transport *t)
     return yagl_transport_get_out_uint32_t(t);
 }
 
+static __inline GLintptr yagl_transport_get_out_GLintptr(struct yagl_transport *t)
+{
+    return yagl_transport_get_out_uintptr_t(t);
+}
+
 #endif

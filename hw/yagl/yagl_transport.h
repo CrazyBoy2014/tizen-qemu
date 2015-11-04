@@ -153,6 +153,13 @@ static __inline uint32_t yagl_transport_get_out_uint32_t(struct yagl_transport *
     return tmp;
 }
 
+static __inline uintptr_t yagl_transport_get_out_uintptr_t(struct yagl_transport *t)
+{
+    uintptr_t tmp = *(uintptr_t*)t->ptr;
+    t->ptr += 8;
+    return tmp;
+}
+
 static __inline float yagl_transport_get_out_float(struct yagl_transport *t)
 {
     float tmp = *(float*)t->ptr;
@@ -163,7 +170,7 @@ static __inline float yagl_transport_get_out_float(struct yagl_transport *t)
 static __inline void yagl_transport_get_in_arg(struct yagl_transport *t,
                                                void **value)
 {
-    target_ulong va = (target_ulong)yagl_transport_get_out_uint32_t(t);
+    target_ulong va = (target_ulong)yagl_transport_get_out_uintptr_t(t);
 
     if (va) {
         uint32_t offset = t->ptr - t->batch_data;
@@ -187,7 +194,7 @@ static __inline yagl_winsys_id yagl_transport_get_out_yagl_winsys_id(struct yagl
 
 static __inline target_ulong yagl_transport_get_out_va(struct yagl_transport *t)
 {
-    return (target_ulong)yagl_transport_get_out_uint32_t(t);
+    return (target_ulong)yagl_transport_get_out_uintptr_t(t);
 }
 
 #endif

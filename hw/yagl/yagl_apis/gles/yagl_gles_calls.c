@@ -110,15 +110,15 @@ static void yagl_func_glReadPixelsOffset(struct yagl_transport *t)
     GLsizei height;
     GLenum format;
     GLenum type;
-    GLsizei pixels;
+    uintptr_t pixels;
     x = yagl_transport_get_out_GLint(t);
     y = yagl_transport_get_out_GLint(t);
     width = yagl_transport_get_out_GLsizei(t);
     height = yagl_transport_get_out_GLsizei(t);
     format = yagl_transport_get_out_GLenum(t);
     type = yagl_transport_get_out_GLenum(t);
-    pixels = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT7(glReadPixelsOffset, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, GLsizei, x, y, width, height, format, type, pixels);
+    pixels = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT7(glReadPixelsOffset, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, uintptr_t, x, y, width, height, format, type, pixels);
     (void)yagl_host_glReadPixelsOffset(x, y, width, height, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -269,14 +269,14 @@ static void yagl_func_glVertexAttribPointerOffset(struct yagl_transport *t)
     GLenum type;
     GLboolean normalized;
     GLsizei stride;
-    GLsizei offset;
+    uintptr_t offset;
     indx = yagl_transport_get_out_GLuint(t);
     size = yagl_transport_get_out_GLint(t);
     type = yagl_transport_get_out_GLenum(t);
     normalized = yagl_transport_get_out_GLboolean(t);
     stride = yagl_transport_get_out_GLsizei(t);
-    offset = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT6(glVertexAttribPointerOffset, GLuint, GLint, GLenum, GLboolean, GLsizei, GLsizei, indx, size, type, normalized, stride, offset);
+    offset = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT6(glVertexAttribPointerOffset, GLuint, GLint, GLenum, GLboolean, GLsizei, uintptr_t, indx, size, type, normalized, stride, offset);
     (void)yagl_host_glVertexAttribPointerOffset(indx, size, type, normalized, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -310,12 +310,12 @@ static void yagl_func_glVertexPointerOffset(struct yagl_transport *t)
     GLint size;
     GLenum type;
     GLsizei stride;
-    GLsizei offset;
+    uintptr_t offset;
     size = yagl_transport_get_out_GLint(t);
     type = yagl_transport_get_out_GLenum(t);
     stride = yagl_transport_get_out_GLsizei(t);
-    offset = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT4(glVertexPointerOffset, GLint, GLenum, GLsizei, GLsizei, size, type, stride, offset);
+    offset = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT4(glVertexPointerOffset, GLint, GLenum, GLsizei, uintptr_t, size, type, stride, offset);
     (void)yagl_host_glVertexPointerOffset(size, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -346,11 +346,11 @@ static void yagl_func_glNormalPointerOffset(struct yagl_transport *t)
 {
     GLenum type;
     GLsizei stride;
-    GLsizei offset;
+    uintptr_t offset;
     type = yagl_transport_get_out_GLenum(t);
     stride = yagl_transport_get_out_GLsizei(t);
-    offset = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT3(glNormalPointerOffset, GLenum, GLsizei, GLsizei, type, stride, offset);
+    offset = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT3(glNormalPointerOffset, GLenum, GLsizei, uintptr_t, type, stride, offset);
     (void)yagl_host_glNormalPointerOffset(type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -384,12 +384,12 @@ static void yagl_func_glColorPointerOffset(struct yagl_transport *t)
     GLint size;
     GLenum type;
     GLsizei stride;
-    GLsizei offset;
+    uintptr_t offset;
     size = yagl_transport_get_out_GLint(t);
     type = yagl_transport_get_out_GLenum(t);
     stride = yagl_transport_get_out_GLsizei(t);
-    offset = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT4(glColorPointerOffset, GLint, GLenum, GLsizei, GLsizei, size, type, stride, offset);
+    offset = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT4(glColorPointerOffset, GLint, GLenum, GLsizei, uintptr_t, size, type, stride, offset);
     (void)yagl_host_glColorPointerOffset(size, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -425,12 +425,12 @@ static void yagl_func_glTexCoordPointerOffset(struct yagl_transport *t)
     GLint size;
     GLenum type;
     GLsizei stride;
-    GLsizei offset;
+    uintptr_t offset;
     size = yagl_transport_get_out_GLint(t);
     type = yagl_transport_get_out_GLenum(t);
     stride = yagl_transport_get_out_GLsizei(t);
-    offset = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT4(glTexCoordPointerOffset, GLint, GLenum, GLsizei, GLsizei, size, type, stride, offset);
+    offset = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT4(glTexCoordPointerOffset, GLint, GLenum, GLsizei, uintptr_t, size, type, stride, offset);
     (void)yagl_host_glTexCoordPointerOffset(size, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -505,13 +505,13 @@ static void yagl_func_glVertexAttribIPointerOffset(struct yagl_transport *t)
     GLint size;
     GLenum type;
     GLsizei stride;
-    GLsizei offset;
+    uintptr_t offset;
     index = yagl_transport_get_out_GLuint(t);
     size = yagl_transport_get_out_GLint(t);
     type = yagl_transport_get_out_GLenum(t);
     stride = yagl_transport_get_out_GLsizei(t);
-    offset = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT5(glVertexAttribIPointerOffset, GLuint, GLint, GLenum, GLsizei, GLsizei, index, size, type, stride, offset);
+    offset = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT5(glVertexAttribIPointerOffset, GLuint, GLint, GLenum, GLsizei, uintptr_t, index, size, type, stride, offset);
     (void)yagl_host_glVertexAttribIPointerOffset(index, size, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -640,15 +640,15 @@ static void yagl_func_glCopyBufferSubData(struct yagl_transport *t)
 {
     GLenum readTarget;
     GLenum writeTarget;
-    GLint readOffset;
-    GLint writeOffset;
+    GLintptr readOffset;
+    GLintptr writeOffset;
     GLsizei size;
     readTarget = yagl_transport_get_out_GLenum(t);
     writeTarget = yagl_transport_get_out_GLenum(t);
-    readOffset = yagl_transport_get_out_GLint(t);
-    writeOffset = yagl_transport_get_out_GLint(t);
+    readOffset = yagl_transport_get_out_GLintptr(t);
+    writeOffset = yagl_transport_get_out_GLintptr(t);
     size = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT5(glCopyBufferSubData, GLenum, GLenum, GLint, GLint, GLsizei, readTarget, writeTarget, readOffset, writeOffset, size);
+    YAGL_LOG_FUNC_ENTER_SPLIT5(glCopyBufferSubData, GLenum, GLenum, GLintptr, GLintptr, GLsizei, readTarget, writeTarget, readOffset, writeOffset, size);
     (void)yagl_host_glCopyBufferSubData(readTarget, writeTarget, readOffset, writeOffset, size);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -818,7 +818,7 @@ static void yagl_func_glTexImage2DOffset(struct yagl_transport *t)
     GLint border;
     GLenum format;
     GLenum type;
-    GLsizei pixels;
+    uintptr_t pixels;
     target = yagl_transport_get_out_GLenum(t);
     level = yagl_transport_get_out_GLint(t);
     internalformat = yagl_transport_get_out_GLint(t);
@@ -827,8 +827,8 @@ static void yagl_func_glTexImage2DOffset(struct yagl_transport *t)
     border = yagl_transport_get_out_GLint(t);
     format = yagl_transport_get_out_GLenum(t);
     type = yagl_transport_get_out_GLenum(t);
-    pixels = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT9(glTexImage2DOffset, GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, GLsizei, target, level, internalformat, width, height, border, format, type, pixels);
+    pixels = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT9(glTexImage2DOffset, GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, uintptr_t, target, level, internalformat, width, height, border, format, type, pixels);
     (void)yagl_host_glTexImage2DOffset(target, level, internalformat, width, height, border, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -941,7 +941,7 @@ static void yagl_func_glTexSubImage2DOffset(struct yagl_transport *t)
     GLsizei height;
     GLenum format;
     GLenum type;
-    GLsizei pixels;
+    uintptr_t pixels;
     target = yagl_transport_get_out_GLenum(t);
     level = yagl_transport_get_out_GLint(t);
     xoffset = yagl_transport_get_out_GLint(t);
@@ -950,8 +950,8 @@ static void yagl_func_glTexSubImage2DOffset(struct yagl_transport *t)
     height = yagl_transport_get_out_GLsizei(t);
     format = yagl_transport_get_out_GLenum(t);
     type = yagl_transport_get_out_GLenum(t);
-    pixels = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT9(glTexSubImage2DOffset, GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, GLsizei, target, level, xoffset, yoffset, width, height, format, type, pixels);
+    pixels = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT9(glTexSubImage2DOffset, GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, uintptr_t, target, level, xoffset, yoffset, width, height, format, type, pixels);
     (void)yagl_host_glTexSubImage2DOffset(target, level, xoffset, yoffset, width, height, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -1137,7 +1137,7 @@ static void yagl_func_glTexImage3DOffset(struct yagl_transport *t)
     GLint border;
     GLenum format;
     GLenum type;
-    GLsizei pixels;
+    uintptr_t pixels;
     target = yagl_transport_get_out_GLenum(t);
     level = yagl_transport_get_out_GLint(t);
     internalformat = yagl_transport_get_out_GLint(t);
@@ -1147,8 +1147,8 @@ static void yagl_func_glTexImage3DOffset(struct yagl_transport *t)
     border = yagl_transport_get_out_GLint(t);
     format = yagl_transport_get_out_GLenum(t);
     type = yagl_transport_get_out_GLenum(t);
-    pixels = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT10(glTexImage3DOffset, GLenum, GLint, GLint, GLsizei, GLsizei, GLsizei, GLint, GLenum, GLenum, GLsizei, target, level, internalformat, width, height, depth, border, format, type, pixels);
+    pixels = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT10(glTexImage3DOffset, GLenum, GLint, GLint, GLsizei, GLsizei, GLsizei, GLint, GLenum, GLenum, uintptr_t, target, level, internalformat, width, height, depth, border, format, type, pixels);
     (void)yagl_host_glTexImage3DOffset(target, level, internalformat, width, height, depth, border, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -1201,7 +1201,7 @@ static void yagl_func_glTexSubImage3DOffset(struct yagl_transport *t)
     GLsizei depth;
     GLenum format;
     GLenum type;
-    GLsizei pixels;
+    uintptr_t pixels;
     target = yagl_transport_get_out_GLenum(t);
     level = yagl_transport_get_out_GLint(t);
     xoffset = yagl_transport_get_out_GLint(t);
@@ -1212,8 +1212,8 @@ static void yagl_func_glTexSubImage3DOffset(struct yagl_transport *t)
     depth = yagl_transport_get_out_GLsizei(t);
     format = yagl_transport_get_out_GLenum(t);
     type = yagl_transport_get_out_GLenum(t);
-    pixels = yagl_transport_get_out_GLsizei(t);
-    YAGL_LOG_FUNC_ENTER_SPLIT11(glTexSubImage3DOffset, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei, GLenum, GLenum, GLsizei, target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
+    pixels = yagl_transport_get_out_uintptr_t(t);
+    YAGL_LOG_FUNC_ENTER_SPLIT11(glTexSubImage3DOffset, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei, GLenum, GLenum, uintptr_t, target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
     (void)yagl_host_glTexSubImage3DOffset(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
