@@ -1,3 +1,6 @@
+* 2.4.1
+- YaGL: support 64bit guest
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2015-11-05
 * 2.2.67
 - allocate "DriveInfo" to delete the "BlockBackend" automatically
 - fix wrong condition
