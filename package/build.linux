@@ -16,7 +16,7 @@ prepare()
 
 		# we should use cross compiler from mingw-x package
 		export PATH=/opt/mingw32/bin:$PATH
-		export CROSS_PREFIX=i686-w64-mingw32-
+		export CROSS_PREFIX=i686-w64-mingw32
 
 		# correct pc's prefix since windows install script is not run
 		# on linux

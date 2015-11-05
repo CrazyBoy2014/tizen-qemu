@@ -77,7 +77,7 @@ if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
     if [ -z "$CROSS_PREFIX" ] ; then
         TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev
     else
-        TIZEN_SDK_DEV_PATH=${HOME}/${CROSS_PREFIX}tizen-sdk-dev
+        TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev/$CROSS_PREFIX
     fi
 fi
 
@@ -95,9 +95,9 @@ echo "$*"
 
 # avoid pkg-config bug on Windows
 if [ -z ${PKG_CONFIG_PATH} ] ; then
-export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
+export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig
 else
-export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig:${PKG_CONFIG_PATH}
+export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig:${PKG_CONFIG_PATH}
 fi
 
 # append common options
@@ -132,7 +132,7 @@ CONFIGURE_APPEND="
 ;;
 CROSS_MINGW*)
 CONFIGURE_APPEND="
- --cross-prefix=$CROSS_PREFIX
+ --cross-prefix=${CROSS_PREFIX}-
  --enable-werror
  --extra-ldflags=-Wl,--large-address-aware
  --extra-ldflags=-Wl,--export-all-symbols
