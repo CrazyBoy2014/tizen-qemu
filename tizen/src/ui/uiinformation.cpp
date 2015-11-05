@@ -78,7 +78,12 @@ UIState *UiInformation::getUiState()
 
 QColor UiInformation::getVMColor()
 {
-    switch(basePort % 10) {
+    if (basePort <= 0) {
+        qWarning() << "invalid base port:" << basePort;
+        return QColor(255, 0, 0);
+    }
+
+    switch((basePort / 10) % 10) {
     case 0:
         break;
     case 1:

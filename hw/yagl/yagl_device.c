@@ -88,9 +88,8 @@ static void yagl_device_operate(YaGLState *s, int user_index, hwaddr buff_pa)
     uint8_t *buff = NULL;
 
     YAGL_LOG_FUNC_ENTER(yagl_device_operate,
-                        "user_index = %d, buff_pa = 0x%X",
-                        user_index,
-                        (uint32_t)buff_pa);
+                        "user_index = %d, buff_pa = %" PRIx64,
+                        user_index, buff_pa);
 
     if (!buff_pa && !s->users[user_index].activated) {
         YAGL_LOG_CRITICAL("user %d is not activated", user_index);
@@ -101,9 +100,9 @@ static void yagl_device_operate(YaGLState *s, int user_index, hwaddr buff_pa)
         buff = cpu_physical_memory_map(buff_pa, &buff_len, false);
 
         if (!buff || (buff_len != TARGET_PAGE_SIZE)) {
-            YAGL_LOG_CRITICAL("cpu_physical_memory_map(read) failed for user %d, buff_pa = 0x%X",
+            YAGL_LOG_CRITICAL("cpu_physical_memory_map(read) failed for user %d, buff_pa = %" PRIx64,
                               user_index,
-                              (uint32_t)buff_pa);
+                              buff_pa);
             goto out;
         }
 

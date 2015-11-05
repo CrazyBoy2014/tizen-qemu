@@ -94,7 +94,7 @@ static int get_auto_proxy(void)
             p = strtok(proxy, "\";");
             if (p != NULL) {
                 fprintf(stdout, "MODE:Auto\n");
-                fprintf(stdout, "http_proxy=%s http_proxy=%s ftp_proxy=%s socks_proxy=%s", p, p, p, p);
+                fprintf(stdout, "http_proxy=%s https_proxy=%s ftp_proxy=%s socks_proxy=%s", p, p, p, p);
             }
             fclose(fp_pacfile);
         } else {

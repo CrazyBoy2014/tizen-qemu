@@ -269,7 +269,7 @@ void yagl_transport_get_out_array(struct yagl_transport *t,
                                   const void **data,
                                   int32_t *count)
 {
-    target_ulong va = (target_ulong)yagl_transport_get_out_uint32_t(t);
+    target_ulong va = (target_ulong)yagl_transport_get_out_uintptr_t(t);
     uint32_t size;
 
     *count = yagl_transport_get_out_uint32_t(t);
@@ -296,7 +296,7 @@ void yagl_transport_get_in_array(struct yagl_transport *t,
                                  int32_t *maxcount,
                                  int32_t **count)
 {
-    target_ulong va = (target_ulong)yagl_transport_get_out_uint32_t(t);
+    target_ulong va = (target_ulong)yagl_transport_get_out_uintptr_t(t);
     uint32_t size;
     struct yagl_transport_in_array *in_array;
     uint32_t offset;

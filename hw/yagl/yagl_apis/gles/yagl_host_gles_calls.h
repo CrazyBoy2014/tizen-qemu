@@ -55,7 +55,7 @@ void yagl_host_glReadPixelsOffset(GLint x,
     GLsizei height,
     GLenum format,
     GLenum type,
-    GLsizei pixels);
+    uintptr_t pixels);
 void yagl_host_glDrawArraysInstanced(GLenum mode,
     GLint start,
     GLsizei count,
@@ -87,7 +87,7 @@ void yagl_host_glVertexAttribPointerOffset(GLuint indx,
     GLenum type,
     GLboolean normalized,
     GLsizei stride,
-    GLsizei offset);
+    uintptr_t offset);
 void yagl_host_glVertexPointerData(GLint size,
     GLenum type,
     GLsizei stride,
@@ -96,14 +96,14 @@ void yagl_host_glVertexPointerData(GLint size,
 void yagl_host_glVertexPointerOffset(GLint size,
     GLenum type,
     GLsizei stride,
-    GLsizei offset);
+    uintptr_t offset);
 void yagl_host_glNormalPointerData(GLenum type,
     GLsizei stride,
     GLint first,
     const GLvoid *data, int32_t data_count);
 void yagl_host_glNormalPointerOffset(GLenum type,
     GLsizei stride,
-    GLsizei offset);
+    uintptr_t offset);
 void yagl_host_glColorPointerData(GLint size,
     GLenum type,
     GLsizei stride,
@@ -112,7 +112,7 @@ void yagl_host_glColorPointerData(GLint size,
 void yagl_host_glColorPointerOffset(GLint size,
     GLenum type,
     GLsizei stride,
-    GLsizei offset);
+    uintptr_t offset);
 void yagl_host_glTexCoordPointerData(GLint tex_id,
     GLint size,
     GLenum type,
@@ -122,7 +122,7 @@ void yagl_host_glTexCoordPointerData(GLint tex_id,
 void yagl_host_glTexCoordPointerOffset(GLint size,
     GLenum type,
     GLsizei stride,
-    GLsizei offset);
+    uintptr_t offset);
 void yagl_host_glDisableClientState(GLenum array);
 void yagl_host_glEnableClientState(GLenum array);
 void yagl_host_glVertexAttribDivisor(GLuint index,
@@ -137,7 +137,7 @@ void yagl_host_glVertexAttribIPointerOffset(GLuint index,
     GLint size,
     GLenum type,
     GLsizei stride,
-    GLsizei offset);
+    uintptr_t offset);
 void yagl_host_glGenBuffers(const GLuint *buffers, int32_t buffers_count);
 void yagl_host_glBindBuffer(GLenum target,
     GLuint buffer);
@@ -160,8 +160,8 @@ void yagl_host_glMapBuffer(GLuint buffer,
     GLvoid *data, int32_t data_maxcount, int32_t *data_count);
 void yagl_host_glCopyBufferSubData(GLenum readTarget,
     GLenum writeTarget,
-    GLint readOffset,
-    GLint writeOffset,
+    GLintptr readOffset,
+    GLintptr writeOffset,
     GLsizei size);
 void yagl_host_glGenTextures(const GLuint *textures, int32_t textures_count);
 void yagl_host_glBindTexture(GLenum target,
@@ -206,7 +206,7 @@ void yagl_host_glTexImage2DOffset(GLenum target,
     GLint border,
     GLenum format,
     GLenum type,
-    GLsizei pixels);
+    uintptr_t pixels);
 void yagl_host_glTexParameterf(GLenum target,
     GLenum pname,
     GLfloat param);
@@ -236,7 +236,7 @@ void yagl_host_glTexSubImage2DOffset(GLenum target,
     GLsizei height,
     GLenum format,
     GLenum type,
-    GLsizei pixels);
+    uintptr_t pixels);
 void yagl_host_glClientActiveTexture(GLenum texture);
 void yagl_host_glTexEnvi(GLenum target,
     GLenum pname,
@@ -280,7 +280,7 @@ void yagl_host_glTexImage3DOffset(GLenum target,
     GLint border,
     GLenum format,
     GLenum type,
-    GLsizei pixels);
+    uintptr_t pixels);
 void yagl_host_glTexSubImage3DData(GLenum target,
     GLint level,
     GLint xoffset,
@@ -302,7 +302,7 @@ void yagl_host_glTexSubImage3DOffset(GLenum target,
     GLsizei depth,
     GLenum format,
     GLenum type,
-    GLsizei pixels);
+    uintptr_t pixels);
 void yagl_host_glCopyTexSubImage3D(GLenum target,
     GLint level,
     GLint xoffset,

@@ -609,7 +609,7 @@ void yagl_host_glReadPixelsOffset(GLint x,
     GLsizei height,
     GLenum format,
     GLenum type,
-    GLsizei pixels)
+    uintptr_t pixels)
 {
     gles_api_ts->driver->ReadPixels(x,
                                     y,
@@ -617,7 +617,7 @@ void yagl_host_glReadPixelsOffset(GLint x,
                                     height,
                                     format,
                                     type,
-                                    (GLvoid*)(uintptr_t)pixels);
+                                    (GLvoid*)pixels);
 }
 
 void yagl_host_glDrawArraysInstanced(GLenum mode,
@@ -722,11 +722,11 @@ void yagl_host_glVertexAttribPointerOffset(GLuint indx,
     GLenum type,
     GLboolean normalized,
     GLsizei stride,
-    GLsizei offset)
+    uintptr_t offset)
 {
     gles_api_ts->driver->VertexAttribPointer(indx, size, type, normalized,
                                              stride,
-                                             (const GLvoid*)(uintptr_t)offset);
+                                             (const GLvoid*)offset);
 }
 
 void yagl_host_glVertexPointerData(GLint size,
@@ -747,9 +747,9 @@ void yagl_host_glVertexPointerData(GLint size,
 void yagl_host_glVertexPointerOffset(GLint size,
     GLenum type,
     GLsizei stride,
-    GLsizei offset)
+    uintptr_t offset)
 {
-    gles_api_ts->driver->VertexPointer(size, type, stride, (const GLvoid*)(uintptr_t)offset);
+    gles_api_ts->driver->VertexPointer(size, type, stride, (const GLvoid*)offset);
 }
 
 void yagl_host_glNormalPointerData(GLenum type,
@@ -768,9 +768,9 @@ void yagl_host_glNormalPointerData(GLenum type,
 
 void yagl_host_glNormalPointerOffset(GLenum type,
     GLsizei stride,
-    GLsizei offset)
+    uintptr_t offset)
 {
-    gles_api_ts->driver->NormalPointer(type, stride, (const GLvoid*)(uintptr_t)offset);
+    gles_api_ts->driver->NormalPointer(type, stride, (const GLvoid*)offset);
 }
 
 void yagl_host_glColorPointerData(GLint size,
@@ -791,9 +791,9 @@ void yagl_host_glColorPointerData(GLint size,
 void yagl_host_glColorPointerOffset(GLint size,
     GLenum type,
     GLsizei stride,
-    GLsizei offset)
+    uintptr_t offset)
 {
-    gles_api_ts->driver->ColorPointer(size, type, stride, (const GLvoid*)(uintptr_t)offset);
+    gles_api_ts->driver->ColorPointer(size, type, stride, (const GLvoid*)offset);
 }
 
 void yagl_host_glTexCoordPointerData(GLint tex_id,
@@ -815,9 +815,9 @@ void yagl_host_glTexCoordPointerData(GLint tex_id,
 void yagl_host_glTexCoordPointerOffset(GLint size,
     GLenum type,
     GLsizei stride,
-    GLsizei offset)
+    uintptr_t offset)
 {
-    gles_api_ts->driver->TexCoordPointer(size, type, stride, (const GLvoid*)(uintptr_t)offset);
+    gles_api_ts->driver->TexCoordPointer(size, type, stride, (const GLvoid*)offset);
 }
 
 void yagl_host_glDisableClientState(GLenum array)
@@ -855,11 +855,11 @@ void yagl_host_glVertexAttribIPointerOffset(GLuint index,
     GLint size,
     GLenum type,
     GLsizei stride,
-    GLsizei offset)
+    uintptr_t offset)
 {
     gles_api_ts->driver->VertexAttribIPointer(index, size, type,
                                               stride,
-                                              (const GLvoid*)(uintptr_t)offset);
+                                              (const GLvoid*)offset);
 }
 
 void yagl_host_glGenBuffers(const GLuint *buffers, int32_t buffers_count)
@@ -989,8 +989,8 @@ out1:
 
 void yagl_host_glCopyBufferSubData(GLenum readTarget,
     GLenum writeTarget,
-    GLint readOffset,
-    GLint writeOffset,
+    GLintptr readOffset,
+    GLintptr writeOffset,
     GLsizei size)
 {
     gles_api_ts->driver->CopyBufferSubData(readTarget, writeTarget,
@@ -1128,7 +1128,7 @@ void yagl_host_glTexImage2DOffset(GLenum target,
     GLint border,
     GLenum format,
     GLenum type,
-    GLsizei pixels)
+    uintptr_t pixels)
 {
     gles_api_ts->driver->TexImage2D(target,
                                     level,
@@ -1138,7 +1138,7 @@ void yagl_host_glTexImage2DOffset(GLenum target,
                                     border,
                                     format,
                                     type,
-                                    (const GLvoid*)(uintptr_t)pixels);
+                                    (const GLvoid*)pixels);
 }
 
 void yagl_host_glTexParameterf(GLenum target,
@@ -1243,7 +1243,7 @@ void yagl_host_glTexSubImage2DOffset(GLenum target,
     GLsizei height,
     GLenum format,
     GLenum type,
-    GLsizei pixels)
+    uintptr_t pixels)
 {
     GLint row_length;
 
@@ -1274,7 +1274,7 @@ void yagl_host_glTexSubImage2DOffset(GLenum target,
                                        height,
                                        format,
                                        type,
-                                       (const GLvoid*)(uintptr_t)pixels);
+                                       (const GLvoid*)pixels);
 
     if (format == GL_ALPHA) {
         gles_api_ts->driver->PixelStorei(GL_UNPACK_ROW_LENGTH, row_length);
@@ -1371,7 +1371,7 @@ void yagl_host_glTexImage3DOffset(GLenum target,
     GLint border,
     GLenum format,
     GLenum type,
-    GLsizei pixels)
+    uintptr_t pixels)
 {
     gles_api_ts->driver->TexImage3D(target,
                                     level,
@@ -1382,7 +1382,7 @@ void yagl_host_glTexImage3DOffset(GLenum target,
                                     border,
                                     format,
                                     type,
-                                    (const void*)(uintptr_t)pixels);
+                                    (const void*)pixels);
 }
 
 void yagl_host_glTexSubImage3DData(GLenum target,
@@ -1420,7 +1420,7 @@ void yagl_host_glTexSubImage3DOffset(GLenum target,
     GLsizei depth,
     GLenum format,
     GLenum type,
-    GLsizei pixels)
+    uintptr_t pixels)
 {
     gles_api_ts->driver->TexSubImage3D(target,
                                        level,
@@ -1432,7 +1432,7 @@ void yagl_host_glTexSubImage3DOffset(GLenum target,
                                        depth,
                                        format,
                                        type,
-                                       (const void*)(uintptr_t)pixels);
+                                       (const void*)pixels);
 }
 
 void yagl_host_glCopyTexSubImage3D(GLenum target,

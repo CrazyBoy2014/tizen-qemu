@@ -327,8 +327,8 @@ void yagl_server_dispatch_update(struct yagl_server_state *ss,
         pages[i] = cpu_physical_memory_map(page_pa, &len, false);
 
         if (!pages[i] || (len != TARGET_PAGE_SIZE)) {
-            YAGL_LOG_CRITICAL("cpu_physical_memory_map(read) failed for page_pa = 0x%X",
-                              (uint32_t)page_pa);
+            YAGL_LOG_CRITICAL("cpu_physical_memory_map(read) failed for page_pa = %" PRIx64,
+                              page_pa);
             goto fail;
         }
     }

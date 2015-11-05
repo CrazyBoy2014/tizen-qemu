@@ -37,12 +37,12 @@ bool yagl_mem_put(target_ulong va, const void* data, uint32_t len)
 {
     int ret;
 
-    YAGL_LOG_FUNC_ENTER(yagl_mem_put, "va = 0x%X, len = %u", (uint32_t)va, len);
+    YAGL_LOG_FUNC_ENTER(yagl_mem_put, "va = 0x" TARGET_FMT_lx ", len = %u", va, len);
 
     ret = cpu_memory_rw_debug(current_cpu, va, (void*)data, len, 1);
 
     if (ret == -1) {
-        YAGL_LOG_WARN("page fault at 0x%X", (uint32_t)va, len);
+        YAGL_LOG_WARN("page fault at 0x"TARGET_FMT_lx", len= %u", va, len);
     }
 
     YAGL_LOG_FUNC_EXIT(NULL);
@@ -54,12 +54,12 @@ bool yagl_mem_get(target_ulong va, uint32_t len, void* data)
 {
     int ret;
 
-    YAGL_LOG_FUNC_ENTER(yagl_mem_get, "va = 0x%X, len = %u", (uint32_t)va, len);
+    YAGL_LOG_FUNC_ENTER(yagl_mem_get, "va = 0x" TARGET_FMT_lx ", len = %u", va, len);
 
     ret = cpu_memory_rw_debug(current_cpu, va, data, len, 0);
 
     if (ret == -1) {
-        YAGL_LOG_WARN("page fault at 0x%X", (uint32_t)va, len);
+        YAGL_LOG_WARN("page fault at 0x" TARGET_FMT_lx ", len= %u", va, len);
     }
 
     YAGL_LOG_FUNC_EXIT(NULL);

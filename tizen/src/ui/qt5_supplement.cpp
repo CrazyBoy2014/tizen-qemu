@@ -113,6 +113,7 @@ void qt5_gui_init(void)
     uiInfo->setResolution(QSize(
         get_display_resolution_width(), get_display_resolution_height()));
     uiInfo->setBasePort(get_emul_vm_base_port());
+    qDebug() << "VM base port:" <<  uiInfo->getBasePort();
 
     uiInfo->setVmDataPath(QDir(
         QString::fromLocal8Bit(get_vm_data_path())).canonicalPath());
@@ -482,7 +483,7 @@ void loadMainFormFromXML(QString xmlPath, UiInformation *uiInfo/* out */)
     QFileInfo fileInfo(xmlPath);
     XmlLayoutParser parser(fileInfo.absolutePath(), uiInfo);
     QString version = parser.parseEmulatorUI(xml);
-    qDebug() << "layout version:" << version;
+    qDebug() << "* main layout version:" << version;
 
     const bool hasError = xml.hasError();
     xml.clear();
@@ -513,7 +514,7 @@ void loadConFormFromXML(QFile *file, UiInformation *uiInfo/* out */)
     QFileInfo fileInfo(*file);
     XmlLayoutParser parser(fileInfo.absolutePath(), uiInfo);
     QString version = parser.parseControllerUI(xml);
-    qDebug() << "layout version:" << version;
+    qDebug() << "* con layout version:" << version;
 
     const bool hasError = xml.hasError();
     xml.clear();

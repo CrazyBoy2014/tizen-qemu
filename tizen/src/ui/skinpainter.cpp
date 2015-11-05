@@ -35,8 +35,8 @@
 
 #define COLOR_TAG_SIZE (4)
 
-SkinPainter::SkinPainter(QString patchPath, QSize centerPatch, int degree,
-    QPoint tagLeftTop, QColor tagColor)
+SkinPainter::SkinPainter(const QString &patchPath,
+    QSize centerPatch, int degree, QPoint tagLeftTop, QColor tagColor)
 {
     QString path = ":/images/" + patchPath + "/";
 
@@ -96,7 +96,7 @@ void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
         centeralRect0.topLeft(), matrix.mapRect(centeralRect0).size());
 }
 
-QImage SkinPainter::getSkinImage()
+QImage SkinPainter::getSkinImage() const
 {
     return skin->toImage();
 }

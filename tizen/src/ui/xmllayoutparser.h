@@ -44,17 +44,17 @@
 class XmlLayoutParser
 {
 public:
-    XmlLayoutParser(QString path, UiInformation *uiInfo /* out */);
+    XmlLayoutParser(const QString &path, UiInformation *uiInfo /* out */);
 
     QString parseEmulatorUI(QXmlStreamReader &xml);
     QString parseControllerUI(QXmlStreamReader &xml);
 
 private:
     QColor parseColor(QXmlStreamReader &xml);
-    HoverType *parseHover(QXmlStreamReader &xml);
+    HoverType parseHover(QXmlStreamReader &xml);
     QRect parseRegion(QXmlStreamReader &xml);
     DisplayType *parseDisplay(QXmlStreamReader &xml);
-    KeycodeType *parseKeycode(QXmlStreamReader &xml);
+    KeycodeType parseKeycode(QXmlStreamReader &xml);
     HardwareKey *parseKey(QXmlStreamReader &xml);
     int parseKeyList(QXmlStreamReader &xml, QList<HardwareKey *> &list);
     MainForm *parseMainForm(QXmlStreamReader &xml);
@@ -68,6 +68,7 @@ private:
     int parseMenuList(QXmlStreamReader &xml, QList<MenuItem *> &list);
 
     ControllerForm *parseControllerForm(QXmlStreamReader &xml);
+    void makeGeneralCon(ControllerForm *form);
 
     QString xmlPath;
     UiInformation *uiInfo;

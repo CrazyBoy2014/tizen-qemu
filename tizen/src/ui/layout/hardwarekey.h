@@ -37,12 +37,12 @@
 class HardwareKey
 {
 public:
-    HardwareKey(QString name, KeycodeType *keycodeType,
+    HardwareKey(QString name, const KeycodeType &keycodeType,
         QRect region, QString tooltip, QKeySequence keySequence);
     ~HardwareKey();
 
     QString getName();
-    KeycodeType *getKeycodeType();
+    KeycodeType &getKeycodeType();
     int getKeycode();
     bool hasLongPressKeycode();
     QRect &getRect();
@@ -51,7 +51,7 @@ public:
 
 private:
     QString name;
-    KeycodeType *keycodeType;
+    KeycodeType keycodeType;
     QRect region;
     QString tooltip;
     QKeySequence keySequence;

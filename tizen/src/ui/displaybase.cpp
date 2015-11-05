@@ -109,6 +109,12 @@ void DisplayBase::showOffGuideImg()
         getGeometry().width(), getGeometry().height(),
         Qt::KeepAspectRatio, Qt::SmoothTransformation));
 
+    if (maskImage.size() != QSize(0, 0)) {
+        offGuide->setMask(maskImage.scaled(
+            maskImage.width() * scaleFactor,
+            maskImage.height() * scaleFactor).mask());
+    }
+
     offGuide->show();
 }
 

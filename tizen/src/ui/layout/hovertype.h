@@ -35,7 +35,8 @@
 class HoverType
 {
 public:
-    HoverType(QColor color);
+    HoverType();
+    HoverType(const QColor &color);
     ~HoverType();
 
     QColor getColor();

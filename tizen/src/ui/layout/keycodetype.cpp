@@ -31,6 +31,12 @@
 
 #include "keycodetype.h"
 
+KeycodeType::KeycodeType()
+{
+    this->shortPress = 0;
+    this->longPress = -1;
+}
+
 KeycodeType::KeycodeType(int shortPress)
 {
     this->shortPress = shortPress;
