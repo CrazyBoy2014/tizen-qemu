@@ -39,7 +39,6 @@
 #include "emulator.h"
 #include "emul_state.h"
 #include "emulator_options.h"
-#include "util/check_gl.h"
 #include "util/error_handler.h"
 #include "util/osutil.h"
 #include "util/sdb.h"
