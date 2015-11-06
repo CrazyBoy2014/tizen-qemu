@@ -15,12 +15,12 @@ build_common()
 	prepare_common
 	prepare
 
+	TIZEN_SDK_DEV_PATH=${ROOTDIR}
+	PATH=${TIZEN_SDK_DEV_PATH}/bin:${PATH}
+
 	cd ${SRCDIR}/tizen
 
-	PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig
-	PATH=${PATH}:${ROOTDIR}/bin
-
-	PKG_CONFIG_PATH=${PKG_CONFIG_PATH} ./emulator_configure.sh x86_64
+	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ./emulator_configure.sh x86_64
 
 	make clean
 	# needed for building java UI
