@@ -96,6 +96,13 @@ bool DisplayBase::isOffGuideReady()
 
 void DisplayBase::showOffGuideImg()
 {
+    /* destroy transparent widget before OffGuideImage shows */
+    TransWidget *widget = win->getTransWidget();
+    if (widget != NULL) {
+        qDebug() << "move: delete transparent widget because of offGuideImg";
+        delete widget;
+    }
+
     offGuideShown = true;
 
     offGuide = new QLabel(win);

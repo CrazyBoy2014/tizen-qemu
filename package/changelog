@@ -1,3 +1,6 @@
+* 2.4.2
+- YaGL: Bump version with the device and platform
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2015-11-06
 * 2.4.1
 - YaGL: support 64bit guest
 == Jinhyung Jo <jinhyung.jo@samsung.com> 2015-11-05
