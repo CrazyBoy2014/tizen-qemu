@@ -1,3 +1,6 @@
+* 2.1.37
+- delete some unnecessary lines in SWT GUI
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-11-09
 * 2.1.36
 - modified contents title of About dialog
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-10-29
