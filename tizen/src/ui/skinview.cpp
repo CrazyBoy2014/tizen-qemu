@@ -37,8 +37,8 @@ SkinView::SkinView(QWidget *parent, QGraphicsScene *scene) :
 {
     this->grabPos = QPoint(-1, -1);
 
-    setStyleSheet("border-style: none");
-    setStyleSheet(STYLE_TOOLTIP);
+    /* note: do not call setStyleSheet() separately for each style */
+    setStyleSheet("border-style: none; " + QString(STYLE_TOOLTIP));
 
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

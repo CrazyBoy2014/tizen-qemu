@@ -200,7 +200,8 @@ void MainWindow::showContextMenu(const QPoint& pos)
     if (selectedItem) {
         //qDebug("%s", selectedItem->text().toLocal8Bit().data());
     } else {
-        qDebug("do nothing");
+        qDebug("show context menu");
+        /* do nothing */
     }
 }
 
