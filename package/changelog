@@ -1,3 +1,6 @@
+* 2.2.68
+- packaging: change platform version
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2015-11-09
 * 2.2.67
 - allocate "DriveInfo" to delete the "BlockBackend" automatically
 == Chulho Song <ch81.song@samsung.com> 2015-09-30
