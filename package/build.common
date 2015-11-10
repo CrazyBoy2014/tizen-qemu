@@ -42,6 +42,6 @@ install_common()
 	mv common $COMMON_BIN_DIR/emulator
 
 	#profile skins
-	mv skins/mobile/* $MOBILE_2_4_SKIN_RESOURCE_DIR
-	mv skins/wearable/* $WEARABLE_2_4_SKIN_RESOURCE_DIR
+	mv skins/mobile/* $MOBILE_2_3_2_SKIN_RESOURCE_DIR
+	mv skins/wearable/* $WEARABLE_2_3_2_SKIN_RESOURCE_DIR
 }
