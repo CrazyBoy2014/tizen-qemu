@@ -4,6 +4,7 @@
  * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
+ * Jihye Won <jihye.won1@samsung.com>
  * Hyunjin Lee <hyunjin816.lee@samsung.com>
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
@@ -64,6 +65,7 @@ MainWindow::MainWindow(UiInformation *uiInfo, QWidget *parent) :
     this->screenWidget = NULL;
     this->captureRequestHandler = NULL;
     this->captureRequestData = NULL;
+    this->transWidget = NULL;
 
     /* windowing */
     setWindowTitle(EMULATOR_TITLE);
@@ -558,3 +560,28 @@ void MainWindow::closeEvent(QCloseEvent *event)
         event->ignore();
     }
 }
+
+/* emulator move function */
+void MainWindow::createTransWidget()
+{
+    qDebug("create transparent widget");
+
+    if (this->uiInfo == NULL) {
+        qWarning("UiInfo object is null.");
+        return;
+    }
+
+    this->transWidget = new TransWidget(this);
+    this->transWidget->show();
+}
+
+void MainWindow::setTransWidget(TransWidget *widget)
+{
+    this->transWidget = widget;
+}
+
+TransWidget *MainWindow::getTransWidget()
+{
+    return this->transWidget;
+}
+

@@ -75,7 +75,7 @@ public slots:
     void slotDetailedInfo();
     void slotTopMost(bool on);
     void slotTopMostShortcut();
-
+    void slotMove();
     void slotSwitch(int index);
     void slotSwitchShortcutPrev();
     void slotSwitchShortcutNext();
@@ -107,6 +107,7 @@ protected:
 
     void createInfoItem(QMenu *menu, MenuItem *item);
     void createOnTopItem(QMenu *menu, MenuItem *item);
+    void createMoveItem(QMenu *menu, MenuItem *item);
     void createSwitchItem(QMenu *menu, MenuItem *item);
     void createScaleItem(QMenu *menu, MenuItem *item);
     void createControllerItem(QMenu *menu, MenuItem *item);
@@ -138,6 +139,7 @@ private:
 
     QAction *actionDetailedInfo;
     QAction *actionTopMost;
+    QAction *actionMove;
     QAction *actionShell;
     QAction *actionControlPanel;
     QAction *actionScreenShot;

@@ -72,6 +72,7 @@
 
 /* context menu */
 #define MENU_ONTOP_ITEM_TEXT "Always on Top"
+#define MENU_MOVE_ITEM_TEXT "Move"
 #define MENU_SWITCH_ITEM_TEXT "Switch"
 #define MENU_SCALE_ITEM_TEXT "Scale"
 #define MENU_CONTROLLER_ITEM_TEXT "Controller"
