@@ -269,10 +269,10 @@ void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> &list)
                 AdvancedMenuItem *advItem = (AdvancedMenuItem *)item;
                 insertMenuShortcutInfo(advItem->getMenuList());
             } else if (item->getAction() != NULL &&
-                item->getShortcutMap().isEmpty() == false) {
+                item->getShortcuts().isEmpty() == false) {
 
-                QMap<QString, QKeySequence>::iterator iter = item->getShortcutMap().begin();
-                for ( ; iter != item->getShortcutMap().end(); iter++) {
+                QMap<QString, QKeySequence>::iterator iter = item->getShortcuts().begin();
+                for ( ; iter != item->getShortcuts().end(); iter++) {
                     QString function = item->getAction()->iconText().isEmpty() ?
                         item->getAction()->text() : item->getAction()->iconText();
                     function += " " + iter.key();

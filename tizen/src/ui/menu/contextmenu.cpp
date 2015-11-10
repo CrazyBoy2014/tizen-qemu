@@ -189,8 +189,8 @@ void ContextMenu::createInfoItem(QMenu *menu, MenuItem *item)
     actionDetailedInfo = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/detailed_info.png")),
         menuName.isEmpty() ? vmName : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotDetailedInfo()));
 
     actionDetailedInfo->setIconText(menuName.isEmpty() ? QString(DETAILED_INFO_TITLE) : menuName);
@@ -214,9 +214,9 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     connect(actionTopMost, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
 
     /* shortcut */
-    if (item->getShortcutMap().isEmpty() == false) {
+    if (item->getShortcuts().isEmpty() == false) {
         QShortcut *shortcut = new QShortcut(
-            item->getShortcutMap().begin().value(), parent);
+            item->getShortcuts().begin().value(), parent);
         connect(shortcut, SIGNAL(activated()), this, SLOT(slotTopMostShortcut()));
 
         actionTopMost->setShortcut(shortcut->key());
@@ -238,12 +238,9 @@ void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
     connect(actionMove, SIGNAL(triggered()), this, SLOT(slotMove()));
 
     /* shortcut */
-    QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
-    QShortcut *shortcut = NULL;
-
-    if (shortcutMap.isEmpty() == false) {
-        shortcut = new QShortcut(
-            item->getShortcutMap().begin().value(), parent);
+    if (item->getShortcuts().isEmpty() == false) {
+        QShortcut *shortcut = new QShortcut(
+            item->getShortcuts().begin().value(), parent);
         connect(shortcut, SIGNAL(activated()), this, SLOT(slotMove()));
 
         actionMove->setShortcut(shortcut->key());
@@ -271,17 +268,17 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
 
         /* shortcuts */
         QAction *switchAction = switchMenu->menuAction();
-        QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
+        QMap<QString, QKeySequence> shortcuts = item->getShortcuts();
 
-        if (shortcutMap.isEmpty() == false) {
+        if (shortcuts.isEmpty() == false) {
             QMap<QString, QKeySequence>::const_iterator iter;
-            if ((iter = shortcutMap.find("prev")) != shortcutMap.end()) {
+            if ((iter = shortcuts.find("prev")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(iter.value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotSwitchShortcutPrev()));
 
                 switchAction->setShortcut(shortcut->key());
             }
-            if ((iter = shortcutMap.find("next")) != shortcutMap.end()) {
+            if ((iter = shortcuts.find("next")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(iter.value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotSwitchShortcutNext()));
 
@@ -290,7 +287,7 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
 
             if (switchAction->shortcut().isEmpty() == true) {
                 QShortcut *shortcut = new QShortcut(
-                    item->getShortcutMap().begin().value(), parent);
+                    item->getShortcuts().begin().value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotSwitchShortcutNext()));
 
                 switchAction->setShortcut(shortcut->key());
@@ -335,17 +332,17 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
 
         /* shortcuts */
         QAction *scaleAction = scaleMenu->menuAction();
-        QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
+        QMap<QString, QKeySequence> shortcuts = item->getShortcuts();
 
-        if (shortcutMap.isEmpty() == false) {
+        if (shortcuts.isEmpty() == false) {
             QMap<QString, QKeySequence>::const_iterator shortcutIter;
-            if ((shortcutIter = shortcutMap.find("prev")) != shortcutMap.end()) {
+            if ((shortcutIter = shortcuts.find("prev")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(shortcutIter.value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotScaleShortcutPrev()));
 
                 scaleAction->setShortcut(shortcut->key());
             }
-            if ((shortcutIter = shortcutMap.find("next")) != shortcutMap.end()) {
+            if ((shortcutIter = shortcuts.find("next")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(shortcutIter.value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotScaleShortcutNext()));
 
@@ -354,7 +351,7 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
 
             if (scaleAction->shortcut().isEmpty() == true) {
                 QShortcut *shortcut = new QShortcut(
-                    item->getShortcutMap().begin().value(), parent);
+                    item->getShortcuts().begin().value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotScaleShortcutNext()));
 
                 scaleAction->setShortcut(shortcut->key());
@@ -408,17 +405,17 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
 
         /* shortcuts */
         QAction *conAction = controllerMenu->menuAction();
-        QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
+        QMap<QString, QKeySequence> shortcuts = item->getShortcuts();
 
-        if (shortcutMap.isEmpty() == false) {
+        if (shortcuts.isEmpty() == false) {
             QMap<QString, QKeySequence>::const_iterator iter;
-            if ((iter = shortcutMap.find("prev")) != shortcutMap.end()) {
+            if ((iter = shortcuts.find("prev")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(iter.value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotConShortcutPrev()));
 
                 conAction->setShortcut(shortcut->key());
             }
-            if ((iter = shortcutMap.find("next")) != shortcutMap.end()) {
+            if ((iter = shortcuts.find("next")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(iter.value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotConShortcutNext()));
 
@@ -427,7 +424,7 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
 
             if (conAction->shortcut().isEmpty() == true) {
                 QShortcut *shortcut = new QShortcut(
-                    item->getShortcutMap().begin().value(), parent);
+                    item->getShortcuts().begin().value(), parent);
                 connect(shortcut, SIGNAL(activated()), this, SLOT(slotConShortcutNext()));
 
                 conAction->setShortcut(shortcut->key());
@@ -492,8 +489,8 @@ void ContextMenu::createShellItem(QMenu *menu, MenuItem *item)
     actionShell = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/shell.png")),
         menuName.isEmpty() ? MENU_SHELL_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotShell()));
 
     item->setAction(actionShell);
@@ -509,8 +506,8 @@ void ContextMenu::createControlPanelItem(QMenu *menu, MenuItem *item)
     actionControlPanel = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/control_panel.png")),
         menuName.isEmpty() ? MENU_ECP_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotControlPanel()));
 
     item->setAction(actionControlPanel);
@@ -526,8 +523,8 @@ void ContextMenu::createScreenShotItem(QMenu *menu, MenuItem *item)
     actionScreenShot = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/screen_shot.png")),
         menuName.isEmpty() ? MENU_SCREENSHOT_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotRequestScreenshot()));
 
     item->setAction(actionScreenShot);
@@ -543,8 +540,8 @@ void ContextMenu::createAboutItem(QMenu *menu, MenuItem *item)
     actionAbout = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/about.png")),
         menuName.isEmpty() ? MENU_ABOUT_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotAbout()));
 
     item->setAction(actionAbout);
@@ -560,8 +557,8 @@ void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
     actionForceClose = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/force_close.png")),
         menuName.isEmpty() ? MENU_FORCECLOSE_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotForceClose()));
 
     item->setAction(actionForceClose);
@@ -577,8 +574,8 @@ void ContextMenu::createCloseItem(QMenu *menu, MenuItem *item)
     actionClose = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/close.png")),
         menuName.isEmpty() ? MENU_CLOSE_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotClose()));
 
     item->setAction(actionClose);

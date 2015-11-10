@@ -29,7 +29,7 @@
 
 #include "menuitem.h"
 
-MenuItem::MenuItem(int type, QString name)
+MenuItem::MenuItem(int type, const QString &name)
 {
     this->type = type;
     this->name = name;
@@ -46,9 +46,9 @@ QString MenuItem::getName()
     return name;
 }
 
-QMap<QString, QKeySequence> &MenuItem::getShortcutMap()
+QMap<QString, QKeySequence> &MenuItem::getShortcuts()
 {
-    return shortcutMap;
+    return shortcuts;
 }
 
 void MenuItem::setAction(QAction *action)

@@ -80,35 +80,6 @@ void KeyboardShortcut::cancelHwKeyShortcuts(QList<HardwareKey *> &list)
     qDebug() << hwKeyShortcutMap.count() << "shortcuts have been registered";
 }
 
-// TODO: move to context menu class
-void KeyboardShortcut::slotShortcutHostKeyboard()
-{
-    QAction *action = win->getPopupMenu()->keyboardGroup->checkedAction();
-    QList<QAction *> keyboardStatusList = win->getPopupMenu()->keyboardGroup->actions();
-
-    if (!action) {
-        qWarning() << "HostKeyboard enable/disable failed";
-        return;
-    }
-
-    int index = 0;
-    if (action->text().contains(MENU_ON_ITEM_TEXT)) {
-        for (index = 0; index < keyboardStatusList.count(); index++) {
-            if (keyboardStatusList.at(index)->text().contains(MENU_OFF_ITEM_TEXT)) {
-                break;
-            }
-        }
-    } else {
-        for (index = 0; index < keyboardStatusList.count(); index++) {
-            if (keyboardStatusList.at(index)->text().contains(MENU_ON_ITEM_TEXT)) {
-                break;
-            }
-        }
-    }
-
-    keyboardStatusList.at(index)->setChecked(true);
-}
-
 void KeyboardShortcut::slotHwKeyShortcut(int keycode)
 {
     qDebug() << "shortcut: \"HW key\"" << keycode;
