@@ -119,23 +119,23 @@ Package: wearable-2.3.2-emulator-qemu-skins
 OS: macos-64
 Build-host-os: macos-64
 Description: Skin images for Wearable 2.3.2 Tizen Emulator
-
-Package: tv-2.3.2-emulator-qemu-skins
-OS: ubuntu-32
-Build-host-os: ubuntu-32
-Description: Skin images for TV 2.3.2 Tizen Emulator
-
-Package: tv-2.3.2-emulator-qemu-skins
-OS: ubuntu-64
-Build-host-os: ubuntu-64
-Description: Skin images for TV 2.3.2 Tizen Emulator
-
-Package: tv-2.3.2-emulator-qemu-skins
-OS: windows-32, windows-64
-Build-host-os: windows-32
-Description: Skin images for TV 2.3.2 Tizen Emulator
-
-Package: tv-2.3.2-emulator-qemu-skins
-OS: macos-64
-Build-host-os: macos-64
-Description: Skin images for TV 2.3.2 Tizen Emulator
+#
+#Package: tv-2.3.2-emulator-qemu-skins
+#OS: ubuntu-32
+#Build-host-os: ubuntu-32
+#Description: Skin images for TV 2.3.2 Tizen Emulator
+#
+#Package: tv-2.3.2-emulator-qemu-skins
+#OS: ubuntu-64
+#Build-host-os: ubuntu-64
+#Description: Skin images for TV 2.3.2 Tizen Emulator
+#
+#Package: tv-2.3.2-emulator-qemu-skins
+#OS: windows-32, windows-64
+#Build-host-os: windows-32
+#Description: Skin images for TV 2.3.2 Tizen Emulator
+#
+#Package: tv-2.3.2-emulator-qemu-skins
+#OS: macos-64
+#Build-host-os: macos-64
+#Description: Skin images for TV 2.3.2 Tizen Emulator
