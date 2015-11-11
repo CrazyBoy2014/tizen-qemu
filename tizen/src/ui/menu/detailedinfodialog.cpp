@@ -27,6 +27,8 @@
  *
  */
 
+#include "config-target.h"
+
 #include "detailedinfodialog.h"
 #include "resource/ui_strings.h"
 #include "mainwindow.h"
@@ -123,7 +125,11 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
     insertTableRow(vmInfo, QString(DETAILED_INFO_SKIN_NAME),
         win->getUiInfo()->getSkinName());
 
-    insertTableRow(vmInfo, QString(DETAILED_INFO_CPU), "x86");
+#ifdef TARGET_X86_64
+    insertTableRow(vmInfo, QString(DETAILED_INFO_CPU), "x86 (64bit)");
+#else
+    insertTableRow(vmInfo, QString(DETAILED_INFO_CPU), "x86 (32bit)");
+#endif
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_RAM_SIZE),
         QString::number(get_ram_size() >> 20) + " MiB");

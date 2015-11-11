@@ -260,7 +260,7 @@ public class DetailInfoDialog extends SkinDialog {
 	private LinkedHashMap<String, String> composeAndParseData(String infoData) {
 		logger.info("Received infoData : {" + infoData + "}");
 
-		String cpu = "";
+		String cpu = "x86";
 		String ramSize = "";
 		String dpi = "";
 		List<String> imagePathList = new ArrayList<String>();
@@ -282,20 +282,7 @@ public class DetailInfoDialog extends SkinDialog {
 		for (int i = 0; i < split.length; i++) {
 			if (0 == i) { /* emulator binary name */
 				String exec = split[i].trim().toLowerCase();
-
-				if (SwtUtil.isWindowsPlatform()) {
-					if (4 <= exec.length()) {
-						/* remove '.exe' in Windows */
-						exec = exec.substring(0, exec.length() - 4);
-					}
-				}
-
-				// TODO:
-				if (exec.endsWith("x86")) {
-					cpu = "x86";
-				} else if (exec.endsWith("arm")) {
-					cpu = "ARM";
-				}
+				logger.info("binary name:" + exec);
 			} else { /* qemu arguments */
 				if (i + 1 <= split.length) {
 					String arg = split[i].trim();
