@@ -555,6 +555,10 @@ QString XmlLayoutParser::parseEmulatorUI(QXmlStreamReader &xml)
         }
     }
 
+    if (xml.hasError() == true) {
+        printError(xml.error());
+    }
+
     return layoutVersion;
 }
 
@@ -652,6 +656,10 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
         }
     }
 
+    if (xml.hasError() == true) {
+        printError(xml.error());
+    }
+
     return layoutVersion;
 }
 
@@ -678,4 +686,28 @@ void XmlLayoutParser::makeGeneralCon(ControllerForm *form)
     form->skinImg[LayoutForm::normal] = painter.getSkinImage();
     form->setCenteralRect(painter.getCenteralRect());
     form->setGeneralPurpose(true);
+}
+
+void XmlLayoutParser::printError(QXmlStreamReader::Error err)
+{
+    switch (err) {
+    case QXmlStreamReader::NoError:
+        /* do nothing */
+        break;
+    case QXmlStreamReader::UnexpectedElementError:
+        qCritical("The parser encountered an element that was different to those it expected.");
+        break;
+    case QXmlStreamReader::CustomError:
+        qCritical("A custom error has been raised with raiseError()");
+        break;
+    case QXmlStreamReader::NotWellFormedError:
+        qCritical("The parser internally raised an error due to the read XML not being well-formed.");
+        break;
+    case QXmlStreamReader::PrematureEndOfDocumentError:
+        qCritical("The input stream ended before a well-formed XML document was parsed.");
+        break;
+    default:
+        qFatal("invalid error type");
+        break;
+    }
 }

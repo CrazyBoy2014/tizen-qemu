@@ -453,13 +453,18 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
         fprintf(stderr, "%s|%5d|S|%10.10s|%4u|%s\n", dateMsg.constData(),
                 qemu_get_thread_id(), fname.trimmed().constData(), context.line,
                 localMsg.trimmed().constData());
+        {
+            QString err;
+            QMessageBox::critical(0, EMULATOR_TITLE,
+                                  QString(MSG_INTERNAL_ERR) +
+                                  err.sprintf("%s", (localMsg.trimmed()).constData()) +
+                                  MSG_EMULATOR_EXIT);
+        }
 
-        QString err;
-        QMessageBox::critical(0, EMULATOR_TITLE,
-                              QString(MSG_INTERNAL_ERR) +
-                              err.sprintf("%s", (localMsg.trimmed()).constData()) +
-                              MSG_EMULATOR_EXIT);
         abort();
+    default:
+        qFatal("invalid message type");
+        break;
     }
 }
 

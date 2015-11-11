@@ -70,6 +70,8 @@ private:
     ControllerForm *parseControllerForm(QXmlStreamReader &xml);
     void makeGeneralCon(ControllerForm *form);
 
+    void printError(QXmlStreamReader::Error err);
+
     QString xmlPath;
     UiInformation *uiInfo;
 };
