@@ -51,6 +51,7 @@ public:
 
 public slots:
     void slotHwKeyShortcut(int keycode);
+    void slotAmbiguousShortcut();
 
 private:
     MainWindow *win;
