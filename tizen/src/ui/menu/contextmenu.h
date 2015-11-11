@@ -69,9 +69,9 @@ public:
 
     ScreenShotDialog *screenshotDialog;
 
-signals:
-
 public slots:
+    void slotAmbiguousShortcut();
+
     void slotDetailedInfo();
     void slotTopMost(bool on);
     void slotTopMostShortcut();
@@ -123,6 +123,8 @@ protected:
 private:
     QAction *addGeneralAction(QMenu *menu, const QIcon &icon,
         const QString &text, QShortcut *shortcut, const char *slot);
+    void attachShortcut(QAction *action, QShortcut *shortcut, const char *slot);
+
     QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
         QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
         QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);

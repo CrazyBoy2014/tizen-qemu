@@ -53,6 +53,18 @@ QMap<HardwareKey *, QShortcut *> &KeyboardShortcut::getHwKeyShortcutMap()
     return hwKeyShortcutMap;
 }
 
+void KeyboardShortcut::slotAmbiguousShortcut()
+{
+    /* When a shortcut's key sequence is completed, activatedAmbiguously()
+     * is emitted if the key sequence is still ambiguous (i.e., it is the
+     * start of one or more other shortcuts). */
+    qWarning("one shortcut key was overlapped with another");
+
+    QMessageBox::warning(win, EMULATOR_TITLE,
+        "When a key sequence is being typed at the keyboard, "\
+        "it is said to be ambiguous as long as it matches the start of more than one shortcut.");
+}
+
 void KeyboardShortcut::registerHwKeyShortcuts(QList<HardwareKey *> &list)
 {
     for (int index = 0; index < list.count(); index++) {
@@ -60,8 +72,10 @@ void KeyboardShortcut::registerHwKeyShortcuts(QList<HardwareKey *> &list)
         if (hwKey && hwKey->getKeySequence().isEmpty() == false) {
             QShortcut *shortcut = new QShortcut(hwKey->getKeySequence(), win);
 
-            connect(shortcut, SIGNAL(activated()), mapper, SLOT(map()));
             mapper->setMapping(shortcut, hwKey->getKeycode());
+            connect(shortcut, SIGNAL(activated()), mapper, SLOT(map()));
+            connect(shortcut, SIGNAL(activatedAmbiguously()),
+                this, SLOT(slotAmbiguousShortcut()));
 
             hwKeyShortcutMap.insert(hwKey, shortcut);
         }
