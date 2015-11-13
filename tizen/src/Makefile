@@ -165,7 +165,6 @@ install_dibs: all_dibs
 	mkdir -p $(DIBS_ARM_DIR)/bin
 	mkdir -p $(DIBS_SKINS_DIR)/mobile
 	mkdir -p $(DIBS_SKINS_DIR)/wearable
-	mkdir -p $(DIBS_SKINS_DIR)/tv
 	@for target in $(TARGET_DIRS); do \
 	case "$$target" in \
 	i386-softmmu) \
@@ -197,7 +196,6 @@ ifdef CONFIG_JAVA_UI
 	#temporary support
 	cp -pPR skin/client/skins/mobile $(DIBS_SKINS_DIR)
 	cp -pPR skin/client/skins/wearable $(DIBS_SKINS_DIR)
-	cp -pPR skin/client/skins/tv $(DIBS_SKINS_DIR)
 endif
 
 ifdef CONFIG_QT
@@ -209,7 +207,6 @@ endif
 
 	cp -pPR ui/resource/skins/mobile $(DIBS_SKINS_DIR)
 	cp -pPR ui/resource/skins/wearable $(DIBS_SKINS_DIR)
-	cp -pPR ui/resource/skins/tv $(DIBS_SKINS_DIR)
 endif
 
 # Enable HW Virtualization on Linux
