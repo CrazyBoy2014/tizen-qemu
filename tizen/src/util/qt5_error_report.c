@@ -67,8 +67,8 @@ void start_qt5_msgbox(qt5_msgbox_icon icon, const char *message)
 {
     INFO("qt5_msgbox starts... \n");
 
-    if (message[0] == '\n' && strnlen(message, MAX_MESSAGE_LEN) == 1) {
-        ERR("The message has only a new-line character. \n" );
+    if (message[0] == '\n' && message[1] == '\0') {
+        WARN("The message has only a new-line character. \n" );
         return;
     }
 
