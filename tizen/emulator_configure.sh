@@ -145,6 +145,7 @@ CONFIGURE_APPEND="
 "
 ;;
 MINGW*)
+# Some "-Wno-error" is requisite for legacy MinGW (not MinGW-w64)
 CONFIGURE_APPEND="
  --cc=gcc
  --enable-werror

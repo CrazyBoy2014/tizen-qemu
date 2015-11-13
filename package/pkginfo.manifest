@@ -14,7 +14,7 @@ Description: Common binaries for Tizen Emulator
 
 Package: 2.3.2-emulator-qemu-common
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Description: Common binaries for Tizen Emulator
 
 Package: 2.3.2-emulator-qemu-common
@@ -35,7 +35,7 @@ Description: Tizen x86 Emulator
 #Build-host-os: ubuntu-32
 #Install-dependency: 2.3.2-emulator-kernel-arm [ ubuntu-32 ]
 #Description: Tizen ARM Emulator
-#
+
 Package: 2.3.2-emulator-qemu-x86
 OS: ubuntu-64
 Build-host-os: ubuntu-64
@@ -53,18 +53,17 @@ Description: Tizen x86 Emulator
 #
 Package: 2.3.2-emulator-qemu-x86
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Build-dependency: 2.3.2-emulator-lib-dev [ windows-32 ], 2.3.2-libav-dev [ windows-32 ]
 Install-dependency: 2.3.2-emulator-kernel-x86, 2.3.2-libav
 Description: Tizen x86 Emulator
 
 #Package: 2.3.2-emulator-qemu-arm
 #OS: windows-32, windows-64
-#Build-host-os: windows-32
+#Build-host-os: ubuntu-64
 #Build-dependency: 2.3.2-emulator-lib-dev [ windows-32 ]
 #Install-dependency: 2.3.2-emulator-kernel-arm [ windows-32 ]
-#Description: Tizen ARM Emulator
-#
+
 Package: 2.3.2-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
@@ -92,7 +91,7 @@ Description: Skin images for Mobile 2.3.2 Tizen Emulator
 
 Package: mobile-2.3.2-emulator-qemu-skins
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Description: Skin images for Mobile 2.3.2 Tizen Emulator
 
 Package: mobile-2.3.2-emulator-qemu-skins
@@ -112,14 +111,14 @@ Description: Skin images for Wearable 2.3.2 Tizen Emulator
 
 Package: wearable-2.3.2-emulator-qemu-skins
 OS: windows-32, windows-64
-Build-host-os: windows-32
+Build-host-os: ubuntu-64
 Description: Skin images for Wearable 2.3.2 Tizen Emulator
 
 Package: wearable-2.3.2-emulator-qemu-skins
 OS: macos-64
 Build-host-os: macos-64
 Description: Skin images for Wearable 2.3.2 Tizen Emulator
-#
+
 #Package: tv-2.3.2-emulator-qemu-skins
 #OS: ubuntu-32
 #Build-host-os: ubuntu-32
