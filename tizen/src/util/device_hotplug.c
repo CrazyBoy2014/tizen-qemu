@@ -105,6 +105,7 @@ static bool do_sdcard_attach(const char * const file)
     qdict_put(qdict_file, "driver", qstring_from_str("file"));
     qdict_put(qdict_file, "filename", qstring_from_str(file));
     qdict_put(qdict_options, "file", qdict_file);
+    qdict_put(qdict_options, "driver", qstring_from_str("qcow2"));
     qdict_put(qdict_options, "id", qstring_from_str(sdcard_device_id));
     qdict_put(qdict, "options", qdict_options);
 
