@@ -86,6 +86,7 @@ public:
     void createTransWidget();
     void setTransWidget(TransWidget *widget);
     TransWidget *getTransWidget();
+    bool isTransWidgetCreated();
 
 public slots:
     void slotContextMenu(const QPoint &pos);

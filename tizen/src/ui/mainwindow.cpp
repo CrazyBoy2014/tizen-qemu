@@ -582,3 +582,10 @@ TransWidget *MainWindow::getTransWidget()
     return this->transWidget;
 }
 
+bool MainWindow::isTransWidgetCreated()
+{
+    if (this->transWidget == NULL) {
+        return false;
+    }
+    return true;
+}

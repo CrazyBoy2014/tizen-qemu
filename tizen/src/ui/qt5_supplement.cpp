@@ -369,10 +369,13 @@ void qt5_refresh_internal(void)
     DisplayBase *display = mainwindow->getDisplay();
     if (display && display->isOffGuideReady() == true) {
         if (is_display_off() == true) {
-            /* show guide image for display off */
+            /* show guide image for display off
+               only if Move function is not active */
             if (display->isOffGuideShown() == false) {
                 if (dpy_blank_cnt > MAX_DPY_BLANK_FRAME_CNT) {
-                    display->showOffGuideImg();
+                    if (mainwindow->isTransWidgetCreated() == false) {
+                        display->showOffGuideImg();
+                    }
                     dpy_blank_cnt = 0;
                 } else {
                     dpy_blank_cnt++;
