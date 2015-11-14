@@ -1,5 +1,5 @@
-Version: 2.2.69
-Maintainer: Sangho Park <sangho.p@samsung.com>
+Version: 2.2.70
+Maintainer: SeokYeon Hwang <syeon.hwang@samsung.com>
 Source: emulator
 
 Package: 2.3.2-emulator-qemu-common
