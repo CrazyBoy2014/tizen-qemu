@@ -30,12 +30,6 @@ Install-dependency: 3.0-emulator-kernel-x86 [ ubuntu-32 ], emulator-spice-server
 C-Prerequisites: libsdl1.2debian, libglib2.0-0, acl, zlib1g, libpixman-1-0, bridge-utils, openvpn
 Description: Tizen x86 Emulator
 
-#Package: 3.0-emulator-qemu-arm
-#OS: ubuntu-32
-#Build-host-os: ubuntu-32
-#Install-dependency: 3.0-emulator-kernel-arm [ ubuntu-32 ]
-#Description: Tizen ARM Emulator
-#
 Package: 3.0-emulator-qemu-x86
 OS: ubuntu-64
 Build-host-os: ubuntu-64
@@ -44,13 +38,6 @@ Install-dependency: 3.0-emulator-kernel-x86 [ ubuntu-64 ], emulator-spice-server
 C-Prerequisites: libsdl1.2debian, libglib2.0-0, acl, zlib1g, libpixman-1-0, bridge-utils, openvpn
 Description: Tizen x86 Emulator
 
-#Package: 3.0-emulator-qemu-arm
-#OS: ubuntu-64
-#Build-host-os: ubuntu-64
-#Build-dependency: 3.0-emulator-lib [ ubuntu-64 ]
-#Install-dependency: 3.0-emulator-kernel-arm [ ubuntu-64 ]
-#Description: Tizen ARM Emulator
-#
 Package: 3.0-emulator-qemu-x86
 OS: windows-32, windows-64
 Build-host-os: ubuntu-64
@@ -58,27 +45,12 @@ Build-dependency: 3.0-emulator-lib-dev [ windows-32 ], 3.0-libav-dev [ windows-3
 Install-dependency: 3.0-emulator-kernel-x86, 3.0-libav
 Description: Tizen x86 Emulator
 
-#Package: 3.0-emulator-qemu-arm
-#OS: windows-32, windows-64
-#Build-host-os: ubuntu-64
-#Build-dependency: 3.0-emulator-lib-dev [ windows-32 ]
-#Install-dependency: 3.0-emulator-kernel-arm [ windows-32 ]
-#Description: Tizen ARM Emulator
-#
 Package: 3.0-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 3.0-emulator-lib-dev [ macos-64 ], 3.0-libav-dev [ macos-64 ]
 Install-dependency: cocoasudo [ macos-64 ], 3.0-emulator-kernel-x86 [ macos-64 ], 3.0-libav [ macos-64 ], tuntaposx [ macos-64 ]
 Description: Tizen x86 Emulator
-
-#Package: 3.0-emulator-qemu-arm
-#OS: macos-64
-#Build-host-os: macos-64
-#Build-dependency: 3.0-emulator-lib [ macos-64 ]
-#Install-dependency: 3.0-emulator-kernel-arm [ macos-64 ]
-#Description: Tizen ARM Emulator
-#
 
 Package: mobile-3.0-emulator-qemu-skins
 OS: ubuntu-32
