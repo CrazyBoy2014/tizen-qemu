@@ -44,6 +44,8 @@ void qt5_destroy(void);
 void qt5_update_internal(void *data, int width, int height);
 void qt5_switch_internal(void);
 void qt5_refresh_internal(void);
+
+const char* qt5_get_version(void);
 #ifdef __cplusplus
 }
 #endif

@@ -93,7 +93,12 @@ bool EventFilter::nativeEventFilter(const QByteArray &eventType, void *message, 
 }
 #endif
 
-void qt5_gui_init(void)
+const char *qt5_get_version(void)
+{
+    return qVersion();
+}
+
+static void qt5_gui_init(void)
 {
     QCoreApplication::setApplicationName(EMULATOR_TITLE);
 

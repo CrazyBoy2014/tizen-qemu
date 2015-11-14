@@ -53,6 +53,10 @@
 #include "skin/maruskin_client.h"
 #endif
 
+#ifdef CONFIG_QT
+#include <qt5_supplement.h>
+#endif
+
 #ifdef CONFIG_SDL
 #include <SDL.h>
 #endif
@@ -196,9 +200,13 @@ void print_system_info(void)
         LOG_INFO("* Current time : %s\n", timeinfo);
     }
 
+#ifdef CONFIG_QT
+    LOG_INFO("* Host Qt version : %s\n", qt5_get_version());
+#endif
+
 #ifdef CONFIG_SDL
     /* Gets the version of the dynamically linked SDL library */
-    LOG_INFO("* Host sdl version : (%d, %d, %d)\n",
+    LOG_INFO("* Host SDL version : %d.%d.%d\n",
             SDL_Linked_Version()->major,
             SDL_Linked_Version()->minor,
             SDL_Linked_Version()->patch);
