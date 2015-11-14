@@ -30,12 +30,6 @@ Install-dependency: 2.3.2-emulator-kernel-x86 [ ubuntu-32 ], emulator-spice-serv
 C-Prerequisites: libsdl1.2debian, libglib2.0-0, acl, zlib1g, libpixman-1-0, bridge-utils, openvpn
 Description: Tizen x86 Emulator
 
-#Package: 2.3.2-emulator-qemu-arm
-#OS: ubuntu-32
-#Build-host-os: ubuntu-32
-#Install-dependency: 2.3.2-emulator-kernel-arm [ ubuntu-32 ]
-#Description: Tizen ARM Emulator
-
 Package: 2.3.2-emulator-qemu-x86
 OS: ubuntu-64
 Build-host-os: ubuntu-64
@@ -44,13 +38,6 @@ Install-dependency: 2.3.2-emulator-kernel-x86 [ ubuntu-64 ], emulator-spice-serv
 C-Prerequisites: libsdl1.2debian, libglib2.0-0, acl, zlib1g, libpixman-1-0, bridge-utils, openvpn
 Description: Tizen x86 Emulator
 
-#Package: 2.3.2-emulator-qemu-arm
-#OS: ubuntu-64
-#Build-host-os: ubuntu-64
-#Build-dependency: 2.3.2-emulator-lib [ ubuntu-64 ]
-#Install-dependency: 2.3.2-emulator-kernel-arm [ ubuntu-64 ]
-#Description: Tizen ARM Emulator
-#
 Package: 2.3.2-emulator-qemu-x86
 OS: windows-32, windows-64
 Build-host-os: ubuntu-64
@@ -58,26 +45,12 @@ Build-dependency: 2.3.2-emulator-lib-dev [ windows-32 ], 2.3.2-libav-dev [ windo
 Install-dependency: 2.3.2-emulator-kernel-x86, 2.3.2-libav
 Description: Tizen x86 Emulator
 
-#Package: 2.3.2-emulator-qemu-arm
-#OS: windows-32, windows-64
-#Build-host-os: ubuntu-64
-#Build-dependency: 2.3.2-emulator-lib-dev [ windows-32 ]
-#Install-dependency: 2.3.2-emulator-kernel-arm [ windows-32 ]
-
 Package: 2.3.2-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 2.3.2-emulator-lib-dev [ macos-64 ], 2.3.2-libav-dev [ macos-64 ]
 Install-dependency: cocoasudo [ macos-64 ], 2.3.2-emulator-kernel-x86 [ macos-64 ], 2.3.2-libav [ macos-64 ], tuntaposx [ macos-64 ]
 Description: Tizen x86 Emulator
-
-#Package: 2.3.2-emulator-qemu-arm
-#OS: macos-64
-#Build-host-os: macos-64
-#Build-dependency: 2.3.2-emulator-lib [ macos-64 ]
-#Install-dependency: 2.3.2-emulator-kernel-arm [ macos-64 ]
-#Description: Tizen ARM Emulator
-#
 
 Package: mobile-2.3.2-emulator-qemu-skins
 OS: ubuntu-32
