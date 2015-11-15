@@ -35,7 +35,7 @@
 #include "emulator.h"
 #include "emul_state.h"
 #include "device_hotplug.h"
-#include "ecs/ecs.h"
+#include "ecs/ecs_hds.h"
 #include "hds.h"
 #include "ecs/ecs_sdcard.h"
 
@@ -201,7 +201,8 @@ static bool do_hds_attach(const char * const id)
 
     len = snprintf(emuld_data, sizeof(emuld_data), "%s\n%s\n", id, guest);
     LOG_INFO("send emuld to mount: %s", emuld_data);
-    send_msg_to_guest(MSG_TYPE_HDS, MSG_GROUP_HDS, HDS_ACTION_MOUNT, emuld_data, len + 1);
+    send_msg_to_guest(MSG_TYPE_HDS, ECS_HDS_MSG_GROUP,
+            ECS_HDS_ACTION_MOUNT, emuld_data, len + 1);
 
     return true;
 }

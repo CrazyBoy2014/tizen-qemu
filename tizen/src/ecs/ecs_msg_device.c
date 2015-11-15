@@ -39,8 +39,7 @@
 #include "hw/virtio/maru_virtio_nfc.h"
 
 #include "util/ui_operations.h"
-#include "util/device_hotplug.h"
-#include "util/hds.h"
+#include "ecs_hds.h"
 #include "emul_state.h"
 #include "ecs.h"
 #include "debug_ch.h"
@@ -315,69 +314,6 @@ static void msgproc_device_req_nfc(ECS_Client* ccli, ECS__DeviceReq* msg)
         }
     }
 
-    if (data) {
-        g_free(data);
-    }
-}
-
-static void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char * cmd)
-{
-    int len = 0;
-    char* data = NULL;
-    char token[] = "\n";
-    type_group group = (type_group) (msg->group & 0xff);
-    type_action action = (type_action) (msg->action & 0xff);
-
-    if (msg->has_data && msg->data.len > 0)
-    {
-        data = (char*) g_malloc0(msg->data.len + 1);
-        memcpy(data, msg->data.data, msg->data.len);
-    }
-
-    LOG_INFO("hds group: %d, action : %d\n", group, action);
-    if (group == MSG_GROUP_STATUS) {
-        data = get_hds_lists();
-        LOG_INFO("hds status: %s\n", data);
-        make_send_device_ntf(cmd, group, 99, data);
-    } else if (group == MSG_GROUP_HDS && action == HDS_ACTION_MOUNT) {
-        char *host = strtok(data, token);
-        if (host == NULL) {
-            make_send_device_ntf(cmd, group, 2, NULL);
-            goto hds_free;
-        }
-        char *guest = strtok(NULL, token);
-        if (guest == NULL) {
-            make_send_device_ntf(cmd, group, 2, NULL);
-            goto hds_free;
-        }
-
-        char* hds_id = new_hds_list(host, guest);
-        if (hds_id != NULL) {
-            LOG_INFO("do attach tag: %s, host: %s, guest: %s\n", hds_id, host, guest);
-            do_hotplug(ATTACH_HDS, hds_id, strlen(hds_id) + 1);
-        } else {
-            make_send_device_ntf(cmd, group, 2, NULL);
-        }
-    } else if (group == MSG_GROUP_HDS && action == HDS_ACTION_UMOUNT) {
-        LOG_INFO("try detach with is_hds_attached : %s, %d\n", data, is_hds_attached(data));
-        if (is_hds_attached(data)) {
-            char emuld_data [OUT_BUF_SIZE];
-            char* guest_path = get_guest_path_by_id(data);
-            if (strlen(guest_path) == 0) {
-                LOG_SEVERE("hds guest path is empty.\n");
-                return;
-            }
-            len = snprintf(emuld_data, sizeof(emuld_data), "%s\n%s\n", data, guest_path);
-            LOG_INFO("send emuld to umount.%s\n", emuld_data);
-            send_msg_to_guest(cmd, group, action, emuld_data, len + 1);
-        } else {
-            LOG_INFO("hds is not attached. do not try detach it.\n");
-            make_send_device_ntf(cmd, group, 4, NULL);
-        }
-    } else {
-        LOG_SEVERE("hds unknown command: group %d action %d\n", group, action);
-    }
-hds_free:
     if (data) {
         g_free(data);
     }

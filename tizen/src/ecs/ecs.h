@@ -64,10 +64,6 @@
 #define MSG_TYPE_PACKAGE        "package"
 
 #define MSG_GROUP_STATUS        15
-#define MSG_GROUP_HDS           100
-
-#define HDS_ACTION_MOUNT        1
-#define HDS_ACTION_UMOUNT       2
 
 enum message_action {
     MSG_ACT_BATTERY_LEVEL = 100,

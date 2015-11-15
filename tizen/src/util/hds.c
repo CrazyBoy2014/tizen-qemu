@@ -39,6 +39,7 @@ typedef struct hds_list {
     char *id;
     char *host;
     char *guest;
+    int level;  // 0: normal, 1: unmodifiable
 
     QTAILQ_ENTRY(hds_list) next;
 } hds_list;
@@ -84,7 +85,7 @@ static char* find_new_id(void)
     return NULL;
 }
 
-bool add_hds_list(const char* id, const char* host, const char* guest)
+bool add_hds_list(const char* id, const char* host, const char* guest, int level)
 {
     hds_list* list;
 
@@ -109,12 +110,16 @@ bool add_hds_list(const char* id, const char* host, const char* guest)
     list->host = strdup(host);
     list->guest = strdup(guest);
 
+    if (level != 0) {
+        list->level = 1;
+    }
+
     QTAILQ_INSERT_TAIL(&lists, list, next);
 
     return true;
 }
 
-char* new_hds_list(const char* host, const char* guest)
+char* new_hds_list(const char* host, const char* guest, int level)
 {
     char* id = find_new_id();
     if (id == NULL) {
@@ -122,7 +127,7 @@ char* new_hds_list(const char* host, const char* guest)
         return NULL;
     }
 
-    if (!add_hds_list(id, host, guest)) {
+    if (!add_hds_list(id, host, guest, level)) {
         LOG_SEVERE("failed to add list.\n");
         free(id);
         return NULL;
@@ -174,6 +179,16 @@ char* get_guest_path_by_id(const char* id)
     return NULL;
 }
 
+int get_hds_level_by_id(const char* id)
+{
+    LOG_TRACE("get_hds_level_by_id request: %s\n", id);
+    hds_list *list = find_list(id);
+    if (list != NULL) {
+        return list->level;
+    }
+    return 0;
+}
+
 bool is_hds_attached(const char* id)
 {
     hds_list *list = find_list(id);
@@ -207,7 +222,7 @@ char* get_hds_lists(void)
     {
         LOG_INFO("list id: %s\n", list->id);
         if (list->attached) {
-            hds_size = sprintf(hds, "%s,%s,%s,\n", list->id, list->host, list->guest);
+            hds_size = sprintf(hds, "%s,%s,%s,%d,\n", list->id, list->host, list->guest, list->level);
             if (strlen(list_hds) + hds_size > list_len) {
                 list_len *= 2;
                 list_hds = g_realloc(list_hds, list_len);

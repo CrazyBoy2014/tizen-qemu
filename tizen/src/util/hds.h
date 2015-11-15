@@ -39,12 +39,13 @@
 
 #include "qemu-common.h"
 
-bool add_hds_list(const char* id, const char* host, const char* guest);
-char* new_hds_list(const char* host, const char* guest);
+bool add_hds_list(const char* id, const char* host, const char* guest, int level);
+char* new_hds_list(const char* host, const char* guest, int level);
 void remove_hds_list(const char* id);
 
 char* get_host_path_by_id(const char* id);
 char* get_guest_path_by_id(const char* id);
+int get_hds_level_by_id(const char* id);
 
 bool is_hds_attached(const char* id);
 void set_hds_attached(const char* id, bool attached);
