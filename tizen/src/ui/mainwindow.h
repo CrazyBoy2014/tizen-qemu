@@ -74,6 +74,7 @@ public:
     void unsetCaptureRequestHandler(void *data);
     void processCaptured(bool captured, void *pixels, int width, int height);
     void setTopMost(bool on);
+
     DockingController *getDockingCon();
     FloatingController *getFloatingCon();
     void openController(int index, int dockPos);
@@ -87,7 +88,7 @@ public:
     TransWidget *getTransWidget();
 
 public slots:
-    void showContextMenu(const QPoint& pos);
+    void slotContextMenu(const QPoint &pos);
 
 protected:
     void showEvent(QShowEvent *event);
