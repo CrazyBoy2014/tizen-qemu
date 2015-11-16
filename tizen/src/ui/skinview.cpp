@@ -57,6 +57,11 @@ SkinKeyItem *SkinView::createKeyItem(QGraphicsItem *parent,
 {
     bool reMasking = false;
 
+    if (form->skinImg[LayoutForm::pressed].size() == QSize(0, 0)) {
+        return new SkinKeyItem(parent, hwKey,
+            NULL, reMasking, form->getHoverType());
+    }
+
     QImage normalKeyImg = form->skinImg[LayoutForm::normal].copy(hwKey->getRect());
     QImage pressedKeyImg = form->skinImg[LayoutForm::pressed].copy(hwKey->getRect());
     QImage normalMask = normalKeyImg.createAlphaMask();
@@ -66,7 +71,7 @@ SkinKeyItem *SkinView::createKeyItem(QGraphicsItem *parent,
     }
 
     return new SkinKeyItem(parent, hwKey,
-        pressedKeyImg, reMasking, form->getHoverType());
+        &pressedKeyImg, reMasking, form->getHoverType());
 }
 
 SkinView::~SkinView()

@@ -254,6 +254,11 @@ QRegion UiInformation::getConKeyRegion(
         return QRegion();
     }
 
+    if (getConForm()->skinImg[type].size() == QSize(0, 0)) {
+        qWarning("invalid controller image");
+        return QRegion();
+    }
+
     QRegion baseRegion;
     QRegion keyRegion;
 
