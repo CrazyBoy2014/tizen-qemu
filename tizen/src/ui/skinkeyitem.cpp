@@ -38,17 +38,21 @@ extern "C" {
 }
 
 SkinKeyItem::SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
-    QImage pressedImg, bool reMasking, HoverType &hover) :
+    QImage *pressedImg, bool reMasking, HoverType &hover) :
     QGraphicsRectItem(hwKey->getRect(), parent)
 {
     this->viewer = (SkinView *)scene()->views().at(0);
     this->bezelParent = (SkinBezelItem *)parent;
     this->hwKey = hwKey;
-    this->pressedImg = pressedImg;
+    this->pressedKeyImg = NULL;
     this->reMasking = reMasking;
     this->hoverColor = hover.getColor();
-
     this->isPressed = false;
+
+    if (pressedImg != NULL) {
+        pressedKeyImg = new QImage(*pressedImg);
+    }
+
     hoverPen.setColor(Qt::transparent);
 
     longPressTimer = new QTimer();
@@ -170,12 +174,18 @@ void SkinKeyItem::paint(QPainter *painter,
     }
 
     if (isPressed == true) {
-        painter->drawImage(rect().x(), rect().y(), pressedImg);
+        if (pressedKeyImg != NULL) {
+            painter->drawImage(rect().x(), rect().y(), *pressedKeyImg);
+        }
     }
 }
 
 SkinKeyItem::~SkinKeyItem()
 {
+    if (pressedKeyImg != NULL) {
+        delete pressedKeyImg;
+    }
+
     if (longPressTimer) {
         delete longPressTimer;
         longPressTimer = NULL;

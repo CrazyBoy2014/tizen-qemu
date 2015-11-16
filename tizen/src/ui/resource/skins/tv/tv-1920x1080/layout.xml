@@ -8,7 +8,6 @@
                 <angle>0</angle>
             </display>
             <normalImage>background.png</normalImage>
-            <pressedImage>background.png</pressedImage>
         </form>
     </formList>
 
