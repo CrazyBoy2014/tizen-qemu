@@ -108,7 +108,7 @@ MainWindow::MainWindow(UiInformation *uiInfo, QWidget *parent) :
 
     setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
-        SLOT(showContextMenu(const QPoint&)));
+        SLOT(slotContextMenu(const QPoint&)));
 }
 
 DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
@@ -193,16 +193,12 @@ QLabel *MainWindow::getScreenWidget()
     return screenWidget;
 }
 
-void MainWindow::showContextMenu(const QPoint& pos)
+void MainWindow::slotContextMenu(const QPoint &pos)
 {
-    QAction* selectedItem = 0;
-    popupMenu->popup(mapToGlobal(pos), selectedItem);
-    if (selectedItem) {
-        //qDebug("%s", selectedItem->text().toLocal8Bit().data());
-    } else {
-        qDebug("show context menu");
-        /* do nothing */
-    }
+    qDebug("show context menu");
+
+    raise();
+    popupMenu->popup(mapToGlobal(pos));
 }
 
 UiInformation *MainWindow::getUiInfo()
