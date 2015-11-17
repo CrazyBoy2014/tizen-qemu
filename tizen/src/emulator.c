@@ -294,8 +294,11 @@ void start_skin(bool skin_enabled)
 }
 #endif
 
+#ifdef CONFIG_COCOA
+int cocoa_main(int argc, const char * argv[]);
+#else
 int qemu_main(int argc, char **argv, char **envp);
-int legacy_emulator_main(int argc, char **argv, char **envp);
+#endif
 
 static int emulator_main(int argc, char *argv[], char **envp)
 {
@@ -393,7 +396,11 @@ static int emulator_main(int argc, char *argv[], char **envp)
     print_options_info();
 
     LOG_INFO("qemu main start...\n");
+#ifdef CONFIG_COCOA
+    cocoa_main(_qemu_argc, (const char **)_qemu_argv);
+#else
     qemu_main(_qemu_argc, _qemu_argv, envp);
+#endif
 
     return 0;
 }

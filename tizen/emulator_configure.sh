@@ -174,8 +174,7 @@ CONFIGURE_APPEND="
  --extra-cflags=-Wno-error=deprecated-declarations
  --extra-ldflags=-lstdc++
  --audio-drv-list=coreaudio
- --disable-cocoa
- --disable-sdl
+ --enable-cocoa
  --enable-hax
  $CONFIGURE_APPEND
 "
