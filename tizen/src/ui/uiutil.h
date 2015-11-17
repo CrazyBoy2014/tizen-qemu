@@ -44,10 +44,10 @@
 #include <X11/Xatom.h>
 #endif
 
-class UIUtil
+class UiUtil
 {
 public:
-    UIUtil();
+    UiUtil();
 
     static QRect getHostScreenBounds();
     static void setTopMost(QWidget *widget, bool on);

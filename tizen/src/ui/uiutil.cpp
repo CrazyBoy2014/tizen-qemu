@@ -29,18 +29,18 @@
 
 #include "uiutil.h"
 
-UIUtil::UIUtil()
+UiUtil::UiUtil()
 {
     /* do nothing */
 }
 
-QRect UIUtil::getHostScreenBounds()
+QRect UiUtil::getHostScreenBounds()
 {
     return QApplication::screens().at(
         QApplication::desktop()->primaryScreen())->virtualGeometry();
 }
 
-void UIUtil::setTopMost(QWidget *widget, bool on)
+void UiUtil::setTopMost(QWidget *widget, bool on)
 {
     if (widget == NULL) {
         return;

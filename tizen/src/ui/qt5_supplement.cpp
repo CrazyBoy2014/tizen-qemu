@@ -210,7 +210,7 @@ static void qt5_gui_init(void)
     mainwindow->setCaptureRequestHandler(captureRequestListener, captureRequestHandler);
 
     /* position */
-    QRect hostBounds = UIUtil::getHostScreenBounds();
+    QRect hostBounds = UiUtil::getHostScreenBounds();
     qDebug() << "host geometry:" << hostBounds;
 
     int defaultValueX = hostBounds.x() - 1;
