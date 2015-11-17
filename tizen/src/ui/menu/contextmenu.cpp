@@ -643,12 +643,12 @@ void ContextMenu::slotTopMost(bool on)
         widget = list.at(i);
         if (widget->isWindow() && widget->parentWidget() == parent &&
             this != widget) {
-            UIUtil::setTopMost(widget, on);
+            UiUtil::setTopMost(widget, on);
         }
     }
 #endif
 
-    UIUtil::setTopMost(parent, on);
+    UiUtil::setTopMost(parent, on);
 
     actionTopMost->setChecked(on);
     parent->getUiState()->setOnTop(on);
