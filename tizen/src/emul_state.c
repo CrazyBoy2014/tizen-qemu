@@ -851,9 +851,8 @@ int get_display_resolution_height(void)
     return qemu_console_get_height(NULL, initial_resolution_height);
 #else
     if (display_type == DT_MARU_QT_ONSCREEN ||
-            display_type == DT_MARU_QT_OFFSCREEN,
-                initial_resolution_height) {
-        return qemu_console_get_height(NULL, -1);
+            display_type == DT_MARU_QT_OFFSCREEN) {
+        return qemu_console_get_height(NULL, initial_resolution_height);
     }
     if (initial_resolution_height == -1) {
         set_resolution_legacy();
