@@ -1233,7 +1233,7 @@ int main (int argc, const char * argv[]) {
 
     // Create an Application controller
     QemuCocoaAppController *appController = [[QemuCocoaAppController alloc] init];
-    [NSApp setDelegate:appController];
+    [[NSApplication sharedApplication] setDelegate:appController];
 
     // Start the main event loop
     [NSApp run];
