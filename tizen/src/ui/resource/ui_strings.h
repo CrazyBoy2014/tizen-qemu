@@ -98,11 +98,11 @@
 
 #define DETAILED_INFO_VM_NAME "VM Name"
 #define DETAILED_INFO_SKIN_NAME "Skin Name"
-#define DETAILED_INFO_CPU "CPU"
+#define DETAILED_INFO_CPU "CPU Arch"
 #define DETAILED_INFO_RAM_SIZE "Ram Size"
 #define DETAILED_INFO_DPY_RESOLUTION "Display Resolution"
 #define DETAILED_INFO_DPY_DENSITY "Display Density"
-#define DETAILED_INFO_HDS_PATH "File Sharing Path"
+#define DETAILED_INFO_HDS_PATH "Directory Sharing"
 #define DETAILED_INFO_CPU_VT "CPU Virtualization"
 #define DETAILED_INFO_GPU_VT "GPU Virtualization"
 #define DETAILED_INFO_DRIVE_IMAGE_FILE "Target Image File"

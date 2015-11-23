@@ -81,11 +81,11 @@ public class DetailInfoDialog extends SkinDialog {
 
 	private final static String KEY_VM_NAME = "VM Name";
 	private final static String KEY_SKIN_NAME = "Skin Name";
-	private final static String KEY_CPU_ARCH = "CPU";
+	private final static String KEY_CPU_ARCH = "CPU Arch";
 	private final static String KEY_RAM_SIZE = "RAM Size";
 	private final static String KEY_DISPLAY_RESOLUTION = "Display Resolution";
 	private final static String KEY_DISPLAY_DENSITY = "Display Density";
-	private final static String KEY_FILESHARING = "File Sharing";
+	private final static String KEY_FILESHARING = "Directory Sharing";
 	private final static String KEY_FILESHARED_PATH = "File Shared Path";
 	private final static String KEY_CPU_VIRTUALIZATION = "CPU Virtualization";
 	private final static String KEY_GPU_VIRTUALIZATION = "GPU Virtualization";
