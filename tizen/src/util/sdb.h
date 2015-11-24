@@ -58,8 +58,10 @@ int inet_strtoip(const char*  str, uint32_t  *ip);
 int socket_send(int fd, const void*  buf, int  buflen);
 void socket_close(int fd);
 int check_port_bind_listen(uint32_t port);
+int find_available_port(uint32_t base_port);
 bool is_sdb_daemon_initialized(void);
 
+extern int emul_vm_base_socket;
 #define STATE_RUNNING 0
 #define STATE_SUSPEND 1
 void notify_all_sdb_clients(int state);

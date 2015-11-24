@@ -268,7 +268,7 @@ void prepare_maru_after_device_init(void)
     make_vm_lock_os();
     init_device_hotplug();
     start_ecs();
-    init_sdb(get_emul_vm_base_port() + SDB_UDP_SENSOR_INDEX);
+    init_sdb(get_emul_vm_base_port());
 
     // Only for intent logging of essential information
     get_vm_name();
