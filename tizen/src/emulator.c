@@ -206,10 +206,18 @@ void print_system_info(void)
 
 #ifdef CONFIG_SDL
     /* Gets the version of the dynamically linked SDL library */
+    const SDL_version *sdl_linked;
+# if (SDL_MAJOR_VERSION == 2)
+    SDL_version linked;
+    SDL_GetVersion(&linked);
+    sdl_linked = &linked;
+# else
+    sdl_linked = SDL_Linked_Version();
+# endif
     LOG_INFO("* Host SDL version : %d.%d.%d\n",
-            SDL_Linked_Version()->major,
-            SDL_Linked_Version()->minor,
-            SDL_Linked_Version()->patch);
+            sdl_linked->major,
+            sdl_linked->minor,
+            sdl_linked->patch);
 #endif
 
     print_system_info_os();

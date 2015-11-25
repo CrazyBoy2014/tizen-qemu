@@ -72,7 +72,14 @@ if [ -z "$CROSS_PREFIX" ] ; then
     targetos=$hostos
 else
     # FIXME
-    targetos="CROSS_MINGW";
+    case "$CROSS_PREFIX" in
+    x86_64*)
+        targetos="CROSS_MINGW64";
+    ;;
+    *)
+        targetos="CROSS_MINGW32";
+    ;;
+    esac
 fi
 
 if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
@@ -105,6 +112,7 @@ fi
 # append common options
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
+ --enable-werror
  --enable-maru
  --enable-yagl
  --enable-curl
@@ -124,11 +132,18 @@ CONFIGURE_APPEND="
  --disable-xen
  $CONFIGURE_APPEND"
 
+CONFIGURE_APPEND_WIN="
+ --extra-ldflags=-static-libgcc
+ --extra-ldflags=-static-libstdc++
+ --audio-drv-list=dsound
+ --winver=0x0600
+ --enable-sdl
+ --enable-hax"
+
 # append platform specific options
 case $targetos in
 Linux*)
 CONFIGURE_APPEND="
- --enable-werror
  --extra-ldflags=-rdynamic
  --audio-drv-list=alsa
  --enable-sdl
@@ -136,40 +151,38 @@ CONFIGURE_APPEND="
  $CONFIGURE_APPEND
 "
 ;;
-CROSS_MINGW*)
+CROSS_MINGW32*)
 CONFIGURE_APPEND="
  --cross-prefix=${CROSS_PREFIX}-
- --enable-werror
- --extra-ldflags=-static-libgcc
- --extra-ldflags=-static-libstdc++
  --extra-ldflags=-Wl,--large-address-aware
- --audio-drv-list=dsound
- --winver=0x0600
- --enable-sdl
- --enable-hax
+ $CONFIGURE_APPEND_WIN
  $CONFIGURE_APPEND
 "
+;;
+CROSS_MINGW64*)
+CONFIGURE_APPEND="
+ --cross-prefix=${CROSS_PREFIX}-
+ --with-sdlabi=2.0
+ $CONFIGURE_APPEND_WIN
+ $CONFIGURE_APPEND
+"
+# we use SDL2 for Win64
+# SDL2 will be applied to Win32 soon
 ;;
 MINGW*)
 CONFIGURE_APPEND="
  --cc=gcc
  --cxx=g++
- --enable-werror
- --extra-ldflags=-static-libgcc
- --extra-ldflags=-static-libstdc++
  --extra-ldflags=-Wl,--large-address-aware
- --audio-drv-list=dsound
- --winver=0x0600
- --enable-sdl
- --enable-hax
+ $CONFIGURE_APPEND_WIN
  $CONFIGURE_APPEND
 "
+# Do not support building Win64 binary on Windows now
 ;;
 Darwin*)
 CONFIGURE_APPEND="
  --cc=clang
  --cxx=clang
- --enable-werror
  --extra-cflags=-mmacosx-version-min=10.7
  --extra-cflags=-Wno-error=deprecated-declarations
  --extra-ldflags=-lstdc++

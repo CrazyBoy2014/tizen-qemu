@@ -56,7 +56,7 @@ static bool sdb_daemon_is_initialized = false;
 
 static void socket_close_handler( void*  _fd )
 {
-    int   fd = (int)_fd;
+    int   fd = (int)(uintptr_t)_fd;
     int   ret;
     char  buff[64];
 
@@ -78,7 +78,7 @@ void socket_close( int  fd )
 
     shutdown( fd, SD_BOTH );
     /* we want to drain the socket before closing it */
-    qemu_set_fd_handler( fd, socket_close_handler, NULL, (void*)fd );
+    qemu_set_fd_handler( fd, socket_close_handler, NULL, (void*)(uintptr_t)fd );
 
     errno = old_errno;
 }
