@@ -134,12 +134,10 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
     insertTableRow(vmInfo, QString(DETAILED_INFO_RAM_SIZE),
         QString::number(get_ram_size() >> 20) + " MiB");
 
-    insertTableRow(vmInfo, QString(DETAILED_INFO_DPY_RESOLUTION),
+    insertTableRow(vmInfo, QString(DETAILED_INFO_DISPLAY),
         QString::number(win->getUiInfo()->getResolution().width()) + "x" +
-        QString::number(win->getUiInfo()->getResolution().height()));
-
-    insertTableRow(vmInfo, QString(DETAILED_INFO_DPY_DENSITY),
-        QString::number(get_display_pixel_density()));
+        QString::number(win->getUiInfo()->getResolution().height()) + " (" +
+        QString::number(get_display_pixel_density()) + " ppi)");
 
     QString sharingPath(QString::fromLocal8Bit(
         get_host_directory_sharing_path()));
