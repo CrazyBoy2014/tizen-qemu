@@ -31,6 +31,7 @@
 #include "mainwindow.h"
 #include "skinkeyitem.h"
 #include "controller/generalpurposecon.h"
+#include "resource/ui_strings.h"
 
 #define DOCKABLE_AREA_WIDTH 30
 
@@ -39,7 +40,8 @@ FloatingConView::FloatingConView(QWidget *parent,
 {
     this->parent = (FloatingController *)parent;
 
-    setStyleSheet("background: transparent");
+    setStyleSheet("FloatingConView { background: transparent; border-style: none; }" +
+        QString(STYLE_TOOLTIP));
 
     conPos = QPoint(-1, -1);
     rubberBand = new QRubberBand(QRubberBand::Rectangle, NULL);
