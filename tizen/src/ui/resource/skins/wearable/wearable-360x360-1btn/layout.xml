@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EmulatorUI xmlns="http://www.tizen.org/emulator/ui/layout">
-    <dbi_version>2.4</dbi_version>
+    <layoutVersion>2.4</layoutVersion>
     <formList>
         <form name="Portrait">
             <display>
