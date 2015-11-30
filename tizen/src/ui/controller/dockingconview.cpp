@@ -31,6 +31,7 @@
 #include "mainwindow.h"
 #include "skinkeyitem.h"
 #include "controller/generalpurposecon.h"
+#include "resource/ui_strings.h"
 
 DockingConView::DockingConView(QWidget *parent,
     ControllerForm *conForm, QGraphicsScene *scene) : SkinView(parent, scene)
@@ -39,7 +40,8 @@ DockingConView::DockingConView(QWidget *parent,
     this->conViewStat = CONVIEW_RELEASED;
 
     setFocusPolicy(Qt::NoFocus);
-    setStyleSheet("background: transparent");
+    setStyleSheet("DockingConView { background: transparent; border-style: none; }" +
+        QString(STYLE_TOOLTIP));
 
     rubberPos = QPoint(-1, -1);
     rubberBand = new QRubberBand(QRubberBand::Rectangle, NULL);
