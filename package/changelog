@@ -1,3 +1,6 @@
+* 2.1.21
+- modified contents title of About dialog
+== GiWoong Kim <giwoong.kim@samsung.com> 2015-12-01
 * 2.1.20
 - fix the error about install_name_tool in tizen Makefile.
 == Jihye Won <jihye.won1@samsung.com> 2015-09-23
