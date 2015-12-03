@@ -39,9 +39,16 @@ C-Prerequisites: libsdl1.2debian, libglib2.0-0, acl, zlib1g, libpixman-1-0, brid
 Description: Tizen x86 Emulator
 
 Package: 3.0-emulator-qemu-x86
-OS: windows-32, windows-64
+OS: windows-32
 Build-host-os: ubuntu-64
 Build-dependency: 3.0-emulator-lib-dev [ windows-32 ], 3.0-libav-dev [ windows-32 ]
+Install-dependency: 3.0-emulator-kernel-x86, 3.0-libav
+Description: Tizen x86 Emulator
+
+Package: 3.0-emulator-qemu-x86
+OS: windows-64
+Build-host-os: ubuntu-64
+Build-dependency: 3.0-emulator-lib-dev [ windows-64 ], 3.0-libav-dev [ windows-64 ]
 Install-dependency: 3.0-emulator-kernel-x86, 3.0-libav
 Description: Tizen x86 Emulator
 

@@ -13,8 +13,14 @@ prepare()
 		# for Windows target (cross compiling)
 
 		# we should use cross compiler from mingw-x package
-		export PATH=/opt/mingw32/bin:$PATH
-		export CROSS_PREFIX=i686-w64-mingw32
+		if [ "${TARGET_OS}" = "windows-32" ]
+		then
+			export PATH=/opt/mingw32/bin:$PATH
+			export CROSS_PREFIX=i686-w64-mingw32
+		else
+			export PATH=/opt/mingw64/bin:$PATH
+			export CROSS_PREFIX=x86_64-w64-mingw32
+		fi
 
 		# correct pc's prefix since windows install script is not run
 		# on linux
