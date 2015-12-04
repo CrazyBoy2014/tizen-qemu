@@ -51,27 +51,30 @@ public:
     QString parseControllerUI(QXmlStreamReader &xml);
 
 private:
-    QColor parseColor(QXmlStreamReader &xml, int depth);
-    HoverType parseHover(QXmlStreamReader &xml, int depth);
-    QRect parseRegion(QXmlStreamReader &xml, int depth);
-    DisplayType *parseDisplay(QXmlStreamReader &xml, int depth);
-    KeycodeType parseKeycode(QXmlStreamReader &xml, int depth);
-    HardwareKey *parseKey(QXmlStreamReader &xml, int depth);
-    int parseKeyList(QXmlStreamReader &xml, int depth, QList<HardwareKey *> &list);
-    MainForm *parseMainForm(QXmlStreamReader &xml, int depth);
+    QColor parseColor(QXmlStreamReader &xml, const int depth);
+    HoverType parseHover(QXmlStreamReader &xml, const int depth);
+    QRect parseRegion(QXmlStreamReader &xml, const int depth);
+    DisplayType *parseDisplay(QXmlStreamReader &xml, const int depth);
+    KeycodeType parseKeycode(QXmlStreamReader &xml, const int depth);
+    HardwareKey *parseKey(QXmlStreamReader &xml, const int depth);
+    int parseKeyList(QXmlStreamReader &xml,
+        const int depth, QList<HardwareKey *> &list);
+    MainForm *parseMainForm(QXmlStreamReader &xml, const int depth);
     int parseMainFormList(QXmlStreamReader &xml,
-        int depth, QList<MainForm *> &list);
+        const int depth, QList<MainForm *> &list);
 
     int parseFactorList(QXmlStreamReader &xml,
-        int depth, QMap<int, QString> &map, int *defaultFactor);
+        const int depth, QMap<int, QString> &map, int *defaultFactor);
     int parseShortcuts(QXmlStreamReader &xml,
-        int depth, QMap<QString, QKeySequence> &map);
-    AdvancedMenuItem *parseAdvancedMenuItem(QXmlStreamReader &xml, int depth);
-    ScaleMenuItem *parseScaleMenuItem(QXmlStreamReader &xml, int depth);
-    MenuItem *parseGeneralMenuItem(QXmlStreamReader &xml, int depth, int menuType);
-    int parseMenuList(QXmlStreamReader &xml, int depth, QList<MenuItem *> &list);
+        const int depth, QMap<QString, QKeySequence> &map);
+    AdvancedMenuItem *parseAdvancedMenuItem(QXmlStreamReader &xml, const int depth);
+    ScaleMenuItem *parseScaleMenuItem(QXmlStreamReader &xml, const int depth);
+    MenuItem *parseGeneralMenuItem(QXmlStreamReader &xml,
+        const int depth, int menuType);
+    int parseMenuList(QXmlStreamReader &xml,
+        const int depth, QList<MenuItem *> &list);
 
-    ControllerForm *parseControllerForm(QXmlStreamReader &xml, int depth);
+    ControllerForm *parseControllerForm(QXmlStreamReader &xml, const int depth);
     void makeGeneralCon(ControllerForm *form);
 
     void printError(QXmlStreamReader::Error err);
