@@ -138,6 +138,7 @@ CONFIGURE_APPEND_WIN="
  --audio-drv-list=dsound
  --winver=0x0600
  --enable-sdl
+ --with-sdlabi=2.0
  --enable-hax"
 
 # append platform specific options
@@ -162,12 +163,9 @@ CONFIGURE_APPEND="
 CROSS_MINGW64*)
 CONFIGURE_APPEND="
  --cross-prefix=${CROSS_PREFIX}-
- --with-sdlabi=2.0
  $CONFIGURE_APPEND_WIN
  $CONFIGURE_APPEND
 "
-# we use SDL2 for Win64
-# SDL2 will be applied to Win32 soon
 ;;
 MINGW*)
 CONFIGURE_APPEND="
