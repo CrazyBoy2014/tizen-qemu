@@ -36,11 +36,15 @@
 #include "skinkeyitem.h"
 #include "layout/layoutform.h"
 
+#define SKINVIEW_NULLITY_POSITION QPoint(-1, -1)
+
 class SkinView : public QGraphicsView
 {
 public:
     SkinView(QWidget *parent, QGraphicsScene *scene);
     ~SkinView();
+
+    bool isGrabWindow();
 
     virtual QRegion getKeyWinRegion(
         QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type) = 0;
@@ -49,6 +53,9 @@ protected:
     SkinBezelItem *createBezelItem(QGraphicsItem *parent, LayoutForm *form);
     SkinKeyItem *createKeyItem(QGraphicsItem *parent,
         LayoutForm *form, HardwareKey *hwKey);
+
+    void grabWindow(QPoint pos);
+    void releaseWindow();
 
     QPoint grabPos;
 };

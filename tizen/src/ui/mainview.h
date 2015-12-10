@@ -46,12 +46,12 @@ public:
     ~MainView();
 
     KeyboardHelper *getKbdHelper();
-    bool isGrabWindow();
-    void grabWindow(QPoint globalPos);
+
     void releaseWindow();
     void updateLayout();
 
 protected:
+    void grabWindow(QPoint pos);
     QRegion getKeyWinRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
 
     void resizeEvent(QResizeEvent *event);

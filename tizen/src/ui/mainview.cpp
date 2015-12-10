@@ -38,7 +38,7 @@ MainView::MainView(QGraphicsScene *scene, QWidget *parent) :
     SkinView(parent, scene)
 {
     this->win = ((MainWindow *)parent);
-    this->grabWinPos = QPoint(-1, -1);
+    this->grabWinPos = SKINVIEW_NULLITY_POSITION;
     this->kbdHelper = new KeyboardHelper(this);
 
     updateLayout();
@@ -74,20 +74,20 @@ KeyboardHelper *MainView::getKbdHelper()
     return kbdHelper;
 }
 
-bool MainView::isGrabWindow()
+/* override */
+void MainView::grabWindow(QPoint pos)
 {
-    return (grabPos != QPoint(-1, -1));
-}
+    SkinView::grabWindow(pos);
 
-void MainView::grabWindow(QPoint globalPos)
-{
     grabWinPos = parentWidget()->pos();
-    grabPos = globalPos;
 }
 
+/* override */
 void MainView::releaseWindow()
 {
-    grabPos = QPoint(-1, -1);
+    SkinView::releaseWindow();
+
+    grabWinPos = SKINVIEW_NULLITY_POSITION;
 }
 
 void MainView::updateLayout()
