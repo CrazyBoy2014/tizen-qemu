@@ -37,13 +37,13 @@ DockingConView::DockingConView(QWidget *parent,
     ControllerForm *conForm, QGraphicsScene *scene) : SkinView(parent, scene)
 {
     this->parent = (DockingController *)parent;
-    this->conViewStat = CONVIEW_RELEASED;
+    this->conViewStat = CONVIEW_NORMAL;
 
     setFocusPolicy(Qt::NoFocus);
     setStyleSheet("DockingConView { background: transparent; border-style: none; }" +
         QString(STYLE_TOOLTIP));
 
-    rubberPos = QPoint(-1, -1);
+    rubberPos = SKINVIEW_NULLITY_POSITION;
     rubberBand = new QRubberBand(QRubberBand::Rectangle, NULL);
 
     createItems(conForm);
@@ -76,6 +76,22 @@ void DockingConView::createItems(ControllerForm *conForm)
     }
 }
 
+void DockingConView::grabWindow(QMouseEvent *event)
+{
+    SkinView::grabWindow(event->globalPos());
+
+    eventPos = event->pos();
+}
+
+/* override */
+void DockingConView::releaseWindow()
+{
+    SkinView::releaseWindow();
+
+    eventPos = SKINVIEW_NULLITY_POSITION;
+    setConViewStatus(CONVIEW_NORMAL);
+}
+
 /* override */
 QRegion DockingConView::getKeyWinRegion(
     QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type)
@@ -103,10 +119,9 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
     }
 
     if (event->button() == Qt::LeftButton) {
-        QWidget *win = parent->parentWidget();
+        grabWindow(event);
 
-        grabPos = event->globalPos();
-        eventPos = event->pos();
+        QWidget *win = parent->parentWidget();
         rubberPos.setX(win->pos().x() + parent->pos().x());
         rubberPos.setY(win->pos().y() + parent->pos().y());
 
@@ -115,8 +130,6 @@ void DockingConView::mousePressEvent(QMouseEvent *event)
             rubberBand->show();
         }
     }
-
-    setConViewStatus(CONVIEW_PRESSED);
 }
 
 /* override */
@@ -124,17 +137,7 @@ void DockingConView::mouseDoubleClickEvent(QMouseEvent *event)
 {
     SkinView::mouseDoubleClickEvent(event);
 
-    if (bezelItem->isHWKeyHandling() == true) {
-        /* do nothing */
-        return;
-    }
-
-    if (event->button() == Qt::LeftButton) {
-        grabPos = event->globalPos();
-        eventPos = event->pos();
-    }
-
-    setConViewStatus(CONVIEW_DOUBLECLICKED);
+    /* do nothing */
 }
 
 /* override */
@@ -148,13 +151,12 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
     }
 
     if (event->button() == Qt::LeftButton) {
-        if (grabPos != QPoint(-1, -1)) {
+        if (isGrabWindow() == true) {
             if (rubberBand != NULL) {
                 rubberBand->hide();
             }
 
-            if (getConViewStatus() != CONVIEW_PRESSED &&
-                getConViewStatus() != CONVIEW_DOUBLECLICKED) {
+            if (getConViewStatus() == CONVIEW_DRAG_OUT) {
                 /* toggle */
                 MainWindow *win = ((MainWindow *)parent->parent());
                 win->getUiState()->getConState()->setRecentlyFloatPos(
@@ -165,7 +167,7 @@ void DockingConView::mouseReleaseEvent(QMouseEvent *event)
         }
     }
 
-    setConViewStatus(CONVIEW_RELEASED);
+    releaseWindow();
 }
 
 /* override */
@@ -178,21 +180,18 @@ void DockingConView::mouseMoveEvent(QMouseEvent *event)
         return;
     }
 
-    if (grabPos != QPoint(-1, -1) && rubberBand != NULL) {
-        rubberBand->setGeometry(
-            QRect(rubberPos + (event->globalPos() - grabPos), size()));
+    if (isGrabWindow() == true) {
+        if (rubberBand != NULL) {
+            rubberBand->setGeometry(
+                QRect(rubberPos + (event->globalPos() - grabPos), size()));
+        }
+        setConViewStatus(CONVIEW_DRAG_OUT);
     }
-
-    setConViewStatus(CONVIEW_MOVED);
 }
 
 void DockingConView::setConViewStatus(conViewStatus status)
 {
-    if (conViewStat == CONVIEW_PRESSED && status == CONVIEW_MOVED) {
-        conViewStat = CONVIEW_DRAGGED;
-    } else {
-        conViewStat = status;
-    }
+    conViewStat = status;
 }
 
 int DockingConView::getConViewStatus()

@@ -45,6 +45,9 @@ public:
     ~FloatingConView();
 
 protected:
+    void grabWindow(QPoint pos);
+    void releaseWindow();
+
     QRegion getKeyWinRegion(
         QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
 

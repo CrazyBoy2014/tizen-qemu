@@ -35,7 +35,7 @@
 SkinView::SkinView(QWidget *parent, QGraphicsScene *scene) :
     QGraphicsView(scene, parent)
 {
-    this->grabPos = QPoint(-1, -1);
+    this->grabPos = SKINVIEW_NULLITY_POSITION;
 
     /* note: do not call setStyleSheet() separately for each style */
     setStyleSheet("QGraphicsView { border-style: none; }" +
@@ -72,6 +72,25 @@ SkinKeyItem *SkinView::createKeyItem(QGraphicsItem *parent,
 
     return new SkinKeyItem(parent, hwKey,
         &pressedKeyImg, reMasking, form->getHoverType());
+}
+
+bool SkinView::isGrabWindow()
+{
+    return (grabPos != SKINVIEW_NULLITY_POSITION);
+}
+
+void SkinView::grabWindow(QPoint pos)
+{
+    qDebug("grab");
+
+    grabPos = pos;
+}
+
+void SkinView::releaseWindow()
+{
+    qDebug("release");
+
+    grabPos = SKINVIEW_NULLITY_POSITION;
 }
 
 SkinView::~SkinView()
