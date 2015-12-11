@@ -5,11 +5,10 @@
  *
  * Contact:
  * Jihye Won <jihye.won1@samsung.com>
- * Hyunjin Lee <hyunjin816.lee@samsung.com>
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
  * SeokYeon Hwang <syeon.hwang@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  * Stanislav Vorobiov
  *
  * This program is free software; you can redistribute it and/or
@@ -324,7 +323,7 @@ void MainWindow::openController(int index, int dockPos)
     display->update();
 
 #ifdef CONFIG_LINUX
-    popupMenu->slotTopMost(getUiState()->isOnTop());
+    popupMenu->slotOnTop(getUiState()->isOnTop());
 #endif
 }
 
@@ -518,7 +517,7 @@ void MainWindow::processCaptured(bool captured, void *pixels,
 
 void MainWindow::setTopMost(bool on)
 {
-    popupMenu->slotTopMost(on);
+    popupMenu->slotOnTop(on);
 }
 
 KeyboardShortcut *MainWindow::getKeyboardShortcut()

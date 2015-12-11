@@ -6,7 +6,8 @@
  * Contact:
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -59,14 +60,11 @@ public:
     explicit ContextMenu(QWidget *parent = 0);
     ~ContextMenu();
 
+    QAction *getOnTopAction();
+
     QSignalMapper *getSwitchMapper();
     QSignalMapper *getScaleMapper();
     QSignalMapper *getControllerMapper();
-
-    QActionGroup *switchGroup;
-    QActionGroup *scaleGroup;
-    QActionGroup *keyboardGroup;
-    QActionGroup *controllerGroup;
 
     ScreenShotDialog *screenshotDialog;
 
@@ -74,8 +72,8 @@ public slots:
     void slotAmbiguousShortcut();
 
     void slotDetailedInfo();
-    void slotTopMost(bool on);
-    void slotTopMostShortcut();
+    void slotOnTop(bool on);
+    void slotOnTopShortcut();
     void slotMove();
     void slotSwitch(int index);
     void slotSwitchShortcutPrev();
@@ -144,8 +142,13 @@ private:
     QMenu *scaleMenu;
     QMenu *controllerMenu;
 
+    QActionGroup *switchGroup;
+    QActionGroup *scaleGroup;
+    QActionGroup *keyboardGroup;
+    QActionGroup *controllerGroup;
+
     QAction *actionDetailedInfo;
-    QAction *actionTopMost;
+    QAction *actionOnTop;
     QAction *actionMove;
     QAction *actionShell;
     QAction *actionControlPanel;
