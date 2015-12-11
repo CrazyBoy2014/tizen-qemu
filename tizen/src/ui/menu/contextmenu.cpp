@@ -6,7 +6,8 @@
  * Contact:
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -61,7 +62,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->controllerMenu = NULL;
 
     this->actionDetailedInfo = NULL;
-    this->actionTopMost = NULL;
+    this->actionOnTop = NULL;
     this->actionShell = NULL;
     this->actionControlPanel = NULL;
     this->actionScreenShot = NULL;
@@ -88,6 +89,10 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     createItems(this, this->parent->getUiInfo()->getMenuList());
 
     installEventFilter(this);
+}
+
+QAction *ContextMenu::getOnTopAction() {
+    return actionOnTop;
 }
 
 void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
@@ -214,22 +219,22 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     }
 
     QString menuName = item->getName();
-    actionTopMost = menu->addAction(
+    actionOnTop = menu->addAction(
         menuName.isEmpty() ? MENU_ONTOP_ITEM_TEXT : menuName);
 #ifdef CONFIG_DARWIN
-    actionTopMost->setIcon(QIcon(QPixmap(":/icons/alwaysontop.png")));
+    actionOnTop->setIcon(QIcon(QPixmap(":/icons/alwaysontop.png")));
 #endif
-    actionTopMost->setCheckable(true);
-    connect(actionTopMost, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
+    actionOnTop->setCheckable(true);
+    connect(actionOnTop, SIGNAL(triggered(bool)), this, SLOT(slotOnTop(bool)));
 
     /* shortcut */
     if (item->getShortcuts().isEmpty() == false) {
         QShortcut *shortcut = new QShortcut(
             item->getShortcuts().begin().value(), parent);
-        attachShortcut(actionTopMost, shortcut, SLOT(slotTopMostShortcut()));
+        attachShortcut(actionOnTop, shortcut, SLOT(slotOnTopShortcut()));
     }
 
-    item->setAction(actionTopMost);
+    item->setAction(actionOnTop);
 }
 
 void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
@@ -656,11 +661,11 @@ void ContextMenu::slotDetailedInfo()
     infoDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUiState()->isOnTop());
+    slotOnTop(parent->getUiState()->isOnTop());
 #endif
 }
 
-void ContextMenu::slotTopMost(bool on)
+void ContextMenu::slotOnTop(bool on)
 {
     qDebug("stays on top: %s", on? "on" : "off");
 
@@ -681,16 +686,18 @@ void ContextMenu::slotTopMost(bool on)
 
     UiUtil::setTopMost(parent, on);
 
-    actionTopMost->setChecked(on);
+    if (actionOnTop != NULL) {
+        actionOnTop->setChecked(on);
+    }
     parent->getUiState()->setOnTop(on);
 }
 
-void ContextMenu::slotTopMostShortcut()
+void ContextMenu::slotOnTopShortcut()
 {
     /* toggle */
-    slotTopMost(!actionTopMost->isChecked());
+    slotOnTop(!actionOnTop->isChecked());
 
-    qDebug() << "shortcut:" << actionTopMost->text() << actionTopMost->isChecked();
+    qDebug() << "shortcut:" << actionOnTop->text() << actionOnTop->isChecked();
 }
 
 void ContextMenu::slotMove()
@@ -1012,7 +1019,7 @@ void ContextMenu::slotShowScreenshot(const QPixmap &screenshot)
     screenshotDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUiState()->isOnTop());
+    slotOnTop(parent->getUiState()->isOnTop());
 #endif
 }
 
@@ -1038,7 +1045,7 @@ void ContextMenu::slotAbout()
     aboutDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUiState()->isOnTop());
+    slotOnTop(parent->getUiState()->isOnTop());
 #endif
 }
 
@@ -1118,7 +1125,7 @@ QMessageBox *ContextMenu::showMsgBox(
     msgBox->show(); /* non-blocking */
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUiState()->isOnTop());
+    slotOnTop(parent->getUiState()->isOnTop());
 #endif
 
     return msgBox;
