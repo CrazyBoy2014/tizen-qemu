@@ -6,12 +6,13 @@
             <key name="Menu">
                 <keycode>169</keycode>
                 <tooltip>Menu</tooltip>
-                <shortcut>F2</shortcut>
+                <!-- shortcut: on MacOSX, "Ctrl" means not Command key but Control key -->
+                <shortcut>Ctrl+Shift+F6</shortcut>
             </key>
             <key name="Home">
                 <keycode>139</keycode>
                 <tooltip>Home</tooltip>
-                <shortcut>F1</shortcut>
+                <shortcut>Ctrl+Shift+F5</shortcut>
             </key>
             <key name="Back">
                 <keycode>158</keycode>
@@ -22,18 +23,17 @@
             <key name="Power">
                 <keycode>116</keycode>
                 <tooltip>Power</tooltip>
-                <shortcut>F3</shortcut>
+                <shortcut>Ctrl+Shift+F7</shortcut>
             </key>
             <key name="Volume +">
                 <keycode>115</keycode>
                 <tooltip>Volume +</tooltip>
-                <!-- shortcut: on MacOSX, "Cmd" is used instead of "Ctrl" -->
-                <shortcut>Ctrl+]</shortcut>
+                <shortcut>Ctrl+Shift+]</shortcut>
             </key>
             <key name="Volume -">
                 <keycode>114</keycode>
                 <tooltip>Volume -</tooltip>
-                <shortcut>Ctrl+[</shortcut>
+                <shortcut>Ctrl+Shift+[</shortcut>
             </key>
         </keyList>
     </form>

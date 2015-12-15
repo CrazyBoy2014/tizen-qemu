@@ -13,19 +13,19 @@
 
     <menuList>
         <infoItem>
-            <!-- shortcut: on MacOSX, "Cmd" is used instead of "Ctrl" -->
-            <shortcut>Ctrl+F1</shortcut>
+            <!-- shortcut: on MacOSX, "Ctrl" means not Command key but Control key -->
+            <shortcut>Ctrl+Shift+F1</shortcut>
         </infoItem>
         <separator/>
         <onTopItem name="Always on Top">
-            <shortcut>Ctrl+F2</shortcut>
+            <shortcut>Ctrl+Shift+T</shortcut>
         </onTopItem>
         <moveItem name="Move">
             <shortcut>Ctrl+Shift+M</shortcut>
         </moveItem>
         <scaleItem name="Scale">
-            <shortcut property="prev">Ctrl+F9</shortcut>
-            <shortcut property="next">Ctrl+F10</shortcut>
+            <shortcut property="prev">Ctrl+Shift+Up</shortcut>
+            <shortcut property="next">Ctrl+Shift+Down</shortcut>
             <factorList default="50">
                 <factor name="1x">100</factor>
                 <factor name="3/4x">75</factor>
@@ -37,10 +37,10 @@
         <advancedItem>
             <menuList>
                 <controllerItem name="Controller">
-                    <shortcut>Ctrl+F8</shortcut>
+                    <shortcut>Ctrl+Shift+K</shortcut>
                 </controllerItem>
                 <screenShotItem name="Screen Shot">
-                    <shortcut>Ctrl+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F12</shortcut>
                 </screenShotItem>
                 <separator/>
                 <aboutItem name="About"/>
@@ -52,14 +52,14 @@
             <shortcut>Ctrl+Shift+S</shortcut>
         </shellItem>
         <controlPanelItem name="Control Panel">
-            <shortcut>Ctrl+F6</shortcut>
+            <shortcut>Ctrl+Shift+P</shortcut>
         </controlPanelItem>
         <separator/>
         <rebootItem name="Reboot">
             <shortcut>Ctrl+Shift+F4</shortcut>
         </rebootItem>
         <closeItem name="Close">
-            <shortcut>Ctrl+F4</shortcut>
+            <shortcut>Ctrl+Shift+F4</shortcut>
         </closeItem>
     </menuList>
 
