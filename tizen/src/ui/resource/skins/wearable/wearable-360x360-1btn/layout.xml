@@ -14,7 +14,8 @@
                     <region left="396" top="243" width="28" height="58"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>F3</shortcut>
+                    <!-- shortcut: on MacOSX, "Ctrl" means not Command key but Control key -->
+                    <shortcut>Ctrl+Shift+F7</shortcut>
                 </key>
             </keyList>
         </form>
@@ -30,7 +31,7 @@
                     <region left="243" top="0" width="58" height="28"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>F3</shortcut>
+                    <shortcut>Ctrl+Shift+F7</shortcut>
                 </key>
             </keyList>
         </form>
@@ -46,7 +47,7 @@
                     <region left="0" top="243" width="28" height="58"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>F3</shortcut>
+                    <shortcut>Ctrl+Shift+F7</shortcut>
                 </key>
             </keyList>
         </form>
@@ -62,7 +63,7 @@
                     <region left="243" top="396" width="58" height="28"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>F3</shortcut>
+                    <shortcut>Ctrl+Shift+F7</shortcut>
                 </key>
             </keyList>
         </form>
@@ -70,22 +71,21 @@
 
     <menuList>
         <infoItem>
-            <!-- shortcut: on MacOSX, "Cmd" is used instead of "Ctrl" -->
-            <shortcut>Ctrl+F1</shortcut>
+            <shortcut>Ctrl+Shift+F1</shortcut>
         </infoItem>
         <separator/>
         <onTopItem name="Always on Top">
-            <shortcut>Ctrl+F2</shortcut>
+            <shortcut>Ctrl+Shift+T</shortcut>
         </onTopItem>
         <switchItem name="Rotate">
-            <shortcut property="prev">Ctrl+F11</shortcut>
-            <shortcut property="next">Ctrl+F12</shortcut>
+            <shortcut property="prev">Ctrl+Shift+Left</shortcut>
+            <shortcut property="next">Ctrl+Shift+Right</shortcut>
         </switchItem>
         <separator/>
         <advancedItem>
             <menuList>
                 <screenShotItem name="Screen Shot">
-                    <shortcut>Ctrl+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F12</shortcut>
                 </screenShotItem>
                 <separator/>
                 <aboutItem name="About"/>
@@ -97,11 +97,11 @@
             <shortcut>Ctrl+Shift+S</shortcut>
         </shellItem>
         <controlPanelItem name="Control Panel">
-            <shortcut>Ctrl+F6</shortcut>
+            <shortcut>Ctrl+Shift+P</shortcut>
         </controlPanelItem>
         <separator/>
         <closeItem name="Close">
-            <shortcut>Ctrl+F4</shortcut>
+            <shortcut>Ctrl+Shift+F4</shortcut>
         </closeItem>
     </menuList>
 
