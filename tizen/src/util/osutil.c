@@ -37,7 +37,6 @@
 #include "osutil.h"
 #include "debug_ch.h"
 
-#include <curl/curl.h>
 #include <string.h>
 
 #ifndef CONFIG_WIN32

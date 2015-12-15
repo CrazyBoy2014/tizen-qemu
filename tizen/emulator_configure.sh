@@ -115,13 +115,13 @@ CONFIGURE_APPEND="
  --enable-werror
  --enable-maru
  --enable-yagl
- --enable-curl
  --enable-vigs
  --enable-qt
  --enable-libav
  --enable-libpng
  --enable-virtfs
  --disable-bzip2
+ --disable-curl
  --disable-lzo
  --disable-snappy
  --disable-gnutls
