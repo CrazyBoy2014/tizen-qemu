@@ -103,23 +103,30 @@ fi
 # append common options
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
- --enable-yagl
- --enable-curl
- --disable-gtk
- --disable-quorum
- --enable-vigs
+ --enable-werror
  --enable-maru
+ --enable-yagl
+ --enable-vigs
+ --enable-qt
  --enable-libav
  --enable-libpng
- --enable-qt
+ --enable-virtfs
  --enable-java-ui
+ --disable-curl
+ --disable-lzo
+ --disable-snappy
+ --disable-gtk
+ --disable-vnc
+ --disable-spice
+ --disable-curses
+ --disable-xen
+ --disable-quorum
  $CONFIGURE_APPEND"
 
 # append platform specific options
 case $targetos in
 Linux*)
 CONFIGURE_APPEND="
- --enable-werror
  --extra-ldflags=-Wl,--export-dynamic
  --audio-drv-list=alsa
  --disable-vnc
@@ -133,7 +140,6 @@ CONFIGURE_APPEND="
 CROSS_MINGW*)
 CONFIGURE_APPEND="
  --cross-prefix=${CROSS_PREFIX}-
- --enable-werror
  --extra-ldflags=-Wl,--large-address-aware
  --extra-ldflags=-Wl,--export-all-symbols
  --audio-drv-list=winwave
@@ -148,7 +154,6 @@ MINGW*)
 # Some "-Wno-error" is requisite for legacy MinGW (not MinGW-w64)
 CONFIGURE_APPEND="
  --cc=gcc
- --enable-werror
  --extra-cflags=-Wno-error=format
  --extra-cflags=-Wno-error=format-extra-args
  --extra-cflags=-Wno-error=redundant-decls
@@ -164,7 +169,6 @@ CONFIGURE_APPEND="
 ;;
 Darwin*)
 CONFIGURE_APPEND="
- --enable-werror
  --cc=clang
  --cxx=clang
  --extra-cflags=-mmacosx-version-min=10.4

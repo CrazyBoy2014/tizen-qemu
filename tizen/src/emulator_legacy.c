@@ -40,7 +40,6 @@
 #include "emulator_options.h"
 #include "emul_state.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
-#include "util/check_gl.h"
 #include "util/error_handler.h"
 #include "display/maru_display.h"
 #include "util/osutil.h"
