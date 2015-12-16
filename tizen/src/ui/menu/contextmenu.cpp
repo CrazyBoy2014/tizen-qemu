@@ -40,6 +40,9 @@
 extern "C" {
 // FIXME: To avoid very complex header inclusion chains
 void qemu_system_graceful_shutdown_request(unsigned int sec);
+void qemu_system_reset_request(void);
+#define MENU_ACTION_REBOOT      1
+void send_shutdown_request(int action);
 
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
@@ -78,6 +81,9 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 
     /* for close */
     longPressTimer = new QTimer(this);
+
+    /* for system reset */
+    rebootTimer = new QTimer(this);
 
     createItems(this, this->parent->getUiInfo()->getMenuList());
 
@@ -141,6 +147,10 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
         case MenuItemType::aboutItem:
             /* About menu */
             createAboutItem(menu, item);
+            break;
+        case MenuItemType::systemResetItem:
+            /* System Reset menu */
+            createSystemResetItem(menu, item);
             break;
         case MenuItemType::forceCloseItem:
             /* Force Close menu */
@@ -518,6 +528,23 @@ void ContextMenu::createAboutItem(QMenu *menu, MenuItem *item)
         SLOT(slotAbout()));
 
     item->setAction(actionAbout);
+}
+
+void ContextMenu::createSystemResetItem(QMenu *menu, MenuItem *item)
+{
+    if (menu == NULL || item == NULL) {
+        return;
+    }
+
+    QString menuName = item->getName();
+    actionSystemReset = addGeneralAction(
+        menu, QIcon(QPixmap(":/icons/system_reset.png")),
+        menuName.isEmpty() ? MENU_FORCECLOSE_ITEM_TEXT : menuName,
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
+        SLOT(slotSystemReset()));
+
+    item->setAction(actionSystemReset);
 }
 
 void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
@@ -1011,6 +1038,27 @@ void ContextMenu::slotAbout()
 #endif
 }
 
+void ContextMenu::slotDeviceReset()
+{
+    qDebug("System reset request.");
+    qemu_system_reset_request();
+    qDebug("Done for system reset request.");
+}
+
+void ContextMenu::slotSystemReset()
+{
+    qDebug("Reboot.");
+
+    send_shutdown_request(MENU_ACTION_REBOOT);
+
+    qDebug("Sent sync message to emuld.");
+
+    rebootTimer->setInterval(HARDWARE_REBOOT_INTERVAL);
+    rebootTimer->setSingleShot(true);
+    connect(rebootTimer, SIGNAL(timeout()), this, SLOT(slotDeviceReset()));
+    rebootTimer->start();
+}
+
 void ContextMenu::slotForceClose()
 {
     qDebug("force close");
@@ -1084,4 +1132,6 @@ ContextMenu::~ContextMenu()
     delete shellOpener;
 
     longPressTimer->stop();
+
+    rebootTimer->stop();
 }
