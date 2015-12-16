@@ -1,3 +1,6 @@
+* 2.4.7
+- Disable curl as a default
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2015-12-16
 * 2.4.6
 - Rebuild with recent Win32 libraries
 - Use SDL2 instead of SDL1.2 on Win32
