@@ -29,15 +29,14 @@
  */
 
 #include "displaybase.h"
-#include "resource/ui_strings.h"
 #include "mainwindow.h"
+#include "resource/ui_strings.h"
 
 extern "C" {
 #include "util/ui_operations.h"
 
 void qt5_graphic_hw_invalidate(void);
 void req_set_sensor_accel_angle(int angle);
-void maru_tablet_event(int event_type, int x, int y, int btn, int btn_status);
 }
 
 uint32_t qt5_window_width = 0;
@@ -57,28 +56,22 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     this->offGuide = NULL;
     this->offGuideShown = false;
 
-    this->isTouch = is_touchscreen_enabled();
+    this->isTsEnabled = is_touchscreen_enabled();
 
     /* touch screen */
     this->tsHelper = new TouchScreenHelper(this);
-
-    /* mouse */
-    this->prevX = 0;
-    this->prevY = 0;
-    this->lastMouseTime.tv_sec = 0;
-    this->mouseStatus = MOUSE_LEAVE;
-
     win->getMainView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
 
-    loadGuideImg();
+    /* mouse */
+    this->mouseHelper = new MouseHelper(this, resolution);
 
+    loadOffGuideImg();
+
+    req_set_sensor_accel_angle(rotateAngle); /* update sensor */
     updateGeometry();
-
-    /* update sensor */
-    req_set_sensor_accel_angle(rotateAngle);
 }
 
-void DisplayBase::loadGuideImg()
+void DisplayBase::loadOffGuideImg()
 {
     QString offImage = QDir(QCoreApplication::applicationDirPath() +
         QDir::separator() + SDK_EMULATOR_IMAGES_PATH +
@@ -142,12 +135,10 @@ void DisplayBase::switchForm(DisplayType *displayForm)
     rect = displayForm->getRect();
     maskImage = displayForm->getMask();
 
-    /* update sensor */
-    req_set_sensor_accel_angle(rotateAngle);
-
+    req_set_sensor_accel_angle(rotateAngle); /* update sensor */
     updateGeometry();
-    update();
 
+    update();
     widget->repaint();
 }
 
@@ -158,8 +149,8 @@ void DisplayBase::scaleForm(qreal scaleFactor)
     this->scaleFactor = scaleFactor;
 
     updateGeometry();
-    update();
 
+    update();
     widget->repaint();
 }
 
@@ -249,15 +240,20 @@ TouchScreenHelper *DisplayBase::getTouchScreenHelper()
     return tsHelper;
 }
 
+MouseHelper *DisplayBase::getMouseHelper()
+{
+    return mouseHelper;
+}
+
 void DisplayBase::handleMousePress(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
         isDragging = true;
 
-        if (isTouch) {
+        if (isTsEnabled == true) {
             tsHelper->mousePressed(event, getGuestPos(event->pos()));
         } else {
-            do_mouse_event(1, PS2_PRESS, 0, 0, 0, 0, 0);
+            mouseHelper->mousePressed(event);
         }
     }
 }
@@ -265,21 +261,21 @@ void DisplayBase::handleMousePress(QMouseEvent *event)
 void DisplayBase::handleMouseRelease(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
-        if (isDragging) {
+        if (isDragging == true) {
             isDragging = false;
         }
 
-        if (isTouch) {
+        if (isTsEnabled == true) {
             tsHelper->mouseReleased(event, getGuestPos(event->pos()));
         } else {
-            do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
+            mouseHelper->mouseReleased(event);
         }
     }
 }
 
 void DisplayBase::handleMouseMove(QMouseEvent *event)
 {
-    if (isTouch) { /* touch device */
+    if (isTsEnabled == true) { /* touch device */
         if (isDragging == true) {
             int hostPosX = event->x();
             int hostPosY = event->y();
@@ -311,103 +307,38 @@ void DisplayBase::handleMouseMove(QMouseEvent *event)
                 tsHelper->mouseMoved(event, getGuestPos(event->pos()));
             }
         }
-    } else {
-        int event_type = MOUSE_MOVE;
-        int clientX = event->x();
-        int clientY = event->y();
+    } else { /* mouse device */
+        const int hostPosX = event->x();
+        const int hostPosY = event->y();
 
-        if (clientX < 0 || clientX > widget->width() ||
-                    clientY < 0 || clientY > widget->height()) {
+        if (hostPosX < 0 || hostPosX > widget->width() ||
+            hostPosY < 0 || hostPosY > widget->height()) {
             if (isDragging == true) {
+                qDebug("drag out: auto release");
+
                 isDragging = false;
-                qDebug("auto released...");
-                do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
+                mouseHelper->mouseReleased(event);
                 return;
-            } else {
-                /* do nothing */
             }
         }
-        sendMouseEvent(event_type, clientX, clientY);
-    }
-}
 
-void DisplayBase::handleMouseInit(QMouseEvent *event)
-{
-    do_mouse_event(1, MOUSE_MOVE, -widget->width()/scaleFactor,
-            -widget->height()/scaleFactor,
-            -widget->width()/scaleFactor,
-            -widget->height()/scaleFactor, 0);
-    prevX = 0;
-    prevY = 0;
+        mouseHelper->mouseMoved(event,
+            event->pos(), getGuestPos(event->pos()));
+    }
 }
 
 void DisplayBase::handleMouseEnter(QEvent *event)
 {
-    if (!isTouch) {
-        if (mouseStatus == MOUSE_LEAVE) {
-            mouseStatus = MOUSE_ENTER;
-        }
+    if (isTsEnabled == false) {
+        mouseHelper->mouseEnter(event);
     }
 }
 
 void DisplayBase::handleMouseLeave(QEvent *event)
 {
-    if (!isTouch) {
-        mouseStatus = MOUSE_LEAVE;
+    if (isTsEnabled == false) {
+        mouseHelper->mouseLeave(event);
     }
-}
-
-void DisplayBase::sendMouseEvent(int eventType, int clientX, int clientY)
-{
-    int xx = clientX / scaleFactor;
-    int yy = clientY / scaleFactor;
-    int absX = xx;
-    int absY = yy;
-
-    /* TODO: x*cos(rad)-y*sin(rad) */
-    switch(rotateAngle) {
-    case 90: /* Reverse Landscape */
-        absX = yy;
-        absY = resolution.height() - xx;
-        break;
-    case 180: /* Reverse Portrait */
-        absX = resolution.width() - xx;
-        absY = resolution.height() - yy;
-        break;
-    case 270: /* Landscape */
-        absX = resolution.width() - yy;
-        absY = xx;
-        break;
-    case 0:
-    default:
-        break;
-    }
-
-    /* Because the TV usb mouse pointer is moved to center after a couple of seconds.
-     * Also the mouse pointer can be entered before emulator skin is initialized.
-     */
-    struct timeval tv;
-    gettimeofday(&tv, NULL);
-    if (tv.tv_sec - lastMouseTime.tv_sec > CURSOR_RESET_TIME || mouseStatus != MOUSE_ENTERED) {
-        maru_tablet_event(INPUT_MOVE, absX, absY, 0, 0);
-        prevX = absX;
-        prevY = absY;
-        mouseStatus = MOUSE_ENTERED;
-    }
-    gettimeofday(&lastMouseTime, NULL);
-
-    prevX = (prevX > resolution.width()) ? resolution.width() : prevX;
-    prevX = (prevX < 0) ? 0 : prevX;
-
-    prevY = (prevY > resolution.height()) ? resolution.height() : prevY;
-    prevY = (prevY < 0) ? 0 : prevY;
-
-    int relX = absX - prevX;
-    int relY = absY - prevY;
-
-    do_mouse_event(1, MOUSE_MOVE, clientX, clientY, relX, relY, 0);
-    prevX = absX;
-    prevY = absY;
 }
 
 DisplayBase::~DisplayBase()
@@ -418,5 +349,8 @@ DisplayBase::~DisplayBase()
 
     if (tsHelper != NULL) {
         delete tsHelper;
+    }
+    if (mouseHelper != NULL) {
+        delete mouseHelper;
     }
 }
