@@ -84,6 +84,7 @@ static void createMsgBox(int argc, char *argv[])
         QMessageBox::Ok);
     msgBox->setDefaultButton(QMessageBox::Ok);
     msgBox->setWindowModality(Qt::ApplicationModal);
+    msgBox->setWindowFlags(Qt::WindowStaysOnTopHint);
     msgBox->show();
 }
 
