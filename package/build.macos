@@ -31,7 +31,7 @@ install()
 
 	# change loading path of dynamic shared libraries on MAC OS X
 	if [ "${TARGET_OS}" = "macos-64" ]; then
-		LIB_LIST="libgthread-2.0.0.dylib libglib-2.0.0.dylib libintl.8.dylib libgcc_s.1.dylib libz.1.dylib libcurl.4.dylib libgcc_s.1.dylib libcurl.4.dylib libx264.142.dylib libncurses.5.dylib libpixman-1.0.dylib libpng16.16.dylib QtOpenGL QtWidgets QtGui QtCore"
+		LIB_LIST="libgthread-2.0.0.dylib libglib-2.0.0.dylib libintl.8.dylib libx264.142.dylib libpixman-1.0.dylib libpng16.16.dylib QtOpenGL QtWidgets QtGui QtCore QtPrintSupport"
 		BIN_ARR=( emulator-x86_64 qt5_msgbox )
 		for bin in ${BIN_ARR[@]}; do
 			LIB_ARR=( $(otool -L ${EMULATOR_BIN_DIR}/$bin | awk '/\opt\/local\/lib/ { split($1, lib, "/"); print lib[5]}') )
