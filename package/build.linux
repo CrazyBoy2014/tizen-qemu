@@ -24,15 +24,9 @@ prepare()
 
 		# correct pc's prefix since windows install script is not run
 		# on linux
-		PCs=$(find ${ROOTDIR}/lib/pkgconfig -name '*.pc')
-
-		for pc in ${PCs}; do
-			echo "${pc}"
-			LIB_DIR=${ROOTDIR}
-			sed -i '/LIBDIR=/d' ${pc}
-			sed -i '/^prefix=/!b;c\prefix=${LIBDIR}' ${pc}
-			sed -i "1s|^|LIBDIR=${LIB_DIR}\n|" ${pc}
-		done
+		cd ${ROOTDIR}/lib/pkgconfig
+		${ROOTDIR}/correct_pc_prefix.sh
+		cd ${ROOTDIR}
 
 		# mingw-x doesn't have zlib, so we use our own.
 		export EXTRA_CFLAGS=-I${ROOTDIR}/include
