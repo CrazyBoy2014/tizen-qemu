@@ -51,5 +51,6 @@ bool is_hds_attached(const char* id);
 void set_hds_attached(const char* id, bool attached);
 
 char* get_hds_lists(void);
+int hds_get_pci_available_slot_num(void);
 
 #endif // _HDS_
