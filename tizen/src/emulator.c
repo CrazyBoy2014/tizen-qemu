@@ -167,7 +167,17 @@ void qemu_system_graceful_shutdown_request(unsigned int sec)
             QEMU_THREAD_DETACHED);
     } else {
         LOG_INFO("shutdown_qemu_gracefully was called twice\n");
+
         qemu_system_shutdown_request();
+
+        // FIXME
+#if 0
+        /* Cannot call qemu_system_shutdown_request directly because
+        * we are in a signal handler.
+        */
+        shutdown_requested = 1;
+        qemu_notify_event();
+#endif
     }
 }
 
