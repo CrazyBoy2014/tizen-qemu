@@ -247,6 +247,6 @@ void req_set_sensor_accel_angle(int angle);
 void set_injector_data(const char* data);
 
 /* Monitor */
-void handle_qmp_command(JSONMessageParser *parser, QList *tokens, void *opaque);
+void handle_qmp_command(JSONMessageParser *parser, GQueue *tokens, void *opaque);
 
 #endif /* __ECS_H__ */

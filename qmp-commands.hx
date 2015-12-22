@@ -1756,7 +1756,7 @@ EQMP
     {
         .name       = "get_link",
         .args_type  = "name:s",
-        .mhandler.cmd_new = qmp_marshal_input_get_link,
+        .mhandler.cmd_new = qmp_marshal_get_link,
     },
 
 SQMP
