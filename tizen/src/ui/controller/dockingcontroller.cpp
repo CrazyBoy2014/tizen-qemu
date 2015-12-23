@@ -45,6 +45,7 @@ DockingController::DockingController(ControllerForm *conForm,
 
     conView = new DockingConView(this, conForm, conScene);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+    conView->resize(conForm->skinImg[LayoutForm::normal].size());
 }
 
 ControllerForm *DockingController::getConForm()
