@@ -267,7 +267,7 @@ static void send_to_sdb_client(SDB_Client* client, int state)
     struct sockaddr_in sock_addr;
     int s, slen = sizeof(sock_addr);
     int serial_len = 0;
-    char buf [32];
+    char buf[64];
 
     if ((s = socket(AF_INET, SOCK_STREAM, 0)) == -1){
           INFO("socket creation error! %d\n", errno);
