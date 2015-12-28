@@ -104,7 +104,7 @@
         </controlPanelItem>
         <separator/>
         <rebootItem name="Reboot">
-            <shortcut>Ctrl+Shift+F4</shortcut>
+            <shortcut>Ctrl+Shift+Del</shortcut>
         </rebootItem>
         <closeItem name="Close">
             <shortcut>Ctrl+Shift+F4</shortcut>
