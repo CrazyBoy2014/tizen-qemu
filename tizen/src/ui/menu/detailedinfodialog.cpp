@@ -44,7 +44,7 @@ int get_display_pixel_density(void);
 #define DIALOG_VERTIC_SPACE 60
 #define DIALOG_MIN_WIDTH 200
 #define DIALOG_MIN_HEIGHT 200
-#define DIALOG_DEF_WIDTH 320
+#define DIALOG_DEF_WIDTH 360
 #define DIALOG_DEF_HEIGHT 480
 
 DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
@@ -139,11 +139,6 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
         QString::number(win->getUiInfo()->getResolution().height()) + " (" +
         QString::number(get_display_pixel_density()) + " ppi)");
 
-    QString sharingPath(QString::fromLocal8Bit(
-        get_host_directory_sharing_path()));
-    insertTableRow(vmInfo, QString(DETAILED_INFO_HDS_PATH),
-        (sharingPath.isEmpty()) ? QString(GENERIC_TEXT_NONE) : sharingPath);
-
     insertTableRow(vmInfo, QString(DETAILED_INFO_CPU_VT),
         (get_emul_cpu_accel()) ?
         QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
@@ -151,6 +146,17 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
     insertTableRow(vmInfo, QString(DETAILED_INFO_GPU_VT),
         (is_gpu_accel_enabled()) ?
         QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
+
+    QString sharingPath(QString::fromLocal8Bit(
+        get_host_directory_sharing_path()));
+    insertTableRow(vmInfo, QString(DETAILED_INFO_HDS_PATH),
+        (sharingPath.isEmpty()) ? QString(GENERIC_TEXT_NONE) : sharingPath);
+
+    /* image version */
+    QString imageVer = QString::fromLocal8Bit(get_drive_image_ver());
+    if (imageVer.isEmpty() == false) {
+        insertTableRow(vmInfo, QString(DETAILED_INFO_DRIVE_IMAGE_VER), imageVer);
+    }
 
     QString drive_image_file(
         QString::fromLocal8Bit(get_drive_image_file()));
@@ -171,12 +177,6 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
             kernel_file, kernel_file);
     }
 
-    QString log_redirect_file(QString::fromLocal8Bit(get_log_redirect_file()));
-    if (log_redirect_file.isEmpty() == false) {
-        insertTableRow(vmInfo, QString(DETAILED_INFO_EMUL_LOG_FILE),
-            log_redirect_file, log_redirect_file);
-    }
-
     QString kernel_log_redirect_file(
         QString::fromLocal8Bit(get_kernel_log_redirect_file()));
     if (kernel_log_redirect_file.isEmpty() == false) {
@@ -188,6 +188,12 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
     insertTableRow(vmInfo, DETAILED_INFO_TELNET_PORT,
         QString::number(get_emul_serial_port()));
 #endif
+
+    QString log_redirect_file(QString::fromLocal8Bit(get_log_redirect_file()));
+    if (log_redirect_file.isEmpty() == false) {
+        insertTableRow(vmInfo, QString(DETAILED_INFO_EMUL_LOG_FILE),
+            log_redirect_file, log_redirect_file);
+    }
 
     /* add double click event listener */
     connect(vmInfo, SIGNAL(cellDoubleClicked(int, int)),
