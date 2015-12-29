@@ -381,8 +381,8 @@ const char *get_kernel_log_redirect_file(void)
         return kernel_log_redirect_file;
     }
 
-    char *vms_path = get_variable("vms_path");
-    char *vm_name = get_variable("vm_name");
+    const char *vms_path = get_variable("vms_path");
+    const char *vm_name = get_variable("vm_name");
     if (!vms_path || !vm_name) {
         // we can not specify log path.
         // emulator may not be launched from emulator-manager.
@@ -452,8 +452,8 @@ const char *get_log_redirect_file(void)
         LOG_WARNING("Can not identify log redirection path, "
                 "We should assume it !!!\n");
 
-        char *vms_path = get_variable("vms_path");
-        char *vm_name = get_variable("vm_name");
+        const char *vms_path = get_variable("vms_path");
+        const char *vm_name = get_variable("vm_name");
         if (!vms_path || !vm_name) {
             // we can not specify log path.
             // emulator may not be launched from emulator-manager.
@@ -801,7 +801,7 @@ int initial_resolution_height = -1;
 #ifdef CONFIG_JAVA_UI
 static void set_resolution_legacy(void)
 {
-    char *resolution = get_variable("display_resolution");
+    const char *resolution = get_variable("display_resolution");
     if (!resolution) {
         error_report("variable [display_resolution] is required.");
         exit(1);
