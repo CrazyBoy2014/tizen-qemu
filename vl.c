@@ -143,6 +143,7 @@ int qemu_main(int argc, char **argv, char **envp);
 #include "tizen/src/util/ui_operations.h"
 #include "tizen/src/ecs/ecs.h"
 #include "tizen/src/util/error_handler.h"
+#include "tizen/src/util/exported_strings.h"
 # ifdef CONFIG_JAVA_UI
 #include "tizen/src/display/maru_display.h"
 # endif
@@ -2299,7 +2300,7 @@ static DisplayType select_display(const char *p)
                 nextopt = endptr;
             } else {
             invalid_maru_qt_args:
-                fprintf(stderr, "Invalid maru_qt option string: %s\n", p);
+                error_report(FAILED_TO_DISPLAY_PARSING);
                 exit(1);
             }
             opts = nextopt;

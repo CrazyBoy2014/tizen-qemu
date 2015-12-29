@@ -42,6 +42,7 @@
 #define FAILED_TO_INSTALL_EXTRAPACKAGE_1 "Extra package installation is failed.\n"
 #define FAILED_TO_INSTALL_EXTRAPACKAGE_2 " must be installed MANUALLY!"
 #define EMULATOR_HAS_STOPPED "Emulator has stopped working.\nA problem caused the program to stop working correctly."
+#define FAILED_TO_DISPLAY_PARSING "A missing or invalid option was found during display option parsing."
 
 /* hax error strings */
 #define NO_ACCELERATOR_FOUND "No accelerator found."

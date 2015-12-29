@@ -302,18 +302,12 @@ static void report(const char *fmt, va_list ap)
 
     // We are wating for '\n'
     if (message[message_len - 1] == '\n') {
-#ifdef CONFIG_QT
-        if (display_type == DT_MARU_QT_ONSCREEN ||
-            display_type == DT_MARU_QT_OFFSCREEN) {
-            start_qt5_msgbox(CRITICAL_ICON, message);
-        }
+#if defined(CONFIG_QT)
+        start_qt5_msgbox(CRITICAL_ICON, message);
+#elif defined(CONFIG_JAVA_UI)
+        start_simple_client(message);
 #endif
-#ifdef CONFIG_JAVA_UI
-        if (display_type == DT_MARU_SDL ||
-            display_type == DT_MARU_SHM) {
-            start_simple_client(message);
-        }
-#endif
+
         message[0] = '\0';
         message_len = 0;
     }
