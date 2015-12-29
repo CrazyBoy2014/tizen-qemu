@@ -377,8 +377,8 @@ const char *get_kernel_log_redirect_file(void)
         return kernel_log_redirect_file;
     }
 
-    char *vms_path = get_variable("vms_path");
-    char *vm_name = get_variable("vm_name");
+    const char *vms_path = get_variable("vms_path");
+    const char *vm_name = get_variable("vm_name");
     if (!vms_path || !vm_name) {
         // we can not specify log path.
         // emulator may not be launched from emulator-manager.
@@ -443,8 +443,8 @@ const char *get_log_redirect_file(void)
         LOG_WARNING("Can not identify log redirection path, "
                 "We should assume it !!!\n");
 
-        char *vms_path = get_variable("vms_path");
-        char *vm_name = get_variable("vm_name");
+        const char *vms_path = get_variable("vms_path");
+        const char *vm_name = get_variable("vm_name");
         if (!vms_path || !vm_name) {
             // we can not specify log path.
             // emulator may not be launched from emulator-manager.
