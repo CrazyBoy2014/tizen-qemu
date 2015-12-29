@@ -76,12 +76,12 @@ const char *get_log_path(void)
         return log_path;
     }
 #endif
-    char *log_path = get_variable("log_path");
+    const char *log_path = get_variable("log_path");
 
     // if "log_path" is not exist, make it first
     if (!log_path) {
-        char *vms_path = get_variable("vms_path");
-        char *vm_name = get_variable("vm_name");
+        const char *vms_path = get_variable("vms_path");
+        const char *vm_name = get_variable("vm_name");
         if (!vms_path || !vm_name) {
             log_path = NULL;
         }
@@ -355,7 +355,7 @@ int get_emul_num_lock_state(void)
 /* drive image file */
 const char* get_drive_image_file(void)
 {
-    char *drive_image_file = get_variable("drive_image_file");
+    const char *drive_image_file = get_variable("drive_image_file");
 
     if (drive_image_file) {
         return drive_image_file;

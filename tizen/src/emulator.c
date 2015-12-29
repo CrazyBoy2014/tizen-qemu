@@ -393,7 +393,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
 
     // set emulator resolution
     {
-        char *resolution = get_variable("resolution");
+        const char *resolution = get_variable("resolution");
         if (!resolution) {
             fprintf(stderr, "[resolution] is required.\n");
             return -1;
