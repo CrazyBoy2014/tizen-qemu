@@ -90,6 +90,13 @@ if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
     fi
 fi
 
+if [ -d "../.git" ] ; then
+    BRANCH=$(git symbolic-ref HEAD | sed -e 's,.*/\(.*\),\1,')
+    if [ -d "$TIZEN_SDK_DEV_PATH/$BRANCH" ] ; then
+        TIZEN_SDK_DEV_PATH="$TIZEN_SDK_DEV_PATH/$BRANCH"
+    fi
+fi
+
 if [ ! -z "$EXTRA_CFLAGS" ] ; then
         CONFIGURE_APPEND="$CONFIGURE_APPEND --extra-cflags=$EXTRA_CFLAGS"
 fi
