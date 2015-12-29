@@ -485,6 +485,11 @@ const char *get_drive_image_file(void)
     return "";
 }
 
+const char *get_drive_image_ver(void)
+{
+    return get_variable("image_ver");
+}
+
 // swap image file
 static const char *swap_image_file = NULL;
 
