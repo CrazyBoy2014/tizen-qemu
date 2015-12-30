@@ -21,10 +21,10 @@
 	<property name="jar.file" value="emulator-skin.jar" />
 	<property name="mainclass" value="org.tizen.emulator.skin.EmulatorSkinMain" />
 
-	<property name="swt.file" value="swt.jar" />
+	<property name="swt.file" value="swt-4.3.jar" />
 
 	<path id="classpath">
-		<pathelement location="${env.TIZEN_SDK_DEV_PATH}/distrib/lib/${swt.file}" />
+		<pathelement location="${env.TIZEN_SDK_DEV_PATH}/lib/${swt.file}" />
 		<pathelement location="lib/${swt.file}" />
 		<pathelement location="build/" />
 		<pathelement location="${classpath.dibs}/${swt.file}" />

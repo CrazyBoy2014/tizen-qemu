@@ -142,7 +142,7 @@ DIBS_COMMON_DIR=../common
 DIBS_SKINS_DIR=../skins
 
 # DIBS classpath for emulator-skin.jar
-DIBS_SWT_DIR=-Dclasspath.dibs=${ROOTDIR}/swt_4.3
+DIBS_SWT_DIR=-Dclasspath.dibs=${ROOTDIR}
 
 all_dibs: qemu skin_client_dibs
 skin_client_dibs:
