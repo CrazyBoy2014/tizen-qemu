@@ -1,3 +1,6 @@
+* 2.1.23
+- increase buffer size
+== Munkyu Im <munkyu.im@samsung.com> 2015-12-30
 * 2.1.22
 - change sdb path
 == GiWoong Kim <giwoong.kim@samsung.com> 2015-12-03
