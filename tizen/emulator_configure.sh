@@ -132,7 +132,10 @@ CONFIGURE_APPEND="
  --disable-lzo
  --disable-snappy
  --disable-gnutls
+ --disable-gcrypt
+ --disable-nettle
  --disable-gtk
+ --disable-vte
  --disable-vnc
  --disable-spice
  --disable-curses
