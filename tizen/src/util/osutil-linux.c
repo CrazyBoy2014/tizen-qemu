@@ -43,6 +43,7 @@
 #include <sys/utsname.h>
 #include <sys/sysinfo.h>
 
+#include "qemu/sockets.h"
 #include "qemu/error-report.h"
 
 #include "osutil.h"
@@ -84,8 +85,10 @@ void check_vm_lock_os(void)
                     shm_info.shm_nattch);
                 if ((shm_info.shm_nattch > 0) &&
                     g_strcmp0(get_drive_image_file(), (char *)shm_addr) == 0) {
-                    if (check_port_bind_listen(port + 1) > 0) {
+                    int ret = 0;
+                    if ((ret = check_port_bind_listen(port + 1)) > 0) {
                         shmdt(shm_addr);
+                        closesocket(ret);
                         continue;
                     }
                     shmdt(shm_addr);
