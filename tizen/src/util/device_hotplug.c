@@ -30,6 +30,7 @@
 #include "qemu/config-file.h"
 #include "hw/qdev.h"
 #include "qemu/event_notifier.h"
+#include "qapi/qmp/qstring.h"
 #include "sysemu/block-backend.h"
 
 #include "emulator.h"
@@ -81,7 +82,7 @@ static bool do_host_keyboard_detach(void)
     QDict *qdict = qdict_new();
     qdict_put(qdict, "id", qstring_from_str(HOST_KEYBOARD_DEFAULT_ID));
 
-    qmp_marshal_input_device_del(qdict, NULL, &error_abort);
+    qmp_marshal_device_del(qdict, NULL, &error_abort);
 
     QDECREF(qdict);
 
@@ -109,7 +110,7 @@ static bool do_sdcard_attach(const char * const file)
     qdict_put(qdict_options, "id", qstring_from_str(sdcard_device_id));
     qdict_put(qdict, "options", qdict_options);
 
-    qmp_marshal_input_blockdev_add(qdict, NULL, &error_abort);
+    qmp_marshal_blockdev_add(qdict, NULL, &error_abort);
 
     dinfo = g_malloc0(sizeof(*dinfo));
     dinfo->type = IF_VIRTIO;
@@ -138,7 +139,7 @@ static bool do_sdcard_detach(const char * const file)
     gchar *sdcard_drive_id = g_strdup_printf("drive_id_%s", g_path_get_basename(file));
     qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
 
-    qmp_marshal_input_device_del(qdict, NULL, &error_abort);
+    qmp_marshal_device_del(qdict, NULL, &error_abort);
 
     QDECREF(qdict);
     state->sdcard_attached = false;
@@ -214,7 +215,7 @@ static bool do_hds_detach(const char * const id)
 
     qdict_put(qdict, "id", qstring_from_str(id));
 
-    qmp_marshal_input_device_del(qdict, NULL, &error_abort);
+    qmp_marshal_device_del(qdict, NULL, &error_abort);
 
     QDECREF(qdict);
 

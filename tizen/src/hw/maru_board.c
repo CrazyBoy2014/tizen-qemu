@@ -59,13 +59,11 @@ static void maru_x86_board_init(MachineState *machine)
 
 static void maru_x86_machine_options(MachineClass *m)
 {
-    pc_default_machine_options(m);
     m->family = "pc_piix";
     m->desc = "Maru Board (x86)";
-    m->hot_add_cpu = pc_hot_add_cpu;
     m->default_machine_opts = "firmware=bios-256k.bin";
-    m->default_display = "std";
     m->alias = "maru-x86-machine";
+    m->default_display = "std";
     m->no_parallel = 1;
     m->no_floppy = 1;
     m->no_cdrom = 1;
