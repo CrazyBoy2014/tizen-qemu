@@ -16,6 +16,9 @@ obj-$(CONFIG_LINUX) += osutil-linux.o
 obj-$(CONFIG_WIN32) += osutil-win32.o
 obj-$(CONFIG_DARWIN) += osutil-darwin.o
 
+# tap helper
+obj-$(CONFIG_LINUX) += tap_helper.o
+
 #sdb
 obj-y += sdb.o
 

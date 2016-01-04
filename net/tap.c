@@ -45,6 +45,9 @@
 #include "net/vhost_net.h"
 #if defined(CONFIG_MARU)
 #include "tizen/src/emul_state.h"
+# if defined(CONFIG_LINUX)
+#include "tizen/src/util/tap_helper.h"
+# endif
 #endif
 
 typedef struct TAPState {
@@ -384,7 +387,7 @@ static TAPState *net_tap_fd_init(NetClientState *peer,
     return s;
 }
 
-#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+#if defined(CONFIG_MARU)
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <ifaddrs.h>
@@ -420,7 +423,7 @@ static void launch_script(const char *setup_script, const char *ifname,
                           int fd, Error **errp)
 {
     int pid, status;
-#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+#if defined(CONFIG_MARU)
     const char* sudo_path = "/usr/bin/sudo";
     char *host_ifname = get_interface_name_from_ip();
     fprintf(stdout, "host_ifname: %s\n", host_ifname);
@@ -452,7 +455,7 @@ static void launch_script(const char *setup_script, const char *ifname,
             }
         }
         parg = args;
-#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+#if defined(CONFIG_MARU)
         *parg++ = (char *)sudo_path;
 #endif
         *parg++ = (char *)setup_script;
@@ -462,7 +465,7 @@ static void launch_script(const char *setup_script, const char *ifname,
         }
         *parg = NULL;
 
-#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+#if defined(CONFIG_MARU)
         execv(sudo_path, args);
 #else
         execv(setup_script, args);
@@ -912,7 +915,15 @@ int net_init_tap(const NetClientOptions *opts, const char *name,
         if (tap->has_ifname) {
             pstrcpy(ifname, sizeof ifname, tap->ifname);
         } else {
+#if defined(CONFIG_LINUX) && defined(CONFIG_MARU)
+            /* Create tap */
+            tap_create(ifname);
+            if (ifname[0] == '\0') {
+                return -1;
+            }
+#else
             ifname[0] = '\0';
+#endif
         }
 
         for (i = 0; i < queues; i++) {
