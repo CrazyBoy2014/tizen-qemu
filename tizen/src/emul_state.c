@@ -57,11 +57,13 @@ extern bool hax_allowed;
 #include "emulator_options.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
 #include "hw/virtio/maru_virtio_evdi.h"
-#include "util/new_debug_ch.h"
+#include "util/net_helper.h"
 
 #ifdef CONFIG_JAVA_UI
 #include "skin/maruskin_server.h"
 #endif
+
+#include "util/new_debug_ch.h"
 
 DECLARE_DEBUG_CHANNEL(emul_state);
 
@@ -132,50 +134,6 @@ int get_max_touch_point(void)
     } else {
         return 1;
     }
-}
-
-/* base port for emualtor vm */
-void set_emul_vm_base_port(int port)
-{
-    _emul_info.vm_base_port = port;
-    if (is_netclient_tap_attached()) {
-        _emul_info.device_serial_number = 26101;
-    } else {
-        _emul_info.device_serial_number = port + 1;
-    }
-    _emul_info.ecs_port = port + 3;
-    _emul_info.serial_port = port + 4;
-    _emul_info.spice_port = port + 5;
-}
-
-int get_emul_spice_port(void)
-{
-    return _emul_info.spice_port;
-}
-
-void set_emul_ecs_port(int port)
-{
-    _emul_info.ecs_port = port;
-}
-
-int get_emul_vm_base_port(void)
-{
-    return _emul_info.vm_base_port;
-}
-
-int get_device_serial_number(void)
-{
-    return _emul_info.device_serial_number;
-}
-
-int get_emul_ecs_port(void)
-{
-    return _emul_info.ecs_port;
-}
-
-int get_emul_serial_port(void)
-{
-    return _emul_info.serial_port;
 }
 
 /* current emulator condition */
@@ -659,6 +617,42 @@ bool is_gpu_accel_enabled(void)
 uint64_t get_ram_size(void)
 {
     return ram_size;
+}
+
+// VM base port
+static int vm_base_port = 0;
+
+void set_vm_base_port(int port)
+{
+    vm_base_port = port;
+}
+
+int get_vm_base_port(void)
+{
+    // should not be called before base port is prepared
+    g_assert(vm_base_port != 0);
+
+    return vm_base_port;
+}
+
+int get_vm_spice_port(void)
+{
+    // should not be called before base port is prepared
+    g_assert(vm_base_port != 0);
+
+    return vm_base_port + SPICE_TCP_INDEX;
+}
+
+int get_vm_device_serial_number(void)
+{
+    // should not be called before base port is prepared
+    g_assert(vm_base_port != 0);
+
+    if (is_netclient_tap_attached()) {
+        return (START_VM_BASE_PORT + SDB_TCP_INDEX);
+    }
+
+    return vm_base_port + SDB_TCP_INDEX;
 }
 
 // look-up PCI devices

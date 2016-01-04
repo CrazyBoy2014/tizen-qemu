@@ -4194,6 +4194,15 @@ int main(int argc, char **argv, char **envp)
         exit(1);
     }
 
+#if defined(CONFIG_MARU)
+    if (is_maru_machine(machine_class)) {
+        preallocated_ram_ptr = qemu_anon_ram_alloc(ram_size, NULL);
+        if (preallocated_ram_ptr) {
+            preallocated_ram_size = ram_size;
+        }
+    }
+#endif
+
     set_memory_options(&ram_slots, &maxram_size, machine_class);
 
     loc_set_none();
@@ -4251,21 +4260,6 @@ int main(int argc, char **argv, char **envp)
         list_cpus(stdout, &fprintf, cpu_model);
         exit(0);
     }
-
-#if defined(CONFIG_MARU)
-    if (is_maru_machine(machine_class)) {
-        preallocated_ram_ptr = qemu_anon_ram_alloc(ram_size, NULL);
-        if (preallocated_ram_ptr) {
-            preallocated_ram_size = ram_size;
-        }
-
-        kernel_cmdline = qemu_opt_get(qemu_get_machine_opts(), "append");
-        // Returned variable points different address from input variable.
-        kernel_cmdline = prepare_maru(kernel_cmdline);
-        qemu_opt_set(qemu_get_machine_opts(), "append",
-                kernel_cmdline, &error_abort);
-    }
-#endif
 
     /* Open the logfile at this point and set the log mask if necessary.
      */
@@ -4710,6 +4704,18 @@ int main(int argc, char **argv, char **envp)
     current_machine->cpu_model = cpu_model;
 
     configure_accelerator(current_machine);
+
+#if defined(CONFIG_MARU)
+    if (is_maru_machine(machine_class)) {
+        kernel_cmdline = qemu_opt_get(machine_opts, "append");
+        // Returned variable points different address from input variable.
+        kernel_cmdline = prepare_maru(kernel_cmdline);
+        qemu_opt_set(qemu_get_machine_opts(), "append",
+                kernel_cmdline, &error_abort);
+
+        current_machine->kernel_cmdline = (char *)kernel_cmdline;
+    }
+#endif
 
     machine_class->init(current_machine);
 

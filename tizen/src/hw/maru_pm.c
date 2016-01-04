@@ -31,7 +31,7 @@
 #include "sysemu/sysemu.h"
 
 #include "debug_ch.h"
-#include "util/sdb.h"
+#include "util/net_helper.h"
 
 /* define debug channel */
 MULTI_DEBUG_CHANNEL(tizen, power_mgr);

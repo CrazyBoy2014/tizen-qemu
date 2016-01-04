@@ -49,7 +49,7 @@
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
-#include "sdb.h"
+#include "net_helper.h"
 #include "emulator_options.h"
 
 #ifndef CONFIG_LINUX
@@ -92,9 +92,12 @@ void check_vm_lock_os(void)
                         continue;
                     }
                     shmdt(shm_addr);
+                    // FIXME: VM lock logic should be refactored ASAP.
+#if 0
                     error_report("Can not execute this VM. "
                             "The same name is running now.");
                     exit(1);
+#endif
                 } else {
                     shmdt(shm_addr);
                 }
@@ -124,7 +127,7 @@ void make_vm_lock_os(void)
 
     check_vm_lock_os();
 
-    base_port = get_emul_vm_base_port();
+    base_port = get_vm_base_port();
 
     g_shmid = shmget((key_t)base_port, getpagesize(), 0666|IPC_CREAT);
     if (g_shmid == -1) {

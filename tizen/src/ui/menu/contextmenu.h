@@ -46,7 +46,6 @@ class MainWindow;
 
 extern "C" {
 #include "emul_state.h"
-#include "util/sdb.h"
 }
 
 #define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */

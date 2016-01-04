@@ -19,8 +19,8 @@ obj-$(CONFIG_DARWIN) += osutil-darwin.o
 # tap helper
 obj-$(CONFIG_LINUX) += tap_helper.o
 
-#sdb
-obj-y += sdb.o
+# net helper
+obj-y += net_helper.o
 
 # hotplug
 obj-y += device_hotplug.o

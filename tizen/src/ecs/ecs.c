@@ -46,7 +46,7 @@
 #include "qapi/qmp/qint.h"
 
 #include "emulator.h"
-#include "util/sdb.h"
+#include "util/net_helper.h"
 #include "ecs.h"
 #include "emul_state.h"
 
@@ -635,6 +635,7 @@ static int ecs_loop(ECS_State *cs)
 
 static int socket_initialize(ECS_State *cs) {
     LOG_INFO("Listen fd is %d\n", emul_vm_base_socket);
+    g_assert(emul_vm_base_socket >= 0);
 
     cs->listen_fd = emul_vm_base_socket;
 

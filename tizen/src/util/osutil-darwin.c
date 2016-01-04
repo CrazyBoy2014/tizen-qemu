@@ -39,7 +39,6 @@
 #include "emulator.h"
 #include "emul_state.h"
 #include "debug_ch.h"
-#include "sdb.h"
 #include "emulator_options.h"
 
 #ifndef CONFIG_DARWIN
@@ -79,7 +78,7 @@ void make_vm_lock_os(void)
 {
     char *shared_memory;
     int base_port;
-    base_port = get_emul_vm_base_port();
+    base_port = get_vm_base_port();
     g_shmid = shmget((key_t)base_port, getpagesize(), 0666|IPC_CREAT);
     if (g_shmid == -1) {
         ERR("shmget failed\n");

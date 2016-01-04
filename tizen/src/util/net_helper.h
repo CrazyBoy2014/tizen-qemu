@@ -1,13 +1,13 @@
 /*
- * Emulator SDB Notification Server
+ * Net helper
  *
  * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
- *  Sangho Park     <sangho1206.park@samsung.com>
- *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
+ *  SeokYeon Hwnag  <syeon.hwang@samsung.com>
+ *  Sangho Park     <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -32,6 +32,8 @@
 #define SDB_SERVER_H_
 
 #include <errno.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -48,20 +50,27 @@
 
 #define SDB_HOST_PORT 26099
 
-#define SDB_TCP_EMULD_INDEX  2    /* emulator daemon port */
-#define SDB_TCP_OPENGL_INDEX  3   /* opengl server port */
-#define SDB_UDP_SENSOR_INDEX  3   /* sensor server port */
+#define START_VM_BASE_PORT 26100
+#define END_VM_BASE_PORT 26200
 
-void init_sdb(int server_port);
-void init_vm_base_port(void);
+#define SDB_TCP_INDEX 1
+#define GDB_TCP_INDEX 2
+#define ECS_TCP_INDEX 3
+#define SPICE_TCP_INDEX 3
+#define SDB_UDP_NOTI_PORT_INDEX 3
+
+#define SDB_GUEST_PORT  (START_VM_BASE_PORT + SDB_TCP_INDEX)
+#define GDB_GUEST_PORT  (START_VM_BASE_PORT + GDB_TCP_INDEX)
+
+void init_sdb_and_vm_base_port(void);
 int inet_strtoip(const char*  str, uint32_t  *ip);
 int socket_send(int fd, const void*  buf, int  buflen);
 void socket_close(int fd);
 int check_port_bind_listen(uint32_t port);
-int find_available_port(uint32_t base_port);
 bool is_sdb_daemon_initialized(void);
 
 extern int emul_vm_base_socket;
+
 #define STATE_RUNNING 0
 #define STATE_SUSPEND 1
 void notify_all_sdb_clients(int state);

@@ -53,7 +53,7 @@ ScreenShotDialog::ScreenShotDialog(QWidget *parent) :
 
     setWindowTitle(QString(SCREENSHOT_TITLE) + " - " +
         win->getUiInfo()->getVmName() + " : " +
-        QString::number(get_device_serial_number()));
+        QString::number(get_vm_device_serial_number()));
     setWindowIcon(QIcon(":/icons/screen_shot.png"));
 
     dialogLayout = new QGridLayout(this);

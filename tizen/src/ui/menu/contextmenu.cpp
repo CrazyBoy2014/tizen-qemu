@@ -45,6 +45,7 @@ void qemu_system_reset_request(void);
 #define MENU_ACTION_REBOOT      1
 void send_shutdown_request(int action);
 
+#include "util/net_helper.h"
 #include "util/osutil.h"
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
@@ -76,7 +77,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->controllerMapper = NULL;
 
     vmName = this->parent->getUiInfo()->getVmName() + " : "
-        + QString::number(get_device_serial_number());
+        + QString::number(get_vm_device_serial_number());
 
     /* for SDB shell */
     shellOpener = new ShellOpener();

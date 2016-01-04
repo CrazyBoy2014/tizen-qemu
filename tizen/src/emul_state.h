@@ -93,17 +93,12 @@ enum {
 
 typedef  struct EmulatorConfigInfo {
     int sdl_bpp;
-    int vm_base_port;
-    int device_serial_number;
-    int ecs_port;
 
     char guest_ip[16];
     char host_ip[16];
 
-    int spice_port;
     const char *skin_path;
     const char *file_sharing_path;
-    int serial_port;
     /* add here */
 } EmulatorConfigInfo;
 
@@ -124,8 +119,6 @@ typedef struct EmulatorConfigState {
 /* setter */
 void set_emul_win_scale(double scale);
 void set_emul_sdl_bpp(int bpp);
-void set_emul_vm_base_port(int port);
-void set_emul_ecs_port(int port);
 void set_emul_guest_ip(char *ip);
 void set_emul_host_ip(char *ip);
 
@@ -140,11 +133,6 @@ void set_sdb_connection(bool connected);
 /* getter */
 double get_emul_win_scale(void);
 int get_emul_sdl_bpp(void);
-int get_emul_vm_base_port(void);
-int get_device_serial_number(void);
-int get_emul_ecs_port(void);
-int get_emul_serial_port(void);
-int get_emul_spice_port(void);
 const char* get_emul_skin_path(void);
 bool get_emul_cpu_accel(void);
 
@@ -193,6 +181,11 @@ bool is_touchscreen_enabled(void);
 bool is_netclient_tap_attached(void);
 
 uint64_t get_ram_size(void);
+
+void set_vm_base_port(int port);
+int get_vm_base_port(void);
+int get_vm_device_serial_number(void);
+int get_vm_spice_port(void);
 
 void set_initial_display_resolution(int width, int height);
 int get_display_resolution_width(void);

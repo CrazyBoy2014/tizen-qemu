@@ -42,8 +42,7 @@
 #include "emulator_options.h"
 #include "util/error_handler.h"
 #include "util/osutil.h"
-#include "util/sdb.h"
-#include "util/new_debug_ch.h"
+#include "util/net_helper.h"
 #include "ecs/ecs.h"
 #include "util/device_hotplug.h"
 #include "util/exported_strings.h"
@@ -66,6 +65,7 @@
 int thread_running = 1; /* Check if we need exit main */
 #endif
 
+#include "util/new_debug_ch.h"
 DECLARE_DEBUG_CHANNEL(main);
 
 #define ARGS_LIMIT  128
@@ -274,15 +274,11 @@ const char *prepare_maru(const char * const kernel_cmdline)
 
     init_emul_state();
 
-    // We should call socket_init() here since this function called
-    // before calling socket_init() in "vl.c".
-    // It is safe to call socket_init() multiple times.
-    socket_init();
-    init_vm_base_port();
+    init_sdb_and_vm_base_port();
 
     // Assemble new kernel cmdline
     maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
-            "vm_resolution=%dx%d", kernel_cmdline, get_emul_vm_base_port(),
+            "vm_resolution=%dx%d", kernel_cmdline, get_vm_base_port(),
             get_display_resolution_width(), get_display_resolution_height());
     set_emul_host_ip(maru_kernel_cmdline);
     LOG_INFO("kernel commandline : %s\n", maru_kernel_cmdline);
@@ -295,7 +291,6 @@ void prepare_maru_after_device_init(void)
     make_vm_lock_os();
     init_device_hotplug();
     start_ecs();
-    init_sdb(get_emul_vm_base_port());
 
     // Only for intent logging of essential information
     get_vm_name();

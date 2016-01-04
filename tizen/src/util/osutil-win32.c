@@ -39,7 +39,6 @@
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
-#include "sdb.h"
 #include "emulator_options.h"
 
 #ifndef CONFIG_WIN32
@@ -120,7 +119,7 @@ void make_vm_lock_os(void)
 
     check_vm_lock_os();
 
-    base_port = get_emul_vm_base_port();
+    base_port = get_vm_base_port();
     shared_memory = g_strdup_printf("%s", get_drive_image_file());
     port_in_use =  g_strdup_printf("%d", base_port);
     g_hMapFile = CreateFileMapping(
