@@ -47,11 +47,6 @@
 #include "util/device_hotplug.h"
 #include "util/exported_strings.h"
 
-#ifdef CONFIG_JAVA_UI
-#include "skin/maruskin_server.h"
-#include "skin/maruskin_client.h"
-#endif
-
 #ifdef CONFIG_QT
 #include <qt5_supplement.h>
 #endif
@@ -73,10 +68,6 @@ char *maru_kernel_cmdline;
 
 char tizen_target_path[PATH_MAX];
 
-#if defined(CONFIG_JAVA_UI)
-int _skin_argc;
-char **_skin_argv;
-#endif
 int _qemu_argc;
 char **_qemu_argv;
 
@@ -85,42 +76,12 @@ void emulator_add_exit_notifier(Notifier *notify)
     qemu_add_exit_notifier(notify);
 }
 
-#if defined(CONFIG_JAVA_UI)
-static void construct_main_window(bool skin_enabled,
-                                int skin_argc, char *skin_argv[],
-                                int qemu_argc, char *qemu_argv[])
-{
-    LOG_INFO("construct main window\n");
-
-    start_skin_server(skin_argc, skin_argv, qemu_argc, qemu_argv);
-
-    set_emul_caps_lock_state(0);
-    set_emul_num_lock_state(0);
-
-    set_skin_enabled(skin_enabled);
-
-    /* do not start skin client process if skin is disabled*/
-    /* the next line checks for debugging and etc.. */
-    if (skin_enabled) {
-        if (0 > start_skin_client(skin_argc, skin_argv)) {
-            error_report(FAILED_TO_INITIALIZE_SKIN);
-            exit(1);
-        }
-    }
-}
-#endif
-
 static void emulator_notify_exit(Notifier *notifier, void *data)
 {
     int i;
     for (i = 0; i < _qemu_argc; ++i) {
         g_free(_qemu_argv[i]);
     }
-#if defined(CONFIG_JAVA_UI)
-    for (i = 0; i < _skin_argc; ++i) {
-        g_free(_skin_argv[i]);
-    }
-#endif
     reset_variables();
 
     LOG_INFO("Exit emulator...\n");
@@ -245,16 +206,6 @@ static void print_options_info(void)
     }
     fprintf(stdout, "\n====================================================\n");
 
-#if defined(CONFIG_JAVA_UI)
-    if (_skin_argc > 0) {
-        fprintf(stdout, "skin args: =========================================\n");
-        for (i = 0; i < _skin_argc; ++i) {
-            fprintf(stdout, "%s ", _skin_argv[i]);
-        }
-        fprintf(stdout, "\n====================================================\n");
-    }
-#endif
-
     fflush(stdout);
 }
 
@@ -297,16 +248,6 @@ void prepare_maru_after_device_init(void)
     get_vm_data_path();
 }
 
-#if defined(CONFIG_JAVA_UI)
-void start_skin(bool skin_enabled)
-{
-    LOG_INFO("Start skin\n");
-
-    construct_main_window(skin_enabled,
-            _skin_argc, _skin_argv, _qemu_argc, _qemu_argv);
-}
-#endif
-
 #ifdef CONFIG_COCOA
 int cocoa_main(int argc, const char * argv[]);
 #else
@@ -319,9 +260,6 @@ static int emulator_main(int argc, char *argv[], char **envp)
     int qemu_arg_index = 0;
 
     _qemu_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
-#if defined(CONFIG_JAVA_UI)
-    _skin_argv = g_malloc(sizeof(char*) * ARGS_LIMIT);
-#endif
 
     // parse arguments
     // prevent the error message for undefined options
@@ -373,27 +311,10 @@ static int emulator_main(int argc, char *argv[], char **envp)
             return -1;
         }
 
-        // assemble arguments for qemu and skin
-#ifdef SUPPORT_SKIN_OPTIONS
-        if (!assemble_emulator_args(&_qemu_argc, _qemu_argv,
-                    &_skin_argc, _skin_argv)) {
-            return -1;
-        }
-#else
+        // assemble arguments for qemu
         if (!assemble_emulator_args(&_qemu_argc, _qemu_argv)) {
             return -1;
         }
- #if defined(CONFIG_JAVA_UI)
-        // java skin is deprecated, it is used for only debugging...
-        _skin_argv[_skin_argc++] =
-            g_strdup_printf("skin.path=%s", get_emul_skin_path());
-        _skin_argv[_skin_argc++] =
-            g_strdup_printf("resolution=%s", get_variable("resolution"));
-        _skin_argv[_skin_argc++] =
-            g_strdup_printf("vm.path=%s/%s",
-                    get_variable("vms_path"), get_variable("vm_name"));
- #endif
-#endif
     }
 
     // if "--qemu" is specified, we should respect specified args

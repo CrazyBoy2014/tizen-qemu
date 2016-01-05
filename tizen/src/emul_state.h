@@ -33,9 +33,7 @@
 #ifndef __EMUL_STATE_H__
 #define __EMUL_STATE_H__
 
-#include "config-host.h"
-
-#include "display/maru_finger.h"
+#include "emulator_common.h"
 #include "hw/maru_device_ids.h"
 
 #define MAX_ADDR_LEN    256
@@ -78,22 +76,12 @@ enum {
     KEY_RELEASED = 2,
 };
 
-/* keep it consistent with emulator-skin definition */
-enum {
-    ROTATION_PORTRAIT = 0,
-    ROTATION_LANDSCAPE = 1,
-    ROTATION_REVERSE_PORTRAIT = 2,
-    ROTATION_REVERSE_LANDSCAPE = 3,
-};
-
 enum {
     HOST_CAPSLOCK_KEY = 1,
     HOST_NUMLOCK_KEY = 2,
 };
 
 typedef  struct EmulatorConfigInfo {
-    int sdl_bpp;
-
     char guest_ip[16];
     char host_ip[16];
 
@@ -103,11 +91,9 @@ typedef  struct EmulatorConfigInfo {
 } EmulatorConfigInfo;
 
 typedef struct EmulatorConfigState {
-    int emulator_condition; //TODO : enum
+    int emulator_condition;
     int emuld_condition;
-    double scale_factor;
-    short rotation_type;
-    MultiTouchState qemu_mts;
+    int multitouch_enable;
     int qemu_caps_lock;
     int qemu_num_lock;
     /* add here */
@@ -117,13 +103,10 @@ typedef struct EmulatorConfigState {
 } EmulatorConfigState;
 
 /* setter */
-void set_emul_win_scale(double scale);
-void set_emul_sdl_bpp(int bpp);
 void set_emul_guest_ip(char *ip);
 void set_emul_host_ip(char *ip);
 
 void set_emulator_condition(int state);
-void set_emul_rotation(short rotation_type);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
 void set_emul_tap_enable(bool enable);
@@ -131,13 +114,10 @@ void set_emuld_connection(bool connected);
 void set_sdb_connection(bool connected);
 
 /* getter */
-double get_emul_win_scale(void);
-int get_emul_sdl_bpp(void);
 const char* get_emul_skin_path(void);
 bool get_emul_cpu_accel(void);
 
 int get_emulator_condition(void);
-short get_emul_rotation(void);
 int get_host_lock_key_state(int key);
 int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
@@ -150,7 +130,6 @@ bool get_sdb_connection(void);
 int get_max_touch_point(void);
 
 /* multi-touch */
-MultiTouchState *get_emul_multi_touch_state(void);
 void set_multi_touch_enable(int mode);
 int get_multi_touch_enable(void);
 
@@ -190,10 +169,6 @@ int get_vm_spice_port(void);
 void set_initial_display_resolution(int width, int height);
 int get_display_resolution_width(void);
 int get_display_resolution_height(void);
-#ifdef CONFIG_JAVA_UI
-void set_skin_enabled(bool enabled);
-bool is_skin_enabled(void);
-#endif
 
 void init_emul_state(void);
 #endif /* __EMUL_STATE_H__ */

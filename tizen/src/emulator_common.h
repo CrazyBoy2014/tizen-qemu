@@ -68,18 +68,4 @@
 #endif
 #endif
 
-#define JAVA_MAX_COMMAND_LENGTH 1024
-
-#ifdef CONFIG_JAVA_UI
-#define JAR_SKINFILE "emulator-skin.jar"
-#define JAVA_LIBRARY_PATH "-Djava.library.path"
-#define JAVA_SIMPLEMODE_OPTION "simple.msg"
-#define JAVA_EXEFILE_PATH "java"
-#ifndef CONFIG_DARWIN
-#define JAVA_EXEOPTION "-jar"
-#else
-#define JAVA_EXEOPTION "-XstartOnFirstThread -jar" // Must start the Java window on the first thread on Mac
-#endif
-#endif
-
 #endif /* __EMULATOR_COMMON_H__ */

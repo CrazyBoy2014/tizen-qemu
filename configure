@@ -356,8 +356,6 @@ libtizenusb="no"
 # for TIZEN-maru
 maru="no"
 winver="0x501"
-java_ui="no"
-shm="no"
 libav=""
 libpng="no"
 dxva2=""
@@ -1223,10 +1221,6 @@ for opt do
   ;;
   --winver=*) winver="$optarg"
   ;;
-  --enable-java-ui) java_ui="yes"
-  ;;
-  --enable-shm) shm="yes"
-  ;;
   --enable-libav) libav="yes"
   ;;
   --disable-libav) libav="no"
@@ -1479,8 +1473,6 @@ disabled with --disable-FEATURE, default is enabled if available:
 TIZEN-maru options:
   --enable-maru            enable maru board
   --winver=WINVER          set WINVER
-  --enable-java-ui         enable java UI
-  --enable-shm             enable shared memory for framebuffer
   --enable-libav           enable libav library
   --disable-libav          disable libav library
   --enable-libpng          enable png library
@@ -5199,8 +5191,6 @@ echo "maru enabled               $maru"
     if test "$mingw32" = "yes"; then
 echo "WINVER                     $winver"
     fi
-echo "Java UI enabled            $java_ui"
-echo "shared framebuffer enabled $shm"
 echo "libav support              $libav"
 echo "libpng support             $libpng"
 echo "DXVA2 support              $dxva2"
@@ -6304,21 +6294,6 @@ fi
 if test "$maru" = "yes" ; then
   echo "CONFIG_MARU=y" >> $config_host_mak
 
-# java ui is deprecated
-  if test "$java_ui" = "yes" ; then
-    if test "$shm" = "yes" || test "$sdl" = "yes" ; then
-      echo "CONFIG_JAVA_UI=y" >> $config_host_mak
-    else
-      error_exit "Java UI is only available with SDL or SHM"
-    fi
-  fi
-  if test "$shm" = "yes" ; then
-    if test "$java_ui" = "yes" ; then
-      echo "CONFIG_USE_SHM=y" >> $config_host_mak
-    else
-      error_exit "SHM is only available with Java UI"
-    fi
-  fi
   if test "$libav" = "yes" ; then
     echo "CONFIG_LIBAV=y" >> $config_host_mak
     echo "LIBAV_CFLAGS=$libav_cflags" >> $config_host_mak

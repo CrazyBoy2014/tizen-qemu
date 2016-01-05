@@ -58,11 +58,6 @@ extern bool hax_allowed;
 #include "hw/virtio/maru_virtio_touchscreen.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "util/net_helper.h"
-
-#ifdef CONFIG_JAVA_UI
-#include "skin/maruskin_server.h"
-#endif
-
 #include "util/new_debug_ch.h"
 
 DECLARE_DEBUG_CHANNEL(emul_state);
@@ -71,23 +66,8 @@ DECLARE_DEBUG_CHANNEL(emul_state);
 #define HTTP_PROXY_PREFIX "http_proxy="
 #define HOST_IP_PREFIX "host_ip="
 
-static EmulatorConfigInfo _emul_info = {0,};
+static EmulatorConfigInfo _emul_info;
 static EmulatorConfigState _emul_state;
-
-/* sdl bits per pixel */
-void set_emul_sdl_bpp(int bpp)
-{
-    _emul_info.sdl_bpp = bpp;
-
-    if (_emul_info.sdl_bpp != 32) {
-        LOG_INFO("sdl bpp : %d\n", _emul_info.sdl_bpp);
-    }
-}
-
-int get_emul_sdl_bpp(void)
-{
-    return _emul_info.sdl_bpp;
-}
 
 void set_emul_guest_ip(char *ip)
 {
@@ -149,63 +129,20 @@ void set_emulator_condition(int state)
         // TODO:
     } else if (state == RESET) {
         LOG_INFO("reset emulator!\n");
-#ifdef CONFIG_JAVA_UI
-        notify_emul_reset();
-#endif
     }
 
     _emul_state.emulator_condition = state;
 }
 
-/* emulator window scale */
-void set_emul_win_scale(double scale_factor)
-{
-    if (scale_factor < 0.0 || scale_factor > 2.0) {
-        LOG_INFO("scale_factor is out of range : %f\n", scale_factor);
-        scale_factor = 1.0;
-    }
-
-    _emul_state.scale_factor = scale_factor;
-    LOG_INFO("emulator window scale_factor : %f\n", _emul_state.scale_factor);
-}
-
-double get_emul_win_scale(void)
-{
-    return _emul_state.scale_factor;
-}
-
-/* emulator rotation */
-void set_emul_rotation(short rotation_type)
-{
-    if (rotation_type < ROTATION_PORTRAIT ||
-            rotation_type > ROTATION_REVERSE_LANDSCAPE) {
-        LOG_INFO("rotation type is out of range : %d\n", rotation_type);
-        rotation_type = ROTATION_PORTRAIT;
-    }
-
-    _emul_state.rotation_type = rotation_type;
-    LOG_INFO("emulator rotation type : %d\n", _emul_state.rotation_type);
-}
-
-short get_emul_rotation(void)
-{
-    return _emul_state.rotation_type;
-}
-
 /* emulator multi-touch */
-MultiTouchState *get_emul_multi_touch_state(void)
-{
-    return &(_emul_state.qemu_mts);
-}
-
 void set_multi_touch_enable(int mode)
 {
-    _emul_state.qemu_mts.multitouch_enable = mode;
+    _emul_state.multitouch_enable = mode;
 }
 
 int get_multi_touch_enable(void)
 {
-    return _emul_state.qemu_mts.multitouch_enable;
+    return _emul_state.multitouch_enable;
 }
 
 /* retrieves the status of the host lock key */
@@ -779,28 +716,6 @@ const char *get_sdcard_image_path(void)
 int initial_resolution_width = -1;
 int initial_resolution_height = -1;
 
-#ifdef CONFIG_JAVA_UI
-static void set_resolution_legacy(void)
-{
-    char *resolution = get_variable("display_resolution");
-    if (!resolution) {
-        error_report("variable [display_resolution] is required.");
-        exit(1);
-    }
-    char **splitted = g_strsplit(resolution, "x", 2);
-    if (!splitted[0] || !splitted[1]) {
-        error_report("resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"", resolution);
-        g_strfreev(splitted);
-        exit(1);
-    }
-    else {
-        set_initial_display_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
-                g_ascii_strtoull(splitted[1], NULL, 0));
-    }
-    g_strfreev(splitted);
-}
-#endif
-
 void set_initial_display_resolution(int width, int height)
 {
     LOG_INFO("initial display resolution: %dx%d\n", width, height);
@@ -811,52 +726,13 @@ void set_initial_display_resolution(int width, int height)
 
 int get_display_resolution_width(void)
 {
-#ifndef CONFIG_JAVA_UI
     return qemu_console_get_width(NULL, initial_resolution_width);
-#else
-    if (display_type == DT_MARU_QT_ONSCREEN ||
-            display_type == DT_MARU_QT_OFFSCREEN) {
-        return qemu_console_get_width(NULL, -1);
-    }
-    if (initial_resolution_width == -1) {
-        set_resolution_legacy();
-    }
-    // for JAVA_UI
-    return initial_resolution_width;
-#endif
 }
 
 int get_display_resolution_height(void)
 {
-#ifndef CONFIG_JAVA_UI
     return qemu_console_get_height(NULL, initial_resolution_height);
-#else
-    if (display_type == DT_MARU_QT_ONSCREEN ||
-            display_type == DT_MARU_QT_OFFSCREEN) {
-        return qemu_console_get_height(NULL, -1);
-    }
-    if (initial_resolution_height == -1) {
-        set_resolution_legacy();
-    }
-    // for JAVA_UI
-    return initial_resolution_height;
-#endif
 }
-
-#ifdef CONFIG_JAVA_UI
-/* skin enabled */
-static bool skin_enabled = true;
-
-void set_skin_enabled(bool enabled)
-{
-    skin_enabled = enabled;
-}
-
-bool is_skin_enabled(void)
-{
-    return skin_enabled;
-}
-#endif
 
 static void emul_state_notify_exit(Notifier *notifier, void *data)
 {

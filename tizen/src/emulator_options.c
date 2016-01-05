@@ -52,9 +52,6 @@ struct emulator_opts {
 };
 
 static struct emulator_opts default_qemu_opts;
-#ifdef SUPPORT_SKIN_OPTIONS
-static struct emulator_opts default_skin_opts;
-#endif
 
 void set_variable(const char * const arg1, const char * const arg2,
                 bool override)
@@ -132,11 +129,6 @@ static void reset_default_opts(void)
     for (i = 0; i < default_qemu_opts.num; ++i) {
         g_free(default_qemu_opts.options[i]);
     }
-#ifdef SUPPORT_SKIN_OPTIONS
-    for (i = 0; i < default_skin_opts.num; ++i) {
-        g_free(default_skin_opts.options[i]);
-    }
-#endif
 }
 
 static char *substitute_variables(const char *src, bool recursive)
@@ -284,13 +276,6 @@ bool load_conf(const char * const conf)
                 classification = 1;
                 continue;
             }
-#ifdef SUPPORT_SKIN_OPTIONS
-            else if (!g_strcmp0(token, "[[SKIN_OPTIONS]]")) {
-                default_opts = &default_skin_opts;
-                classification = 2;
-                continue;
-            }
-#endif
 
             // process line
             switch (classification) {
@@ -311,9 +296,6 @@ bool load_conf(const char * const conf)
                     break;
                 }
             case 1: // qemu options
-#ifdef SUPPORT_SKIN_OPTIONS
-            case 2: // skin options
-#endif
                 default_opts->options[default_opts->num++] = g_strdup(token);
 
                 break;
@@ -376,25 +358,6 @@ static bool assemble_args(int *argc, char **argv,
     return true;
 }
 
-#ifdef SUPPORT_SKIN_OPTIONS
-bool assemble_emulator_args(int *qemu_argc, char **qemu_argv,
-        int *skin_argc, char **skin_argv)
-{
-    if (!assemble_args(qemu_argc, qemu_argv,
-                &default_qemu_opts)) {
-        reset_default_opts();
-        return false;
-    }
-    if (!assemble_args(skin_argc, skin_argv,
-                &default_skin_opts)) {
-        reset_default_opts();
-        return false;
-    }
-
-    reset_default_opts();
-    return true;
-}
-#else
 bool assemble_emulator_args(int *qemu_argc, char **qemu_argv)
 {
     if (!assemble_args(qemu_argc, qemu_argv,
@@ -406,4 +369,3 @@ bool assemble_emulator_args(int *qemu_argc, char **qemu_argv)
     reset_default_opts();
     return true;
 }
-#endif

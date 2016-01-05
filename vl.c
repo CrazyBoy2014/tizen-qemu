@@ -144,9 +144,7 @@ int qemu_main(int argc, char **argv, char **envp);
 #include "tizen/src/ecs/ecs.h"
 #include "tizen/src/util/error_handler.h"
 #include "tizen/src/util/exported_strings.h"
-# ifdef CONFIG_JAVA_UI
-#include "tizen/src/display/maru_display.h"
-# endif
+
 inline static bool is_maru_machine(MachineClass *mc) {
    return g_str_has_prefix(mc->name, "maru");
 }
@@ -2243,20 +2241,6 @@ static DisplayType select_display(const char *p)
         exit(1);
 #endif
 #ifdef CONFIG_MARU
-    } else if (strstart(p, "maru_sdl", &opts)) {
-# if defined(CONFIG_SDL) && defined(CONFIG_JAVA_UI)
-        display = DT_MARU_SDL;
-# else
-        fprintf(stderr, "maru_sdl support is disabled\n");
-        exit(1);
-# endif
-    } else if (strstart(p, "maru_shm", &opts)) {
-# if defined(CONFIG_USE_SHM) && defined(CONFIG_JAVA_UI)
-        display = DT_MARU_SHM;
-# else
-        fprintf(stderr, "maru_shm is disabled\n");
-        exit(1);
-# endif
     } else if (strstart(p, "maru_remote_spice", &opts)) {
 # ifdef CONFIG_SPICE
         display = DT_MARU_REMOTE_SPICE;
@@ -3119,9 +3103,6 @@ int main(int argc, char **argv, char **envp)
     static bool vigs_enabled = false;
     static char *vigs_backend = NULL;
 #endif /* CONFIG_VIGS */
-#if defined(CONFIG_MARU) && defined(CONFIG_JAVA_UI)
-    static bool skin_enabled = true;
-#endif /* CONFIG_MARU */
 
     qemu_init_cpu_loop();
     qemu_mutex_lock_iothread();
@@ -4131,10 +4112,7 @@ int main(int argc, char **argv, char **envp)
                 exit(1);
 #endif
                 break;
-#if defined(CONFIG_MARU) && defined(CONFIG_JAVA_UI)
-            case QEMU_OPTION_disable_skin:
-                skin_enabled = false;
-                break;
+#if defined(CONFIG_MARU)
             case QEMU_OPTION_enable_suspend:
                 ecs_set_suspend_state(SUSPEND_UNLOCK);
                 break;
@@ -4825,18 +4803,6 @@ int main(int argc, char **argv, char **envp)
         break;
 #endif
 #if defined(CONFIG_MARU)
- #if defined(CONFIG_JAVA_UI)
-    case DT_MARU_SDL:
-    case DT_MARU_SHM:
-        if (!is_maru_machine(machine_class)) {
-            error_report("maru_sdl or maru_shm can not work"
-                    " without maru machine");
-            exit(1);
-        }
-        maru_display_init(ds, display_type, full_screen);
-        start_skin(skin_enabled);
-        break;
- #endif
  #if defined(CONFIG_QT)
     case DT_MARU_QT_ONSCREEN:
     case DT_MARU_QT_OFFSCREEN:

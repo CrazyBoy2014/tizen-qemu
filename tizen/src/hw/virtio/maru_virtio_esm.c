@@ -33,10 +33,6 @@
 
 MULTI_DEBUG_CHANNEL(qemu, esm);
 
-#ifdef CONFIG_JAVA_UI
-#include "skin/maruskin_server.h"
-#endif
-
 #define SYSTEM_MODE_LAYER 1
 #define USER_MODE_LAYER 0
 static uint8_t boot_complete;
@@ -80,23 +76,14 @@ static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
                 progress.percentage,
                 progress.mode == 's' || progress.mode == 'S' ? "system mode" : "user mode");
 
-            /* notify to skin */
             if (progress.mode == 's' || progress.mode == 'S') {
                 if (progress.percentage >= 100) {
                     boot_complete |= (1 << SYSTEM_MODE_LAYER);
                 }
-
-#ifdef CONFIG_JAVA_UI
-                notify_booting_progress(SYSTEM_MODE_LAYER, progress.percentage);
-#endif
             } else {
                 if (progress.percentage >= 100) {
                     boot_complete |= (1 << USER_MODE_LAYER);
                 }
-
-#ifdef CONFIG_JAVA_UI
-                notify_booting_progress(USER_MODE_LAYER, progress.percentage);
-#endif
             }
 
             /* booting complete check */

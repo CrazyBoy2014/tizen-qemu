@@ -46,10 +46,6 @@
 
 DECLARE_DEBUG_CHANNEL(sdb);
 
-#ifdef CONFIG_JAVA_UI
-#include "skin/maruskin_server.h"
-#endif
-
 #define BUF_SIZE 64
 
 int emul_vm_base_socket;
@@ -449,9 +445,6 @@ static void command_handler(char* readbuf, struct sockaddr_in* client_addr)
     LOG_TRACE("----------------------------------------\n");
     LOG_TRACE("command:%s\n", command);
     if (strcmp(command, "2\n" ) == 0) {
-#ifdef CONFIG_JAVA_UI
-        notify_sdb_daemon_start();
-#endif
         sdb_daemon_is_initialized = true;
     } else if (strcmp(command, "5\n") == 0) {
         register_sdb_server(readbuf, client_addr);

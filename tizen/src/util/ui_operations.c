@@ -42,11 +42,6 @@
 #include "hw/pci/maru_brightness.h"
 #include "util/device_hotplug.h"
 
-#if defined(CONFIG_JAVA_UI) && !defined(CONFIG_USE_SHM)
-#include "display/maru_finger.h"
-#include "display/maru_display.h"
-#endif
-
 DECLARE_DEBUG_CHANNEL(op_stub);
 
 #define RESUME_KEY_SEND_INTERVAL 500 /* milli-seconds */
@@ -100,19 +95,6 @@ void do_mouse_event(int button_type, int event_type,
     LOG_TRACE("mouse event : button=%d, type=%d, "
         "host=(%d, %d), x=%d, y=%d, z=%d\n",
         button_type, event_type, origin_x, origin_y, x, y, z);
-
-#if defined(CONFIG_JAVA_UI) && !defined(CONFIG_USE_SHM)
-    /* draw multi-touch points */
-    if (get_multi_touch_enable() != 0) {
-        if (event_type == MOUSE_DOWN || event_type == MOUSE_DRAG) {
-            update_finger_point(z, origin_x, origin_y, x, y);
-        } else if (event_type == MOUSE_UP) {
-            remove_finger_point(z);
-        }
-
-        maru_display_update();
-    }
-#endif
 
     /* single touch */
     switch(event_type) {

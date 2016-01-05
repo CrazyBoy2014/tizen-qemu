@@ -20,12 +20,6 @@ obj-y += ecs/
 # tethering
 obj-y += eventcast/
 
-# maru display
-obj-$(CONFIG_JAVA_UI) += display/
-
-# maru skin
-obj-$(CONFIG_JAVA_UI) += skin/
-
 # maru hardware
 obj-y += hw/
 

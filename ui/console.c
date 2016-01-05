@@ -35,9 +35,6 @@
 
 extern int initial_resolution_width;
 extern int initial_resolution_height;
-# ifdef SDL_THREAD
-extern QemuMutex sdl_mutex;
-# endif
 #endif
 
 #define DEFAULT_BACKSCROLL 512
@@ -1377,12 +1374,6 @@ void register_displaychangelistener(DisplayChangeListener *dcl)
         con = active_console;
     }
     if (dcl->ops->dpy_gfx_switch) {
-#ifdef SDL_THREAD
-        if (display_type == DT_MARU_SDL) {
-            qemu_mutex_lock(&sdl_mutex);
-        }
-#endif
-
         if (con) {
             dcl->ops->dpy_gfx_switch(dcl, con->surface);
         } else {
@@ -1391,12 +1382,6 @@ void register_displaychangelistener(DisplayChangeListener *dcl)
             }
             dcl->ops->dpy_gfx_switch(dcl, dummy);
         }
-
-#ifdef SDL_THREAD
-        if (display_type == DT_MARU_SDL) {
-            qemu_mutex_unlock(&sdl_mutex);
-        }
-#endif
     }
     text_console_update_cursor(NULL);
 }
@@ -1490,12 +1475,6 @@ void dpy_gfx_replace_surface(QemuConsole *con,
     DisplaySurface *old_surface = con->surface;
     DisplayChangeListener *dcl;
 
-#ifdef SDL_THREAD
-    if (display_type == DT_MARU_SDL) {
-        qemu_mutex_lock(&sdl_mutex);
-    }
-#endif
-
     con->surface = surface;
     QLIST_FOREACH(dcl, &s->listeners, next) {
         if (con != (dcl->con ? dcl->con : active_console)) {
@@ -1505,13 +1484,6 @@ void dpy_gfx_replace_surface(QemuConsole *con,
             dcl->ops->dpy_gfx_switch(dcl, surface);
         }
     }
-
-#ifdef SDL_THREAD
-    if (display_type == DT_MARU_SDL) {
-        qemu_mutex_unlock(&sdl_mutex);
-    }
-#endif
-
     qemu_free_displaysurface(old_surface);
 }
 

@@ -38,7 +38,6 @@
 #define FAILED_TO_LOAD_BIOS "Failed to load a bios file in bios path that mentioned on document."
 #define FAILED_TO_LOAD_DISK "Failed to load disk file from the following path."
 #define CHECK_FILE_VALID " Check if the file is corrupted or missing.\n\n"
-#define FAILED_TO_INITIALIZE_SKIN "Skin process cannot be initialized. Skin server is not ready."
 #define FAILED_TO_INSTALL_EXTRAPACKAGE_1 "Extra package installation is failed.\n"
 #define FAILED_TO_INSTALL_EXTRAPACKAGE_2 " must be installed MANUALLY!"
 #define EMULATOR_HAS_STOPPED "Emulator has stopped working.\nA problem caused the program to stop working correctly."

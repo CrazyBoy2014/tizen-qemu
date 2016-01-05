@@ -15,23 +15,13 @@ include ../../config-host.mak
 TARGET_EXE +=
 TARGET_DSO +=
 
-all: qemu skin_client $(TARGET_EXE) $(TARGET_DSO)
+all: qemu $(TARGET_EXE) $(TARGET_DSO)
 qemu: build_info
 	cd ../../ && $(MAKE)
 qemu_clean:
 	cd ../../ && $(MAKE) clean
 qemu_distclean:
 	cd ../../ && $(MAKE) distclean
-
-# Building java skin
-skin_client:
-ifdef CONFIG_JAVA_UI
-ifdef CONFIG_USE_SHM
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=true -Dswt.path=${SWT_PATH} -buildfile skin/client/build.xml make-jar
-else
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=false -Dswt.path=${SWT_PATH} -buildfile skin/client/build.xml make-jar
-endif
-endif
 
 build_info:
 	@echo "Generate a build information file"
@@ -68,11 +58,6 @@ install: all
 	cp -pP scripts/emulator.sh $(EMUL_DIR)/bin
 ifdef CONFIG_WIN32
 	cp -pP scripts/emulator.cmd $(EMUL_DIR)/bin
-endif
-
-# resources and jar for skin
-ifdef CONFIG_JAVA_UI
-	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
 endif
 
 ifdef CONFIG_QT
@@ -116,21 +101,6 @@ ifdef CONFIG_DARWIN
 endif
 ifdef CONFIG_WIN32
 	cp -pP scripts/tap-uninstall.bat $(EMUL_DIR)/bin
-endif
-
-# use shared memory for display framebuffer
-ifdef CONFIG_USE_SHM
-ifdef CONFIG_LINUX
-	cp -pP skin/client/native_src/libshared.so $(EMUL_DIR)/bin
-endif
-ifdef CONFIG_DARWIN
-	cp -pP skin/client/native_src/libshared.dylib $(EMUL_DIR)/bin
-endif
-endif
-
-# use GTK for CopyToClipboard on Ubuntu 12.04 64bit
-ifdef CONFIG_LINUX
-	cp -pP skin/client/native_src/clipboard.py $(EMUL_DIR)/bin
 endif
 
 else

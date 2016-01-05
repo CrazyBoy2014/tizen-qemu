@@ -3536,15 +3536,6 @@ the @var{simple} tracing backend.
 @end table
 ETEXI
 
-DEF("disable-skin", 0, QEMU_OPTION_disable_skin, \
-    "-disable-skin\n"
-    "                do not start with java skin process\n",
-    QEMU_ARCH_ALL)
-STEXI
-@item -disable-skin
-@findex -disable-skin
-ETEXI
-
 DEF("enable-suspend", 0, QEMU_OPTION_enable_suspend, "", QEMU_ARCH_ALL)
 STEXI
 @item -enable-suspend

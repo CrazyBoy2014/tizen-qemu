@@ -17,10 +17,6 @@
 # include <epoxy/gl.h>
 #endif
 
-#if defined(CONFIG_MARU) && defined(CONFIG_SDL) && defined(CONFIG_JAVA_UI)
-#define SDL_THREAD
-#endif
-
 /* keyboard/mouse support */
 
 #define MOUSE_EVENT_LBUTTON 0x01

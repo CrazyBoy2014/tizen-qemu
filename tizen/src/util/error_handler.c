@@ -45,15 +45,10 @@
 #include "error_handler.h"
 #include "emulator_common.h"
 #include "emulator.h"
-#include "skin/maruskin_client.h"
 
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, backtrace);
-
-#ifdef CONFIG_JAVA_UI
-#include "skin/maruskin_client.h"
-#endif
 
 #ifdef CONFIG_QT
 #include "qt5_error_report.h"
@@ -304,8 +299,6 @@ static void report(const char *fmt, va_list ap)
     if (message[message_len - 1] == '\n') {
 #if defined(CONFIG_QT)
         start_qt5_msgbox(CRITICAL_ICON, message);
-#elif defined(CONFIG_JAVA_UI)
-        start_simple_client(message);
 #endif
 
         message[0] = '\0';

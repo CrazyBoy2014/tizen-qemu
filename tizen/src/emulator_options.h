@@ -31,21 +31,10 @@
 
 #include "emulator_common.h"
 
-// "SKIN_OPTIONS" field is deprecated
-// but it still can be used
-#if defined(CONFIG_JAVA_UI)
- #define SUPPORT_SKIN_OPTIONS
-#endif
-
 void set_variable(const char * const arg1, const char * const arg2, bool override);
 const char *get_variable(const char * const name);
 void reset_variables(void);
 bool load_conf(const char * const conf);
-#ifdef SUPPORT_SKIN_OPTIONS
-bool assemble_emulator_args(int *qemu_argc, char **qemu_argv,
-        int *skin_argc, char **skin_argv);
-#else
 bool assemble_emulator_args(int *qemu_argc, char **qemu_argv);
-#endif
 
 #endif /* __EMULATOR_OPTIONS_H__ */

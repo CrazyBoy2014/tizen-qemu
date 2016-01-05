@@ -48,8 +48,4 @@ void print_system_info(void);
 void emulator_add_exit_notifier(Notifier *notify);
 void qemu_system_graceful_shutdown_request(unsigned int sec);
 
-#if defined(CONFIG_JAVA_UI)
-void start_skin(bool skin_enabled);
-#endif
-
 #endif /* __EMULATOR_H__ */
