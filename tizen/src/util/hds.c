@@ -212,6 +212,36 @@ void set_hds_attached(const char* id, bool attached)
     list->attached = attached;
 }
 
+bool hds_is_host_path_used(const char* path)
+{
+    hds_list *list, *next;
+
+    QTAILQ_FOREACH_SAFE(list, &lists, next, next)
+    {
+        if (!strcmp(list->host, path)) {
+            LOG_TRACE("found duplicated host path. id: %s\n", list->id);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool hds_is_guest_path_used(const char* path)
+{
+    hds_list *list, *next;
+
+    QTAILQ_FOREACH_SAFE(list, &lists, next, next)
+    {
+        if (!strcmp(list->guest, path)) {
+            LOG_TRACE("found duplicated guest path. id: %s\n", list->id);
+            return true;
+        }
+    }
+
+    return false;
+}
+
 char* get_hds_lists(void)
 {
     hds_list *list, *next;

@@ -50,6 +50,9 @@ int get_hds_level_by_id(const char* id);
 bool is_hds_attached(const char* id);
 void set_hds_attached(const char* id, bool attached);
 
+bool hds_is_host_path_used(const char* path);
+bool hds_is_guest_path_used(const char* path);
+
 char* get_hds_lists(void);
 int hds_get_pci_available_slot_num(void);
 

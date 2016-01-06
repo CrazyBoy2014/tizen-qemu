@@ -66,11 +66,20 @@ static void ecs_hds_do_mount(char* cmd, type_group group, char *data)
         LOG_WARNING("ecs_hds_do_mount host token is empty.\n");
         make_send_device_ntf(cmd, group, ECS_HDS_ACT_MOUNT_FAIL, NULL);
         return;
+    } else if (hds_is_host_path_used((const char*)host)) {
+        LOG_WARNING("host path '%s' is already taken.\n", host);
+        make_send_device_ntf(cmd, group, ECS_HDS_ACT_MOUNT_DUP_HOST_PATH, NULL);
+        return;
     }
+
     guest = strtok(NULL, token);
     if (guest == NULL) {
         LOG_WARNING("ecs_hds_do_mount guest token is empty.\n");
         make_send_device_ntf(cmd, group, ECS_HDS_ACT_MOUNT_FAIL, NULL);
+        return;
+    } else if (hds_is_guest_path_used((const char*)guest)) {
+        LOG_WARNING("guest path '%s' is already taken.\n", guest);
+        make_send_device_ntf(cmd, group, ECS_HDS_ACT_MOUNT_DUP_GUEST_PATH, NULL);
         return;
     }
 
