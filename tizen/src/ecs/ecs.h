@@ -4,7 +4,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
  *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
@@ -31,15 +31,7 @@
 #ifndef __ECS_H__
 #define __ECS_H__
 
-#ifdef CONFIG_LINUX
-#include <sys/epoll.h>
-#endif
-
-#include "qapi/qmp/qerror.h"
-#include "qemu-common.h"
-#include "ecs-json-streamer.h"
-#include "genmsg/ecs.pb-c.h"
-#include "genmsg/ecs_ids.pb-c.h"
+#include "ecs_internal.h"
 
 #define HOST_LISTEN_ADDR        "127.0.0.1"
 
@@ -50,7 +42,6 @@
 #define COMMAND_TYPE_CONTROL    "control"
 #define COMMAND_TYPE_MONITOR    "monitor"
 #define COMMAND_TYPE_DEVICE     "device"
-
 #define COMMAND_TYPE_TETHERING  "eventcast"
 
 #define MSG_TYPE_SENSOR         "sensor"
@@ -66,102 +57,6 @@
 
 #define MSG_GROUP_STATUS        15
 
-enum message_action {
-    MSG_ACT_BATTERY_LEVEL = 100,
-    MSG_ACT_BATTERY_CHARGER = 101,
-    MSG_ACT_USB = 102,
-    MSG_ACT_EARJACK = 103,
-    MSG_ACT_RSSI = 104,
-    MSG_ACT_ACCEL = 110,
-    MSG_ACT_GYRO = 111,
-    MSG_ACT_MAG = 112,
-    MSG_ACT_LIGHT = 113,
-    MSG_ACT_PROXI = 114,
-    MSG_ACT_MOTION = 115,
-    MSG_ACT_PRESSURE = 116,
-    MSG_ACT_UV = 117,
-    MSG_ACT_HRM = 118,
-    MSG_ACT_LOCATION = 120,
-    MSG_ACT_NETBRIDGE = 123
-};
-
-#define TIMER_ALIVE_S           60
-#define TYPE_DATA_SELF          "self"
-
-enum injector_level {
-    level_accel = 1,
-    level_proxi = 2,
-    level_light = 3,
-    level_gyro = 4,
-    level_geo = 5,
-    level_battery = 8,
-    level_tilt = 12,
-    level_magnetic = 13,
-    level_pressure = 20,
-    level_uv = 21,
-    level_hrm = 22,
-};
-
-#define MAX_CATEGORY_LEN        10
-typedef unsigned short  type_length;
-typedef unsigned char   type_group;
-typedef unsigned char   type_action;
-
-#define OUT_BUF_SIZE    4096
-#define READ_BUF_LEN    4096
-#define MAX_ID_SIZE     255
-#define MAX_INJECTOR_REQ_DATA 128
-typedef struct sbuf
-{
-    int _netlen;
-    int _use;
-    char _buf[OUT_BUF_SIZE];
-}sbuf;
-
-struct Monitor {
-    int suspend_cnt;
-    uint8_t outbuf[OUT_BUF_SIZE];
-    int outbuf_index;
-    void *password_opaque;
-    Error *error;
-    QLIST_HEAD(,mon_fd_t) fds;
-    QLIST_ENTRY(Monitor) entry;
-};
-
-#define MAX_EVENTS  1000
-#define MAX_FD_NUM  300
-typedef struct ECS_State {
-    int listen_fd;
-#ifdef CONFIG_LINUX
-    int epoll_fd;
-    struct epoll_event events[MAX_EVENTS];
-#else
-    fd_set reads;
-#endif
-    int is_unix;
-    int ecs_running;
-    QEMUTimer *alive_timer;
-    Monitor *mon;
-} ECS_State;
-
-#define TYPE_NONE       0x00
-#define TYPE_ECP        0x01
-#define TYPE_SIMUL_NFC  0x02
-
-typedef struct ECS_Client {
-    int client_fd;
-    unsigned char client_id;
-    unsigned char client_type;
-    int keep_alive;
-    const char* type;
-
-    sbuf sbuf;
-
-    ECS_State *cs;
-    JSONMessageParser parser;
-    QTAILQ_ENTRY(ECS_Client) next;
-} ECS_Client;
-
 #define NFC_MAX_BUF_SIZE  4096
 
 typedef struct nfc_msg_info {
@@ -175,16 +70,10 @@ typedef struct nfc_msg_info {
 int start_ecs(void);
 bool is_ecs_running(void);
 
-ECS_Client *find_client(unsigned char id, unsigned char type);
-bool handle_protobuf_msg(ECS_Client* cli, char* data, const int len);
-
-bool ntf_to_injector(const char* data, const int len);
-bool ntf_to_control(const char* data, const int len);
-bool ntf_to_monitor(const char* data, const int len);
-
 bool send_msg_to_guest(const char* cmd, int group, int action,
                        char* data, int data_len);
 
+/* System request */
 enum ecs_system_action {
     ECS_SYSTEM_ACTION_FORCE_CLOSE,
     ECS_SYSTEM_ACTION_REBOOT
@@ -194,59 +83,16 @@ void send_shutdown_request(int action);
 
 void make_send_device_ntf (char* cmd, int group, int action, char* data);
 
-bool pb_to_all_clients(ECS__Master* master);
-bool pb_to_single_client(ECS__Master* master, ECS_Client *clii);
-
 bool send_injector_ntf(const char* data, const int len);
 bool send_monitor_ntf(const char* data, const int len);
 bool send_device_ntf(const char* data, const int len);
 bool send_nfc_ntf(struct nfc_msg_info *msg);
 
-void send_to_single_client(ECS_Client *clii, const char* data, const int len);
-bool send_to_all_client(const char* data, const int len);
-void send_to_client(int fd, const char* data, const int len);
-
-void ecs_client_close(ECS_Client* clii);
-int ecs_write(int fd, const uint8_t *buf, int len);
-void ecs_make_header(QDict* obj, type_length length, type_group group, type_action action);
-
-void read_val_short(const char* data, unsigned short* ret_val);
-void read_val_char(const char* data, unsigned char* ret_val);
-void read_val_str(const char* data, char* ret_val, int len);
-void print_binary(const char* data, const int len);
-
-bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg);
-bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq* msg);
-bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg);
-bool msgproc_device_req_ext(ECS_Client* ccli, ECS__DeviceReq* msg);
-bool msgproc_nfc_req(ECS_Client* ccli, ECS__NfcReq* msg);
-void msgproc_checkversion_req(ECS_Client* ccli, ECS__CheckVersionReq* msg);
-void msgproc_keepalive_ans(ECS_Client* ccli, ECS__KeepAliveAns* msg);
-bool msgproc_eventcast_req(ECS_Client* ccli, ECS__EventCastReq* msg);
-
-char *get_tizen_sdk_data_path(void);
-
-/* version check  */
-//void send_ecs_version_check(ECS_Client* ccli);
-
-/* Suspend/resume */
+/* Suspend-resume */
 #define SUSPEND_LOCK   1
 #define SUSPEND_UNLOCK 0
 int ecs_get_suspend_state(void);
 void ecs_set_suspend_state(int state);
 void ecs_suspend_lock_state(int state);
-
-void send_host_keyboard_ntf(int on);
-
-void send_target_image_information(ECS_Client* ccli);
-
-/* request */
-int accel_min_max(double value);
-void req_set_sensor_accel(int x, int y, int z);
-void req_set_sensor_accel_angle(int angle);
-void set_injector_data(const char* data);
-
-/* Monitor */
-void handle_qmp_command(JSONMessageParser *parser, GQueue *tokens, void *opaque);
 
 #endif /* __ECS_H__ */

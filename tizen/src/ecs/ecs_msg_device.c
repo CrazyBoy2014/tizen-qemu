@@ -3,7 +3,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
  *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
@@ -39,6 +39,7 @@
 #include "hw/virtio/maru_virtio_nfc.h"
 
 #include "util/ui_operations.h"
+#include "ecs_sensor.h"
 #include "ecs_hds.h"
 #include "emul_state.h"
 #include "ecs.h"
@@ -85,7 +86,7 @@ static void msgproc_device_ans(ECS_Client* ccli, const char* category, bool succ
         g_free(ans.category);
 }
 
-void send_target_image_information(ECS_Client* ccli) {
+static void send_target_image_information(ECS_Client* ccli) {
     ECS__Master master = ECS__MASTER__INIT;
     ECS__DeviceAns ans = ECS__DEVICE_ANS__INIT;
     const char *drive_image_file = get_drive_image_file();
@@ -155,7 +156,7 @@ static void msgproc_device_req_sensor(ECS_Client* ccli, ECS__DeviceReq* msg, cha
         }
     } else {
         if (data != NULL) {
-            set_injector_data(data);
+            ecs_sensor_set_injector_data(data);
             msgproc_device_ans(ccli, cmd, true, NULL);
         } else {
             LOG_SEVERE("sensor set data is null\n");

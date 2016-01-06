@@ -30,6 +30,7 @@
 #include "ui/console.h"
 
 #include "ecs.h"
+#include "ecs_sensor.h"
 #include "ecs_eventcast.h"
 #include "eventcast/common.h"
 #include "eventcast/sensor.h"
@@ -259,7 +260,7 @@ static bool send_eventcast_ntf(const char *data)
 
 void send_eventcast_sensor_data(const char *data, int len)
 {
-    set_injector_data(data);
+    ecs_sensor_set_injector_data(data);
 }
 
 void send_eventcast_touch_data(int x, int y, int index, int status)

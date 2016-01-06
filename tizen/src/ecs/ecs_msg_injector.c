@@ -3,7 +3,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
  *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
@@ -40,6 +40,7 @@
 
 #include "emul_state.h"
 #include "ecs_hds.h"
+#include "ecs_sensor.h"
 #include "debug_ch.h"
 #include "util/osutil.h"
 #include "util/exported_strings.h"
@@ -207,7 +208,7 @@ static bool injector_req_sensor(ECS_Client* ccli, ECS__InjectorReq* msg, char *c
         send_status_injector_ntf(MSG_TYPE_SENSOR, 6, action, data);
         return true;
     } else if (msg->data.data && msg->data.len > 0) {
-        set_injector_data((char*) msg->data.data);
+        ecs_sensor_set_injector_data((char*) msg->data.data);
         return injector_send(ccli, msg, cmd);
     }
 
