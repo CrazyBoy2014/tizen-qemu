@@ -1,14 +1,11 @@
 /*
- * Emulator
+ * osutil
  *
- * Copyright (C) 2011, 2012 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2012-2016 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -32,17 +29,14 @@
 #ifndef __OSUTIL_H__
 #define __OSUTIL_H__
 
-#include <unistd.h>
-#include <fcntl.h>
-
 #include "emulator_common.h"
+
 #ifdef CONFIG_WIN32
 #include "sysemu/os-win32.h"
 #else
 #include "sysemu/os-posix.h"
 #endif
 
-#define DEFAULTBUFLEN 512
 #define ERR_SUCCESS 0
 #define ERR_UNLCK 4
 #define ERR_LCK   5
@@ -50,10 +44,18 @@
 
 extern const char *pac_tempfile;
 
-void check_vm_lock_os(void);
 void make_vm_lock_os(void);
 bool make_sdcard_lock_os(char *sdcard);
 int remove_sdcard_lock_os(char *sdcard);
+
+#ifndef CONFIG_WIN32
+void make_vm_lock_posix(void);
+
+bool make_sdcard_lock_posix(char *sdcard);
+int remove_sdcard_lock_posix(char *sdcard);
+#else
+void get_java_path_win32(const char **java_path);
+#endif
 
 void set_bin_path_os(char const *const);
 typedef struct sdcard_info
@@ -65,13 +67,6 @@ typedef struct sdcard_info
 #endif
     char* lock_file; /* reserved for future use */
 } sdcard_info;
-
-#ifndef CONFIG_WIN32
-bool make_sdcard_lock_posix(char *sdcard);
-int remove_sdcard_lock_posix(char *sdcard);
-#else
-void get_java_path_win32(const char **java_path);
-#endif
 
 void print_system_info_os(void);
 int get_number_of_processors(void);
