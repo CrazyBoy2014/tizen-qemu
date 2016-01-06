@@ -102,7 +102,7 @@ static void ecs_hds_do_umount(char* cmd, type_group group, type_action action, c
 {
     int level = 0;
     int len = 0;
-    int tag_level = 0;
+    enum hds_level tag_level = 0;
     char token[] = "\n";
     char* tag;
     char* level_token;
@@ -261,7 +261,7 @@ void msgproc_injector_do_hds(char* cat, type_action action, const char* data)
     char msg [OUT_BUF_SIZE];
     char *host;
     char *guest;
-    int level = 0;
+    enum hds_level level;
 
     LOG_INFO("hds status is %d, %s\n", action, data);
     switch (action) {
@@ -275,7 +275,7 @@ void msgproc_injector_do_hds(char* cat, type_action action, const char* data)
                 break;
             }
 
-            if (!add_hds_list(DEFAULT_STATIC_HDS_ID, entry->path, DEFAULT_HDS_GUEST_PATH, 0)) {
+            if (!add_hds_list(DEFAULT_STATIC_HDS_ID, entry->path, DEFAULT_HDS_GUEST_PATH, hds_level_normal)) {
                 LOG_WARNING("cannot add into hds list.\n");
                 break;
             }

@@ -41,7 +41,7 @@ typedef struct hds_list {
     char *id;
     char *host;
     char *guest;
-    int level;  // 0: normal, 1: unmodifiable
+    enum hds_level level;
 
     QTAILQ_ENTRY(hds_list) next;
 } hds_list;
@@ -87,7 +87,7 @@ static char* find_new_id(void)
     return NULL;
 }
 
-bool add_hds_list(const char* id, const char* host, const char* guest, int level)
+bool add_hds_list(const char* id, const char* host, const char* guest, enum hds_level level)
 {
     hds_list* list;
 
@@ -112,16 +112,14 @@ bool add_hds_list(const char* id, const char* host, const char* guest, int level
     list->host = strdup(host);
     list->guest = strdup(guest);
 
-    if (level != 0) {
-        list->level = 1;
-    }
+    list->level = level;
 
     QTAILQ_INSERT_TAIL(&lists, list, next);
 
     return true;
 }
 
-char* new_hds_list(const char* host, const char* guest, int level)
+char* new_hds_list(const char* host, const char* guest, enum hds_level level)
 {
     char* id = find_new_id();
     if (id == NULL) {
@@ -181,14 +179,14 @@ char* get_guest_path_by_id(const char* id)
     return NULL;
 }
 
-int get_hds_level_by_id(const char* id)
+enum hds_level get_hds_level_by_id(const char* id)
 {
     LOG_TRACE("get_hds_level_by_id request: %s\n", id);
     hds_list *list = find_list(id);
     if (list != NULL) {
         return list->level;
     }
-    return 0;
+    return hds_level_normal;
 }
 
 bool is_hds_attached(const char* id)
