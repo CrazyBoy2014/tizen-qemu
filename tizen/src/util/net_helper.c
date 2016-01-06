@@ -206,7 +206,7 @@ static void start_sdb_noti_server(int server_port);
 
 void init_sdb_and_vm_base_port(void)
 {
-    uint32_t port = 0;
+    uint32_t port = -1;
 
     for (port = START_VM_BASE_PORT ; port < END_VM_BASE_PORT; port += 10) {
         if (prepare_network_port(port) < 0) {
@@ -226,7 +226,7 @@ void init_sdb_and_vm_base_port(void)
 
     start_sdb_noti_server(port + SDB_UDP_NOTI_PORT_INDEX);
 
-    set_vm_base_port(port);
+    vm_base_port = port;
 }
 
 /*

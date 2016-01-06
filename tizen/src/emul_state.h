@@ -82,9 +82,6 @@ enum {
 };
 
 typedef  struct EmulatorConfigInfo {
-    char guest_ip[16];
-    char host_ip[16];
-
     const char *skin_path;
     const char *file_sharing_path;
     /* add here */
@@ -103,9 +100,6 @@ typedef struct EmulatorConfigState {
 } EmulatorConfigState;
 
 /* setter */
-void set_emul_guest_ip(char *ip);
-void set_emul_host_ip(char *ip);
-
 void set_emulator_condition(int state);
 void set_emul_caps_lock_state(int state);
 void set_emul_num_lock_state(int state);
@@ -122,8 +116,6 @@ int get_host_lock_key_state(int key);
 int get_host_lock_key_state_darwin(int key);
 int get_emul_caps_lock_state(void);
 int get_emul_num_lock_state(void);
-char* get_emul_guest_ip(void);
-char* get_emul_host_ip(void);
 
 bool get_emuld_connection(void);
 bool get_sdb_connection(void);
@@ -138,6 +130,7 @@ extern const char *launch_conf_file;
 extern const char *bin_path;
 extern int initial_resolution_width;
 extern int initial_resolution_height;
+extern int vm_base_port;
 
 char const *get_bin_path(void);
 char const *get_log_redirect_file(void);
@@ -161,10 +154,14 @@ bool is_netclient_tap_attached(void);
 
 uint64_t get_ram_size(void);
 
-void set_vm_base_port(int port);
 int get_vm_base_port(void);
 int get_vm_device_serial_number(void);
 int get_vm_spice_port(void);
+
+void set_guest_ip(const char *ip);
+void set_host_ip(const char *ip);
+const char* get_guest_ip(void);
+const char* get_host_ip(void);
 
 void set_initial_display_resolution(int width, int height);
 int get_display_resolution_width(void);

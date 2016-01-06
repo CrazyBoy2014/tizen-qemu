@@ -231,7 +231,7 @@ const char *prepare_maru(const char * const kernel_cmdline)
     maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
             "vm_resolution=%dx%d", kernel_cmdline, get_vm_base_port(),
             get_display_resolution_width(), get_display_resolution_height());
-    set_emul_host_ip(maru_kernel_cmdline);
+
     LOG_INFO("kernel commandline : %s\n", maru_kernel_cmdline);
 
     return maru_kernel_cmdline;

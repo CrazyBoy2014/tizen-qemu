@@ -459,7 +459,7 @@ static bool injector_req_handle(char* cat, type_action action, const char* data)
     } else if (!strcmp(cat, MSG_TYPE_GUESTIP)) {
         if (data != NULL && strlen(data) > 0) {
             LOG_INFO("guest ip: %s\n", data);
-            set_emul_guest_ip((char*)data);
+            set_guest_ip((char*)data);
         } else {
             LOG_SEVERE("guest ip is null!\n");
         }

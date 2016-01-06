@@ -403,7 +403,7 @@ static char *get_interface_name_from_ip(void)
         if (ifaddr->ifa_addr->sa_family == AF_INET) {
             sa = (struct sockaddr_in *) ifaddr->ifa_addr;
             addr = inet_ntoa(sa->sin_addr);
-            if (0 == strcmp(addr, get_emul_host_ip())) {
+            if (0 == strcmp(addr, get_host_ip())) {
                 freeifaddrs(ifaddrs);
                 if (0 == strcmp(addr, BRIDGE_NAME)) {
                     fprintf(stdout, "interface is bridge\n");
