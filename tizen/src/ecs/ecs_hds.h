@@ -31,10 +31,13 @@
 
 #include "ecs.h"
 
+#define ECS_HDS_HIDDEN_RESERVED 4
+
 #define ECS_HDS_MSG_GROUP       100
 
 #define ECS_HDS_ACTION_MOUNT    1
 #define ECS_HDS_ACTION_UMOUNT   2
+#define ECS_HDS_ACTION_PCI      98
 #define ECS_HDS_ACTION_STATE    99
 
 enum hds_act_result {
@@ -46,6 +49,7 @@ enum hds_act_result {
     ECS_HDS_ACT_MOUNT_NOT_VALID_PATH = 12,
     ECS_HDS_ACT_MOUNT_DUP_HOST_PATH = 21,
     ECS_HDS_ACT_MOUNT_DUP_GUEST_PATH = 22,
+    ECS_HDS_ACT_MOUNT_NO_SPACE = 23,
     ECS_HDS_ACT_UMOUNT_SUCCESS = 3,
     ECS_HDS_ACT_UMOUNT_FAIL = 4,
     ECS_HDS_ACT_UMOUNT_DETACH_FAIL = 5,

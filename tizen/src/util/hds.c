@@ -296,3 +296,19 @@ int hds_get_pci_available_slot_num(void)
 
     return PCI_SLOT_MAX - pci_num;
 }
+
+int hds_get_num_hidden_conn(void)
+{
+    int count = 0;
+    hds_list *list, *next;
+
+    QTAILQ_FOREACH_SAFE(list, &lists, next, next)
+    {
+        if (list->level == hds_level_hidden) {
+            count++;
+        }
+    }
+
+    return count;
+}
+

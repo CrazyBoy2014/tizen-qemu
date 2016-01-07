@@ -59,6 +59,8 @@ bool hds_is_host_path_used(const char* path);
 bool hds_is_guest_path_used(const char* path);
 
 char* get_hds_lists(void);
+
 int hds_get_pci_available_slot_num(void);
+int hds_get_num_hidden_conn(void);
 
 #endif // _HDS_
