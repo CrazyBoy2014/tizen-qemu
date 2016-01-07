@@ -47,6 +47,7 @@ echo "if [ ! -d /etc/sudoers.d ];then" >> $TMP_FILE
 echo "mkdir /etc/sudoers.d" >> $TMP_FILE
 echo "fi" >> $TMP_FILE
 echo "cp \"${TIZEN_PLATFORM_ETC_PATH}/tizen-sudoers.rules\" /etc/sudoers.d/tizen-emulator" >> $TMP_FILE
+echo "chmod 0440 /etc/sudoers.d/tizen-emulator" >> $TMP_FILE
 chmod +x ${TMP_FILE}
 if [ "${TSUDO}" != "" ] # since installer v2.27
 then
