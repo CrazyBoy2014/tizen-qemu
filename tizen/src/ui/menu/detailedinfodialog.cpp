@@ -28,6 +28,7 @@
  */
 
 #include "config-target.h"
+#include "build_info.h"
 
 #include "detailedinfodialog.h"
 #include "resource/ui_strings.h"
@@ -44,8 +45,8 @@ int get_display_pixel_density(void);
 #define DIALOG_VERTIC_SPACE 60
 #define DIALOG_MIN_WIDTH 200
 #define DIALOG_MIN_HEIGHT 200
-#define DIALOG_DEF_WIDTH 360
-#define DIALOG_DEF_HEIGHT 480
+#define DIALOG_DEF_WIDTH 480
+#define DIALOG_DEF_HEIGHT 360
 
 DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     QDialog(parent)
@@ -139,6 +140,11 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
         QString::number(win->getUiInfo()->getResolution().height()) + " (" +
         QString::number(get_display_pixel_density()) + " ppi)");
 
+    /* network connection type */
+    QString networkType = (is_netclient_tap_attached()) ? "Bridged" : "NAT";
+    insertTableRow(vmInfo, QString(DETAILED_INFO_NETWORK_CONNECTION),
+        networkType + " type");
+
     insertTableRow(vmInfo, QString(DETAILED_INFO_CPU_VT),
         (get_emul_cpu_accel()) ?
         QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
@@ -147,12 +153,7 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
         (is_gpu_accel_enabled()) ?
         QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
 
-    QString sharingPath(QString::fromLocal8Bit(
-        get_host_directory_sharing_path()));
-    insertTableRow(vmInfo, QString(DETAILED_INFO_HDS_PATH),
-        (sharingPath.isEmpty()) ? QString(GENERIC_TEXT_NONE) : sharingPath);
-
-    /* image version */
+    /* platform image version */
     QString imageVer = QString::fromLocal8Bit(get_drive_image_ver());
     if (imageVer.isEmpty() == false) {
         insertTableRow(vmInfo, QString(DETAILED_INFO_DRIVE_IMAGE_VER), imageVer);
@@ -165,17 +166,10 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
             drive_image_file, drive_image_file);
     }
 
-    QString swap_image_file(QString::fromLocal8Bit(get_swap_image_file()));
-    if (swap_image_file.isEmpty() == false) {
-        insertTableRow(vmInfo, QString(DETAILED_INFO_SWAP_IMAGE_FILE),
-            swap_image_file, swap_image_file);
-    }
-
-    QString kernel_file(QString::fromLocal8Bit(get_kernel_file()));
-    if (kernel_file.isEmpty() == false) {
-        insertTableRow(vmInfo, QString(DETAILED_INFO_KERNEL_FILE),
-            kernel_file, kernel_file);
-    }
+    QString sharingPath(QString::fromLocal8Bit(
+        get_host_directory_sharing_path()));
+    insertTableRow(vmInfo, QString(DETAILED_INFO_HDS_PATH),
+        (sharingPath.isEmpty()) ? QString(GENERIC_TEXT_NONE) : sharingPath);
 
     QString kernel_log_redirect_file(
         QString::fromLocal8Bit(get_kernel_log_redirect_file()));
@@ -184,16 +178,25 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
             kernel_log_redirect_file, kernel_log_redirect_file);
     }
 
-#if 0
-    insertTableRow(vmInfo, DETAILED_INFO_TELNET_PORT,
-        QString::number(get_emul_serial_port()));
-#endif
-
     QString log_redirect_file(QString::fromLocal8Bit(get_log_redirect_file()));
     if (log_redirect_file.isEmpty() == false) {
         insertTableRow(vmInfo, QString(DETAILED_INFO_EMUL_LOG_FILE),
             log_redirect_file, log_redirect_file);
     }
+
+    /* emulator version */
+    QString versionFilePath = QDir(QCoreApplication::applicationDirPath() +
+        QDir::separator() + SDK_ROOT_PATH + SDK_VERSION_FILE).absolutePath();
+    QSettings versionFile(versionFilePath, QSettings::IniFormat);
+    QString sdkVer = versionFile.value(SDK_VERSION_FILE_KEY).toString();
+    if (sdkVer.isEmpty() == true) {
+        qWarning() << "failed to load SDK version file from" << versionFilePath;
+        sdkVer = GENERIC_TEXT_UNDEFINED;
+    }
+
+    QString pkgVer = QString(pkginfo_version).section(':', 1).trimmed();
+    insertTableRow(vmInfo, QString(DETAILED_INFO_EMUL_VER), QString(EMULATOR_BUILD_VER) +
+        " Release on " + sdkVer + " SDK (" + pkgVer + ")");
 
     /* add double click event listener */
     connect(vmInfo, SIGNAL(cellDoubleClicked(int, int)),
@@ -399,9 +402,7 @@ void DetailedInfoDialog::slotCellOpen(int nRow, int nCol)
     if (item->text().compare(DETAILED_INFO_HDS_PATH) == 0 ||
         item->text().compare(DETAILED_INFO_EMUL_LOG_FILE) == 0 ||
         item->text().compare(DETAILED_INFO_KERNEL_LOG_FILE) == 0 ||
-        item->text().compare(DETAILED_INFO_DRIVE_IMAGE_FILE) == 0 ||
-        item->text().compare(DETAILED_INFO_SWAP_IMAGE_FILE) == 0 ||
-        item->text().compare(DETAILED_INFO_KERNEL_FILE) == 0) {
+        item->text().compare(DETAILED_INFO_DRIVE_IMAGE_FILE) == 0) {
         qDebug("open the specified path");
 
         /* get path item */

@@ -33,6 +33,7 @@
 #define UI_STRINGS_H
 
 #define EMULATOR_TITLE "Tizen Emulator"
+#define EMULATOR_BUILD_VER "3.0"
 
 #define SDK_OFFICIAL_NAME "Tizen SDK"
 #define SDK_OFFICIAL_URL "https://developer.tizen.org"
@@ -101,16 +102,15 @@
 #define DETAILED_INFO_CPU "CPU Arch"
 #define DETAILED_INFO_RAM_SIZE "Ram Size"
 #define DETAILED_INFO_DISPLAY "Display"
+#define DETAILED_INFO_NETWORK_CONNECTION "Network Connection"
 #define DETAILED_INFO_CPU_VT "CPU Virtualization"
 #define DETAILED_INFO_GPU_VT "GPU Virtualization"
 #define DETAILED_INFO_HDS_PATH "Directory Sharing"
-#define DETAILED_INFO_DRIVE_IMAGE_FILE "Image File"
-#define DETAILED_INFO_DRIVE_IMAGE_VER "Image Version"
-#define DETAILED_INFO_SWAP_IMAGE_FILE "Swap Image File"
-#define DETAILED_INFO_KERNEL_FILE "Kernel File"
+#define DETAILED_INFO_DRIVE_IMAGE_VER "Platform Image Version"
+#define DETAILED_INFO_DRIVE_IMAGE_FILE "Platform Image File"
 #define DETAILED_INFO_KERNEL_LOG_FILE "Kernel Log File"
-#define DETAILED_INFO_TELNET_PORT "Logging Telnet Port"
 #define DETAILED_INFO_EMUL_LOG_FILE "Emulator Log File"
+#define DETAILED_INFO_EMUL_VER "Emulator Version"
 
 /* screen shot dialog */
 #define SCREENSHOT_TITLE "Screen Shot"
