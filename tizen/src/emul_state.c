@@ -105,60 +105,6 @@ int get_multi_touch_enable(void)
     return _emul_state.multitouch_enable;
 }
 
-/* retrieves the status of the host lock key */
-int get_host_lock_key_state(int key)
-{
-    /* support only capslock, numlock */
-#if defined(CONFIG_LINUX)
-    unsigned state = 0;
-    Display *display = XOpenDisplay((char*)0);
-    if (display) {
-        XkbGetIndicatorState(display, XkbUseCoreKbd, &state);
-    }
-    XCloseDisplay(display);
-
-    if (key == HOST_CAPSLOCK_KEY) {
-        return (state & 0x01) != 0;
-    } else if (key == HOST_NUMLOCK_KEY) {
-        return (state & 0x02) != 0;
-    }
-
-#elif defined(CONFIG_WIN32)
-    if (key == HOST_CAPSLOCK_KEY) {
-        return (GetKeyState(VK_CAPITAL) & 1) != 0;
-    } else if (key == HOST_NUMLOCK_KEY) {
-        return (GetKeyState(VK_NUMLOCK) & 1) != 0;
-    }
-#elif defined(CONFIG_DARWIN)
-    return get_host_lock_key_state_darwin(key);
-#endif
-
-    return -1;
-}
-
-/* manage CapsLock key state for host keyboard input */
-void set_emul_caps_lock_state(int state)
-{
-    _emul_state.qemu_caps_lock = state;
-}
-
-int get_emul_caps_lock_state(void)
-{
-    return _emul_state.qemu_caps_lock;
-}
-
-/* manage NumLock key state for host keyboard input */
-void set_emul_num_lock_state(int state)
-{
-    _emul_state.qemu_num_lock = state;
-}
-
-int get_emul_num_lock_state(void)
-{
-    return _emul_state.qemu_num_lock;
-}
-
-
 void set_emuld_connection(bool connected)
 {
     _emul_state.emuld_connection = connected;

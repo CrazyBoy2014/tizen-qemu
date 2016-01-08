@@ -91,8 +91,6 @@ typedef struct EmulatorConfigState {
     int emulator_condition;
     int emuld_condition;
     int multitouch_enable;
-    int qemu_caps_lock;
-    int qemu_num_lock;
     /* add here */
     char emulator_profile[MAX_PROFILE];
     bool emuld_connection;
@@ -101,8 +99,6 @@ typedef struct EmulatorConfigState {
 
 /* setter */
 void set_emulator_condition(int state);
-void set_emul_caps_lock_state(int state);
-void set_emul_num_lock_state(int state);
 void set_emul_tap_enable(bool enable);
 void set_emuld_connection(bool connected);
 void set_sdb_connection(bool connected);
@@ -112,11 +108,6 @@ const char* get_emul_skin_path(void);
 bool get_emul_cpu_accel(void);
 
 int get_emulator_condition(void);
-int get_host_lock_key_state(int key);
-int get_host_lock_key_state_darwin(int key);
-int get_emul_caps_lock_state(void);
-int get_emul_num_lock_state(void);
-
 bool get_emuld_connection(void);
 bool get_sdb_connection(void);
 int get_max_touch_point(void);
