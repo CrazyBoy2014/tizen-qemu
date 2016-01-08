@@ -5,7 +5,8 @@
  *
  * Contact:
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  * Stanislav Vorobiov
  *
  * This program is free software; you can redistribute it and/or
@@ -53,17 +54,27 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     this->scaleFactor = scaleFactor;
     this->isDragging = false;
 
+    this->tsHelper = NULL;
+    this->mouseHelper = NULL;
+
     this->offGuide = NULL;
     this->offGuideShown = false;
 
     this->isTsEnabled = is_touchscreen_enabled();
+    if (isTsEnabled == true) {
+        qDebug("touch screen device was enabled");
 
-    /* touch screen */
-    this->tsHelper = new TouchScreenHelper(this);
-    win->getMainView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
+        /* touch screen */
+        tsHelper = new TouchScreenHelper(this);
+        win->getMainView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
+    } else {
+        qDebug("touch screen device was not enabled");
 
-    /* mouse */
-    this->mouseHelper = new MouseHelper(this, resolution);
+        /* mouse */
+        mouseHelper = new MouseHelper(this, resolution);
+        widget->setCursor(Qt::BlankCursor);
+        widget->setMouseTracking(true);
+    }
 
     loadOffGuideImg();
 
@@ -228,7 +239,9 @@ QPoint DisplayBase::getGuestPos(QPoint hostPos)
         guestPos.setY(guestPosX);
         break;
     case 0:
+        break;
     default:
+        qWarning() << "unsupported coordinate system:" << rotateAngle;
         break;
     }
 
@@ -250,9 +263,10 @@ void DisplayBase::handleMousePress(QMouseEvent *event)
     if (event->button() == Qt::LeftButton) {
         isDragging = true;
 
-        if (isTsEnabled == true) {
+        if (tsHelper != NULL) {
             tsHelper->mousePressed(event, getGuestPos(event->pos()));
-        } else {
+        }
+        if (mouseHelper != NULL) {
             mouseHelper->mousePressed(event);
         }
     }
@@ -265,9 +279,10 @@ void DisplayBase::handleMouseRelease(QMouseEvent *event)
             isDragging = false;
         }
 
-        if (isTsEnabled == true) {
+        if (tsHelper != NULL) {
             tsHelper->mouseReleased(event, getGuestPos(event->pos()));
-        } else {
+        }
+        if (mouseHelper != NULL) {
             mouseHelper->mouseReleased(event);
         }
     }
@@ -275,7 +290,8 @@ void DisplayBase::handleMouseRelease(QMouseEvent *event)
 
 void DisplayBase::handleMouseMove(QMouseEvent *event)
 {
-    if (isTsEnabled == true) { /* touch device */
+    /* touch screen device */
+    if (tsHelper != NULL) {
         if (isDragging == true) {
             int hostPosX = event->x();
             int hostPosY = event->y();
@@ -307,7 +323,10 @@ void DisplayBase::handleMouseMove(QMouseEvent *event)
                 tsHelper->mouseMoved(event, getGuestPos(event->pos()));
             }
         }
-    } else { /* mouse device */
+    }
+
+    /* mouse device */
+    if (mouseHelper != NULL) {
         const int hostPosX = event->x();
         const int hostPosY = event->y();
 
@@ -329,14 +348,14 @@ void DisplayBase::handleMouseMove(QMouseEvent *event)
 
 void DisplayBase::handleMouseEnter(QEvent *event)
 {
-    if (isTsEnabled == false) {
+    if (mouseHelper != NULL) {
         mouseHelper->mouseEnter(event);
     }
 }
 
 void DisplayBase::handleMouseLeave(QEvent *event)
 {
-    if (isTsEnabled == false) {
+    if (mouseHelper != NULL) {
         mouseHelper->mouseLeave(event);
     }
 }

@@ -5,7 +5,8 @@
  *
  * Contact:
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  * Stanislav Vorobiov
  *
  * This program is free software; you can redistribute it and/or
@@ -78,12 +79,12 @@ protected:
     int rotateAngle;
     qreal scaleFactor;
     bool isDragging;
+    bool isTsEnabled;
 
 private:
     void loadOffGuideImg();
 
     QSize resolution;
-    bool isTsEnabled;
 
     MainWindow *win;
     QWidget *widget; /* child */
