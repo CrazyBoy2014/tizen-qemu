@@ -214,6 +214,8 @@ static uint32_t cv_to_fourcc(uint32_t cv_pix_fmt)
     if (![mSession isRunning]) {
         /* Use default pixel format, UYVY */
         NSDictionary *settings = [NSDictionary dictionaryWithObjectsAndKeys:
+                                    [NSNumber numberWithInt:kCVPixelFormatType_422YpCbCr8],
+                                              kCVPixelBufferPixelFormatTypeKey,
                                     [NSNumber numberWithInt:width],
                                               kCVPixelBufferWidthKey,
                                     [NSNumber numberWithInt:height],
