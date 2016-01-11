@@ -37,6 +37,7 @@ extern "C" {
 #include "util/ui_operations.h"
 
 void virtio_keyboard_event(int keycode);
+bool is_display_off(void);
 }
 
 KeyboardHelper::KeyboardHelper(QWidget *parent)
@@ -352,6 +353,12 @@ void KeyboardHelper::keyPressed(QKeyEvent *event)
     qDebug() << "key pressed:" << keyCode << event->text() <<
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
 
+    /* ignore key event only if the display is off */
+    if (is_display_off() == true) {
+        qDebug() << "ignore key event(" << keyCode << ") while display is off";
+        return;
+    }
+
     /* multi-touch checking */
     if (mtTracker != NULL && mtTracker->isTrackingReady() == true) {
         if (get_max_touch_point() > 1) {
@@ -509,6 +516,12 @@ void KeyboardHelper::keyReleased(QKeyEvent *event)
     int keyCode = event->key();
     qDebug() << "key released:" <<  event->key() << event->text() <<
         event->nativeScanCode() << event->modifiers() << event->nativeModifiers();
+
+    /* ignore key event only if the display is off */
+    if (is_display_off() == true) {
+        qDebug() << "ignore key event(" << keyCode << ") while display is off";
+        return;
+    }
 
     /* multi-touch checking */
     if (mtTracker != NULL && get_max_touch_point() > 1) {
