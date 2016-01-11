@@ -205,8 +205,8 @@
             <shortcut property="next">Ctrl+Shift+Right</shortcut>
         </switchItem>
         <scaleItem name="Scale">
-            <shortcut property="prev">Ctrl+Shift+Up</shortcut>
-            <shortcut property="next">Ctrl+Shift+Down</shortcut>
+            <shortcut property="prev">Ctrl+Shift+=</shortcut>
+            <shortcut property="next">Ctrl+Shift+-</shortcut>
             <factorList default="50">
                 <factor name="1x">100</factor>
                 <factor name="3/4x">75</factor>
