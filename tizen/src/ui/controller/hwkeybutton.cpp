@@ -58,6 +58,14 @@ HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
     );
 }
 
+/* override */
+void HWKeyButton::showEvent(QShowEvent *event)
+{
+    // keep 10% space for margin
+    setText(fontMetrics().elidedText(text(), Qt::ElideRight, width() * 0.9));
+}
+
+/* override */
 void HWKeyButton::mousePressEvent(QMouseEvent *event)
 {
     const int keycode = hwKey->getKeycode();
@@ -68,6 +76,7 @@ void HWKeyButton::mousePressEvent(QMouseEvent *event)
     QPushButton::mousePressEvent(event);
 }
 
+/* override */
 void HWKeyButton::mouseReleaseEvent(QMouseEvent *event)
 {
     const int keycode = hwKey->getKeycode();

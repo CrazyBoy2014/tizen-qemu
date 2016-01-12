@@ -42,6 +42,7 @@ public:
     ~HWKeyButton();
 
 protected:
+    void showEvent(QShowEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
 
