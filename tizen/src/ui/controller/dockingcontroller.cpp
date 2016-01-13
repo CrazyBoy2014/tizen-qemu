@@ -91,8 +91,6 @@ void DockingController::showEvent(QShowEvent *event)
     if (menu != NULL) {
         menu->setChecked(true);
     }
-
-    QWidget::showEvent(event);
 }
 
 /* override */

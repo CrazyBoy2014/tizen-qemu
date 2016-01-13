@@ -380,7 +380,6 @@ void MainWindow::showEvent(QShowEvent *event)
 
     resize(uiInfo->getUiSize());
 
-    QWidget::showEvent(event);
     setFixedSize(size());
 }
 

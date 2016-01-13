@@ -72,8 +72,6 @@ void FloatingController::showEvent(QShowEvent *event)
     } else {
         setMask(QBitmap::fromImage(baseImage->createAlphaMask()));
     }
-
-    QWidget::showEvent(event);
 }
 
 /* override */
