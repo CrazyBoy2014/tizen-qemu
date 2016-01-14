@@ -3,7 +3,12 @@
     <layoutVersion>2.4</layoutVersion>
     <form name="Key Window">
         <keyList>
-            <key name="Power">
+            <key name="Back">
+                <keycode>158</keycode>
+                <tooltip>Back</tooltip>
+                <shortcut>Esc</shortcut>
+           </key>
+           <key name="Power">
                 <keycode>116</keycode>
                 <tooltip>Power</tooltip>
                 <!-- shortcut: on MacOSX, "Ctrl" means not Command key but Control key -->
