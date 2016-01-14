@@ -8,6 +8,13 @@
             <keyMapList>
                 <keyMap>
                     <eventInfo>
+                        <keyCode>158</keyCode>
+                        <keyName>Back</keyName>
+                    </eventInfo>
+                    <tooltip>Back</tooltip>
+               </keyMap>
+               <keyMap>
+                    <eventInfo>
                         <keyCode>116</keyCode>
                         <keyName>Power</keyName>
                     </eventInfo>
