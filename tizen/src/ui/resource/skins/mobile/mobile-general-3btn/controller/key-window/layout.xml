@@ -23,7 +23,7 @@
             <key name="Power">
                 <keycode>116</keycode>
                 <tooltip>Power</tooltip>
-                <shortcut>Ctrl+Shift+F7</shortcut>
+                <shortcut>Ctrl+Shift+F8</shortcut>
             </key>
             <key name="Volume +">
                 <keycode>115</keycode>
