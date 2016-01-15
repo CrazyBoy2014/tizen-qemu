@@ -15,7 +15,7 @@
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
                     <!-- shortcut: on MacOSX, "Ctrl" means not Command key but Control key -->
-                    <shortcut>Ctrl+Shift+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
             </keyList>
         </form>
@@ -31,7 +31,7 @@
                     <region left="243" top="0" width="58" height="28"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>Ctrl+Shift+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
             </keyList>
         </form>
@@ -47,7 +47,7 @@
                     <region left="0" top="243" width="28" height="58"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>Ctrl+Shift+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
             </keyList>
         </form>
@@ -63,7 +63,7 @@
                     <region left="243" top="396" width="58" height="28"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>Ctrl+Shift+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
             </keyList>
         </form>

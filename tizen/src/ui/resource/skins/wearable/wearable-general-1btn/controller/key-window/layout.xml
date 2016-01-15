@@ -6,7 +6,7 @@
             <key name="Power">
                 <keycode>116</keycode>
                 <!-- shortcut: on MacOSX, "Ctrl" means not Command key but Control key -->
-                <shortcut>Ctrl+Shift+F7</shortcut>
+                <shortcut>Ctrl+Shift+F8</shortcut>
             </key>
         </keyList>
     </form>

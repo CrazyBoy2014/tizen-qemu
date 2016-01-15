@@ -33,7 +33,7 @@
                     <region left="536" top="814" width="20" height="74"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>Ctrl+Shift+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
                 <key name="Volume +">
                     <region left="536" top="76" width="20" height="74"/>
@@ -79,7 +79,7 @@
                     <region left="813" top="0" width="74" height="20"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>Ctrl+Shift+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
                 <key name="Volume +">
                     <region left="75" top="0" width="74" height="20"/>
@@ -125,7 +125,7 @@
                     <region left="0" top="79" width="20" height="74"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>Ctrl+Shift+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
                 <key name="Volume +">
                     <region left="0" top="816" width="20" height="74"/>
@@ -171,7 +171,7 @@
                     <region left="78" top="534" width="74" height="20"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>Ctrl+Shift+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
                 <key name="Volume +">
                     <region left="816" top="534" width="74" height="20"/>
