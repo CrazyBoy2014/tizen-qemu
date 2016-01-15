@@ -83,8 +83,7 @@ public:
 
     /* emulator move function */
     void createTransWidget();
-    void setTransWidget(TransWidget *widget);
-    TransWidget *getTransWidget();
+    void destroyTransWidget();
     bool isTransWidgetCreated();
 
 public slots:

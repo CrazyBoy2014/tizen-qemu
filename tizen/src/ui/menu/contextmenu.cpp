@@ -705,10 +705,7 @@ void ContextMenu::slotOnTopShortcut()
 
 void ContextMenu::slotMove()
 {
-    if (parent->getTransWidget() == NULL) {
-        parent->createTransWidget();
-        parent->getTransWidget()->setCursor(Qt::SizeAllCursor);
-    }
+    parent->createTransWidget();
 }
 
 void ContextMenu::slotSwitch(int index)

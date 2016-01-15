@@ -428,6 +428,9 @@ void MainWindow::switchForm(int index)
 {
     qDebug("window switch: %d", index);
 
+    /* terminate the moving mode */
+    destroyTransWidget();
+
     /* cancel HW key shortcuts */
     keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
 
@@ -461,6 +464,9 @@ void MainWindow::switchForm(int index)
 void MainWindow::scaleForm(int scale)
 {
     qDebug("window scale: %d", scale);
+
+    /* terminate the moving mode */
+    destroyTransWidget();
 
     /* scale changing */
     getUiState()->setScalePct(scale);
@@ -576,31 +582,26 @@ void MainWindow::closeEvent(QCloseEvent *event)
 /* emulator move function */
 void MainWindow::createTransWidget()
 {
-    qDebug("create transparent widget");
+    qDebug("enter the moving mode");
 
-    if (this->uiInfo == NULL) {
-        qWarning("UiInfo object is null.");
-        return;
+    if (isTransWidgetCreated() == false) {
+        transWidget = new TransWidget(this);
     }
 
-    this->transWidget = new TransWidget(this);
-    this->transWidget->show();
+    transWidget->show();
 }
 
-void MainWindow::setTransWidget(TransWidget *widget)
+void MainWindow::destroyTransWidget()
 {
-    this->transWidget = widget;
-}
+    qDebug("leave the moving mode");
 
-TransWidget *MainWindow::getTransWidget()
-{
-    return this->transWidget;
+    if (isTransWidgetCreated() == true) {
+        transWidget->close();
+        transWidget = NULL;
+    }
 }
 
 bool MainWindow::isTransWidgetCreated()
 {
-    if (this->transWidget == NULL) {
-        return false;
-    }
-    return true;
+    return (transWidget != NULL);
 }
