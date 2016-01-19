@@ -378,7 +378,7 @@ void qt5_refresh_internal(void)
                only if Move function is not active */
             if (display->isOffGuideShown() == false) {
                 if (dpy_blank_cnt > MAX_DPY_BLANK_FRAME_CNT) {
-                    if (mainwindow->isTransWidgetCreated() == false) {
+                    if (display->isMovingMode() == false) {
                         display->showOffGuideImg();
                     }
                     dpy_blank_cnt = 0;

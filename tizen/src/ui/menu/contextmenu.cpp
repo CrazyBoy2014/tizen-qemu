@@ -705,7 +705,7 @@ void ContextMenu::slotOnTopShortcut()
 
 void ContextMenu::slotMove()
 {
-    parent->createTransWidget();
+    parent->turnOnMovingMode();
 }
 
 void ContextMenu::slotSwitch(int index)

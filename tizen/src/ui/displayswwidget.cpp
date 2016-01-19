@@ -84,28 +84,53 @@ void DisplaySWWidget::resizeEvent(QResizeEvent *event)
 void DisplaySWWidget::mousePressEvent(QMouseEvent *event)
 {
     handleMousePress(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
 }
 
 /* override */
 void DisplaySWWidget::mouseReleaseEvent(QMouseEvent *event)
 {
     handleMouseRelease(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
 }
 
 /* override */
 void DisplaySWWidget::mouseMoveEvent(QMouseEvent *event)
 {
     handleMouseMove(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
 }
 
 void DisplaySWWidget::enterEvent(QEvent *event)
 {
     handleMouseEnter(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
 }
 
 void DisplaySWWidget::leaveEvent(QEvent *event)
 {
     handleMouseLeave(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
 }
 
 DisplaySWWidget::~DisplaySWWidget()

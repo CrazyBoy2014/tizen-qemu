@@ -29,21 +29,22 @@
  *
  */
 
-#ifndef TRANSWIDGET_H
-#define TRANSWIDGET_H
+#ifndef MOVINGWIDGET_H
+#define MOVINGWIDGET_H
 
 #include <QWidget>
 #include <QEvent>
 
 class MainWindow;
 
-class TransWidget : public QWidget
+class MovingWidget : public QWidget
 {
 public:
-    explicit TransWidget(QWidget *parent);
-    ~TransWidget();
+    explicit MovingWidget(QWidget *parent);
+    ~MovingWidget();
 
 protected:
+    void showEvent(QShowEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);
@@ -54,4 +55,4 @@ private:
     QPoint grabPos;
 };
 
-#endif // TRANSWIDGET_H
+#endif // MOVINGWIDGET_H

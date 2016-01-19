@@ -46,11 +46,6 @@ class MainWindow;
 class DisplayBase
 {
 public:
-    bool isOffGuideReady();
-    void showOffGuideImg();
-    void hideOffGuideImg();
-    bool isOffGuideShown();
-
     void switchForm(DisplayType *displayForm);
     void scaleForm(qreal scaleFactor);
     void update();
@@ -61,6 +56,15 @@ public:
     QPoint getGuestPos(QPoint hostPos);
     TouchScreenHelper *getTouchScreenHelper();
     MouseHelper *getMouseHelper();
+
+    bool isOffGuideReady();
+    void showOffGuideImg();
+    void hideOffGuideImg();
+    bool isOffGuideShown();
+
+    void turnOnMovingMode();
+    void turnOffMovingMode();
+    bool isMovingMode();
 
 protected:
     DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor, QWidget *w);
@@ -76,18 +80,23 @@ protected:
     void handleMouseEnter(QEvent *event);
     void handleMouseLeave(QEvent *event);
 
+    bool isTsEnabled;
     int rotateAngle;
     qreal scaleFactor;
     bool isDragging;
-    bool isTsEnabled;
+    bool movingMode;
 
 private:
     void loadOffGuideImg();
 
+    void grabWindow(QPoint pos);
+    void releaseWindow();
+    bool isGrabWindow();
+
     QSize resolution;
 
     MainWindow *win;
-    QWidget *widget; /* child */
+    QWidget *widget; /* inherited by widget */
     QRect rect;
     QPixmap maskImage;
 
@@ -97,6 +106,9 @@ private:
     QLabel *offGuide;
     QPixmap offGuideImg;
     bool offGuideShown;
+
+    QPoint grabPos;
+    QPoint grabWinPos;
 };
 
 #endif

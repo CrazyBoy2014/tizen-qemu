@@ -52,13 +52,16 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     this->maskImage = displayForm->getMask();
     this->rotateAngle = displayForm->getAngle();
     this->scaleFactor = scaleFactor;
-    this->isDragging = false;
 
+    this->isDragging = false;
     this->tsHelper = NULL;
     this->mouseHelper = NULL;
 
     this->offGuide = NULL;
     this->offGuideShown = false;
+
+    this->grabPos = SKINVIEW_NULLITY_POSITION;
+    this->grabWinPos = win->pos();
 
     this->isTsEnabled = is_touchscreen_enabled();
     if (isTsEnabled == true) {
@@ -67,6 +70,7 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
         /* touch screen */
         tsHelper = new TouchScreenHelper(this);
         win->getMainView()->getKbdHelper()->setMtTracker(tsHelper->getMtTracker());
+        widget->setCursor(Qt::ArrowCursor);
     } else {
         qDebug("touch screen device was not enabled");
 
@@ -258,8 +262,20 @@ MouseHelper *DisplayBase::getMouseHelper()
     return mouseHelper;
 }
 
+/* called by overriding function */
 void DisplayBase::handleMousePress(QMouseEvent *event)
 {
+    if (isMovingMode() == true) {
+        if (event->button() == Qt::LeftButton) {
+            grabWindow(event->globalPos());
+        } else {
+            qDebug("cancel the moving mode");
+            grabPos = SKINVIEW_NULLITY_POSITION;
+            win->turnOffMovingMode();
+        }
+        return;
+    }
+
     if (event->button() == Qt::LeftButton) {
         isDragging = true;
 
@@ -272,8 +288,16 @@ void DisplayBase::handleMousePress(QMouseEvent *event)
     }
 }
 
+/* called by overriding function */
 void DisplayBase::handleMouseRelease(QMouseEvent *event)
 {
+    if (isMovingMode() == true) {
+        releaseWindow();
+
+        win->turnOffMovingMode();
+        return;
+    }
+
     if (event->button() == Qt::LeftButton) {
         if (isDragging == true) {
             isDragging = false;
@@ -288,8 +312,17 @@ void DisplayBase::handleMouseRelease(QMouseEvent *event)
     }
 }
 
+/* called by overriding function */
 void DisplayBase::handleMouseMove(QMouseEvent *event)
 {
+    if (isMovingMode() == true) {
+        if (isGrabWindow() == true) {
+            /* move a window */
+            win->move(grabWinPos + (event->globalPos() - grabPos));
+        }
+        return;
+    }
+
     /* touch screen device */
     if (tsHelper != NULL) {
         if (isDragging == true) {
@@ -346,6 +379,7 @@ void DisplayBase::handleMouseMove(QMouseEvent *event)
     }
 }
 
+/* called by overriding function */
 void DisplayBase::handleMouseEnter(QEvent *event)
 {
     if (mouseHelper != NULL) {
@@ -353,11 +387,55 @@ void DisplayBase::handleMouseEnter(QEvent *event)
     }
 }
 
+/* called by overriding function */
 void DisplayBase::handleMouseLeave(QEvent *event)
 {
     if (mouseHelper != NULL) {
         mouseHelper->mouseLeave(event);
     }
+}
+
+void DisplayBase::turnOnMovingMode()
+{
+    movingMode = true;
+
+    widget->setCursor(Qt::SizeAllCursor);
+}
+
+void DisplayBase::turnOffMovingMode()
+{
+    movingMode = false;
+
+    if (isTsEnabled == true) {
+        widget->setCursor(Qt::ArrowCursor);
+    } else {
+        widget->setCursor(Qt::BlankCursor);
+    }
+}
+
+bool DisplayBase::isMovingMode()
+{
+    return movingMode;
+}
+
+void DisplayBase::grabWindow(QPoint pos)
+{
+    qDebug("grab");
+
+    grabPos = pos;
+    grabWinPos = win->pos();
+}
+
+void DisplayBase::releaseWindow()
+{
+    qDebug("release");
+
+    grabPos = SKINVIEW_NULLITY_POSITION;
+}
+
+bool DisplayBase::isGrabWindow()
+{
+    return (grabPos != SKINVIEW_NULLITY_POSITION);
 }
 
 DisplayBase::~DisplayBase()
