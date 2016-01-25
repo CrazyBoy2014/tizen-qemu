@@ -283,7 +283,7 @@ void DisplayBase::handleMousePress(QMouseEvent *event)
             tsHelper->mousePressed(event, getGuestPos(event->pos()));
         }
         if (mouseHelper != NULL) {
-            mouseHelper->mousePressed(event);
+            mouseHelper->mousePressed();
         }
     }
 }
@@ -295,6 +295,10 @@ void DisplayBase::handleMouseRelease(QMouseEvent *event)
         releaseWindow();
 
         win->turnOffMovingMode();
+
+        if (mouseHelper != NULL) {
+            mouseHelper->mouseSync(getGuestPos(event->pos()));
+        }
         return;
     }
 
@@ -307,7 +311,7 @@ void DisplayBase::handleMouseRelease(QMouseEvent *event)
             tsHelper->mouseReleased(event, getGuestPos(event->pos()));
         }
         if (mouseHelper != NULL) {
-            mouseHelper->mouseReleased(event);
+            mouseHelper->mouseReleased();
         }
     }
 }
@@ -369,12 +373,12 @@ void DisplayBase::handleMouseMove(QMouseEvent *event)
                 qDebug("drag out: auto release");
 
                 isDragging = false;
-                mouseHelper->mouseReleased(event);
+                mouseHelper->mouseReleased();
                 return;
             }
         }
 
-        mouseHelper->mouseMoved(event,
+        mouseHelper->mouseMoved(
             event->pos(), getGuestPos(event->pos()));
     }
 }
@@ -383,7 +387,7 @@ void DisplayBase::handleMouseMove(QMouseEvent *event)
 void DisplayBase::handleMouseEnter(QEvent *event)
 {
     if (mouseHelper != NULL) {
-        mouseHelper->mouseEnter(event);
+        mouseHelper->mouseEnter();
     }
 }
 
@@ -391,7 +395,7 @@ void DisplayBase::handleMouseEnter(QEvent *event)
 void DisplayBase::handleMouseLeave(QEvent *event)
 {
     if (mouseHelper != NULL) {
-        mouseHelper->mouseLeave(event);
+        mouseHelper->mouseLeave();
     }
 }
 

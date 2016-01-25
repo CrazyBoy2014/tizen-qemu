@@ -58,22 +58,27 @@ void *MouseHelper::getParent()
     return parent;
 }
 
-void MouseHelper::mousePressed(QMouseEvent *event)
+void MouseHelper::mouseSync(QPoint guestPos)
 {
-    Q_UNUSED(event);
+    qDebug("sync");
 
+    /* absoluteness coordinates */
+    prevX = guestPos.x();
+    prevY = guestPos.y();
+    maru_tablet_event(INPUT_MOVE, prevX, prevY, 0, 0);
+}
+
+void MouseHelper::mousePressed()
+{
     do_mouse_event(1, PS2_PRESS, 0, 0, 0, 0, 0);
 }
 
-void MouseHelper::mouseReleased(QMouseEvent *event)
+void MouseHelper::mouseReleased()
 {
-    Q_UNUSED(event);
-
     do_mouse_event(1, PS2_RELEASE, 0, 0, 0, 0, 0);
 }
 
-void MouseHelper::mouseMoved(QMouseEvent *event,
-    QPoint hostPos, QPoint guestPos)
+void MouseHelper::mouseMoved(QPoint hostPos, QPoint guestPos)
 {
     const int absX = guestPos.x();
     const int absY = guestPos.y();
@@ -86,9 +91,7 @@ void MouseHelper::mouseMoved(QMouseEvent *event,
     if (tv.tv_sec - lastMouseTime.tv_sec > CURSOR_RESET_TIME ||
         mouseStatus != MOUSE_ENTERED)
     {
-        maru_tablet_event(INPUT_MOVE, absX, absY, 0, 0);
-        prevX = absX;
-        prevY = absY;
+        mouseSync(guestPos);
         mouseStatus = MOUSE_ENTERED;
     }
     gettimeofday(&lastMouseTime, NULL);
@@ -98,29 +101,24 @@ void MouseHelper::mouseMoved(QMouseEvent *event,
     prevY = qMin(resolution.height(), prevY);
     prevY = qMax(0, prevY);
 
-    /* relative positioning */
+    /* relative coordinates */
     const int relX = absX - prevX;
     const int relY = absY - prevY;
-
     do_mouse_event(1, MOUSE_MOVE, hostPos.x(), hostPos.y(), relX, relY, 0);
 
     prevX = absX;
     prevY = absY;
 }
 
-void MouseHelper::mouseEnter(QEvent *event)
+void MouseHelper::mouseEnter()
 {
-    Q_UNUSED(event);
-
     if (mouseStatus == MOUSE_LEAVE) {
         mouseStatus = MOUSE_ENTER;
     }
 }
 
-void MouseHelper::mouseLeave(QEvent *event)
+void MouseHelper::mouseLeave()
 {
-    Q_UNUSED(event);
-
     mouseStatus = MOUSE_LEAVE;
 }
 

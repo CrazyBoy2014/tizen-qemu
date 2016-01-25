@@ -59,12 +59,13 @@ public:
 
     void *getParent();
 
-    void mousePressed(QMouseEvent *event);
-    void mouseReleased(QMouseEvent *event);
-    void mouseMoved(QMouseEvent *event, QPoint hostPos, QPoint guestPos);
+    void mouseSync(QPoint guestPos);
+    void mousePressed();
+    void mouseReleased();
+    void mouseMoved(QPoint hostPos, QPoint guestPos);
 
-    void mouseEnter(QEvent *event);
-    void mouseLeave(QEvent *event);
+    void mouseEnter();
+    void mouseLeave();
 
 private:
     void *parent;
