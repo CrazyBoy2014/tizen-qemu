@@ -283,7 +283,9 @@ int remove_sdcard_lock_os(char *sdcard)
 }
 
 typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
-int is_wow64(void)
+
+#ifndef _WIN64
+static int is_wow64(void)
 {
     int result = 0;
     LPFN_ISWOW64PROCESS fnIsWow64Process;
@@ -306,25 +308,36 @@ int is_wow64(void)
 
     return result;
 }
+#endif
 
 /* Gets the JavaHome path from the windows registry.
    Must call the RegOpenKeyEx by using the following flag.
    For details, "http://stackoverflow.com/questions/10533421/
    accessing-64-bit-registry-from-32-bit-application" */
 #define MY_KEY_WOW64_64KEY 0x0100
-static char wow64_java_path[PATH_MAX];
-bool get_java_path(char **java_path)
+void get_java_path_win32(const char **java_path)
 {
+#ifdef _WIN64
+    *java_path = "javaw.exe";
+#else
     LONG res;
     HKEY hKey;
     char strKey[PATH_MAX] = {0};
     char strVersion[PATH_MAX] = {0};
     char strJavaHome[PATH_MAX] = {0};
     DWORD dwBufLen = PATH_MAX;
+    static char wow64_java_path[PATH_MAX];
+
+    // we should try it no matter what happens
+    *java_path = "javaw.exe";
+
+    if (!is_wow64()) {
+        return;
+    }
 
     if (wow64_java_path[0] != '\0') {
-        g_strlcpy(*java_path, wow64_java_path, PATH_MAX);
-        return true;
+        *java_path = wow64_java_path;
+        return;
     }
 
     g_strlcpy(strKey, "SOFTWARE\\JavaSoft\\Java Runtime Environment", PATH_MAX);
@@ -380,11 +393,13 @@ javahome_not_found:
                                           PATH_MAX);
         if (dwBufLen == 0) {
             WARN("There is no JavaHome\n");
-            return false;
+            // try it with "javaw.exe"
+            return;
         }
     }
-    g_sprintf(*java_path, "\"%s\\bin\\javaw.exe\"", strJavaHome);
-    g_strlcpy(wow64_java_path, *java_path, PATH_MAX);
+    g_sprintf(wow64_java_path, "\"%s\\bin\\javaw.exe\"", strJavaHome);
     INFO("JavaHome: %s\n", wow64_java_path);
-    return true;
+
+    *java_path = wow64_java_path;
+#endif
 }

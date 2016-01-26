@@ -93,7 +93,7 @@ static char *get_filename_from_path(char *path_buf)
 }
 
 
-static HMODULE get_module_handle(DWORD dwAddress)
+static HMODULE get_module_handle(void *dwAddress)
 {
     MEMORY_BASIC_INFORMATION Buffer;
     return VirtualQuery((LPCVOID) dwAddress, &Buffer, sizeof(Buffer))
@@ -116,7 +116,11 @@ static void dump_backtrace(void *ptr, int depth)
     if (!pContext) {
         __asm__ __volatile__ ("movl   %%ebp, %0" : "=m" (pTopFrame));
     } else {
+#ifdef _WIN64
+        pTopFrame = (void *)((PCONTEXT)pContext)->Rbp;
+#else
         pTopFrame = (void *)((PCONTEXT)pContext)->Ebp;
+#endif
     }
 
     if (pTopFrame == NULL) {
@@ -132,13 +136,21 @@ static void dump_backtrace(void *ptr, int depth)
     ERR("\nBacktrace Dump Start :\n");
     if (pContext) {
         memset(module_buf, 0, sizeof(module_buf));
-        hModule = get_module_handle((DWORD)((PCONTEXT)pContext)->Eip);
+#ifdef _WIN64
+        hModule = get_module_handle((void *)((PCONTEXT)pContext)->Rip);
+#else
+        hModule = get_module_handle((void *)((PCONTEXT)pContext)->Eip);
+#endif
         if (hModule) {
             if (!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))) {
                 memset(module_buf, 0, sizeof(module_buf));
             }
         }
+#ifdef _WIN64
+        ERR("[%02d]Addr = 0x%p : %s\n", nCount, ((PCONTEXT)pContext)->Rip, get_filename_from_path(module_buf));
+#else
         ERR("[%02d]Addr = 0x%p : %s\n", nCount, ((PCONTEXT)pContext)->Eip, get_filename_from_path(module_buf));
+#endif
         nCount++;
     }
 
@@ -149,7 +161,7 @@ static void dump_backtrace(void *ptr, int depth)
         }
 
         memset(module_buf, 0, sizeof(module_buf));
-        hModule = get_module_handle((DWORD)currentFrame.pReturnAddr);
+        hModule = get_module_handle(currentFrame.pReturnAddr);
         if (hModule) {
             if (!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))) {
                 memset(module_buf, 0, sizeof(module_buf));
@@ -209,7 +221,7 @@ static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExcepti
     pExceptionRecord = pExceptionInfo->ExceptionRecord;
 
     memset(module_buf, 0, sizeof(module_buf));
-    hModule = get_module_handle((DWORD)pExceptionRecord->ExceptionAddress);
+    hModule = get_module_handle(pExceptionRecord->ExceptionAddress);
     if(hModule){
         if(!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))){
             memset(module_buf, 0, sizeof(module_buf));

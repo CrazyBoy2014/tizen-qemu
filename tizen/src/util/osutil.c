@@ -39,7 +39,6 @@
 
 #include <string.h>
 
-
 #ifndef CONFIG_WIN32
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 static sdcard_info info;

@@ -948,28 +948,23 @@ void ContextMenu::slotControlPanel()
 
     QString command;
     QStringList arguments;
-#ifdef CONFIG_WIN32
-    char *path = (char *)malloc(JAVA_MAX_COMMAND_LENGTH);
-    memset(path, 0, sizeof(char) * JAVA_MAX_COMMAND_LENGTH);
 
-    if (is_wow64()) {
-        arguments << "-d64";
+    /* find java path */
+    const char *path;
 
-        if (get_java_path(&path)) {
-            command = QString::fromLocal8Bit(path);
-        } else {
-            showMsgBox(QMessageBox::Warning, MSG_INVALID_JAVA_PATH);
-            free(path);
-            return;
-        }
+    get_java_path(&path);
+
+    if (path) {
+        command = QString::fromLocal8Bit(path);
     } else {
-        command = "javaw.exe";
+        // can not enter here...
+        showMsgBox(QMessageBox::Warning, MSG_INVALID_JAVA_PATH);
+        return;
     }
-    free(path);
-#else
-    command = "java";
-#endif
 
+#if defined(__x86_64__) || defined(_WIN64)
+    arguments << "-d64";
+#endif
 #ifdef CONFIG_DARWIN
     /* SWT Display must be created on main thread due to Cocoa restrictions */
     arguments << "-XstartOnFirstThread";

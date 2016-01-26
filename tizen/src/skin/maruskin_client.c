@@ -79,7 +79,7 @@ static int skin_argc;
 static char** skin_argv;
 
 #ifdef CONFIG_WIN32
-static char* JAVA_EXEFILE_PATH = NULL;
+static const char* JAVA_EXEFILE_PATH = NULL;
 #endif
 
 static void *run_skin_client(void *arg)
@@ -158,19 +158,8 @@ static void *run_skin_client(void *arg)
             is_netclient_tap_attached() ? "true" : "false");
     int tap_opt_len = (int)strlen(tap_enabled);
 
+    get_java_path(&JAVA_EXEFILE_PATH);
 #ifdef CONFIG_WIN32
-    /* find java path in 64bit windows */
-    JAVA_EXEFILE_PATH = malloc(JAVA_MAX_COMMAND_LENGTH);
-    memset(JAVA_EXEFILE_PATH, 0, JAVA_MAX_COMMAND_LENGTH);
-    if (is_wow64()) {
-        INFO("This process is running under WOW64.\n");
-        if (!get_java_path(&JAVA_EXEFILE_PATH)) {
-             strcpy(JAVA_EXEFILE_PATH, "java");
-        }
-    } else {
-        strcpy(JAVA_EXEFILE_PATH, "java");
-    }
-
     char const* bin_dir = get_bin_path();
     int bin_len = strlen(bin_dir);
     char bin_dir_win[bin_len];
@@ -260,7 +249,6 @@ static void *run_skin_client(void *arg)
 
 #ifdef CONFIG_WIN32
     /* for 64bit windows */
-    free(JAVA_EXEFILE_PATH);
     JAVA_EXEFILE_PATH = NULL;
 
     //WinExec( cmd, SW_SHOW );
@@ -394,19 +382,8 @@ int start_simple_client(char* msg)
 
     INFO("run simple client\n");
 
+    get_java_path(&JAVA_EXEFILE_PATH);
 #ifdef CONFIG_WIN32
-    /* find java path in 64bit windows */
-    JAVA_EXEFILE_PATH = malloc(JAVA_MAX_COMMAND_LENGTH);
-    memset(JAVA_EXEFILE_PATH, 0, JAVA_MAX_COMMAND_LENGTH);
-    if (is_wow64()) {
-        INFO("This process is running under WOW64.\n");
-        if (!get_java_path(&JAVA_EXEFILE_PATH)) {
-             strcpy(JAVA_EXEFILE_PATH, "java");
-        }
-    } else {
-        strcpy(JAVA_EXEFILE_PATH, "java");
-    }
-
     char const* bin_dir = get_bin_path();
     int bin_dir_len = strlen(bin_dir);
     char bin_dir_win[bin_dir_len];
@@ -446,9 +423,7 @@ int start_simple_client(char* msg)
     INFO("command for swt : %s\n", cmd);
 
 #ifdef CONFIG_WIN32
-    /* for 64bit windows */
-    free(JAVA_EXEFILE_PATH);
-    JAVA_EXEFILE_PATH=0;
+    JAVA_EXEFILE_PATH = NULL;
 
     ret = WinExec(cmd, SW_SHOW);
 #else

@@ -65,15 +65,16 @@ typedef struct sdcard_info
 #endif
     char* lock_file; /* reserved for future use */
 } sdcard_info;
+
 #ifndef CONFIG_WIN32
 bool make_sdcard_lock_posix(char *sdcard);
 int remove_sdcard_lock_posix(char *sdcard);
 #else
-int is_wow64(void);
-bool get_java_path(char **java_path);
+void get_java_path_win32(const char **java_path);
 #endif
 
 void print_system_info_os(void);
+int get_number_of_processors(void);
 
 static inline int get_timeofday(char *buf, size_t size)
 {
@@ -92,7 +93,14 @@ static inline int get_timeofday(char *buf, size_t size)
     return ret + g_snprintf(buf + ret, size - ret, ".%03ld", (long)tv.tv_usec/1000);
 }
 
-int get_number_of_processors(void);
+static inline void get_java_path(const char **java_path)
+{
+#ifdef CONFIG_WIN32
+    get_java_path_win32(java_path);
+#else
+    *java_path = "java";
+#endif
+}
 
 #endif // __OS_UTIL_H__
 
