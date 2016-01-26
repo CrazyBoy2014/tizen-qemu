@@ -37,6 +37,7 @@
 #include "qmp-commands.h"
 #include "qapi/qmp/qjson.h"
 #include "qapi/qmp/json-parser.h"
+#include "qmp-introspect.h"
 
 #include "ecs.h"
 #include "hw/virtio/maru_virtio_evdi.h"
@@ -228,6 +229,12 @@ static void qmp_device_add(QDict *qdict, QObject **ret_data, Error **errp) {
 }
 
 static void qmp_capabilities(QDict *params, QObject **ret_data, Error **errp) {
+}
+
+static void qmp_query_qmp_schema(QDict *qdict, QObject **ret_data,
+                                 Error **errp)
+{
+    *ret_data = qobject_from_json(qmp_schema_json);
 }
 
 static const mon_cmd_t qmp_cmds[] = {
@@ -475,8 +482,9 @@ static const mon_cmd_t *qmp_find_cmd(const char *cmdname) {
     return search_dispatch_table(qmp_cmds, cmdname);
 }
 
-void handle_qmp_command(JSONMessageParser *parser, QList *tokens,
-        void *opaque) {
+void handle_qmp_command(JSONMessageParser *parser, GQueue *tokens,
+        void *opaque)
+{
     Error *local_err = NULL;
     QObject *obj;
     QDict *input, *args;
@@ -533,6 +541,7 @@ void handle_qmp_command(JSONMessageParser *parser, QList *tokens,
 err_out:
     ecs_protocol_emitter(clii, NULL, NULL, local_err);
 out:
+    error_free(local_err);
     QDECREF(input);
     QDECREF(args);
 }
@@ -543,4 +552,3 @@ bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq* msg)
     ecs_json_message_parser_feed(&(ccli->parser), (const char *) msg->command, strlen(msg->command));
     return true;
 }
-

@@ -28,6 +28,8 @@
  */
 
 #include "hds.h"
+#include "qmp-commands.h"
+#include "hw/pci/pci.h"
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, hds);
@@ -39,6 +41,7 @@ typedef struct hds_list {
     char *id;
     char *host;
     char *guest;
+    enum hds_level level;
 
     QTAILQ_ENTRY(hds_list) next;
 } hds_list;
@@ -84,7 +87,7 @@ static char* find_new_id(void)
     return NULL;
 }
 
-bool add_hds_list(const char* id, const char* host, const char* guest)
+bool add_hds_list(const char* id, const char* host, const char* guest, enum hds_level level)
 {
     hds_list* list;
 
@@ -109,12 +112,14 @@ bool add_hds_list(const char* id, const char* host, const char* guest)
     list->host = strdup(host);
     list->guest = strdup(guest);
 
+    list->level = level;
+
     QTAILQ_INSERT_TAIL(&lists, list, next);
 
     return true;
 }
 
-char* new_hds_list(const char* host, const char* guest)
+char* new_hds_list(const char* host, const char* guest, enum hds_level level)
 {
     char* id = find_new_id();
     if (id == NULL) {
@@ -122,7 +127,7 @@ char* new_hds_list(const char* host, const char* guest)
         return NULL;
     }
 
-    if (!add_hds_list(id, host, guest)) {
+    if (!add_hds_list(id, host, guest, level)) {
         LOG_SEVERE("failed to add list.\n");
         free(id);
         return NULL;
@@ -174,6 +179,16 @@ char* get_guest_path_by_id(const char* id)
     return NULL;
 }
 
+enum hds_level get_hds_level_by_id(const char* id)
+{
+    LOG_TRACE("get_hds_level_by_id request: %s\n", id);
+    hds_list *list = find_list(id);
+    if (list != NULL) {
+        return list->level;
+    }
+    return hds_level_normal;
+}
+
 bool is_hds_attached(const char* id)
 {
     hds_list *list = find_list(id);
@@ -195,6 +210,36 @@ void set_hds_attached(const char* id, bool attached)
     list->attached = attached;
 }
 
+bool hds_is_host_path_used(const char* path)
+{
+    hds_list *list, *next;
+
+    QTAILQ_FOREACH_SAFE(list, &lists, next, next)
+    {
+        if (!strcmp(list->host, path)) {
+            LOG_TRACE("found duplicated host path. id: %s\n", list->id);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool hds_is_guest_path_used(const char* path)
+{
+    hds_list *list, *next;
+
+    QTAILQ_FOREACH_SAFE(list, &lists, next, next)
+    {
+        if (!strcmp(list->guest, path)) {
+            LOG_TRACE("found duplicated guest path. id: %s\n", list->id);
+            return true;
+        }
+    }
+
+    return false;
+}
+
 char* get_hds_lists(void)
 {
     hds_list *list, *next;
@@ -207,7 +252,7 @@ char* get_hds_lists(void)
     {
         LOG_INFO("list id: %s\n", list->id);
         if (list->attached) {
-            hds_size = sprintf(hds, "%s,%s,%s,\n", list->id, list->host, list->guest);
+            hds_size = sprintf(hds, "%s,%s,%s,%d,\n", list->id, list->host, list->guest, list->level);
             if (strlen(list_hds) + hds_size > list_len) {
                 list_len *= 2;
                 list_hds = g_realloc(list_hds, list_len);
@@ -220,3 +265,50 @@ char* get_hds_lists(void)
 
     return list_hds;
 }
+
+int hds_get_pci_available_slot_num(void)
+{
+    Error *err = NULL;
+    PciInfoList *info;
+    PciDeviceInfoList *dev;
+    int pci_num = 0;
+
+    info = qmp_query_pci(&err);
+    if (err) {
+        LOG_WARNING("PCI devices not supported\n");
+        error_free(err);
+        return 0;
+    }
+
+    assert(info != NULL);
+    assert(info->value != NULL);
+
+    for (dev = info->value->devices; dev; dev = dev->next) {
+        if (dev->value->function == 0) {
+            pci_num++;
+        }
+    }
+
+    error_free(err);
+    qapi_free_PciInfoList(info);
+
+    LOG_INFO("# of PCI devices: %d, available: %d\n", pci_num, PCI_SLOT_MAX - pci_num);
+
+    return PCI_SLOT_MAX - pci_num;
+}
+
+int hds_get_num_hidden_conn(void)
+{
+    int count = 0;
+    hds_list *list, *next;
+
+    QTAILQ_FOREACH_SAFE(list, &lists, next, next)
+    {
+        if (list->level == hds_level_hidden) {
+            count++;
+        }
+    }
+
+    return count;
+}
+

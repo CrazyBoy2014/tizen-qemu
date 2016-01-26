@@ -3,7 +3,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
  *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
@@ -32,17 +32,15 @@
 
 #include "qemu-common.h"
 #include "qemu/error-report.h"
-#include "fsdev/qemu-fsdev.h"
 
 #include "hw/virtio/maru_virtio_vmodem.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "hw/virtio/maru_virtio_jack.h"
 #include "hw/virtio/maru_virtio_power.h"
 
-#include "util/device_hotplug.h"
-#include "util/hds.h"
 #include "emul_state.h"
-#include "ecs.h"
+#include "ecs_hds.h"
+#include "ecs_sensor.h"
 #include "debug_ch.h"
 #include "util/osutil.h"
 #include "util/exported_strings.h"
@@ -55,7 +53,6 @@ MULTI_DEBUG_CHANNEL(qemu, ecs);
 #define SLEEP_CONNECT_SDB   1000 // ms
 
 static QemuThread sdb_thread_id;
-static QemuThread hds_thread_id;
 
 extern QemuMutex mutex_location_data;
 static char location_data[MAX_INJECTOR_REQ_DATA];
@@ -211,7 +208,7 @@ static bool injector_req_sensor(ECS_Client* ccli, ECS__InjectorReq* msg, char *c
         send_status_injector_ntf(MSG_TYPE_SENSOR, 6, action, data);
         return true;
     } else if (msg->data.data && msg->data.len > 0) {
-        set_injector_data((char*) msg->data.data);
+        ecs_sensor_set_injector_data((char*) msg->data.data);
         return injector_send(ccli, msg, cmd);
     }
 
@@ -273,143 +270,6 @@ void ecs_suspend_lock_state(int state)
     msgproc_injector_req(NULL, &msg);
 }
 
-static void send_hds_mount_request(char* list)
-{
-    int len = 0;
-    char token[] = ",";
-    char emuld_data [OUT_BUF_SIZE];
-    char* id;
-    char* host;
-    char* guest;
-
-    LOG_INFO("handling mount request: %s\n", list);
-
-    id = strtok(list, token);
-    if (id == NULL) {
-        LOG_SEVERE("cannot send mount request because of id\n");
-        return;
-    }
-
-    host = strtok(NULL, token);
-    if (host == NULL) {
-        LOG_SEVERE("cannot send mount request because of host\n");
-        return;
-    }
-
-    guest = strtok(NULL, token);
-    if (guest == NULL) {
-        LOG_SEVERE("cannot send mount request because of guest\n");
-        return;
-    }
-
-    len = snprintf(emuld_data, sizeof(emuld_data), "%s\n%s\n", id, guest);
-    send_msg_to_guest(MSG_TYPE_HDS, MSG_GROUP_HDS, HDS_ACTION_MOUNT, emuld_data, len + 1);
-}
-
-static void* hds_mount_request_thread(void* args)
-{
-    char* list = (char*)args;
-    char token[] = "\n";
-    char* hds_list;
-
-    hds_list = strtok(list, token);
-    if (hds_list == NULL) {
-        LOG_INFO("no hds mount request\n");
-        free(list);
-        return NULL;
-    }
-
-    send_hds_mount_request(hds_list);
-
-    while((hds_list = strtok(NULL, token)) != NULL) {
-        send_hds_mount_request(hds_list);
-    }
-
-    free(list);
-    return NULL;
-}
-
-#define MSG_GROUP_HDS   100
-static void do_hds(char* cat, type_action action, const char* data)
-{
-    FsDriverEntry *entry;
-    char msg [OUT_BUF_SIZE];
-    char *host;
-    char *guest;
-    char* list;
-
-    LOG_INFO("hds status is %d, %s\n", action, data);
-    switch (action) {
-        case 0: // get list from devices
-            list = get_hds_lists();
-            if (strlen(list) == 0) {
-                LOG_INFO("none of mount candidates available.\n");
-                break;
-            }
-            qemu_thread_create(&hds_thread_id, "hds_mount", hds_mount_request_thread, (void*)list, QEMU_THREAD_DETACHED);
-            break;
-        case 99: // add list for default hds
-            entry = get_fsdev_fsentry((char*)DEFAULT_STATIC_HDS_ID);
-            if (entry == NULL) {
-                LOG_SEVERE("cannot find fsdev entry.\n");
-                break;
-            }
-
-            if (!add_hds_list(DEFAULT_STATIC_HDS_ID, entry->path, DEFAULT_HDS_GUEST_PATH)) {
-                LOG_SEVERE("cannot add into hds list.\n");
-                break;
-            }
-
-            set_hds_attached(DEFAULT_STATIC_HDS_ID, true);
-            data = DEFAULT_STATIC_HDS_ID;
-
-            // pass-through
-        case 1: // mount success
-            if (data == NULL) {
-                LOG_SEVERE("error: hds data is null.\n");
-                break;
-            }
-            host = get_host_path_by_id((char*)data);
-            if (host == NULL)
-                LOG_SEVERE("get_host_path_by_id failed with %s, %s\n", data, host);
-            guest = get_guest_path_by_id((char*)data);
-            if (guest == NULL)
-                LOG_SEVERE("get_guest_path_by_id failed with %s, %s\n", data, guest);
-            snprintf(msg, sizeof(msg), "%s,%s,%s", data, host, guest);
-            make_send_device_ntf(cat, MSG_GROUP_HDS, action, msg);
-            break;
-        case 2: // mount failed.
-        case 11: // not exist on the possible path
-        case 12: // not a vaild path
-            if (data == NULL) {
-                LOG_SEVERE("error: hds data is null.\n");
-                break;
-            }
-            remove_hds_list((char*)data);
-            do_hotplug(DETACH_HDS, (char*)data, strlen(data) + 1);
-            make_send_device_ntf(cat, MSG_GROUP_HDS, action, (char*)data);
-            break;
-        case 3: // unmount success
-            if (data == NULL) {
-                LOG_SEVERE("error: hds data is null.\n");
-                break;
-            }
-            do_hotplug(DETACH_HDS, (char*)data, strlen(data) + 1);
-            make_send_device_ntf(cat, MSG_GROUP_HDS, action, (char*)data);
-            break;
-        case 4: // unmount failed.
-            if (data == NULL) {
-                LOG_SEVERE("error: hds data is null.\n");
-                break;
-            }
-            make_send_device_ntf(cat, MSG_GROUP_HDS, action, (char*)data);
-            break;
-        default:
-            LOG_SEVERE("unknown action: %s.\n", action);
-            break;
-    }
-}
-
 static bool do_push_package(char* cmd)
 {
     char buf[MAX_PKGS_LIST];
@@ -458,7 +318,7 @@ static bool push_package(const char* data)
 #else
     ret = sprintf(cmd, "cmd /S /C \"\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" /opt/usr/apps/tmp/sdk_tools/%s 2>&1\"",
 #endif
-            bin_dir, sdb_path, get_device_serial_number(),
+            bin_dir, sdb_path, get_vm_device_serial_number(),
             bin_dir, platform_path, get_profile_name(), addon_path, addon,
             addon);
     if (ret < 0) {
@@ -592,7 +452,7 @@ static bool injector_req_handle(char* cat, type_action action, const char* data)
         LOG_INFO("emuld connection is %d\n", action);
         set_emuld_connection(action);
     } else if (!strcmp(cat, "hds")) {
-        do_hds(cat, action, data);
+        msgproc_injector_do_hds(cat, action, data);
         return true;
     } else if (!strcmp(cat, MSG_TYPE_PACKAGE)) {
         do_package(cat, action, data);
@@ -600,7 +460,7 @@ static bool injector_req_handle(char* cat, type_action action, const char* data)
     } else if (!strcmp(cat, MSG_TYPE_GUESTIP)) {
         if (data != NULL && strlen(data) > 0) {
             LOG_INFO("guest ip: %s\n", data);
-            set_emul_guest_ip((char*)data);
+            set_guest_ip((char*)data);
         } else {
             LOG_SEVERE("guest ip is null!\n");
         }

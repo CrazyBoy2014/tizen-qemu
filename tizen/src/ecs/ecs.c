@@ -4,7 +4,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
  *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
@@ -46,11 +46,9 @@
 #include "qapi/qmp/qint.h"
 
 #include "emulator.h"
-#include "util/sdb.h"
+#include "util/net_helper.h"
 #include "ecs.h"
 #include "emul_state.h"
-
-#include "genmsg/ecs.pb-c.h"
 
 #include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, ecs);
@@ -276,6 +274,83 @@ static void reset_sbuf(sbuf* sbuf)
     memset(sbuf->_buf, 0, 4096);
     sbuf->_use = 0;
     sbuf->_netlen = 0;
+}
+
+static bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
+{
+    ECS__Master* master = ecs__master__unpack(NULL, (size_t)len, (const uint8_t*)data);
+    if (!master)
+        return false;
+
+    if (master->type == ECS__MASTER__TYPE__INJECTOR_REQ) {
+        ECS__InjectorReq* msg = master->injector_req;
+        if (!msg)
+            goto fail;
+        msgproc_injector_req(cli, msg);
+    } else if (master->type == ECS__MASTER__TYPE__MONITOR_REQ) {
+        ECS__MonitorReq* msg = master->monitor_req;
+        if (!msg)
+            goto fail;
+        msgproc_monitor_req(cli, msg);
+    } else if (master->type == ECS__MASTER__TYPE__DEVICE_REQ) {
+        cli->client_type = TYPE_ECP;
+        ECS__DeviceReq* msg = master->device_req;
+        if (!msg)
+            goto fail;
+        msgproc_device_req(cli, msg);
+    } else if (master->type == ECS__MASTER__TYPE__NFC_REQ) {
+        ECS__NfcReq* msg = master->nfc_req;
+        if (!msg)
+            goto fail;
+
+        qemu_mutex_lock(&mutex_clilist);
+        if(cli->client_type == TYPE_NONE) {
+            if (!strncmp(msg->category, MSG_TYPE_NFC, 3)) {
+                QTAILQ_REMOVE(&clients, cli, next);
+                cli->client_type = TYPE_ECP;
+                if(g_client_id > 255) {
+                    g_client_id = 1;
+                }
+                cli->client_id = g_client_id++;
+
+                QTAILQ_INSERT_TAIL(&clients, cli, next);
+            } else if (!strncmp(msg->category, MSG_TYPE_SIMUL_NFC, 9)) {
+                QTAILQ_REMOVE(&clients, cli, next);
+                cli->client_type = TYPE_SIMUL_NFC;
+                if(g_client_id > 255) {
+                    g_client_id = 1;
+                }
+                cli->client_id = g_client_id++;
+                QTAILQ_INSERT_TAIL(&clients, cli, next);
+            } else {
+                LOG_SEVERE("unsupported category is found: %s\n", msg->category);
+                qemu_mutex_unlock(&mutex_clilist);
+                goto fail;
+            }
+        }
+        qemu_mutex_unlock(&mutex_clilist);
+
+        msgproc_nfc_req(cli, msg);
+    } else if (master->type == ECS__MASTER__TYPE__KEEPALIVE_ANS) {
+        ECS__KeepAliveAns* msg = master->keepalive_ans;
+        if (!msg)
+            goto fail;
+        msgproc_keepalive_ans(cli, msg);
+    } else if (master->type == ECS__MASTER__TYPE__EVENTCAST_REQ) {
+        ECS__EventCastReq* msg = master->eventcast_req;
+        if (!msg)
+            goto fail;
+        msgproc_eventcast_req(cli, msg);
+    } else {
+        goto fail;
+    }
+
+    ecs__master__free_unpacked(master, NULL);
+    return true;
+fail:
+    LOG_SEVERE("invalid message type : %d\n", master->type);
+    ecs__master__free_unpacked(master, NULL);
+    return false;
 }
 
 static void ecs_read(ECS_Client *cli) {
@@ -633,68 +708,17 @@ static int ecs_loop(ECS_State *cs)
 
 #endif
 
-static int ecs_socket_listen(int port)
-{
-    struct sockaddr_in addr;
-    int slisten = -1;
-    int ret = -1;
+static int socket_initialize(ECS_State *cs) {
+    LOG_INFO("Listen fd is %d\n", emul_vm_base_socket);
+    g_assert(emul_vm_base_socket >= 0);
 
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(port);
-
-    ret = inet_aton(HOST_LISTEN_ADDR, &addr.sin_addr);
-    if (ret == 0) {
-        LOG_SEVERE("inet_aton failure\n");
-        return -1;
-    }
-
-    slisten = qemu_socket(PF_INET, SOCK_STREAM, 0);
-    if (slisten < 0) {
-        LOG_SEVERE("socket creation failed.\n");
-        return slisten;
-    }
-
-    ret = socket_set_fast_reuse(slisten);
-    if (ret != 0) {
-        LOG_SEVERE("It cannot be reach here.\n");
-        closesocket(slisten);
-        return -1;
-    }
-
-    if (bind(slisten, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
-        LOG_SEVERE("bind failed : %d\n", errno);
-        closesocket(slisten);
-        return -1;
-    }
-
-    if (listen(slisten,1) != 0) {
-        LOG_SEVERE("listen failed : %d\n", errno);
-        closesocket(slisten);
-        return -1;
-    }
-
-    return slisten;
-}
-
-static int socket_initialize(ECS_State *cs, int port) {
-    int fd = -1;
-
-    fd = ecs_socket_listen(port);
-    if (fd < 0) {
-        return -1;
-    }
-
-    LOG_INFO("Listen fd is %d\n", fd);
-
-    qemu_set_nonblock(fd);
-
-    cs->listen_fd = fd;
+    cs->listen_fd = emul_vm_base_socket;
 
 #ifdef CONFIG_LINUX
     epoll_init(cs);
 #else
     FD_ZERO(&cs->reads);
-    FD_SET(fd, &cs->reads);
+    FD_SET(cs->listen_fd, &cs->reads);
 #endif
 
     make_keep_alive_msg();
@@ -711,7 +735,6 @@ static void* ecs_initialize(void* args) {
     int ret = 1;
     ECS_State *cs = NULL;
     Monitor* mon = NULL;
-    int port = 0;
 
     LOG_INFO("ecs starts initializing.\n");
 
@@ -725,10 +748,7 @@ static void* ecs_initialize(void* args) {
     }
 
     cs->listen_fd = -1;
-
-    port = get_emul_ecs_port();
-
-    ret = socket_initialize(cs, port);
+    ret = socket_initialize(cs);
     if (ret < 0) {
         LOG_SEVERE("Socket initialization is failed.\n");
         ecs_close(cs);
@@ -798,99 +818,3 @@ int start_ecs(void) {
     return 0;
 }
 
-bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
-{
-    ECS__Master* master = ecs__master__unpack(NULL, (size_t)len, (const uint8_t*)data);
-    if (!master)
-        return false;
-
-    if (master->type == ECS__MASTER__TYPE__INJECTOR_REQ)
-    {
-        ECS__InjectorReq* msg = master->injector_req;
-        if (!msg)
-            goto fail;
-        msgproc_injector_req(cli, msg);
-    }
-    else if (master->type == ECS__MASTER__TYPE__MONITOR_REQ)
-    {
-        ECS__MonitorReq* msg = master->monitor_req;
-        if (!msg)
-            goto fail;
-        msgproc_monitor_req(cli, msg);
-    }
-    else if (master->type == ECS__MASTER__TYPE__DEVICE_REQ)
-    {
-        cli->client_type = TYPE_ECP;
-        ECS__DeviceReq* msg = master->device_req;
-        if (!msg)
-            goto fail;
-        msgproc_device_req(cli, msg);
-    }
-    else if (master->type == ECS__MASTER__TYPE__NFC_REQ)
-    {
-        ECS__NfcReq* msg = master->nfc_req;
-        if (!msg)
-            goto fail;
-
-        qemu_mutex_lock(&mutex_clilist);
-        if(cli->client_type == TYPE_NONE) {
-            if (!strncmp(msg->category, MSG_TYPE_NFC, 3)) {
-                QTAILQ_REMOVE(&clients, cli, next);
-                cli->client_type = TYPE_ECP;
-                if(g_client_id > 255) {
-                    g_client_id = 1;
-                }
-                cli->client_id = g_client_id++;
-
-                QTAILQ_INSERT_TAIL(&clients, cli, next);
-            }
-            else if (!strncmp(msg->category, MSG_TYPE_SIMUL_NFC, 9)) {
-                QTAILQ_REMOVE(&clients, cli, next);
-                cli->client_type = TYPE_SIMUL_NFC;
-                if(g_client_id > 255) {
-                    g_client_id = 1;
-                }
-                cli->client_id = g_client_id++;
-                QTAILQ_INSERT_TAIL(&clients, cli, next);
-            }
-            else {
-                LOG_SEVERE("unsupported category is found: %s\n", msg->category);
-                qemu_mutex_unlock(&mutex_clilist);
-                goto fail;
-            }
-        }
-        qemu_mutex_unlock(&mutex_clilist);
-
-        msgproc_nfc_req(cli, msg);
-    }
-#if 0
-    else if (master->type == ECS__MASTER__TYPE__CHECKVERSION_REQ)
-    {
-        ECS__CheckVersionReq* msg = master->checkversion_req;
-        if (!msg)
-            goto fail;
-        msgproc_checkversion_req(cli, msg);
-    }
-#endif
-    else if (master->type == ECS__MASTER__TYPE__KEEPALIVE_ANS)
-    {
-        ECS__KeepAliveAns* msg = master->keepalive_ans;
-        if (!msg)
-            goto fail;
-        msgproc_keepalive_ans(cli, msg);
-    }
-    else if (master->type == ECS__MASTER__TYPE__EVENTCAST_REQ)
-    {
-        ECS__EventCastReq* msg = master->eventcast_req;
-        if (!msg)
-            goto fail;
-        msgproc_eventcast_req(cli, msg);
-    }
-
-    ecs__master__free_unpacked(master, NULL);
-    return true;
-fail:
-    LOG_SEVERE("invalid message type : %d\n", master->type);
-    ecs__master__free_unpacked(master, NULL);
-    return false;
-}

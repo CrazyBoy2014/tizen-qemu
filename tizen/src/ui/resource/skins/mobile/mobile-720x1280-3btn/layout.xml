@@ -14,13 +14,14 @@
                     <region left="205" top="1396" width="84" height="84"/>
                     <keycode>169</keycode>
                     <tooltip>Menu</tooltip>
-                    <shortcut>F2</shortcut>
+                    <!-- shortcut: on MacOSX, "Ctrl" means not Command key but Control key -->
+                    <shortcut>Ctrl+Shift+F6</shortcut>
                 </key>
                 <key name="Home">
                     <region left="385" top="1396" width="84" height="84"/>
                     <keycode>139</keycode>
                     <tooltip>Home</tooltip>
-                    <shortcut>F1</shortcut>
+                    <shortcut>Ctrl+Shift+F5</shortcut>
                 </key>
                 <key name="Back">
                     <region left="565" top="1396" width="84" height="84"/>
@@ -32,20 +33,19 @@
                     <region left="836" top="1304" width="24" height="96"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>F3</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
                 <key name="Volume +">
                     <region left="836" top="103" width="24" height="96"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
-                    <!-- shortcut: on MacOSX, "Cmd" is used instead of "Ctrl" -->
-                    <shortcut>Ctrl+]</shortcut>
+                    <shortcut>Ctrl+Shift+]</shortcut>
                 </key>
                 <key name="Volume -">
                     <region left="836" top="213" width="24" height="96"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
-                    <shortcut>Ctrl+[</shortcut>
+                    <shortcut>Ctrl+Shift+[</shortcut>
                 </key>
             </keyList>
         </form>
@@ -61,13 +61,13 @@
                     <region left="1395" top="566" width="84" height="84"/>
                     <keycode>169</keycode>
                     <tooltip>Menu</tooltip>
-                    <shortcut>F2</shortcut>
+                    <shortcut>Ctrl+Shift+F6</shortcut>
                 </key>
                 <key name="Home">
                     <region left="1395" top="387" width="84" height="84"/>
                     <keycode>139</keycode>
                     <tooltip>Home</tooltip>
-                    <shortcut>F1</shortcut>
+                    <shortcut>Ctrl+Shift+F5</shortcut>
                 </key>
                 <key name="Back">
                     <region left="1395" top="205" width="84" height="84"/>
@@ -79,19 +79,19 @@
                     <region left="1303" top="0" width="96" height="24"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>F3</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
                 <key name="Volume +">
                     <region left="103" top="0" width="96" height="24"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
-                    <shortcut>Ctrl+]</shortcut>
+                    <shortcut>Ctrl+Shift+]</shortcut>
                 </key>
                 <key name="Volume -">
                     <region left="212" top="0" width="96" height="24"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
-                    <shortcut>Ctrl+[</shortcut>
+                    <shortcut>Ctrl+Shift+[</shortcut>
                 </key>
             </keyList>
         </form>
@@ -107,13 +107,13 @@
                     <region left="566" top="25" width="84" height="84"/>
                     <keycode>169</keycode>
                     <tooltip>Menu</tooltip>
-                    <shortcut>F2</shortcut>
+                    <shortcut>Ctrl+Shift+F6</shortcut>
                 </key>
                 <key name="Home">
                     <region left="386" top="25" width="84" height="84"/>
                     <keycode>139</keycode>
                     <tooltip>Home</tooltip>
-                    <shortcut>F1</shortcut>
+                    <shortcut>Ctrl+Shift+F5</shortcut>
                 </key>
                 <key name="Back">
                     <region left="205" top="25" width="84" height="84"/>
@@ -125,19 +125,19 @@
                     <region left="0" top="105" width="24" height="96"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>F3</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
                 <key name="Volume +">
                     <region left="0" top="1305" width="24" height="96"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
-                    <shortcut>Ctrl+]</shortcut>
+                    <shortcut>Ctrl+Shift+]</shortcut>
                 </key>
                 <key name="Volume -">
                     <region left="0" top="1195" width="24" height="96"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
-                    <shortcut>Ctrl+[</shortcut>
+                    <shortcut>Ctrl+Shift+[</shortcut>
                 </key>
             </keyList>
         </form>
@@ -153,13 +153,13 @@
                     <region left="23" top="204" width="84" height="84"/>
                     <keycode>169</keycode>
                     <tooltip>Menu</tooltip>
-                    <shortcut>F2</shortcut>
+                    <shortcut>Ctrl+Shift+F6</shortcut>
                 </key>
                 <key name="Home">
                     <region left="23" top="385" width="84" height="84"/>
                     <keycode>139</keycode>
                     <tooltip>Home</tooltip>
-                    <shortcut>F1</shortcut>
+                    <shortcut>Ctrl+Shift+F5</shortcut>
                 </key>
                 <key name="Back">
                     <region left="23" top="565" width="84" height="84"/>
@@ -171,19 +171,19 @@
                     <region left="104" top="836" width="96" height="24"/>
                     <keycode>116</keycode>
                     <tooltip>Power</tooltip>
-                    <shortcut>F3</shortcut>
+                    <shortcut>Ctrl+Shift+F8</shortcut>
                 </key>
                 <key name="Volume +">
                     <region left="1304" top="836" width="96" height="24"/>
                     <keycode>115</keycode>
                     <tooltip>Volume +</tooltip>
-                    <shortcut>Ctrl+]</shortcut>
+                    <shortcut>Ctrl+Shift+]</shortcut>
                 </key>
                 <key name="Volume -">
                     <region left="1194" top="836" width="96" height="24"/>
                     <keycode>114</keycode>
                     <tooltip>Volume -</tooltip>
-                    <shortcut>Ctrl+[</shortcut>
+                    <shortcut>Ctrl+Shift+[</shortcut>
                 </key>
             </keyList>
         </form>
@@ -191,22 +191,22 @@
 
     <menuList>
         <infoItem>
-            <shortcut>Ctrl+F1</shortcut>
+            <shortcut>Ctrl+Shift+F1</shortcut>
         </infoItem>
         <separator/>
         <onTopItem name="Always on Top">
-            <shortcut>Ctrl+F2</shortcut>
+            <shortcut>Ctrl+Shift+T</shortcut>
         </onTopItem>
         <moveItem name="Move">
             <shortcut>Ctrl+Shift+M</shortcut>
         </moveItem>
         <switchItem name="Rotate">
-            <shortcut property="prev">Ctrl+F11</shortcut>
-            <shortcut property="next">Ctrl+F12</shortcut>
+            <shortcut property="prev">Ctrl+Shift+Left</shortcut>
+            <shortcut property="next">Ctrl+Shift+Right</shortcut>
         </switchItem>
         <scaleItem name="Scale">
-            <shortcut property="prev">Ctrl+F9</shortcut>
-            <shortcut property="next">Ctrl+F10</shortcut>
+            <shortcut property="prev">Ctrl+Shift+=</shortcut>
+            <shortcut property="next">Ctrl+Shift+-</shortcut>
             <factorList default="50">
                 <factor name="1x">100</factor>
                 <factor name="3/4x">75</factor>
@@ -218,7 +218,7 @@
         <advancedItem>
             <menuList>
                 <screenShotItem name="Screen Shot">
-                    <shortcut>Ctrl+F7</shortcut>
+                    <shortcut>Ctrl+Shift+F12</shortcut>
                 </screenShotItem>
                 <separator/>
                 <aboutItem name="About"/>
@@ -230,11 +230,14 @@
             <shortcut>Ctrl+Shift+S</shortcut>
         </shellItem>
         <controlPanelItem name="Control Panel">
-            <shortcut>Ctrl+F6</shortcut>
+            <shortcut>Ctrl+Shift+P</shortcut>
         </controlPanelItem>
         <separator/>
+        <rebootItem name="Reboot">
+            <shortcut>Ctrl+Shift+Del</shortcut>
+        </rebootItem>
         <closeItem name="Close">
-            <shortcut>Ctrl+F4</shortcut>
+            <shortcut>Ctrl+Shift+F4</shortcut>
         </closeItem>
     </menuList>
 

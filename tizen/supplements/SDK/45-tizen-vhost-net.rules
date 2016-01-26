@@ -1,0 +1,1 @@
+KERNEL=="vhost-net", MODE="0666"

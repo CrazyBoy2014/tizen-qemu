@@ -1,14 +1,11 @@
 /*
- * Emulator
+ * osutil
  *
  * Copyright (C) 2012 - 2014 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -34,119 +31,24 @@
   @brief    Collection of utilities for linux
  */
 
-#include <png.h>
-#include <string.h>
-#include <unistd.h>
-#include <sys/shm.h>
-#include <sys/ipc.h>
 #include <linux/version.h>
 #include <sys/utsname.h>
 #include <sys/sysinfo.h>
 
-#include "qemu/error-report.h"
+#include "png.h"
 
 #include "osutil.h"
-#include "emulator.h"
 #include "emul_state.h"
-#include "sdb.h"
-#include "emulator_options.h"
 
 #ifndef CONFIG_LINUX
 #error
 #endif
 
-#include "debug_ch.h"
-MULTI_DEBUG_CHANNEL(emulator, osutil);
+#include "new_debug_ch.h"
+DECLARE_DEBUG_CHANNEL(osutil);
 
-static int g_shmid;
-static char *g_shared_memory;
-
-void check_vm_lock_os(void)
-{
-    int shm_id;
-    void *shm_addr;
-    uint32_t port;
-    int val;
-    struct shmid_ds shm_info;
-
-    for (port = 26100; port < 26200; port += 10) {
-        shm_id = shmget((key_t)port, 0, 0);
-        if (shm_id != -1) {
-            shm_addr = shmat(shm_id, (void *)0, 0);
-            if ((void *)-1 == shm_addr) {
-                ERR("error occured at shmat()\n");
-                break;
-            }
-
-            val = shmctl(shm_id, IPC_STAT, &shm_info);
-            if (val != -1) {
-                INFO("count of process that use shared memory: %d\n",
-                    shm_info.shm_nattch);
-                if ((shm_info.shm_nattch > 0) &&
-                    g_strcmp0(get_drive_image_file(), (char *)shm_addr) == 0) {
-                    if (check_port_bind_listen(port + 1) > 0) {
-                        shmdt(shm_addr);
-                        continue;
-                    }
-                    shmdt(shm_addr);
-                    error_report("Can not execute this VM. "
-                            "The same name is running now.");
-                    exit(1);
-                } else {
-                    shmdt(shm_addr);
-                }
-            }
-        }
-    }
-}
-
-static void remove_vm_lock_os(void)
-{
-    if (shmctl(g_shmid, IPC_RMID, 0) == -1) {
-        ERR("shmctl failed\n");
-        perror("osutil-linux: ");
-    }
-}
-
-static void notify_remove_lock(Notifier *notifier, void *data)
-{
-    remove_vm_lock_os();
-}
-
-static Notifier remove_lock = { .notify = notify_remove_lock };
-
-void make_vm_lock_os(void)
-{
-    int base_port;
-
-    check_vm_lock_os();
-
-    base_port = get_emul_vm_base_port();
-
-    g_shmid = shmget((key_t)base_port, getpagesize(), 0666|IPC_CREAT);
-    if (g_shmid == -1) {
-        ERR("shmget failed\n");
-        perror("osutil-linux: ");
-        return;
-    }
-
-    g_shared_memory = shmat(g_shmid, (char *)0x00, 0);
-    if (g_shared_memory == (void *)-1) {
-        ERR("shmat failed\n");
-        perror("osutil-linux: ");
-        return;
-    }
-
-    g_sprintf(g_shared_memory, "%s", get_drive_image_file());
-    INFO("shared memory key: %d value: %s\n",
-        base_port, (char *)g_shared_memory);
-
-    if (shmdt(g_shared_memory) == -1) {
-        ERR("shmdt failed\n");
-        perror("osutil-linux: ");
-    }
-
-    emulator_add_exit_notifier(&remove_lock);
+void make_vm_lock_os(void) {
+    make_vm_lock_posix();
 }
 
 void set_bin_path_os(char const *const exec_argv)
@@ -180,19 +82,18 @@ int get_number_of_processors(void)
     if (num_processors < 1) {
         num_processors = 1;
     }
-    TRACE("Number of processors : %d\n", num_processors);
+    LOG_TRACE("Number of processors : %d\n", num_processors);
 
     return num_processors;
 }
 
 void print_system_info_os(void)
 {
-    INFO("* Linux\n");
-
-    INFO("* LibPNG Version : %s\n", PNG_LIBPNG_VER_STRING);
+    LOG_INFO("* Linux\n");
+    LOG_INFO("* LibPNG Version : %s\n", PNG_LIBPNG_VER_STRING);
 
     /* depends on building */
-    INFO("* QEMU build machine linux kernel version : (%d, %d, %d)\n",
+    LOG_INFO("* QEMU build machine linux kernel version : %d.%d.%d\n",
         LINUX_VERSION_CODE >> 16,
         (LINUX_VERSION_CODE >> 8) & 0xff,
         LINUX_VERSION_CODE & 0xff);
@@ -200,7 +101,7 @@ void print_system_info_os(void)
      /* depends on launching */
     struct utsname host_uname_buf;
     if (uname(&host_uname_buf) == 0) {
-        INFO("* Host machine uname : %s %s %s %s %s\n",
+        LOG_INFO("* Host machine uname : %s %s %s %s %s\n",
             host_uname_buf.sysname, host_uname_buf.nodename,
             host_uname_buf.release, host_uname_buf.version,
             host_uname_buf.machine);
@@ -208,13 +109,13 @@ void print_system_info_os(void)
 
     struct sysinfo sys_info;
     if (sysinfo(&sys_info) == 0) {
-        INFO("* Total Ram : %llu kB, Free: %llu kB\n",
+        LOG_INFO("* Total Ram : %llu kB, Free: %llu kB\n",
             sys_info.totalram * (unsigned long long)sys_info.mem_unit / 1024,
             sys_info.freeram * (unsigned long long)sys_info.mem_unit / 1024);
     }
 
     /* get linux distribution information */
-    INFO("* Linux distribution infomation :\n");
+    LOG_INFO("* Linux distribution infomation :\n");
     char const *const lsb_release_cmd = "lsb_release -d -r -c";
     gchar *buffer = NULL;
     gint buffer_size = strlen(lsb_release_cmd) + 1;
@@ -224,13 +125,13 @@ void print_system_info_os(void)
     g_snprintf(buffer, buffer_size, "%s", lsb_release_cmd);
 
     if (system(buffer) < 0) {
-        INFO("system function command '%s' \
+        LOG_INFO("system function command '%s' \
                 returns error !", buffer);
     }
     g_free(buffer);
 
     /* pci device description */
-    INFO("* Host PCI devices :\n");
+    LOG_INFO("* Host PCI devices :\n");
     char const *const lspci_cmd = "lspci";
     buffer_size = strlen(lspci_cmd) + 1;
 
@@ -240,7 +141,7 @@ void print_system_info_os(void)
 
     fflush(stdout);
     if (system(buffer) < 0) {
-        INFO("system function command '%s' \
+        LOG_INFO("system function command '%s' \
                 returns error !", buffer);
     }
     g_free(buffer);

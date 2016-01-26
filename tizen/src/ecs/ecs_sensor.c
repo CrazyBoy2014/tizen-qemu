@@ -4,7 +4,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
  *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
@@ -29,11 +29,6 @@
  */
 
 #include "qemu-common.h"
-//#include "qemu_socket.h"
-//#include "qemu-queue.h"
-//#include "qemu-option.h"
-//#include "qemu-config.h"
-//#include "qemu-timer.h"
 
 #include <math.h>
 
@@ -104,6 +99,7 @@ static int _accel_min_max(char* tmp)
     return accel_min_max(atof(tmp));
 }
 
+#if defined(CONFIG_JAVA_UI)
 void req_set_sensor_accel(int x, int y, int z)
 {
     char tmp[TEMP_BUF_SIZE] = { 0, };
@@ -112,7 +108,9 @@ void req_set_sensor_accel(int x, int y, int z)
 
     set_sensor_accel(tmp, strlen(tmp));
 }
+#endif
 
+#if defined(CONFIG_QT)
 static int convert_abs_angle(int angle) {
     if (angle < SENSOR_ANGLE_MIN) {
         return convert_abs_angle(angle + SENSOR_ANGLE_MAX);
@@ -174,6 +172,7 @@ void req_set_sensor_accel_angle(int angle)
 
     set_sensor_accel(accel, strlen(accel));
 }
+#endif
 
 static void _req_set_sensor_accel(int len, const char* data)
 {
@@ -473,7 +472,7 @@ static void set_battery_data(int len, const char* data) {
     }
 }
 
-void set_injector_data(const char* data)
+void ecs_sensor_set_injector_data(const char* data)
 {
     char tmpbuf[TEMP_BUF_SIZE];
     int len = get_parse_val(data, tmpbuf);

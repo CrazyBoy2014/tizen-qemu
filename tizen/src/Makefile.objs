@@ -20,18 +20,11 @@ obj-y += ecs/
 # tethering
 obj-y += eventcast/
 
-# maru display
-obj-$(CONFIG_JAVA_UI) += display/
-
-# maru skin
-obj-$(CONFIG_JAVA_UI) += skin/
-
 # maru hardware
 obj-y += hw/
 
-# NSRunLoop and emul_state_darwin
+# NSRunLoop
 obj-$(CONFIG_DARWIN) += ns_event.o
-obj-$(CONFIG_DARWIN) += emul_state_darwin.o
 
 ifdef CONFIG_EXTENSION_PATH
 obj-y += $(CONFIG_EXTENSION_PATH)/

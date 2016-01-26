@@ -50,6 +50,7 @@ namespace MenuItemType
         controlPanelItem,
         screenShotItem,
         aboutItem,
+        systemResetItem,
         forceCloseItem,
         closeItem,
     };
@@ -58,19 +59,19 @@ namespace MenuItemType
 class MenuItem
 {
 public:
-    MenuItem(int type, QString name);
+    MenuItem(int type, const QString &name);
     virtual ~MenuItem();
 
     int getType();
     QString getName();
-    QMap<QString, QKeySequence> &getShortcutMap();
+    QMap<QString, QKeySequence> &getShortcuts();
     void setAction(QAction *action);
     QAction *getAction();
 
 private:
     int type;
     QString name;
-    QMap<QString, QKeySequence> shortcutMap;
+    QMap<QString, QKeySequence> shortcuts;
     QAction *action;
 };
 

@@ -48,11 +48,7 @@
 
 #define VIGS_IO_SIZE 0x1000
 
-#ifndef CONFIG_USE_SHM
 #define VIGS_EXTRA_INVALIDATION (9)
-#else
-#define VIGS_EXTRA_INVALIDATION (0)
-#endif
 
 typedef struct VIGSState
 {

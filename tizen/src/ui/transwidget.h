@@ -35,16 +35,23 @@
 #include <QWidget>
 #include <QEvent>
 
+class MainWindow;
+
 class TransWidget : public QWidget
 {
 public:
-    explicit TransWidget(QWidget *parent = 0);
+    explicit TransWidget(QWidget *parent);
     ~TransWidget();
-    bool isGrab;
-    QPoint grabPos;
 
 protected:
-    bool eventFilter(QObject *obj, QEvent *event);
+    void mousePressEvent(QMouseEvent *event);
+    void mouseReleaseEvent(QMouseEvent *event);
+    void mouseMoveEvent(QMouseEvent *event);
+
+private:
+    MainWindow *win;
+    bool isGrab;
+    QPoint grabPos;
 };
 
 #endif // TRANSWIDGET_H

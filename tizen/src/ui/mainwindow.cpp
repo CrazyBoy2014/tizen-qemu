@@ -5,11 +5,10 @@
  *
  * Contact:
  * Jihye Won <jihye.won1@samsung.com>
- * Hyunjin Lee <hyunjin816.lee@samsung.com>
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
  * SeokYeon Hwang <syeon.hwang@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  * Stanislav Vorobiov
  *
  * This program is free software; you can redistribute it and/or
@@ -37,6 +36,7 @@
 #include "displayglwidget.h"
 #include "displayswwidget.h"
 #include "resource/ui_strings.h"
+#include "uiutil.h"
 
 extern "C" {
 #include "util/ui_operations.h"
@@ -108,7 +108,7 @@ MainWindow::MainWindow(UiInformation *uiInfo, QWidget *parent) :
 
     setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, SIGNAL(customContextMenuRequested(const QPoint&)),
-        SLOT(showContextMenu(const QPoint&)));
+        SLOT(slotContextMenu(const QPoint&)));
 }
 
 DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
@@ -193,16 +193,12 @@ QLabel *MainWindow::getScreenWidget()
     return screenWidget;
 }
 
-void MainWindow::showContextMenu(const QPoint& pos)
+void MainWindow::slotContextMenu(const QPoint &pos)
 {
-    QAction* selectedItem = 0;
-    popupMenu->popup(mapToGlobal(pos), selectedItem);
-    if (selectedItem) {
-        //qDebug("%s", selectedItem->text().toLocal8Bit().data());
-    } else {
-        qDebug("show context menu");
-        /* do nothing */
-    }
+    qDebug("show context menu");
+
+    raise();
+    popupMenu->popup(mapToGlobal(pos));
 }
 
 UiInformation *MainWindow::getUiInfo()
@@ -328,7 +324,7 @@ void MainWindow::openController(int index, int dockPos)
     display->update();
 
 #ifdef CONFIG_LINUX
-    popupMenu->slotTopMost(getUiState()->isOnTop());
+    popupMenu->slotOnTop(getUiState()->isOnTop());
 #endif
 }
 
@@ -368,6 +364,11 @@ void MainWindow::closeController()
 /* override */
 void MainWindow::resize(const QSize &size)
 {
+    if (size.width() <= 0 || size.height() <= 0) {
+        qWarning() << "Invalid scale size. Cannot be less than zero." << size;
+        return;
+    }
+
     setFixedSize(QSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX));
     QWidget::resize(size);
 }
@@ -379,7 +380,6 @@ void MainWindow::showEvent(QShowEvent *event)
 
     resize(uiInfo->getUiSize());
 
-    QWidget::showEvent(event);
     setFixedSize(size());
 }
 
@@ -392,6 +392,17 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 
     QWidget::resizeEvent(event);
     setFixedSize(size());
+
+    /* correctional position */
+    int xx = pos().x();
+    int yy = pos().y();
+    QRect hostBounds = UiUtil::getHostScreenBounds();
+    xx = qMax(xx, hostBounds.x());
+    yy = qMax(yy, hostBounds.y());
+    // shift a little bit from screen edge to inside of bounds
+    xx = qMin(xx, hostBounds.x() + hostBounds.width() - 100);
+    yy = qMin(yy, hostBounds.y() + hostBounds.height() - 100);
+    move(xx, yy);
 }
 
 /* override */
@@ -416,6 +427,9 @@ void MainWindow::updateDisplayMatrix()
 void MainWindow::switchForm(int index)
 {
     qDebug("window switch: %d", index);
+
+    /* terminate the moving mode */
+    destroyTransWidget();
 
     /* cancel HW key shortcuts */
     keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
@@ -450,6 +464,9 @@ void MainWindow::switchForm(int index)
 void MainWindow::scaleForm(int scale)
 {
     qDebug("window scale: %d", scale);
+
+    /* terminate the moving mode */
+    destroyTransWidget();
 
     /* scale changing */
     getUiState()->setScalePct(scale);
@@ -522,7 +539,7 @@ void MainWindow::processCaptured(bool captured, void *pixels,
 
 void MainWindow::setTopMost(bool on)
 {
-    popupMenu->slotTopMost(on);
+    popupMenu->slotOnTop(on);
 }
 
 KeyboardShortcut *MainWindow::getKeyboardShortcut()
@@ -565,24 +582,26 @@ void MainWindow::closeEvent(QCloseEvent *event)
 /* emulator move function */
 void MainWindow::createTransWidget()
 {
-    qDebug("create transparent widget");
+    qDebug("enter the moving mode");
 
-    if (this->uiInfo == NULL) {
-        qWarning("UiInfo object is null.");
-        return;
+    if (isTransWidgetCreated() == false) {
+        transWidget = new TransWidget(this);
     }
 
-    this->transWidget = new TransWidget(this);
-    this->transWidget->show();
+    transWidget->show();
 }
 
-void MainWindow::setTransWidget(TransWidget *widget)
+void MainWindow::destroyTransWidget()
 {
-    this->transWidget = widget;
+    qDebug("leave the moving mode");
+
+    if (isTransWidgetCreated() == true) {
+        transWidget->close();
+        transWidget = NULL;
+    }
 }
 
-TransWidget *MainWindow::getTransWidget()
+bool MainWindow::isTransWidgetCreated()
 {
-    return this->transWidget;
+    return (transWidget != NULL);
 }
-

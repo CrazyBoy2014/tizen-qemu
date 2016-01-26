@@ -275,6 +275,56 @@ error:
     return -1;
 }
 
+#ifdef CONFIG_MARU
+bool hostfwd_try_add(int is_udp, const char *host_addr_str,
+        int host_port, const char *guest_addr_str, int guest_port)
+{
+    if (QTAILQ_EMPTY(&slirp_stacks)) {
+        return false;
+    }
+
+    SlirpState *s = QTAILQ_FIRST(&slirp_stacks);
+    struct in_addr host_addr = { .s_addr = INADDR_ANY };
+    struct in_addr guest_addr = { .s_addr = 0 };
+
+    if ((host_addr_str && !inet_aton(host_addr_str, &host_addr)) ||
+            (guest_addr_str && !inet_aton(guest_addr_str, &guest_addr))) {
+        error_report("invalid host forwarding rule '%s' '%s",
+                host_addr_str, guest_addr_str);
+        return false;
+    }
+
+    if (slirp_add_hostfwd(s->slirp, is_udp, host_addr, host_port, guest_addr,
+                          guest_port) < 0) {
+        return false;
+    }
+
+    return true;
+}
+
+bool hostfwd_try_remove(int is_udp, const char *host_addr_str, int host_port)
+{
+    if (QTAILQ_EMPTY(&slirp_stacks)) {
+        return false;
+    }
+
+    SlirpState *s = QTAILQ_FIRST(&slirp_stacks);
+    struct in_addr host_addr = { .s_addr = INADDR_ANY };
+
+    if (host_addr_str && !inet_aton(host_addr_str, &host_addr)) {
+        error_report("invalid host forwarding rule '%s",
+                host_addr_str);
+        return false;
+    }
+
+    if (slirp_remove_hostfwd(s->slirp, is_udp, host_addr, host_port) < 0) {
+        return false;
+    }
+
+    return true;
+}
+#endif
+
 static SlirpState *slirp_lookup(Monitor *mon, const char *vlan,
                                 const char *stack)
 {
@@ -746,8 +796,8 @@ int net_init_slirp(const NetClientOptions *opts, const char *name,
     const NetdevUserOptions *user;
     const char **dnssearch;
 
-    assert(opts->kind == NET_CLIENT_OPTIONS_KIND_USER);
-    user = opts->user;
+    assert(opts->type == NET_CLIENT_OPTIONS_KIND_USER);
+    user = opts->u.user;
 
     vnet = user->has_net ? g_strdup(user->net) :
            user->has_ip  ? g_strdup_printf("%s/24", user->ip) :

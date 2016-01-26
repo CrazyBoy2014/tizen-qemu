@@ -72,7 +72,14 @@ if [ -z "$CROSS_PREFIX" ] ; then
     targetos=$hostos
 else
     # FIXME
-    targetos="CROSS_MINGW";
+    case "$CROSS_PREFIX" in
+    x86_64*)
+        targetos="CROSS_MINGW64";
+    ;;
+    *)
+        targetos="CROSS_MINGW32";
+    ;;
+    esac
 fi
 
 if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
@@ -80,6 +87,13 @@ if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
         TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev
     else
         TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev/$CROSS_PREFIX
+    fi
+fi
+
+if [ -d "../.git" ] ; then
+    BRANCH=$(git symbolic-ref HEAD | sed -e 's,.*/\(.*\),\1,')
+    if [ -d "$TIZEN_SDK_DEV_PATH/$BRANCH" ] ; then
+        TIZEN_SDK_DEV_PATH="$TIZEN_SDK_DEV_PATH/$BRANCH"
     fi
 fi
 
@@ -105,30 +119,42 @@ fi
 # append common options
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
+ --enable-werror
  --enable-maru
  --enable-yagl
- --enable-curl
  --enable-vigs
  --enable-qt
  --enable-libav
  --enable-libpng
  --enable-virtfs
  --disable-bzip2
+ --disable-curl
  --disable-lzo
  --disable-snappy
  --disable-gnutls
+ --disable-gcrypt
+ --disable-nettle
  --disable-gtk
+ --disable-vte
  --disable-vnc
  --disable-spice
  --disable-curses
  --disable-xen
  $CONFIGURE_APPEND"
 
+CONFIGURE_APPEND_WIN="
+ --extra-ldflags=-static-libgcc
+ --extra-ldflags=-static-libstdc++
+ --audio-drv-list=dsound
+ --winver=0x0600
+ --enable-sdl
+ --with-sdlabi=2.0
+ --enable-hax"
+
 # append platform specific options
 case $targetos in
 Linux*)
 CONFIGURE_APPEND="
- --enable-werror
  --extra-ldflags=-rdynamic
  --audio-drv-list=alsa
  --enable-sdl
@@ -136,17 +162,18 @@ CONFIGURE_APPEND="
  $CONFIGURE_APPEND
 "
 ;;
-CROSS_MINGW*)
+CROSS_MINGW32*)
 CONFIGURE_APPEND="
  --cross-prefix=${CROSS_PREFIX}-
- --enable-werror
- --extra-ldflags=-static-libgcc
- --extra-ldflags=-static-libstdc++
  --extra-ldflags=-Wl,--large-address-aware
- --audio-drv-list=dsound
- --winver=0x0600
- --enable-sdl
- --enable-hax
+ $CONFIGURE_APPEND_WIN
+ $CONFIGURE_APPEND
+"
+;;
+CROSS_MINGW64*)
+CONFIGURE_APPEND="
+ --cross-prefix=${CROSS_PREFIX}-
+ $CONFIGURE_APPEND_WIN
  $CONFIGURE_APPEND
 "
 ;;
@@ -154,28 +181,21 @@ MINGW*)
 CONFIGURE_APPEND="
  --cc=gcc
  --cxx=g++
- --enable-werror
- --extra-ldflags=-static-libgcc
- --extra-ldflags=-static-libstdc++
  --extra-ldflags=-Wl,--large-address-aware
- --audio-drv-list=dsound
- --winver=0x0600
- --enable-sdl
- --enable-hax
+ $CONFIGURE_APPEND_WIN
  $CONFIGURE_APPEND
 "
+# Do not support building Win64 binary on Windows now
 ;;
 Darwin*)
 CONFIGURE_APPEND="
  --cc=clang
  --cxx=clang
- --enable-werror
  --extra-cflags=-mmacosx-version-min=10.7
  --extra-cflags=-Wno-error=deprecated-declarations
  --extra-ldflags=-lstdc++
  --audio-drv-list=coreaudio
- --disable-cocoa
- --disable-sdl
+ --enable-cocoa
  --enable-hax
  $CONFIGURE_APPEND
 "

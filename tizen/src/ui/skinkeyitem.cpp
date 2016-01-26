@@ -37,22 +37,28 @@ extern "C" {
 #include "util/ui_operations.h"
 }
 
+#define LONG_PRESS_TIME (1800)
+
 SkinKeyItem::SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
-    QImage pressedImg, bool reMasking, HoverType &hover) :
+    QImage *pressedImg, bool reMasking, HoverType &hover) :
     QGraphicsRectItem(hwKey->getRect(), parent)
 {
     this->viewer = (SkinView *)scene()->views().at(0);
     this->bezelParent = (SkinBezelItem *)parent;
     this->hwKey = hwKey;
-    this->pressedImg = pressedImg;
+    this->pressedKeyImg = NULL;
     this->reMasking = reMasking;
     this->hoverColor = hover.getColor();
-
     this->isPressed = false;
+
+    if (pressedImg != NULL) {
+        pressedKeyImg = new QImage(*pressedImg);
+    }
+
     hoverPen.setColor(Qt::transparent);
 
     longPressTimer = new QTimer();
-    longPressTimer->setInterval(2 * 1000);
+    longPressTimer->setInterval(LONG_PRESS_TIME);
     longPressTimer->setSingleShot(true);
     connect(longPressTimer, SIGNAL(timeout()), this, SLOT(longPressHook()));
 
@@ -78,12 +84,19 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
             target, hwKey->getRect(), LayoutForm::pressed));
     }
 
+    /* HW key event */
     if (hwKey->hasLongPressKeycode() == true) {
-        qDebug() << "dual key pressed";
-
-        /* long press checking first */
         longPressTimer->start();
-        return;
+
+        if (hwKey->getKeycodeType().getLongPressKeycode() ==
+            hwKey->getKeycodeType().getShortPressKeycode()) { /* double keycode key */
+            qDebug() << "double key pressed";
+        } else { /* dual keycode key */
+            qDebug() << "dual key pressed";
+
+            /* do nothig */
+            return;
+        }
     }
 
     const int keycode = hwKey->getKeycode();
@@ -108,16 +121,27 @@ void SkinKeyItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
     const int keycode = hwKey->getKeycode();
 
     if (hwKey->hasLongPressKeycode() == true) {
-        if (longPressTimer->remainingTime() <= 0) {
-            /* long press */
-            qDebug() << "dual key released";
-            return;
-        } else {
-            /* short press */
-            longPressTimer->stop();
+        if (hwKey->getKeycodeType().getLongPressKeycode() ==
+            hwKey->getKeycodeType().getShortPressKeycode()) { /* double keycode key */
+            if (longPressTimer->remainingTime() <= 0) {
+                // long press
+                qDebug() << "double key released";
+            } else {
+                // short press
+                longPressTimer->stop();
+            }
+        } else { /* dual keycode key */
+            if (longPressTimer->remainingTime() <= 0) {
+                // long press
+                qDebug() << "dual key released";
+                return;
+            } else {
+                // short press
+                longPressTimer->stop();
 
-            qDebug() << hwKey->getName() << "key short pressed:" << keycode;
-            do_hw_key_event(KEY_PRESSED, keycode);
+                qDebug() << hwKey->getName() << "key short pressed:" << keycode;
+                do_hw_key_event(KEY_PRESSED, keycode);
+            }
         }
     }
 
@@ -133,8 +157,12 @@ void SkinKeyItem::longPressHook()
         const int keycode = hwKey->getKeycodeType().getLongPressKeycode();
         qDebug() << hwKey->getName() << "key long pressed:" << keycode;
         do_hw_key_event(KEY_PRESSED, keycode);
-        qDebug() << hwKey->getName() << "key released:" << keycode;
-        do_hw_key_event(KEY_RELEASED, keycode);
+
+        if (hwKey->getKeycodeType().getLongPressKeycode() !=
+            hwKey->getKeycodeType().getShortPressKeycode()) {
+            qDebug() << hwKey->getName() << "key released:" << keycode;
+            do_hw_key_event(KEY_RELEASED, keycode);
+        }
     }
 }
 
@@ -170,12 +198,18 @@ void SkinKeyItem::paint(QPainter *painter,
     }
 
     if (isPressed == true) {
-        painter->drawImage(rect().x(), rect().y(), pressedImg);
+        if (pressedKeyImg != NULL) {
+            painter->drawImage(rect().x(), rect().y(), *pressedKeyImg);
+        }
     }
 }
 
 SkinKeyItem::~SkinKeyItem()
 {
+    if (pressedKeyImg != NULL) {
+        delete pressedKeyImg;
+    }
+
     if (longPressTimer) {
         delete longPressTimer;
         longPressTimer = NULL;

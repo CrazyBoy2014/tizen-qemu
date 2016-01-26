@@ -45,6 +45,9 @@
 #include "net/vhost_net.h"
 #if defined(CONFIG_MARU)
 #include "tizen/src/emul_state.h"
+# if defined(CONFIG_LINUX)
+#include "tizen/src/util/tap_helper.h"
+# endif
 #endif
 
 typedef struct TAPState {
@@ -384,7 +387,7 @@ static TAPState *net_tap_fd_init(NetClientState *peer,
     return s;
 }
 
-#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+#if defined(CONFIG_MARU)
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <ifaddrs.h>
@@ -400,7 +403,7 @@ static char *get_interface_name_from_ip(void)
         if (ifaddr->ifa_addr->sa_family == AF_INET) {
             sa = (struct sockaddr_in *) ifaddr->ifa_addr;
             addr = inet_ntoa(sa->sin_addr);
-            if (0 == strcmp(addr, get_emul_host_ip())) {
+            if (0 == strcmp(addr, get_host_ip())) {
                 freeifaddrs(ifaddrs);
                 if (0 == strcmp(addr, BRIDGE_NAME)) {
                     fprintf(stdout, "interface is bridge\n");
@@ -420,7 +423,7 @@ static void launch_script(const char *setup_script, const char *ifname,
                           int fd, Error **errp)
 {
     int pid, status;
-#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+#if defined(CONFIG_MARU)
     const char* sudo_path = "/usr/bin/sudo";
     char *host_ifname = get_interface_name_from_ip();
     fprintf(stdout, "host_ifname: %s\n", host_ifname);
@@ -452,7 +455,7 @@ static void launch_script(const char *setup_script, const char *ifname,
             }
         }
         parg = args;
-#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+#if defined(CONFIG_MARU)
         *parg++ = (char *)sudo_path;
 #endif
         *parg++ = (char *)setup_script;
@@ -462,7 +465,7 @@ static void launch_script(const char *setup_script, const char *ifname,
         }
         *parg = NULL;
 
-#if !defined(CONFIG_WIN32) && defined(CONFIG_MARU)
+#if defined(CONFIG_MARU)
         execv(sudo_path, args);
 #else
         execv(setup_script, args);
@@ -624,8 +627,8 @@ int net_init_bridge(const NetClientOptions *opts, const char *name,
     TAPState *s;
     int fd, vnet_hdr;
 
-    assert(opts->kind == NET_CLIENT_OPTIONS_KIND_BRIDGE);
-    bridge = opts->bridge;
+    assert(opts->type == NET_CLIENT_OPTIONS_KIND_BRIDGE);
+    bridge = opts->u.bridge;
 
     helper = bridge->has_helper ? bridge->helper : DEFAULT_BRIDGE_HELPER;
     br     = bridge->has_br     ? bridge->br     : DEFAULT_BRIDGE_INTERFACE;
@@ -787,8 +790,8 @@ int net_init_tap(const NetClientOptions *opts, const char *name,
     const char *vhostfdname;
     char ifname[128];
 
-    assert(opts->kind == NET_CLIENT_OPTIONS_KIND_TAP);
-    tap = opts->tap;
+    assert(opts->type == NET_CLIENT_OPTIONS_KIND_TAP);
+    tap = opts->u.tap;
     queues = tap->has_queues ? tap->queues : 1;
     vhostfdname = tap->has_vhostfd ? tap->vhostfd : NULL;
     /* QEMU vlans does not support multiqueue tap, in this case peer is set.
@@ -912,7 +915,15 @@ int net_init_tap(const NetClientOptions *opts, const char *name,
         if (tap->has_ifname) {
             pstrcpy(ifname, sizeof ifname, tap->ifname);
         } else {
+#if defined(CONFIG_LINUX) && defined(CONFIG_MARU)
+            /* Create tap */
+            tap_create(ifname);
+            if (ifname[0] == '\0') {
+                return -1;
+            }
+#else
             ifname[0] = '\0';
+#endif
         }
 
         for (i = 0; i < queues; i++) {

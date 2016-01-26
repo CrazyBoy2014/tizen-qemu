@@ -26,11 +26,9 @@ function remove_tmp_file {
 
 function generate_tap_kext_cmd {
 	echo "cp -pR \"${TIZEN_PLATFORM_ETC_PATH}/emulator-ifup.sh\"  /etc/" >> "$TMP_FILE"
-	echo "mkdir -p /Library/Extensions" >> $TMP_FILE
-	echo "rm -rf \"${TIZEN_TOOL_ETC_PATH}/tap.kext\"" >> "$TMP_FILE"
-	echo "ditto -x -k \"${TIZEN_TOOL_ETC_PATH}/tap.zip\" \"${TIZEN_TOOL_ETC_PATH}\"" >> "$TMP_FILE"
-	echo "rm -f \"${TIZEN_TOOL_ETC_PATH}/tap.zip\"" >> "$TMP_FILE"
+	echo "mkdir -p /Library/Extensions" >> "$TMP_FILE"
 	echo "cp -pR \"${TIZEN_TOOL_ETC_PATH}/tap.kext\" /Library/Extensions" >> "$TMP_FILE"
+	echo "rm -rf \"${TIZEN_TOOL_ETC_PATH}/tap.kext\"" >> "$TMP_FILE"
 	echo "chown -R root:wheel /Library/Extensions/tap.kext" >> "$TMP_FILE"
 	echo "mkdir -p /Library/LaunchDaemons" >> "$TMP_FILE"
 	echo "cp /Library/Extensions/tap.kext/Contents/net.sf.tuntaposx.tap.plist /Library/LaunchDaemons" >> "$TMP_FILE"

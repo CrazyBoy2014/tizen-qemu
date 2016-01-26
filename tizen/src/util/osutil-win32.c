@@ -1,14 +1,11 @@
 /*
- * Emulator
+ * osutil
  *
- * Copyright (C) 2012, 2013 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2012 - 2016 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -34,75 +31,37 @@
   @brief    Collection of utilities for win32
  */
 
-#include <png.h>
-#include "emulator_common.h"
+#include <windows.h>
+
+#include "png.h"
+#include "qemu/error-report.h"
+
+#include "qemu-common.h"
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
-#include "sdb.h"
-#include "emulator_options.h"
 
 #ifndef CONFIG_WIN32
 #error
 #endif
 
-#include <windows.h>
-#include "qemu/error-report.h"
+#include "new_debug_ch.h"
+DECLARE_DEBUG_CHANNEL(osutil);
 
-#include "debug_ch.h"
-MULTI_DEBUG_CHANNEL (emulator, osutil);
-
-static HANDLE g_hMapFile;
-static char *g_pBuf;
+static char *lock_filename;
+static HANDLE lock_file = INVALID_HANDLE_VALUE;
 
 static char g_sdcard[256] = {0,};
 static sdcard_info info;
 
-void check_vm_lock_os(void)
-{
-    uint32_t port;
-    char *base_port = NULL;
-    char *pBuf;
-    HANDLE hMapFile;
-
-    for (port = 26100; port < 26200; port += 10) {
-        base_port = g_strdup_printf("%d", port);
-        hMapFile = OpenFileMapping(FILE_MAP_READ, TRUE, base_port);
-        if (hMapFile == NULL) {
-            INFO("port %s is not used.\n", base_port);
-            continue;
-        } else {
-            pBuf = (char *)MapViewOfFile(hMapFile, FILE_MAP_READ, 0, 0, 50);
-            if (pBuf == NULL) {
-                ERR("Could not map view of file (%d).\n", GetLastError());
-                CloseHandle(hMapFile);
-            }
-
-            if (strcmp(pBuf, get_drive_image_file()) == 0) {
-                error_report("Can not execute this VM. "
-                    "The same name is running now.");
-                UnmapViewOfFile(pBuf);
-                CloseHandle(hMapFile);
-                free(base_port);
-                exit(0);
-            } else {
-                UnmapViewOfFile(pBuf);
-            }
-        }
-
-        CloseHandle(hMapFile);
-        free(base_port);
-    }
-}
-
 static void remove_vm_lock_os(void)
 {
-    if (g_pBuf != NULL) {
-        UnmapViewOfFile(g_pBuf);
-    }
-    if (g_hMapFile != NULL) {
-        CloseHandle(g_hMapFile);
-    }
+    g_assert(lock_file != INVALID_HANDLE_VALUE);
+
+    CloseHandle(lock_file);
+
+    lock_file = INVALID_HANDLE_VALUE;
+    g_free(lock_filename);
 }
 
 static void notify_remove_lock(Notifier *notifier, void *data)
@@ -112,39 +71,39 @@ static void notify_remove_lock(Notifier *notifier, void *data)
 
 static Notifier remove_lock = { .notify = notify_remove_lock };
 
+/*
+On Windows, emulator will stop before checking lock because platform
+image file and kernel log file are aleady opened with exclusive write
+lock by pre-executed emulator. But it is still useful for
+emulator-manager.
+*/
 void make_vm_lock_os(void)
 {
-    char *port_in_use;
-    char *shared_memory;
-    int base_port;
+    char *drive_image_filename = g_strdup(get_drive_image_file());
 
-    check_vm_lock_os();
+    lock_filename = g_strdup_printf("%s.lock", drive_image_filename);
 
-    base_port = get_emul_vm_base_port();
-    shared_memory = g_strdup_printf("%s", get_drive_image_file());
-    port_in_use =  g_strdup_printf("%d", base_port);
-    g_hMapFile = CreateFileMapping(
-                 INVALID_HANDLE_VALUE, /* use paging file */
-                 NULL,                 /* default security */
-                 PAGE_READWRITE,       /* read/write access */
-                 0,                /* maximum object size (high-order DWORD) */
-                 50,               /* maximum object size (low-order DWORD) */
-                 port_in_use);         /* name of mapping object */
-    if (g_hMapFile == NULL) {
-        ERR("Could not create file mapping object (%d).\n", GetLastError());
-        return;
+    g_free(drive_image_filename);
+
+    if(g_mkdir_with_parents(g_path_get_dirname(lock_filename), 0777)) {
+        LOG_WARNING("Can not create lock file: %ld\n", GetLastError());
     }
+    lock_file = CreateFile(lock_filename, GENERIC_READ | GENERIC_WRITE, 0,
+            NULL, CREATE_ALWAYS,
+            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+    if (lock_file == INVALID_HANDLE_VALUE) {
+        DWORD error = GetLastError();
+        // On Windows, the file opened by CreateFile has exclusive lock
+        // naturally unless FILE_SHARE_* attribute is set.
+        if (error == ERROR_SHARING_VIOLATION) {
+            error_report("Can not execute this VM. "
+                    "The same VM may be running now.");
+            exit(1);
+        }
 
-    g_pBuf = MapViewOfFile(g_hMapFile, FILE_MAP_ALL_ACCESS, 0, 0, 50);
-    if (g_pBuf == NULL) {
-        ERR("Could not map view of file (%d).\n", GetLastError());
-        CloseHandle(g_hMapFile);
-        return;
+        LOG_WARNING("Can not create lock file: %0xlx\n", error);
+
     }
-
-    CopyMemory((PVOID)g_pBuf, shared_memory, strlen(shared_memory));
-    free(port_in_use);
-    free(shared_memory);
 
     emulator_add_exit_notifier(&remove_lock);
 }
@@ -172,7 +131,7 @@ int get_number_of_processors(void)
     int num_processors = 0;
 
     GetSystemInfo(&sysi);
-    TRACE("Processor type: %d, Core number: %d\n",
+    LOG_TRACE("Processor type: %d, Core number: %d\n",
         sysi.dwProcessorType, sysi.dwNumberOfProcessors);
 
     num_processors = sysi.dwNumberOfProcessors;
@@ -188,16 +147,15 @@ OSVERSIONINFO osvi;
 
 void print_system_info_os(void)
 {
-    INFO("* Windows\n");
-
-    INFO("* LibPNG Version : %s\n", PNG_LIBPNG_VER_STRING);
+    LOG_INFO("* Windows\n");
+    LOG_INFO("* LibPNG Version : %s\n", PNG_LIBPNG_VER_STRING);
 
     /* Retrieves information about the current os */
     ZeroMemory(&osvi, sizeof(OSVERSIONINFO));
     osvi.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
 
     if (GetVersionEx(&osvi)) {
-        INFO("* MajorVersion : %d, MinorVersion : %d, BuildNumber : %d, "
+        LOG_INFO("* MajorVersion : %d, MinorVersion : %d, BuildNumber : %d, "
             "PlatformId : %d, CSDVersion : %s\n", osvi.dwMajorVersion,
             osvi.dwMinorVersion, osvi.dwBuildNumber,
             osvi.dwPlatformId, osvi.szCSDVersion);
@@ -209,7 +167,7 @@ void print_system_info_os(void)
 
 #if 0
     GetSystemInfo(&sysi);
-    INFO("* Processor type : %d, Number of processors : %d\n",
+    LOG_INFO("* Processor type : %d, Number of processors : %d\n",
             sysi.dwProcessorType, sysi.dwNumberOfProcessors);
 #endif
     get_number_of_processors();
@@ -217,7 +175,7 @@ void print_system_info_os(void)
     MEMORYSTATUSEX memInfo;
     memInfo.dwLength = sizeof(MEMORYSTATUSEX);
     GlobalMemoryStatusEx(&memInfo);
-    INFO("* Total Ram : %llu kB, Free: %lld kB\n",
+    LOG_INFO("* Total Ram : %llu kB, Free: %lld kB\n",
             memInfo.ullTotalPhys / 1024, memInfo.ullAvailPhys / 1024);
 }
 
@@ -233,16 +191,15 @@ bool make_sdcard_lock_os(char *sdcard)
             NULL);
 
     if (hFile == INVALID_HANDLE_VALUE) {
-        ERR("file open error : (%d)\n", GetLastError());
         if (GetLastError() == ERROR_SHARING_VIOLATION) {
             if (strcmp(g_sdcard, sdcard) == 0) {
-                INFO("try to mount same sdcard!\n");
+                LOG_INFO("try to mount same sdcard!\n");
             }
             return false;
         }
         return true;
     }
-    INFO("Get file lock: %s\n", lock_file);
+    LOG_INFO("Get file lock: %s\n", lock_file);
     strncpy(g_sdcard, sdcard, strlen(sdcard));
     info.handle = hFile;
     return true;
@@ -261,14 +218,13 @@ int remove_sdcard_lock_os(char *sdcard)
             NULL);
     /* to check if previous lock exists */
     if (hFile2 == INVALID_HANDLE_VALUE) {
-        ERR("CreateFile() error : (%d)\n", GetLastError());
         if (GetLastError() == ERROR_SHARING_VIOLATION) {
             if (strncmp(g_sdcard, sdcard, strlen(sdcard)) != 0) {
-                INFO("not same sdcard!!!\n");
+                LOG_INFO("not same sdcard!!!\n");
                 return ERR_UNLCK;
             }
 
-            INFO("unlock success: %s\n", lock_file);
+            LOG_INFO("unlock success: %s\n", lock_file);
             g_sdcard[0] = '\0';
             CloseHandle(info.handle);
             return ERR_SUCCESS;
@@ -276,14 +232,16 @@ int remove_sdcard_lock_os(char *sdcard)
             return ERR_UNLCK;
         }
     } else {
-        ERR("lockfile exists but, it is not locked.\n");
+        LOG_TRACE("lockfile exists but, it is not locked.\n");
         CloseHandle(hFile2);
         return ERR_UNLCK;
     }
 }
 
 typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
-int is_wow64(void)
+
+#ifndef _WIN64
+static int is_wow64(void)
 {
     int result = 0;
     LPFN_ISWOW64PROCESS fnIsWow64Process;
@@ -296,7 +254,7 @@ int is_wow64(void)
         GetModuleHandle(TEXT("kernel32")), "IsWow64Process");
 
     if (!fnIsWow64Process) {
-        WARN("GetProcAddress(IsWow64Process) failed, %s return false\n",
+        LOG_WARNING("GetProcAddress(IsWow64Process) failed, %s return false\n",
              __func__);
         return 0;
     }
@@ -306,25 +264,36 @@ int is_wow64(void)
 
     return result;
 }
+#endif
 
 /* Gets the JavaHome path from the windows registry.
    Must call the RegOpenKeyEx by using the following flag.
    For details, "http://stackoverflow.com/questions/10533421/
    accessing-64-bit-registry-from-32-bit-application" */
 #define MY_KEY_WOW64_64KEY 0x0100
-static char wow64_java_path[PATH_MAX];
-bool get_java_path(char **java_path)
+void get_java_path_win32(const char **java_path)
 {
+#ifdef _WIN64
+    *java_path = "javaw.exe";
+#else
     LONG res;
     HKEY hKey;
     char strKey[PATH_MAX] = {0};
     char strVersion[PATH_MAX] = {0};
     char strJavaHome[PATH_MAX] = {0};
     DWORD dwBufLen = PATH_MAX;
+    static char wow64_java_path[PATH_MAX];
+
+    // we should try it no matter what happens
+    *java_path = "javaw.exe";
+
+    if (!is_wow64()) {
+        return;
+    }
 
     if (wow64_java_path[0] != '\0') {
-        g_strlcpy(*java_path, wow64_java_path, PATH_MAX);
-        return true;
+        *java_path = wow64_java_path;
+        return;
     }
 
     g_strlcpy(strKey, "SOFTWARE\\JavaSoft\\Java Runtime Environment", PATH_MAX);
@@ -337,7 +306,7 @@ bool get_java_path(char **java_path)
                        MY_KEY_WOW64_64KEY,
                        &hKey);
     if (res != ERROR_SUCCESS) {
-        WARN("Java Runtime Environment key not found\n");
+        LOG_WARNING("Java Runtime Environment key not found\n");
         goto javahome_not_found;
     }
 
@@ -350,7 +319,7 @@ bool get_java_path(char **java_path)
                           &dwBufLen);
     RegCloseKey(hKey);
     if (res != ERROR_SUCCESS) {
-        WARN("JRE CurrentVersion not found\n");
+        LOG_WARNING("JRE CurrentVersion not found\n");
         goto javahome_not_found;
     }
 
@@ -379,12 +348,14 @@ javahome_not_found:
                                           strJavaHome,
                                           PATH_MAX);
         if (dwBufLen == 0) {
-            WARN("There is no JavaHome\n");
-            return false;
+            LOG_WARNING("There is no JavaHome\n");
+            // try it with "javaw.exe"
+            return;
         }
     }
-    g_sprintf(*java_path, "\"%s\\bin\\javaw.exe\"", strJavaHome);
-    g_strlcpy(wow64_java_path, *java_path, PATH_MAX);
-    INFO("JavaHome: %s\n", wow64_java_path);
-    return true;
+    g_sprintf(wow64_java_path, "\"%s\\bin\\javaw.exe\"", strJavaHome);
+    LOG_INFO("JavaHome: %s\n", wow64_java_path);
+
+    *java_path = wow64_java_path;
+#endif
 }

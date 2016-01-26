@@ -45,15 +45,10 @@
 #include "error_handler.h"
 #include "emulator_common.h"
 #include "emulator.h"
-#include "skin/maruskin_client.h"
 
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, backtrace);
-
-#ifdef CONFIG_JAVA_UI
-#include "skin/maruskin_client.h"
-#endif
 
 #ifdef CONFIG_QT
 #include "qt5_error_report.h"
@@ -94,7 +89,7 @@ static char *get_filename_from_path(char *path_buf)
 }
 
 
-static HMODULE get_module_handle(DWORD dwAddress)
+static HMODULE get_module_handle(void *dwAddress)
 {
     MEMORY_BASIC_INFORMATION Buffer;
     return VirtualQuery((LPCVOID) dwAddress, &Buffer, sizeof(Buffer))
@@ -117,7 +112,11 @@ static void dump_backtrace(void *ptr, int depth)
     if (!pContext) {
         __asm__ __volatile__ ("movl   %%ebp, %0" : "=m" (pTopFrame));
     } else {
+#ifdef _WIN64
+        pTopFrame = (void *)((PCONTEXT)pContext)->Rbp;
+#else
         pTopFrame = (void *)((PCONTEXT)pContext)->Ebp;
+#endif
     }
 
     if (pTopFrame == NULL) {
@@ -133,13 +132,21 @@ static void dump_backtrace(void *ptr, int depth)
     ERR("\nBacktrace Dump Start :\n");
     if (pContext) {
         memset(module_buf, 0, sizeof(module_buf));
-        hModule = get_module_handle((DWORD)((PCONTEXT)pContext)->Eip);
+#ifdef _WIN64
+        hModule = get_module_handle((void *)((PCONTEXT)pContext)->Rip);
+#else
+        hModule = get_module_handle((void *)((PCONTEXT)pContext)->Eip);
+#endif
         if (hModule) {
             if (!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))) {
                 memset(module_buf, 0, sizeof(module_buf));
             }
         }
+#ifdef _WIN64
+        ERR("[%02d]Addr = 0x%p : %s\n", nCount, ((PCONTEXT)pContext)->Rip, get_filename_from_path(module_buf));
+#else
         ERR("[%02d]Addr = 0x%p : %s\n", nCount, ((PCONTEXT)pContext)->Eip, get_filename_from_path(module_buf));
+#endif
         nCount++;
     }
 
@@ -150,7 +157,7 @@ static void dump_backtrace(void *ptr, int depth)
         }
 
         memset(module_buf, 0, sizeof(module_buf));
-        hModule = get_module_handle((DWORD)currentFrame.pReturnAddr);
+        hModule = get_module_handle(currentFrame.pReturnAddr);
         if (hModule) {
             if (!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))) {
                 memset(module_buf, 0, sizeof(module_buf));
@@ -210,7 +217,7 @@ static WINAPI LONG maru_unhandled_exception_filter(LPEXCEPTION_POINTERS pExcepti
     pExceptionRecord = pExceptionInfo->ExceptionRecord;
 
     memset(module_buf, 0, sizeof(module_buf));
-    hModule = get_module_handle((DWORD)pExceptionRecord->ExceptionAddress);
+    hModule = get_module_handle(pExceptionRecord->ExceptionAddress);
     if(hModule){
         if(!GetModuleFileNameA(hModule, module_buf, sizeof(module_buf))){
             memset(module_buf, 0, sizeof(module_buf));
@@ -290,18 +297,10 @@ static void report(const char *fmt, va_list ap)
 
     // We are wating for '\n'
     if (message[message_len - 1] == '\n') {
-#ifdef CONFIG_QT
-        if (display_type == DT_MARU_QT_ONSCREEN ||
-            display_type == DT_MARU_QT_OFFSCREEN) {
-            start_qt5_msgbox(CRITICAL_ICON, message);
-        }
+#if defined(CONFIG_QT)
+        start_qt5_msgbox(CRITICAL_ICON, message);
 #endif
-#ifdef CONFIG_JAVA_UI
-        if (display_type == DT_MARU_SDL ||
-            display_type == DT_MARU_SHM) {
-            start_simple_client(message);
-        }
-#endif
+
         message[0] = '\0';
         message_len = 0;
     }

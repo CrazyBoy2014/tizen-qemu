@@ -57,73 +57,15 @@ extern bool hax_allowed;
 #include "emulator_options.h"
 #include "hw/virtio/maru_virtio_touchscreen.h"
 #include "hw/virtio/maru_virtio_evdi.h"
+#include "util/net_helper.h"
 #include "util/new_debug_ch.h"
-
-#ifdef CONFIG_JAVA_UI
-#include "skin/maruskin_server.h"
-#endif
 
 DECLARE_DEBUG_CHANNEL(emul_state);
 
 #define MAXLEN  512
-#define HTTP_PROXY_PREFIX "http_proxy="
-#define HOST_IP_PREFIX "host_ip="
 
-static EmulatorConfigInfo _emul_info = {0,};
+static EmulatorConfigInfo _emul_info;
 static EmulatorConfigState _emul_state;
-
-/* sdl bits per pixel */
-void set_emul_sdl_bpp(int bpp)
-{
-    _emul_info.sdl_bpp = bpp;
-
-    if (_emul_info.sdl_bpp != 32) {
-        LOG_INFO("sdl bpp : %d\n", _emul_info.sdl_bpp);
-    }
-}
-
-int get_emul_sdl_bpp(void)
-{
-    return _emul_info.sdl_bpp;
-}
-
-void set_emul_guest_ip(char *ip)
-{
-    strncpy(_emul_info.guest_ip, ip, strlen(ip));
-}
-
-char* get_emul_guest_ip(void)
-{
-    LOG_INFO("guest ip: %s\n", _emul_info.guest_ip);
-    return _emul_info.guest_ip;
-}
-
-// FIXME: should be cleaned up
-void set_emul_host_ip(char *kernel_cmdline)
-{
-    char *buf = strstr(kernel_cmdline, HOST_IP_PREFIX);
-
-    if (buf) {
-        char buf_host_ip[MAXLEN] = {0,};
-        int len = strlen(HOST_IP_PREFIX);
-        int i, j;
-        int max_len = strlen(buf);
-        for(i = len, j = 0; i < max_len; i++) {
-            if (buf[i] == ' ' || buf[i] == '\0')
-                break;
-            buf_host_ip[j++] = buf[i];
-        }
-
-        buf_host_ip[j] = '\0';
-        LOG_INFO("host_ip: %s\n", buf_host_ip);
-        strncpy(_emul_info.host_ip, buf_host_ip, sizeof(_emul_info.host_ip));
-    }
-}
-
-char* get_emul_host_ip(void)
-{
-    return _emul_info.host_ip;
-}
 
 int get_max_touch_point(void)
 {
@@ -132,50 +74,6 @@ int get_max_touch_point(void)
     } else {
         return 1;
     }
-}
-
-/* base port for emualtor vm */
-void set_emul_vm_base_port(int port)
-{
-    _emul_info.vm_base_port = port;
-    if (is_netclient_tap_attached()) {
-        _emul_info.device_serial_number = 26101;
-    } else {
-        _emul_info.device_serial_number = port + 1;
-    }
-    _emul_info.ecs_port = port + 3;
-    _emul_info.serial_port = port + 4;
-    _emul_info.spice_port = port + 5;
-}
-
-int get_emul_spice_port(void)
-{
-    return _emul_info.spice_port;
-}
-
-void set_emul_ecs_port(int port)
-{
-    _emul_info.ecs_port = port;
-}
-
-int get_emul_vm_base_port(void)
-{
-    return _emul_info.vm_base_port;
-}
-
-int get_device_serial_number(void)
-{
-    return _emul_info.device_serial_number;
-}
-
-int get_emul_ecs_port(void)
-{
-    return _emul_info.ecs_port;
-}
-
-int get_emul_serial_port(void)
-{
-    return _emul_info.serial_port;
 }
 
 /* current emulator condition */
@@ -191,118 +89,21 @@ void set_emulator_condition(int state)
         // TODO:
     } else if (state == RESET) {
         LOG_INFO("reset emulator!\n");
-#ifdef CONFIG_JAVA_UI
-        notify_emul_reset();
-#endif
     }
 
     _emul_state.emulator_condition = state;
 }
 
-/* emulator window scale */
-void set_emul_win_scale(double scale_factor)
-{
-    if (scale_factor < 0.0 || scale_factor > 2.0) {
-        LOG_INFO("scale_factor is out of range : %f\n", scale_factor);
-        scale_factor = 1.0;
-    }
-
-    _emul_state.scale_factor = scale_factor;
-    LOG_INFO("emulator window scale_factor : %f\n", _emul_state.scale_factor);
-}
-
-double get_emul_win_scale(void)
-{
-    return _emul_state.scale_factor;
-}
-
-/* emulator rotation */
-void set_emul_rotation(short rotation_type)
-{
-    if (rotation_type < ROTATION_PORTRAIT ||
-            rotation_type > ROTATION_REVERSE_LANDSCAPE) {
-        LOG_INFO("rotation type is out of range : %d\n", rotation_type);
-        rotation_type = ROTATION_PORTRAIT;
-    }
-
-    _emul_state.rotation_type = rotation_type;
-    LOG_INFO("emulator rotation type : %d\n", _emul_state.rotation_type);
-}
-
-short get_emul_rotation(void)
-{
-    return _emul_state.rotation_type;
-}
-
 /* emulator multi-touch */
-MultiTouchState *get_emul_multi_touch_state(void)
-{
-    return &(_emul_state.qemu_mts);
-}
-
 void set_multi_touch_enable(int mode)
 {
-    _emul_state.qemu_mts.multitouch_enable = mode;
+    _emul_state.multitouch_enable = mode;
 }
 
 int get_multi_touch_enable(void)
 {
-    return _emul_state.qemu_mts.multitouch_enable;
+    return _emul_state.multitouch_enable;
 }
-
-/* retrieves the status of the host lock key */
-int get_host_lock_key_state(int key)
-{
-    /* support only capslock, numlock */
-#if defined(CONFIG_LINUX)
-    unsigned state = 0;
-    Display *display = XOpenDisplay((char*)0);
-    if (display) {
-        XkbGetIndicatorState(display, XkbUseCoreKbd, &state);
-    }
-    XCloseDisplay(display);
-
-    if (key == HOST_CAPSLOCK_KEY) {
-        return (state & 0x01) != 0;
-    } else if (key == HOST_NUMLOCK_KEY) {
-        return (state & 0x02) != 0;
-    }
-
-#elif defined(CONFIG_WIN32)
-    if (key == HOST_CAPSLOCK_KEY) {
-        return (GetKeyState(VK_CAPITAL) & 1) != 0;
-    } else if (key == HOST_NUMLOCK_KEY) {
-        return (GetKeyState(VK_NUMLOCK) & 1) != 0;
-    }
-#elif defined(CONFIG_DARWIN)
-    return get_host_lock_key_state_darwin(key);
-#endif
-
-    return -1;
-}
-
-/* manage CapsLock key state for host keyboard input */
-void set_emul_caps_lock_state(int state)
-{
-    _emul_state.qemu_caps_lock = state;
-}
-
-int get_emul_caps_lock_state(void)
-{
-    return _emul_state.qemu_caps_lock;
-}
-
-/* manage NumLock key state for host keyboard input */
-void set_emul_num_lock_state(int state)
-{
-    _emul_state.qemu_num_lock = state;
-}
-
-int get_emul_num_lock_state(void)
-{
-    return _emul_state.qemu_num_lock;
-}
-
 
 void set_emuld_connection(bool connected)
 {
@@ -377,8 +178,8 @@ const char *get_kernel_log_redirect_file(void)
         return kernel_log_redirect_file;
     }
 
-    char *vms_path = get_variable("vms_path");
-    char *vm_name = get_variable("vm_name");
+    const char *vms_path = get_variable("vms_path");
+    const char *vm_name = get_variable("vm_name");
     if (!vms_path || !vm_name) {
         // we can not specify log path.
         // emulator may not be launched from emulator-manager.
@@ -443,8 +244,8 @@ const char *get_log_redirect_file(void)
         LOG_WARNING("Can not identify log redirection path, "
                 "We should assume it !!!\n");
 
-        char *vms_path = get_variable("vms_path");
-        char *vm_name = get_variable("vm_name");
+        const char *vms_path = get_variable("vms_path");
+        const char *vm_name = get_variable("vm_name");
         if (!vms_path || !vm_name) {
             // we can not specify log path.
             // emulator may not be launched from emulator-manager.
@@ -483,6 +284,11 @@ const char *get_drive_image_file(void)
     LOG_WARNING("Can not identify main drive image file !!!\n");
 
     return "";
+}
+
+const char *get_drive_image_ver(void)
+{
+    return get_variable("image_ver");
 }
 
 // swap image file
@@ -526,10 +332,11 @@ const char *get_http_proxy_addr(void)
         return http_proxy_addr;
     }
 
-    const char *kernel_cmdline = qemu_opt_get(qemu_get_machine_opts(), "append");
+    const char *kernel_cmdline =
+        qemu_opt_get(qemu_get_machine_opts(), "append");
 
     // kernel cmdline always contains proxy information
-    char *buf = g_strstr_len(kernel_cmdline, -1, HTTP_PROXY_PREFIX);
+    char *buf = g_strstr_len(kernel_cmdline, -1, "http_proxy=");
     if (buf) {
         char **token = g_strsplit_set(buf, "= ", 3);
         if (token[0] && token[1] && g_strcmp0(token[1], "")) {
@@ -656,6 +463,38 @@ uint64_t get_ram_size(void)
     return ram_size;
 }
 
+// VM base port
+// only set by net_helper.c when start up
+int vm_base_port = -1;
+
+int get_vm_base_port(void)
+{
+    // should not be called before base port is prepared
+    g_assert(vm_base_port != 0);
+
+    return vm_base_port;
+}
+
+int get_vm_spice_port(void)
+{
+    // should not be called before base port is prepared
+    g_assert(vm_base_port != 0);
+
+    return vm_base_port + SPICE_TCP_INDEX;
+}
+
+int get_vm_device_serial_number(void)
+{
+    // should not be called before base port is prepared
+    g_assert(vm_base_port != 0);
+
+    if (is_netclient_tap_attached()) {
+        return (START_VM_BASE_PORT + SDB_TCP_INDEX);
+    }
+
+    return vm_base_port + SDB_TCP_INDEX;
+}
+
 // look-up PCI devices
 bool is_pci_device_enabled(int device_id)
 {
@@ -763,7 +602,7 @@ const char *get_sdcard_image_path(void)
 
     char *ptr = realpath(sdcard_rel_path, sdcard_abs_path);
     if (!ptr) {
-        LOG_WARNING("fail to get absolute path!\n");
+        LOG_WARNING("Fail to get absolute path !!!\n");
         return sdcard_rel_path;
     }
 #ifndef CONFIG_WIN32
@@ -775,32 +614,69 @@ const char *get_sdcard_image_path(void)
     return sdcard_path;
 }
 
+// guest IP
+static const char *guest_ip = NULL;
+
+void set_guest_ip(const char *ip)
+{
+    if (guest_ip) {
+        LOG_WARNING("Guest IP is aleady set !!!\n");
+
+        return;
+    }
+    guest_ip = g_strdup(ip);
+}
+
+const char* get_guest_ip(void)
+{
+    if (!guest_ip) {
+        LOG_WARNING("Guest IP is NULL !!!\n");
+    }
+
+    return guest_ip;
+}
+
+// host IP
+static const char *host_ip = NULL;
+
+const char* get_host_ip(void)
+{
+    if (host_ip) {
+        return host_ip;
+    }
+
+    // try to get from conf
+    const char *host_ip_var = get_variable("host_ip");
+    if (host_ip_var) {
+        host_ip = g_strdup(host_ip_var);
+        return host_ip;
+    }
+
+    // failsafe for legacy
+    // try to parse from kernel commandline
+    const char *kernel_cmdline =
+        qemu_opt_get(qemu_get_machine_opts(), "append");
+    char *buf = g_strstr_len(kernel_cmdline, -1, "host_ip=");
+
+    char **splitted;
+    if (buf && (splitted = g_strsplit(buf, " ", 2))) {
+        if (splitted[0]) {
+            host_ip = g_strdup(splitted[0]);
+        }
+        g_strfreev(splitted);
+
+        return host_ip;
+    }
+
+    g_assert(host_ip != NULL);
+
+    return NULL;
+}
+
 // display resolution
 // only set by vl.c when start up
 int initial_resolution_width = -1;
 int initial_resolution_height = -1;
-
-#ifdef CONFIG_JAVA_UI
-static void set_resolution_legacy(void)
-{
-    char *resolution = get_variable("display_resolution");
-    if (!resolution) {
-        error_report("variable [display_resolution] is required.");
-        exit(1);
-    }
-    char **splitted = g_strsplit(resolution, "x", 2);
-    if (!splitted[0] || !splitted[1]) {
-        error_report("resolution value [%s] is weird. Please use format \"WIDTHxHEIGHT\"", resolution);
-        g_strfreev(splitted);
-        exit(1);
-    }
-    else {
-        set_initial_display_resolution(g_ascii_strtoull(splitted[0], NULL, 0),
-                g_ascii_strtoull(splitted[1], NULL, 0));
-    }
-    g_strfreev(splitted);
-}
-#endif
 
 void set_initial_display_resolution(int width, int height)
 {
@@ -812,52 +688,13 @@ void set_initial_display_resolution(int width, int height)
 
 int get_display_resolution_width(void)
 {
-#ifndef CONFIG_JAVA_UI
     return qemu_console_get_width(NULL, initial_resolution_width);
-#else
-    if (display_type == DT_MARU_QT_ONSCREEN ||
-            display_type == DT_MARU_QT_OFFSCREEN) {
-        return qemu_console_get_width(NULL, -1);
-    }
-    if (initial_resolution_width == -1) {
-        set_resolution_legacy();
-    }
-    // for JAVA_UI
-    return initial_resolution_width;
-#endif
 }
 
 int get_display_resolution_height(void)
 {
-#ifndef CONFIG_JAVA_UI
     return qemu_console_get_height(NULL, initial_resolution_height);
-#else
-    if (display_type == DT_MARU_QT_ONSCREEN ||
-            display_type == DT_MARU_QT_OFFSCREEN) {
-        return qemu_console_get_height(NULL, -1);
-    }
-    if (initial_resolution_height == -1) {
-        set_resolution_legacy();
-    }
-    // for JAVA_UI
-    return initial_resolution_height;
-#endif
 }
-
-#ifdef CONFIG_JAVA_UI
-/* skin enabled */
-static bool skin_enabled = true;
-
-void set_skin_enabled(bool enabled)
-{
-    skin_enabled = enabled;
-}
-
-bool is_skin_enabled(void)
-{
-    return skin_enabled;
-}
-#endif
 
 static void emul_state_notify_exit(Notifier *notifier, void *data)
 {
@@ -887,6 +724,12 @@ static void emul_state_notify_exit(Notifier *notifier, void *data)
 
     g_free((void *)vm_data_path);
     vm_data_path = NULL;
+
+    g_free((void *)guest_ip);
+    guest_ip = NULL;
+
+    g_free((void *)host_ip);
+    host_ip = NULL;
 }
 
 static Notifier emul_state_exit = { .notify = emul_state_notify_exit };

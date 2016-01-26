@@ -57,10 +57,10 @@ void ShellOpener::openShell(QString title)
     QString command;
     QStringList arguments;
 
-    QString sdbPort = QString::number(get_device_serial_number());
+    QString sdbPort = QString::number(get_vm_device_serial_number());
     QString sdbSerialName;
     if (is_netclient_tap_attached()) {
-        sdbSerialName = QString(get_emul_guest_ip());
+        sdbSerialName = QString(get_guest_ip());
     } else {
         sdbSerialName = "emulator-" + sdbPort;
     }

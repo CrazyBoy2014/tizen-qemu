@@ -6,7 +6,8 @@
  * Contact:
  * SungMin Ha <sungmin82.ha@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -40,7 +41,11 @@
 extern "C" {
 // FIXME: To avoid very complex header inclusion chains
 void qemu_system_graceful_shutdown_request(unsigned int sec);
+void qemu_system_reset_request(void);
+#define MENU_ACTION_REBOOT      1
+void send_shutdown_request(int action);
 
+#include "util/net_helper.h"
 #include "util/osutil.h"
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
@@ -59,7 +64,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->controllerMenu = NULL;
 
     this->actionDetailedInfo = NULL;
-    this->actionTopMost = NULL;
+    this->actionOnTop = NULL;
     this->actionShell = NULL;
     this->actionControlPanel = NULL;
     this->actionScreenShot = NULL;
@@ -72,7 +77,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->controllerMapper = NULL;
 
     vmName = this->parent->getUiInfo()->getVmName() + " : "
-        + QString::number(get_device_serial_number());
+        + QString::number(get_vm_device_serial_number());
 
     /* for SDB shell */
     shellOpener = new ShellOpener();
@@ -80,9 +85,16 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     /* for close */
     longPressTimer = new QTimer(this);
 
+    /* for system reset */
+    rebootTimer = new QTimer(this);
+
     createItems(this, this->parent->getUiInfo()->getMenuList());
 
     installEventFilter(this);
+}
+
+QAction *ContextMenu::getOnTopAction() {
+    return actionOnTop;
 }
 
 void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
@@ -143,6 +155,10 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
             /* About menu */
             createAboutItem(menu, item);
             break;
+        case MenuItemType::systemResetItem:
+            /* System Reset menu */
+            createSystemResetItem(menu, item);
+            break;
         case MenuItemType::forceCloseItem:
             /* Force Close menu */
             createForceCloseItem(menu, item);
@@ -189,8 +205,8 @@ void ContextMenu::createInfoItem(QMenu *menu, MenuItem *item)
     actionDetailedInfo = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/detailed_info.png")),
         menuName.isEmpty() ? vmName : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotDetailedInfo()));
 
     actionDetailedInfo->setIconText(menuName.isEmpty() ? QString(DETAILED_INFO_TITLE) : menuName);
@@ -205,24 +221,22 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     }
 
     QString menuName = item->getName();
-    actionTopMost = menu->addAction(
+    actionOnTop = menu->addAction(
         menuName.isEmpty() ? MENU_ONTOP_ITEM_TEXT : menuName);
 #ifdef CONFIG_DARWIN
-    actionTopMost->setIcon(QIcon(QPixmap(":/icons/alwaysontop.png")));
+    actionOnTop->setIcon(QIcon(QPixmap(":/icons/alwaysontop.png")));
 #endif
-    actionTopMost->setCheckable(true);
-    connect(actionTopMost, SIGNAL(triggered(bool)), this, SLOT(slotTopMost(bool)));
+    actionOnTop->setCheckable(true);
+    connect(actionOnTop, SIGNAL(triggered(bool)), this, SLOT(slotOnTop(bool)));
 
     /* shortcut */
-    if (item->getShortcutMap().isEmpty() == false) {
+    if (item->getShortcuts().isEmpty() == false) {
         QShortcut *shortcut = new QShortcut(
-            item->getShortcutMap().begin().value(), parent);
-        connect(shortcut, SIGNAL(activated()), this, SLOT(slotTopMostShortcut()));
-
-        actionTopMost->setShortcut(shortcut->key());
+            item->getShortcuts().begin().value(), parent);
+        attachShortcut(actionOnTop, shortcut, SLOT(slotOnTopShortcut()));
     }
 
-    item->setAction(actionTopMost);
+    item->setAction(actionOnTop);
 }
 
 void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
@@ -238,15 +252,10 @@ void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
     connect(actionMove, SIGNAL(triggered()), this, SLOT(slotMove()));
 
     /* shortcut */
-    QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
-    QShortcut *shortcut = NULL;
-
-    if (shortcutMap.isEmpty() == false) {
-        shortcut = new QShortcut(
-            item->getShortcutMap().begin().value(), parent);
-        connect(shortcut, SIGNAL(activated()), this, SLOT(slotMove()));
-
-        actionMove->setShortcut(shortcut->key());
+    if (item->getShortcuts().isEmpty() == false) {
+        QShortcut *shortcut = new QShortcut(
+            item->getShortcuts().begin().value(), parent);
+        attachShortcut(actionMove, shortcut, SLOT(slotMove()));
     }
 
     item->setAction(actionMove);
@@ -271,29 +280,23 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
 
         /* shortcuts */
         QAction *switchAction = switchMenu->menuAction();
-        QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
+        QMap<QString, QKeySequence> shortcuts = item->getShortcuts();
 
-        if (shortcutMap.isEmpty() == false) {
+        if (shortcuts.isEmpty() == false) {
             QMap<QString, QKeySequence>::const_iterator iter;
-            if ((iter = shortcutMap.find("prev")) != shortcutMap.end()) {
+            if ((iter = shortcuts.find("prev")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(iter.value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotSwitchShortcutPrev()));
-
-                switchAction->setShortcut(shortcut->key());
+                attachShortcut(switchAction, shortcut, SLOT(slotSwitchShortcutPrev()));
             }
-            if ((iter = shortcutMap.find("next")) != shortcutMap.end()) {
+            if ((iter = shortcuts.find("next")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(iter.value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotSwitchShortcutNext()));
-
-                switchAction->setShortcut(shortcut->key());
+                attachShortcut(switchAction, shortcut, SLOT(slotSwitchShortcutNext()));
             }
 
             if (switchAction->shortcut().isEmpty() == true) {
                 QShortcut *shortcut = new QShortcut(
-                    item->getShortcutMap().begin().value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotSwitchShortcutNext()));
-
-                switchAction->setShortcut(shortcut->key());
+                    item->getShortcuts().begin().value(), parent);
+                attachShortcut(switchAction, shortcut, SLOT(slotSwitchShortcutNext()));
             }
         }
 
@@ -335,29 +338,23 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
 
         /* shortcuts */
         QAction *scaleAction = scaleMenu->menuAction();
-        QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
+        QMap<QString, QKeySequence> shortcuts = item->getShortcuts();
 
-        if (shortcutMap.isEmpty() == false) {
+        if (shortcuts.isEmpty() == false) {
             QMap<QString, QKeySequence>::const_iterator shortcutIter;
-            if ((shortcutIter = shortcutMap.find("prev")) != shortcutMap.end()) {
+            if ((shortcutIter = shortcuts.find("prev")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(shortcutIter.value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotScaleShortcutPrev()));
-
-                scaleAction->setShortcut(shortcut->key());
+                attachShortcut(scaleAction, shortcut, SLOT(slotScaleShortcutPrev()));
             }
-            if ((shortcutIter = shortcutMap.find("next")) != shortcutMap.end()) {
+            if ((shortcutIter = shortcuts.find("next")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(shortcutIter.value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotScaleShortcutNext()));
-
-                scaleAction->setShortcut(shortcut->key());
+                attachShortcut(scaleAction, shortcut, SLOT(slotScaleShortcutNext()));
             }
 
             if (scaleAction->shortcut().isEmpty() == true) {
                 QShortcut *shortcut = new QShortcut(
-                    item->getShortcutMap().begin().value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotScaleShortcutNext()));
-
-                scaleAction->setShortcut(shortcut->key());
+                    item->getShortcuts().begin().value(), parent);
+                attachShortcut(scaleAction, shortcut, SLOT(slotScaleShortcutNext()));
             }
         }
 
@@ -408,29 +405,23 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
 
         /* shortcuts */
         QAction *conAction = controllerMenu->menuAction();
-        QMap<QString, QKeySequence> shortcutMap = item->getShortcutMap();
+        QMap<QString, QKeySequence> shortcuts = item->getShortcuts();
 
-        if (shortcutMap.isEmpty() == false) {
+        if (shortcuts.isEmpty() == false) {
             QMap<QString, QKeySequence>::const_iterator iter;
-            if ((iter = shortcutMap.find("prev")) != shortcutMap.end()) {
+            if ((iter = shortcuts.find("prev")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(iter.value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotConShortcutPrev()));
-
-                conAction->setShortcut(shortcut->key());
+                attachShortcut(conAction, shortcut, SLOT(slotConShortcutPrev()));
             }
-            if ((iter = shortcutMap.find("next")) != shortcutMap.end()) {
+            if ((iter = shortcuts.find("next")) != shortcuts.end()) {
                 QShortcut *shortcut = new QShortcut(iter.value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotConShortcutNext()));
-
-                conAction->setShortcut(shortcut->key());
+                attachShortcut(conAction, shortcut, SLOT(slotConShortcutNext()));
             }
 
             if (conAction->shortcut().isEmpty() == true) {
                 QShortcut *shortcut = new QShortcut(
-                    item->getShortcutMap().begin().value(), parent);
-                connect(shortcut, SIGNAL(activated()), this, SLOT(slotConShortcutNext()));
-
-                conAction->setShortcut(shortcut->key());
+                    item->getShortcuts().begin().value(), parent);
+                attachShortcut(conAction, shortcut, SLOT(slotConShortcutNext()));
             }
         }
 
@@ -492,8 +483,8 @@ void ContextMenu::createShellItem(QMenu *menu, MenuItem *item)
     actionShell = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/shell.png")),
         menuName.isEmpty() ? MENU_SHELL_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotShell()));
 
     item->setAction(actionShell);
@@ -509,8 +500,8 @@ void ContextMenu::createControlPanelItem(QMenu *menu, MenuItem *item)
     actionControlPanel = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/control_panel.png")),
         menuName.isEmpty() ? MENU_ECP_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotControlPanel()));
 
     item->setAction(actionControlPanel);
@@ -526,8 +517,8 @@ void ContextMenu::createScreenShotItem(QMenu *menu, MenuItem *item)
     actionScreenShot = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/screen_shot.png")),
         menuName.isEmpty() ? MENU_SCREENSHOT_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotRequestScreenshot()));
 
     item->setAction(actionScreenShot);
@@ -543,11 +534,28 @@ void ContextMenu::createAboutItem(QMenu *menu, MenuItem *item)
     actionAbout = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/about.png")),
         menuName.isEmpty() ? MENU_ABOUT_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotAbout()));
 
     item->setAction(actionAbout);
+}
+
+void ContextMenu::createSystemResetItem(QMenu *menu, MenuItem *item)
+{
+    if (menu == NULL || item == NULL) {
+        return;
+    }
+
+    QString menuName = item->getName();
+    actionSystemReset = addGeneralAction(
+        menu, QIcon(QPixmap(":/icons/system_reset.png")),
+        menuName.isEmpty() ? MENU_FORCECLOSE_ITEM_TEXT : menuName,
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
+        SLOT(slotSystemReset()));
+
+    item->setAction(actionSystemReset);
 }
 
 void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
@@ -560,8 +568,8 @@ void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
     actionForceClose = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/force_close.png")),
         menuName.isEmpty() ? MENU_FORCECLOSE_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotForceClose()));
 
     item->setAction(actionForceClose);
@@ -577,8 +585,8 @@ void ContextMenu::createCloseItem(QMenu *menu, MenuItem *item)
     actionClose = addGeneralAction(
         menu, QIcon(QPixmap(":/icons/close.png")),
         menuName.isEmpty() ? MENU_CLOSE_ITEM_TEXT : menuName,
-        item->getShortcutMap().isEmpty()? NULL :
-            new QShortcut(item->getShortcutMap().begin().value(), parent),
+        item->getShortcuts().isEmpty()? NULL :
+            new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotClose()));
 
     item->setAction(actionClose);
@@ -591,12 +599,21 @@ QAction *ContextMenu::addGeneralAction(QMenu *menu,
     action->setIcon(icon);
     connect(action, SIGNAL(triggered()), this, slot);
 
-    if (shortcut != NULL) {
-        connect(shortcut, SIGNAL(activated()), this, slot);
-        action->setShortcut(shortcut->key());
-    }
+    attachShortcut(action, shortcut, slot);
 
     return action;
+}
+
+void ContextMenu::attachShortcut(
+    QAction *action, QShortcut *shortcut, const char *slot)
+{
+    if (action != NULL && shortcut != NULL) {
+        connect(shortcut, SIGNAL(activated()), this, slot);
+        connect(shortcut, SIGNAL(activatedAmbiguously()),
+            this, SLOT(slotAmbiguousShortcut()));
+
+        action->setShortcut(shortcut->key());
+    }
 }
 
 /* override */
@@ -624,6 +641,18 @@ bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
     return QObject::eventFilter(obj, event);
 }
 
+void ContextMenu::slotAmbiguousShortcut()
+{
+    /* When a shortcut's key sequence is completed, activatedAmbiguously()
+     * is emitted if the key sequence is still ambiguous (i.e., it is the
+     * start of one or more other shortcuts). */
+    qWarning("one shortcut key was overlapped with another");
+
+    QMessageBox::warning(parent, EMULATOR_TITLE,
+        "When a key sequence is being typed at the keyboard, "\
+        "it is said to be ambiguous as long as it matches the start of more than one shortcut.");
+}
+
 void ContextMenu::slotDetailedInfo()
 {
     qDebug("VM info");
@@ -635,11 +664,11 @@ void ContextMenu::slotDetailedInfo()
     infoDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUiState()->isOnTop());
+    slotOnTop(parent->getUiState()->isOnTop());
 #endif
 }
 
-void ContextMenu::slotTopMost(bool on)
+void ContextMenu::slotOnTop(bool on)
 {
     qDebug("stays on top: %s", on? "on" : "off");
 
@@ -653,31 +682,30 @@ void ContextMenu::slotTopMost(bool on)
         widget = list.at(i);
         if (widget->isWindow() && widget->parentWidget() == parent &&
             this != widget) {
-            UIUtil::setTopMost(widget, on);
+            UiUtil::setTopMost(widget, on);
         }
     }
 #endif
 
-    UIUtil::setTopMost(parent, on);
+    UiUtil::setTopMost(parent, on);
 
-    actionTopMost->setChecked(on);
+    if (actionOnTop != NULL) {
+        actionOnTop->setChecked(on);
+    }
     parent->getUiState()->setOnTop(on);
 }
 
-void ContextMenu::slotTopMostShortcut()
+void ContextMenu::slotOnTopShortcut()
 {
     /* toggle */
-    slotTopMost(!actionTopMost->isChecked());
+    slotOnTop(!actionOnTop->isChecked());
 
-    qDebug() << "shortcut:" << actionTopMost->text() << actionTopMost->isChecked();
+    qDebug() << "shortcut:" << actionOnTop->text() << actionOnTop->isChecked();
 }
 
 void ContextMenu::slotMove()
 {
-    if (parent->getTransWidget() == NULL) {
-        parent->createTransWidget();
-        parent->getTransWidget()->setCursor(Qt::SizeAllCursor);
-    }
+    parent->createTransWidget();
 }
 
 void ContextMenu::slotSwitch(int index)
@@ -919,28 +947,23 @@ void ContextMenu::slotControlPanel()
 
     QString command;
     QStringList arguments;
-#ifdef CONFIG_WIN32
-    char *path = (char *)malloc(JAVA_MAX_COMMAND_LENGTH);
-    memset(path, 0, sizeof(char) * JAVA_MAX_COMMAND_LENGTH);
 
-    if (is_wow64()) {
-        arguments << "-d64";
+    /* find java path */
+    const char *path;
 
-        if (get_java_path(&path)) {
-            command = QString::fromLocal8Bit(path);
-        } else {
-            showMsgBox(QMessageBox::Warning, MSG_INVALID_JAVA_PATH);
-            free(path);
-            return;
-        }
+    get_java_path(&path);
+
+    if (path) {
+        command = QString::fromLocal8Bit(path);
     } else {
-        command = "javaw.exe";
+        // can not enter here...
+        showMsgBox(QMessageBox::Warning, MSG_INVALID_JAVA_PATH);
+        return;
     }
-    free(path);
-#else
-    command = "java";
-#endif
 
+#if defined(__x86_64__) || defined(_WIN64)
+    arguments << "-d64";
+#endif
 #ifdef CONFIG_DARWIN
     /* SWT Display must be created on main thread due to Cocoa restrictions */
     arguments << "-XstartOnFirstThread";
@@ -991,7 +1014,7 @@ void ContextMenu::slotShowScreenshot(const QPixmap &screenshot)
     screenshotDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUiState()->isOnTop());
+    slotOnTop(parent->getUiState()->isOnTop());
 #endif
 }
 
@@ -1017,8 +1040,29 @@ void ContextMenu::slotAbout()
     aboutDialog->show();
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUiState()->isOnTop());
+    slotOnTop(parent->getUiState()->isOnTop());
 #endif
+}
+
+void ContextMenu::slotDeviceReset()
+{
+    qDebug("System reset request.");
+    qemu_system_reset_request();
+    qDebug("Done for system reset request.");
+}
+
+void ContextMenu::slotSystemReset()
+{
+    qDebug("Reboot.");
+
+    send_shutdown_request(MENU_ACTION_REBOOT);
+
+    qDebug("Sent sync message to emuld.");
+
+    rebootTimer->setInterval(HARDWARE_REBOOT_INTERVAL);
+    rebootTimer->setSingleShot(true);
+    connect(rebootTimer, SIGNAL(timeout()), this, SLOT(slotDeviceReset()));
+    rebootTimer->start();
 }
 
 void ContextMenu::slotForceClose()
@@ -1076,7 +1120,7 @@ QMessageBox *ContextMenu::showMsgBox(
     msgBox->show(); /* non-blocking */
 
 #ifdef CONFIG_LINUX
-    slotTopMost(parent->getUiState()->isOnTop());
+    slotOnTop(parent->getUiState()->isOnTop());
 #endif
 
     return msgBox;
@@ -1094,4 +1138,6 @@ ContextMenu::~ContextMenu()
     delete shellOpener;
 
     longPressTimer->stop();
+
+    rebootTimer->stop();
 }

@@ -98,7 +98,7 @@ static void kbd_leds(void *opaque, int ledstate)
 }
 
 #ifdef CONFIG_MARU
-# ifdef CONFIG_JAVA_UI
+# ifdef CONFIG_SPICE
 /* hwkey bits */
 
 typedef struct QemuSpiceHwkey {

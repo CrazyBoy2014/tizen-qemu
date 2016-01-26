@@ -27,12 +27,6 @@ add_group () {
 }
 
 do_udev () {
-	# remove group::--- acl mistakenly placed on /dev/kvm by udev-acl
-	if [ -c /dev/kvm -a ! -L /dev/kvm ]
-	then
-		/usr/bin/setfacl -m g::rw /dev/kvm
-	fi
-
 	# udev rules for /dev/kvm have changed, so have udev recalculate
 	udevadm trigger --subsystem-match=misc --action=change
 }
@@ -40,7 +34,7 @@ do_udev () {
 case "$1" in
   start)
 	do_start
-	add_group
+#	add_group
 	do_udev
 	;;
   restart|reload|force-reload)

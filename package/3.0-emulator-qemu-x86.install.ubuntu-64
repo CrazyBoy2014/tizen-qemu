@@ -34,75 +34,20 @@ echo "Linux Distribution: ${OS_NAME}"
 
 # need sudo to enable kvm module and set qemu sudoers
 TMP_FILE=init_tizen.sh
-USER=`id -un`
 echo "#!/bin/bash -x" >> ${TMP_FILE}
 echo "TIZEN_SDK_INSTALL_PATH=$TIZEN_SDK_INSTALL_PATH" >> ${TMP_FILE}
-echo "OS_NAME=$OS_NAME" >> ${TMP_FILE}
-echo "USER=$USER" >> ${TMP_FILE}
 echo "cp \"${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/tizen-kvm\" /etc/init.d/" >> ${TMP_FILE}
 echo "cp \"${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/45-tizen-kvm.rules\" /lib/udev/rules.d/" >> ${TMP_FILE}
+echo "cp \"${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/tizen-vhost-net\" /etc/init.d/" >> ${TMP_FILE}
+echo "cp \"${TIZEN_SDK_INSTALL_PATH}/platforms/${PLATFORM_VERSION}/common/emulator/etc/45-tizen-vhost-net.rules\" /lib/udev/rules.d/" >> ${TMP_FILE}
 echo "/etc/init.d/tizen-kvm start" >> ${TMP_FILE}
-echo "cp -pR \"${TIZEN_PLATFORM_ETC_PATH}/emulator-ifup.sh\" /etc" >> $TMP_FILE
-cat << 'EOF' >> $TMP_FILE
-if [ "ubuntu" = "${OS_NAME}" ] ; then
-	update-rc.d tizen-kvm defaults
-fi
-
-FILE=/etc/sudoers
-BACKFILE=/etc/sudoers.bak
-TMPFILE=/etc/sudoers.tmp
-MESSAGE="# Tizen SDK generated the following script. Do not modify."
-LINE1="User_Alias QEMUERS="
-LINE2="Cmnd_Alias QEMU=/etc/emulator-ifup.sh, /etc/emulator-ifdown.sh, /usr/sbin/openvpn"
-LINE3="QEMUERS ALL=(ALL) NOPASSWD: QEMU"
-count=0
-
-if [[ "$USER" == "" ]]
-then
-    echo "user is not set. aborting..."
-    exit 1
-fi
-
-while read line
-do
-    echo $line
-    count=$((count+1))
-    if [[ $line == $LINE1* ]]
-    then
-        echo "find original script"
-        NAMES=`echo $line | cut -d = -f2`
-        if [[ "$NAMES"x == ""x ]]
-        then
-            cp $FILE $BACKFILE
-            # in case of blank user
-            eval sed -e "$count"c\"$line $USER\" $FILE > $TMPFILE
-            exit 0
-        fi
-        for i in $(echo $NAMES | tr "," "\n")
-        do
-            if [[ "$i" == "$USER" ]]
-            then
-                echo "already added the same user"
-                exit 0
-            fi
-        done
-        cp $FILE $BACKFILE
-        # new user is added with comma behind the original users.
-        eval sed -e "$count"c\"$line, $USER\" $FILE > $TMPFILE
-        mv $TMPFILE $FILE
-        exit 0
-        fi
-done < $FILE
-
-cp $FILE $BACKFILE
-echo "do not find $line"
-echo "$MESSAGE" >> $FILE
-echo "$LINE1$USER" >> $FILE
-echo "$LINE2" >> $FILE
-echo "$LINE3" >> $FILE
-exit 0
-EOF
-
+echo "/etc/init.d/tizen-vhost-net start" >> ${TMP_FILE}
+echo "cp \"${TIZEN_PLATFORM_ETC_PATH}/emulator-ifup.sh\" /etc" >> $TMP_FILE
+echo "if [ ! -d /etc/sudoers.d ];then" >> $TMP_FILE
+echo "mkdir /etc/sudoers.d" >> $TMP_FILE
+echo "fi" >> $TMP_FILE
+echo "cp \"${TIZEN_PLATFORM_ETC_PATH}/tizen-sudoers.rules\" /etc/sudoers.d/tizen-emulator" >> $TMP_FILE
+echo "chmod 0440 /etc/sudoers.d/tizen-emulator" >> $TMP_FILE
 chmod +x ${TMP_FILE}
 if [ "${TSUDO}" != "" ] # since installer v2.27
 then

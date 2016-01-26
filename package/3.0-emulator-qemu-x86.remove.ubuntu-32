@@ -10,8 +10,8 @@ fi
 TIZEN_SDK_INSTALL_PATH=`echo ${INSTALLED_PATH}`
 if [ -z "${TIZEN_SDK_INSTALL_PATH}" ]
 then
-#   echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
-   exit 2;
+# echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
+	exit 2;
 fi
 
 LSB_RELEASE=`which lsb_release`
@@ -29,19 +29,22 @@ if [ ! -z "${OS_NAME}" ]; then
 fi
 echo "Linux Distribution: ${OS_NAME}"
 
-TMP_FILE=remove_tizen-kvm.sh
+TMP_FILE=remove_tizen-init.sh
 echo "#!/bin/bash -ex" >> ${TMP_FILE}
 if [ "ubuntu" = "${OS_NAME}" ] ; then
 	echo "update-rc.d -f tizen-kvm remove" >> ${TMP_FILE}
+	echo "update-rc.d -f tizen-vhost-net remove" >> ${TMP_FILE}
 fi
 echo "rm -f /etc/init.d/tizen-kvm" >> ${TMP_FILE}
 echo "rm -f /lib/udev/rules.d/45-tizen-kvm.rules" >> ${TMP_FILE}
+echo "rm -f /etc/init.d/tizen-vhost-net" >> ${TMP_FILE}
+echo "rm -f /lib/udev/rules.d/45-tizen-vhost-net.rules" >> ${TMP_FILE}
 
 chmod +x ${TMP_FILE}
 
 if [ "${TSUDO}" != "" ] # since installer v2.27
 then
-	TSUDO_MSG="Enter your password to remove /etc/init.d/tizen-kvm."
+	TSUDO_MSG="Enter your password to remove /etc/init.d/tizen-kvm, /etc/init.d/tizen-vhost-net."
 	TMP_PATH="`pwd`/${TMP_FILE}"
 	$TSUDO -m "${TSUDO_MSG}" bash "${TMP_PATH}"
 else

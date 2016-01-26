@@ -31,6 +31,7 @@
 #include "mainwindow.h"
 #include "skinkeyitem.h"
 #include "controller/generalpurposecon.h"
+#include "resource/ui_strings.h"
 
 #define DOCKABLE_AREA_WIDTH 30
 
@@ -39,9 +40,10 @@ FloatingConView::FloatingConView(QWidget *parent,
 {
     this->parent = (FloatingController *)parent;
 
-    setStyleSheet("background: transparent");
+    setStyleSheet("FloatingConView { background: transparent; border-style: none; }" +
+        QString(STYLE_TOOLTIP));
 
-    conPos = QPoint(-1, -1);
+    conPos = SKINVIEW_NULLITY_POSITION;
     rubberBand = new QRubberBand(QRubberBand::Rectangle, NULL);
 
     createItems(conForm);
@@ -65,14 +67,32 @@ void FloatingConView::createItems(ControllerForm *conForm)
             }
         }
     } else {
-        GeneralPurposeCon *generalCon = new GeneralPurposeCon(this, keyList,
-            QSize(conForm->getCenteralRect().width(),
-                conForm->getCenteralRect().height() -
-                (GPC_HEAD_SPACING + GPC_TAIL_SPACING)));
+        QSize conSize(conForm->getCenteralRect().width(),
+            conForm->getCenteralRect().height() - (GPC_HEAD_SPACING + GPC_TAIL_SPACING));
 
-        QPoint topLeft = conForm->getCenteralRect().topLeft();
-            generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);
+        GeneralPurposeCon *generalCon =
+            new GeneralPurposeCon(parentWidget(), keyList, conSize);
+
+        generalCon->resize(conSize);
+        const QPoint topLeft = conForm->getCenteralRect().topLeft();
+        generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);
     }
+}
+
+/* override */
+void FloatingConView::grabWindow(QPoint pos)
+{
+    SkinView::grabWindow(pos);
+
+    conPos = parent->pos();
+}
+
+/* override */
+void FloatingConView::releaseWindow()
+{
+    SkinView::releaseWindow();
+
+    conPos = SKINVIEW_NULLITY_POSITION;
 }
 
 /* override */
@@ -159,8 +179,7 @@ void FloatingConView::mousePressEvent(QMouseEvent *event)
     }
 
     if (event->button() == Qt::LeftButton) {
-        grabPos = event->globalPos();
-        conPos = parent->pos();
+        grabWindow(event->globalPos());
     }
 }
 
@@ -175,14 +194,14 @@ void FloatingConView::mouseReleaseEvent(QMouseEvent *event)
     }
 
     if (event->button() == Qt::LeftButton) {
-        grabPos = QPoint(-1, -1);
         if (rubberBand != NULL) {
             rubberBand->hide();
         }
     }
 
-    const FloatingController *con = parent;
-    MainWindow *win = ((MainWindow *)con->parent());
+    releaseWindow();
+
+    MainWindow *win = ((MainWindow *)parent->parentWidget());
 
     int dockPos = isDockable((QWidget *)win, (QWidget *)parent);
     if (dockPos != -1) {
@@ -203,7 +222,7 @@ void FloatingConView::mouseMoveEvent(QMouseEvent *event)
         return;
     }
 
-    if (grabPos != QPoint(-1, -1)) {
+    if (isGrabWindow() == true) {
         /* draw guide for dockable position */
         const FloatingController *con = parent;
         MainWindow *win = ((MainWindow *)con->parent());

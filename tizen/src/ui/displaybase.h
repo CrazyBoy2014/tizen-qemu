@@ -5,7 +5,8 @@
  *
  * Contact:
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  * Stanislav Vorobiov
  *
  * This program is free software; you can redistribute it and/or
@@ -35,34 +36,12 @@
 #include <QLabel>
 #include <QImage>
 #include <QPixmap>
-#include <sys/time.h>
 
 #include "layout/displaytype.h"
 #include "input/touchscreenhelper.h"
+#include "input/mousehelper.h"
 
 class MainWindow;
-
-enum {
-    TOUCH_PRESS = 1,
-    TOUCH_RELEASE = 2,
-    PS2_MOVE = 6,
-    PS2_PRESS = 8,
-    PS2_RELEASE = 9,
-};
-
-enum {
-    MOUSE_LEAVE = 0,
-    MOUSE_ENTER = 1,
-    MOUSE_ENTERED = 2,
-};
-
-/* keep it consistent with emulator-kernel tablet definition */
-enum {
-    INPUT_MOVE = 1,
-    INPUT_BTN = 2,
-};
-
-#define CURSOR_RESET_TIME 6    /* TV spec (sec) */
 
 class DisplayBase
 {
@@ -81,6 +60,7 @@ public:
 
     QPoint getGuestPos(QPoint hostPos);
     TouchScreenHelper *getTouchScreenHelper();
+    MouseHelper *getMouseHelper();
 
 protected:
     DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor, QWidget *w);
@@ -92,7 +72,6 @@ protected:
     void handleMousePress(QMouseEvent *event);
     void handleMouseRelease(QMouseEvent *event);
     void handleMouseMove(QMouseEvent *event);
-    void handleMouseInit(QMouseEvent *event);
 
     void handleMouseEnter(QEvent *event);
     void handleMouseLeave(QEvent *event);
@@ -100,25 +79,20 @@ protected:
     int rotateAngle;
     qreal scaleFactor;
     bool isDragging;
+    bool isTsEnabled;
 
 private:
-    void loadGuideImg();
-
-    void sendMouseEvent(int eventType, int clientX, int clientY);
+    void loadOffGuideImg();
 
     QSize resolution;
-    bool isTouch;
-
-    int prevX;
-    int prevY;
-    int mouseStatus;
-    struct timeval lastMouseTime;
 
     MainWindow *win;
     QWidget *widget; /* child */
     QRect rect;
     QPixmap maskImage;
+
     TouchScreenHelper *tsHelper;
+    MouseHelper *mouseHelper;
 
     QLabel *offGuide;
     QPixmap offGuideImg;

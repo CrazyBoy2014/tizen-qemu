@@ -14,22 +14,28 @@
 #ifndef QEMU_JSON_STREAMER_H
 #define QEMU_JSON_STREAMER_H
 
-#include "qapi/qmp/qlist.h"
 #include "qapi/qmp/json-lexer.h"
+
+typedef struct JSONToken {
+    int type;
+    int x;
+    int y;
+    char str[];
+} JSONToken;
 
 typedef struct JSONMessageParser
 {
-    void (*emit)(struct JSONMessageParser *parser, QList *tokens, void *);
+    void (*emit)(struct JSONMessageParser *parser, GQueue *tokens, void *);
     JSONLexer lexer;
     int brace_count;
     int bracket_count;
-    QList *tokens;
+    GQueue *tokens;
     uint64_t token_size;
 	void *opaque;
 } JSONMessageParser;
 
 void ecs_json_message_parser_init(JSONMessageParser *parser,
-                              void (*func)(JSONMessageParser *, QList *, void *), void *opaque);
+                              void (*func)(JSONMessageParser *, GQueue *, void *), void *opaque);
 
 int ecs_json_message_parser_feed(JSONMessageParser *parser,
                              const char *buffer, size_t size);

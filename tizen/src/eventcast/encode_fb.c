@@ -46,13 +46,11 @@
 
 DECLARE_DEBUG_CHANNEL(eventcast);
 
-#if !defined(CONFIG_JAVA_UI)
 bool maru_extract_framebuffer(void *buffer)
 {
     LOG_INFO("SDL or SHM module is not enabled");
     return false;
 }
-#endif
 
 #ifdef CONFIG_WEBP
 /*

@@ -15,23 +15,13 @@ include ../../config-host.mak
 TARGET_EXE +=
 TARGET_DSO +=
 
-all: qemu skin_client $(TARGET_EXE) $(TARGET_DSO)
+all: qemu $(TARGET_EXE) $(TARGET_DSO)
 qemu: build_info
 	cd ../../ && $(MAKE)
 qemu_clean:
 	cd ../../ && $(MAKE) clean
 qemu_distclean:
 	cd ../../ && $(MAKE) distclean
-
-# Building java skin
-skin_client:
-ifdef CONFIG_JAVA_UI
-ifdef CONFIG_USE_SHM
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=true -Dswt.path=${SWT_PATH} -buildfile skin/client/build.xml make-jar
-else
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ant -DuseSHM=false -Dswt.path=${SWT_PATH} -buildfile skin/client/build.xml make-jar
-endif
-endif
 
 build_info:
 	@echo "Generate a build information file"
@@ -70,11 +60,6 @@ ifdef CONFIG_WIN32
 	cp -pP scripts/emulator.cmd $(EMUL_DIR)/bin
 endif
 
-# resources and jar for skin
-ifdef CONFIG_JAVA_UI
-	cp -pP skin/client/emulator-skin.jar $(EMUL_DIR)/bin
-endif
-
 ifdef CONFIG_QT
 	cp -pP ui/resource/images/display_off_guide.png $(EMUL_DIR)/images
 	cp -pP ui/resource/images/tizen_sdk.png $(EMUL_DIR)/images
@@ -87,6 +72,12 @@ endif
 ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/tizen-kvm $(EMUL_DIR)/etc
 	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(EMUL_DIR)/etc
+endif
+
+# Enable vhost-net on Linux
+ifdef CONFIG_LINUX
+	cp -pP ../supplements/SDK/tizen-vhost-net $(EMUL_DIR)/etc
+	cp -pP ../supplements/SDK/45-tizen-vhost-net.rules $(EMUL_DIR)/etc
 endif
 
 # Enable USB pass-through on Linux
@@ -103,27 +94,13 @@ endif
 # for bridged network
 ifdef CONFIG_LINUX
 	cp -pP scripts/emulator-ifup-linux.sh $(EMUL_DIR)/etc/emulator-ifup.sh
+	cp -pP ../supplements/SDK/tizen-sudoers.rules $(EMUL_DIR)/etc
 endif
 ifdef CONFIG_DARWIN
 	cp -pP scripts/emulator-ifup-darwin.sh $(EMUL_DIR)/etc/emulator-ifup.sh
 endif
 ifdef CONFIG_WIN32
 	cp -pP scripts/tap-uninstall.bat $(EMUL_DIR)/bin
-endif
-
-# use shared memory for display framebuffer
-ifdef CONFIG_USE_SHM
-ifdef CONFIG_LINUX
-	cp -pP skin/client/native_src/libshared.so $(EMUL_DIR)/bin
-endif
-ifdef CONFIG_DARWIN
-	cp -pP skin/client/native_src/libshared.dylib $(EMUL_DIR)/bin
-endif
-endif
-
-# use GTK for CopyToClipboard on Ubuntu 12.04 64bit
-ifdef CONFIG_LINUX
-	cp -pP skin/client/native_src/clipboard.py $(EMUL_DIR)/bin
 endif
 
 else

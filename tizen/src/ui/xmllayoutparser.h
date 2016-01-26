@@ -5,7 +5,8 @@
  *
  * Contact:
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -46,32 +47,43 @@ class XmlLayoutParser
 public:
     XmlLayoutParser(const QString &path, UiInformation *uiInfo /* out */);
 
+    QString getIndenting(int depth);
     QString parseEmulatorUI(QXmlStreamReader &xml);
     QString parseControllerUI(QXmlStreamReader &xml);
 
 private:
-    QColor parseColor(QXmlStreamReader &xml);
-    HoverType parseHover(QXmlStreamReader &xml);
-    QRect parseRegion(QXmlStreamReader &xml);
-    DisplayType *parseDisplay(QXmlStreamReader &xml);
-    KeycodeType parseKeycode(QXmlStreamReader &xml);
-    HardwareKey *parseKey(QXmlStreamReader &xml);
-    int parseKeyList(QXmlStreamReader &xml, QList<HardwareKey *> &list);
-    MainForm *parseMainForm(QXmlStreamReader &xml);
-    int parseMainFormList(QXmlStreamReader &xml, QList<MainForm *> &list);
+    QColor parseColor(QXmlStreamReader &xml, const int depth);
+    HoverType parseHover(QXmlStreamReader &xml, const int depth);
+    QRect parseRegion(QXmlStreamReader &xml, const int depth);
+    DisplayType *parseDisplay(QXmlStreamReader &xml, const int depth);
+    KeycodeType parseKeycode(QXmlStreamReader &xml, const int depth);
+    HardwareKey *parseKey(QXmlStreamReader &xml, const int depth);
+    int parseKeyList(QXmlStreamReader &xml,
+        const int depth, QList<HardwareKey *> &list);
+    MainForm *parseMainForm(QXmlStreamReader &xml, const int depth);
+    int parseMainFormList(QXmlStreamReader &xml,
+        const int depth, QList<MainForm *> &list);
 
-    int parseFactorList(QXmlStreamReader &xml, QMap<int, QString> &map, int *defaultFactor);
-    int parseShortcuts(QXmlStreamReader &xml, QMap<QString, QKeySequence> &map);
-    AdvancedMenuItem *parseAdvancedMenuItem(QXmlStreamReader &xml);
-    ScaleMenuItem *parseScaleMenuItem(QXmlStreamReader &xml);
-    MenuItem *parseGeneralMenuItem(QXmlStreamReader &xml, int menuType);
-    int parseMenuList(QXmlStreamReader &xml, QList<MenuItem *> &list);
+    int parseFactorList(QXmlStreamReader &xml,
+        const int depth, QMap<int, QString> &map, int *defaultFactor);
+    QKeySequence parseShortcut(QXmlStreamReader &xml, const int depth);
+    int parseShortcuts(QXmlStreamReader &xml,
+        const int depth, QMap<QString, QKeySequence> &map);
+    AdvancedMenuItem *parseAdvancedMenuItem(QXmlStreamReader &xml, const int depth);
+    ScaleMenuItem *parseScaleMenuItem(QXmlStreamReader &xml, const int depth);
+    MenuItem *parseGeneralMenuItem(QXmlStreamReader &xml,
+        const int depth, int menuType);
+    int parseMenuList(QXmlStreamReader &xml,
+        const int depth, QList<MenuItem *> &list);
 
-    ControllerForm *parseControllerForm(QXmlStreamReader &xml);
+    ControllerForm *parseControllerForm(QXmlStreamReader &xml, const int depth);
     void makeGeneralCon(ControllerForm *form);
+
+    void printError(QXmlStreamReader::Error err);
 
     QString xmlPath;
     UiInformation *uiInfo;
+    QHash<QString, int> menuItems;
 };
 
 #endif // XMLLAYOUTPARSER_H

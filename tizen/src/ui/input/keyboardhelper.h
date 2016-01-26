@@ -34,11 +34,6 @@
 
 #include "multitouchtracker.h"
 
-enum KbdLedState {
-    OFF,
-    ON
-};
-
 class KeyboardHelper
 {
 public:
@@ -59,8 +54,11 @@ protected:
     QList<int> keyCodeList;
     QMap<int, int> keyMap;
     QMap<int, int> keypadMap;
-    bool numLockState;
-    bool capsLockState;
+
+    bool hostNumLockState;
+    bool guestNumLockState;
+    bool hostCapsLockState;
+    bool guestCapsLockState;
 
 private:
     void createKeyMap();

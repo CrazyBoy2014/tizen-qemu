@@ -35,10 +35,11 @@
 SkinView::SkinView(QWidget *parent, QGraphicsScene *scene) :
     QGraphicsView(scene, parent)
 {
-    this->grabPos = QPoint(-1, -1);
+    this->grabPos = SKINVIEW_NULLITY_POSITION;
 
     /* note: do not call setStyleSheet() separately for each style */
-    setStyleSheet("border-style: none; " + QString(STYLE_TOOLTIP));
+    setStyleSheet("QGraphicsView { border-style: none; }" +
+        QString(STYLE_TOOLTIP));
 
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -56,6 +57,11 @@ SkinKeyItem *SkinView::createKeyItem(QGraphicsItem *parent,
 {
     bool reMasking = false;
 
+    if (form->skinImg[LayoutForm::pressed].size() == QSize(0, 0)) {
+        return new SkinKeyItem(parent, hwKey,
+            NULL, reMasking, form->getHoverType());
+    }
+
     QImage normalKeyImg = form->skinImg[LayoutForm::normal].copy(hwKey->getRect());
     QImage pressedKeyImg = form->skinImg[LayoutForm::pressed].copy(hwKey->getRect());
     QImage normalMask = normalKeyImg.createAlphaMask();
@@ -65,7 +71,26 @@ SkinKeyItem *SkinView::createKeyItem(QGraphicsItem *parent,
     }
 
     return new SkinKeyItem(parent, hwKey,
-        pressedKeyImg, reMasking, form->getHoverType());
+        &pressedKeyImg, reMasking, form->getHoverType());
+}
+
+bool SkinView::isGrabWindow()
+{
+    return (grabPos != SKINVIEW_NULLITY_POSITION);
+}
+
+void SkinView::grabWindow(QPoint pos)
+{
+    qDebug("grab");
+
+    grabPos = pos;
+}
+
+void SkinView::releaseWindow()
+{
+    qDebug("release");
+
+    grabPos = SKINVIEW_NULLITY_POSITION;
 }
 
 SkinView::~SkinView()

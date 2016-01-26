@@ -28,6 +28,7 @@
  */
 
 #include "config-target.h"
+#include "build_info.h"
 
 #include "detailedinfodialog.h"
 #include "resource/ui_strings.h"
@@ -44,8 +45,8 @@ int get_display_pixel_density(void);
 #define DIALOG_VERTIC_SPACE 60
 #define DIALOG_MIN_WIDTH 200
 #define DIALOG_MIN_HEIGHT 200
-#define DIALOG_DEF_WIDTH 320
-#define DIALOG_DEF_HEIGHT 480
+#define DIALOG_DEF_WIDTH 480
+#define DIALOG_DEF_HEIGHT 360
 
 DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     QDialog(parent)
@@ -134,17 +135,15 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
     insertTableRow(vmInfo, QString(DETAILED_INFO_RAM_SIZE),
         QString::number(get_ram_size() >> 20) + " MiB");
 
-    insertTableRow(vmInfo, QString(DETAILED_INFO_DPY_RESOLUTION),
+    insertTableRow(vmInfo, QString(DETAILED_INFO_DISPLAY),
         QString::number(win->getUiInfo()->getResolution().width()) + "x" +
-        QString::number(win->getUiInfo()->getResolution().height()));
+        QString::number(win->getUiInfo()->getResolution().height()) + " (" +
+        QString::number(get_display_pixel_density()) + " ppi)");
 
-    insertTableRow(vmInfo, QString(DETAILED_INFO_DPY_DENSITY),
-        QString::number(get_display_pixel_density()));
-
-    QString sharingPath(QString::fromLocal8Bit(
-        get_host_directory_sharing_path()));
-    insertTableRow(vmInfo, QString(DETAILED_INFO_HDS_PATH),
-        (sharingPath.isEmpty()) ? QString(GENERIC_TEXT_NONE) : sharingPath);
+    /* network connection type */
+    QString networkType = (is_netclient_tap_attached()) ? "Bridged" : "NAT";
+    insertTableRow(vmInfo, QString(DETAILED_INFO_NETWORK_CONNECTION),
+        networkType + " type");
 
     insertTableRow(vmInfo, QString(DETAILED_INFO_CPU_VT),
         (get_emul_cpu_accel()) ?
@@ -154,6 +153,12 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
         (is_gpu_accel_enabled()) ?
         QString(GENERIC_TEXT_ENABLED) : QString(GENERIC_TEXT_DISABLED));
 
+    /* platform image version */
+    QString imageVer = QString::fromLocal8Bit(get_drive_image_ver());
+    if (imageVer.isEmpty() == false) {
+        insertTableRow(vmInfo, QString(DETAILED_INFO_DRIVE_IMAGE_VER), imageVer);
+    }
+
     QString drive_image_file(
         QString::fromLocal8Bit(get_drive_image_file()));
     if (drive_image_file.isEmpty() == false) {
@@ -161,23 +166,10 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
             drive_image_file, drive_image_file);
     }
 
-    QString swap_image_file(QString::fromLocal8Bit(get_swap_image_file()));
-    if (swap_image_file.isEmpty() == false) {
-        insertTableRow(vmInfo, QString(DETAILED_INFO_SWAP_IMAGE_FILE),
-            swap_image_file, swap_image_file);
-    }
-
-    QString kernel_file(QString::fromLocal8Bit(get_kernel_file()));
-    if (kernel_file.isEmpty() == false) {
-        insertTableRow(vmInfo, QString(DETAILED_INFO_KERNEL_FILE),
-            kernel_file, kernel_file);
-    }
-
-    QString log_redirect_file(QString::fromLocal8Bit(get_log_redirect_file()));
-    if (log_redirect_file.isEmpty() == false) {
-        insertTableRow(vmInfo, QString(DETAILED_INFO_EMUL_LOG_FILE),
-            log_redirect_file, log_redirect_file);
-    }
+    QString sharingPath(QString::fromLocal8Bit(
+        get_host_directory_sharing_path()));
+    insertTableRow(vmInfo, QString(DETAILED_INFO_HDS_PATH),
+        (sharingPath.isEmpty()) ? QString(GENERIC_TEXT_NONE) : sharingPath);
 
     QString kernel_log_redirect_file(
         QString::fromLocal8Bit(get_kernel_log_redirect_file()));
@@ -186,10 +178,25 @@ QTableWidget *DetailedInfoDialog::createVmInfoTable()
             kernel_log_redirect_file, kernel_log_redirect_file);
     }
 
-#if 0
-    insertTableRow(vmInfo, DETAILED_INFO_TELNET_PORT,
-        QString::number(get_emul_serial_port()));
-#endif
+    QString log_redirect_file(QString::fromLocal8Bit(get_log_redirect_file()));
+    if (log_redirect_file.isEmpty() == false) {
+        insertTableRow(vmInfo, QString(DETAILED_INFO_EMUL_LOG_FILE),
+            log_redirect_file, log_redirect_file);
+    }
+
+    /* emulator version */
+    QString versionFilePath = QDir(QCoreApplication::applicationDirPath() +
+        QDir::separator() + SDK_ROOT_PATH + SDK_VERSION_FILE).absolutePath();
+    QSettings versionFile(versionFilePath, QSettings::IniFormat);
+    QString sdkVer = versionFile.value(SDK_VERSION_FILE_KEY).toString();
+    if (sdkVer.isEmpty() == true) {
+        qWarning() << "failed to load SDK version file from" << versionFilePath;
+        sdkVer = GENERIC_TEXT_UNDEFINED;
+    }
+
+    QString pkgVer = QString(pkginfo_version).section(':', 1).trimmed();
+    insertTableRow(vmInfo, QString(DETAILED_INFO_EMUL_VER), QString(EMULATOR_BUILD_VER) +
+        " Release on " + sdkVer + " SDK (" + pkgVer + ")");
 
     /* add double click event listener */
     connect(vmInfo, SIGNAL(cellDoubleClicked(int, int)),
@@ -269,17 +276,17 @@ void DetailedInfoDialog::insertMenuShortcutInfo(QList<MenuItem *> &list)
                 AdvancedMenuItem *advItem = (AdvancedMenuItem *)item;
                 insertMenuShortcutInfo(advItem->getMenuList());
             } else if (item->getAction() != NULL &&
-                item->getShortcutMap().isEmpty() == false) {
+                item->getShortcuts().isEmpty() == false) {
 
-                QMap<QString, QKeySequence>::iterator iter = item->getShortcutMap().begin();
-                for ( ; iter != item->getShortcutMap().end(); iter++) {
+                QMap<QString, QKeySequence>::iterator iter = item->getShortcuts().begin();
+                for ( ; iter != item->getShortcuts().end(); iter++) {
                     QString function = item->getAction()->iconText().isEmpty() ?
                         item->getAction()->text() : item->getAction()->iconText();
                     function += " " + iter.key();
 
                     QString keySequence = iter.value().toString();
 #ifdef CONFIG_DARWIN
-                    keySequence.replace("Ctrl", "Cmd");
+                    keySequence.replace(XML_QT_METAKEY_STRING, XML_QT_CTRLKEY_STRING);
 #endif
 
                     insertTableRow(menuShortcutTable, function, keySequence);
@@ -298,8 +305,13 @@ void DetailedInfoDialog::insertHwKeyShortcutInfo(
         hwKey = list.at(i);
         if (hwKey && hwKey->getKeySequence().isEmpty() == false &&
             hwKey->getName().isEmpty() == false) {
-            insertTableRow(keyShortcutTable,
-                hwKey->getName() + source, hwKey->getKeySequence().toString());
+
+            QString keySequence = hwKey->getKeySequence().toString();
+#ifdef CONFIG_DARWIN
+            keySequence.replace(XML_QT_METAKEY_STRING, XML_QT_CTRLKEY_STRING);
+#endif
+
+            insertTableRow(keyShortcutTable, hwKey->getName() + source, keySequence);
         }
     }
 }
@@ -385,36 +397,59 @@ void DetailedInfoDialog::slotCellOpen(int nRow, int nCol)
     QTableWidgetItem *item = vmInfoTable->item(nRow, 0);
     qDebug() << item->text() << "item was double clicked";
 
+    QString path = "";
+
     if (item->text().compare(DETAILED_INFO_HDS_PATH) == 0 ||
         item->text().compare(DETAILED_INFO_EMUL_LOG_FILE) == 0 ||
         item->text().compare(DETAILED_INFO_KERNEL_LOG_FILE) == 0 ||
-        item->text().compare(DETAILED_INFO_DRIVE_IMAGE_FILE) == 0 ||
-        item->text().compare(DETAILED_INFO_SWAP_IMAGE_FILE) == 0 ||
-        item->text().compare(DETAILED_INFO_KERNEL_FILE) == 0) {
+        item->text().compare(DETAILED_INFO_DRIVE_IMAGE_FILE) == 0) {
+        qDebug("open the specified path");
+
         /* get path item */
         item = vmInfoTable->item(nRow, nCol);
 
         if (item->text().compare(GENERIC_TEXT_NONE) == 0 ||
             item->text().isEmpty() == true) {
             /* ignore this event */
+            qWarning("specified path is empty");
             return;
         }
+
+        path = item->text();
+    } else if (item->text().compare(DETAILED_INFO_SKIN_NAME) == 0) {
+        qDebug("open the skin path");
+
+        /* skin name item */
+        if (win->getUiInfo()->getSkinPath().isEmpty() == true) {
+            /* ignore this event */
+            qWarning("specified skin path is empty");
+            return;
+        }
+
+        path = win->getUiInfo()->getSkinPath();
     } else {
         /* ignore this event */
+        qDebug("do nothing");
         return;
     }
 
-    QFileInfo pathInfo(item->text());
+    QFileInfo pathInfo(path);
     if (pathInfo.isDir() == true) {
         /* directory path */
-        QDesktopServices::openUrl(
-            QUrl("file:///" + item->text(), QUrl::TolerantMode));
+        if (QDesktopServices::openUrl(
+            QUrl("file:///" + path, QUrl::TolerantMode)) == false) {
+            qWarning() << "cannot open the path:" + path;
+            return;
+        }
     } else if (pathInfo.isFile() == true) {
         /* file path */
-        QDesktopServices::openUrl(
-            QUrl("file:///" + pathInfo.absolutePath(), QUrl::TolerantMode));
+        if (QDesktopServices::openUrl(
+            QUrl("file:///" + pathInfo.absolutePath(), QUrl::TolerantMode)) == false) {
+            qWarning() << "cannot open the file:" + pathInfo.absolutePath();
+            return;
+        }
     } else {
-        qWarning() << "invalid path info:" << item->text();
+        qWarning() << "invalid path info:" << path;
     }
 }
 

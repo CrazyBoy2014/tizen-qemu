@@ -93,7 +93,12 @@ bool EventFilter::nativeEventFilter(const QByteArray &eventType, void *message, 
 }
 #endif
 
-void qt5_gui_init(void)
+const char *qt5_get_version(void)
+{
+    return qVersion();
+}
+
+static void qt5_gui_init(void)
 {
     QCoreApplication::setApplicationName(EMULATOR_TITLE);
 
@@ -112,7 +117,7 @@ void qt5_gui_init(void)
 
     uiInfo->setResolution(QSize(
         get_display_resolution_width(), get_display_resolution_height()));
-    uiInfo->setBasePort(get_emul_vm_base_port());
+    uiInfo->setBasePort(get_vm_base_port());
     qDebug() << "VM base port:" <<  uiInfo->getBasePort();
 
     uiInfo->setVmDataPath(QDir(
@@ -205,7 +210,7 @@ void qt5_gui_init(void)
     mainwindow->setCaptureRequestHandler(captureRequestListener, captureRequestHandler);
 
     /* position */
-    QRect hostBounds = UIUtil::getHostScreenBounds();
+    QRect hostBounds = UiUtil::getHostScreenBounds();
     qDebug() << "host geometry:" << hostBounds;
 
     int defaultValueX = hostBounds.x() - 1;
@@ -369,10 +374,13 @@ void qt5_refresh_internal(void)
     DisplayBase *display = mainwindow->getDisplay();
     if (display && display->isOffGuideReady() == true) {
         if (is_display_off() == true) {
-            /* show guide image for display off */
+            /* show guide image for display off
+               only if Move function is not active */
             if (display->isOffGuideShown() == false) {
                 if (dpy_blank_cnt > MAX_DPY_BLANK_FRAME_CNT) {
-                    display->showOffGuideImg();
+                    if (mainwindow->isTransWidgetCreated() == false) {
+                        display->showOffGuideImg();
+                    }
                     dpy_blank_cnt = 0;
                 } else {
                     dpy_blank_cnt++;
@@ -453,13 +461,18 @@ void qMessageOutput(QtMsgType type, const QMessageLogContext &context, const QSt
         fprintf(stderr, "%s|%5d|S|%10.10s|%4u|%s\n", dateMsg.constData(),
                 qemu_get_thread_id(), fname.trimmed().constData(), context.line,
                 localMsg.trimmed().constData());
+        {
+            QString err;
+            QMessageBox::critical(0, EMULATOR_TITLE,
+                                  QString(MSG_INTERNAL_ERR) +
+                                  err.sprintf("%s", (localMsg.trimmed()).constData()) +
+                                  MSG_EMULATOR_EXIT);
+        }
 
-        QString err;
-        QMessageBox::critical(0, EMULATOR_TITLE,
-                              QString(MSG_INTERNAL_ERR) +
-                              err.sprintf("%s", (localMsg.trimmed()).constData()) +
-                              MSG_EMULATOR_EXIT);
         abort();
+    default:
+        qFatal("invalid message type");
+        break;
     }
 }
 

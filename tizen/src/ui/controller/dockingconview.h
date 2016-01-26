@@ -47,16 +47,17 @@ public:
     ~DockingConView();
 
     enum conViewStatus {
-        CONVIEW_PRESSED,
-        CONVIEW_DOUBLECLICKED,
-        CONVIEW_RELEASED,
-        CONVIEW_MOVED,
-        CONVIEW_DRAGGED
+        CONVIEW_NORMAL,
+        CONVIEW_DRAG_OUT
     };
+
     void setConViewStatus(conViewStatus status);
     int getConViewStatus();
 
 protected:
+    void grabWindow(QMouseEvent *event);
+    void releaseWindow();
+
     QRegion getKeyWinRegion(
         QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
 
