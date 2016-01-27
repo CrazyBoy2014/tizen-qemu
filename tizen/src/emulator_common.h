@@ -62,25 +62,25 @@
 #define JAR_SKINFILE "emulator-skin.jar"
 #define JAVA_LIBRARY_PATH "-Djava.library.path"
 
-#ifndef CONFIG_DARWIN
-#define JAVA_EXEOPTION "-jar"
+#ifdef CONFIG_DARWIN
+/* Must start the Java window on the first thread on Mac */
+#define JAVA_EXEOPTION "-XstartOnFirstThread -jar"
 #else
-#define JAVA_EXEOPTION "-XstartOnFirstThread -jar" // Must start the Java window on the first thread on Mac
+#define JAVA_EXEOPTION "-jar"
 #endif
 #define JAVA_SIMPLEMODE_OPTION "simple.msg"
 
 #ifdef CONFIG_WIN32
-#define MY_KEY_WOW64_64KEY 0x0100
-#ifdef __cplusplus
-extern "C" {
+void get_java_path_win32(const char **java_path);
 #endif
-int is_wow64(void);
-bool get_java_path(char **java_path);
-#ifdef __cplusplus
-}
-#endif
+
+static inline void get_java_path(const char **java_path)
+{
+#ifdef CONFIG_WIN32
+    get_java_path_win32(java_path);
 #else
-#define JAVA_EXEFILE_PATH "java"
+    *java_path = "java";
 #endif
+}
 
 #endif /* __EMULATOR_COMMON_H__ */
