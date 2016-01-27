@@ -90,13 +90,15 @@ void *qemu_oom_check(void *ptr)
 #ifdef CONFIG_MARU
     const char _msg[] = "Failed to allocate memory in qemu.";
     char cmd[JAVA_MAX_COMMAND_LENGTH] = { 0, };
+    const char *java_exefile_path = NULL;
     int len;
 #endif
 
     if (ptr == NULL) {
         fprintf(stderr, "Failed to allocate memory: %s\n", strerror(errno));
 #ifdef CONFIG_MARU
-        len = strlen(JAVA_EXEFILE_PATH) + strlen(JAVA_EXEOPTION) +
+        get_java_path(&java_exefile_path);
+        len = strlen(java_exefile_path) + strlen(JAVA_EXEOPTION) +
             strlen(JAR_SKINFILE) + strlen(JAVA_SIMPLEMODE_OPTION) +
             strlen(_msg) + 7;
         if (len > JAVA_MAX_COMMAND_LENGTH) {
@@ -104,10 +106,11 @@ void *qemu_oom_check(void *ptr)
         }
 
         snprintf(cmd, len, "%s %s %s %s=\"%s\"",
-            JAVA_EXEFILE_PATH, JAVA_EXEOPTION, JAR_SKINFILE, JAVA_SIMPLEMODE_OPTION, _msg);
+            java_exefile_path, JAVA_EXEOPTION, JAR_SKINFILE, JAVA_SIMPLEMODE_OPTION, _msg);
         if (system(cmd) == -1) {
             fprintf(stderr, "failed to execute this command: %s\n", cmd);
         }
+        java_exefile_path = NULL;
 #endif
         abort();
     }
