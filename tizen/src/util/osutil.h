@@ -38,9 +38,9 @@
 #endif
 
 #define ERR_SUCCESS 0
-#define ERR_UNLCK 4
-#define ERR_LCK   5
-#define ERR_NOENT 6
+#define ERR_NODEV   4   /* ACT_SDCARD_DETACH_FAIL. No sdcard attached. */
+#define ERR_BUSY    5   /* ACT_SDCARD_ATTACH_FAIL. Already sdcard attached. */
+#define ERR_NOENT   6   /* ACT_SDCARD_NO_ATTACH_FOUND. Other sdcard attached. */
 
 extern const char *pac_tempfile;
 
