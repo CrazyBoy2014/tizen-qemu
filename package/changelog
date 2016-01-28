@@ -1,3 +1,7 @@
+* 2.2.78
+- YaGL: fix GLBenchmark launching failure in OS X
+- always get java path from registry in Windows
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2016-01-28
 * 2.2.77
 - define display shape on info.ini
 == GiWoong Kim <giwoong.kim@samsung.com> 2016-01-26
