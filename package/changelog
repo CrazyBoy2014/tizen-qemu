@@ -1,3 +1,8 @@
+* 2.1.24
+- always get java path from registry in Windows
+- ecs: send err msg to ecp when port forwarding is failed
+- emulator_options: fix critical bug
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2016-01-28
 * 2.1.23
 - increase buffer size
 == Munkyu Im <munkyu.im@samsung.com> 2015-12-30
