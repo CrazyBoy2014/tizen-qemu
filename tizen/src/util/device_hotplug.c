@@ -130,6 +130,8 @@ static bool do_sdcard_attach(const char * const file)
     g_free(sdcard_device_id);
     g_free(sdcard_drive_id);
     state->sdcard_attached = true;
+    make_send_device_ntf((char*)MSG_TYPE_SDCARD, GROUP_SDCARD,
+                         ACT_SDCARD_ATTACH, g_path_get_basename(file));
     return true;
 }
 
@@ -143,6 +145,9 @@ static bool do_sdcard_detach(const char * const file)
 
     QDECREF(qdict);
     state->sdcard_attached = false;
+    make_send_device_ntf((char*)MSG_TYPE_SDCARD, GROUP_SDCARD,
+                         ACT_SDCARD_DETACH, g_path_get_basename(file));
+
     g_free(sdcard_drive_id);
     return true;
 }
