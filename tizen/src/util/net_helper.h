@@ -65,7 +65,6 @@
 void init_sdb_and_vm_base_port(void);
 int inet_strtoip(const char*  str, uint32_t  *ip);
 int socket_send(int fd, const void*  buf, int  buflen);
-void socket_close(int fd);
 int check_port_bind_listen(uint32_t port);
 bool is_sdb_daemon_initialized(void);
 
