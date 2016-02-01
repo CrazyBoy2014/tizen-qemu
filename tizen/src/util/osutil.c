@@ -100,7 +100,9 @@ static bool fd_checklock(int fd)
 
 static void remove_vm_lock_posix(void)
 {
-    g_assert(lock_file != -1);
+    if (lock_file == -1) {
+        return;
+    }
 
     if (fd_unlock(lock_file)) {
         LOG_INFO("Failed to remove lock from lock file");
