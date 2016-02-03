@@ -611,10 +611,11 @@ const char *get_sdcard_image_path(void)
     const char *sdcard_path;
     int path_length = strnlen(sdcard_abs_path, sizeof(sdcard_abs_path));
 
-    if (sdcard_abs_path[path_length - 1] != '\\')
+    if (sdcard_abs_path[path_length - 1] != '\\') {
         sdcard_path = g_strdup_printf("%s\\", sdcard_abs_path);
-    else
+    } else {
         sdcard_path = g_strdup(sdcard_abs_path);
+    }
 #endif
     g_free((void*)sdcard_rel_path);
 
