@@ -94,17 +94,6 @@ void set_emulator_condition(int state)
     _emul_state.emulator_condition = state;
 }
 
-/* emulator multi-touch */
-void set_multi_touch_enable(int mode)
-{
-    _emul_state.multitouch_enable = mode;
-}
-
-int get_multi_touch_enable(void)
-{
-    return _emul_state.multitouch_enable;
-}
-
 void set_emuld_connection(bool connected)
 {
     _emul_state.emuld_connection = connected;

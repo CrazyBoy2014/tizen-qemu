@@ -112,10 +112,6 @@ bool get_emuld_connection(void);
 bool get_sdb_connection(void);
 int get_max_touch_point(void);
 
-/* multi-touch */
-void set_multi_touch_enable(int mode);
-int get_multi_touch_enable(void);
-
 // cleaned-up
 extern const char *launch_conf_file;
 extern const char *bin_path;

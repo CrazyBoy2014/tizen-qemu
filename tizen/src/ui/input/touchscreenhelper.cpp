@@ -5,7 +5,8 @@
  *
  * Contact:
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -55,37 +56,39 @@ MultiTouchTracker *TouchScreenHelper::getMtTracker()
     return mtTracker;
 }
 
-void TouchScreenHelper::mousePressed(QMouseEvent *event, QPoint guestPos)
+void TouchScreenHelper::touchPressed(QPoint hostPos, QPoint guestPos)
 {
     /* multi-touch processing */
-    const int mtMode = get_multi_touch_enable();
-    if (mtMode != MultiTouchTracker::MT_OFF) {
-        mtTracker->mtProcessing(mtMode, QPoint(event->x(), event->y()), guestPos);
+    if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
+        mtTracker->mtProcessing(hostPos, guestPos);
         return;
     }
 
+    /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
 }
 
-void TouchScreenHelper::mouseReleased(QMouseEvent *event, QPoint guestPos)
+void TouchScreenHelper::touchReleased(QPoint hostPos, QPoint guestPos)
 {
-    if (get_multi_touch_enable() != MultiTouchTracker::MT_OFF) {
-        mtTracker->releaseGrabTouchPoint();
+	/* multi-touch processing */
+    if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
+        mtTracker->releaseSelectedTouchPoint();
         return;
     }
 
+    /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 0);
 }
 
-void TouchScreenHelper::mouseMoved(QMouseEvent *event, QPoint guestPos)
+void TouchScreenHelper::touchMoved(QPoint hostPos, QPoint guestPos)
 {
     /* multi-touch processing */
-    const int mtMode = get_multi_touch_enable();
-    if (mtMode != MultiTouchTracker::MT_OFF) {
-        mtTracker->mtProcessing(mtMode, QPoint(event->x(), event->y()), guestPos);
+    if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
+        mtTracker->mtProcessing(hostPos, guestPos);
         return;
     }
 
+    /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
 }
 
@@ -95,6 +98,5 @@ TouchScreenHelper::~TouchScreenHelper()
 
     if (mtTracker != NULL) {
         delete mtTracker;
-        mtTracker = NULL;
     }
 }
