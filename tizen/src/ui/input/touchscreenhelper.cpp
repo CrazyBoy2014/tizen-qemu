@@ -44,6 +44,7 @@ TouchScreenHelper::TouchScreenHelper(void *parent)
     this->parent = parent;
     this->mtTracker =
         new MultiTouchTracker(this, get_max_touch_point());
+    this->lastPressedPos = QPoint(0, 0);
 }
 
 void *TouchScreenHelper::getParent()
@@ -66,11 +67,12 @@ void TouchScreenHelper::touchPressed(QPoint hostPos, QPoint guestPos)
 
     /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
+    lastPressedPos = guestPos;
 }
 
 void TouchScreenHelper::touchReleased(QPoint hostPos, QPoint guestPos)
 {
-	/* multi-touch processing */
+    /* multi-touch processing */
     if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
         mtTracker->releaseSelectedTouchPoint();
         return;
@@ -78,6 +80,21 @@ void TouchScreenHelper::touchReleased(QPoint hostPos, QPoint guestPos)
 
     /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 0);
+    lastPressedPos = QPoint(0, 0);
+}
+
+void TouchScreenHelper::touchReleased()
+{
+    /* single-touch processing */
+    if (lastPressedPos != QPoint(0, 0)) {
+        virtio_touchscreen_event(lastPressedPos.x(), lastPressedPos.y(), 0, 0);
+        lastPressedPos = QPoint(0, 0);
+    }
+
+    /* multi-touch processing */
+    if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
+        mtTracker->finishTracking();
+    }
 }
 
 void TouchScreenHelper::touchMoved(QPoint hostPos, QPoint guestPos)
@@ -90,6 +107,7 @@ void TouchScreenHelper::touchMoved(QPoint hostPos, QPoint guestPos)
 
     /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
+    lastPressedPos = guestPos;
 }
 
 TouchScreenHelper::~TouchScreenHelper()

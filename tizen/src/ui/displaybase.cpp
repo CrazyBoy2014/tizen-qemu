@@ -262,6 +262,20 @@ MouseHelper *DisplayBase::getMouseHelper()
     return mouseHelper;
 }
 
+void DisplayBase::clearInput()
+{
+    qDebug("clear input");
+
+    if (tsHelper != NULL) {
+        tsHelper->touchReleased();
+    }
+    if (mouseHelper != NULL) {
+        mouseHelper->mouseReleased();
+    }
+
+    isDragging = false;
+}
+
 /* called by overriding function */
 void DisplayBase::handleMousePress(QMouseEvent *event)
 {
@@ -284,6 +298,10 @@ void DisplayBase::handleMousePress(QMouseEvent *event)
         }
         if (mouseHelper != NULL) {
             mouseHelper->mousePressed();
+        }
+    } else {
+        if (isDragging == true) {
+            clearInput();
         }
     }
 }
@@ -400,6 +418,10 @@ void DisplayBase::handleMouseLeave(QEvent *event)
 
 void DisplayBase::turnOnMovingMode()
 {
+    if (isDragging == true) {
+        clearInput();
+    }
+
     movingMode = true;
 
     widget->setCursor(Qt::SizeAllCursor);

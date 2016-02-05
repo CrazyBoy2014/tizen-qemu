@@ -43,11 +43,13 @@ public:
 
     void touchPressed(QPoint hostPos, QPoint guestPos);
     void touchReleased(QPoint hostPos, QPoint guestPos);
+    void touchReleased();
     void touchMoved(QPoint hostPos, QPoint guestPos);
 
 private:
     void *parent;
     MultiTouchTracker *mtTracker;
+    QPoint lastPressedPos;
 };
 
 #endif // TOUCHSCREENHELPER_H

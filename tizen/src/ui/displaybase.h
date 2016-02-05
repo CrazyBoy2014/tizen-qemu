@@ -56,6 +56,7 @@ public:
     QPoint getGuestPos(QPoint hostPos);
     TouchScreenHelper *getTouchScreenHelper();
     MouseHelper *getMouseHelper();
+    void clearInput();
 
     bool isOffGuideReady();
     void showOffGuideImg();
