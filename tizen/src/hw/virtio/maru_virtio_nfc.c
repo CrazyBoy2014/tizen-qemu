@@ -44,16 +44,15 @@ enum {
 
 
 #ifndef min
-#define min(a,b) ((a)<(b)?(a):(b))
+#define min(a, b) ((a) < (b) ? (a) : (b))
 #endif
 
-VirtIONFC* vio_nfc;
+VirtIONFC *vio_nfc;
 
-typedef struct MsgInfo
-{
+typedef struct MsgInfo {
     nfc_msg_info info;
     QTAILQ_ENTRY(MsgInfo) next;
-}MsgInfo;
+} MsgInfo;
 
 static QTAILQ_HEAD(MsgInfoRecvHead , MsgInfo) nfc_recv_msg_queue =
 QTAILQ_HEAD_INITIALIZER(nfc_recv_msg_queue);
@@ -64,10 +63,10 @@ typedef struct NFCBuf {
 } NFCBuf;
 
 
-static char nfc_data [NFC_MAX_BUF_SIZE] = {'0',};
+static char nfc_data[NFC_MAX_BUF_SIZE] = {'0',};
 static QemuMutex recv_buf_mutex;
 
-static void send_nfc_data_to_ecs(const char* data)
+static void send_nfc_data_to_ecs(const char *data)
 {
     type_length length = 0;
     type_group group = 15;
@@ -75,9 +74,10 @@ static void send_nfc_data_to_ecs(const char* data)
     int buf_len = strlen(data);
     int message_len =  buf_len + 14;
 
-    char* ecs_message = (char*) malloc(message_len + 1);
-    if (!ecs_message)
+    char *ecs_message = (char *) malloc(message_len + 1);
+    if (!ecs_message) {
         return;
+    }
 
     memset(ecs_message, 0, message_len + 1);
 
@@ -90,12 +90,14 @@ static void send_nfc_data_to_ecs(const char* data)
     memcpy(ecs_message + 13, &action, sizeof(unsigned char));
     memcpy(ecs_message + 14, data, buf_len);
 
-    TRACE("ntf_to_injector- len: %d, group: %d, action: %d, data: %s\n", length, group, action, data);
+    TRACE("ntf_to_injector- len: %d, group: %d, action: %d, data: %s\n",
+          length, group, action, data);
 
     send_device_ntf(ecs_message, message_len);
 
-    if (ecs_message)
+    if (ecs_message) {
         free(ecs_message);
+    }
 }
 
 void get_nfc_data(void)
@@ -103,9 +105,10 @@ void get_nfc_data(void)
     send_nfc_data_to_ecs(nfc_data);
 }
 
-bool send_to_nfc(unsigned char id, unsigned char type, const char* data, const uint32_t len)
+bool send_to_nfc(unsigned char id, unsigned char type, const char *data,
+                 const uint32_t len)
 {
-    if(vio_nfc == NULL) {
+    if (vio_nfc == NULL) {
         ERR("NFC is not initialized\n");
         return false;
     }
@@ -115,12 +118,12 @@ bool send_to_nfc(unsigned char id, unsigned char type, const char* data, const u
         return false;
     }
 
-    MsgInfo* _msg = (MsgInfo*) malloc(sizeof(MsgInfo));
+    MsgInfo *_msg = (MsgInfo *) malloc(sizeof(MsgInfo));
     if (!_msg) {
         return false;
     }
 
-    if(len > NFC_MAX_BUF_SIZE) {
+    if (len > NFC_MAX_BUF_SIZE) {
         ERR("the length of data is longer than max buffer size");
         free(_msg);
         return false;
@@ -161,34 +164,35 @@ static void flush_nfc_recv_queue(void)
 
     qemu_mutex_lock(&recv_buf_mutex);
 
-    while (!QTAILQ_EMPTY(&nfc_recv_msg_queue))
-    {
-        MsgInfo* msginfo = QTAILQ_FIRST(&nfc_recv_msg_queue);
+    while (!QTAILQ_EMPTY(&nfc_recv_msg_queue)) {
+        MsgInfo *msginfo = QTAILQ_FIRST(&nfc_recv_msg_queue);
         if (!msginfo) {
             break;
         }
 
         VirtQueueElement elem;
         index = virtqueue_pop(vio_nfc->rvq, &elem);
-        if (index == 0)
-        {
-            //ERR("unexpected empty queue");
+        if (index == 0) {
+            /* ERR("unexpected empty queue"); */
             break;
         }
 
-        INFO(">> virtqueue_pop. index: %d, out_num : %d, in_num : %d\n", index, elem.out_num, elem.in_num);
+        INFO(">> virtqueue_pop. index: %d, out_num : %d, in_num : %d\n",
+             index, elem.out_num, elem.in_num);
 
-        memcpy(elem.in_sg[0].iov_base, &msginfo->info, sizeof(struct nfc_msg_info));
+        memcpy(elem.in_sg[0].iov_base, &msginfo->info,
+               sizeof(struct nfc_msg_info));
 
-        INFO(">> send to guest use = %d, msg = %s, iov_len = %d \n",
+        INFO(">> send to guest use = %d, msg = %s, iov_len = %d\n",
                 msginfo->info.use, msginfo->info.buf, elem.in_sg[0].iov_len);
 
         virtqueue_push(vio_nfc->rvq, &elem, sizeof(nfc_msg_info));
         virtio_notify(&vio_nfc->vdev, vio_nfc->rvq);
 
         QTAILQ_REMOVE(&nfc_recv_msg_queue, msginfo, next);
-        if (msginfo)
+        if (msginfo) {
             free(msginfo);
+        }
     }
 
     qemu_mutex_unlock(&recv_buf_mutex);
@@ -216,14 +220,15 @@ static void virtio_nfc_send(VirtIODevice *vdev, VirtQueue *vq)
 
     while ((index = virtqueue_pop(vq, &elem))) {
 
-        INFO("<< virtqueue pop. index: %d, out_num : %d, in_num : %d\n", index,  elem.out_num, elem.in_num);
+        INFO("<< virtqueue pop. index: %d, out_num : %d, in_num : %d\n",
+             index,  elem.out_num, elem.in_num);
 
         INFO("<< iov_len = %d\n", elem.out_sg[0].iov_len);
 
         memset(&_msg, 0x00, sizeof(_msg));
         memcpy(&_msg, elem.out_sg[0].iov_base, elem.out_sg[0].iov_len);
 
-        INFO("<< recv from guest len = %d, msg = %s \n", _msg.use, _msg.buf);
+        INFO("<< recv from guest len = %d, msg = %s\n", _msg.use, _msg.buf);
         send_nfc_ntf(&_msg);
 
     }
@@ -244,7 +249,7 @@ static void maru_nfc_bh(void *opaque)
     flush_nfc_recv_queue();
 }
 
-static void virtio_nfc_realize(DeviceState* dev, Error **errp)
+static void virtio_nfc_realize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
     vio_nfc = VIRTIO_MARU_NFC(vdev);
@@ -265,7 +270,7 @@ static void virtio_nfc_realize(DeviceState* dev, Error **errp)
     qemu_mutex_init(&recv_buf_mutex);
 }
 
-static void virtio_nfc_unrealize(DeviceState* dev, Error **errp)
+static void virtio_nfc_unrealize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
 

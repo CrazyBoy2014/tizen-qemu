@@ -4,6 +4,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  Chulho Song     <ch81.song@samsung.com>
  *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
@@ -51,14 +52,13 @@ MULTI_DEBUG_CHANNEL(qemu, ecs);
 
 static int parse_val(const char *buff, unsigned char data, char *parsbuf)
 {
-    int count=0;
+    int count = 0;
 
-    while(1)
-    {
-        if(count > MAX_VAL_LENGTH)
+    while (1) {
+        if (count > MAX_VAL_LENGTH) {
             return -1;
-        if(buff[count] == data)
-        {
+        }
+        if (buff[count] == data) {
             count++;
             strncpy(parsbuf, buff, count);
             return count;
@@ -69,7 +69,7 @@ static int parse_val(const char *buff, unsigned char data, char *parsbuf)
     return 0;
 }
 
-static int get_parse_val (const char* buf, char* tmp)
+static int get_parse_val(const char *buf, char *tmp)
 {
     int index = 0;
 
@@ -85,16 +85,18 @@ int accel_min_max(double value)
 {
     int result = (int)value;
 
-    if (result > ACCEL_MAX)
+    if (result > ACCEL_MAX) {
         result = ACCEL_MAX;
+    }
 
-    if (result < -ACCEL_MAX)
+    if (result < -ACCEL_MAX) {
         result = -ACCEL_MAX;
+    }
 
     return result;
 }
 
-static int _accel_min_max(char* tmp)
+static int _accel_min_max(char *tmp)
 {
     return accel_min_max(atof(tmp));
 }
@@ -111,7 +113,8 @@ void req_set_sensor_accel(int x, int y, int z)
 #endif
 
 #if defined(CONFIG_QT)
-static int convert_abs_angle(int angle) {
+static int convert_abs_angle(int angle)
+{
     if (angle < SENSOR_ANGLE_MIN) {
         return convert_abs_angle(angle + SENSOR_ANGLE_MAX);
     } else if (angle > SENSOR_ANGLE_MAX) {
@@ -149,7 +152,7 @@ void req_set_sensor_accel_angle(int angle)
     int degree;
     int accel_x = 0;
     int accel_y = 0;
-    char accel [TEMP_BUF_SIZE];
+    char accel[TEMP_BUF_SIZE];
 
     if (angle < SENSOR_ANGLE_MAX * -3 || angle > SENSOR_ANGLE_MAX * 3) {
         LOG_SEVERE("wrong input degree : %d.\n", angle);
@@ -174,23 +177,23 @@ void req_set_sensor_accel_angle(int angle)
 }
 #endif
 
-static void _req_set_sensor_accel(int len, const char* data)
+static void _req_set_sensor_accel(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
     int x, y, z;
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // x
+    /* x */
     len += get_parse_val(data + len, tmp);
     x = _accel_min_max(tmp);
 
-    // y
+    /* y */
     len += get_parse_val(data + len, tmp);
     y = _accel_min_max(tmp);
 
-    // z
+    /* z */
     len += get_parse_val(data + len, tmp);
     z = _accel_min_max(tmp);
 
@@ -201,52 +204,52 @@ static void _req_set_sensor_accel(int len, const char* data)
     set_sensor_accel(tmp, strlen(tmp));
 }
 
-static void _req_set_sensor_proxi(int len, const char* data)
+static void _req_set_sensor_proxi(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // vo
+    /* vo */
     len += get_parse_val(data + len, tmp);
 
     set_sensor_proxi(tmp, strlen(tmp));
 }
 
-static void _req_set_sensor_light(int len, const char* data)
+static void _req_set_sensor_light(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
     int x;
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // x
+    /* x */
     len += get_parse_val(data + len, tmp);
     x = atoi(tmp);
 
     if (x == 2) {
-        // y
+        /* y */
         len += get_parse_val(data + len, tmp);
 
         set_sensor_light(tmp, strlen(tmp));
     }
 }
 
-static void _req_set_sensor_pressure(int len, const char* data)
+static void _req_set_sensor_pressure(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
     int pressure, temperature;
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // pressure
+    /* pressure */
     len += get_parse_val(data + len, tmp);
     pressure = atoi(tmp);
 
-    // temperature
+    /* temperature */
     len += get_parse_val(data + len, tmp);
     temperature = atoi(tmp);
 
@@ -257,39 +260,39 @@ static void _req_set_sensor_pressure(int len, const char* data)
     set_sensor_pressure(tmp, strlen(tmp));
 }
 
-static void _req_set_sensor_uv(int len, const char* data)
+static void _req_set_sensor_uv(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // value
+    /* value */
     len += get_parse_val(data + len, tmp);
 
     set_sensor_uv(tmp, strlen(tmp));
 }
 
-static void _req_set_sensor_hrm(int len, const char* data)
+static void _req_set_sensor_hrm(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
     int hrm = 0, rri = 0, index = 0;
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // get index
+    /* get index */
     len += get_parse_val(data + len, tmp);
     index = atoi(tmp);
 
     if (index == 1 || index == 0) {
-        // heart rate
+        /* heart rate */
         len += get_parse_val(data + len, tmp);
         hrm = atoi(tmp);
     }
 
     if (index == 2 || index == 0) {
-        // RRI
+        /* RRI */
         len += get_parse_val(data + len, tmp);
         rri = atoi(tmp);
     }
@@ -310,23 +313,23 @@ static void _req_set_sensor_hrm(int len, const char* data)
     }
 }
 
-static void _req_set_sensor_gyro(int len, const char* data)
+static void _req_set_sensor_gyro(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
     int x, y, z;
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // x
+    /* x */
     len += get_parse_val(data + len, tmp);
     x = (int)atoi(tmp);
 
-    // y
+    /* y */
     len += get_parse_val(data + len, tmp);
     y = (int)atoi(tmp);
 
-    // z
+    /* z */
     len += get_parse_val(data + len, tmp);
     z = (int)atoi(tmp);
 
@@ -337,23 +340,23 @@ static void _req_set_sensor_gyro(int len, const char* data)
     set_sensor_gyro(tmp, strlen(tmp));
 }
 
-static void _req_set_sensor_geo(int len, const char* data)
+static void _req_set_sensor_geo(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
     int x, y, z, accuracy, t_north, t_east, t_vertical;
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // x
+    /* x */
     len += get_parse_val(data + len, tmp);
     x = atoi(tmp);
 
-    // y
+    /* y */
     len += get_parse_val(data + len, tmp);
     y = atoi(tmp);
 
-    // z
+    /* z */
     len += get_parse_val(data + len, tmp);
     z = atoi(tmp);
 
@@ -366,15 +369,15 @@ static void _req_set_sensor_geo(int len, const char* data)
 
     set_sensor_tilt(tmp, strlen(tmp));
 
-    // tesla_north
+    /* tesla_north */
     len += get_parse_val(data + len, tmp);
     t_north = atoi(tmp);
 
-    // tesla_east
+    /* tesla_east */
     len += get_parse_val(data + len, tmp);
     t_east = atoi(tmp);
 
-    // tesla_vertical
+    /* tesla_vertical */
     len += get_parse_val(data + len, tmp);
     t_vertical = atoi(tmp);
 
@@ -385,23 +388,23 @@ static void _req_set_sensor_geo(int len, const char* data)
     set_sensor_mag(tmp, strlen(tmp));
 }
 
-static void _req_set_sensor_tilt(int len, const char* data)
+static void _req_set_sensor_tilt(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
     int x, y, z, accuracy = 3;
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // x
+    /* x */
     len += get_parse_val(data + len, tmp);
     x = atoi(tmp);
 
-    // y
+    /* y */
     len += get_parse_val(data + len, tmp);
     y = atoi(tmp);
 
-    // z
+    /* z */
     len += get_parse_val(data + len, tmp);
     z = atoi(tmp);
 
@@ -412,23 +415,23 @@ static void _req_set_sensor_tilt(int len, const char* data)
     set_sensor_tilt(tmp, strlen(tmp));
 }
 
-static void _req_set_sensor_mag(int len, const char* data)
+static void _req_set_sensor_mag(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
     int x, y, z;
 
-    // get sensor level
+    /* get sensor level */
     len += get_parse_val(data + len, tmp);
 
-    // x
+    /* x */
     len += get_parse_val(data + len, tmp);
     x = atoi(tmp);
 
-    // y
+    /* y */
     len += get_parse_val(data + len, tmp);
     y = atoi(tmp);
 
-    // z
+    /* z */
     len += get_parse_val(data + len, tmp);
     z = atoi(tmp);
 
@@ -439,18 +442,19 @@ static void _req_set_sensor_mag(int len, const char* data)
     set_sensor_mag(tmp, strlen(tmp));
 }
 
-static void set_battery_data(int len, const char* data) {
+static void set_battery_data(int len, const char *data)
+{
     char tmp[TEMP_BUF_SIZE];
     int id = 0, status = 0, level = 0;
 
-    // remove item size
+    /* remove item size */
     len += get_parse_val(data + len, tmp);
 
-    // id
+    /* id */
     len += get_parse_val(data + len, tmp);
     id = atoi(tmp);
 
-    // status
+    /* status */
     len += get_parse_val(data + len, tmp);
     status = atoi(tmp);
 
@@ -472,47 +476,47 @@ static void set_battery_data(int len, const char* data) {
     }
 }
 
-void ecs_sensor_set_injector_data(const char* data)
+void ecs_sensor_set_injector_data(const char *data)
 {
     char tmpbuf[TEMP_BUF_SIZE];
     int len = get_parse_val(data, tmpbuf);
 
-    switch(atoi(tmpbuf)) {
-        case level_accel:
-            _req_set_sensor_accel(len, data);
-            break;
-        case level_proxi:
-            _req_set_sensor_proxi(len, data);
-            break;
-        case level_light:
-            _req_set_sensor_light(len, data);
-            break;
-        case level_gyro:
-            _req_set_sensor_gyro(len, data);
-            break;
-        case level_geo:
-            _req_set_sensor_geo(len, data);
-            break;
-        case level_battery:
-            set_battery_data(len, data);
-            break;
-        case level_tilt:
-            _req_set_sensor_tilt(len, data);
-            break;
-        case level_magnetic:
-            _req_set_sensor_mag(len, data);
-            break;
-        case level_pressure:
-            _req_set_sensor_pressure(len, data);
-            break;
-        case level_uv:
-            _req_set_sensor_uv(len, data);
-            break;
-        case level_hrm:
-            _req_set_sensor_hrm(len, data);
-            break;
-        default:
-            break;
+    switch (atoi(tmpbuf)) {
+    case level_accel:
+        _req_set_sensor_accel(len, data);
+        break;
+    case level_proxi:
+        _req_set_sensor_proxi(len, data);
+        break;
+    case level_light:
+        _req_set_sensor_light(len, data);
+        break;
+    case level_gyro:
+        _req_set_sensor_gyro(len, data);
+        break;
+    case level_geo:
+        _req_set_sensor_geo(len, data);
+        break;
+    case level_battery:
+        set_battery_data(len, data);
+        break;
+    case level_tilt:
+        _req_set_sensor_tilt(len, data);
+        break;
+    case level_magnetic:
+        _req_set_sensor_mag(len, data);
+        break;
+    case level_pressure:
+        _req_set_sensor_pressure(len, data);
+        break;
+    case level_uv:
+        _req_set_sensor_uv(len, data);
+        break;
+    case level_hrm:
+        _req_set_sensor_hrm(len, data);
+        break;
+    default:
+        break;
     }
 }
 

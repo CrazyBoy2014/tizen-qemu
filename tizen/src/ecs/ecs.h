@@ -4,6 +4,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  Chulho Song     <ch81.song@samsung.com>
  *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
@@ -64,14 +65,13 @@ typedef struct nfc_msg_info {
     unsigned char client_type;
     uint32_t use;
     unsigned char buf[NFC_MAX_BUF_SIZE];
-
-}nfc_msg_info;
+} nfc_msg_info;
 
 int start_ecs(void);
 bool is_ecs_running(void);
 
-bool send_msg_to_guest(const char* cmd, int group, int action,
-                       char* data, int data_len);
+bool send_msg_to_guest(const char *cmd, int group, int action,
+                       char *data, int data_len);
 
 /* System request */
 enum ecs_system_action {
@@ -81,11 +81,11 @@ enum ecs_system_action {
 
 void send_shutdown_request(int action);
 
-void make_send_device_ntf (char* cmd, int group, int action, char* data);
+void make_send_device_ntf(char *cmd, int group, int action, char *data);
 
-bool send_injector_ntf(const char* data, const int len);
-bool send_monitor_ntf(const char* data, const int len);
-bool send_device_ntf(const char* data, const int len);
+bool send_injector_ntf(const char *data, const int len);
+bool send_monitor_ntf(const char *data, const int len);
+bool send_device_ntf(const char *data, const int len);
 bool send_nfc_ntf(struct nfc_msg_info *msg);
 
 /* Suspend-resume */

@@ -18,8 +18,7 @@ extern "C" {
 
 #define __MAX_BUF_SIZE  1024
 
-enum
-{
+enum {
     route_qemu = 0,
     route_control_server = 1,
     route_monitor = 2,
@@ -37,11 +36,11 @@ typedef struct msg_info {
     uint16_t index;
 
     CSCliSN cclisn;
-}msg_info;
+} msg_info;
 
 /* device protocol */
 
-typedef struct VirtIOEVDI{
+typedef struct VirtIOEVDI {
     VirtIODevice    vdev;
     VirtQueue       *rvq;
     VirtQueue       *svq;
@@ -56,10 +55,10 @@ extern VirtIOEVDI *vio_evdi;
 #define VIRTIO_MARU_EVDI(obj) \
         OBJECT_CHECK(VirtIOEVDI, (obj), TYPE_VIRTIO_MARU_EVDI)
 
-//VirtIODevice *virtio_evdi_init(DeviceState *dev);
+/* VirtIODevice *virtio_evdi_init(DeviceState *dev); */
 
-//void virtio_evdi_exit(VirtIODevice *vdev);
-bool send_to_evdi(const uint32_t route, char* data, const uint32_t len);
+/* void virtio_evdi_exit(VirtIODevice *vdev); */
+bool send_to_evdi(const uint32_t route, char *data, const uint32_t len);
 
 #ifdef __cplusplus
 }

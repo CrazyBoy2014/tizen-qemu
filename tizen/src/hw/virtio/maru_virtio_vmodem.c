@@ -39,17 +39,16 @@ DECLARE_DEBUG_CHANNEL(vmodem);
 #define VMODEM_DEVICE_NAME "virtio-vmodem"
 
 #ifndef min
-#define min(a,b) ((a)<(b)?(a):(b))
+#define min(a, b) ((a) < (b) ? (a) : (b))
 #endif
 
 VirtIOVModem *vio_vmodem;
-static bool boolVmodemInitialized = false;
+static bool boolVmodemInitialized;
 
-typedef struct MsgInfo
-{
+typedef struct MsgInfo {
     msg_info info;
     QTAILQ_ENTRY(MsgInfo) next;
-}MsgInfo;
+} MsgInfo;
 
 static QTAILQ_HEAD(MsgInfoRecvHead , MsgInfo) vmodem_recv_msg_queue =
     QTAILQ_HEAD_INITIALIZER(vmodem_recv_msg_queue);
@@ -67,7 +66,7 @@ bool send_to_vmodem(const uint32_t route, char *data, const uint32_t len)
     }
 
     while (left > 0) {
-        MsgInfo *_msg = (MsgInfo*) malloc(sizeof(MsgInfo));
+        MsgInfo *_msg = (MsgInfo *) malloc(sizeof(MsgInfo));
         if (!_msg) {
             LOG_SEVERE("malloc failed on %s\n", __func__);
             return false;
@@ -88,7 +87,7 @@ bool send_to_vmodem(const uint32_t route, char *data, const uint32_t len)
         qemu_mutex_unlock(&vio_vmodem->mutex);
 
         left -= size;
-        count ++;
+        count++;
     }
 
     qemu_bh_schedule(vio_vmodem->bh);
@@ -112,11 +111,11 @@ static void flush_vmodem_recv_queue(void)
 
     qemu_mutex_lock(&vio_vmodem->mutex);
 
-    while (!QTAILQ_EMPTY(&vmodem_recv_msg_queue))
-    {
+    while (!QTAILQ_EMPTY(&vmodem_recv_msg_queue)) {
         MsgInfo *msginfo = QTAILQ_FIRST(&vmodem_recv_msg_queue);
-        if (!msginfo)
+        if (!msginfo) {
             break;
+        }
 
         VirtQueueElement elem;
         index = virtqueue_pop(vio_vmodem->rvq, &elem);
@@ -131,8 +130,9 @@ static void flush_vmodem_recv_queue(void)
         virtio_notify(&vio_vmodem->vdev, vio_vmodem->rvq);
 
         QTAILQ_REMOVE(&vmodem_recv_msg_queue, msginfo, next);
-        if (msginfo)
+        if (msginfo) {
             free(msginfo);
+        }
     }
     qemu_mutex_unlock(&vio_vmodem->mutex);
 }
@@ -191,7 +191,7 @@ static void virtio_vmodem_realize(DeviceState *dev, Error **errp)
         return;
     }
 
-    virtio_init(vdev, TYPE_VIRTIO_MARU_VMODEM, VIRTIO_ID_MARU_VMODEM, 0); //VMODEM_DEVICE_NAME
+    virtio_init(vdev, TYPE_VIRTIO_MARU_VMODEM, VIRTIO_ID_MARU_VMODEM, 0); /* VMODEM_DEVICE_NAME */
     qemu_mutex_init(&vio_vmodem->mutex);
 
     vio_vmodem->rvq = virtio_add_queue(&vio_vmodem->vdev, 256, virtio_vmodem_recv);

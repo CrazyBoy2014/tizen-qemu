@@ -4,6 +4,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  Chulho Song     <ch81.song@samsung.com>
  *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
@@ -56,7 +57,7 @@ MULTI_DEBUG_CHANNEL(qemu, ecs);
 #define DEBUG
 
 #ifndef min
-#define min(a,b) ((a)<(b)?(a):(b))
+#define min(a, b) ((a) < (b) ? (a) : (b))
 #endif
 
 static QTAILQ_HEAD(ECS_ClientHead, ECS_Client)
@@ -64,7 +65,7 @@ clients = QTAILQ_HEAD_INITIALIZER(clients);
 
 static ECS_State *current_ecs;
 
-static void* keepalive_buf;
+static void *keepalive_buf;
 static int payloadsize;
 
 static int g_client_id = 1;
@@ -86,8 +87,9 @@ int ecs_get_suspend_state(void)
     return suspend_state;
 }
 
-int ecs_write(int fd, const uint8_t *buf, int len) {
-    LOG_TRACE("write buflen : %d, buf : %s\n", len, (char*)buf);
+int ecs_write(int fd, const uint8_t *buf, int len)
+{
+    LOG_TRACE("write buflen : %d, buf : %s\n", len, (char *)buf);
     if (fd < 0) {
         return -1;
     }
@@ -95,9 +97,11 @@ int ecs_write(int fd, const uint8_t *buf, int len) {
     return send_all(fd, buf, len);
 }
 
-void ecs_client_close(ECS_Client* clii) {
-    if (clii == NULL)
+void ecs_client_close(ECS_Client *clii)
+{
+    if (clii == NULL) {
         return;
+    }
 
     qemu_mutex_lock(&mutex_clilist);
 
@@ -118,11 +122,12 @@ void ecs_client_close(ECS_Client* clii) {
     qemu_mutex_unlock(&mutex_clilist);
 }
 
-bool send_to_all_client(const char* data, const int len) {
+bool send_to_all_client(const char *data, const int len)
+{
     LOG_TRACE("data len: %d, data: %s\n", len, data);
     qemu_mutex_lock(&mutex_clilist);
 
-    ECS_Client *clii,*next;
+    ECS_Client *clii, *next;
 
     QTAILQ_FOREACH_SAFE(clii, &clients, next, next)
     {
@@ -133,43 +138,49 @@ bool send_to_all_client(const char* data, const int len) {
     return true;
 }
 
-void send_to_single_client(ECS_Client *clii, const char* data, const int len)
+void send_to_single_client(ECS_Client *clii, const char *data, const int len)
 {
     qemu_mutex_lock(&mutex_clilist);
     send_to_client(clii->client_fd, data, len);
     qemu_mutex_unlock(&mutex_clilist);
 }
 
-void send_to_client(int fd, const char* data, const int len)
+void send_to_client(int fd, const char *data, const int len)
 {
-    ecs_write(fd, (const uint8_t*) data, len);
+    ecs_write(fd, (const uint8_t *) data, len);
 }
 
-void read_val_short(const char* data, unsigned short* ret_val) {
+void read_val_short(const char *data, unsigned short *ret_val)
+{
     memcpy(ret_val, data, sizeof(unsigned short));
 }
 
-void read_val_char(const char* data, unsigned char* ret_val) {
+void read_val_char(const char *data, unsigned char *ret_val)
+{
     memcpy(ret_val, data, sizeof(unsigned char));
 }
 
-void read_val_str(const char* data, char* ret_val, int len) {
+void read_val_str(const char *data, char *ret_val, int len)
+{
     memcpy(ret_val, data, len);
 }
 
-bool ntf_to_control(const char* data, const int len) {
+bool ntf_to_control(const char *data, const int len)
+{
     return true;
 }
 
-bool ntf_to_monitor(const char* data, const int len) {
+bool ntf_to_monitor(const char *data, const int len)
+{
     return true;
 }
 
-void print_binary(const char* data, const int len) {
+void print_binary(const char *data, const int len)
+{
     int i;
     printf("[DATA: ");
-    for(i = 0; i < len; i++) {
-        if(i == len - 1) {
+    for (i = 0; i < len; i++) {
+        if (i == len - 1) {
             printf("%02x]\n", data[i]);
         } else {
             printf("%02x,", data[i]);
@@ -177,14 +188,16 @@ void print_binary(const char* data, const int len) {
     }
 }
 
-void ecs_make_header(QDict* obj, type_length length, type_group group,
-        type_action action) {
-    qdict_put(obj, "length", qint_from_int((int64_t )length));
-    qdict_put(obj, "group", qint_from_int((int64_t )group));
-    qdict_put(obj, "action", qint_from_int((int64_t )action));
+void ecs_make_header(QDict *obj, type_length length, type_group group,
+        type_action action)
+{
+    qdict_put(obj, "length", qint_from_int((int64_t)length));
+    qdict_put(obj, "group", qint_from_int((int64_t)group));
+    qdict_put(obj, "action", qint_from_int((int64_t)action));
 }
 
-static Monitor *monitor_create(void) {
+static Monitor *monitor_create(void)
+{
     Monitor *mon;
 
     mon = g_malloc0(sizeof(*mon));
@@ -196,12 +209,14 @@ static Monitor *monitor_create(void) {
     return mon;
 }
 
-static void ecs_close(ECS_State *cs) {
+static void ecs_close(ECS_State *cs)
+{
     ECS_Client *clii, *next;
     LOG_INFO("### Good bye! ECS ###\n");
 
-    if (cs == NULL)
+    if (cs == NULL) {
         return;
+    }
 
     if (0 <= cs->listen_fd) {
         LOG_INFO("close listen_fd: %d\n", cs->listen_fd);
@@ -209,14 +224,11 @@ static void ecs_close(ECS_State *cs) {
         cs->listen_fd = -1;
     }
 
-    if (cs->mon != NULL) {
-        g_free(cs->mon);
-        cs->mon = NULL;
-    }
+    g_free(cs->mon);
+    cs->mon = NULL;
 
-    if (keepalive_buf) {
-        g_free(keepalive_buf);
-    }
+    g_free(keepalive_buf);
+    keepalive_buf = NULL;
 
     if (cs->alive_timer != NULL) {
         timer_del(cs->alive_timer);
@@ -238,7 +250,8 @@ static void ecs_close(ECS_State *cs) {
 }
 
 #ifndef _WIN32
-static ssize_t ecs_recv(int fd, char *buf, size_t len) {
+static ssize_t ecs_recv(int fd, char *buf, size_t len)
+{
     struct msghdr msg = { NULL, };
     struct iovec iov[1];
     union {
@@ -268,47 +281,50 @@ static ssize_t ecs_recv(int fd, char *buf, size_t len)
 }
 #endif
 
-
-static void reset_sbuf(sbuf* sbuf)
+static void reset_sbuf(sbuf *sbuf)
 {
     memset(sbuf->_buf, 0, 4096);
     sbuf->_use = 0;
     sbuf->_netlen = 0;
 }
 
-static bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
+static bool handle_protobuf_msg(ECS_Client *cli, char *data, int len)
 {
-    ECS__Master* master = ecs__master__unpack(NULL, (size_t)len, (const uint8_t*)data);
-    if (!master)
+    ECS__Master *master = ecs__master__unpack(NULL, (size_t)len, (const uint8_t *)data);
+    if (!master) {
         return false;
+    }
 
     if (master->type == ECS__MASTER__TYPE__INJECTOR_REQ) {
-        ECS__InjectorReq* msg = master->injector_req;
-        if (!msg)
+        ECS__InjectorReq *msg = master->injector_req;
+        if (!msg) {
             goto fail;
+        }
         msgproc_injector_req(cli, msg);
     } else if (master->type == ECS__MASTER__TYPE__MONITOR_REQ) {
-        ECS__MonitorReq* msg = master->monitor_req;
-        if (!msg)
+        ECS__MonitorReq *msg = master->monitor_req;
+        if (!msg) {
             goto fail;
+        }
         msgproc_monitor_req(cli, msg);
     } else if (master->type == ECS__MASTER__TYPE__DEVICE_REQ) {
         cli->client_type = TYPE_ECP;
-        ECS__DeviceReq* msg = master->device_req;
-        if (!msg)
+        ECS__DeviceReq *msg = master->device_req;
+        if (!msg) {
             goto fail;
+        }
         msgproc_device_req(cli, msg);
     } else if (master->type == ECS__MASTER__TYPE__NFC_REQ) {
-        ECS__NfcReq* msg = master->nfc_req;
-        if (!msg)
+        ECS__NfcReq *msg = master->nfc_req;
+        if (!msg) {
             goto fail;
-
+        }
         qemu_mutex_lock(&mutex_clilist);
-        if(cli->client_type == TYPE_NONE) {
+        if (cli->client_type == TYPE_NONE) {
             if (!strncmp(msg->category, MSG_TYPE_NFC, 3)) {
                 QTAILQ_REMOVE(&clients, cli, next);
                 cli->client_type = TYPE_ECP;
-                if(g_client_id > 255) {
+                if (g_client_id > 255) {
                     g_client_id = 1;
                 }
                 cli->client_id = g_client_id++;
@@ -317,7 +333,7 @@ static bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
             } else if (!strncmp(msg->category, MSG_TYPE_SIMUL_NFC, 9)) {
                 QTAILQ_REMOVE(&clients, cli, next);
                 cli->client_type = TYPE_SIMUL_NFC;
-                if(g_client_id > 255) {
+                if (g_client_id > 255) {
                     g_client_id = 1;
                 }
                 cli->client_id = g_client_id++;
@@ -332,14 +348,16 @@ static bool handle_protobuf_msg(ECS_Client* cli, char* data, int len)
 
         msgproc_nfc_req(cli, msg);
     } else if (master->type == ECS__MASTER__TYPE__KEEPALIVE_ANS) {
-        ECS__KeepAliveAns* msg = master->keepalive_ans;
-        if (!msg)
+        ECS__KeepAliveAns *msg = master->keepalive_ans;
+        if (!msg) {
             goto fail;
+        }
         msgproc_keepalive_ans(cli, msg);
     } else if (master->type == ECS__MASTER__TYPE__EVENTCAST_REQ) {
-        ECS__EventCastReq* msg = master->eventcast_req;
-        if (!msg)
+        ECS__EventCastReq *msg = master->eventcast_req;
+        if (!msg) {
             goto fail;
+        }
         msgproc_eventcast_req(cli, msg);
     } else {
         goto fail;
@@ -353,26 +371,24 @@ fail:
     return false;
 }
 
-static void ecs_read(ECS_Client *cli) {
+static void ecs_read(ECS_Client *cli)
+{
 
     int read = 0;
     int to_read_bytes = 0;
 
-    if (cli == NULL)
-    {
+    if (cli == NULL) {
         LOG_SEVERE("client is null.\n");
         return;
     }
 #ifndef __WIN32
-    if (ioctl(cli->client_fd, FIONREAD, &to_read_bytes) < 0)
-    {
+    if (ioctl(cli->client_fd, FIONREAD, &to_read_bytes) < 0) {
         LOG_SEVERE("ioctl failed\n");
         return;
     }
 #else
     unsigned long to_read_bytes_long = 0;
-    if (ioctlsocket(cli->client_fd, FIONREAD, &to_read_bytes_long) < 0)
-    {
+    if (ioctlsocket(cli->client_fd, FIONREAD, &to_read_bytes_long) < 0) {
         LOG_SEVERE("ioctl failed\n");
          return;
     }
@@ -384,19 +400,15 @@ static void ecs_read(ECS_Client *cli) {
         goto fail;
     }
 
-    if (cli->sbuf._netlen == 0)
-    {
-        if (to_read_bytes < 4)
-        {
-            //LOG("insufficient data size to read\n");
+    if (cli->sbuf._netlen == 0) {
+        if (to_read_bytes < 4) {
             return;
         }
 
         long payloadsize = 0;
-        read = ecs_recv(cli->client_fd, (char*) &payloadsize, 4);
+        read = ecs_recv(cli->client_fd, (char *) &payloadsize, 4);
 
-        if (read < 4)
-        {
+        if (read < 4) {
             LOG_SEVERE("insufficient header size\n");
             goto fail;
         }
@@ -410,23 +422,21 @@ static void ecs_read(ECS_Client *cli) {
         to_read_bytes -= 4;
     }
 
-    if (to_read_bytes == 0)
+    if (to_read_bytes == 0) {
         return;
-
+    }
 
     to_read_bytes = min(to_read_bytes, cli->sbuf._netlen - cli->sbuf._use);
 
-    read = ecs_recv(cli->client_fd, (char*)(cli->sbuf._buf + cli->sbuf._use), to_read_bytes);
-    if (read == 0)
+    read = ecs_recv(cli->client_fd, (char *)(cli->sbuf._buf + cli->sbuf._use), to_read_bytes);
+    if (read == 0) {
         goto fail;
-
+    }
 
     cli->sbuf._use += read;
 
-
-    if (cli->sbuf._netlen == cli->sbuf._use)
-    {
-        handle_protobuf_msg(cli, (char*)cli->sbuf._buf, cli->sbuf._use);
+    if (cli->sbuf._netlen == cli->sbuf._use) {
+        handle_protobuf_msg(cli, (char *)cli->sbuf._buf, cli->sbuf._use);
         reset_sbuf(&cli->sbuf);
     }
 
@@ -436,7 +446,8 @@ fail:
 }
 
 #ifdef CONFIG_LINUX
-static void epoll_cli_add(ECS_State *cs, int fd) {
+static void epoll_cli_add(ECS_State *cs, int fd)
+{
     struct epoll_event events;
 
     /* event control set for read event */
@@ -449,30 +460,34 @@ static void epoll_cli_add(ECS_State *cs, int fd) {
 }
 #endif
 
-static ECS_Client *ecs_find_client(int fd) {
+static ECS_Client *ecs_find_client(int fd)
+{
     ECS_Client *clii, *next;
 
     QTAILQ_FOREACH_SAFE(clii, &clients, next, next)
     {
-        if (clii->client_fd == fd)
+        if (clii->client_fd == fd) {
             return clii;
+        }
     }
     return NULL;
 }
 
-ECS_Client *find_client(unsigned char id, unsigned char type) {
+ECS_Client *find_client(unsigned char id, unsigned char type)
+{
     ECS_Client *clii, *next;
 
     QTAILQ_FOREACH_SAFE(clii, &clients, next, next)
     {
-        if (clii->client_id == id && clii->client_type == type)
+        if (clii->client_id == id && clii->client_type == type) {
             return clii;
+        }
     }
     return NULL;
 }
 
-static int ecs_add_client(ECS_State *cs, int fd) {
-
+static int ecs_add_client(ECS_State *cs, int fd)
+{
     ECS_Client *clii = g_malloc0(sizeof(ECS_Client));
     if (NULL == clii) {
         LOG_SEVERE("ECS_Client allocation failed.\n");
@@ -503,12 +518,15 @@ static int ecs_add_client(ECS_State *cs, int fd) {
 
     qemu_mutex_unlock(&mutex_clilist);
 
-//    send_ecs_version_check(clii);
+#if 0
+    send_ecs_version_check(clii);
+#endif
 
     return 0;
 }
 
-static void ecs_accept(ECS_State *cs) {
+static void ecs_accept(ECS_State *cs)
+{
     struct sockaddr_in saddr;
 #ifndef _WIN32
     struct sockaddr_un uaddr;
@@ -541,7 +559,8 @@ static void ecs_accept(ECS_State *cs) {
 }
 
 #ifdef CONFIG_LINUX
-static void epoll_init(ECS_State *cs) {
+static void epoll_init(ECS_State *cs)
+{
     struct epoll_event events;
 
     cs->epoll_fd = epoll_create(MAX_EVENTS);
@@ -559,18 +578,20 @@ static void epoll_init(ECS_State *cs) {
 }
 #endif
 
-static void send_keep_alive_msg(ECS_Client *clii) {
+static void send_keep_alive_msg(ECS_Client *clii)
+{
     send_to_single_client(clii, keepalive_buf, payloadsize);
 }
 
-static void make_keep_alive_msg(void) {
+static void make_keep_alive_msg(void)
+{
     int len_pack = 0;
-    char msg [5] = {'s','e','l','f'};
+    char msg[5] = {'s', 'e', 'l', 'f'};
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__KeepAliveReq req = ECS__KEEP_ALIVE_REQ__INIT;
 
-    req.time_str = (char*) g_malloc(5);
+    req.time_str = (char *) g_malloc(5);
 
     strncpy(req.time_str, msg, 4);
 
@@ -592,8 +613,8 @@ static void make_keep_alive_msg(void) {
     memcpy(keepalive_buf, &len_pack, 4);
 }
 
-static void alive_checker(void *opaque) {
-
+static void alive_checker(void *opaque)
+{
     ECS_Client *clii, *next;
 
     if (NULL != current_ecs && !current_ecs->ecs_running) {
@@ -623,7 +644,8 @@ static void alive_checker(void *opaque) {
 }
 
 #ifdef CONFIG_LINUX
-static int ecs_loop(ECS_State *cs) {
+static int ecs_loop(ECS_State *cs)
+{
     int i, nfds;
 
     nfds = epoll_wait(cs->epoll_fd, cs->events, MAX_EVENTS, 100);
@@ -632,8 +654,9 @@ static int ecs_loop(ECS_State *cs) {
     }
 
     if (0 > nfds) {
-        if (errno == EINTR)
+        if (errno == EINTR) {
             return 0;
+        }
         perror("epoll wait error");
         return -1;
     }
@@ -664,8 +687,9 @@ static int ecs_loop(ECS_State *cs)
     }
 
     for (index = 0; index < cs->reads.fd_count; index++) {
-        if (cs->reads.fd_array == NULL)
+        if (cs->reads.fd_array == NULL) {
             continue;
+        }
         if (FD_ISSET(cs->reads.fd_array[index], &temps)) {
             if (cs->reads.fd_array[index] == cs->listen_fd) {
                 ecs_accept(cs);
@@ -687,12 +711,13 @@ static int ecs_loop(ECS_State *cs)
     timeout.tv_sec = 5;
     timeout.tv_usec = 0;
 
-    if ((res = select(MAX_FD_NUM + 1, &temps, NULL, NULL, &timeout)) < 0) {
+    res = select(MAX_FD_NUM + 1, &temps, NULL, NULL, &timeout);
+    if (res < 0) {
         LOG_SEVERE("select failed..\n");
         return -1;
     }
 
-    for (index = 0; index < MAX_FD_NUM; index ++) {
+    for (index = 0; index < MAX_FD_NUM; index++) {
         if (FD_ISSET(index, &temps)) {
             if (index == cs->listen_fd) {
                 ecs_accept(cs);
@@ -705,10 +730,10 @@ static int ecs_loop(ECS_State *cs)
 
     return 0;
 }
-
 #endif
 
-static int socket_initialize(ECS_State *cs) {
+static int socket_initialize(ECS_State *cs)
+{
     LOG_INFO("Listen fd is %d\n", emul_vm_base_socket);
     g_assert(emul_vm_base_socket >= 0);
 
@@ -731,10 +756,11 @@ static int socket_initialize(ECS_State *cs) {
     return 0;
 }
 
-static void* ecs_initialize(void* args) {
+static void *ecs_initialize(void *args)
+{
     int ret = 1;
     ECS_State *cs = NULL;
-    Monitor* mon = NULL;
+    Monitor *mon = NULL;
 
     LOG_INFO("ecs starts initializing.\n");
 
@@ -780,7 +806,8 @@ static void* ecs_initialize(void* args) {
     return NULL;
 }
 
-bool is_ecs_running(void) {
+bool is_ecs_running(void)
+{
     if (current_ecs != NULL) {
         return current_ecs->ecs_running;
     }
@@ -788,7 +815,8 @@ bool is_ecs_running(void) {
     return false;
 }
 
-static int stop_ecs(void) {
+static int stop_ecs(void)
+{
     void *ret = NULL;
 
     LOG_INFO("ecs is closing.\n");
@@ -805,16 +833,17 @@ static int stop_ecs(void) {
     return 0;
 }
 
-static void ecs_notify_exit(Notifier *notifier, void *data) {
+static void ecs_notify_exit(Notifier *notifier, void *data)
+{
     stop_ecs();
 }
 static Notifier ecs_exit = { .notify = ecs_notify_exit };
 
-int start_ecs(void) {
+int start_ecs(void)
+{
     qemu_thread_create(&ecs_thread_id, "ecs", ecs_initialize, NULL, QEMU_THREAD_JOINABLE);
 
     emulator_add_exit_notifier(&ecs_exit);
 
     return 0;
 }
-

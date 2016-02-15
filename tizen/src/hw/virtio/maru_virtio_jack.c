@@ -42,14 +42,14 @@ MULTI_DEBUG_CHANNEL(qemu, jack);
 #define _MAX_BUF          1024
 #define __MAX_BUF_JACK    32
 
-static int charger_online = 0;
-static int earjack_online = 0;
-static int earkey_online = 0;
-static int hdmi_online = 0;
-static int usb_online = 0;
+static int charger_online;
+static int earjack_online;
+static int earkey_online;
+static int hdmi_online;
+static int usb_online;
 
-VirtIOJACK* vjack;
-static int jack_capability = 0;
+VirtIOJACK *vjack;
+static int jack_capability;
 
 typedef struct msg_info {
     char buf[_MAX_BUF];
@@ -64,31 +64,37 @@ enum request_cmd {
     request_answer
 };
 
-void set_jack_charger(int online){
+void set_jack_charger(int online)
+{
     charger_online = online;
 }
 
-int get_jack_charger(void) {
+int get_jack_charger(void)
+{
     return charger_online;
 }
 
-void set_jack_usb(int online){
+void set_jack_usb(int online)
+{
     usb_online = online;
 }
 
-int get_jack_usb(void) {
+int get_jack_usb(void)
+{
     return usb_online;
 }
 
-void set_jack_earjack(int online){
+void set_jack_earjack(int online)
+{
     earjack_online = online;
 }
 
-int get_jack_earjack(void) {
+int get_jack_earjack(void)
+{
     return earjack_online;
 }
 
-static void set_jack_data (enum jack_types type, char* data, int len)
+static void set_jack_data(enum jack_types type, char *data, int len)
 {
     if (len < 0 || len > __MAX_BUF_JACK) {
         ERR("jack data size is wrong.\n");
@@ -101,59 +107,59 @@ static void set_jack_data (enum jack_types type, char* data, int len)
     }
 
     switch (type) {
-        case jack_type_charger:
-            sscanf(data, "%d", &charger_online);
-            break;
-        case jack_type_earjack:
-            sscanf(data, "%d", &earjack_online);
-            break;
-        case jack_type_earkey:
-            sscanf(data, "%d", &earkey_online);
-            break;
-        case jack_type_hdmi:
-            sscanf(data, "%d", &hdmi_online);
-            break;
-        case jack_type_usb:
-            sscanf(data, "%d", &usb_online);
-            break;
-        default:
-            return;
+    case jack_type_charger:
+        sscanf(data, "%d", &charger_online);
+        break;
+    case jack_type_earjack:
+        sscanf(data, "%d", &earjack_online);
+        break;
+    case jack_type_earkey:
+        sscanf(data, "%d", &earkey_online);
+        break;
+    case jack_type_hdmi:
+        sscanf(data, "%d", &hdmi_online);
+        break;
+    case jack_type_usb:
+        sscanf(data, "%d", &usb_online);
+        break;
+    default:
+        return;
     }
 }
 
-static void get_jack_data(enum jack_types type, char* msg_info)
+static void get_jack_data(enum jack_types type, char *msg_info)
 {
     if (msg_info == NULL) {
         return;
     }
 
     switch (type) {
-        case jack_type_list:
-            sprintf(msg_info, "%d", jack_capability);
-            break;
-        case jack_type_charger:
-            sprintf(msg_info, "%d", charger_online);
-            break;
-        case jack_type_earjack:
-            sprintf(msg_info, "%d", earjack_online);
-            break;
-        case jack_type_earkey:
-            sprintf(msg_info, "%d", earkey_online);
-            break;
-        case jack_type_hdmi:
-            sprintf(msg_info, "%d", hdmi_online);
-            break;
-        case jack_type_usb:
-            sprintf(msg_info, "%d", usb_online);
-            break;
-        default:
-            return;
+    case jack_type_list:
+        sprintf(msg_info, "%d", jack_capability);
+        break;
+    case jack_type_charger:
+        sprintf(msg_info, "%d", charger_online);
+        break;
+    case jack_type_earjack:
+        sprintf(msg_info, "%d", earjack_online);
+        break;
+    case jack_type_earkey:
+        sprintf(msg_info, "%d", earkey_online);
+        break;
+    case jack_type_hdmi:
+        sprintf(msg_info, "%d", hdmi_online);
+        break;
+    case jack_type_usb:
+        sprintf(msg_info, "%d", usb_online);
+        break;
+    default:
+        return;
     }
 }
 
-static void answer_jack_data_request(int type, char* data, VirtQueueElement *elem)
+static void answer_jack_data_request(int type, char *data, VirtQueueElement *elem)
 {
-    msg_info* msginfo = (msg_info*) malloc(sizeof(msg_info));
+    msg_info *msginfo = (msg_info *) malloc(sizeof(msg_info));
     if (!msginfo) {
         ERR("msginfo is NULL!\n");
         return;
@@ -168,8 +174,9 @@ static void answer_jack_data_request(int type, char* data, VirtQueueElement *ele
     memset(elem->in_sg[0].iov_base, 0, elem->in_sg[0].iov_len);
     memcpy(elem->in_sg[0].iov_base, msginfo, sizeof(struct msg_info));
 
-    if (msginfo)
+    if (msginfo) {
         free(msginfo);
+    }
 }
 
 static void handle_msg(struct msg_info *msg, VirtQueueElement *elem)
@@ -182,7 +189,7 @@ static void handle_msg(struct msg_info *msg, VirtQueueElement *elem)
     }
 
     if (msg->req == request_set) {
-        set_jack_data (msg->type, msg->buf, strlen(msg->buf));
+        set_jack_data(msg->type, msg->buf, strlen(msg->buf));
     } else if (msg->req == request_get) {
         answer_jack_data_request(msg->type, msg->buf, elem);
         len = sizeof(msg_info);
@@ -194,7 +201,7 @@ static void handle_msg(struct msg_info *msg, VirtQueueElement *elem)
 
 static void virtio_jack_vq(VirtIODevice *vdev, VirtQueue *vq)
 {
-    VirtIOJACK *vjack = (VirtIOJACK*)vdev;
+    VirtIOJACK *vjack = (VirtIOJACK *)vdev;
     struct msg_info msg;
     VirtQueueElement elem;
     int index = 0;
@@ -224,7 +231,7 @@ static void virtio_jack_vq(VirtIODevice *vdev, VirtQueue *vq)
     }
 }
 
-static int set_capability(char* jack)
+static int set_capability(char *jack)
 {
     if (!strncmp(jack, JACK_NAME_CHARGER, 7)) {
         return jack_cap_charger;
@@ -241,13 +248,14 @@ static int set_capability(char* jack)
     return 0;
 }
 
-static void parse_jack_capability(char* lists)
+static void parse_jack_capability(char *lists)
 {
     char token[] = JACK_CAP_TOKEN;
-    char* data = NULL;
+    char *data = NULL;
 
-    if (lists == NULL)
+    if (lists == NULL) {
         return;
+    }
 
     data = strtok(lists, token);
     if (data != NULL) {

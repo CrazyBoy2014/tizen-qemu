@@ -3,6 +3,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  Chulho Song     <ch81.song@samsung.com>
  *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
@@ -49,15 +50,15 @@ MULTI_DEBUG_CHANNEL(qemu, ecs);
 
 #define MAX_PKGS_LIST       1024
 #define MAX_SDB_TRIAL       10
-#define SLEEP_WAIT_SDB      500 // ms
-#define SLEEP_CONNECT_SDB   1000 // ms
+#define SLEEP_WAIT_SDB      500  /* ms */
+#define SLEEP_CONNECT_SDB   1000 /* ms */
 
 static QemuThread sdb_thread_id;
 
 extern QemuMutex mutex_location_data;
 static char location_data[MAX_INJECTOR_REQ_DATA];
 
-static void msgproc_injector_ans(ECS_Client* ccli, const char* category, bool succeed)
+static void msgproc_injector_ans(ECS_Client *ccli, const char *category, bool succeed)
 {
     if (ccli == NULL) {
         return;
@@ -69,7 +70,7 @@ static void msgproc_injector_ans(ECS_Client* ccli, const char* category, bool su
     LOG_TRACE("injector ans - category : %s, succed : %d\n", category, succeed);
 
     catlen = strlen(category);
-    ans.category = (char*) g_malloc0(catlen + 1);
+    ans.category = (char *) g_malloc0(catlen + 1);
     memcpy(ans.category, category, catlen);
 
     ans.errcode = !succeed;
@@ -78,24 +79,24 @@ static void msgproc_injector_ans(ECS_Client* ccli, const char* category, bool su
 
     pb_to_all_clients(&master);
 
-    if (ans.category)
-        g_free(ans.category);
+    g_free(ans.category);
 }
 
-static bool injector_send(ECS_Client* ccli, ECS__InjectorReq* msg, char* cmd)
+static bool injector_send(ECS_Client *ccli, ECS__InjectorReq *msg, char *cmd)
 {
-    int sndlen = 15; // HEADER(CMD + LENGTH + GROUP + ACTION) + 1
-    const char* msg_data;
-    char* sndbuf;
+    int sndlen = 15; /* HEADER(CMD + LENGTH + GROUP + ACTION) + 1 */
+    const char *msg_data;
+    char *sndbuf;
     bool ret = false;
     type_group group;
 
     group = (type_group) (msg->group & 0xff);
 
-    if (msg->has_data && msg->data.data && msg->data.len > 0)
+    if (msg->has_data && msg->data.data && msg->data.len > 0) {
         sndlen += msg->data.len;
+    }
 
-    sndbuf = (char*) g_malloc0(sndlen);
+    sndbuf = (char *) g_malloc0(sndlen);
     if (!sndbuf) {
         msgproc_injector_ans(ccli, cmd, false);
         return false;
@@ -107,12 +108,12 @@ static bool injector_send(ECS_Client* ccli, ECS__InjectorReq* msg, char* cmd)
     memcpy(sndbuf + 13, &msg->action, 1);
 
     if (msg->has_data && msg->data.data && msg->data.len > 0) {
-        msg_data = (const char*)msg->data.data;
+        msg_data = (const char *)msg->data.data;
         memcpy(sndbuf + 14, msg_data, msg->data.len);
         LOG_TRACE(">> print len = %zd, data\" %s\"\n", msg->data.len, msg_data);
     }
 
-    if(strcmp(cmd, "telephony") == 0) {
+    if (strcmp(cmd, "telephony") == 0) {
         LOG_TRACE("telephony msg >>");
         ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
@@ -133,15 +134,16 @@ static bool injector_send(ECS_Client* ccli, ECS__InjectorReq* msg, char* cmd)
     return true;
 }
 
-static void send_status_injector_ntf(const char* cmd, int cmdlen, int act, char* on)
+static void send_status_injector_ntf(const char *cmd, int cmdlen, int act, char *on)
 {
     int msglen = 0, datalen = 0;
     type_length length  = 0;
     type_group group = MSG_GROUP_STATUS;
     type_action action = act;
 
-    if (cmd == NULL || cmdlen > 10)
+    if (cmd == NULL || cmdlen > 10) {
         return;
+    }
 
     if (on == NULL) {
         msglen = 14;
@@ -152,9 +154,10 @@ static void send_status_injector_ntf(const char* cmd, int cmdlen, int act, char*
         msglen = datalen + 15;
     }
 
-    char* status_msg = (char*) malloc(msglen);
-    if(!status_msg)
+    char *status_msg = (char *) malloc(msglen);
+    if (!status_msg) {
         return;
+    }
 
     memset(status_msg, 0, msglen);
 
@@ -172,7 +175,7 @@ static void send_status_injector_ntf(const char* cmd, int cmdlen, int act, char*
     free(status_msg);
 }
 
-static bool injector_req_sensor(ECS_Client* ccli, ECS__InjectorReq* msg, char *cmd)
+static bool injector_req_sensor(ECS_Client *ccli, ECS__InjectorReq *msg, char *cmd)
 {
     char data[MAX_INJECTOR_REQ_DATA];
     type_group group;
@@ -208,7 +211,7 @@ static bool injector_req_sensor(ECS_Client* ccli, ECS__InjectorReq* msg, char *c
         send_status_injector_ntf(MSG_TYPE_SENSOR, 6, action, data);
         return true;
     } else if (msg->data.data && msg->data.len > 0) {
-        ecs_sensor_set_injector_data((char*) msg->data.data);
+        ecs_sensor_set_injector_data((char *) msg->data.data);
         return injector_send(ccli, msg, cmd);
     }
 
@@ -221,11 +224,11 @@ static bool injector_req_guest(void)
     return true;
 }
 
-static bool injector_req_location(ECS_Client* ccli, ECS__InjectorReq* msg, char *cmd)
+static bool injector_req_location(ECS_Client *ccli, ECS__InjectorReq *msg, char *cmd)
 {
     if (msg->data.data != NULL && msg->data.len > 0) {
         qemu_mutex_lock(&mutex_location_data);
-        snprintf(location_data, msg->data.len + 1, "%s", (char*)msg->data.data);
+        snprintf(location_data, msg->data.len + 1, "%s", (char *)msg->data.data);
         qemu_mutex_unlock(&mutex_location_data);
         return injector_send(ccli, msg, cmd);
     }
@@ -233,7 +236,7 @@ static bool injector_req_location(ECS_Client* ccli, ECS__InjectorReq* msg, char 
     return false;
 }
 
-bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg)
+bool msgproc_injector_req(ECS_Client *ccli, ECS__InjectorReq *msg)
 {
     char cmd[11];
     bool ret = false;
@@ -258,10 +261,10 @@ void ecs_suspend_lock_state(int state)
     int catlen;
 
     ECS__InjectorReq msg = ECS__INJECTOR_REQ__INIT;
-    const char* category = "suspend";
+    const char *category = "suspend";
 
     catlen = strlen(category);
-    msg.category = (char*) g_malloc0(catlen + 1);
+    msg.category = (char *) g_malloc0(catlen + 1);
     memcpy(msg.category, category, catlen);
 
     msg.group = 5;
@@ -270,19 +273,19 @@ void ecs_suspend_lock_state(int state)
     msgproc_injector_req(NULL, &msg);
 }
 
-static bool do_push_package(char* cmd)
+static bool do_push_package(char *cmd)
 {
     char buf[MAX_PKGS_LIST];
-    FILE* fp = popen(cmd, "r");
+    FILE *fp = popen(cmd, "r");
     if (fp == NULL) {
         LOG_SEVERE("Failed to popen push packages\n");
         return false;
     }
 
     memset(buf, 0, sizeof(buf));
-    while(fgets(buf, sizeof(buf), fp) != NULL) {
+    while (fgets(buf, sizeof(buf), fp) != NULL) {
         LOG_INFO("[pkgs]%s\n", buf);
-        if (!strncmp(buf, "error", 5)){
+        if (!strncmp(buf, "error", 5)) {
             pclose(fp);
             return false;
         }
@@ -293,26 +296,26 @@ static bool do_push_package(char* cmd)
     return true;
 }
 
-static bool push_package(const char* data)
+static bool push_package(const char *data)
 {
     int index = 0;
     int ret = 0;
     char cmd[MAX_PKGS_LIST];
     char token[] = ", ";
 #ifndef CONFIG_WIN32
-    const char* sdb_path = "../../../../../tools/sdb";
-    const char* platform_path = "../../../";
-    const char* addon_path = "/emulator-images/add-ons/";
+    const char *sdb_path = "../../../../../tools/sdb";
+    const char *platform_path = "../../../";
+    const char *addon_path = "/emulator-images/add-ons/";
 #else
-    const char* sdb_path = "..\\..\\..\\..\\..\\tools\\sdb.exe";
-    const char* platform_path = "..\\..\\..\\";
-    const char* addon_path = "\\emulator-images\\add-ons\\";
+    const char *sdb_path = "..\\..\\..\\..\\..\\tools\\sdb.exe";
+    const char *platform_path = "..\\..\\..\\";
+    const char *addon_path = "\\emulator-images\\add-ons\\";
 #endif
-    const char* bin_dir = get_bin_path();
+    const char *bin_dir = get_bin_path();
 
     memset(cmd, 0, sizeof(cmd));
 
-    char* addon = strtok((char*)data, token);
+    char *addon = strtok((char *)data, token);
 #ifndef CONFIG_WIN32
     ret = sprintf(cmd, "\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" /opt/usr/apps/tmp/sdk_tools/%s 2>&1",
 #else
@@ -337,7 +340,7 @@ static bool push_package(const char* data)
      * FIXME: unnecessary sdb connection waiting sleep.
      *        If SDB runs faster, it should be changed/removed.
      */
-    while(!get_sdb_connection() && index != MAX_SDB_TRIAL) {
+    while (!get_sdb_connection() && index != MAX_SDB_TRIAL) {
         LOG_INFO("[pkgs] Waiting SDB connection...%d\n", index + 1);
 #ifdef CONFIG_WIN32
         Sleep(SLEEP_WAIT_SDB);
@@ -354,7 +357,7 @@ static bool push_package(const char* data)
     usleep(SLEEP_WAIT_SDB * 1000);
 #endif
 
-    while(index != MAX_SDB_TRIAL) {
+    while (index != MAX_SDB_TRIAL) {
         if (do_push_package(cmd)) {
             LOG_INFO("[pkgs] SDB push SUCCESS.\n");
             return true;
@@ -371,11 +374,11 @@ static bool push_package(const char* data)
     return false;
 }
 
-static void show_error_popup(char* data)
+static void show_error_popup(char *data)
 {
     char fail_msg[MAX_PKGS_LIST];
     char token[] = ", ";
-    char* addon = strtok(data, token);
+    char *addon = strtok(data, token);
 
     memset(fail_msg, 0, sizeof(fail_msg));
     strcpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1);
@@ -385,10 +388,10 @@ static void show_error_popup(char* data)
     error_report("%s", fail_msg);
 }
 
-static void* push_pkgs_thread(void* args)
+static void *push_pkgs_thread(void *args)
 {
-    char* pkg_data = (char*)args;
-    char* data = strdup(pkg_data);
+    char *pkg_data = (char *)args;
+    char *data = strdup(pkg_data);
     if (pkg_data == NULL || data == NULL) {
         LOG_SEVERE("pkg data strdup is failed.\n");
         return NULL;
@@ -402,7 +405,7 @@ static void* push_pkgs_thread(void* args)
         return NULL;
     }
 
-    // request to install rpms
+    /* request to install rpms */
     LOG_INFO("[pkgs] Request to install : %s\n", data);
     send_msg_to_guest(MSG_TYPE_PACKAGE, 0, 2, data, strlen(data) + 1);
 
@@ -412,7 +415,7 @@ static void* push_pkgs_thread(void* args)
     return NULL;
 }
 
-static void do_package(char* cat, type_action action, const char* data)
+static void do_package(char *cat, type_action action, const char *data)
 {
     if (data == NULL || strlen(data) <= 0) {
         LOG_SEVERE("data is corrupted.\n");
@@ -423,20 +426,20 @@ static void do_package(char* cat, type_action action, const char* data)
         LOG_INFO("[pkgs] Already installed: %s\n", data);
     } else if (action == 2) {
         LOG_INFO("[pkgs] Needed to install: %s\n", data);
-        char* pkgs = g_malloc0(MAX_PKGS_LIST);
+        char *pkgs = g_malloc0(MAX_PKGS_LIST);
         strncpy(pkgs, data, MAX_PKGS_LIST - 1);
-        qemu_thread_create(&sdb_thread_id, "sdb_push", push_pkgs_thread, (void*)pkgs, QEMU_THREAD_DETACHED);
+        qemu_thread_create(&sdb_thread_id, "sdb_push", push_pkgs_thread, (void *)pkgs, QEMU_THREAD_DETACHED);
     } else if (action == 3) {
         LOG_INFO("[pkgs] Package Installation Success: %s\n", data);
     } else if (action == 4) {
         LOG_INFO("[pkgs] Package Installation Failed: %s\n", data);
-        show_error_popup((char*)data);
+        show_error_popup((char *)data);
     } else {
         LOG_SEVERE("unknown pkgs action: %d\n", action);
     }
 }
 
-static bool injector_req_handle(char* cat, type_action action, const char* data)
+static bool injector_req_handle(char *cat, type_action action, const char *data)
 {
     int state = 0;
     if (!strcmp(cat, "suspend")) {
@@ -460,7 +463,7 @@ static bool injector_req_handle(char* cat, type_action action, const char* data)
     } else if (!strcmp(cat, MSG_TYPE_GUESTIP)) {
         if (data != NULL && strlen(data) > 0) {
             LOG_INFO("guest ip: %s\n", data);
-            set_guest_ip((char*)data);
+            set_guest_ip((char *)data);
         } else {
             LOG_SEVERE("guest ip is null!\n");
         }
@@ -469,7 +472,7 @@ static bool injector_req_handle(char* cat, type_action action, const char* data)
     return false;
 }
 
-bool send_injector_ntf(const char* data, const int len)
+bool send_injector_ntf(const char *data, const int len)
 {
     type_length length = 0;
     type_group group = 0;
@@ -484,7 +487,7 @@ bool send_injector_ntf(const char* data, const int len)
     read_val_char(data + catsize + 2, &group);
     read_val_char(data + catsize + 2 + 1, &action);
 
-    const char* ijdata = (data + catsize + 2 + 1 + 1);
+    const char *ijdata = (data + catsize + 2 + 1 + 1);
 
     if (!is_ecs_running()) {
         LOG_SEVERE("ECS is not running.\n");
@@ -495,20 +498,19 @@ bool send_injector_ntf(const char* data, const int len)
         return true;
     }
 
-    LOG_TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
+    LOG_TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length, action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__InjectorNtf ntf = ECS__INJECTOR_NTF__INIT;
 
-    ntf.category = (char*) g_malloc(catsize + 1);
+    ntf.category = (char *) g_malloc(catsize + 1);
     strncpy(ntf.category, cat, 10);
 
     ntf.length = length;
     ntf.group = group;
     ntf.action = action;
 
-    if (length > 0)
-    {
+    if (length > 0) {
         ntf.has_data = 1;
 
         ntf.data.data = g_malloc(length);
@@ -521,8 +523,7 @@ bool send_injector_ntf(const char* data, const int len)
 
     pb_to_all_clients(&master);
 
-    if (ntf.data.len > 0)
-    {
+    if (ntf.data.len > 0) {
         g_free(ntf.data.data);
     }
 

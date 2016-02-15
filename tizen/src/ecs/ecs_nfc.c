@@ -37,11 +37,11 @@
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
-bool msgproc_nfc_req(ECS_Client* ccli, ECS__NfcReq* msg)
+bool msgproc_nfc_req(ECS_Client *ccli, ECS__NfcReq *msg)
 {
     int datalen = msg->data.len;
-    void* data = (void*)g_malloc(datalen);
-    if(!data) {
+    void *data = (void *)g_malloc(datalen);
+    if (!data) {
         ERR("g_malloc failed!\n");
         return false;
     }
@@ -49,8 +49,7 @@ bool msgproc_nfc_req(ECS_Client* ccli, ECS__NfcReq* msg)
     memset(data, 0, datalen);
     memcpy(data, msg->data.data, msg->data.len);
 
-    if (msg->has_data && msg->data.len > 0)
-    {
+    if (msg->has_data && msg->data.len > 0) {
         TRACE("recv from nfc injector: %s, %z\n", msg->has_data, msg->data.len);
         print_binary(data, datalen);
     }
@@ -60,34 +59,33 @@ bool msgproc_nfc_req(ECS_Client* ccli, ECS__NfcReq* msg)
     return true;
 }
 
-bool send_nfc_ntf(struct nfc_msg_info* msg)
+bool send_nfc_ntf(struct nfc_msg_info *msg)
 {
     const int catsize = 10;
     char cat[catsize + 1];
     ECS_Client *clii;
     memset(cat, 0, catsize + 1);
 
-    print_binary((char*)msg->buf, msg->use);
+    print_binary((char *)msg->buf, msg->use);
     TRACE("id: %02x, type: %02x, use: %d\n", msg->client_id, msg->client_type, msg->use);
     clii =  find_client(msg->client_id, msg->client_type);
     if (clii) {
-        if(clii->client_type == TYPE_SIMUL_NFC) {
+        if (clii->client_type == TYPE_SIMUL_NFC) {
             strncpy(cat, MSG_TYPE_NFC, 3);
         } else if (clii->client_type == TYPE_ECP) {
             strncpy(cat, MSG_TYPE_SIMUL_NFC, 9);
-        }else {
+        } else {
             ERR("cannot find type! : %d\n", clii->client_type);
         }
         TRACE("header category = %s\n", cat);
-    }
-    else {
+    } else {
         ERR("cannot find client!\n");
     }
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__NfcNtf ntf = ECS__NFC_NTF__INIT;
 
-    ntf.category = (char*) g_malloc(catsize + 1);
+    ntf.category = (char *) g_malloc(catsize + 1);
     strncpy(ntf.category, cat, 10);
 
     ntf.has_data = 1;
@@ -96,19 +94,17 @@ bool send_nfc_ntf(struct nfc_msg_info* msg)
     ntf.data.len = NFC_MAX_BUF_SIZE;
     memcpy(ntf.data.data, msg->buf, NFC_MAX_BUF_SIZE);
 
-    TRACE("send to nfc injector: \n");
+    TRACE("send to nfc injector\n");
     master.type = ECS__MASTER__TYPE__NFC_NTF;
     master.nfc_ntf = &ntf;
 
     pb_to_all_clients(&master);
 
-    if (ntf.data.data && ntf.data.len > 0)
-    {
+    if (ntf.data.data && ntf.data.len > 0) {
         g_free(ntf.data.data);
     }
 
-    if (ntf.category)
-        g_free(ntf.category);
+    g_free(ntf.category);
 
     return true;
 }

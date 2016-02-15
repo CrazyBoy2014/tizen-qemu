@@ -4,8 +4,9 @@
  * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
+ * Chulho Song     <ch81.song@samsung.com>
  * MunKyu Im       <munkyu.im@samsung.com>
- * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * SeokYeon Hwang  <syeon.hwang@samsung.com>
  * Sangho Park     <sangho.p@samsung.com>
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -36,9 +37,10 @@
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
-static char* get_sdcard_full_path(char* sdcard_img_name, size_t dataLen) {
-    char* sdcard_img_path = NULL;
-    const char* sdcard_path = NULL;
+static char *get_sdcard_full_path(char *sdcard_img_name, size_t dataLen)
+{
+    char *sdcard_img_path = NULL;
+    const char *sdcard_path = NULL;
     if (sdcard_img_name == NULL || dataLen < 3) {
         return NULL;
     }
@@ -57,7 +59,7 @@ static char* get_sdcard_full_path(char* sdcard_img_name, size_t dataLen) {
         g_strlcpy(sdcard_img_path, sdcard_path, MAXBUFLEN);
         g_strlcat(sdcard_img_path, sdcard_img_name, MAXBUFLEN);
         LOG_TRACE("sdcard img path: [%s] length: %d\n", sdcard_img_path, strlen(sdcard_img_path));
-        g_free((void*)sdcard_path);
+        g_free((void *)sdcard_path);
         return sdcard_img_path;
     }
     return NULL;
@@ -137,40 +139,40 @@ static void send_sdcard_status(void)
     qapi_free_BlockInfoList(block_list);
     LOG_INFO("sdcard data: %s\n", data);
     if (is_sdcard_attached() && data[0] != 0) {
-        make_send_device_ntf((char*)MSG_TYPE_SDCARD, GROUP_SDCARD, ACT_SDCARD_ATTACH_STATUS, data);
+        make_send_device_ntf((char *)MSG_TYPE_SDCARD, GROUP_SDCARD, ACT_SDCARD_ATTACH_STATUS, data);
     } else {
-        make_send_device_ntf((char*)MSG_TYPE_SDCARD, GROUP_SDCARD, ACT_SDCARD_DETACH_STATUS, NULL);
+        make_send_device_ntf((char *)MSG_TYPE_SDCARD, GROUP_SDCARD, ACT_SDCARD_DETACH_STATUS, NULL);
     }
 }
 
-void handle_sdcard(char* dataBuf, size_t dataLen)
+void handle_sdcard(char *dataBuf, size_t dataLen)
 {
     int err_no = 0;
     char ret = 0;
     if (dataBuf != NULL && strlen(dataBuf) > 0) {
         ret = dataBuf[0];
 
-        if (ret == '0' ) {
+        if (ret == '0') {
             /* detach sdcard */
-            char* sdcard_full_path = get_sdcard_full_path(dataBuf + 2, dataLen);
+            char *sdcard_full_path = get_sdcard_full_path(dataBuf + 2, dataLen);
             LOG_TRACE("sdcard_full_path: %s\n", sdcard_full_path);
             err_no = remove_sdcard_lock_os(sdcard_full_path);
             if (err_no == 0 && is_sdcard_attached()) {
                 do_hotplug(DETACH_SDCARD, sdcard_full_path, strlen(sdcard_full_path) + 1);
             } else {
                 LOG_SEVERE("failed to umount: %s, err_no: %d\n", sdcard_full_path, err_no);
-                make_send_device_ntf((char*)MSG_TYPE_SDCARD, GROUP_SDCARD,
+                make_send_device_ntf((char *)MSG_TYPE_SDCARD, GROUP_SDCARD,
                         err_no, g_path_get_basename(sdcard_full_path));
             }
             g_free(sdcard_full_path);
         } else if (ret == '1') {
             /* attach sdcard */
-            char* sdcard_full_path = get_sdcard_full_path(dataBuf + 2, dataLen);
+            char *sdcard_full_path = get_sdcard_full_path(dataBuf + 2, dataLen);
             LOG_TRACE("sdcard_full_path: %s\n", sdcard_full_path);
             if (!is_sdcard_attached() && make_sdcard_lock_os(sdcard_full_path)) {
                 do_hotplug(ATTACH_SDCARD, sdcard_full_path, strlen(sdcard_full_path) + 1);
             } else {
-                make_send_device_ntf((char*)MSG_TYPE_SDCARD, GROUP_SDCARD,
+                make_send_device_ntf((char *)MSG_TYPE_SDCARD, GROUP_SDCARD,
                         ACT_SDCARD_ATTACH_FAIL, g_path_get_basename(sdcard_full_path));
             }
             g_free(sdcard_full_path);
