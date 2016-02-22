@@ -629,8 +629,13 @@ bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
         QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent *>(event);
 
         if (mouseEvent != NULL && mouseEvent->button() == Qt::RightButton) {
-            mouseEvent->ignore(); /* filtering */
-            return true;
+            /* if menu was selected then filter out the this event */
+            if (mouseEvent->x() >= 0 && mouseEvent->y() >= 0 &&
+                mouseEvent->x() <= geometry().width() &&
+                mouseEvent->y() <= geometry().height()) {
+                mouseEvent->ignore(); /* filtering */
+                return true;
+            }
         }
     } else if (event->type() == QEvent::Show) {
         if (parent->getMainView()->isGrabWindow() == true) {
