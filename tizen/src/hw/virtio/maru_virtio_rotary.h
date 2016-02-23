@@ -37,7 +37,7 @@ extern "C" {
 #include "hw/virtio/virtio.h"
 
 /* number of queue must be power of 2 */
-#define ROTARY_QUEUE_SIZE   512
+#define ROTARY_QUEUE_SIZE   32
 
 typedef struct MrRotaryEvent {
     int32_t delta;
@@ -45,7 +45,7 @@ typedef struct MrRotaryEvent {
 } MrRotaryEvent;
 
 typedef struct VirtIORotaryQueue {
-    uint32_t idx;
+    uint32_t count;
     uint32_t rptr;
     uint32_t wptr;
     MrRotaryEvent event[ROTARY_QUEUE_SIZE];
@@ -58,6 +58,7 @@ typedef struct VirtIORotary {
 
     QEMUBH              *bh;
     QemuMutex           mutex;
+    bool                avail; /* is guest inbuf avail */
     VirtIORotaryQueue   queue;
 } VirtIORotary;
 
