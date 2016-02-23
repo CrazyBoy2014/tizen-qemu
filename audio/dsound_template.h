@@ -21,6 +21,17 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+
+/*
+ * Patched audio jack hot-plug event handling
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ * Contact:
+ * Byeongki Shin <bk0121.shin@samsung.com>
+ */
+
 #ifdef DSBTYPE_IN
 #define NAME "capture buffer"
 #define NAME2 "DirectSoundCapture"
@@ -155,10 +166,10 @@ static void dsound_fini_out (HWVoiceOut *hw)
 }
 
 #ifdef DSBTYPE_IN
-static int dsound_init_in(HWVoiceIn *hw, struct audsettings *as,
+static int _dsound_init_in(HWVoiceIn *hw, struct audsettings *as,
                           void *drv_opaque)
 #else
-static int dsound_init_out(HWVoiceOut *hw, struct audsettings *as,
+static int _dsound_init_out(HWVoiceOut *hw, struct audsettings *as,
                            void *drv_opaque)
 #endif
 {
@@ -173,15 +184,19 @@ static int dsound_init_out(HWVoiceOut *hw, struct audsettings *as,
     DSoundVoiceIn *ds = (DSoundVoiceIn *) hw;
     DSCBUFFERDESC bd;
     DSCBCAPS bc;
+    s->dsi = ds;
 #else
     const char *typ = "DAC";
     DSoundVoiceOut *ds = (DSoundVoiceOut *) hw;
     DSBUFFERDESC bd;
     DSBCAPS bc;
+    s->dso = ds;
 #endif
 
+    dolog2("(%s) Starting.\n", __func__);
+
     if (!s->FIELD2) {
-        dolog ("Attempt to initialize voice without " NAME2 " object\n");
+        dolog2 ("Attempt to initialize voice without " NAME2 " object\n");
         return -1;
     }
 
@@ -210,6 +225,8 @@ static int dsound_init_out(HWVoiceOut *hw, struct audsettings *as,
         &ds->dsound_buffer,
         NULL
         );
+    dolog2 ("(%s) ds(%p), ds->dsound_buffer(%p)\n", __func__,
+                 ds, &ds->dsound_buffer);
 #endif
 
     if (FAILED (hr)) {
@@ -254,19 +271,79 @@ static int dsound_init_out(HWVoiceOut *hw, struct audsettings *as,
     }
     hw->samples = bc.dwBufferBytes >> hw->info.shift;
     ds->s = s;
-
+    s->settings = obt_as;
 #ifdef DEBUG_DSOUND
     dolog ("caps %ld, desc %ld\n",
            bc.dwBufferBytes, bd.dwBufferBytes);
 
-    dolog ("bufsize %d, freq %d, chan %d, fmt %d\n",
-           hw->bufsize, settings.freq, settings.nchannels, settings.fmt);
+    dolog ("freq %d, chan %d, fmt %d\n",
+            s->settings.freq, s->settings.nchannels, s->settings.fmt);
 #endif
     return 0;
 
  fail0:
     glue (dsound_fini_, TYPE) (hw);
     return -1;
+}
+
+#ifdef DSBTYPE_IN
+static int dsound_default_init_in(HWVoiceIn *hw, struct audsettings *as,
+                           void *drv_opaque)
+#else
+static int dsound_default_init_out(HWVoiceOut *hw, struct audsettings *as,
+                           void *drv_opaque)
+#endif
+{
+    dsound *s = drv_opaque;
+    DSoundConf *conf = &s->conf;
+#ifdef DSBTYPE_IN
+    DSoundVoiceIn *ds = (DSoundVoiceIn *) hw;
+#else
+    DSoundVoiceOut *ds = (DSoundVoiceOut *) hw;
+#endif
+
+    dolog2("(%s) s(%p) hw(%p)\n", __func__, s, hw);
+
+    hw->samples = conf->bufsize_out >> hw->info.shift;
+    ds->s = s;
+#ifdef DSBTYPE_IN
+    s->dsi = ds;
+#else
+    s->dso = ds;
+#endif
+    s->settings = *as;
+    audio_pcm_init_info (&hw->info, as);
+
+    return 0;
+}
+
+#ifdef DSBTYPE_IN
+static int dsound_init_in(HWVoiceIn *hw, struct audsettings *as,
+                          void *drv_opaque)
+#else
+static int dsound_init_out(HWVoiceOut *hw, struct audsettings *as,
+                           void *drv_opaque)
+#endif
+{
+    dsound *s = drv_opaque;
+
+#ifdef DSBTYPE_IN
+    dolog2("(%s) s(%p) hw(%p) s->in_init_success=%d\n",
+           __func__, s, hw, s->in_init_success);
+    if (s->in_init_success == true) {
+#else
+    dolog2("(%s) s(%p) hw(%p) s->out_init_success=%d\n",
+           __func__, s, hw, s->out_init_success);
+    if (s->out_init_success == true) {
+#endif
+        return (glue (_dsound_init_, TYPE) (hw, as, s));
+    } else {
+        /* We can't get buffer size and hw info yet,
+         * because failed to initialize.
+         * So, we use conf as default
+         */
+        return (glue (dsound_default_init_, TYPE) (hw, as, s));
+    }
 }
 
 #undef NAME

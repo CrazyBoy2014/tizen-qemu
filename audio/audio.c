@@ -1170,6 +1170,7 @@ int AUD_get_buffer_size_out (SWVoiceOut *sw)
 void AUD_set_active_out (SWVoiceOut *sw, int on)
 {
     HWVoiceOut *hw;
+    int ret;
 
     if (!sw) {
         return;
@@ -1186,8 +1187,17 @@ void AUD_set_active_out (SWVoiceOut *sw, int on)
             if (!hw->enabled) {
                 hw->enabled = 1;
                 if (s->vm_running) {
-                    hw->pcm_ops->ctl_out (hw, VOICE_ENABLE, conf.try_poll_out);
-                    audio_reset_timer (s);
+                    /* To support hot-plugging event, such like dsoundaudio,
+                     * we should check success of ctl_out, since default
+                     * total_hw_samples_mixed might exceed its real range
+                     * after audio jack was connected.
+                     */
+                    ret = hw->pcm_ops->ctl_out (hw, VOICE_ENABLE, conf.try_poll_out);
+                    if (ret < 0) {
+                        hw->enabled = 0;
+                    } else {
+                        audio_reset_timer (s);
+                    }
                 }
             }
         }
