@@ -87,7 +87,9 @@ if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
 fi
 
 if [ ! -z "$CROSS_PREFIX" ] ; then
-    TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH}/$CROSS_PREFIX
+    if [ -d "$TIZEN_SDK_DEV_PATH/$CROSS_PREFIX" ] ; then
+        TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH}/$CROSS_PREFIX
+    fi
 fi
 
 if [ -d "../.git" ] ; then
