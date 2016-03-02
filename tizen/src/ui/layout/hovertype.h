@@ -37,13 +37,15 @@ class HoverType
 public:
     HoverType();
     HoverType(const QColor &color);
+    HoverType(const QColor &color, bool fill);
     ~HoverType();
 
     QColor getColor();
+    bool getFill();
 
 private:
     QColor color;
-    bool fill; //TODO:
+    bool fill;
 };
 
 #endif // HOVERTYPE_H
