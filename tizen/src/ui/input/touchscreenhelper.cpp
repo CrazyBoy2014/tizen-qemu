@@ -112,8 +112,6 @@ void TouchScreenHelper::touchMoved(QPoint hostPos, QPoint guestPos)
 
 TouchScreenHelper::~TouchScreenHelper()
 {
-    qDebug("destroy touch screen helper");
-
     if (mtTracker != NULL) {
         delete mtTracker;
     }

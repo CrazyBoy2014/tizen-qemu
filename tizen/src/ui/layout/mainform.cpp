@@ -57,8 +57,6 @@ QPixmap *MainForm::getRotaryImage()
 
 MainForm::~MainForm()
 {
-    qDebug("destroy main form");
-
     if (displayType != NULL) {
         delete displayType;
     }

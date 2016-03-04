@@ -84,5 +84,5 @@ void ShellOpener::openShell(QString title)
 
 ShellOpener::~ShellOpener()
 {
-    qDebug("destroy shell opener");
+    /* do nothing */
 }

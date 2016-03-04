@@ -597,5 +597,5 @@ void KeyboardHelper::keyReleased(QKeyEvent *event)
 
 KeyboardHelper::~KeyboardHelper()
 {
-    qDebug("destroy keyboard helper");
+    /* do nothing */
 }

@@ -55,5 +55,5 @@ bool SkinBezelItem::isHWKeyHandling()
 
 SkinBezelItem::~SkinBezelItem()
 {
-    qDebug("destroy bezel item");
+    /* do nothing */
 }

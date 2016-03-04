@@ -269,6 +269,8 @@ void qt5_destroy()
 {
     qDebug("qt5 destroy");
 
+    mainwindow->terminateDisplaySwapper();
+
     /* write most recently used data information */
     QString mruPath(
         uiInfo->getVmDataPath() + QDir::separator() + GUI_PROPERTIES_FILE);
@@ -300,17 +302,15 @@ void qt5_destroy()
     qt5App->flush();
 
     mainwindow->closeController();
-    mainwindow->terminateDisplaySwapper();
 
     qt5App->processEvents(QEventLoop::ExcludeUserInputEvents);
     qt5App->quit();
 
-#if 0
-    //FIXME: It causes SIGSEGV now...
-    delete mainwindow;
+    delete mainwindow; /* All child widgets will be deleted automatically
+    in accordance with parent-child chain. */
     mainwindow = NULL;
-#endif
-
+    delete qt5App;
+    qt5App = NULL;
     delete uiInfo;
     uiInfo = NULL;
 }

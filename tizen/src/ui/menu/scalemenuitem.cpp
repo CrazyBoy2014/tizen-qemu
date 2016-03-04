@@ -52,7 +52,5 @@ int ScaleMenuItem::getDefaultScaleFactor()
 
 ScaleMenuItem::~ScaleMenuItem()
 {
-    qDebug("destroy a scale menu item");
-
     factorMap.clear();
 }
