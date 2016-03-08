@@ -34,8 +34,10 @@
 
 MULTI_DEBUG_CHANNEL(qemu, hds);
 
-// TODO: currently it is used as a single operation.
-// But, it is needed to add mutex for future
+/*
+ * TODO: currently it is used as a single operation.
+ * But, it is needed to add mutex for future
+ */
 typedef struct hds_list {
     bool attached;
     char *id;
@@ -49,12 +51,13 @@ typedef struct hds_list {
 static QTAILQ_HEAD(hds_listHead, hds_list)
 lists = QTAILQ_HEAD_INITIALIZER(lists);
 
-static hds_list* find_list(const char* id)
+static hds_list *find_list(const char *id)
 {
     hds_list *list, *next;
 
-    if (id == NULL)
+    if (id == NULL) {
         return NULL;
+    }
 
     QTAILQ_FOREACH_SAFE(list, &lists, next, next)
     {
@@ -67,11 +70,11 @@ static hds_list* find_list(const char* id)
     return NULL;
 }
 
-static char* find_new_id(void)
+static char *find_new_id(void)
 {
     int i = 0;
     hds_list *list;
-    char id_candidate [MAX_HDS_ID_LEN];
+    char id_candidate[MAX_HDS_ID_LEN];
 
     for (i = 0; i < LIMIT_HDS_COUNT ; i++) {
         snprintf(id_candidate, sizeof(id_candidate), "%s%d", DEFAULT_HDS_TAG_ID, i);
@@ -87,9 +90,9 @@ static char* find_new_id(void)
     return NULL;
 }
 
-bool add_hds_list(const char* id, const char* host, const char* guest, enum hds_level level)
+bool add_hds_list(const char *id, const char *host, const char *guest, enum hds_level level)
 {
-    hds_list* list;
+    hds_list *list;
 
     if (id == NULL || host == NULL || guest == NULL) {
         LOG_SEVERE("wrong param id:%s, host:%s, guest:%s\n", host, guest);
@@ -119,9 +122,9 @@ bool add_hds_list(const char* id, const char* host, const char* guest, enum hds_
     return true;
 }
 
-char* new_hds_list(const char* host, const char* guest, enum hds_level level)
+char *new_hds_list(const char *host, const char *guest, enum hds_level level)
 {
-    char* id = find_new_id();
+    char *id = find_new_id();
     if (id == NULL) {
         LOG_SEVERE("over the max number of hds count to add hds list.\n");
         return NULL;
@@ -136,7 +139,7 @@ char* new_hds_list(const char* host, const char* guest, enum hds_level level)
     return id;
 }
 
-void remove_hds_list(const char* id)
+void remove_hds_list(const char *id)
 {
     LOG_INFO("remove hds list request: %s\n", id);
     hds_list *list = find_list(id);
@@ -159,7 +162,7 @@ void remove_hds_list(const char* id)
     g_free(list);
 }
 
-char* get_host_path_by_id(const char* id)
+char *get_host_path_by_id(const char *id)
 {
     LOG_TRACE("get_host_path_by_id request: %s\n", id);
     hds_list *list = find_list(id);
@@ -169,7 +172,7 @@ char* get_host_path_by_id(const char* id)
     return NULL;
 }
 
-char* get_guest_path_by_id(const char* id)
+char *get_guest_path_by_id(const char *id)
 {
     LOG_TRACE("get_guest_path_by_id request: %s\n", id);
     hds_list *list = find_list(id);
@@ -179,7 +182,7 @@ char* get_guest_path_by_id(const char* id)
     return NULL;
 }
 
-enum hds_level get_hds_level_by_id(const char* id)
+enum hds_level get_hds_level_by_id(const char *id)
 {
     LOG_TRACE("get_hds_level_by_id request: %s\n", id);
     hds_list *list = find_list(id);
@@ -189,7 +192,7 @@ enum hds_level get_hds_level_by_id(const char* id)
     return hds_level_normal;
 }
 
-bool is_hds_attached(const char* id)
+bool is_hds_attached(const char *id)
 {
     hds_list *list = find_list(id);
     if (list == NULL) {
@@ -199,7 +202,7 @@ bool is_hds_attached(const char* id)
     return list->attached;
 }
 
-void set_hds_attached(const char* id, bool attached)
+void set_hds_attached(const char *id, bool attached)
 {
     hds_list *list = find_list(id);
     if (list == NULL) {
@@ -210,7 +213,7 @@ void set_hds_attached(const char* id, bool attached)
     list->attached = attached;
 }
 
-bool hds_is_host_path_used(const char* path)
+bool hds_is_host_path_used(const char *path)
 {
     hds_list *list, *next;
 
@@ -225,7 +228,7 @@ bool hds_is_host_path_used(const char* path)
     return false;
 }
 
-bool hds_is_guest_path_used(const char* path)
+bool hds_is_guest_path_used(const char *path)
 {
     hds_list *list, *next;
 
@@ -240,10 +243,10 @@ bool hds_is_guest_path_used(const char* path)
     return false;
 }
 
-char* get_hds_lists(void)
+char *get_hds_lists(void)
 {
     hds_list *list, *next;
-    char hds [MAX_HDS_LIST_LEN];
+    char hds[MAX_HDS_LIST_LEN];
     int hds_size = 0;
     int list_len = MAX_HDS_LIST_LEN;
     char *list_hds = g_malloc0(list_len);

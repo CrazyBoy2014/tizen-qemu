@@ -29,10 +29,10 @@
  *
  */
 
-#include "transwidget.h"
+#include "movingwidget.h"
 #include "mainwindow.h"
 
-TransWidget::TransWidget(QWidget *parent) : QWidget(parent)
+MovingWidget::MovingWidget(QWidget *parent) : QWidget(parent)
 {
     this->win = (MainWindow *)parent;
     this->isGrab = false;
@@ -46,13 +46,30 @@ TransWidget::TransWidget(QWidget *parent) : QWidget(parent)
     setAttribute(Qt::WA_DeleteOnClose);
 
     resize(win->size());
-    qDebug() << "transparent widget size:" << win->size();
+    qDebug() << "moving widget size:" << win->size();
 
     setCursor(Qt::SizeAllCursor);
 }
 
 /* override */
-void TransWidget::mousePressEvent(QMouseEvent *event)
+void MovingWidget::showEvent(QShowEvent *event)
+{
+    if (win->getDisplay()->isOffGuideShown() == false) {
+        /* The display cannot have a transparent layer.
+         * Because it cause black screen or frozen screen */
+        QRegion displayRegion = win->getDisplay()->getMask();
+        if (displayRegion.isEmpty() == false) {
+            displayRegion.translate(win->getDisplay()->getGeometry().topLeft());
+        } else {
+            displayRegion = win->getDisplay()->getGeometry();
+        }
+
+        setMask(win->getUiInfo()->getUiRegion().subtracted(displayRegion));
+    }
+}
+
+/* override */
+void MovingWidget::mousePressEvent(QMouseEvent *event)
 {
     QWidget::mousePressEvent(event);
 
@@ -61,23 +78,23 @@ void TransWidget::mousePressEvent(QMouseEvent *event)
         grabPos = event->pos();
     } else {
         qDebug("cancel the moving mode");
-        win->destroyTransWidget();
+        win->turnOffMovingMode();
     }
 }
 
 /* override */
-void TransWidget::mouseReleaseEvent(QMouseEvent *event)
+void MovingWidget::mouseReleaseEvent(QMouseEvent *event)
 {
     QWidget::mouseReleaseEvent(event);
 
     qDebug() << "window position:" << win->pos();
 
     isGrab = false;
-    win->destroyTransWidget();
+    win->turnOffMovingMode();
 }
 
 /* override */
-void TransWidget::mouseMoveEvent(QMouseEvent *event)
+void MovingWidget::mouseMoveEvent(QMouseEvent *event)
 {
     QWidget::mouseMoveEvent(event);
 
@@ -86,9 +103,9 @@ void TransWidget::mouseMoveEvent(QMouseEvent *event)
     }
 }
 
-TransWidget::~TransWidget()
+MovingWidget::~MovingWidget()
 {
-    qDebug("destroy transparent widget");
+    qDebug("destroy moving widget");
 
     /* do nothing */
 }

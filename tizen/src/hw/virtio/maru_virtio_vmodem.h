@@ -37,7 +37,7 @@ extern "C" {
 
 #include "hw/virtio/virtio.h"
 
-typedef struct VirtIOVirtualModem{
+typedef struct VirtIOVirtualModem {
     VirtIODevice    vdev;
     VirtQueue       *rvq;
     VirtQueue       *svq;

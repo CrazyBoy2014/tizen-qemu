@@ -3,7 +3,8 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
+ *  Chulho Song     <ch81.song@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
  *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
@@ -65,14 +66,15 @@
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
-static void* build_master(ECS__Master* master, int* payloadsize)
+static void *build_master(ECS__Master *master, int *payloadsize)
 {
     int len_pack = ecs__master__get_packed_size(master);
     *payloadsize = len_pack + 4;
     LOG_TRACE("pack size=%d\n", len_pack);
-    void* buf = g_malloc(len_pack + 4);
-    if (!buf)
+    void *buf = g_malloc(len_pack + 4);
+    if (!buf) {
         return NULL;
+    }
 
     ecs__master__pack(master, buf + 4);
 
@@ -82,51 +84,44 @@ static void* build_master(ECS__Master* master, int* payloadsize)
     return buf;
 }
 
-bool pb_to_all_clients(ECS__Master* master)
+bool pb_to_all_clients(ECS__Master *master)
 {
     int payloadsize = 0;
-    void* buf = build_master(master, &payloadsize);
-    if (!buf)
-    {
+    void *buf = build_master(master, &payloadsize);
+    if (!buf) {
         LOG_SEVERE("invalid buf\n");
         return false;
     }
 
-    if (!send_to_all_client(buf, payloadsize))
+    if (!send_to_all_client(buf, payloadsize)) {
         return false;
-
-    if (buf)
-    {
-        g_free(buf);
     }
+
+    g_free(buf);
     return true;
 }
 
-bool pb_to_single_client(ECS__Master* master, ECS_Client *clii)
+bool pb_to_single_client(ECS__Master *master, ECS_Client *clii)
 {
     int payloadsize = 0;
-    void* buf = build_master(master, &payloadsize);
-    if (!buf)
-    {
+    void *buf = build_master(master, &payloadsize);
+    if (!buf) {
         LOG_SEVERE("invalid buf\n");
         return false;
     }
 
     send_to_single_client(clii, buf, payloadsize);
 
-    if (buf)
-    {
-        g_free(buf);
-    }
+    g_free(buf);
     return true;
 }
 
-void msgproc_keepalive_ans (ECS_Client* ccli, ECS__KeepAliveAns* msg)
+void msgproc_keepalive_ans(ECS_Client *ccli, ECS__KeepAliveAns *msg)
 {
     ccli->keep_alive = 0;
 }
 
-void make_send_device_ntf (char* cmd, int group, int action, char* data)
+void make_send_device_ntf(char *cmd, int group, int action, char *data)
 {
     int msg_length = 15;
     type_length length = 0;
@@ -136,9 +131,10 @@ void make_send_device_ntf (char* cmd, int group, int action, char* data)
 
     msg_length += length;
 
-    char* send_msg = (char*) malloc(msg_length);
-    if(!send_msg)
+    char *send_msg = (char *) malloc(msg_length);
+    if (!send_msg) {
         return;
+    }
 
     memcpy(send_msg, cmd, 10);
     memcpy(send_msg + 10, &length, sizeof(unsigned short));
@@ -153,16 +149,17 @@ void make_send_device_ntf (char* cmd, int group, int action, char* data)
     free(send_msg);
 }
 
-bool send_msg_to_guest(const char* cmd, int group, int action, char* data, int data_len)
+bool send_msg_to_guest(const char *cmd, int group, int action, char *data, int data_len)
 {
-    int sndlen = 15; // HEADER(CMD + LENGTH + GROUP + ACTION) + 1
-    char* sndbuf;
+    int sndlen = 15; /* HEADER(CMD + LENGTH + GROUP + ACTION) + 1 */
+    char *sndbuf;
     bool ret = false;
 
-    if (data != NULL)
+    if (data != NULL) {
         sndlen += data_len;
+    }
 
-    sndbuf = (char*) g_malloc0(sndlen);
+    sndbuf = (char *) g_malloc0(sndlen);
     if (!sndbuf) {
         return false;
     }
@@ -176,7 +173,7 @@ bool send_msg_to_guest(const char* cmd, int group, int action, char* data, int d
         memcpy(sndbuf + 14, data, data_len);
     }
 
-    if(strcmp(cmd, "telephony") == 0) {
+    if (strcmp(cmd, "telephony") == 0) {
         LOG_TRACE("telephony msg >>");
         ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
@@ -201,7 +198,8 @@ void send_shutdown_request(int action)
     }
 }
 
-bool ntf_to_injector(const char* data, const int len) {
+bool ntf_to_injector(const char *data, const int len)
+{
     type_length length = 0;
     type_group group = 0;
     type_action action = 0;
@@ -216,27 +214,27 @@ bool ntf_to_injector(const char* data, const int len) {
     read_val_char(data + catsize + 2 + 1, &action);
 
 
-    const char* ijdata = (data + catsize + 2 + 1 + 1);
+    const char *ijdata = (data + catsize + 2 + 1 + 1);
 
     const char *encoded_ijdata = "";
     LOG_TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,
             action, group);
 
-    QDict* obj_header = qdict_new();
+    QDict *obj_header = qdict_new();
     ecs_make_header(obj_header, length, group, action);
 
-    QDict* objData = qdict_new();
+    QDict *objData = qdict_new();
     qobject_incref(QOBJECT(obj_header));
 
     qdict_put(objData, "cat", qstring_from_str(cat));
     qdict_put(objData, "header", obj_header);
-    if(!strcmp(cat, "telephony")) {
+    if (!strcmp(cat, "telephony")) {
         qdict_put(objData, "ijdata", qstring_from_str(encoded_ijdata));
     } else {
         qdict_put(objData, "ijdata", qstring_from_str(ijdata));
     }
 
-    QDict* objMsg = qdict_new();
+    QDict *objMsg = qdict_new();
     qobject_incref(QOBJECT(objData));
 
     qdict_put(objMsg, "type", qstring_from_str("injector"));
@@ -249,7 +247,7 @@ bool ntf_to_injector(const char* data, const int len) {
     assert(json != NULL);
 
     qstring_append_chr(json, '\n');
-    const char* snddata = qstring_get_str(json);
+    const char *snddata = qstring_get_str(json);
 
     LOG_TRACE("<< json str = %s", snddata);
 

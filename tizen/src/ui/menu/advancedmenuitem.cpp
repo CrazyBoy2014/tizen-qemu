@@ -42,8 +42,6 @@ QList<MenuItem *> &AdvancedMenuItem::getMenuList()
 
 AdvancedMenuItem::~AdvancedMenuItem()
 {
-    qDebug("destroy an advanced menu item");
-
     for (int i = 0; i < menuList.count(); i++) {
         delete menuList.at(i);
     }

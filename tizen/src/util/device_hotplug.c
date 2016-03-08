@@ -55,7 +55,7 @@ struct maru_device_hotplug {
     char *opaque;
     int command;
 
-    // FIXME: Should we query device every time ??
+    /* FIXME: Should we query device every time ?? */
     bool host_keyboard_attached;
     bool sdcard_attached;
 };
@@ -99,7 +99,7 @@ static bool do_sdcard_attach(const char * const file)
     gchar *sdcard_img = g_path_get_basename(file);
     gchar *sdcard_device_id = g_strdup_printf("device_id_%s", sdcard_img);
     gchar *sdcard_drive_id = g_strdup_printf("drive_id_%s", sdcard_img);
-    DriveInfo* dinfo = NULL;
+    DriveInfo *dinfo = NULL;
 
     g_free(sdcard_img);
 
@@ -130,6 +130,8 @@ static bool do_sdcard_attach(const char * const file)
     g_free(sdcard_device_id);
     g_free(sdcard_drive_id);
     state->sdcard_attached = true;
+    make_send_device_ntf((char *)MSG_TYPE_SDCARD, GROUP_SDCARD,
+                         ACT_SDCARD_ATTACH, g_path_get_basename(file));
     return true;
 }
 
@@ -143,6 +145,9 @@ static bool do_sdcard_detach(const char * const file)
 
     QDECREF(qdict);
     state->sdcard_attached = false;
+    make_send_device_ntf((char *)MSG_TYPE_SDCARD, GROUP_SDCARD,
+                         ACT_SDCARD_DETACH, g_path_get_basename(file));
+
     g_free(sdcard_drive_id);
     return true;
 }
@@ -152,10 +157,10 @@ static bool do_hds_attach(const char * const id)
     QemuOpts *fsdev;
     int ret;
     QDict *qdict;
-    char* host;
+    char *host;
     int len = 0;
-    char* guest = NULL;
-    char emuld_data [OUT_BUF_SIZE];
+    char *guest = NULL;
+    char emuld_data[OUT_BUF_SIZE];
 
     fsdev = qemu_opts_create(qemu_find_opts("fsdev"),
                              id, 0, NULL);
@@ -165,7 +170,7 @@ static bool do_hds_attach(const char * const id)
 
     LOG_INFO("do_hds_attach - id: %s\n", id);
 
-    host = get_host_path_by_id((char*)id);
+    host = get_host_path_by_id((char *)id);
     if (host == NULL) {
         LOG_SEVERE("host path is null\n");
         return false;
@@ -192,9 +197,9 @@ static bool do_hds_attach(const char * const id)
 
     QDECREF(qdict);
 
-    // send mount message to emuld
+    /* send mount message to emuld */
 
-    guest = get_guest_path_by_id((char*)id);
+    guest = get_guest_path_by_id((char *)id);
     if (guest == NULL) {
         LOG_SEVERE("guest path is null\n");
         return false;
@@ -239,7 +244,7 @@ static void device_hotplug_handler(EventNotifier *e)
 {
     event_notifier_test_and_clear(e);
 
-    switch(state->command) {
+    switch (state->command) {
     case ATTACH_HOST_KEYBOARD:
         do_host_keyboard_attach();
         break;
@@ -294,6 +299,6 @@ bool is_host_keyboard_attached(void)
 
 bool is_sdcard_attached(void)
 {
-    //TODO: support checking multi sdcard attached
+    /* TODO: support checking multi sdcard attached */
     return state->sdcard_attached;
 }

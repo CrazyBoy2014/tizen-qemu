@@ -44,4 +44,4 @@
 
 void epi_init(void);
 
-#endif // _EXTRA_PKGS_INSTALL_
+#endif /* _EXTRA_PKGS_INSTALL_ */

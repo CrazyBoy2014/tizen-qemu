@@ -6,6 +6,7 @@
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -32,6 +33,7 @@
  */
 
 #include <sys/sysctl.h>
+#include <sys/utsname.h>
 
 #include "png.h"
 
@@ -102,15 +104,18 @@ int get_number_of_processors(void)
 
 void print_system_info_os(void)
 {
+    struct utsname utsname;
+
     LOG_INFO("* Mac\n");
     LOG_INFO("* LibPNG Version : %s\n", PNG_LIBPNG_VER_STRING);
 
     /* uname */
     LOG_INFO("* Host machine uname :\n");
-    char const *const uname_cmd = "uname -a";
-    if(system(uname_cmd) < 0) {
-        LOG_INFO("system function command '%s' \
-            returns error !", uname_cmd);
+    if (uname(&utsname) == 0) {
+        LOG_INFO("* Host machine uname : %s %s %s %s %s\n",
+            utsname.sysname, utsname.nodename,
+            utsname.release, utsname.version,
+            utsname.machine);
     }
 
     /* hw information */
@@ -152,16 +157,6 @@ void print_system_info_os(void)
     len = sizeof(sys_num);
     if (sysctl(mib, 2, &sys_num, &len, NULL, 0) >= 0) {
         LOG_INFO("* Total memory : %llu bytes\n", sys_num);
-    }
-
-    /* java version */
-    LOG_INFO("* Java version :\n");
-    char const *const lspci_cmd = "java -version";
-
-    fflush(stdout);
-    if(system(lspci_cmd) < 0) {
-        LOG_INFO("system function command '%s' \
-            returns error !", lspci_cmd);
     }
 }
 

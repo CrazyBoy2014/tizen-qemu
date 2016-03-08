@@ -83,10 +83,12 @@ else
 fi
 
 if [ -z "$TIZEN_SDK_DEV_PATH" ] ; then
-    if [ -z "$CROSS_PREFIX" ] ; then
-        TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev
-    else
-        TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev/$CROSS_PREFIX
+    TIZEN_SDK_DEV_PATH=${HOME}/tizen-sdk-dev
+fi
+
+if [ ! -z "$CROSS_PREFIX" ] ; then
+    if [ -d "$TIZEN_SDK_DEV_PATH/$CROSS_PREFIX" ] ; then
+        TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH}/$CROSS_PREFIX
     fi
 fi
 

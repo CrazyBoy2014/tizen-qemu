@@ -46,7 +46,7 @@
 #include "controller/dockingcontroller.h"
 #include "controller/floatingcontroller.h"
 #include "input/keyboardshortcut.h"
-#include "transwidget.h"
+#include "movingwidget.h"
 
 class MainWindow : public QWidget
 {
@@ -81,10 +81,9 @@ public:
     void startDisplaySwapper();
     void terminateDisplaySwapper();
 
-    /* emulator move function */
-    void createTransWidget();
-    void destroyTransWidget();
-    bool isTransWidgetCreated();
+    void turnOnMovingMode();
+    void turnOffMovingMode();
+    bool isMovingMode();
 
 public slots:
     void slotContextMenu(const QPoint &pos);
@@ -115,12 +114,10 @@ private:
     QThread *swapperThread;
     DisplaySwapper *swapper;
     KeyboardShortcut *keyboardShortcut;
+    MovingWidget *movingWidget;
 
     void (*captureRequestHandler)(void *data);
     void *captureRequestData;
-
-    /* emulator move function */
-    TransWidget *transWidget;
 };
 
 #endif // MAINWINDOW_H

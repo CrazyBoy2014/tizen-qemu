@@ -45,4 +45,4 @@ void do_hotplug(int command, void *opaque, size_t size);
 bool is_host_keyboard_attached(void);
 bool is_sdcard_attached(void);
 
-#endif // _MARU_DEVICE_HOTPLUG_H_
+#endif /* _MARU_DEVICE_HOTPLUG_H_ */

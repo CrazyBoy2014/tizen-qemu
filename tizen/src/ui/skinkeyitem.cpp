@@ -48,19 +48,24 @@ SkinKeyItem::SkinKeyItem(QGraphicsItem *parent, HardwareKey *hwKey,
     this->hwKey = hwKey;
     this->pressedKeyImg = NULL;
     this->reMasking = reMasking;
-    this->hoverColor = hover.getColor();
     this->isPressed = false;
+    this->isHovered = false;
 
     if (pressedImg != NULL) {
         pressedKeyImg = new QImage(*pressedImg);
     }
 
-    hoverPen.setColor(Qt::transparent);
-
     longPressTimer = new QTimer();
     longPressTimer->setInterval(LONG_PRESS_TIME);
     longPressTimer->setSingleShot(true);
     connect(longPressTimer, SIGNAL(timeout()), this, SLOT(longPressHook()));
+
+    hoverOutline.setColor(hover.getColor());
+    if (hover.getFill() == true) {
+        QColor fill = hoverOutline.color();
+        fill.setAlpha(128);
+        hoverFill = QBrush(fill);
+    }
 
     setToolTip(hwKey->getTooltip());
 
@@ -72,7 +77,7 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
     bezelParent->setHWKeyHandling(isPressed = true);
 
-    hoverPen.setColor(Qt::transparent);
+    isHovered = false;
     update();
 
     if (reMasking == true && viewer != NULL) {
@@ -94,7 +99,7 @@ void SkinKeyItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
         } else { /* dual keycode key */
             qDebug() << "dual key pressed";
 
-            /* do nothig */
+            /* do nothing */
             return;
         }
     }
@@ -169,7 +174,7 @@ void SkinKeyItem::longPressHook()
 /* override */
 void SkinKeyItem::hoverEnterEvent(QGraphicsSceneHoverEvent *event)
 {
-    hoverPen.setColor(hoverColor);
+    isHovered = true;
 
     /* default implementation calls update() */
     QGraphicsRectItem::hoverEnterEvent(event);
@@ -178,7 +183,7 @@ void SkinKeyItem::hoverEnterEvent(QGraphicsSceneHoverEvent *event)
 /* override */
 void SkinKeyItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
 {
-    hoverPen.setColor(Qt::transparent);
+    isHovered = false;
 
     /* default implementation calls update() */
     QGraphicsRectItem::hoverLeaveEvent(event);
@@ -191,13 +196,14 @@ void SkinKeyItem::paint(QPainter *painter,
     Q_UNUSED(option)
     Q_UNUSED(widget)
 
-    if (hoverPen.color() != Qt::transparent) {
-        painter->setPen(hoverPen);
+    if (isHovered == true) {
+        /* draw hover rectangle */
+        painter->setPen(hoverOutline);
+        painter->setBrush(hoverFill);
+
         painter->drawRect(rect().x(), rect().y(),
             rect().width() - 1, rect().height() - 1);
-    }
-
-    if (isPressed == true) {
+    } else if (isPressed == true) {
         if (pressedKeyImg != NULL) {
             painter->drawImage(rect().x(), rect().y(), *pressedKeyImg);
         }

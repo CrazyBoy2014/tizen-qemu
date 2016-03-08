@@ -58,7 +58,7 @@ protected:
     void leaveEvent(QEvent *event);
 
 private:
-    MultiTouchTracker *mtTracker;
+    void drawMtPoints(QPainter &painter);
 };
 
 #endif // DISPLAYSWWIDGET_H

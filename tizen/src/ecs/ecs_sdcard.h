@@ -4,8 +4,9 @@
  * Copyright (C) 2015 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
+ * Chulho Song     <ch81.song@samsung.com>
  * MunKyu Im       <munkyu.im@samsung.com>
- * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * SeokYeon Hwang  <syeon.hwang@samsung.com>
  * Sangho Park     <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
@@ -27,6 +28,7 @@
  * - S-Core Co., Ltd
  *
  */
+
 #ifndef __SDCARD_H__
 #define __SDCARD_H__
 
@@ -45,10 +47,10 @@
 #define ACT_SDCARD_ATTACH           1
 #define ACT_SDCARD_DETACH_STATUS    2
 #define ACT_SDCARD_ATTACH_STATUS    3
-#define ACT_SDCARD_DETACH_FAIL      4
-#define ACT_SDCARD_ATTACH_FAIL      5
-#define ACT_SDCARD_NO_ATTACH_FOUND  6
+#define ACT_SDCARD_DETACH_FAIL      4       /* No sdcard attached */
+#define ACT_SDCARD_ATTACH_FAIL      5       /* Already sdcard attached */
+#define ACT_SDCARD_NO_ATTACH_FOUND  6       /* Other sdcard attached */
 #define MAXBUFLEN 1024
-void handle_sdcard(char* dataBuf, size_t dataLen);
+void handle_sdcard(char *dataBuf, size_t dataLen);
 
-#endif //__SDCARD_H__
+#endif /*__SDCARD_H__ */

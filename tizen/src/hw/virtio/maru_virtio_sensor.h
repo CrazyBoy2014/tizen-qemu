@@ -137,7 +137,7 @@ typedef struct VirtIOSENSOR {
     char            *sensors;
 } VirtIOSENSOR;
 
-void req_sensor_data(enum sensor_types type, enum request_cmd req, char* data, int len);
+void req_sensor_data(enum sensor_types type, enum request_cmd req, char *data, int len);
 
 #define get_sensor_accel()  \
     req_sensor_data(sensor_type_accel, request_get, NULL, 0);
@@ -178,21 +178,18 @@ void req_sensor_data(enum sensor_types type, enum request_cmd req, char* data, i
 #define set_sensor_rotation_vector(data, len)  \
     req_sensor_data(sensor_type_rotation_vector, request_set, data, len);
 
-// Pressure
 #define get_sensor_pressure()  \
     req_sensor_data(sensor_type_pressure, request_get, NULL, 0);
 
 #define set_sensor_pressure(data, len) \
     req_sensor_data(sensor_type_pressure, request_set, data, len);
 
-// UV
 #define get_sensor_uv()  \
     req_sensor_data(sensor_type_uv, request_get, NULL, 0);
 
 #define set_sensor_uv(data, len) \
     req_sensor_data(sensor_type_uv, request_set, data, len);
 
-// HRM
 #define get_sensor_hrm()  \
     req_sensor_data(sensor_type_hrm, request_get, NULL, 0);
 

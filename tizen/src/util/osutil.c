@@ -40,47 +40,72 @@
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"
-
 #include "new_debug_ch.h"
 DECLARE_DEBUG_CHANNEL(osutil)
 
 
 static int lock_file = -1;
+static struct flock _lock = {
+    .l_type = F_WRLCK,
+    .l_start = 0,
+    .l_whence = SEEK_SET,
+    .l_len = 0,
+};
 
-static sdcard_info info;
+static sdcard_info info = {
+    .fd = -1,
+    .lock_file = NULL,
+};
 
 static int fd_lock(int fd)
 {
-    struct flock lock;
-
-    lock.l_type = F_WRLCK;
-    lock.l_start = 0;
-    lock.l_whence = SEEK_SET;
-    lock.l_len = 0;
-    lock.l_pid = getpid();
-
-    return fcntl(fd, F_SETLK, &lock);
+    return fcntl(fd, F_SETLK, &_lock);
 }
 
 static int fd_unlock(int fd)
 {
-    struct flock lock;
-
-    lock.l_type = F_UNLCK;
-    lock.l_start = 0;
-    lock.l_whence = SEEK_SET;
-    lock.l_len = 0;
-    lock.l_pid = getpid();
-
+    struct flock lock = {
+        .l_type = F_UNLCK,
+        .l_start = _lock.l_start,
+        .l_whence = _lock.l_whence,
+        .l_len = _lock.l_len,
+    };
     return fcntl(fd, F_SETLK, &lock);
+}
+
+/*
+ * Check the file lock.
+ * Emulator locks the whole file exclusively. If one of the current lock's
+ * l_type, l_start, l_whence, and l_len is different from my own, other
+ * but emulator locks the file and then we will try to lock the file.
+ */
+static bool fd_checklock(int fd)
+{
+    struct flock lock = _lock;
+
+    if (fcntl(fd, F_GETLK, &lock) < 0) {
+        LOG_INFO("Failed to get lock information: %s\n", strerror(errno));
+    } else if (lock.l_type == _lock.l_type &&
+               lock.l_start == _lock.l_start &&
+               lock.l_whence == _lock.l_whence &&
+               lock.l_len == _lock.l_len) {
+        return true;
+    } else {
+        LOG_INFO("Lock: type=%d(%d), start=%d, whence=%d, len=%d, pid=%d\n",
+                 lock.l_type, _lock.l_type, (int)lock.l_start, lock.l_whence,
+                 (int)lock.l_len, lock.l_pid);
+    }
+    return false;
 }
 
 static void remove_vm_lock_posix(void)
 {
-    g_assert(lock_file != -1);
+    if (lock_file == -1) {
+        return;
+    }
 
     if (fd_unlock(lock_file)) {
-        LOG_WARNING("Failed to remove lock from lock file");
+        LOG_INFO("Failed to remove lock from lock file");
     }
     close(lock_file);
 
@@ -94,40 +119,42 @@ static void notify_remove_lock(Notifier *notifier, void *data)
 
 static Notifier remove_lock = { .notify = notify_remove_lock };
 
-#define RETRY_COUNT 10
 void make_vm_lock_posix(void)
 {
     const char *image_file = get_drive_image_file();
-    int error = 0, i;
+    int error = 0;
 
     g_assert(lock_file == -1);
     g_assert(image_file != NULL);
 
-    for (i = 0; i < RETRY_COUNT; ++i) {
-        lock_file = open(image_file, O_RDWR);
-        if (lock_file == -1) {
-            error = errno;
-            LOG_WARNING("Failed to open image file for lock: %s\n",
+retry:
+    lock_file = open(image_file, O_RDWR);
+    if (lock_file == -1) {
+        error = errno;
+        LOG_WARNING("Failed to open image file for lock: %s\n",
                     strerror(error));
-            return;
-        }
+        return;
+    }
 
-        if (fd_lock(lock_file) == -1) {
-            error = errno;
-            if (error == EAGAIN || error == EACCES) {
-                if (i == RETRY_COUNT - 1) {
-                    error_report("Can not execute this VM. "
-                            "The same VM may be running now.");
-                    exit(1);
-                }
-                g_usleep(10000);    /* 10 msec */
+    if (fd_lock(lock_file) == -1) {
+        error = errno;
+        if (error == EAGAIN || error == EACCES) {
+            /* Check whether other except emulator locks the file */
+            if (fd_checklock(lock_file) == false) {
+                close(lock_file);
+                LOG_INFO("Try to lock again after sleep\n");
+                g_usleep(10000);        /* 10 msec */
+                goto retry;
             }
-
-            LOG_WARNING("Failed to lock image file: %s\n", strerror(error));
-            close(lock_file);
-            lock_file = -1;
-            return;
+            error_report("Can not execute this VM. "
+                         "The same VM may be running now.");
+            exit(1);
         }
+
+        LOG_WARNING("Failed to lock image file: %s\n", strerror(error));
+        close(lock_file);
+        lock_file = -1;
+        return;
     }
 
     emulator_add_exit_notifier(&remove_lock);
@@ -135,54 +162,59 @@ void make_vm_lock_posix(void)
 
 bool make_sdcard_lock_posix(char *sdcard)
 {
-    char *lock_file = g_strdup_printf("%s-%d.lck", sdcard, getpid());
-    int fd = open(lock_file, O_CREAT|O_RDWR, 0666);
-    if (fd == -1)
-    {
-        perror("file open error : ");
+    int fd;
+
+    if (info.fd != -1) {
+        g_assert(info.lock_file != NULL);
+        LOG_INFO("sdcard(%s) is already attached\n", info.lock_file);
         return false;
     }
-    if (fd_lock(fd) == -1)
-    {
-        perror("file is lock ");
-        close(fd);
+
+    fd = qemu_open(sdcard, O_WRONLY);
+    if (fd == -1) {
+        LOG_WARNING("Failed to open sdcard file: %s\n", strerror(errno));
         return false;
     }
+
+    if (fd_lock(fd) == -1) {
+        LOG_WARNING("Failed to lock sdcard file: %s\n", strerror(errno));
+        qemu_close(fd);
+        return false;
+    }
+
     info.fd = fd;
-    LOG_INFO("Get file lock: %s\n", lock_file);
+    info.lock_file = g_strdup(sdcard);
+    LOG_INFO("Locked sdcard\n");
     return true;
 }
 
 int remove_sdcard_lock_posix(char *sdcard)
 {
-    errno = 0;
-    char *lock_file = g_strdup_printf("%s-%d.lck", sdcard, getpid());
-    int fd = open(lock_file, O_RDWR, 0666);
-    if (fd == -1)
-    {
-        perror("file open error : ");
-        if(errno == ENOENT) {
-            return ERR_NOENT;
-        }
-        return ERR_UNLCK;
+    /* check whether the sdcard is attached or not */
+    if (info.fd == -1) {
+        LOG_INFO("No attached sdcard\n");
+        return ERR_NODEV;
     }
 
-    if (fd_unlock(fd) == -1)
-    {
-        perror("file unlock error ");
-        close(fd);
-        return ERR_UNLCK;
+    if (strcmp(sdcard, info.lock_file) != 0) {
+        LOG_INFO("%s is already attached\n", info.lock_file);
+        return ERR_NOENT;
     }
 
-    if (unlink(lock_file) < 0) {
-        perror("unlink error ");
-        close(fd);
-        return ERR_UNLCK;
+    /*
+     * Even though we failed to unlock the file, fall through and close fd.
+     * Closing fd makes the any lock on the file released.
+     */
+    if (fd_unlock(info.fd) == -1) {
+        LOG_INFO("Failed to unlock sdcard file, %d: %s\n",
+                    info.fd, strerror(errno));
     }
 
-    LOG_INFO("unlock success: %s\n", lock_file);
-    close(fd);
-    close(info.fd);
+    LOG_INFO("Unlocked sdcard\n");
+    qemu_close(info.fd);
+    info.fd = -1;
+    g_free(info.lock_file);
+    info.lock_file = NULL;
     return ERR_SUCCESS;
 }
 #endif

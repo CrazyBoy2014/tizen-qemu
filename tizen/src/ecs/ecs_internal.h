@@ -4,6 +4,7 @@
  * Copyright (c) 2016 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  Chulho Song     <ch81.song@samsung.com>
  *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  SeokYeon Hwang  <syeon.hwang@samsung.com>
  *  Sangho Park     <sangho.p@samsung.com>
@@ -68,8 +69,7 @@ enum message_action {
     MSG_ACT_NETBRIDGE = 123
 };
 
-typedef struct sbuf
-{
+typedef struct sbuf {
     int _netlen;
     int _use;
     char _buf[OUT_BUF_SIZE];
@@ -81,7 +81,7 @@ struct Monitor {
     int outbuf_index;
     void *password_opaque;
     Error *error;
-    QLIST_HEAD(,mon_fd_t) fds;
+    QLIST_HEAD(, mon_fd_t) fds;
     QLIST_ENTRY(Monitor) entry;
 };
 
@@ -110,7 +110,7 @@ typedef struct ECS_Client {
     unsigned char client_id;
     unsigned char client_type;
     int keep_alive;
-    const char* type;
+    const char *type;
 
     sbuf sbuf;
 
@@ -125,35 +125,35 @@ typedef unsigned char   type_group;
 typedef unsigned char   type_action;
 
 
-void read_val_short(const char* data, unsigned short* ret_val);
-void read_val_char(const char* data, unsigned char* ret_val);
-void read_val_str(const char* data, char* ret_val, int len);
-void print_binary(const char* data, const int len);
+void read_val_short(const char *data, unsigned short *ret_val);
+void read_val_char(const char *data, unsigned char *ret_val);
+void read_val_str(const char *data, char *ret_val, int len);
+void print_binary(const char *data, const int len);
 
-bool msgproc_injector_req(ECS_Client* ccli, ECS__InjectorReq* msg);
-bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq* msg);
-bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg);
-bool msgproc_device_req_ext(ECS_Client* ccli, ECS__DeviceReq* msg);
-bool msgproc_nfc_req(ECS_Client* ccli, ECS__NfcReq* msg);
-void msgproc_keepalive_ans(ECS_Client* ccli, ECS__KeepAliveAns* msg);
-bool msgproc_eventcast_req(ECS_Client* ccli, ECS__EventCastReq* msg);
+bool msgproc_injector_req(ECS_Client *ccli, ECS__InjectorReq *msg);
+bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq *msg);
+bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg);
+bool msgproc_device_req_ext(ECS_Client *ccli, ECS__DeviceReq *msg);
+bool msgproc_nfc_req(ECS_Client *ccli, ECS__NfcReq *msg);
+void msgproc_keepalive_ans(ECS_Client *ccli, ECS__KeepAliveAns *msg);
+bool msgproc_eventcast_req(ECS_Client *ccli, ECS__EventCastReq *msg);
 
 ECS_Client *find_client(unsigned char id, unsigned char type);
 
-bool ntf_to_injector(const char* data, const int len);
-bool ntf_to_control(const char* data, const int len);
-bool ntf_to_monitor(const char* data, const int len);
+bool ntf_to_injector(const char *data, const int len);
+bool ntf_to_control(const char *data, const int len);
+bool ntf_to_monitor(const char *data, const int len);
 
-bool pb_to_all_clients(ECS__Master* master);
-bool pb_to_single_client(ECS__Master* master, ECS_Client *clii);
+bool pb_to_all_clients(ECS__Master *master);
+bool pb_to_single_client(ECS__Master *master, ECS_Client *clii);
 
-void send_to_single_client(ECS_Client *clii, const char* data, const int len);
-bool send_to_all_client(const char* data, const int len);
-void send_to_client(int fd, const char* data, const int len);
+void send_to_single_client(ECS_Client *clii, const char *data, const int len);
+bool send_to_all_client(const char *data, const int len);
+void send_to_client(int fd, const char *data, const int len);
 
-void ecs_client_close(ECS_Client* clii);
+void ecs_client_close(ECS_Client *clii);
 int ecs_write(int fd, const uint8_t *buf, int len);
-void ecs_make_header(QDict* obj, type_length length, type_group group, type_action action);
+void ecs_make_header(QDict *obj, type_length length, type_group group, type_action action);
 
 
 /* Monitor */

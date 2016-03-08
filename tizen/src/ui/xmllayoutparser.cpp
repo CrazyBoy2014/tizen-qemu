@@ -107,8 +107,12 @@ QColor XmlLayoutParser::parseColor(QXmlStreamReader &xml, const int depth)
 HoverType XmlLayoutParser::parseHover(QXmlStreamReader &xml, const int depth)
 {
     QColor color(255, 255, 255);
+    bool fill = false;
 
     QDEBUG_INDENT(depth) << HOVER_KEYWORD << " {";
+
+    fill = xml.attributes().value(HOVER_FILL_ATTR_KEYWORD).compare("true") == 0;
+    QDEBUG_INDENT(depth + 1) << HOVER_FILL_ATTR_KEYWORD << ": " << fill;
 
     QXmlStreamReader::TokenType token = xml.readNext();
 
@@ -130,7 +134,7 @@ HoverType XmlLayoutParser::parseHover(QXmlStreamReader &xml, const int depth)
 
     QDEBUG_INDENT(depth) << "}";
 
-    return HoverType(color);
+    return HoverType(color, fill);
 }
 
 QRect XmlLayoutParser::parseRegion(QXmlStreamReader &xml, const int depth)

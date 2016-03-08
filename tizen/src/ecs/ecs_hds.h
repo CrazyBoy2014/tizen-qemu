@@ -4,7 +4,8 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinh0.choi@samsung.com>
+ *  Chulho Song     <ch81.song@samsung.com>
+ *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  Sangho Park     <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
@@ -41,7 +42,7 @@
 #define ECS_HDS_ACTION_STATE    99
 
 enum hds_act_result {
-    //FIXME: numbering & ordering
+    /* FIXME: numbering & ordering */
     ECS_HDS_ACT_GET_LIST = 0,
     ECS_HDS_ACT_MOUNT_SUCCESS = 1,
     ECS_HDS_ACT_MOUNT_FAIL = 2,
@@ -57,7 +58,7 @@ enum hds_act_result {
     ECS_HDS_ACT_ADD_LIST_FOR_DEFAULT = 99
 };
 
-void msgproc_device_req_hds(ECS_Client* ccli, ECS__DeviceReq* msg, char * cmd);
-void msgproc_injector_do_hds(char* cat, type_action action, const char* data);
+void msgproc_device_req_hds(ECS_Client *ccli, ECS__DeviceReq *msg, char *cmd);
+void msgproc_injector_do_hds(char *cat, type_action action, const char *data);
 
 #endif /* __ECS_HDS_H__ */

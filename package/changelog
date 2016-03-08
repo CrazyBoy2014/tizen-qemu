@@ -1,3 +1,10 @@
+* 2.5.2
+- gui: usability improvements & various bug fixes
+- audio: support audio hot-plug event for Windows
+- maru-tablet & maru-rotary: fix unexpected shutdown issue
+- osutil: modified lock mechanism & various improvements
+- sdcard: improvement of the status changes
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2016-03-08
 * 2.5.0
 - rebase on QEMU 2.5.0
 == SeokYeon Hwang <syeon.hwang@samsung.com> 2015-01-13

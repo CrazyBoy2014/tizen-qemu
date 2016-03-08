@@ -4,6 +4,7 @@
  * Copyright (c) 2016 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  Chulho Song     <ch81.song@samsung.com>
  *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  SeokYeon Hwang  <syeon.hwang@samsung.com>
  *  Sangho Park     <sangho.p@samsung.com>
@@ -52,6 +53,6 @@ void req_set_sensor_accel_angle(int angle);
 void req_set_sensor_accel(int x, int y, int z);
 #endif
 
-void ecs_sensor_set_injector_data(const char* data);
+void ecs_sensor_set_injector_data(const char *data);
 
-#endif // __ECS_SENSOR_H__
+#endif /* __ECS_SENSOR_H__ */

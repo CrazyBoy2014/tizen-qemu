@@ -65,7 +65,7 @@ MainWindow::MainWindow(UiInformation *uiInfo, QWidget *parent) :
     this->screenWidget = NULL;
     this->captureRequestHandler = NULL;
     this->captureRequestData = NULL;
-    this->transWidget = NULL;
+    this->movingWidget = NULL;
 
     /* windowing */
     setWindowTitle(EMULATOR_TITLE);
@@ -229,6 +229,11 @@ ContextMenu *MainWindow::getPopupMenu()
 DisplayBase *MainWindow::getDisplay()
 {
     return display;
+}
+
+KeyboardShortcut *MainWindow::getKeyboardShortcut()
+{
+    return keyboardShortcut;
 }
 
 DockingController *MainWindow::getDockingCon()
@@ -429,7 +434,7 @@ void MainWindow::switchForm(int index)
     qDebug("window switch: %d", index);
 
     /* terminate the moving mode */
-    destroyTransWidget();
+    turnOffMovingMode();
 
     /* cancel HW key shortcuts */
     keyboardShortcut->cancelHwKeyShortcuts(uiInfo->getMainForm()->getKeyList());
@@ -466,7 +471,7 @@ void MainWindow::scaleForm(int scale)
     qDebug("window scale: %d", scale);
 
     /* terminate the moving mode */
-    destroyTransWidget();
+    turnOffMovingMode();
 
     /* scale changing */
     getUiState()->setScalePct(scale);
@@ -542,24 +547,34 @@ void MainWindow::setTopMost(bool on)
     popupMenu->slotOnTop(on);
 }
 
-KeyboardShortcut *MainWindow::getKeyboardShortcut()
+void MainWindow::turnOnMovingMode()
 {
-    return keyboardShortcut;
+    qDebug("enter the moving mode");
+
+    getDisplay()->turnOnMovingMode();
+
+    if (isMovingMode() == false) {
+        movingWidget = new MovingWidget(this);
+    }
+
+    movingWidget->show();
 }
 
-MainWindow::~MainWindow()
+void MainWindow::turnOffMovingMode()
 {
-    qDebug("destroy main window");
+    qDebug("leave the moving mode");
 
-    if (popupMenu) {
-        delete popupMenu;
-        popupMenu = NULL;
-    }
+    getDisplay()->turnOffMovingMode();
 
-    if (rotary != NULL) {
-        delete rotary;
-        rotary = NULL;
+    if (isMovingMode() == true) {
+        movingWidget->close();
+        movingWidget = NULL;
     }
+}
+
+bool MainWindow::isMovingMode()
+{
+    return (movingWidget != NULL);
 }
 
 /* override */
@@ -579,29 +594,17 @@ void MainWindow::closeEvent(QCloseEvent *event)
     }
 }
 
-/* emulator move function */
-void MainWindow::createTransWidget()
+MainWindow::~MainWindow()
 {
-    qDebug("enter the moving mode");
+    qDebug("destroy main window");
 
-    if (isTransWidgetCreated() == false) {
-        transWidget = new TransWidget(this);
+    if (popupMenu) {
+        delete popupMenu;
+        popupMenu = NULL;
     }
 
-    transWidget->show();
-}
-
-void MainWindow::destroyTransWidget()
-{
-    qDebug("leave the moving mode");
-
-    if (isTransWidgetCreated() == true) {
-        transWidget->close();
-        transWidget = NULL;
+    if (rotary != NULL) {
+        delete rotary;
+        rotary = NULL;
     }
-}
-
-bool MainWindow::isTransWidgetCreated()
-{
-    return (transWidget != NULL);
 }

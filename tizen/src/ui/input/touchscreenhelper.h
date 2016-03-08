@@ -41,13 +41,15 @@ public:
     void *getParent();
     MultiTouchTracker *getMtTracker();
 
-    void mousePressed(QMouseEvent *event, QPoint guestPos);
-    void mouseReleased(QMouseEvent *event, QPoint guestPos);
-    void mouseMoved(QMouseEvent *event, QPoint guestPos);
+    void touchPressed(QPoint hostPos, QPoint guestPos);
+    void touchReleased(QPoint hostPos, QPoint guestPos);
+    void touchReleased();
+    void touchMoved(QPoint hostPos, QPoint guestPos);
 
 private:
     void *parent;
     MultiTouchTracker *mtTracker;
+    QPoint lastPressedPos;
 };
 
 #endif // TOUCHSCREENHELPER_H

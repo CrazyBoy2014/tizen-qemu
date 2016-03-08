@@ -36,23 +36,22 @@ extern "C" {
 #include "hw/virtio/virtio.h"
 
 enum request_cmd_nfc {
-	request_nfc_get = 0,
-	request_nfc_set,
-	request_nfc_answer
+    request_nfc_get = 0,
+    request_nfc_set,
+    request_nfc_answer
 };
 
 
 /* device protocol */
 
-#define __MAX_BUF_SIZE	1024
+#define __MAX_BUF_SIZE   1024
 #define MESSAGE_TYPE_NFC "nfc"
 
-typedef struct VirtIONFC{
+typedef struct VirtIONFC {
     VirtIODevice    vdev;
     VirtQueue       *rvq;
-    VirtQueue		*svq;
+    VirtQueue       *svq;
     DeviceState     *qdev;
-
     QEMUBH *bh;
 } VirtIONFC;
 
@@ -62,7 +61,7 @@ typedef struct VirtIONFC{
         OBJECT_CHECK(VirtIONFC, (obj), TYPE_VIRTIO_MARU_NFC)
 
 
-bool send_to_nfc(unsigned char id, unsigned char type, const char* data, const uint32_t len);
+bool send_to_nfc(unsigned char id, unsigned char type, const char *data, const uint32_t len);
 void get_nfc_data(void);
 
 #ifdef __cplusplus

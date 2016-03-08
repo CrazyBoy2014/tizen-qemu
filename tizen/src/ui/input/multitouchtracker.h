@@ -65,14 +65,6 @@ public:
     QList<TouchPoint *> getTouchPointList();
     bool isTrackingReady();
 
-    int addTouchPoint(QPoint hostPos, QPoint guestPos);
-    TouchPoint *searchTouchPoint(QPoint targetPos);
-    TouchPoint *searchTouchPoint(int targetID);
-    int leaveTouchPoint(int remainCnt);
-    void releaseGrabTouchPoint();
-    void finishTracking();
-
-    void mtProcessing(int mode, QPoint, QPoint);
     enum MultiTouchMode {
         MT_OFF = 0,
         MT_SEPA,
@@ -80,6 +72,17 @@ public:
         MT_SYMM,
         MT_MAX
     };
+    void setMtMode(MultiTouchMode mode);
+    int getMtMode();
+
+    int addTouchPoint(QPoint hostPos, QPoint guestPos);
+    TouchPoint *searchTouchPoint(QPoint targetPos);
+    TouchPoint *searchTouchPoint(int targetID);
+    int limitTouchCnt(int remainCnt);
+
+    void mtProcessing(QPoint hostPos, QPoint guestPos);
+    void releaseSelectedTouchPoint();
+    void finishTracking();
 
 private:
     void processingOff(QPoint hostPos, QPoint guestPos);
@@ -91,10 +94,11 @@ private:
     TouchScreenHelper *parent;
     int maxTouchPoint;
     int pointRadius;
-
-    TouchPoint *grabTouchPoint;
-    QList<TouchPoint *> touchPointList;
     QImage touchPointImage;
+
+    int mtMode;
+    TouchPoint *selectedTouchPoint;
+    QList<TouchPoint *> touchPointList;
 };
 
 #endif // MULTITOUCHTRACKER_H

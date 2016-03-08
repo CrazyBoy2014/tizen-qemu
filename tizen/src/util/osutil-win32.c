@@ -48,20 +48,25 @@
 #include "new_debug_ch.h"
 DECLARE_DEBUG_CHANNEL(osutil);
 
-static char *lock_filename;
+static char *lock_filename = NULL;
 static HANDLE lock_file = INVALID_HANDLE_VALUE;
 
-static char g_sdcard[256] = {0,};
-static sdcard_info info;
+static sdcard_info info = {
+    .handle = INVALID_HANDLE_VALUE,
+    .lock_file = NULL,
+};
 
 static void remove_vm_lock_os(void)
 {
-    g_assert(lock_file != INVALID_HANDLE_VALUE);
+    g_free(lock_filename);
+    lock_filename = NULL;
+
+    if (lock_file == INVALID_HANDLE_VALUE) {
+        return;
+    }
 
     CloseHandle(lock_file);
-
     lock_file = INVALID_HANDLE_VALUE;
-    g_free(lock_filename);
 }
 
 static void notify_remove_lock(Notifier *notifier, void *data)
@@ -79,18 +84,22 @@ emulator-manager.
 */
 void make_vm_lock_os(void)
 {
-    char *drive_image_filename = g_strdup(get_drive_image_file());
+    g_assert(lock_file == INVALID_HANDLE_VALUE);
+    g_assert(lock_filename == NULL);
 
-    lock_filename = g_strdup_printf("%s.lock", drive_image_filename);
+    lock_filename = g_strdup_printf("%s.lock", get_drive_image_file());
 
-    g_free(drive_image_filename);
-
-    if(g_mkdir_with_parents(g_path_get_dirname(lock_filename), 0777)) {
-        LOG_WARNING("Can not create lock file: %ld\n", GetLastError());
+    if (g_mkdir_with_parents(g_path_get_dirname(lock_filename), 0777)) {
+        LOG_WARNING("Can not create directory for lock file: %ld\n",
+                    GetLastError());
     }
-    lock_file = CreateFile(lock_filename, GENERIC_READ | GENERIC_WRITE, 0,
-            NULL, CREATE_ALWAYS,
-            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+    lock_file = CreateFile(lock_filename,
+                           GENERIC_READ | GENERIC_WRITE,
+                           0,       // No share
+                           NULL,
+                           CREATE_ALWAYS,
+                           FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE,
+                           NULL);
     if (lock_file == INVALID_HANDLE_VALUE) {
         DWORD error = GetLastError();
         // On Windows, the file opened by CreateFile has exclusive lock
@@ -101,8 +110,7 @@ void make_vm_lock_os(void)
             exit(1);
         }
 
-        LOG_WARNING("Can not create lock file: %0xlx\n", error);
-
+        LOG_WARNING("Failed to create lock file: %0xlx\n", error);
     }
 
     emulator_add_exit_notifier(&remove_lock);
@@ -181,90 +189,68 @@ void print_system_info_os(void)
 
 bool make_sdcard_lock_os(char *sdcard)
 {
-    char *lock_file = g_strdup_printf("%s-%d.lck", sdcard, getpid());
+    HANDLE  h;
+    char    *fname;
 
-    HANDLE hFile = CreateFile(lock_file, GENERIC_READ,
-            FILE_SHARE_READ | FILE_SHARE_DELETE,
-            0,
-            CREATE_ALWAYS,
-            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE,
-            NULL);
-
-    if (hFile == INVALID_HANDLE_VALUE) {
-        if (GetLastError() == ERROR_SHARING_VIOLATION) {
-            if (strcmp(g_sdcard, sdcard) == 0) {
-                LOG_INFO("try to mount same sdcard!\n");
-            }
-            return false;
-        }
-        return true;
+    if (info.handle != INVALID_HANDLE_VALUE) {
+        g_assert(info.lock_file != NULL);
+        LOG_INFO("sdcard(%s) is already attached\n", info.lock_file);
+        return false;
     }
-    LOG_INFO("Get file lock: %s\n", lock_file);
-    strncpy(g_sdcard, sdcard, strlen(sdcard));
-    info.handle = hFile;
+
+    fname = g_strdup_printf("%s.lck", sdcard);
+    h = CreateFile(fname,
+                   GENERIC_READ,
+                   0,               // No share
+                   NULL,
+                   CREATE_ALWAYS,
+                   FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE,
+                   NULL);
+
+    if (h == INVALID_HANDLE_VALUE) {
+        LOG_WARNING("Failed to CreateFile a sdcard lock file: %d\n",
+                 (DWORD)GetLastError());
+        g_free(fname);
+        return false;
+    }
+
+    /* If the lock file exists and CreateFile() succeeded, just go on.
+     * If other emulator locks the sdcard, CreateFile failed owing to
+     * ERROR_SHARING_VIOLATION. Therefore, no emulator opened the lock file
+     * and just go on attaching sdcard.
+     */
+    if (GetLastError() != ERROR_ALREADY_EXISTS) {
+        LOG_WARNING("The lock file exists but CreateFile succeeded. Just go on\n");
+    }
+
+    info.handle = h;
+    info.lock_file = fname;
+    LOG_INFO("Locked sdcard: %s\n", fname);
     return true;
 
 }
 
 int remove_sdcard_lock_os(char *sdcard)
 {
-    char *lock_file = g_strdup_printf("%s-%d.lck", sdcard, getpid());
-    HANDLE hFile2;
-    hFile2 = CreateFile(lock_file, GENERIC_READ,
-            0,
-            NULL,
-            OPEN_EXISTING,
-            FILE_ATTRIBUTE_NORMAL,
-            NULL);
-    /* to check if previous lock exists */
-    if (hFile2 == INVALID_HANDLE_VALUE) {
-        if (GetLastError() == ERROR_SHARING_VIOLATION) {
-            if (strncmp(g_sdcard, sdcard, strlen(sdcard)) != 0) {
-                LOG_INFO("not same sdcard!!!\n");
-                return ERR_UNLCK;
-            }
-
-            LOG_INFO("unlock success: %s\n", lock_file);
-            g_sdcard[0] = '\0';
-            CloseHandle(info.handle);
-            return ERR_SUCCESS;
-        } else {
-            return ERR_UNLCK;
-        }
-    } else {
-        LOG_TRACE("lockfile exists but, it is not locked.\n");
-        CloseHandle(hFile2);
-        return ERR_UNLCK;
+    /* check whether the sdcard is attached or not */
+    if (info.handle == INVALID_HANDLE_VALUE) {
+        LOG_INFO("No attached sdcard\n");
+        return ERR_NODEV;
     }
-}
 
-typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
-
-#ifndef _WIN64
-static int is_wow64(void)
-{
-    int result = 0;
-    LPFN_ISWOW64PROCESS fnIsWow64Process;
-
-    /* IsWow64Process is not available on all supported versions of Windows.
-       Use GetModuleHandle to get a handle to the DLL that contains the function
-       and GetProcAddress to get a pointer to the function if available. */
-
-    fnIsWow64Process = (LPFN_ISWOW64PROCESS)GetProcAddress(
-        GetModuleHandle(TEXT("kernel32")), "IsWow64Process");
-
-    if (!fnIsWow64Process) {
-        LOG_WARNING("GetProcAddress(IsWow64Process) failed, %s return false\n",
-             __func__);
-        return 0;
+    if (memcmp(sdcard, info.lock_file, strlen(sdcard)) != 0) {
+        LOG_INFO("%s is already attached\n", info.lock_file);
+        return ERR_NOENT;
     }
-    /* No need to handle error,
-       just check whether is this WoW64 process */
-    fnIsWow64Process(GetCurrentProcess(), &result);
 
-    return result;
+    /* CloseHandle(info.handle) will remove the lock file */
+    LOG_INFO("Unlocked sdcard\n");
+    CloseHandle(info.handle);
+    info.handle = INVALID_HANDLE_VALUE;
+    g_free(info.lock_file);
+    info.lock_file = NULL;
+    return ERR_SUCCESS;
 }
-#endif
 
 /* Gets the JavaHome path from the windows registry.
    Must call the RegOpenKeyEx by using the following flag.
@@ -273,26 +259,16 @@ static int is_wow64(void)
 #define MY_KEY_WOW64_64KEY 0x0100
 void get_java_path_win32(const char **java_path)
 {
-#ifdef _WIN64
-    *java_path = "javaw.exe";
-#else
     LONG res;
     HKEY hKey;
     char strKey[PATH_MAX] = {0};
     char strVersion[PATH_MAX] = {0};
     char strJavaHome[PATH_MAX] = {0};
     DWORD dwBufLen = PATH_MAX;
-    static char wow64_java_path[PATH_MAX];
+    static char current_java_path[PATH_MAX];
 
-    // we should try it no matter what happens
-    *java_path = "javaw.exe";
-
-    if (!is_wow64()) {
-        return;
-    }
-
-    if (wow64_java_path[0] != '\0') {
-        *java_path = wow64_java_path;
+    if (current_java_path[0] != '\0') {
+        *java_path = current_java_path;
         return;
     }
 
@@ -349,13 +325,13 @@ javahome_not_found:
                                           PATH_MAX);
         if (dwBufLen == 0) {
             LOG_WARNING("There is no JavaHome\n");
-            // try it with "javaw.exe"
+            /* try it with "javaw.exe" */
+            *java_path = "javaw.exe";
             return;
         }
     }
-    g_sprintf(wow64_java_path, "\"%s\\bin\\javaw.exe\"", strJavaHome);
-    LOG_INFO("JavaHome: %s\n", wow64_java_path);
+    g_sprintf(current_java_path, "\"%s\\bin\\javaw.exe\"", strJavaHome);
+    LOG_INFO("CurrentVersion JavaHome path: %s\n", current_java_path);
 
-    *java_path = wow64_java_path;
-#endif
+    *java_path = current_java_path;
 }

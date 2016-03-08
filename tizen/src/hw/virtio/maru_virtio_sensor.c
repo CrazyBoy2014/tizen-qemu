@@ -50,49 +50,51 @@ static QemuMutex pressure_mutex;
 static QemuMutex uv_mutex;
 static QemuMutex hrm_mutex;
 
-static char accel_xyz [__MAX_BUF_SENSOR] = {'1','0','0',',','9','8','0','6','6','5',',','1','0','0'};
-static int accel_enable = 0;
+static char accel_xyz[__MAX_BUF_SENSOR] = {'1', '0', '0', ',', '9', '8', '0', '6',
+                                           '6', '5', ',', '1', '0', '0'};
+static int accel_enable;
 static int accel_delay = 200000000;
 
-static char geo_raw [__MAX_BUF_SENSOR] = {'0',' ','-','9','0',' ','0',' ','3'};
-static char geo_tesla [__MAX_BUF_SENSOR] = {'1',' ','0',' ','-','1','0'};
-static int geo_enable = 0;
+static char geo_raw[__MAX_BUF_SENSOR] = {'0', ' ', '-', '9', '0', ' ', '0', ' ', '3'};
+static char geo_tesla[__MAX_BUF_SENSOR] = {'1', ' ', '0', ' ', '-', '1', '0'};
+static int geo_enable;
 static int geo_delay = 200000000;
 
-static int gyro_x_raw = 0;
-static int gyro_y_raw = 0;
+static int gyro_x_raw;
+static int gyro_y_raw;
 static int gyro_z_raw = 1;
-static int gyro_enable = 0;
+static int gyro_enable;
 static int gyro_delay = 200000000;
 
 static int light_adc = 65535;
 static int light_level = 10;
-static int light_enable = 0;
+static int light_enable;
 static int light_delay = 200000000;
 
 static int proxi_vo = 8;
-static int proxi_enable = 0;
+static int proxi_enable;
 static int proxi_delay = 200000000;
 
-static char rot_quad [__MAX_BUF_SENSOR] = {'2','3','6','2',',','-','1','4','0',',','-','8','4','7','0',',','9','9','9','9','6','1',',','4', 0};
-static int rot_enable = 0;
+static char rot_quad[__MAX_BUF_SENSOR] = {'2', '3', '6', '2', ',', '-', '1', '4', '0', ',', '-', '8', '4',
+                                          '7', '0', ',', '9', '9', '9', '9', '6', '1', ',', '4', 0};
+static int rot_enable;
 static int rot_delay = 200000000;
 
-static char pressure_data [__MAX_BUF_SENSOR] = {'7','6','0',',',' ','4','2','5', 0};
-static int pressure_enable = 0;
+static char pressure_data[__MAX_BUF_SENSOR] = {'7', '6', '0', ',', ' ', '4', '2', '5', 0};
+static int pressure_enable;
 static int pressure_delay = 200000000;
 
-static int uv_level = 0;
-static int uv_enable = 0;
+static int uv_level;
+static int uv_enable;
 static int uv_delay = 200000000;
 
 static int hrm_heart = 1000;
 static int hrm_rri = 600;
-static int hrm_enable = 0;
+static int hrm_enable;
 static int hrm_delay = 200000000;
 
-VirtIOSENSOR* vsensor;
-static int sensor_capability = 0;
+VirtIOSENSOR *vsensor;
+static int sensor_capability;
 
 typedef struct msg_info {
     char buf[_MAX_BUF];
@@ -140,7 +142,7 @@ static type_action get_action(enum sensor_types type)
     return action;
 }
 
-static void send_sensor_to_ecs(const char* data, enum sensor_types type)
+static void send_sensor_to_ecs(const char *data, enum sensor_types type)
 {
     type_length length = 0;
     type_group group = GROUP_STATUS;
@@ -148,9 +150,10 @@ static void send_sensor_to_ecs(const char* data, enum sensor_types type)
     int buf_len = strlen(data);
     int message_len =  buf_len + 14;
 
-    char* ecs_message = (char*) malloc(message_len + 1);
-    if (!ecs_message)
+    char *ecs_message = (char *) malloc(message_len + 1);
+    if (!ecs_message) {
         return;
+    }
 
     memset(ecs_message, 0, message_len + 1);
 
@@ -167,11 +170,12 @@ static void send_sensor_to_ecs(const char* data, enum sensor_types type)
 
     send_device_ntf(ecs_message, message_len);
 
-    if (ecs_message)
+    if (ecs_message) {
         free(ecs_message);
+    }
 }
 
-static void __set_sensor_data (enum sensor_types type, char* data, int len)
+static void __set_sensor_data(enum sensor_types type, char *data, int len)
 {
     if (len < 0 || len > __MAX_BUF_SENSOR) {
         LOG_SEVERE("sensor data size is wrong.\n");
@@ -186,362 +190,362 @@ static void __set_sensor_data (enum sensor_types type, char* data, int len)
     LOG_TRACE("set_sensor_data with type '%d' with data '%s'", type, data);
 
     switch (type) {
-        case sensor_type_accel:
-            qemu_mutex_lock(&accel_mutex);
-            strcpy(accel_xyz, data);
-            qemu_mutex_unlock(&accel_mutex);
-            break;
-        case sensor_type_accel_enable:
-            qemu_mutex_lock(&accel_mutex);
-            sscanf(data, "%d", &accel_enable);
-            qemu_mutex_unlock(&accel_mutex);
-            break;
-        case sensor_type_accel_delay:
-            qemu_mutex_lock(&accel_mutex);
-            sscanf(data, "%d", &accel_delay);
-            qemu_mutex_unlock(&accel_mutex);
-            break;
-        case sensor_type_gyro_enable:
-            qemu_mutex_lock(&gyro_mutex);
-            sscanf(data, "%d", &gyro_enable);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_delay:
-            qemu_mutex_lock(&gyro_mutex);
-            sscanf(data, "%d", &gyro_delay);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_x:
-            qemu_mutex_lock(&gyro_mutex);
-            sscanf(data, "%d", &gyro_x_raw);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_y:
-            qemu_mutex_lock(&gyro_mutex);
-            sscanf(data, "%d", &gyro_y_raw);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_z:
-            qemu_mutex_lock(&gyro_mutex);
-            sscanf(data, "%d", &gyro_z_raw);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro:
-            qemu_mutex_lock(&gyro_mutex);
-            sscanf(data, "%d %d %d", &gyro_x_raw, &gyro_y_raw, &gyro_z_raw);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_light_adc:
-            qemu_mutex_lock(&light_mutex);
-            sscanf(data, "%d", &light_adc);
-            light_level = (light_adc / 6554) % 10 + 1;
-            qemu_mutex_unlock(&light_mutex);
-            break;
-        case sensor_type_light_level:
-            qemu_mutex_lock(&light_mutex);
-            sscanf(data, "%d", &light_level);
-            qemu_mutex_unlock(&light_mutex);
-            break;
-        case sensor_type_light_enable:
-            qemu_mutex_lock(&light_mutex);
-            sscanf(data, "%d", &light_enable);
-            qemu_mutex_unlock(&light_mutex);
-            break;
-        case sensor_type_light_delay:
-            qemu_mutex_lock(&light_mutex);
-            sscanf(data, "%d", &light_delay);
-            qemu_mutex_unlock(&light_mutex);
-            break;
-        case sensor_type_proxi:
-            qemu_mutex_lock(&proxi_mutex);
-            sscanf(data, "%d", &proxi_vo);
-            qemu_mutex_unlock(&proxi_mutex);
-            break;
-        case sensor_type_proxi_enable:
-            qemu_mutex_lock(&proxi_mutex);
-            sscanf(data, "%d", &proxi_enable);
-            qemu_mutex_unlock(&proxi_mutex);
-            break;
-        case sensor_type_proxi_delay:
-            qemu_mutex_lock(&proxi_mutex);
-            sscanf(data, "%d", &proxi_delay);
-            qemu_mutex_unlock(&proxi_mutex);
-            break;
-        case sensor_type_rotation_vector:
-            qemu_mutex_lock(&rot_mutex);
-            strcpy(rot_quad, data);
-            qemu_mutex_unlock(&rot_mutex);
-            break;
-        case sensor_type_rotation_vector_enable:
-            qemu_mutex_lock(&rot_mutex);
-            sscanf(data, "%d", &rot_enable);
-            qemu_mutex_unlock(&rot_mutex);
-            break;
-        case sensor_type_rotation_vector_delay:
-            qemu_mutex_lock(&rot_mutex);
-            sscanf(data, "%d", &rot_delay);
-            qemu_mutex_unlock(&rot_mutex);
-            break;
-        case sensor_type_mag:
-            qemu_mutex_lock(&geo_mutex);
-            strcpy(geo_tesla, data);
-            qemu_mutex_unlock(&geo_mutex);
-            break;
-        case sensor_type_tilt:
-            qemu_mutex_lock(&geo_mutex);
-            strcpy(geo_raw, data);
-            qemu_mutex_unlock(&geo_mutex);
-            break;
-        case sensor_type_geo_enable:
-            qemu_mutex_lock(&geo_mutex);
-            sscanf(data, "%d", &geo_enable);
-            qemu_mutex_unlock(&geo_mutex);
-            break;
-        case sensor_type_geo_delay:
-            qemu_mutex_lock(&geo_mutex);
-            sscanf(data, "%d", &geo_delay);
-            qemu_mutex_unlock(&geo_mutex);
-            break;
-        case sensor_type_pressure:
-            qemu_mutex_lock(&pressure_mutex);
-            strcpy(pressure_data, data);
-            qemu_mutex_unlock(&pressure_mutex);
-            break;
-        case sensor_type_pressure_enable:
-            qemu_mutex_lock(&pressure_mutex);
-            sscanf(data, "%d", &pressure_enable);
-            qemu_mutex_unlock(&pressure_mutex);
-            break;
-        case sensor_type_pressure_delay:
-            qemu_mutex_lock(&pressure_mutex);
-            sscanf(data, "%d", &pressure_delay);
-            qemu_mutex_unlock(&pressure_mutex);
-            break;
-        case sensor_type_uv:
-            qemu_mutex_lock(&uv_mutex);
-            sscanf(data, "%d", &uv_level);
-            qemu_mutex_unlock(&uv_mutex);
-            break;
-        case sensor_type_uv_enable:
-            qemu_mutex_lock(&uv_mutex);
-            sscanf(data, "%d", &uv_enable);
-            qemu_mutex_unlock(&uv_mutex);
-            break;
-        case sensor_type_uv_delay:
-            qemu_mutex_lock(&uv_mutex);
-            sscanf(data, "%d", &uv_delay);
-            qemu_mutex_unlock(&uv_mutex);
-            break;
-        case sensor_type_hrm:
-            qemu_mutex_lock(&hrm_mutex);
-            sscanf(data, "%d, %d", &hrm_heart, &hrm_rri);
-            qemu_mutex_unlock(&hrm_mutex);
-            break;
-        case sensor_type_hrm_heart:
-            qemu_mutex_lock(&hrm_mutex);
-            sscanf(data, "%d", &hrm_heart);
-            qemu_mutex_unlock(&hrm_mutex);
-            break;
-        case sensor_type_hrm_rri:
-            qemu_mutex_lock(&hrm_mutex);
-            sscanf(data, "%d", &hrm_rri);
-            qemu_mutex_unlock(&hrm_mutex);
-            break;
-        case sensor_type_hrm_enable:
-            qemu_mutex_lock(&hrm_mutex);
-            sscanf(data, "%d", &hrm_enable);
-            qemu_mutex_unlock(&hrm_mutex);
-            break;
-        case sensor_type_hrm_delay:
-            qemu_mutex_lock(&hrm_mutex);
-            sscanf(data, "%d", &hrm_delay);
-            qemu_mutex_unlock(&hrm_mutex);
-            break;
-        default:
-            return;
+    case sensor_type_accel:
+        qemu_mutex_lock(&accel_mutex);
+        strcpy(accel_xyz, data);
+        qemu_mutex_unlock(&accel_mutex);
+        break;
+    case sensor_type_accel_enable:
+        qemu_mutex_lock(&accel_mutex);
+        sscanf(data, "%d", &accel_enable);
+        qemu_mutex_unlock(&accel_mutex);
+        break;
+    case sensor_type_accel_delay:
+        qemu_mutex_lock(&accel_mutex);
+        sscanf(data, "%d", &accel_delay);
+        qemu_mutex_unlock(&accel_mutex);
+        break;
+    case sensor_type_gyro_enable:
+        qemu_mutex_lock(&gyro_mutex);
+        sscanf(data, "%d", &gyro_enable);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_delay:
+        qemu_mutex_lock(&gyro_mutex);
+        sscanf(data, "%d", &gyro_delay);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_x:
+        qemu_mutex_lock(&gyro_mutex);
+        sscanf(data, "%d", &gyro_x_raw);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_y:
+        qemu_mutex_lock(&gyro_mutex);
+        sscanf(data, "%d", &gyro_y_raw);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_z:
+        qemu_mutex_lock(&gyro_mutex);
+        sscanf(data, "%d", &gyro_z_raw);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro:
+        qemu_mutex_lock(&gyro_mutex);
+        sscanf(data, "%d %d %d", &gyro_x_raw, &gyro_y_raw, &gyro_z_raw);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_light_adc:
+        qemu_mutex_lock(&light_mutex);
+        sscanf(data, "%d", &light_adc);
+        light_level = (light_adc / 6554) % 10 + 1;
+        qemu_mutex_unlock(&light_mutex);
+        break;
+    case sensor_type_light_level:
+        qemu_mutex_lock(&light_mutex);
+        sscanf(data, "%d", &light_level);
+        qemu_mutex_unlock(&light_mutex);
+        break;
+    case sensor_type_light_enable:
+        qemu_mutex_lock(&light_mutex);
+        sscanf(data, "%d", &light_enable);
+        qemu_mutex_unlock(&light_mutex);
+        break;
+    case sensor_type_light_delay:
+        qemu_mutex_lock(&light_mutex);
+        sscanf(data, "%d", &light_delay);
+        qemu_mutex_unlock(&light_mutex);
+        break;
+    case sensor_type_proxi:
+        qemu_mutex_lock(&proxi_mutex);
+        sscanf(data, "%d", &proxi_vo);
+        qemu_mutex_unlock(&proxi_mutex);
+        break;
+    case sensor_type_proxi_enable:
+        qemu_mutex_lock(&proxi_mutex);
+        sscanf(data, "%d", &proxi_enable);
+        qemu_mutex_unlock(&proxi_mutex);
+        break;
+    case sensor_type_proxi_delay:
+        qemu_mutex_lock(&proxi_mutex);
+        sscanf(data, "%d", &proxi_delay);
+        qemu_mutex_unlock(&proxi_mutex);
+        break;
+    case sensor_type_rotation_vector:
+        qemu_mutex_lock(&rot_mutex);
+        strcpy(rot_quad, data);
+        qemu_mutex_unlock(&rot_mutex);
+        break;
+    case sensor_type_rotation_vector_enable:
+        qemu_mutex_lock(&rot_mutex);
+        sscanf(data, "%d", &rot_enable);
+        qemu_mutex_unlock(&rot_mutex);
+        break;
+    case sensor_type_rotation_vector_delay:
+        qemu_mutex_lock(&rot_mutex);
+        sscanf(data, "%d", &rot_delay);
+        qemu_mutex_unlock(&rot_mutex);
+        break;
+    case sensor_type_mag:
+        qemu_mutex_lock(&geo_mutex);
+        strcpy(geo_tesla, data);
+        qemu_mutex_unlock(&geo_mutex);
+        break;
+    case sensor_type_tilt:
+        qemu_mutex_lock(&geo_mutex);
+        strcpy(geo_raw, data);
+        qemu_mutex_unlock(&geo_mutex);
+        break;
+    case sensor_type_geo_enable:
+        qemu_mutex_lock(&geo_mutex);
+        sscanf(data, "%d", &geo_enable);
+        qemu_mutex_unlock(&geo_mutex);
+        break;
+    case sensor_type_geo_delay:
+        qemu_mutex_lock(&geo_mutex);
+        sscanf(data, "%d", &geo_delay);
+        qemu_mutex_unlock(&geo_mutex);
+        break;
+    case sensor_type_pressure:
+        qemu_mutex_lock(&pressure_mutex);
+        strcpy(pressure_data, data);
+        qemu_mutex_unlock(&pressure_mutex);
+        break;
+    case sensor_type_pressure_enable:
+        qemu_mutex_lock(&pressure_mutex);
+        sscanf(data, "%d", &pressure_enable);
+        qemu_mutex_unlock(&pressure_mutex);
+        break;
+    case sensor_type_pressure_delay:
+        qemu_mutex_lock(&pressure_mutex);
+        sscanf(data, "%d", &pressure_delay);
+        qemu_mutex_unlock(&pressure_mutex);
+        break;
+    case sensor_type_uv:
+        qemu_mutex_lock(&uv_mutex);
+        sscanf(data, "%d", &uv_level);
+        qemu_mutex_unlock(&uv_mutex);
+        break;
+    case sensor_type_uv_enable:
+        qemu_mutex_lock(&uv_mutex);
+        sscanf(data, "%d", &uv_enable);
+        qemu_mutex_unlock(&uv_mutex);
+        break;
+    case sensor_type_uv_delay:
+        qemu_mutex_lock(&uv_mutex);
+        sscanf(data, "%d", &uv_delay);
+        qemu_mutex_unlock(&uv_mutex);
+        break;
+    case sensor_type_hrm:
+        qemu_mutex_lock(&hrm_mutex);
+        sscanf(data, "%d, %d", &hrm_heart, &hrm_rri);
+        qemu_mutex_unlock(&hrm_mutex);
+        break;
+    case sensor_type_hrm_heart:
+        qemu_mutex_lock(&hrm_mutex);
+        sscanf(data, "%d", &hrm_heart);
+        qemu_mutex_unlock(&hrm_mutex);
+        break;
+    case sensor_type_hrm_rri:
+        qemu_mutex_lock(&hrm_mutex);
+        sscanf(data, "%d", &hrm_rri);
+        qemu_mutex_unlock(&hrm_mutex);
+        break;
+    case sensor_type_hrm_enable:
+        qemu_mutex_lock(&hrm_mutex);
+        sscanf(data, "%d", &hrm_enable);
+        qemu_mutex_unlock(&hrm_mutex);
+        break;
+    case sensor_type_hrm_delay:
+        qemu_mutex_lock(&hrm_mutex);
+        sscanf(data, "%d", &hrm_delay);
+        qemu_mutex_unlock(&hrm_mutex);
+        break;
+    default:
+        return;
     }
 }
 
-static void __get_sensor_data(enum sensor_types type, char* msg_info)
+static void __get_sensor_data(enum sensor_types type, char *msg_info)
 {
     if (msg_info == NULL) {
         return;
     }
 
     switch (type) {
-        case sensor_type_list:
-            sprintf(msg_info, "%d", sensor_capability);
-            LOG_INFO("sensor device capabilty sending %02x\n", sensor_capability);
-            break;
-        case sensor_type_accel:
-            qemu_mutex_lock(&accel_mutex);
-            strcpy(msg_info, accel_xyz);
-            qemu_mutex_unlock(&accel_mutex);
-            break;
-        case sensor_type_accel_enable:
-            qemu_mutex_lock(&accel_mutex);
-            sprintf(msg_info, "%d", accel_enable);
-            qemu_mutex_unlock(&accel_mutex);
-            break;
-        case sensor_type_accel_delay:
-            qemu_mutex_lock(&accel_mutex);
-            sprintf(msg_info, "%d", accel_delay);
-            qemu_mutex_unlock(&accel_mutex);
-            break;
-        case sensor_type_mag:
-            qemu_mutex_lock(&geo_mutex);
-            strcpy(msg_info, geo_tesla);
-            qemu_mutex_unlock(&geo_mutex);
-            break;
-        case sensor_type_tilt:
-            qemu_mutex_lock(&geo_mutex);
-            strcpy(msg_info, geo_raw);
-            qemu_mutex_unlock(&geo_mutex);
-            break;
-        case sensor_type_geo_enable:
-            qemu_mutex_lock(&geo_mutex);
-            sprintf(msg_info, "%d", geo_enable);
-            qemu_mutex_unlock(&geo_mutex);
-            break;
-        case sensor_type_geo_delay:
-            qemu_mutex_lock(&geo_mutex);
-            sprintf(msg_info, "%d", geo_delay);
-            qemu_mutex_unlock(&geo_mutex);
-            break;
-        case sensor_type_gyro:
-            qemu_mutex_lock(&gyro_mutex);
-            sprintf(msg_info, "%d,%d,%d", gyro_x_raw, gyro_y_raw, gyro_z_raw);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_enable:
-            qemu_mutex_lock(&gyro_mutex);
-            sprintf(msg_info, "%d", gyro_enable);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_delay:
-            qemu_mutex_lock(&gyro_mutex);
-            sprintf(msg_info, "%d", gyro_delay);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_x:
-            qemu_mutex_lock(&gyro_mutex);
-            sprintf(msg_info, "%d", gyro_x_raw);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_y:
-            qemu_mutex_lock(&gyro_mutex);
-            sprintf(msg_info, "%d", gyro_y_raw);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_gyro_z:
-            qemu_mutex_lock(&gyro_mutex);
-            sprintf(msg_info, "%d", gyro_z_raw);
-            qemu_mutex_unlock(&gyro_mutex);
-            break;
-        case sensor_type_light:
-        case sensor_type_light_adc:
-            qemu_mutex_lock(&light_mutex);
-            sprintf(msg_info, "%d", light_adc);
-            qemu_mutex_unlock(&light_mutex);
-            break;
-        case sensor_type_light_level:
-            qemu_mutex_lock(&light_mutex);
-            sprintf(msg_info, "%d", light_level);
-            qemu_mutex_unlock(&light_mutex);
-            break;
-        case sensor_type_light_enable:
-            qemu_mutex_lock(&light_mutex);
-            sprintf(msg_info, "%d", light_enable);
-            qemu_mutex_unlock(&light_mutex);
-            break;
-        case sensor_type_light_delay:
-            qemu_mutex_lock(&light_mutex);
-            sprintf(msg_info, "%d", light_delay);
-            qemu_mutex_unlock(&light_mutex);
-            break;
-        case sensor_type_proxi:
-            qemu_mutex_lock(&proxi_mutex);
-            sprintf(msg_info, "%d", proxi_vo);
-            qemu_mutex_unlock(&proxi_mutex);
-            break;
-        case sensor_type_proxi_enable:
-            qemu_mutex_lock(&proxi_mutex);
-            sprintf(msg_info, "%d", proxi_enable);
-            qemu_mutex_unlock(&proxi_mutex);
-            break;
-        case sensor_type_proxi_delay:
-            qemu_mutex_lock(&proxi_mutex);
-            sprintf(msg_info, "%d", proxi_delay);
-            qemu_mutex_unlock(&proxi_mutex);
-            break;
-        case sensor_type_rotation_vector:
-            qemu_mutex_lock(&rot_mutex);
-            strcpy(msg_info, rot_quad);
-            qemu_mutex_unlock(&rot_mutex);
-            break;
-        case sensor_type_rotation_vector_enable:
-            qemu_mutex_lock(&rot_mutex);
-            sprintf(msg_info, "%d", rot_enable);
-            qemu_mutex_unlock(&rot_mutex);
-            break;
-        case sensor_type_rotation_vector_delay:
-            qemu_mutex_lock(&rot_mutex);
-            sprintf(msg_info, "%d", rot_delay);
-            qemu_mutex_unlock(&rot_mutex);
-            break;
-        case sensor_type_pressure:
-            qemu_mutex_lock(&pressure_mutex);
-            strcpy(msg_info, pressure_data);
-            qemu_mutex_unlock(&pressure_mutex);
-            break;
-        case sensor_type_pressure_enable:
-            qemu_mutex_lock(&pressure_mutex);
-            sprintf(msg_info, "%d", pressure_enable);
-            qemu_mutex_unlock(&pressure_mutex);
-            break;
-        case sensor_type_pressure_delay:
-            qemu_mutex_lock(&pressure_mutex);
-            sprintf(msg_info, "%d", pressure_delay);
-            qemu_mutex_unlock(&pressure_mutex);
-            break;
-        case sensor_type_uv:
-            qemu_mutex_lock(&uv_mutex);
-            sprintf(msg_info, "%d", uv_level);
-            qemu_mutex_unlock(&uv_mutex);
-            break;
-        case sensor_type_uv_enable:
-            qemu_mutex_lock(&uv_mutex);
-            sprintf(msg_info, "%d", uv_enable);
-            qemu_mutex_unlock(&uv_mutex);
-            break;
-        case sensor_type_uv_delay:
-            qemu_mutex_lock(&uv_mutex);
-            sprintf(msg_info, "%d", uv_delay);
-            qemu_mutex_unlock(&uv_mutex);
-            break;
-        case sensor_type_hrm:
-            qemu_mutex_lock(&hrm_mutex);
-            sprintf(msg_info, "%d, %d", hrm_heart, hrm_rri);
-            qemu_mutex_unlock(&hrm_mutex);
-            break;
-        case sensor_type_hrm_enable:
-            qemu_mutex_lock(&hrm_mutex);
-            sprintf(msg_info, "%d", hrm_enable);
-            qemu_mutex_unlock(&hrm_mutex);
-            break;
-        case sensor_type_hrm_delay:
-            qemu_mutex_lock(&hrm_mutex);
-            sprintf(msg_info, "%d", hrm_delay);
-            qemu_mutex_unlock(&hrm_mutex);
-            break;
-        default:
-            return;
+    case sensor_type_list:
+        sprintf(msg_info, "%d", sensor_capability);
+        LOG_INFO("sensor device capabilty sending %02x\n", sensor_capability);
+        break;
+    case sensor_type_accel:
+        qemu_mutex_lock(&accel_mutex);
+        strcpy(msg_info, accel_xyz);
+        qemu_mutex_unlock(&accel_mutex);
+        break;
+    case sensor_type_accel_enable:
+        qemu_mutex_lock(&accel_mutex);
+        sprintf(msg_info, "%d", accel_enable);
+        qemu_mutex_unlock(&accel_mutex);
+        break;
+    case sensor_type_accel_delay:
+        qemu_mutex_lock(&accel_mutex);
+        sprintf(msg_info, "%d", accel_delay);
+        qemu_mutex_unlock(&accel_mutex);
+        break;
+    case sensor_type_mag:
+        qemu_mutex_lock(&geo_mutex);
+        strcpy(msg_info, geo_tesla);
+        qemu_mutex_unlock(&geo_mutex);
+        break;
+    case sensor_type_tilt:
+        qemu_mutex_lock(&geo_mutex);
+        strcpy(msg_info, geo_raw);
+        qemu_mutex_unlock(&geo_mutex);
+        break;
+    case sensor_type_geo_enable:
+        qemu_mutex_lock(&geo_mutex);
+        sprintf(msg_info, "%d", geo_enable);
+        qemu_mutex_unlock(&geo_mutex);
+        break;
+    case sensor_type_geo_delay:
+        qemu_mutex_lock(&geo_mutex);
+        sprintf(msg_info, "%d", geo_delay);
+        qemu_mutex_unlock(&geo_mutex);
+        break;
+    case sensor_type_gyro:
+        qemu_mutex_lock(&gyro_mutex);
+        sprintf(msg_info, "%d,%d,%d", gyro_x_raw, gyro_y_raw, gyro_z_raw);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_enable:
+        qemu_mutex_lock(&gyro_mutex);
+        sprintf(msg_info, "%d", gyro_enable);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_delay:
+        qemu_mutex_lock(&gyro_mutex);
+        sprintf(msg_info, "%d", gyro_delay);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_x:
+        qemu_mutex_lock(&gyro_mutex);
+        sprintf(msg_info, "%d", gyro_x_raw);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_y:
+        qemu_mutex_lock(&gyro_mutex);
+        sprintf(msg_info, "%d", gyro_y_raw);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_gyro_z:
+        qemu_mutex_lock(&gyro_mutex);
+        sprintf(msg_info, "%d", gyro_z_raw);
+        qemu_mutex_unlock(&gyro_mutex);
+        break;
+    case sensor_type_light:
+    case sensor_type_light_adc:
+        qemu_mutex_lock(&light_mutex);
+        sprintf(msg_info, "%d", light_adc);
+        qemu_mutex_unlock(&light_mutex);
+        break;
+    case sensor_type_light_level:
+        qemu_mutex_lock(&light_mutex);
+        sprintf(msg_info, "%d", light_level);
+        qemu_mutex_unlock(&light_mutex);
+        break;
+    case sensor_type_light_enable:
+        qemu_mutex_lock(&light_mutex);
+        sprintf(msg_info, "%d", light_enable);
+        qemu_mutex_unlock(&light_mutex);
+        break;
+    case sensor_type_light_delay:
+        qemu_mutex_lock(&light_mutex);
+        sprintf(msg_info, "%d", light_delay);
+        qemu_mutex_unlock(&light_mutex);
+        break;
+    case sensor_type_proxi:
+        qemu_mutex_lock(&proxi_mutex);
+        sprintf(msg_info, "%d", proxi_vo);
+        qemu_mutex_unlock(&proxi_mutex);
+        break;
+    case sensor_type_proxi_enable:
+        qemu_mutex_lock(&proxi_mutex);
+        sprintf(msg_info, "%d", proxi_enable);
+        qemu_mutex_unlock(&proxi_mutex);
+        break;
+    case sensor_type_proxi_delay:
+        qemu_mutex_lock(&proxi_mutex);
+        sprintf(msg_info, "%d", proxi_delay);
+        qemu_mutex_unlock(&proxi_mutex);
+        break;
+    case sensor_type_rotation_vector:
+        qemu_mutex_lock(&rot_mutex);
+        strcpy(msg_info, rot_quad);
+        qemu_mutex_unlock(&rot_mutex);
+        break;
+    case sensor_type_rotation_vector_enable:
+        qemu_mutex_lock(&rot_mutex);
+        sprintf(msg_info, "%d", rot_enable);
+        qemu_mutex_unlock(&rot_mutex);
+        break;
+    case sensor_type_rotation_vector_delay:
+        qemu_mutex_lock(&rot_mutex);
+        sprintf(msg_info, "%d", rot_delay);
+        qemu_mutex_unlock(&rot_mutex);
+        break;
+    case sensor_type_pressure:
+        qemu_mutex_lock(&pressure_mutex);
+        strcpy(msg_info, pressure_data);
+        qemu_mutex_unlock(&pressure_mutex);
+        break;
+    case sensor_type_pressure_enable:
+        qemu_mutex_lock(&pressure_mutex);
+        sprintf(msg_info, "%d", pressure_enable);
+        qemu_mutex_unlock(&pressure_mutex);
+        break;
+    case sensor_type_pressure_delay:
+        qemu_mutex_lock(&pressure_mutex);
+        sprintf(msg_info, "%d", pressure_delay);
+        qemu_mutex_unlock(&pressure_mutex);
+        break;
+    case sensor_type_uv:
+        qemu_mutex_lock(&uv_mutex);
+        sprintf(msg_info, "%d", uv_level);
+        qemu_mutex_unlock(&uv_mutex);
+        break;
+    case sensor_type_uv_enable:
+        qemu_mutex_lock(&uv_mutex);
+        sprintf(msg_info, "%d", uv_enable);
+        qemu_mutex_unlock(&uv_mutex);
+        break;
+    case sensor_type_uv_delay:
+        qemu_mutex_lock(&uv_mutex);
+        sprintf(msg_info, "%d", uv_delay);
+        qemu_mutex_unlock(&uv_mutex);
+        break;
+    case sensor_type_hrm:
+        qemu_mutex_lock(&hrm_mutex);
+        sprintf(msg_info, "%d, %d", hrm_heart, hrm_rri);
+        qemu_mutex_unlock(&hrm_mutex);
+        break;
+    case sensor_type_hrm_enable:
+        qemu_mutex_lock(&hrm_mutex);
+        sprintf(msg_info, "%d", hrm_enable);
+        qemu_mutex_unlock(&hrm_mutex);
+        break;
+    case sensor_type_hrm_delay:
+        qemu_mutex_lock(&hrm_mutex);
+        sprintf(msg_info, "%d", hrm_delay);
+        qemu_mutex_unlock(&hrm_mutex);
+        break;
+    default:
+        return;
     }
 }
 
-void req_sensor_data (enum sensor_types type, enum request_cmd req, char* data, int len)
+void req_sensor_data(enum sensor_types type, enum request_cmd req, char *data, int len)
 {
-    char msg_info [__MAX_BUF_SENSOR];
+    char msg_info[__MAX_BUF_SENSOR];
     memset(msg_info, 0, sizeof(msg_info));
 
     if (type >= sensor_type_max
@@ -552,16 +556,16 @@ void req_sensor_data (enum sensor_types type, enum request_cmd req, char* data, 
     }
 
     if (req == request_set) {
-        __set_sensor_data (type, data, len);
+        __set_sensor_data(type, data, len);
     } else if (req == request_get) {
         __get_sensor_data(type, msg_info);
         send_sensor_to_ecs(msg_info, type);
     }
 }
 
-static void answer_sensor_data_request(int type, char* data, VirtQueueElement *elem)
+static void answer_sensor_data_request(int type, char *data, VirtQueueElement *elem)
 {
-    msg_info* msginfo = (msg_info*) malloc(sizeof(msg_info));
+    msg_info *msginfo = (msg_info *) malloc(sizeof(msg_info));
     if (!msginfo) {
         LOG_SEVERE("msginfo is NULL!\n");
         return;
@@ -576,8 +580,9 @@ static void answer_sensor_data_request(int type, char* data, VirtQueueElement *e
     memset(elem->in_sg[0].iov_base, 0, elem->in_sg[0].iov_len);
     memcpy(elem->in_sg[0].iov_base, msginfo, sizeof(struct msg_info));
 
-    if (msginfo)
+    if (msginfo) {
         free(msginfo);
+    }
 }
 
 static void handle_msg(struct msg_info *msg, VirtQueueElement *elem)
@@ -590,7 +595,7 @@ static void handle_msg(struct msg_info *msg, VirtQueueElement *elem)
     }
 
     if (msg->req == request_set) {
-        __set_sensor_data (msg->type, msg->buf, strlen(msg->buf));
+        __set_sensor_data(msg->type, msg->buf, strlen(msg->buf));
     } else if (msg->req == request_get) {
         answer_sensor_data_request(msg->type, msg->buf, elem);
         len = sizeof(msg_info);
@@ -602,7 +607,7 @@ static void handle_msg(struct msg_info *msg, VirtQueueElement *elem)
 
 static void virtio_sensor_vq(VirtIODevice *vdev, VirtQueue *vq)
 {
-    VirtIOSENSOR *vsensor = (VirtIOSENSOR*)vdev;
+    VirtIOSENSOR *vsensor = (VirtIOSENSOR *)vdev;
     struct msg_info msg;
     VirtQueueElement elem;
     int index = 0;
@@ -632,7 +637,7 @@ static void virtio_sensor_vq(VirtIODevice *vdev, VirtQueue *vq)
     }
 }
 
-static int set_capability(char* sensor)
+static int set_capability(char *sensor)
 {
     if (!strncmp(sensor, SENSOR_NAME_ACCEL, 5)) {
         return sensor_cap_accel;
@@ -661,13 +666,14 @@ static int set_capability(char* sensor)
     return 0;
 }
 
-static void parse_sensor_capability(char* lists)
+static void parse_sensor_capability(char *lists)
 {
     char token[] = SENSOR_CAP_TOKEN;
-    char* data = NULL;
+    char *data = NULL;
 
-    if (lists == NULL)
+    if (lists == NULL) {
         return;
+    }
 
     data = strtok(lists, token);
     if (data != NULL) {
@@ -691,7 +697,7 @@ static void virtio_sensor_realize(DeviceState *dev, Error **errp)
 
     if (vsensor == NULL) {
         LOG_SEVERE("failed to initialize sensor device\n");
-        //error_set(errp, QERR_DEVICE_INIT_FAILED, SENSOR_DEVICE_NAME);
+        /* error_set(errp, QERR_DEVICE_INIT_FAILED, SENSOR_DEVICE_NAME); */
         error_setg(errp, "Failed to initialize sensor device\n");
         return;
     }
@@ -756,7 +762,7 @@ static void virtio_sensor_class_init(ObjectClass *klass, void *data)
     DeviceClass *dc = DEVICE_CLASS(klass);
     dc->props = virtio_sensor_properties;
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
-    vdc->unrealize= virtio_sensor_unrealize;
+    vdc->unrealize = virtio_sensor_unrealize;
     vdc->realize = virtio_sensor_realize;
     vdc->get_features = virtio_sensor_get_features;
     vdc->reset = virtio_sensor_reset;

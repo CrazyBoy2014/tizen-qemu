@@ -4,7 +4,8 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Jinhyung choi   <jinhyung2.choi@samsung.com>
+ *  Chulho Song     <ch81.song@samsung.com>
+ *  Jinhyung Choi   <jinhyung2.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
  *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
@@ -73,7 +74,7 @@ typedef struct mon_cmd_t {
 } mon_cmd_t;
 
 /*
-void send_to_client(int fd, const char* data, const int len)
+void send_to_client(int fd, const char *data, const int len)
 {
     char c;
     uint8_t outbuf[OUT_BUF_SIZE];
@@ -101,14 +102,14 @@ void send_to_client(int fd, const char* data, const int len)
 
 #define QMP_ACCEPT_UNKNOWNS 1
 
-bool send_monitor_ntf(const char* data, int size)
+bool send_monitor_ntf(const char *data, int size)
 {
     ECS__Master master = ECS__MASTER__INIT;
     ECS__MonitorNtf ntf = ECS__MONITOR_NTF__INIT;
 
     TRACE("data size : %d, data : %s\n", size, data);
 
-    ntf.command = (char*) g_malloc(size + 1);
+    ntf.command = (char *) g_malloc(size + 1);
     memcpy(ntf.command, data, size);
 
     master.type = ECS__MASTER__TYPE__MONITOR_NTF;
@@ -116,18 +117,20 @@ bool send_monitor_ntf(const char* data, int size)
 
     pb_to_all_clients(&master);
 
-    if (ntf.command)
-        g_free(ntf.command);
+    g_free(ntf.command);
 
     return true;
 }
 
-static void ecs_monitor_flush(ECS_Client *clii, Monitor *mon) {
+static void ecs_monitor_flush(ECS_Client *clii, Monitor *mon)
+{
     int ret;
 
     if (clii && 0 < clii->client_fd && mon && mon->outbuf_index != 0) {
-        //ret = ecs_write(clii->client_fd, mon->outbuf, mon->outbuf_index);
-        ret = send_monitor_ntf((char*)mon->outbuf, mon->outbuf_index);
+#if 0
+        ret = ecs_write(clii->client_fd, mon->outbuf, mon->outbuf_index);
+#endif
+        ret = send_monitor_ntf((char *)mon->outbuf, mon->outbuf_index);
         memset(mon->outbuf, 0, sizeof(mon->outbuf));
         mon->outbuf_index = 0;
         if (ret < -1) {
@@ -136,7 +139,8 @@ static void ecs_monitor_flush(ECS_Client *clii, Monitor *mon) {
     }
 }
 
-static void ecs_monitor_puts(ECS_Client *clii, Monitor *mon, const char *str) {
+static void ecs_monitor_puts(ECS_Client *clii, Monitor *mon, const char *str)
+{
     char c;
 
     if (!clii || !mon) {
@@ -145,11 +149,13 @@ static void ecs_monitor_puts(ECS_Client *clii, Monitor *mon, const char *str) {
 
     for (;;) {
         c = *str++;
-        if (c == '\0')
+        if (c == '\0') {
             break;
+        }
 #ifndef _WIN32
-        if (c == '\n')
+        if (c == '\n') {
             mon->outbuf[mon->outbuf_index++] = '\r';
+        }
 #endif
         mon->outbuf[mon->outbuf_index++] = c;
         if (mon->outbuf_index >= (sizeof(mon->outbuf) - 2) || c == '\n') {
@@ -159,7 +165,8 @@ static void ecs_monitor_puts(ECS_Client *clii, Monitor *mon, const char *str) {
     }
 }
 
-static QDict *build_qmp_error_dict(Error *err) {
+static QDict *build_qmp_error_dict(Error *err)
+{
     QObject *obj = qobject_from_jsonf(
             "{ 'error': { 'class': %s, 'desc': %s } }",
             ErrorClass_lookup[error_get_class(err)], error_get_pretty(err));
@@ -167,7 +174,8 @@ static QDict *build_qmp_error_dict(Error *err) {
     return qobject_to_qdict(obj);
 }
 
-static void ecs_json_emitter(ECS_Client *clii, const QObject *data) {
+static void ecs_json_emitter(ECS_Client *clii, const QObject *data)
+{
     QString *json;
 
     json = qobject_to_json(data);
@@ -180,13 +188,16 @@ static void ecs_json_emitter(ECS_Client *clii, const QObject *data) {
     QDECREF(json);
 }
 
-static void ecs_protocol_emitter(ECS_Client *clii, const char* type,
-        QObject *data, Error *err) {
+static void ecs_protocol_emitter(ECS_Client *clii, const char *type,
+        QObject *data, Error *err)
+{
     QDict *qmp;
     QObject *obj;
 
     TRACE("ecs_protocol_emitter called.\n");
-    //trace_monitor_protocol_emitter(clii->cs->mon);
+#if 0
+    trace_monitor_protocol_emitter(clii->cs->mon);
+#endif
 
     if (!err) {
         /* success response */
@@ -215,8 +226,9 @@ static void ecs_protocol_emitter(ECS_Client *clii, const char* type,
     QDECREF(qmp);
 }
 
-static void ecs_qmp_call_cmd(ECS_Client *clii, Monitor *mon, const char* type,
-        const mon_cmd_t *cmd, QDict *params) {
+static void ecs_qmp_call_cmd(ECS_Client *clii, Monitor *mon, const char *type,
+        const mon_cmd_t *cmd, QDict *params)
+{
     QObject *data = NULL;
     Error *local_err = NULL;
 
@@ -225,10 +237,12 @@ static void ecs_qmp_call_cmd(ECS_Client *clii, Monitor *mon, const char* type,
     qobject_decref(data);
 }
 
-static void qmp_device_add(QDict *qdict, QObject **ret_data, Error **errp) {
+static void qmp_device_add(QDict *qdict, QObject **ret_data, Error **errp)
+{
 }
 
-static void qmp_capabilities(QDict *params, QObject **ret_data, Error **errp) {
+static void qmp_capabilities(QDict *params, QObject **ret_data, Error **errp)
+{
 }
 
 static void qmp_query_qmp_schema(QDict *qdict, QObject **ret_data,
@@ -336,7 +350,8 @@ static void check_client_args_type(const QDict *client_args,
     }
 }
 
-static QDict *qdict_from_args_type(const char *args_type) {
+static QDict *qdict_from_args_type(const char *args_type)
+{
     int i;
     QDict *qdict;
     QString *key, *type, *cur_qs;
@@ -399,7 +414,8 @@ out:
     QDECREF(cmd_args);
 }
 
-static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp) {
+static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp)
+{
     const QDictEntry *ent;
     int has_exec_key = 0;
     QDict *input_dict;
@@ -446,7 +462,8 @@ static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp) {
     return input_dict;
 }
 
-static int compare_cmd(const char *name, const char *list) {
+static int compare_cmd(const char *name, const char *list)
+{
     const char *p, *pstart;
     int len;
     len = strlen(name);
@@ -454,19 +471,23 @@ static int compare_cmd(const char *name, const char *list) {
     for (;;) {
         pstart = p;
         p = strchr(p, '|');
-        if (!p)
+        if (!p) {
             p = pstart + strlen(pstart);
-        if ((p - pstart) == len && !memcmp(pstart, name, len))
+        }
+        if ((p - pstart) == len && !memcmp(pstart, name, len)) {
             return 1;
-        if (*p == '\0')
+        }
+        if (*p == '\0') {
             break;
+        }
         p++;
     }
     return 0;
 }
 
 static const mon_cmd_t *search_dispatch_table(const mon_cmd_t *disp_table,
-        const char *cmdname) {
+        const char *cmdname)
+{
     const mon_cmd_t *cmd;
 
     for (cmd = disp_table; cmd->name != NULL; cmd++) {
@@ -478,7 +499,8 @@ static const mon_cmd_t *search_dispatch_table(const mon_cmd_t *disp_table,
     return NULL;
 }
 
-static const mon_cmd_t *qmp_find_cmd(const char *cmdname) {
+static const mon_cmd_t *qmp_find_cmd(const char *cmdname)
+{
     return search_dispatch_table(qmp_cmds, cmdname);
 }
 
@@ -498,7 +520,7 @@ void handle_qmp_command(JSONMessageParser *parser, GQueue *tokens,
 
     obj = json_parser_parse(tokens, NULL);
     if (!obj) {
-        // FIXME: should be triggered in json_parser_parse()
+        /* FIXME: should be triggered in json_parser_parse() */
         error_setg(&local_err, QERR_JSON_PARSING);
         goto err_out;
     }
@@ -510,7 +532,9 @@ void handle_qmp_command(JSONMessageParser *parser, GQueue *tokens,
     }
 
     cmd_name = qdict_get_str(input, "execute");
-    //trace_handle_qmp_command(mon, cmd_name);
+#if 0
+    trace_handle_qmp_command(mon, cmd_name);
+#endif
 
     cmd = qmp_find_cmd(cmd_name);
     if (!cmd) {
@@ -546,7 +570,7 @@ out:
     QDECREF(args);
 }
 
-bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq* msg)
+bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq *msg)
 {
     TRACE(">> monitor req: data = %s\n", msg->command);
     ecs_json_message_parser_feed(&(ccli->parser), (const char *) msg->command, strlen(msg->command));

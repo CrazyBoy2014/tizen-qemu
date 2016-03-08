@@ -44,26 +44,19 @@ enum {
     IOTYPE_OUTPUT = 1
 };
 
-
 #ifndef min
-#define min(a,b) ((a)<(b)?(a):(b))
+#define min(a, b) ((a) < (b) ? (a) : (b))
 #endif
 
+VirtIOEVDI *vio_evdi;
 
-VirtIOEVDI* vio_evdi;
-
-//
-
-typedef struct MsgInfo
-{
+typedef struct MsgInfo {
     msg_info info;
     QTAILQ_ENTRY(MsgInfo) next;
-}MsgInfo;
+} MsgInfo;
 
 static QTAILQ_HEAD(MsgInfoRecvHead , MsgInfo) evdi_recv_msg_queue =
     QTAILQ_HEAD_INITIALIZER(evdi_recv_msg_queue);
-
-//
 
 typedef struct EvdiBuf {
     VirtQueueElement elem;
@@ -74,17 +67,16 @@ typedef struct EvdiBuf {
 static QTAILQ_HEAD(EvdiMsgHead , EvdiBuf) evdi_in_queue =
     QTAILQ_HEAD_INITIALIZER(evdi_in_queue);
 
-
 static QemuMutex recv_buf_mutex;
 
-bool send_to_evdi(const uint32_t route, char* data, const uint32_t len)
+bool send_to_evdi(const uint32_t route, char *data, const uint32_t len)
 {
     int size;
     int left = len;
     int count = 0;
-    char* readptr = data;
+    char *readptr = data;
 
-    if(vio_evdi == NULL) {
+    if (vio_evdi == NULL) {
         ERR("EVDI is not initialized\n");
         return false;
     }
@@ -93,11 +85,11 @@ bool send_to_evdi(const uint32_t route, char* data, const uint32_t len)
         ERR("virtio queue is not ready\n");
     }
 
-    while (left > 0)
-    {
-        MsgInfo* _msg = (MsgInfo*) malloc(sizeof(MsgInfo));
-        if (!_msg)
+    while (left > 0) {
+        MsgInfo *_msg = (MsgInfo *) malloc(sizeof(MsgInfo));
+        if (!_msg) {
             return false;
+        }
 
         memset(&_msg->info, 0, sizeof(msg_info));
 
@@ -114,7 +106,7 @@ bool send_to_evdi(const uint32_t route, char* data, const uint32_t len)
         qemu_mutex_unlock(&recv_buf_mutex);
 
         left -= size;
-        count ++;
+        count++;
     }
 
     qemu_bh_schedule(vio_evdi->bh);
@@ -140,40 +132,39 @@ static void flush_evdi_recv_queue(void)
 
     qemu_mutex_lock(&recv_buf_mutex);
 
-    while (!QTAILQ_EMPTY(&evdi_recv_msg_queue))
-    {
-         MsgInfo* msginfo = QTAILQ_FIRST(&evdi_recv_msg_queue);
-         if (!msginfo)
-             break;
+    while (!QTAILQ_EMPTY(&evdi_recv_msg_queue)) {
+        MsgInfo *msginfo = QTAILQ_FIRST(&evdi_recv_msg_queue);
+        if (!msginfo) {
+            break;
+        }
 
-         VirtQueueElement elem;
-         index = virtqueue_pop(vio_evdi->rvq, &elem);
-         if (index == 0)
-         {
-             //ERR("unexpected empty queue");
-             break;
-         }
+        VirtQueueElement elem;
+        index = virtqueue_pop(vio_evdi->rvq, &elem);
+        if (index == 0) {
+            /* ERR("unexpected empty queue"); */
+            break;
+        }
 
-         //INFO(">> virtqueue_pop. index: %d, out_num : %d, in_num : %d\n", index, elem.out_num, elem.in_num);
+         /* INFO(">> virtqueue_pop. index: %d, out_num : %d, in_num : %d\n", index, elem.out_num, elem.in_num); */
 
-         memset(elem.in_sg[0].iov_base, 0, elem.in_sg[0].iov_len);
-         memcpy(elem.in_sg[0].iov_base, &msginfo->info, sizeof(struct msg_info));
+        memset(elem.in_sg[0].iov_base, 0, elem.in_sg[0].iov_len);
+        memcpy(elem.in_sg[0].iov_base, &msginfo->info, sizeof(struct msg_info));
 
-         //INFO(">> send to guest use = %d, msg = %s, iov_len = %d \n",
-                 //msginfo->info.use, msginfo->info.buf, elem.in_sg[0].iov_len);
+         /* INFO(">> send to guest use = %d, msg = %s, iov_len = %d \n",
+                 //msginfo->info.use, msginfo->info.buf, elem.in_sg[0].iov_len); */
 
-         virtqueue_push(vio_evdi->rvq, &elem, sizeof(msg_info));
-         virtio_notify(&vio_evdi->vdev, vio_evdi->rvq);
+        virtqueue_push(vio_evdi->rvq, &elem, sizeof(msg_info));
+        virtio_notify(&vio_evdi->vdev, vio_evdi->rvq);
 
-         QTAILQ_REMOVE(&evdi_recv_msg_queue, msginfo, next);
-         if (msginfo)
-             free(msginfo);
+        QTAILQ_REMOVE(&evdi_recv_msg_queue, msginfo, next);
+        if (msginfo) {
+            free(msginfo);
+        }
     }
 
     qemu_mutex_unlock(&recv_buf_mutex);
 
 }
-
 
 static void virtio_evdi_recv(VirtIODevice *vdev, VirtQueue *vq)
 {
@@ -195,14 +186,14 @@ static void virtio_evdi_send(VirtIODevice *vdev, VirtQueue *vq)
 
     while ((index = virtqueue_pop(vq, &elem))) {
 
-        //INFO("<< virtqueue pop. index: %d, out_num : %d, in_num : %d\n", index,  elem.out_num, elem.in_num);
+        /* INFO("<< virtqueue pop. index: %d, out_num : %d, in_num : %d\n", index,  elem.out_num, elem.in_num); */
 
-        //INFO("<< use=%d, iov_len = %d\n", _msg.use, elem.out_sg[0].iov_len);
+        /* INFO("<< use=%d, iov_len = %d\n", _msg.use, elem.out_sg[0].iov_len); */
 
         memset(&_msg, 0x00, sizeof(_msg));
         memcpy(&_msg, elem.out_sg[0].iov_base, elem.out_sg[0].iov_len);
 
-        //INFO("<< recv from guest len = %d, msg = %s \n", _msg.use, _msg.buf);
+        /* INFO("<< recv from guest len = %d, msg = %s \n", _msg.use, _msg.buf); */
 
         send_injector_ntf(_msg.buf, _msg.use);
     }
@@ -234,7 +225,7 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
 
     INFO("initialize evdi device\n");
 
-    virtio_init(vdev, TYPE_VIRTIO_MARU_EVDI, VIRTIO_ID_MARU_EVDI, 0); //EVDI_DEVICE_NAME
+    virtio_init(vdev, TYPE_VIRTIO_MARU_EVDI, VIRTIO_ID_MARU_EVDI, 0); /* EVDI_DEVICE_NAME */
 
     vio_evdi->rvq = virtio_add_queue(&vio_evdi->vdev, 256, virtio_evdi_recv);
     vio_evdi->svq = virtio_add_queue(&vio_evdi->vdev, 256, virtio_evdi_send);

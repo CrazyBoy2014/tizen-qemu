@@ -76,30 +76,55 @@ void DisplayGLWidget::resizeEvent(QResizeEvent *event)
 void DisplayGLWidget::mousePressEvent(QMouseEvent *event)
 {
     handleMousePress(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
 }
 
 /* override */
 void DisplayGLWidget::mouseReleaseEvent(QMouseEvent *event)
 {
     handleMouseRelease(event);
-}
 
-/* override */
-void DisplayGLWidget::enterEvent(QEvent *event)
-{
-    handleMouseEnter(event);
-}
-
-/* override */
-void DisplayGLWidget::leaveEvent(QEvent *event)
-{
-    handleMouseLeave(event);
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
 }
 
 /* override */
 void DisplayGLWidget::mouseMoveEvent(QMouseEvent *event)
 {
     handleMouseMove(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
+}
+
+/* override */
+void DisplayGLWidget::enterEvent(QEvent *event)
+{
+    handleMouseEnter(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
+}
+
+/* override */
+void DisplayGLWidget::leaveEvent(QEvent *event)
+{
+    handleMouseLeave(event);
+
+    if (isMovingMode() == true) {
+        /* do nothing */
+        return;
+    }
 }
 
 DisplayGLWidget::~DisplayGLWidget()

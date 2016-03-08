@@ -3,6 +3,7 @@
  * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  Chulho Song     <ch81.song@samsung.com>
  *  Jinhyung Choi   <jinh0.choi@samsung.com>
  *  MunKyu Im       <munkyu.im@samsung.com>
  *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
@@ -48,7 +49,7 @@
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
-static void msgproc_device_ans(ECS_Client* ccli, const char* category, bool succeed, const char* data)
+static void msgproc_device_ans(ECS_Client *ccli, const char *category, bool succeed, const char *data)
 {
     if (ccli == NULL) {
         return;
@@ -60,7 +61,7 @@ static void msgproc_device_ans(ECS_Client* ccli, const char* category, bool succ
     LOG_TRACE("device ans - category : %s, succed : %d\n", category, succeed);
 
     catlen = strlen(category);
-    ans.category = (char*) g_malloc0(catlen + 1);
+    ans.category = (char *) g_malloc0(catlen + 1);
     memcpy(ans.category, category, catlen);
 
     ans.errcode = !succeed;
@@ -82,17 +83,17 @@ static void msgproc_device_ans(ECS_Client* ccli, const char* category, bool succ
 
     pb_to_all_clients(&master);
 
-    if (ans.category)
-        g_free(ans.category);
+    g_free(ans.category);
 }
 
-static void send_target_image_information(ECS_Client* ccli) {
+static void send_target_image_information(ECS_Client *ccli)
+{
     ECS__Master master = ECS__MASTER__INIT;
     ECS__DeviceAns ans = ECS__DEVICE_ANS__INIT;
     const char *drive_image_file = get_drive_image_file();
-    int length = strlen(drive_image_file); // ??
+    int length = strlen(drive_image_file);
 
-    ans.category = (char*) g_malloc(10 + 1);
+    ans.category = (char *) g_malloc(10 + 1);
     strncpy(ans.category, "info", 10);
 
     ans.errcode = 0;
@@ -100,8 +101,7 @@ static void send_target_image_information(ECS_Client* ccli) {
     ans.group = 1;
     ans.action = 1;
 
-    if (length > 0)
-    {
+    if (length > 0) {
         ans.has_data = 1;
 
         ans.data.data = g_malloc(length);
@@ -116,23 +116,21 @@ static void send_target_image_information(ECS_Client* ccli) {
 
     pb_to_single_client(&master, ccli);
 
-    if (ans.data.len > 0)
-    {
+    if (ans.data.len > 0) {
         g_free(ans.data.data);
     }
 
     g_free(ans.category);
 }
 
-static void msgproc_device_req_sensor(ECS_Client* ccli, ECS__DeviceReq* msg, char* cmd)
+static void msgproc_device_req_sensor(ECS_Client *ccli, ECS__DeviceReq *msg, char *cmd)
 {
-    char* data = NULL;
+    char *data = NULL;
     type_group group = (type_group) (msg->group & 0xff);
     type_action action = (type_action) (msg->action & 0xff);
 
-    if (msg->has_data && msg->data.len > 0)
-    {
-        data = (char*) g_malloc0(msg->data.len + 1);
+    if (msg->has_data && msg->data.len > 0) {
+        data = (char *) g_malloc0(msg->data.len + 1);
         memcpy(data, msg->data.data, msg->data.len);
     }
 
@@ -163,27 +161,24 @@ static void msgproc_device_req_sensor(ECS_Client* ccli, ECS__DeviceReq* msg, cha
         }
     }
 
-    if (data) {
-        g_free(data);
-    }
+    g_free(data);
 }
 
 #define MSG_NET_GROUP       0
 #define MSG_NET_ACTION      123
-static void msgproc_device_req_network(ECS_Client* ccli, ECS__DeviceReq* msg, char* cmd)
+static void msgproc_device_req_network(ECS_Client *ccli, ECS__DeviceReq *msg, char *cmd)
 {
-    char* data = NULL;
+    char *data = NULL;
     char ret[2] = {'1', 0};
-    if (msg->has_data && msg->data.len > 0)
-    {
-        data = (char*) g_malloc0(msg->data.len + 1);
+    if (msg->has_data && msg->data.len > 0) {
+        data = (char *) g_malloc0(msg->data.len + 1);
         memcpy(data, msg->data.data, msg->data.len);
     }
 
     if (data != NULL) {
         LOG_TRACE(">>> Network msg: '%s'\n", data);
-        if(net_slirp_redir(data) < 0) {
-            LOG_SEVERE( "redirect [%s] fail\n", data);
+        if (net_slirp_redir(data) < 0) {
+            LOG_SEVERE("redirect [%s] fail\n", data);
             make_send_device_ntf(cmd, MSG_NET_GROUP, MSG_NET_ACTION, ret);
         } else {
             LOG_TRACE("redirect [%s] success\n", data);
@@ -192,24 +187,21 @@ static void msgproc_device_req_network(ECS_Client* ccli, ECS__DeviceReq* msg, ch
         LOG_SEVERE("Network redirection data is null.\n");
     }
 
-    if (data) {
-        g_free(data);
-    }
+    g_free(data);
 }
 
-static void msgproc_device_req_tgesture(ECS_Client* ccli, ECS__DeviceReq* msg)
+static void msgproc_device_req_tgesture(ECS_Client *ccli, ECS__DeviceReq *msg)
 {
-    char* data = NULL;
+    char *data = NULL;
     type_group group = (type_group) (msg->group & 0xff);
 
-    if (msg->has_data && msg->data.len > 0)
-    {
-        data = (char*) g_malloc0(msg->data.len + 1);
+    if (msg->has_data && msg->data.len > 0) {
+        data = (char *) g_malloc0(msg->data.len + 1);
         memcpy(data, msg->data.data, msg->data.len);
     }
 
     /* release multi-touch */
-    // TODO:
+    /* TODO: */
 
     if (data == NULL) {
         LOG_SEVERE("touch gesture data is NULL\n");
@@ -244,24 +236,21 @@ static void msgproc_device_req_tgesture(ECS_Client* ccli, ECS__DeviceReq* msg)
         do_mouse_event(1/* LEFT */, event_type, 0, 0, xx, yy, zz);
     }
 
-    if (data) {
-        g_free(data);
-    }
+    g_free(data);
 }
 
-static void msgproc_device_req_input(ECS_Client* ccli, ECS__DeviceReq* msg, char* cmd)
+static void msgproc_device_req_input(ECS_Client *ccli, ECS__DeviceReq *msg, char *cmd)
 {
-    char* data = NULL;
+    char *data = NULL;
     type_group group = (type_group) (msg->group & 0xff);
     type_action action = (type_action) (msg->action & 0xff);
 
-    if (msg->has_data && msg->data.len > 0)
-    {
-        data = (char*) g_malloc0(msg->data.len + 1);
+    if (msg->has_data && msg->data.len > 0) {
+        data = (char *) g_malloc0(msg->data.len + 1);
         memcpy(data, msg->data.data, msg->data.len);
     }
 
-    // cli input
+    /* cli input */
     LOG_TRACE("receive input message [%s]\n", data);
 
     if (group == 0) {
@@ -271,37 +260,34 @@ static void msgproc_device_req_input(ECS_Client* ccli, ECS__DeviceReq* msg, char
         char *section = strtok(data, token);
         int keycode = atoi(section);
         if (action == 1) {
-            //action 1 press
+            /* action 1 press */
             do_hw_key_event(KEY_PRESSED, keycode);
 
         } else if (action == 2) {
-            //action 2 released
+            /* action 2 released */
             do_hw_key_event(KEY_RELEASED, keycode);
 
         } else {
             LOG_SEVERE("unknown action : [%d]\n", (int)action);
         }
     } else if (group == 1) {
-        //spec out
+        /* spec out */
         LOG_TRACE("input category's group 1 is spec out\n");
     } else {
         LOG_SEVERE("unknown group [%d]\n", (int)group);
     }
     msgproc_device_ans(ccli, cmd, true, NULL);
 
-    if (data) {
-        g_free(data);
-    }
+    g_free(data);
 }
 
-static void msgproc_device_req_nfc(ECS_Client* ccli, ECS__DeviceReq* msg)
+static void msgproc_device_req_nfc(ECS_Client *ccli, ECS__DeviceReq *msg)
 {
-    char* data = NULL;
+    char *data = NULL;
     type_group group = (type_group) (msg->group & 0xff);
 
-    if (msg->has_data && msg->data.len > 0)
-    {
-        data = (char*) g_malloc0(msg->data.len + 1);
+    if (msg->has_data && msg->data.len > 0) {
+        data = (char *) g_malloc0(msg->data.len + 1);
         memcpy(data, msg->data.data, msg->data.len);
     }
 
@@ -315,19 +301,17 @@ static void msgproc_device_req_nfc(ECS_Client* ccli, ECS__DeviceReq* msg)
         }
     }
 
-    if (data) {
-        g_free(data);
-    }
+    g_free(data);
 }
 
 #ifndef CONFIG_EXTENSION_PATH
-bool msgproc_device_req_ext(ECS_Client* ccli, ECS__DeviceReq* msg)
+bool msgproc_device_req_ext(ECS_Client *ccli, ECS__DeviceReq *msg)
 {
     return false;
 }
 #endif
 
-bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
+bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg)
 {
     char cmd[10];
     memset(cmd, 0, 10);
@@ -348,19 +332,19 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
     } else if (!strcmp(cmd, "TGesture")) {
         msgproc_device_req_tgesture(ccli, msg);
     } else if (!strcmp(cmd, "info")) {
-        // check to emulator target image path
+        /* check to emulator target image path */
         send_target_image_information(ccli);
     } else if (!strcmp(cmd, "hds")) {
         msgproc_device_req_hds(ccli, msg, cmd);
     } else if (!strcmp(cmd, "input")) {
         msgproc_device_req_input(ccli, msg, cmd);
     } else if (!strcmp(cmd, "vmname")) {
-        const char* vmname = get_vm_name();
+        const char *vmname = get_vm_name();
         msgproc_device_ans(ccli, cmd, true, vmname);
     } else if (!strcmp(cmd, "nfc")) {
         msgproc_device_req_nfc(ccli, msg);
     } else if (!strcmp(cmd, "sdcard")) {
-        handle_sdcard((char*)msg->data.data, msg->data.len);
+        handle_sdcard((char *)msg->data.data, msg->data.len);
     } else if (msgproc_device_req_ext(ccli, msg)) {
         LOG_INFO("Extension request. cmd [%s]\n", cmd);
     } else {
@@ -370,7 +354,7 @@ bool msgproc_device_req(ECS_Client* ccli, ECS__DeviceReq* msg)
     return true;
 }
 
-bool send_device_ntf(const char* data, const int len)
+bool send_device_ntf(const char *data, const int len)
 {
     type_length length = 0;
     type_group group = 0;
@@ -385,14 +369,14 @@ bool send_device_ntf(const char* data, const int len)
     read_val_char(data + catsize + 2, &group);
     read_val_char(data + catsize + 2 + 1, &action);
 
-    const char* ijdata = (data + catsize + 2 + 1 + 1);
+    const char *ijdata = (data + catsize + 2 + 1 + 1);
 
-    LOG_TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
+    LOG_TRACE("<< header cat = %s, length = %d, action=%d, group=%d\n", cat, length, action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__DeviceNtf ntf = ECS__DEVICE_NTF__INIT;
 
-    ntf.category = (char*) g_malloc(catsize + 1);
+    ntf.category = (char *) g_malloc(catsize + 1);
     strncpy(ntf.category, cat, 10);
 
 
@@ -400,8 +384,7 @@ bool send_device_ntf(const char* data, const int len)
     ntf.group = group;
     ntf.action = action;
 
-    if (length > 0)
-    {
+    if (length > 0) {
         ntf.has_data = 1;
 
         ntf.data.data = g_malloc(length);
@@ -416,13 +399,11 @@ bool send_device_ntf(const char* data, const int len)
 
     pb_to_all_clients(&master);
 
-    if (ntf.data.data && ntf.data.len > 0)
-    {
+    if (ntf.data.data && ntf.data.len > 0) {
         g_free(ntf.data.data);
     }
 
-    if (ntf.category)
-        g_free(ntf.category);
+    g_free(ntf.category);
 
     return true;
 }

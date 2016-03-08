@@ -41,9 +41,20 @@ HoverType::HoverType(const QColor &color)
     this->fill = false;
 }
 
+HoverType::HoverType(const QColor &color, bool fill)
+{
+    this->color = color;
+    this->fill = fill;
+}
+
 QColor HoverType::getColor()
 {
     return color;
+}
+
+bool HoverType::getFill()
+{
+    return fill;
 }
 
 HoverType::~HoverType()

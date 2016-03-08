@@ -23,15 +23,14 @@ typedef struct JSONToken {
     char str[];
 } JSONToken;
 
-typedef struct JSONMessageParser
-{
+typedef struct JSONMessageParser {
     void (*emit)(struct JSONMessageParser *parser, GQueue *tokens, void *);
     JSONLexer lexer;
     int brace_count;
     int bracket_count;
     GQueue *tokens;
     uint64_t token_size;
-	void *opaque;
+    void *opaque;
 } JSONMessageParser;
 
 void ecs_json_message_parser_init(JSONMessageParser *parser,

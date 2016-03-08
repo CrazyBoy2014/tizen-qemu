@@ -69,10 +69,10 @@ private:
     QImage *pressedKeyImg;
     bool reMasking;
     bool isPressed;
-    QColor hoverColor;
-    QPen hoverPen;
-    QBrush brush;
     QTimer *longPressTimer;
+    bool isHovered;
+    QPen hoverOutline;
+    QBrush hoverFill;
 };
 
 #endif // SKINKEYITEM_H

@@ -104,7 +104,5 @@ void KeyboardShortcut::slotHwKeyShortcut(int keycode)
 
 KeyboardShortcut::~KeyboardShortcut()
 {
-    qDebug("destroy keyboard shortcut");
-
     hwKeyShortcutMap.clear();
 }

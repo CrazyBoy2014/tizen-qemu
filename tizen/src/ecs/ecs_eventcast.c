@@ -51,7 +51,7 @@ DECLARE_DEBUG_CHANNEL(ecs);
 static bool send_eventcast_ntf(const char *data);
 static void send_eventcast_status_ntf(type_group group, type_action action);
 
-static int eventcast_port = 0;
+static int eventcast_port;
 
 void send_eventcast_sensor_status_ecp(void)
 {
@@ -102,9 +102,7 @@ static void send_eventcast_port_ecp(void)
 
     send_eventcast_ntf((const char *)msg);
 
-    if (msg) {
-        g_free(msg);
-    }
+    g_free(msg);
 }
 #endif
 
@@ -164,20 +162,20 @@ static void send_eventcast_status_ntf(type_group group, type_action action)
     gchar data[2];
 
     switch (action) {
-        case ECS_EVENTCAST_MSG_ACTION_CONNECTION_STATUS:
-            status = get_eventcast_connection_status();
-            if (status == CONNECTED) {
-                send_eventcast_connection_info();
-            }
-            break;
-        case ECS_EVENTCAST_MSG_ACTION_SENSOR_STATUS:
-            status = get_eventcast_sensor_status();
-            break;
-        case ECS_EVENTCAST_MSG_ACTION_TOUCH_STATUS:
-            status = get_eventcast_touch_status();
-            break;
-        default:
-            break;
+    case ECS_EVENTCAST_MSG_ACTION_CONNECTION_STATUS:
+        status = get_eventcast_connection_status();
+        if (status == CONNECTED) {
+            send_eventcast_connection_info();
+        }
+        break;
+    case ECS_EVENTCAST_MSG_ACTION_SENSOR_STATUS:
+        status = get_eventcast_sensor_status();
+        break;
+    case ECS_EVENTCAST_MSG_ACTION_TOUCH_STATUS:
+        status = get_eventcast_touch_status();
+        break;
+    default:
+        break;
     }
 
     msg = g_malloc(MSG_BUF_SIZE);
@@ -198,9 +196,7 @@ static void send_eventcast_status_ntf(type_group group, type_action action)
 
     send_eventcast_ntf((const char *)msg);
 
-    if (msg) {
-        g_free(msg);
-    }
+    g_free(msg);
 }
 
 static bool send_eventcast_ntf(const char *data)
@@ -218,14 +214,14 @@ static bool send_eventcast_ntf(const char *data)
     read_val_char(data + catsize + 2, &group);
     read_val_char(data + catsize + 2 + 1, &action);
 
-    const char* ijdata = (data + catsize + 2 + 1 + 1);
+    const char *ijdata = (data + catsize + 2 + 1 + 1);
 
-    LOG_TRACE("header cat = %s, length = %d, action=%d, group=%d\n", cat, length,action, group);
+    LOG_TRACE("header cat = %s, length = %d, action=%d, group=%d\n", cat, length, action, group);
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__EventCastNtf ntf = ECS__EVENT_CAST_NTF__INIT;
 
-    ntf.category = (char*) g_malloc(catsize + 1);
+    ntf.category = (char *) g_malloc(catsize + 1);
     strncpy(ntf.category, cat, 10);
 
     ntf.length = length;
@@ -251,9 +247,7 @@ static bool send_eventcast_ntf(const char *data)
         g_free(ntf.data.data);
     }
 
-    if (ntf.category) {
-        g_free(ntf.category);
-    }
+    g_free(ntf.category);
 
     return true;
 }
@@ -274,8 +268,8 @@ void send_eventcast_hwkey_data(int keycode)
     maru_hwkey_event(RELEASED, keycode);
 }
 
-// handle eventcast_req message
-bool msgproc_eventcast_req(ECS_Client* ccli, ECS__EventCastReq* msg)
+/* handle eventcast_req message */
+bool msgproc_eventcast_req(ECS_Client *ccli, ECS__EventCastReq *msg)
 {
     gchar cmd[10] = {0};
     gchar **server_addr = NULL;
@@ -290,57 +284,57 @@ bool msgproc_eventcast_req(ECS_Client* ccli, ECS__EventCastReq* msg)
     LOG_TRACE("<< header = cmd = %s, length = %d, action=%d, group=%d\n",
             cmd, length, action, group);
 
-    switch(action) {
-        case ECS_EVENTCAST_MSG_ACTION_CONNECT:
-            LOG_TRACE("MSG_ACTION_CONNECT\n");
+    switch (action) {
+    case ECS_EVENTCAST_MSG_ACTION_CONNECT:
+        LOG_TRACE("MSG_ACTION_CONNECT\n");
 
-            if (msg->data.data && msg->data.len > 0) {
-                const gchar *data = (const gchar *)msg->data.data;
-                gchar *ip_address = NULL;
-                guint64 port = 0;
+        if (msg->data.data && msg->data.len > 0) {
+            const gchar *data = (const gchar *)msg->data.data;
+            gchar *ip_address = NULL;
+            guint64 port = 0;
 
-                server_addr = g_strsplit(data, ":", 0);
-                if (server_addr && server_addr[0]) {
-                    int len = strlen(server_addr[0]);
+            server_addr = g_strsplit(data, ":", 0);
+            if (server_addr && server_addr[0]) {
+                int len = strlen(server_addr[0]);
 
-                    if (len) {
-                        ip_address = g_malloc(len + 1);
-                        g_strlcpy(ip_address, server_addr[0], len + 1);
-                    }
-                    LOG_INFO("IP address: %s, length: %d\n", ip_address, len);
+                if (len) {
+                    ip_address = g_malloc(len + 1);
+                    g_strlcpy(ip_address, server_addr[0], len + 1);
                 }
-
-                if (server_addr && server_addr[1]) {
-                    port = g_ascii_strtoull(server_addr[1], NULL, 10);
-                    LOG_INFO("port number: %d\n", port);
-                } else {
-                    LOG_SEVERE("failed to parse port number\n");
-                }
-                LOG_TRACE("len = %zd, data\" %s\"", strlen(data), data);
-
-                connect_eventcast_app(ip_address, port);
-                eventcast_port = port;
-
-                LOG_TRACE("port_num: %d, %d\n", port, eventcast_port);
-                g_free(ip_address);
-                g_strfreev(server_addr);
-            } else {
-                LOG_SEVERE("ip address and port value are null\n");
+                LOG_INFO("IP address: %s, length: %d\n", ip_address, len);
             }
-            break;
-        case ECS_EVENTCAST_MSG_ACTION_DISCONNECT:
-            LOG_TRACE("MSG_ACTION_DISCONNECT\n");
-            disconnect_eventcast_app();
-            eventcast_port = 0;
-            break;
-        case ECS_EVENTCAST_MSG_ACTION_CONNECTION_STATUS:
-        case ECS_EVENTCAST_MSG_ACTION_SENSOR_STATUS:
-        case ECS_EVENTCAST_MSG_ACTION_TOUCH_STATUS:
-            LOG_TRACE("get_status_action\n");
-            send_eventcast_status_ntf(group, action);
-            break;
-        default:
-            break;
+
+            if (server_addr && server_addr[1]) {
+                port = g_ascii_strtoull(server_addr[1], NULL, 10);
+                LOG_INFO("port number: %d\n", port);
+            } else {
+                LOG_SEVERE("failed to parse port number\n");
+            }
+            LOG_TRACE("len = %zd, data\" %s\"", strlen(data), data);
+
+            connect_eventcast_app(ip_address, port);
+            eventcast_port = port;
+
+            LOG_TRACE("port_num: %d, %d\n", port, eventcast_port);
+            g_free(ip_address);
+            g_strfreev(server_addr);
+        } else {
+            LOG_SEVERE("ip address and port value are null\n");
+        }
+        break;
+    case ECS_EVENTCAST_MSG_ACTION_DISCONNECT:
+        LOG_TRACE("MSG_ACTION_DISCONNECT\n");
+        disconnect_eventcast_app();
+        eventcast_port = 0;
+        break;
+    case ECS_EVENTCAST_MSG_ACTION_CONNECTION_STATUS:
+    case ECS_EVENTCAST_MSG_ACTION_SENSOR_STATUS:
+    case ECS_EVENTCAST_MSG_ACTION_TOUCH_STATUS:
+        LOG_TRACE("get_status_action\n");
+        send_eventcast_status_ntf(group, action);
+        break;
+    default:
+        break;
     }
 
     LOG_TRACE("leave %s\n", __func__);

@@ -5,7 +5,8 @@
  *
  * Contact:
  * GiWoong Kim <giwoong.kim@samsung.com>
- * Sangho Park <sangho1206.park@samsung.com>
+ * SeokYeon Hwang <syeon.hwang@samsung.com>
+ * Sangho Park <sangho.p@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -43,6 +44,7 @@ TouchScreenHelper::TouchScreenHelper(void *parent)
     this->parent = parent;
     this->mtTracker =
         new MultiTouchTracker(this, get_max_touch_point());
+    this->lastPressedPos = QPoint(0, 0);
 }
 
 void *TouchScreenHelper::getParent()
@@ -55,46 +57,62 @@ MultiTouchTracker *TouchScreenHelper::getMtTracker()
     return mtTracker;
 }
 
-void TouchScreenHelper::mousePressed(QMouseEvent *event, QPoint guestPos)
+void TouchScreenHelper::touchPressed(QPoint hostPos, QPoint guestPos)
 {
     /* multi-touch processing */
-    const int mtMode = get_multi_touch_enable();
-    if (mtMode != MultiTouchTracker::MT_OFF) {
-        mtTracker->mtProcessing(mtMode, QPoint(event->x(), event->y()), guestPos);
+    if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
+        mtTracker->mtProcessing(hostPos, guestPos);
         return;
     }
 
+    /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
+    lastPressedPos = guestPos;
 }
 
-void TouchScreenHelper::mouseReleased(QMouseEvent *event, QPoint guestPos)
+void TouchScreenHelper::touchReleased(QPoint hostPos, QPoint guestPos)
 {
-    if (get_multi_touch_enable() != MultiTouchTracker::MT_OFF) {
-        mtTracker->releaseGrabTouchPoint();
+    /* multi-touch processing */
+    if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
+        mtTracker->releaseSelectedTouchPoint();
         return;
     }
 
+    /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 0);
+    lastPressedPos = QPoint(0, 0);
 }
 
-void TouchScreenHelper::mouseMoved(QMouseEvent *event, QPoint guestPos)
+void TouchScreenHelper::touchReleased()
+{
+    /* single-touch processing */
+    if (lastPressedPos != QPoint(0, 0)) {
+        virtio_touchscreen_event(lastPressedPos.x(), lastPressedPos.y(), 0, 0);
+        lastPressedPos = QPoint(0, 0);
+    }
+
+    /* multi-touch processing */
+    if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
+        mtTracker->finishTracking();
+    }
+}
+
+void TouchScreenHelper::touchMoved(QPoint hostPos, QPoint guestPos)
 {
     /* multi-touch processing */
-    const int mtMode = get_multi_touch_enable();
-    if (mtMode != MultiTouchTracker::MT_OFF) {
-        mtTracker->mtProcessing(mtMode, QPoint(event->x(), event->y()), guestPos);
+    if (mtTracker->getMtMode() != MultiTouchTracker::MT_OFF) {
+        mtTracker->mtProcessing(hostPos, guestPos);
         return;
     }
 
+    /* single-touch processing */
     virtio_touchscreen_event(guestPos.x(), guestPos.y(), 0, 1);
+    lastPressedPos = guestPos;
 }
 
 TouchScreenHelper::~TouchScreenHelper()
 {
-    qDebug("destroy touch screen helper");
-
     if (mtTracker != NULL) {
         delete mtTracker;
-        mtTracker = NULL;
     }
 }
