@@ -73,6 +73,7 @@ public:
     void unsetCaptureRequestHandler(void *data);
     void processCaptured(bool captured, void *pixels, int width, int height);
     void setTopMost(bool on);
+    void calibratedMove(int x, int y);
 
     DockingController *getDockingCon();
     FloatingController *getFloatingCon();
