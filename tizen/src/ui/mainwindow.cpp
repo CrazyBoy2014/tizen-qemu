@@ -398,16 +398,7 @@ void MainWindow::resizeEvent(QResizeEvent *event)
     QWidget::resizeEvent(event);
     setFixedSize(size());
 
-    /* correctional position */
-    int xx = pos().x();
-    int yy = pos().y();
-    QRect hostBounds = UiUtil::getHostScreenBounds();
-    xx = qMax(xx, hostBounds.x());
-    yy = qMax(yy, hostBounds.y());
-    // shift a little bit from screen edge to inside of bounds
-    xx = qMin(xx, hostBounds.x() + hostBounds.width() - 100);
-    yy = qMin(yy, hostBounds.y() + hostBounds.height() - 100);
-    move(xx, yy);
+    calibratedMove(pos().x(), pos().y());
 }
 
 /* override */
@@ -545,6 +536,20 @@ void MainWindow::processCaptured(bool captured, void *pixels,
 void MainWindow::setTopMost(bool on)
 {
     popupMenu->slotOnTop(on);
+}
+
+void MainWindow::calibratedMove(int xx, int yy)
+{
+    QRect hostBounds = UiUtil::getHostScreenBounds();
+
+    xx = qMax(xx, hostBounds.x());
+    yy = qMax(yy, hostBounds.y());
+    // shift a little bit from screen edge to inside of bounds
+    xx = qMin(xx, hostBounds.x() + hostBounds.width() - 100);
+    yy = qMin(yy, hostBounds.y() + hostBounds.height() - 100);
+
+    move(xx, yy);
+    qDebug() << "current position:" << pos();
 }
 
 void MainWindow::turnOnMovingMode()

@@ -189,6 +189,7 @@ static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
     void (GLAPIENTRY *GetIntegerv)(GLenum, GLint*) = NULL;
     GLint i, num_extensions = 0;
     unsigned int j;
+    bool skip_compatibility_check = 1;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_get_gl_version, NULL);
 
@@ -315,7 +316,11 @@ static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
         goto out7;
     }
 
-    GetIntegerv(GL_NUM_EXTENSIONS, &num_extensions);
+    if (skip_compatibility_check) {
+        YAGL_LOG_INFO("Skipping GL_ARB_ES3_compatibility check");
+    } else {
+        GetIntegerv(GL_NUM_EXTENSIONS, &num_extensions);
+    }
 
     for (i = 0; i < num_extensions; ++i) {
         const char *tmp = (const char *)GetStringi(GL_EXTENSIONS, i);

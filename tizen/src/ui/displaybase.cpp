@@ -60,6 +60,7 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     this->offGuide = NULL;
     this->offGuideShown = false;
 
+    this->movingMode = false;
     this->grabPos = SKINVIEW_NULLITY_POSITION;
     this->grabWinPos = win->pos();
 

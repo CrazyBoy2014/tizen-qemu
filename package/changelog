@@ -1,3 +1,7 @@
+* 2.5.3
+- skip GL_ARB_ES3_compatibility check on YaGL initialization
+- add "window_position" startup option as optional parameter
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2016-03-22
 * 2.5.2
 - gui: usability improvements & various bug fixes
 - audio: support audio hot-plug event for Windows
