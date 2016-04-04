@@ -439,6 +439,21 @@ void DisplayBase::turnOffMovingMode()
     }
 }
 
+void DisplayBase::handleDragEnterEvent(QDragEnterEvent *event)
+{
+    if (event->mimeData()->hasUrls()) {
+        event->acceptProposedAction();
+    }
+}
+
+void DisplayBase::handleDropEvent(QDropEvent *event)
+{
+    foreach (const QUrl &url, event->mimeData()->urls()) {
+        QString fileName = url.toLocalFile();
+        qDebug() << "Dropped file:" << fileName;
+    }
+}
+
 bool DisplayBase::isMovingMode()
 {
     return movingMode;

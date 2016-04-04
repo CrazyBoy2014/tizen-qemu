@@ -46,6 +46,8 @@ DisplaySWWidget::DisplaySWWidget(QWidget *parent,
         displayForm->getRect().height() * scaleFactor);
     initImage.fill(Qt::black);
     setPixmap(initImage);
+    /* to be enable to drop events */
+    setAcceptDrops(true);
 }
 
 void DisplaySWWidget::drawMtPoints(QPainter &painter)
@@ -76,6 +78,18 @@ void DisplaySWWidget::paintEvent(QPaintEvent *event)
         QPainter painter(this);
         drawMtPoints(painter);
     }
+}
+
+/* override */
+void DisplaySWWidget::dragEnterEvent(QDragEnterEvent *event)
+{
+    handleDragEnterEvent(event);
+}
+
+/* override */
+void DisplaySWWidget::dropEvent(QDropEvent *event)
+{
+    handleDropEvent(event);
 }
 
 /* override */

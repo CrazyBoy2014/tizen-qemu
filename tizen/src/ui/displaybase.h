@@ -81,6 +81,9 @@ protected:
     void handleMouseEnter(QEvent *event);
     void handleMouseLeave(QEvent *event);
 
+    void handleDragEnterEvent(QDragEnterEvent *event);
+    void handleDropEvent(QDropEvent *event);
+
     bool isTsEnabled;
     int rotateAngle;
     qreal scaleFactor;
