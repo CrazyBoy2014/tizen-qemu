@@ -39,7 +39,7 @@
 #include "aboutdialog.h"
 #include "screenshotdialog.h"
 #include "menu/menuitem.h"
-#include "menu/shellopener.h"
+#include "menu/sdbhelper.h"
 #include "input/keyboardshortcut.h"
 
 class MainWindow;
@@ -161,7 +161,7 @@ private:
     QSignalMapper *scaleMapper;
     QSignalMapper *controllerMapper;
 
-    ShellOpener *shellOpener;
+    SdbHelper *sdbHelper;
     QTimer *longPressTimer;
     QTimer *rebootTimer;
 };

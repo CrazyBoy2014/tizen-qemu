@@ -42,14 +42,17 @@
 #include "input/mousehelper.h"
 
 class MainWindow;
+class SdbHelper;
 
 class DisplayBase
 {
 public:
+    SdbHelper *sdbHelper;
     void switchForm(DisplayType *displayForm);
     void scaleForm(qreal scaleFactor);
     void update();
     void updateGeometry();
+    QWidget *getWidget();
     const QRect &getGeometry();
     QRegion getMask();
 
@@ -107,6 +110,7 @@ private:
     TouchScreenHelper *tsHelper;
     MouseHelper *mouseHelper;
 
+    bool dropping;
     QLabel *offGuide;
     QPixmap offGuideImg;
     bool offGuideShown;

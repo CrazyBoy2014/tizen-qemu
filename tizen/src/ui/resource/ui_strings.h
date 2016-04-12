@@ -128,6 +128,18 @@
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
 #define ABOUT_VISIT_TEXT "Visit"
 
+/* SDB related */
+#define FILE_EXTENSION_WGT "wgt"
+#define FILE_EXTENSION_TPK "tpk"
+#define FILE_EXTENSION_RPM "rpm"
+#define SDB_PUSH_DEFAULT_PATH "/home/developer/"
+#define GUEST_TMP_PATH "/tmp/"
+#define SDB_INSTALL_FAILURE "val[fail]"
+#define SDB_PUSH_COMMNAD 1
+#define SDB_INSTALL_COMMAND 2
+#define PROGRESSBAR_DEFAULT_WITDH 100
+#define PROGRESSBAR_DEFAULT_HEIGHT 20
+
 /* style sheet*/
 #define STYLE_TOOLTIP "QToolTip {"\
                   "color: black; background-color: white; border: 1px solid black; }"
@@ -147,6 +159,9 @@
 #define MSG_FORCE_CLOSE_POPUP "If you force stop an emulator, it may cause some problems.\n"\
                           "Are you sure you want to continue?"
 #define MSG_CLOSE_POPUP "Do you really want to quit this program?"
+#define MSG_PUSH_POPUP "Are you sure you want to push files or directories\ninto the following path of the emulator?\n"
+#define MSG_INSTALL_POPUP "Are you sure you want to install the following package file?\n"
+#define MSG_SDB_FAILED_PROCESSING "Failed while processing.\n\nError Message:\n"
 
 /* qFatal messages */
 #define MSG_INTERNAL_ERR "An internal error occurred : \n\n"

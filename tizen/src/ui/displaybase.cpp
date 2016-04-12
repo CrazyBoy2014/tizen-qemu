@@ -32,6 +32,7 @@
 #include "displaybase.h"
 #include "mainwindow.h"
 #include "resource/ui_strings.h"
+#include "menu/sdbhelper.h"
 
 extern "C" {
 #include "util/ui_operations.h"
@@ -63,6 +64,8 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     this->movingMode = false;
     this->grabPos = SKINVIEW_NULLITY_POSITION;
     this->grabWinPos = win->pos();
+    this->dropping = false;
+    this->sdbHelper = new SdbHelper((MainWindow *)widget->parentWidget(), this);
 
     this->isTsEnabled = is_touchscreen_enabled();
     if (isTsEnabled == true) {
@@ -220,6 +223,9 @@ void DisplayBase::handleResize(QResizeEvent *event)
             maskImage.width() * scaleFactor,
             maskImage.height() * scaleFactor).mask());
     }
+
+    /* update widget position */
+    sdbHelper->updateGeometry(rect);
 }
 
 QPoint DisplayBase::getGuestPos(QPoint hostPos)
@@ -441,17 +447,79 @@ void DisplayBase::turnOffMovingMode()
 
 void DisplayBase::handleDragEnterEvent(QDragEnterEvent *event)
 {
-    if (event->mimeData()->hasUrls()) {
+    if (!event->mimeData()->hasUrls()) {
+        qDebug() << "ignore action";
+        event->setDropAction(Qt::IgnoreAction);
+    }
+    /* check if sdb is ready */
+    if (!sdbHelper->isSdbReady()) {
+        event->setDropAction(Qt::IgnoreAction);
+        return;
+    }
+
+    foreach (const QUrl &url, event->mimeData()->urls()) {
+        QString fileName = url.toLocalFile();
+        if (fileName.isEmpty()) {
+            qDebug() << "empty file";
+            event->setDropAction(Qt::IgnoreAction);
+            return;
+        }
+    }
+
+    if (dropping == false && sdbHelper->isProgressing() == false) {
         event->acceptProposedAction();
+        event->setDropAction(Qt::CopyAction);
+    } else {
+        event->setDropAction(Qt::IgnoreAction);
     }
 }
 
 void DisplayBase::handleDropEvent(QDropEvent *event)
 {
-    foreach (const QUrl &url, event->mimeData()->urls()) {
+    dropping = true;
+    QList<QUrl> urls = event->mimeData()->urls();
+    QList<QString> fileNameList;
+    int result;
+    foreach (const QUrl &url, urls) {
         QString fileName = url.toLocalFile();
-        qDebug() << "Dropped file:" << fileName;
+        if (!fileName.isEmpty()) {
+            fileNameList << fileName;
+        }
     }
+
+    if (fileNameList.isEmpty()) {
+        qDebug("There is nothing to drop.");
+        return;
+    }
+    qDebug() << "fileNameList: " << fileNameList;
+
+    //TODO: support user selected path
+    QString path = SDB_PUSH_DEFAULT_PATH;
+    /* Installation is supported if dropping item is only one packaging file.*/
+    if (fileNameList.size() == 1) {
+        QString installFileName = fileNameList.at(0);
+        QFileInfo fi(installFileName);
+        QString extension = fi.suffix();
+        if (QString::compare(extension, FILE_EXTENSION_WGT, Qt::CaseInsensitive) == 0 ||
+                QString::compare(extension, FILE_EXTENSION_TPK, Qt::CaseInsensitive) == 0 ||
+                QString::compare(extension, FILE_EXTENSION_RPM, Qt::CaseInsensitive) == 0) {
+            result = QMessageBox::question(win, EMULATOR_TITLE,
+                    MSG_INSTALL_POPUP + installFileName, QMessageBox::Yes, QMessageBox::No | QMessageBox::Default);
+            if (result == QMessageBox::Yes) {
+                sdbHelper->install(fi);
+            }
+            dropping = false;
+            return;
+        }
+    }
+
+    /* multiple files */
+    result = QMessageBox::question(win, EMULATOR_TITLE,
+            MSG_PUSH_POPUP + path, QMessageBox::Yes, QMessageBox::No | QMessageBox::Default);
+    if (result == QMessageBox::Yes) {
+        sdbHelper->push(fileNameList, path);
+    }
+    dropping = false;
 }
 
 bool DisplayBase::isMovingMode()
@@ -490,5 +558,8 @@ DisplayBase::~DisplayBase()
     }
     if (mouseHelper != NULL) {
         delete mouseHelper;
+    }
+    if (sdbHelper != NULL) {
+        delete sdbHelper;
     }
 }
