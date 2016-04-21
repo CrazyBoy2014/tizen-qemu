@@ -74,7 +74,6 @@ void SdbHelperThread::run()
             emit errorOccured(errorMsg, process->exitCode());
             return;
         }
-        process->close();
     }
 }
 
@@ -83,9 +82,6 @@ void SdbHelperThread::handleErrorOccured(QString errString, int exitCode)
     qDebug() << "exitcode: " << exitCode;
     //FIXME: (sdb) cannot returns exit code like "no space left"
     showMsgBox(QMessageBox::Warning, MSG_SDB_FAILED_PROCESSING + errString);
-    if (process) {
-        process->close();
-    }
 }
 
 QMessageBox *SdbHelperThread::showMsgBox(
