@@ -142,6 +142,8 @@
 #define MSG_ECP_NOT_EXIST "Control Panel file does not exist in the following path.\n"
 #define MSG_INVALID_JAVA_PATH "Failed to get java path."
 #define MSG_INVALID_ECP_OPEN "Failed to open Control Panel : "
+#define MSG_SYSTEM_RESET_POPUP "If you force the emulator to reboot, it may cause problems.\n"\
+                          "Are you sure you want to continue?"
 #define MSG_FORCE_CLOSE_POPUP "If you force stop an emulator, it may cause some problems.\n"\
                           "Are you sure you want to continue?"
 #define MSG_CLOSE_POPUP "Do you really want to quit this program?"

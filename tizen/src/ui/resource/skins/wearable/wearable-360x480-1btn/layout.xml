@@ -92,6 +92,9 @@
                 </screenShotItem>
                 <separator/>
                 <aboutItem name="About"/>
+                <rebootItem name="Force Reboot">
+                    <shortcut>Ctrl+Shift+Del</shortcut>
+                </rebootItem>
                 <forceCloseItem name="Force Close">
                 </forceCloseItem>
             </menuList>
@@ -103,9 +106,6 @@
             <shortcut>Ctrl+Shift+P</shortcut>
         </controlPanelItem>
         <separator/>
-        <rebootItem name="Reboot">
-            <shortcut>Ctrl+Shift+Del</shortcut>
-        </rebootItem>
         <closeItem name="Close">
             <shortcut>Ctrl+Shift+F4</shortcut>
         </closeItem>

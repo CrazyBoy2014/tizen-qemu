@@ -87,6 +87,9 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 
     /* for system reset */
     rebootTimer = new QTimer(this);
+    rebootTimer->setInterval(HARDWARE_REBOOT_INTERVAL);
+    rebootTimer->setSingleShot(true);
+    connect(rebootTimer, SIGNAL(timeout()), this, SLOT(slotDeviceReset()));
 
     createItems(this, this->parent->getUiInfo()->getMenuList());
 
@@ -1058,16 +1061,18 @@ void ContextMenu::slotDeviceReset()
 
 void ContextMenu::slotSystemReset()
 {
-    qDebug("Reboot.");
+    int result = QMessageBox::question(this, EMULATOR_TITLE,
+        MSG_SYSTEM_RESET_POPUP, QMessageBox::Yes, QMessageBox::No | QMessageBox::Default);
 
-    send_shutdown_request(MENU_ACTION_REBOOT);
+    if (result == QMessageBox::Yes) {
+        qDebug() << "Reboot.";
 
-    qDebug("Sent sync message to emuld.");
+        send_shutdown_request(MENU_ACTION_REBOOT);
 
-    rebootTimer->setInterval(HARDWARE_REBOOT_INTERVAL);
-    rebootTimer->setSingleShot(true);
-    connect(rebootTimer, SIGNAL(timeout()), this, SLOT(slotDeviceReset()));
-    rebootTimer->start();
+        rebootTimer->start();
+    } else {
+        qDebug() << "cancelled to reboot.";
+    }
 }
 
 void ContextMenu::slotForceClose()
