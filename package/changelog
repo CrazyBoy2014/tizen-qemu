@@ -1,3 +1,6 @@
+* 2.5.4
+- introduce "force reboot"
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2016-04-25
 * 2.5.3
 - skip GL_ARB_ES3_compatibility check on YaGL initialization
 - add "window_position" startup option as optional parameter
