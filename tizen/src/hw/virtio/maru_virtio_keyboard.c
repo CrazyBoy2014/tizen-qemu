@@ -137,7 +137,6 @@ static int delete_from_list(VirtIOKeyboard *vkbd)
 static void virtio_keyboard_handle(VirtIODevice *vdev, VirtQueue *vq)
 {
     VirtIOKeyboard *vkbd = (VirtIOKeyboard *)vdev;
-    int index = 0;
 
     if (virtio_queue_empty(vkbd->vq)) {
         INFO("virtqueue is empty.\n");
@@ -145,10 +144,10 @@ static void virtio_keyboard_handle(VirtIODevice *vdev, VirtQueue *vq)
     }
 
     /* Get a queue buffer which is written by guest side. */
-    do {
-        index = virtqueue_pop(vq, &elem);
+    // Logics should be re-written soon
+    while (virtqueue_pop(vq, &elem)) {
         TRACE("virtqueue pop.\n");
-    } while (index < VIRTIO_KBD_QUEUE_SIZE);
+    };
 }
 
 void virtio_keyboard_notify(void *opaque)
