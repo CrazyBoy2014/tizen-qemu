@@ -124,6 +124,20 @@ const char* get_emul_skin_path(void)
     return _emul_info.skin_path;
 }
 
+const char* get_emul_guest_home_path(void)
+{
+    return _emul_info.guest_home_path;
+}
+
+void set_emul_guest_home_path(char *home_path)
+{
+    if (!_emul_info.guest_home_path) {
+         _emul_info.guest_home_path = home_path;
+    } else {
+        LOG_INFO("guest home path is already set : %s\n", _emul_info.guest_home_path);
+    }
+}
+
 /* CPU virtualization */
 bool get_emul_cpu_accel(void)
 {

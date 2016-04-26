@@ -43,6 +43,7 @@ class SdbHelperThread : public QThread
 public:
     explicit SdbHelperThread(SdbHelper *parent);
     void setArguments(int command, QString& program, QList<QStringList>& args);
+
 private:
     void run();
     SdbHelper *parent;
@@ -55,9 +56,13 @@ private:
     QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
         QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
         QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
+
 signals:
     void errorOccured(QString errString, int exitCode);
+    void finished(QString outMsg);
+
 public slots:
     void handleErrorOccured(QString errString, int exitCode);
+
 };
 #endif // SDBHELPERTHREAD_H

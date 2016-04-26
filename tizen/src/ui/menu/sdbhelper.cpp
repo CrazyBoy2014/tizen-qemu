@@ -72,7 +72,18 @@ bool SdbHelper::isSdbReady()
         qDebug(MSG_SDB_NOT_READY);
         return false;
     }
+
+    if (QString(get_emul_guest_home_path()).isEmpty()) {
+        return false;
+    }
+
     return true;
+}
+
+QString SdbHelper::getGuestDefaultPushPath()
+{
+    QString home_path = get_emul_guest_home_path();
+    return home_path + "content" + "/";
 }
 
 QString SdbHelper::getSdbPath()
@@ -154,7 +165,14 @@ void SdbHelper::installRpm(QFileInfo fi)
     QString sdbSerialName = getSerialName();
     program = sdbPath;
     /* to install rpm package, need sudo permission. */
-    argRootOn << "root" << "on";
+    int result = QMessageBox::question(mainWindow, EMULATOR_TITLE,
+            MSG_SDB_ROOT_ON, QMessageBox::Yes, QMessageBox::No | QMessageBox::Default);
+    if (result == QMessageBox::No) {
+        return;
+    }
+
+    //FIXME: (sdb) cannot check sdb root status
+    argRootOn << "-s" << sdbSerialName << "root" << "on";
     argList << argRootOn;
 
     argPush << "-s" << sdbSerialName << "push" << fi.absoluteFilePath() << GUEST_TMP_PATH;
@@ -166,7 +184,7 @@ void SdbHelper::installRpm(QFileInfo fi)
     argRemove << "-s" << sdbSerialName << "shell" << "rm" << "-f" << destFileName;
     argList << argRemove;
 
-    argRootOff << "root" << "off";
+    argRootOff << "-s" << sdbSerialName << "root" << "off";
     argList << argRootOff;
 
     qDebug() << program << argList;
@@ -200,8 +218,8 @@ void SdbHelper::handleThreadStarted()
 
 void SdbHelper::handleThreadFinished()
 {
-   progressBar->close();
-   setProgressing(false);
+    progressBar->close();
+    setProgressing(false);
 }
 
 void SdbHelper::handleGeometryChanged(QRect newRect)

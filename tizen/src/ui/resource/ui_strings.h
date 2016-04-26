@@ -132,7 +132,6 @@
 #define FILE_EXTENSION_WGT "wgt"
 #define FILE_EXTENSION_TPK "tpk"
 #define FILE_EXTENSION_RPM "rpm"
-#define SDB_PUSH_DEFAULT_PATH "/home/developer/"
 #define GUEST_TMP_PATH "/tmp/"
 #define SDB_INSTALL_FAILURE "val[fail]"
 #define SDB_PUSH_COMMNAD 1
@@ -159,9 +158,12 @@
 #define MSG_FORCE_CLOSE_POPUP "If you force stop an emulator, it may cause some problems.\n"\
                           "Are you sure you want to continue?"
 #define MSG_CLOSE_POPUP "Do you really want to quit this program?"
-#define MSG_PUSH_POPUP "Are you sure you want to push files or directories\ninto the following path of the emulator?\n"
+#define MSG_PUSH_POPUP "Are you sure you want to push files or directories\ninto the following directory of the emulator?\n"
 #define MSG_INSTALL_POPUP "Are you sure you want to install the following package file?\n"
 #define MSG_SDB_FAILED_PROCESSING "Failed while processing.\n\nError Message:\n"
+#define MSG_SDB_ROOT_ON "This job needs root priviledge.\n"\
+                        "Are you sure you want to continue?"
+#define MSG_EMPTY_DIR "Target directory is empty.\n"
 
 /* qFatal messages */
 #define MSG_INTERNAL_ERR "An internal error occurred : \n\n"

@@ -109,7 +109,7 @@ private:
 
     TouchScreenHelper *tsHelper;
     MouseHelper *mouseHelper;
-
+    QStringList items;
     bool dropping;
     QLabel *offGuide;
     QPixmap offGuideImg;

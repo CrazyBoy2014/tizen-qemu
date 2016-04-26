@@ -453,6 +453,7 @@ void DisplayBase::handleDragEnterEvent(QDragEnterEvent *event)
     }
     /* check if sdb is ready */
     if (!sdbHelper->isSdbReady()) {
+        qDebug("sdb is not ready");
         event->setDropAction(Qt::IgnoreAction);
         return;
     }
@@ -493,8 +494,6 @@ void DisplayBase::handleDropEvent(QDropEvent *event)
     }
     qDebug() << "fileNameList: " << fileNameList;
 
-    //TODO: support user selected path
-    QString path = SDB_PUSH_DEFAULT_PATH;
     /* Installation is supported if dropping item is only one packaging file.*/
     if (fileNameList.size() == 1) {
         QString installFileName = fileNameList.at(0);
@@ -504,7 +503,7 @@ void DisplayBase::handleDropEvent(QDropEvent *event)
                 QString::compare(extension, FILE_EXTENSION_TPK, Qt::CaseInsensitive) == 0 ||
                 QString::compare(extension, FILE_EXTENSION_RPM, Qt::CaseInsensitive) == 0) {
             result = QMessageBox::question(win, EMULATOR_TITLE,
-                    MSG_INSTALL_POPUP + installFileName, QMessageBox::Yes, QMessageBox::No | QMessageBox::Default);
+                                           MSG_INSTALL_POPUP + installFileName, QMessageBox::Yes | QMessageBox::Default, QMessageBox::No);
             if (result == QMessageBox::Yes) {
                 sdbHelper->install(fi);
             }
@@ -514,11 +513,38 @@ void DisplayBase::handleDropEvent(QDropEvent *event)
     }
 
     /* multiple files */
-    result = QMessageBox::question(win, EMULATOR_TITLE,
-            MSG_PUSH_POPUP + path, QMessageBox::Yes, QMessageBox::No | QMessageBox::Default);
-    if (result == QMessageBox::Yes) {
-        sdbHelper->push(fileNameList, path);
+    QString defaultPath = sdbHelper->getGuestDefaultPushPath();
+    if (!items.contains(defaultPath)) {
+        items << defaultPath;
     }
+
+    QInputDialog *dialog = new QInputDialog(win);
+    bool isOk;
+    do {
+        QString dir = dialog->getItem(win, EMULATOR_TITLE,
+                                      MSG_PUSH_POPUP, items, 0, true, &isOk);
+        if (!isOk) {
+            break;
+        }
+        if (dir.isEmpty()) {
+            qDebug() << "dir is empty.";
+            QMessageBox::warning(win, EMULATOR_TITLE, MSG_EMPTY_DIR,
+                                 QMessageBox::Ok | QMessageBox::Default);
+            /* retry */
+            continue;
+        } else {
+            if (!dir.endsWith("/")) {
+                dir.append("/");
+            }
+            sdbHelper->push(fileNameList, dir);
+            /* TODO: check if dir is exist or has permission to push. */
+            if (!items.contains(dir)) {
+                items << dir;
+            }
+            break;
+        }
+    } while (true);
+
     dropping = false;
 }
 

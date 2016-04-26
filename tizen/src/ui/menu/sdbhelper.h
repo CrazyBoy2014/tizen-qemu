@@ -42,6 +42,7 @@ public:
     explicit SdbHelper(MainWindow *parent, DisplayBase *displaybase);
 
     QString getSdbPath();
+    QString getGuestDefaultPushPath();
     QString getSerialName();
     void install(QFileInfo fi);
     void push(QList<QString> src, const QString &dest);

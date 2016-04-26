@@ -61,10 +61,11 @@ void SdbHelperThread::run()
         process->start(program, arguments.at(i));
         process->waitForFinished();
         outMsg = QString::fromLocal8Bit(process->readAllStandardOutput());
-        //FIXME: (sdb) geneal pushing log may redirect to stderr
+        //FIXME: (sdb) general pushing log may redirect to stderr
         errorMsg = QString::fromLocal8Bit(process->readAllStandardError());
         qDebug() << "errorMsg" << errorMsg;
         qDebug() << "outMsg" << outMsg;
+
         //FIXME: (sdb) general sdb installation failure message is printed with stdout */
         if (command == SDB_INSTALL_COMMAND && outMsg.contains(SDB_INSTALL_FAILURE)) {
             emit errorOccured(outMsg, process->exitCode());
