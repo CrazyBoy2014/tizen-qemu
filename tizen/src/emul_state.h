@@ -84,6 +84,7 @@ enum {
 typedef  struct EmulatorConfigInfo {
     const char *skin_path;
     const char *file_sharing_path;
+    const char *guest_home_path;
     /* add here */
 } EmulatorConfigInfo;
 
@@ -102,9 +103,11 @@ void set_emulator_condition(int state);
 void set_emul_tap_enable(bool enable);
 void set_emuld_connection(bool connected);
 void set_sdb_connection(bool connected);
+void set_emul_guest_home_path(char *home_path);
 
 /* getter */
 const char* get_emul_skin_path(void);
+const char* get_emul_guest_home_path(void);
 bool get_emul_cpu_accel(void);
 
 int get_emulator_condition(void);
