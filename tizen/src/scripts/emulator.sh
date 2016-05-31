@@ -44,6 +44,10 @@ if [ -z $1 ]; then
 	fi
 fi
 
+if [ -z $SWT_GTK3 ]; then
+    export SWT_GTK3=0
+fi
+
 # run emulator
 if [ "$WITH_GDB" = "yes" ]; then
 	gdb --args "$EMULATOR_BIN_PATH/emulator-x86" "$@"
