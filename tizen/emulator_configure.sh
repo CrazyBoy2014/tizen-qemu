@@ -204,6 +204,7 @@ exec ./configure \
  --disable-pie \
  --enable-virtfs \
  --disable-xen \
+ --extra-ldflags=-Wl,-rpath,'\$\$ORIGIN' \
  $CONFIGURE_APPEND \
 ;;
 MINGW*)
@@ -237,6 +238,7 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
  --disable-vnc \
  --disable-cocoa \
  --disable-sdl \
+ --extra-ldflags=-Wl,-rpath,'@executable_path' \
  $CONFIGURE_APPEND \
 ;;
 esac
