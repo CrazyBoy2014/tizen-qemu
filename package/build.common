@@ -39,26 +39,26 @@ build_common()
 install_common()
 {
 	# emulator
-	EMULATOR_COMMON_DIR=$SRCDIR/package/3.0-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+	EMULATOR_COMMON_DIR=$SRCDIR/package/2.3.2-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-2.3.2/common
 	mkdir -p $EMULATOR_COMMON_DIR
 	# we have nothing for common now
 
-	EMULATOR_X86_DIR=$SRCDIR/package/3.0-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-3.0/common
+	EMULATOR_X86_DIR=$SRCDIR/package/2.3.2-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-2.3.2/common
 
 	mkdir -p $EMULATOR_X86_DIR
 	cp -pPR $SRCDIR/tizen/emulator $EMULATOR_X86_DIR/emulator
 
 	# profile skins
-	MOBILE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/mobile/emulator-resources/skins
-	WEARABLE_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/wearable/emulator-resources/skins
-	TV_3_0_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-3.0-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-3.0/tv/emulator-resources/skins
+	MOBILE_2_3_2_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-2.3.2-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.3.2/mobile/emulator-resources/skins
+	WEARABLE_2_3_2_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-2.3.2-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.3.2/wearable/emulator-resources/skins
+	#TV_2_3_2_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-2.3.2-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-2.3.2/tv/emulator-resources/skins
 
-	mkdir -p $MOBILE_3_0_SKIN_RESOURCE_DIR
-	mkdir -p $WEARABLE_3_0_SKIN_RESOURCE_DIR
-	mkdir -p $TV_3_0_SKIN_RESOURCE_DIR
+	mkdir -p $MOBILE_2_3_2_SKIN_RESOURCE_DIR
+	mkdir -p $WEARABLE_2_3_2_SKIN_RESOURCE_DIR
+	#mkdir -p $TV_2_3_2_SKIN_RESOURCE_DIR
 
-	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/mobile/* $MOBILE_3_0_SKIN_RESOURCE_DIR
-	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/wearable/* $WEARABLE_3_0_SKIN_RESOURCE_DIR
-	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/tv/* $TV_3_0_SKIN_RESOURCE_DIR
+	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/mobile/* $MOBILE_2_3_2_SKIN_RESOURCE_DIR
+	cp -pPR $SRCDIR/tizen/src/ui/resource/skins/wearable/* $WEARABLE_2_3_2_SKIN_RESOURCE_DIR
+	#cp -pPR $SRCDIR/tizen/src/ui/resource/skins/tv/* $TV_3_0_SKIN_RESOURCE_DIR
 
 }
