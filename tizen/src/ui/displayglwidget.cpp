@@ -40,12 +40,26 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent, QGLContext *context,
     QGLWidget(context, parent), DisplayBase(displayForm, resolution, scaleFactor, this)
 {
     setAutoBufferSwap(false);
+    /* to be enable to drop events */
+    setAcceptDrops(true);
 }
 
 /* override */
 void DisplayGLWidget::initializeGL()
 {
     qDebug("initialize GL");
+}
+
+/* override */
+void DisplayGLWidget::dragEnterEvent(QDragEnterEvent *event)
+{
+    handleDragEnterEvent(event);
+}
+
+/* override */
+void DisplayGLWidget::dropEvent(QDropEvent *event)
+{
+    handleDropEvent(event);
 }
 
 /* override */
