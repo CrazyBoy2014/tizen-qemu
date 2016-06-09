@@ -24,12 +24,6 @@ build()
 # install
 install()
 {
-	# add @rpath into binaries
-	for file in $(find "$SRCDIR/tizen/emulator/bin" -type f -exec file -F ' ' {} \; | grep "Mach-O" | grep "executable" | awk '{print $1}')
-	do
-		install_name_tool -add_rpath "@executable_path" "$file"
-	done
-
 	. $SRCDIR/package/build.common
 	install_common
 }
