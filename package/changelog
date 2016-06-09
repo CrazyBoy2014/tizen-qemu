@@ -1,3 +1,6 @@
+* 2.5.7
+- package: remove spice-server dependancy
+== Sooyoung Ha <yoosah.ha@samsung.com> 2016-06-09
 * 2.5.6
 - apply newest libraries
 == Sooyoung Ha <yoosah.ha@samsung.com> 2016-06-07
