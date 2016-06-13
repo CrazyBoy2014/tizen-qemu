@@ -1,3 +1,6 @@
+* 2.5.8
+- use rpath based library loading for Linux
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2016-06-13
 * 2.5.7
 - package: remove spice-server dependancy
 == Sooyoung Ha <yoosah.ha@samsung.com> 2016-06-09
