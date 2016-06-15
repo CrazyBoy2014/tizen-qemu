@@ -1,11 +1,11 @@
 /*
  * Maru Virtio Touchscreen Device
  *
- * Copyright (c) 2011 - 2013 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2011 - 2016 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  SeokYeon Hwang <syeon.hwang@samsung.com>
  *  GiWoong Kim <giwoong.kim@samsung.com>
- *  YeongKyoon Lee <yeongkyoon.lee@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -27,60 +27,43 @@
  */
 
 
-#include <pthread.h>
+#include "qemu/iov.h"
 #include "maru_virtio_touchscreen.h"
 #include "hw/maru_device_ids.h"
+
 #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(qemu, tsp);
+DECLARE_DEBUG_CHANNEL(tsp);
 
 
 #define DEVICE_NAME "virtio-touchscreen"
+#define VIRTIO_MARU_TOUCHSCREEN(obj) \
+        OBJECT_CHECK(VirtIOTouchscreen, (obj), TYPE_VIRTIO_MARU_TOUCHSCREEN)
+
+#define TOUCHSCREEN_OPTION_NAME "max_point"
+#define MAX_EVENT_CNT 256
+
+/* This structure must match the kernel definitions */
+typedef struct EmulTouchEvent {
+    uint16_t x, y, z;
+    uint8_t state;
+} EmulTouchEvent;
+
 
 /*
  * touch event queue
  */
 typedef struct TouchEventEntry {
-    unsigned int index;
-    EmulTouchEvent touch;
+    EmulTouchEvent event;
 
     QTAILQ_ENTRY(TouchEventEntry) node;
 } TouchEventEntry;
 
-/* the maximum number of touch event that can be put into a queue */
-#define MAX_TOUCH_EVENT_CNT 256
-
-static TouchEventEntry _events_buf[MAX_TOUCH_EVENT_CNT];
+static TouchEventEntry events_buf[MAX_EVENT_CNT];
 static QTAILQ_HEAD(, TouchEventEntry) events_queue =
     QTAILQ_HEAD_INITIALIZER(events_queue);
 
-static unsigned int event_ringbuf_cnt; /* _events_buf */
-static unsigned int event_queue_cnt; /* events_queue */
-
-/*
- * VirtQueueElement queue
- */
-typedef struct ElementEntry {
-    unsigned int el_index;
-    unsigned int sg_index;
-    VirtQueueElement elem;
-
-    QTAILQ_ENTRY(ElementEntry) node;
-} ElementEntry;
-
-static ElementEntry _elem_buf[10];
-static QTAILQ_HEAD(, ElementEntry) elem_queue =
-    QTAILQ_HEAD_INITIALIZER(elem_queue);
-
-static unsigned int elem_ringbuf_cnt; /* _elem_buf */
-static unsigned int elem_queue_cnt; /* elem_queue */
-
-
-VirtIOTouchscreen *ts;
-
-/* lock for between communication thread and IO thread */
-static pthread_mutex_t event_mutex = PTHREAD_MUTEX_INITIALIZER;
-static pthread_mutex_t elem_mutex = PTHREAD_MUTEX_INITIALIZER;
+static VirtIOTouchscreen *ts;
 
 bool virtio_touchscreen_ready(void)
 {
@@ -91,201 +74,95 @@ bool virtio_touchscreen_ready(void)
     return virtio_queue_ready(ts->vq) != 0;
 }
 
+int virtio_touchscreen_get_max_touch_point(void)
+{
+    if (ts) {
+        return ts->max_finger;
+    } else {
+        return 1;
+    }
+}
+
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state)
 {
     TouchEventEntry *entry = NULL;
 
     if (unlikely(!virtio_queue_ready(ts->vq))) {
-        ERR("virtio queue is not ready\n");
+        LOG_INFO("virtqueue is not ready, dropping event.\n");
         return;
     }
 
-    if (unlikely(event_queue_cnt >= MAX_TOUCH_EVENT_CNT)) {
-        INFO("full touch event queue, lose event\n", event_queue_cnt);
+    ++(ts->event_cnt);
 
-        qemu_bh_schedule(ts->bh);
+    if ((ts->avail_buf_cnt)-- == 0) {
+        LOG_SEVERE("event queue is not available, dropping event.\n");
+        ++(ts->avail_buf_cnt);
         return;
     }
 
-    entry = &(_events_buf[event_ringbuf_cnt % MAX_TOUCH_EVENT_CNT]);
-    event_ringbuf_cnt++;
+    entry = &(events_buf[ts->event_cnt % MAX_EVENT_CNT]);
 
     /* mouse event is copied into the queue */
-    entry->touch.x = x;
-    entry->touch.y = y;
-    entry->touch.z = z;
-    entry->touch.state = buttons_state;
+    entry->event.x = x;
+    entry->event.y = y;
+    entry->event.z = z;
+    entry->event.state = buttons_state;
 
-    pthread_mutex_lock(&event_mutex);
-
-    entry->index = ++event_queue_cnt; /* 1 ~ */
+    qemu_mutex_lock(&ts->event_mutex);
 
     QTAILQ_INSERT_TAIL(&events_queue, entry, node);
 
-    pthread_mutex_unlock(&event_mutex);
+    qemu_mutex_unlock(&ts->event_mutex);
 
-    /* call maru_virtio_touchscreen_notify */
+    /* call maru_virtio_touchscreen_send */
     qemu_bh_schedule(ts->bh);
 
-    TRACE("touch event (%d) : x=%d, y=%d, z=%d, state=%d\n",
-        entry->index, entry->touch.x, entry->touch.y,
-        entry->touch.z, entry->touch.state);
+    LOG_TRACE("touch event: x=%d, y=%d, z=%d, state=%d\n",
+        entry->event.x, entry->event.y,
+        entry->event.z, entry->event.state);
 }
 
 static void maru_virtio_touchscreen_handle(VirtIODevice *vdev, VirtQueue *vq)
 {
-#if 0 /* not used yet */
-    if (ts->eh_entry == NULL) {
-        void *vbuf = NULL;
-        VirtQueueElement elem;
-        int max_trkid = 0;
-
-        virtqueue_pop(ts->vq, &elem);
-        vbuf = elem.in_sg[0].iov_base;
-        memcpy(&max_trkid, vbuf, sizeof(max_trkid));
-
-        if (max_trkid > 0) {
-            INFO("virtio touchscreen's maximum of tracking id = %d\n", max_trkid);
-
-            /* register a event handler */
-            ts->eh_entry = qemu_add_mouse_event_handler(
-                virtio_touchscreen_event, ts, 1, "QEMU Virtio Touchscreen");
-            qemu_activate_mouse_event_handler(ts->eh_entry);
-
-            //TODO:
-            virtqueue_push(ts->vq, &elem, 0);
-            virtio_notify(&(ts->vdev), ts->vq);
-        } else {
-            INFO("virtio touchscreen is not added to qemu mouse event handler\n");
-        }
-    }
-#endif
-
-    int virt_sg_index = 0;
-    ElementEntry *elem_entry = NULL;
-
-    TRACE("maru_virtio_touchscreen_handle\n");
-
-    if (unlikely(virtio_queue_empty(ts->vq))) {
-        TRACE("virtqueue is empty\n");
-        return;
-    }
-
-    while (true) {
-        elem_entry = &(_elem_buf[elem_ringbuf_cnt % 10]);
-        elem_ringbuf_cnt++;
-
-        virt_sg_index = virtqueue_pop(ts->vq, &elem_entry->elem);
-        if (virt_sg_index == 0) {
-            elem_ringbuf_cnt--;
-            break;
-        } else if (virt_sg_index < 0) {
-            ERR("virtqueue is broken\n");
-            elem_ringbuf_cnt--;
-            return;
-        }
-
-        pthread_mutex_lock(&elem_mutex);
-
-        elem_entry->el_index = ++elem_queue_cnt;
-        elem_entry->sg_index = (unsigned int)virt_sg_index;
-
-        /* save VirtQueueElement */
-        QTAILQ_INSERT_TAIL(&elem_queue, elem_entry, node);
-
-        if (ts->waitBuf == true) {
-            ts->waitBuf = false;
-
-            /* call maru_virtio_touchscreen_notify */
-            qemu_bh_schedule(ts->bh);
-        }
-
-        pthread_mutex_unlock(&elem_mutex);
-    }
+    // do nothing
 }
 
-void maru_virtio_touchscreen_notify(void)
+static void maru_virtio_touchscreen_send(void *opaque)
 {
-    ElementEntry *elem_entry = NULL;
-    unsigned int ii = 0;
+    VirtIOTouchscreen *ts = (VirtIOTouchscreen *)opaque;
+    TouchEventEntry *entry = NULL;
+    int len = 0;
 
-    TRACE("maru_virtio_touchscreen_notify\n");
+    LOG_TRACE("%s\n", __func__);
 
-    if (unlikely(!virtio_queue_ready(ts->vq))) {
-        ERR("virtio queue is not ready\n");
-        return;
-    }
+    qemu_mutex_lock(&ts->event_mutex);
+    QTAILQ_FOREACH(entry, &events_queue, node) {
+        VirtQueueElement element;
+        EmulTouchEvent *event = &entry->event;
 
-    while (true) {
-        if (event_queue_cnt == 0) {
-            TRACE("no event\n");
-            break;
-        } else if (elem_queue_cnt == 0) {
-            TRACE("no buffer\n");
-
-            pthread_mutex_lock(&elem_mutex);
-            /* maybe next time */
-            ts->waitBuf = true;
-            pthread_mutex_unlock(&elem_mutex);
+        if (virtqueue_pop(ts->vq, &element)) {
+            len = iov_from_buf(element.in_sg, element.in_num,
+                    0, event, sizeof(EmulTouchEvent));
+            virtqueue_push(ts->vq, &element, len);
+        } else {
+            ERR("virtqueue is not available, dropping event.\n");
             break;
         }
 
-        elem_entry = QTAILQ_FIRST(&elem_queue);
-
-        if (elem_entry->sg_index > 0) {
-            TouchEventEntry *event_entry = NULL;
-            VirtQueueElement *element = NULL;
-            void *vbuf = NULL;
-
-            element = &elem_entry->elem;
-            vbuf = element->in_sg[elem_entry->sg_index - 1].iov_base;
-
-            /* get touch event from host queue */
-            event_entry = QTAILQ_FIRST(&events_queue);
-
-            TRACE("touch(%d) : x=%d, y=%d, z=%d, state=%d | \
-                event_queue_cnt=%d, elem.index=%d, elem.in_num=%d, sg_index=%d\n",
-                event_entry->index, event_entry->touch.x, event_entry->touch.y,
-                event_entry->touch.z, event_entry->touch.state,
-                event_queue_cnt, element->index, element->in_num,
-                elem_entry->sg_index);
-
-            /* copy event into virtio buffer */
-            memcpy(vbuf, &(event_entry->touch), sizeof(event_entry->touch));
-
-            pthread_mutex_lock(&event_mutex);
-
-            /* remove host event */
-            QTAILQ_REMOVE(&events_queue, event_entry, node);
-            event_queue_cnt--;
-
-            pthread_mutex_unlock(&event_mutex);
-
-            /* put buffer into virtio queue */
-            virtqueue_fill(ts->vq, element, sizeof(EmulTouchEvent), ii++);
-        }
-
-        pthread_mutex_lock(&elem_mutex);
-
-        QTAILQ_REMOVE(&elem_queue, elem_entry, node);
-        elem_queue_cnt--;
-
-        pthread_mutex_unlock(&elem_mutex);
+        ++(ts->avail_buf_cnt);
     }
+    QTAILQ_INIT(&events_queue);
+    qemu_mutex_unlock(&ts->event_mutex);
 
-    if (ii != 0) {
-        /* signal other side */
-        virtqueue_flush(ts->vq, ii);
-        /* notify to guest */
-        virtio_notify(&(ts->vdev), ts->vq);
-    }
+    virtio_notify(VIRTIO_DEVICE(ts), ts->vq);
 }
 
 static void virtio_touchscreen_get_config(
     VirtIODevice *vdev, uint8_t *config_data)
 {
     int max_trkid = 10;
-    INFO("virtio_touchscreen_get_config\n");
+
+    LOG_TRACE("%s\n", __func__);
 
     max_trkid = ts->max_finger;
     memcpy(config_data, &max_trkid, 4);
@@ -307,9 +184,7 @@ static uint64_t virtio_touchscreen_get_features(
 
 static void maru_touchscreen_bh(void *opaque)
 {
-    //TouchscreenState *ts = (TouchscreenState *)opaque;
-
-    maru_virtio_touchscreen_notify();
+    maru_virtio_touchscreen_send(opaque);
 }
 
 static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
@@ -317,13 +192,9 @@ static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
     ts = VIRTIO_MARU_TOUCHSCREEN(dev);
 
-    INFO("initialize touchscreen device : %d\n", ts->max_finger);
+    LOG_INFO("%s: %d\n", __func__, ts->max_finger);
 
     virtio_init(vdev, DEVICE_NAME, VIRTIO_ID_MARU_TOUCHSCREEN, 4);
-    /*if (ts == NULL) {
-        ERR("failed to initialize the touchscreen device\n");
-        return NULL;
-    }*/
 
     // TODO: reduce size
     ts->vq = virtio_add_queue(&ts->vdev, 64, maru_virtio_touchscreen_handle);
@@ -331,22 +202,24 @@ static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
 
     /* bottom halves */
     ts->bh = qemu_bh_new(maru_touchscreen_bh, ts);
+
+    qemu_mutex_init(&ts->event_mutex);
 }
 
 static void virtio_touchscreen_device_unrealize(DeviceState *dev, Error **errp)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
+    VirtIOTouchscreen *ts = VIRTIO_MARU_TOUCHSCREEN(vdev);
 
-    INFO("exit the touchscreen device\n");
+    LOG_INFO("%s\n", __func__);
 
     if (ts->bh) {
         qemu_bh_delete(ts->bh);
     }
 
-    virtio_cleanup(vdev);
+    qemu_mutex_destroy(&ts->event_mutex);
 
-    pthread_mutex_destroy(&event_mutex);
-    pthread_mutex_destroy(&elem_mutex);
+    virtio_cleanup(vdev);
 }
 
 static Property virtio_touchscreen_properties[] = {
@@ -357,35 +230,18 @@ static Property virtio_touchscreen_properties[] = {
 
 static void virtio_touchscreen_device_reset(VirtIODevice *vdev)
 {
-    TouchEventEntry *event_entry = NULL;
-    ElementEntry *elem_entry = NULL;
+    VirtIOTouchscreen *ts = VIRTIO_MARU_TOUCHSCREEN(vdev);
 
-    INFO("reset the touchscreen device\n");
+    LOG_INFO("%s\n", __func__);
 
+    qemu_mutex_lock(&ts->event_mutex);
     /* reset the counters */
-    event_ringbuf_cnt = 0;
-    elem_ringbuf_cnt = 0;
+    ts->event_cnt = 0;
+    ts->avail_buf_cnt = MAX_EVENT_CNT;
 
     /* reset queue */
-    pthread_mutex_lock(&event_mutex);
-    while (event_queue_cnt > 0) {
-        event_entry = QTAILQ_FIRST(&events_queue);
-        QTAILQ_REMOVE(&events_queue, event_entry, node);
-
-        event_queue_cnt--;
-    }
-    pthread_mutex_unlock(&event_mutex);
-
-    pthread_mutex_lock(&elem_mutex);
-    while (elem_queue_cnt > 0) {
-        elem_entry = QTAILQ_FIRST(&elem_queue);
-        QTAILQ_REMOVE(&elem_queue, elem_entry, node);
-
-        elem_queue_cnt--;
-    }
-
-    ts->waitBuf = false;
-    pthread_mutex_unlock(&elem_mutex);
+    QTAILQ_INIT(&events_queue);
+    qemu_mutex_unlock(&ts->event_mutex);
 }
 
 static void virtio_touchscreen_class_init(ObjectClass *klass, void *data)
