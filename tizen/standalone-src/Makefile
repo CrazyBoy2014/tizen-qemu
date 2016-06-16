@@ -6,14 +6,19 @@ TARGET_EXE += qt5_msgbox$(EXESUF)
 ifdef CONFIG_QT
 EMUL_DIR=../emulator
 DIBS_COMMON_DIR=../common
+COMMON_FLAGS=$(QT_CFLAGS) $(libs_softmmu) -DQT_NO_OPENGL -lstdc++
 
 # for building qt5_msgbox
 $(TARGET_EXE): qt5_msgbox.cpp
 ifdef CONFIG_WIN32
 	$(shell $(WINDRES) qt5_msgbox.rc -O coff -o qt5_msgbox.res)
-	$(CXX) -o $(TARGET_EXE) qt5_msgbox.res $< $(QT_CFLAGS) $(libs_softmmu) -lstdc++
-else
-	$(CXX) -o $(TARGET_EXE) $< $(QT_CFLAGS) $(libs_softmmu) -lstdc++
+	$(CXX) -o $(TARGET_EXE) qt5_msgbox.res $< $(COMMON_FLAGS)
+endif
+ifdef CONFIG_DARWIN
+	$(CXX) -o $(TARGET_EXE) $< $(COMMON_FLAGS) -Wl,-rpath,'@executable_path'
+endif
+ifdef CONFIG_LINUX
+	$(CXX) -o $(TARGET_EXE) $< $(COMMON_FLAGS) -Wl,-rpath,'$$ORIGIN'
 endif
 
 all: $(TARGET_EXE)
