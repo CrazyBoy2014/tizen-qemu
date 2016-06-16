@@ -1,13 +1,11 @@
 /*
  * Virtio Keyboard Device
  *
- * Copyright (c) 2011 - 2013 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2011 - 2016 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  Kitae Kim <kt920.kim@samsung.com>
- *  GiWoong Kim <giwoong.kim@samsung.com>
  *  SeokYeon Hwang <syeon.hwang@samsung.com>
- *  YeongKyoon Lee <yeongkyoon.lee@samsung.com>
+ *  SungMin Ha <sungmin82.ha@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -39,42 +37,22 @@ extern "C" {
 #include "hw/virtio/virtio.h"
 
 #define TYPE_VIRTIO_MARU_KEYBOARD "virtio-maru-keyboard-device"
-#define VIRTIO_MARU_KEYBOARD(obj) \
-        OBJECT_CHECK(VirtIOKeyboard, (obj), TYPE_VIRTIO_MARU_KEYBOARD)
-#define VIRTIO_KBD_QUEUE_SIZE  100
-
-typedef struct EmulKbdEvent {
-    uint16_t code;
-    uint16_t type;
-} EmulKbdEvent;
-
-typedef struct VirtIOKbdQueue {
-    EmulKbdEvent kbdevent[VIRTIO_KBD_QUEUE_SIZE];
-    int index;
-    int rptr, wptr;
-} VirtIOKbdQueue;
 
 typedef struct VirtIOKeyboard {
     VirtIODevice    vdev;
     VirtQueue       *vq;
     DeviceState     *qdev;
-    uint16_t        extension_key;
 
-    VirtIOKbdQueue  kbdqueue;
     QemuMutex       event_mutex;
     QEMUBH          *bh;
+
+    uint16_t        extension_key;
+
+    unsigned int    event_cnt;
+    unsigned int    avail_buf_cnt;
 } VirtIOKeyboard;
 
-typedef struct VirtIOKbdList {
-    VirtIOKeyboard *vkbd;
-    struct VirtIOKbdList *next;
-} VirtIOKbdList;
-
-VirtIODevice *virtio_keyboard_init(DeviceState *dev);
-void virtio_keyboard_exit(VirtIODevice *vdev);
-
 void virtio_keyboard_event(int keycode);
-void virtio_keyboard_notify(void *opaque);
 
 #ifdef __cplusplus
 }

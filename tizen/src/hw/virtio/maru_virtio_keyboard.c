@@ -1,15 +1,11 @@
 /*
  * Virtio Keyboard Device
  *
- * Copyright (c) 2011 - 2013 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2011 - 2016 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
- *  SungMin Ha <sungmin82.ha@samsung.com>
- *  Kitae Kim <kt920.kim@samsung.com>
- *  GiWoong Kim <giwoong.kim@samsung.com>
  *  SeokYeon Hwang <syeon.hwang@samsung.com>
- *  SangHo Park <sangho.p@samsung.com>
- *  YeongKyoon Lee <yeongkyoon.lee@samsung.com>
+ *  SungMin Ha <sungmin82.ha@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -30,16 +26,140 @@
  *
  */
 
+#include "qemu/iov.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_keyboard.h"
-#include "debug_ch.h"
 
+#include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, keyboard);
 
+#define VIRTIO_MARU_KEYBOARD(obj) \
+        OBJECT_CHECK(VirtIOKeyboard, (obj), TYPE_VIRTIO_MARU_KEYBOARD)
+
+#define MAX_EVENT_CNT 256
+
+typedef struct EmulKbdEvent {
+    uint16_t code;
+    uint16_t type;
+} EmulKbdEvent;
+
+typedef struct VirtIOKbdList {
+    VirtIOKeyboard *vkbd;
+    struct VirtIOKbdList *next;
+} VirtIOKbdList;
+
 static VirtIOKbdList *head = NULL;
 static VirtIOKbdList *curr = NULL;
-VirtQueueElement elem;
+
+
+typedef struct KeyboardEventEntry {
+    EmulKbdEvent event;
+
+    QTAILQ_ENTRY(KeyboardEventEntry) node;
+} KeyboardEventEntry;
+
+static KeyboardEventEntry events_buf[MAX_EVENT_CNT];
+static QTAILQ_HEAD(, KeyboardEventEntry) events_queue =
+    QTAILQ_HEAD_INITIALIZER(events_queue);
+
+
+void virtio_keyboard_event(int keycode)
+{
+    KeyboardEventEntry *entry = NULL;
+    VirtIOKeyboard *vkbd;
+    EmulKbdEvent *kbdevt;
+
+    if (unlikely(!curr || !(vkbd = curr->vkbd))) {
+        LOG_TRACE("The keyboard device is not realized.\n");
+        return;
+    }
+
+    if (unlikely(!virtio_queue_ready(vkbd->vq))) {
+        LOG_INFO("virtqueue is not ready, dropping event.\n");
+        return;
+    }
+
+    ++(vkbd->event_cnt);
+
+    if ((vkbd->avail_buf_cnt)-- == 0) {
+        LOG_SEVERE("event queue is not available, dropping event.\n");
+        ++(vkbd->avail_buf_cnt);
+        return;
+    }
+
+    entry = &(events_buf[vkbd->event_cnt % MAX_EVENT_CNT]);
+    kbdevt = &entry->event;
+
+    if (keycode < 0xe0) {
+        if (vkbd->extension_key) {
+            switch (keycode & 0x7f) {
+            case 28:    /* KP_Enter */
+                kbdevt->code = 96;
+                break;
+            case 29:    /* Right Ctrl */
+                kbdevt->code = 97;
+                break;
+            case 56:    /* Right Alt */
+                kbdevt->code = 100;
+                break;
+            case 71:    /* Home */
+                kbdevt->code = 102;
+                break;
+            case 72:    /* Up */
+                kbdevt->code = 103;
+                break;
+            case 73:    /* Page Up */
+                kbdevt->code = 104;
+                break;
+            case 75:    /* Left */
+                kbdevt->code = 105;
+                break;
+            case 77:    /* Right */
+                kbdevt->code = 106;
+                break;
+            case 79:    /* End */
+                kbdevt->code = 107;
+                break;
+            case 80:    /* Down */
+                kbdevt->code = 108;
+                break;
+            case 81:    /* Page Down */
+                kbdevt->code = 109;
+                break;
+            case 82:    /* Insert */
+                kbdevt->code = 110;
+                break;
+            case 83:    /* Delete */
+                kbdevt->code = 111;
+                break;
+            default:
+                WARN("There is no keymap for this keycode %d.\n", keycode);
+            }
+            vkbd->extension_key = 0;
+        } else {
+            kbdevt->code = keycode & 0x7f;
+        }
+
+        if (!(keycode & 0x80)) {
+            kbdevt->type = 1;    /* KEY_PRESSED */
+        } else {
+            kbdevt->type = 0;    /* KEY_RELEASED */
+        }
+    } else {
+        TRACE("Extension key.\n");
+        kbdevt->code = keycode;
+        vkbd->extension_key = 1;
+    }
+
+    qemu_mutex_lock(&vkbd->event_mutex);
+
+    QTAILQ_INSERT_TAIL(&events_queue, entry, node);
+
+    qemu_mutex_unlock(&vkbd->event_mutex);
+
+    qemu_bh_schedule(vkbd->bh);
+}
 
 static VirtIOKbdList* create_list(VirtIOKeyboard *vkbd)
 {
@@ -136,182 +256,37 @@ static int delete_from_list(VirtIOKeyboard *vkbd)
 
 static void virtio_keyboard_handle(VirtIODevice *vdev, VirtQueue *vq)
 {
-    VirtIOKeyboard *vkbd = (VirtIOKeyboard *)vdev;
-
-    if (virtio_queue_empty(vkbd->vq)) {
-        INFO("virtqueue is empty.\n");
-        return;
-    }
-
-    /* Get a queue buffer which is written by guest side. */
-    // Logics should be re-written soon
-    while (virtqueue_pop(vq, &elem)) {
-        TRACE("virtqueue pop.\n");
-    };
+    // nothing to do
 }
 
-void virtio_keyboard_notify(void *opaque)
+static void virtio_keyboard_send(void *opaque)
 {
     VirtIOKeyboard *vkbd = (VirtIOKeyboard *)opaque;
-    EmulKbdEvent *kbdevt;
-    int written_cnt = 0;
+    KeyboardEventEntry *entry = NULL;
+    int len = 0;
 
-    if (!vkbd) {
-        ERR("VirtIOKeyboard is NULL.\n");
-        return;
-    }
-
-    TRACE("[Enter] virtqueue notifier.\n");
-
-    if (!virtio_queue_ready(vkbd->vq)) {
-        INFO("virtqueue is not ready.\n");
-        return;
-    }
-
-    if (vkbd->kbdqueue.rptr == VIRTIO_KBD_QUEUE_SIZE) {
-        vkbd->kbdqueue.rptr = 0;
-    }
+    LOG_TRACE("%s\n", __func__);
 
     qemu_mutex_lock(&vkbd->event_mutex);
-    written_cnt = vkbd->kbdqueue.wptr;
+    QTAILQ_FOREACH(entry, &events_queue, node) {
+        VirtQueueElement element;
+        EmulKbdEvent *event = &entry->event;
 
-    while ((written_cnt--)) {
-        kbdevt = &vkbd->kbdqueue.kbdevent[vkbd->kbdqueue.rptr];
-
-        if (((EmulKbdEvent*)(elem.in_sg[vkbd->kbdqueue.rptr].iov_base))->code != 0) {
-            TRACE("FIXME: virtio queue is full.\n");
+        if (virtqueue_pop(vkbd->vq, &element)) {
+            len = iov_from_buf(element.in_sg, element.in_num,
+                    0, event, sizeof(EmulKbdEvent));
+            virtqueue_push(vkbd->vq, &element, len);
+        } else {
+            ERR("virtqueue is not available, dropping event.\n");
+            break;
         }
 
-        /* Copy keyboard data into guest side. */
-        TRACE("copy: keycode %d, type %d, elem_index %d\n",
-            kbdevt->code, kbdevt->type, vkbd->kbdqueue.rptr);
-        memcpy(elem.in_sg[vkbd->kbdqueue.rptr].iov_base, kbdevt, sizeof(EmulKbdEvent));
-        memset(kbdevt, 0x00, sizeof(EmulKbdEvent));
-
-        if (vkbd->kbdqueue.wptr > 0) {
-            vkbd->kbdqueue.wptr--;
-            TRACE("written_cnt: %d, wptr: %d, qemu_index: %d\n",
-                written_cnt, vkbd->kbdqueue.wptr, vkbd->kbdqueue.rptr);
-        }
-
-        vkbd->kbdqueue.rptr++;
-        if (vkbd->kbdqueue.rptr == VIRTIO_KBD_QUEUE_SIZE) {
-            vkbd->kbdqueue.rptr = 0;
-        }
+        ++(vkbd->avail_buf_cnt);
     }
+    QTAILQ_INIT(&events_queue);
     qemu_mutex_unlock(&vkbd->event_mutex);
 
-    virtqueue_push(vkbd->vq, &elem, sizeof(EmulKbdEvent));
-    virtio_notify(&vkbd->vdev, vkbd->vq);
-
-    TRACE("[Leave] virtqueue notifier.\n");
-}
-
-void virtio_keyboard_event(int keycode)
-{
-    EmulKbdEvent kbdevt = {0};
-    int *index = NULL;
-
-    if (!curr) {
-        TRACE("The keyboard device is not realized.\n");
-        return;
-    }
-
-    VirtIOKeyboard *vkbd = curr->vkbd;
-    if (!vkbd) {
-        ERR("VirtIOKeyboard is NULL.\n");
-        return;
-    }
-
-    if (!virtio_queue_ready(vkbd->vq)) {
-        INFO("virtqueue is not ready.\n");
-        return;
-    }
-
-    index = &(vkbd->kbdqueue.index);
-    TRACE("[Enter] input_event handler. cnt %d\n", vkbd->kbdqueue.wptr);
-
-    if (*index < 0) {
-        ERR("keyboard queue is overflow.\n");
-        return;
-    }
-
-    if (*index == VIRTIO_KBD_QUEUE_SIZE) {
-        *index = 0;
-    }
-
-    if (keycode < 0xe0) {
-        if (vkbd->extension_key) {
-            switch (keycode & 0x7f) {
-            case 28:    /* KP_Enter */
-                kbdevt.code = 96;
-                break;
-            case 29:    /* Right Ctrl */
-                kbdevt.code = 97;
-                break;
-            case 56:    /* Right Alt */
-                kbdevt.code = 100;
-                break;
-            case 71:    /* Home */
-                kbdevt.code = 102;
-                break;
-            case 72:    /* Up */
-                kbdevt.code = 103;
-                break;
-            case 73:    /* Page Up */
-                kbdevt.code = 104;
-                break;
-            case 75:    /* Left */
-                kbdevt.code = 105;
-                break;
-            case 77:    /* Right */
-                kbdevt.code = 106;
-                break;
-            case 79:    /* End */
-                kbdevt.code = 107;
-                break;
-            case 80:    /* Down */
-                kbdevt.code = 108;
-                break;
-            case 81:    /* Page Down */
-                kbdevt.code = 109;
-                break;
-            case 82:    /* Insert */
-                kbdevt.code = 110;
-                break;
-            case 83:    /* Delete */
-                kbdevt.code = 111;
-                break;
-            default:
-                WARN("There is no keymap for this keycode %d.\n", keycode);
-            }
-            vkbd->extension_key = 0;
-        } else {
-            kbdevt.code = keycode & 0x7f;
-        }
-
-        if (!(keycode & 0x80)) {
-            kbdevt.type = 1;    /* KEY_PRESSED */
-        } else {
-            kbdevt.type = 0;    /* KEY_RELEASED */
-        }
-    } else {
-        TRACE("Extension key.\n");
-        kbdevt.code = keycode;
-        vkbd->extension_key = 1;
-    }
-
-    qemu_mutex_lock(&vkbd->event_mutex);
-    memcpy(&vkbd->kbdqueue.kbdevent[(*index)++], &kbdevt, sizeof(kbdevt));
-    TRACE("event: keycode %d, type %d, index %d.\n",
-        kbdevt.code, kbdevt.type, ((*index) - 1));
-
-    vkbd->kbdqueue.wptr++;
-    qemu_mutex_unlock(&vkbd->event_mutex);
-
-    TRACE("[Leave] input_event handler. cnt:%d\n", vkbd->kbdqueue.wptr);
-
-    qemu_bh_schedule(vkbd->bh);
+    virtio_notify(VIRTIO_DEVICE(vkbd), vkbd->vq);
 }
 
 static uint64_t virtio_keyboard_get_features(VirtIODevice *vdev,
@@ -323,7 +298,7 @@ static uint64_t virtio_keyboard_get_features(VirtIODevice *vdev,
 
 static void virtio_keyboard_bh(void *opaque)
 {
-    virtio_keyboard_notify(opaque);
+    virtio_keyboard_send(opaque);
 }
 
 static void virtio_keyboard_device_realize(DeviceState *dev, Error **errp)
@@ -340,9 +315,7 @@ static void virtio_keyboard_device_realize(DeviceState *dev, Error **errp)
 
     virtio_init(vdev, TYPE_VIRTIO_MARU_KEYBOARD, VIRTIO_ID_MARU_KEYBOARD, 0);
 
-    memset(&vkbd->kbdqueue, 0x00, sizeof(vkbd->kbdqueue));
     vkbd->extension_key = 0;
-    qemu_mutex_init(&vkbd->event_mutex);
 
     vkbd->vq = virtio_add_queue(vdev, 128, virtio_keyboard_handle);
     vkbd->qdev = dev;
@@ -355,6 +328,8 @@ static void virtio_keyboard_device_realize(DeviceState *dev, Error **errp)
     } else {
         add_to_list(vkbd, true);
     }
+
+    qemu_mutex_init(&vkbd->event_mutex);
 }
 
 static void virtio_keyboard_device_unrealize(DeviceState *dev, Error **errp)
@@ -379,12 +354,16 @@ static void virtio_keyboard_device_unrealize(DeviceState *dev, Error **errp)
 
 static void virtio_keyboard_device_reset(VirtIODevice *vdev)
 {
-    VirtIOKeyboard *vkbd = curr->vkbd;
-    vkbd = VIRTIO_MARU_KEYBOARD(vdev);
+    VirtIOKeyboard *vkbd = (VirtIOKeyboard *)vdev;
 
     INFO("reset keyboard device\n");
-    vkbd->kbdqueue.rptr = 0;
-    vkbd->kbdqueue.index = 0;
+
+    qemu_mutex_lock(&vkbd->event_mutex);
+    vkbd->event_cnt = 0;
+    vkbd->avail_buf_cnt = MAX_EVENT_CNT;
+
+    QTAILQ_INIT(&events_queue);
+    qemu_mutex_unlock(&vkbd->event_mutex);
 }
 
 static void virtio_keyboard_class_init(ObjectClass *klass, void *data)

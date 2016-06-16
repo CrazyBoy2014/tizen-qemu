@@ -1,11 +1,11 @@
 /*
  * Maru Virtio Touchscreen Device
  *
- * Copyright (c) 2011 - 2013 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2011 - 2016 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
+ *  SeokYeon Hwang <syeon.hwang@samsung.com>
  *  GiWoong Kim <giwoong.kim@samsung.com>
- *  YeongKyoon Lee <yeongkyoon.lee@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -30,38 +30,29 @@
 #ifndef MARU_TOUCHSCREEN_H_
 #define MARU_TOUCHSCREEN_H_
 
+#include <stdbool.h>
 #include "hw/virtio/virtio.h"
 
 #define TYPE_VIRTIO_MARU_TOUCHSCREEN "virtio-maru-touchscreen-device"
-#define VIRTIO_MARU_TOUCHSCREEN(obj) \
-        OBJECT_CHECK(VirtIOTouchscreen, (obj), TYPE_VIRTIO_MARU_TOUCHSCREEN)
-
-#define TOUCHSCREEN_OPTION_NAME "max_point"
 #define DEFAULT_MAX_FINGER (1)
 
 typedef struct VirtIOTouchscreen {
     VirtIODevice vdev;
-    /* simply a queue into which buffers are posted
-    by the guest for consumption by the host */
     VirtQueue *vq;
-    bool waitBuf;
-
-    QEMUBH *bh;
     DeviceState *qdev;
 
+    QemuMutex event_mutex;
+    QEMUBH *bh;
+
     unsigned int max_finger;
+
+    unsigned int event_cnt;
+    unsigned int avail_buf_cnt;
 } VirtIOTouchscreen;
 
-/* This structure must match the kernel definitions */
-typedef struct EmulTouchEvent {
-    uint16_t x, y, z;
-    uint8_t state;
-} EmulTouchEvent;
 
 bool virtio_touchscreen_ready(void);
 void virtio_touchscreen_event(int x, int y, int z, int buttons_state);
-void maru_virtio_touchscreen_notify(void);
-
-extern VirtIOTouchscreen *ts;
+int virtio_touchscreen_get_max_touch_point(void);
 
 #endif /* MARU_TOUCHSCREEN_H_ */

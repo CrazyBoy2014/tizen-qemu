@@ -69,11 +69,7 @@ static EmulatorConfigState _emul_state;
 
 int get_max_touch_point(void)
 {
-    if (ts) {
-        return ts->max_finger;
-    } else {
-        return 1;
-    }
+    return virtio_touchscreen_get_max_touch_point();
 }
 
 /* current emulator condition */

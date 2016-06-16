@@ -5,10 +5,11 @@ if [ "$(uname | cut -c 1-5)" = "Linux" ]; then
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
 EMULATOR_INSTALLED_PATH=$(readlink -f "$SCRIPT_DIR/..")
 EMULATOR_BIN_PATH=$EMULATOR_INSTALLED_PATH/bin
-EMULATOR_TOOL_PATH=$EMULATOR_INSTALLED_PATH/../../../../tools/emulator
 
 # set env variables for linux
-export LD_LIBRARY_PATH="$EMULATOR_BIN_PATH":"$EMULATOR_TOOL_PATH/remote/lib":
+# LD_LIBRARY_PATH is not mandatory anymore, but we leave it for sure.
+export LD_LIBRARY_PATH="$EMULATOR_BIN_PATH":
+
 elif [ "$(uname | cut -c 1-6)" = "Darwin" ]; then
 # under darwin
 EMULATOR_INSTALLED_PATH=$(cd "$(dirname "$0")"; cd ..; pwd)
@@ -16,16 +17,20 @@ EMULATOR_BIN_PATH=$EMULATOR_INSTALLED_PATH/bin
 
 # set env variables for darwin
 # nothing now...
+
 elif [ "$(uname | cut -c 1-5)" = "MINGW" ]; then
 # under mingw
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
 EMULATOR_INSTALLED_PATH=$(readlink -f "$SCRIPT_DIR/..")
 EMULATOR_BIN_PATH=$EMULATOR_INSTALLED_PATH/bin
 # set env variables for windows
+# for SDL display
 export SDL_STDIO_REDIRECT=0
+
 fi
 
 # set platform independent environment variables
+# for VIGS
 export VIGS_SYNC_READ_PIXELS=1
 
 # check "--with-gdb"

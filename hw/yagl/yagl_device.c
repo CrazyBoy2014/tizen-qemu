@@ -46,6 +46,7 @@
 #include "hw/vigs/display.h"
 #include "hw/vigs/winsys.h"
 #include "yagl_gles_driver.h"
+#include "yagl_version.h"
 
 #define PCI_VENDOR_ID_YAGL 0x19B1
 #define PCI_DEVICE_ID_YAGL 0x1010
@@ -57,6 +58,8 @@
 #define YAGL_MEM_SIZE 0x1000
 
 #define YAGL_MAX_USERS (YAGL_MEM_SIZE / YAGL_REGS_SIZE)
+
+uint32_t yagl_protocol_version = 0;
 
 struct yagl_user
 {
@@ -73,6 +76,7 @@ typedef struct YaGLState
     char *render_queue;
     char *wsi;
     char *gl_version;
+    uint32_t protocol;
     MemoryRegion iomem;
     struct yagl_server_state *ss;
     struct yagl_user users[YAGL_MAX_USERS];
@@ -226,6 +230,10 @@ static int yagl_device_init(PCIDevice *dev)
     struct yagl_egl_driver *egl_driver = NULL;
     struct yagl_egl_backend *egl_backend = NULL;
     struct yagl_gles_driver *gles_driver = NULL;
+
+    if (s->protocol > 0) {
+        yagl_protocol_version = s->protocol;
+    }
 
     if (s->display) {
         dobj = displayobject_find(s->display);
@@ -400,6 +408,7 @@ static Property yagl_properties[] = {
     DEFINE_PROP_STRING("render_queue", YaGLState, render_queue),
     DEFINE_PROP_STRING("wsi", YaGLState, wsi),
     DEFINE_PROP_STRING("gl_version", YaGLState, gl_version),
+    DEFINE_PROP_UINT32("protocol", YaGLState, protocol, 24),
     DEFINE_PROP_END_OF_LIST(),
 };
 
