@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ifeq ($(CONFIG_MARU),y)
 common-obj-y  = virtio-9p-maru.o
 common-obj-y += virtio-9p-local-maru.o
@@ -16,5 +17,14 @@ endif
 common-obj-$(CONFIG_LINUX) += virtio-9p-synth.o
 common-obj-$(CONFIG_LINUX) += virtio-9p-proxy.o
 common-obj-$(CONFIG_OPEN_BY_HANDLE) +=  virtio-9p-handle.o
+=======
+common-obj-y  = 9p.o
+common-obj-y += 9p-local.o 9p-xattr.o
+common-obj-y += 9p-xattr-user.o 9p-posix-acl.o
+common-obj-y += coth.o cofs.o codir.o cofile.o
+common-obj-y += coxattr.o 9p-synth.o
+common-obj-$(CONFIG_OPEN_BY_HANDLE) +=  9p-handle.o
+common-obj-y += 9p-proxy.o
+>>>>>>> v2.6.0
 
 obj-y += virtio-9p-device.o

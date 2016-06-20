@@ -36,6 +36,7 @@
  * Byeongki Shin <bk0121.shin@samsung.com>
  */
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "audio.h"
 #include "qemu/thread.h"
