@@ -31,6 +31,7 @@
 #include <stdbool.h>
 #include <glib.h>
 
+#include "qemu/osdep.h"
 #include "hw/qdev.h"
 #include "net/net.h"
 #include "net/slirp.h"

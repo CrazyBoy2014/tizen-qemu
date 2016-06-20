@@ -26,6 +26,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "qemu/iov.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_keyboard.h"
@@ -269,13 +270,14 @@ static void virtio_keyboard_send(void *opaque)
 
     qemu_mutex_lock(&vkbd->event_mutex);
     QTAILQ_FOREACH(entry, &events_queue, node) {
-        VirtQueueElement element;
+        VirtQueueElement *element;
         EmulKbdEvent *event = &entry->event;
 
-        if (virtqueue_pop(vkbd->vq, &element)) {
-            len = iov_from_buf(element.in_sg, element.in_num,
+        element = virtqueue_pop(vkbd->vq, sizeof(VirtQueueElement));
+        if (element) {
+            len = iov_from_buf(element->in_sg, element->in_num,
                     0, event, sizeof(EmulKbdEvent));
-            virtqueue_push(vkbd->vq, &element, len);
+            virtqueue_push(vkbd->vq, element, len);
         } else {
             ERR("virtqueue is not available, dropping event.\n");
             break;

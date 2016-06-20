@@ -29,6 +29,7 @@
 #ifndef __OSUTIL_H__
 #define __OSUTIL_H__
 
+#include "qemu/osdep.h"
 #include "emulator_common.h"
 
 #ifdef CONFIG_WIN32

@@ -376,14 +376,6 @@ static struct addrinfo *inet_parse_connect_saddr(InetSocketAddress *saddr,
         return NULL;
     }
 
-#ifdef CONFIG_MARU
-    // for lookup loopback interface...
-    if (addr[0] == '\0') {
-        ai.ai_flags = 0;
-        addr = NULL;
-    }
-#endif
-
     /* lookup */
     rc = getaddrinfo(saddr->host, saddr->port, &ai, &res);
 

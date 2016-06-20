@@ -30,6 +30,7 @@
 
 #include "net_helper.h"
 
+#include "qemu/osdep.h"
 #include "qemu/sockets.h"
 #include "net/slirp.h"
 #include "block/nbd.h"

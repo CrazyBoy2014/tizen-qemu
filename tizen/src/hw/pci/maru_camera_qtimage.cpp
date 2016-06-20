@@ -32,6 +32,7 @@
 #include <QDirIterator>
 #include <QImageReader>
 #include "maru_camera_image.h"
+#include "qemu/osdep.h"
 #include "ui/qemu-pixman.h"
 
 // Internal classes

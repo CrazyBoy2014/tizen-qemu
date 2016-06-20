@@ -30,6 +30,8 @@
 #include <pthread.h>
 #include "emul_state.h"
 #include "maru_virtio_hwkey.h"
+
+#include "qemu/osdep.h"
 #include "hw/maru_device_ids.h"
 #include "debug_ch.h"
 
@@ -76,7 +78,7 @@ static unsigned int elem_ringbuf_cnt; /* _elem_buf */
 static unsigned int elem_queue_cnt; /* elem_queue */
 
 VirtIOHWKey *vhk;
-VirtQueueElement elem_vhk;
+VirtQueueElement *elem_vhk;
 
 /* lock for between communication thread and IO thread */
 static pthread_mutex_t event_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -123,8 +125,6 @@ void maru_hwkey_event(int event_type, int keycode)
 
 static void maru_virtio_hwkey_handle(VirtIODevice *vdev, VirtQueue *vq)
 {
-    int virt_sg_index = 0;
-
     TRACE("maru_virtio_hwkey_handle\n");
 
     if (unlikely(virtio_queue_empty(vhk->vq))) {
@@ -133,9 +133,9 @@ static void maru_virtio_hwkey_handle(VirtIODevice *vdev, VirtQueue *vq)
     }
     /* Get a queue buffer which is written by guest side. */
     do {
-        virt_sg_index = virtqueue_pop(vq, &elem_vhk);
+        elem_vhk = virtqueue_pop(vq, sizeof(VirtQueueElement));
         TRACE("virtqueue pop.\n");
-    } while (virt_sg_index < MAX_BUF_COUNT);
+    } while (elem_vhk);
 }
 
 void maru_virtio_hwkey_notify(void)
@@ -163,13 +163,13 @@ void maru_virtio_hwkey_notify(void)
               event_queue_cnt, vqidx);
 
         /* copy event into virtio buffer */
-        memcpy(elem_vhk.in_sg[vqidx++].iov_base, &(event_entry->hwkey),
+        memcpy(elem_vhk->in_sg[vqidx++].iov_base, &(event_entry->hwkey),
                 sizeof(EmulHWKeyEvent));
         if (vqidx == MAX_BUF_COUNT) {
             vqidx = 0;
         }
 
-        virtqueue_push(vhk->vq, &elem_vhk, sizeof(EmulHWKeyEvent));
+        virtqueue_push(vhk->vq, elem_vhk, sizeof(EmulHWKeyEvent));
         virtio_notify(&vhk->vdev, vhk->vq);
 
         pthread_mutex_lock(&event_mutex);

@@ -28,6 +28,8 @@
  */
 
 #include "hds.h"
+
+#include "qemu/osdep.h"
 #include "qmp-commands.h"
 #include "hw/pci/pci.h"
 #include "debug_ch.h"

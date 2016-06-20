@@ -32,6 +32,7 @@
 #ifndef __SDCARD_H__
 #define __SDCARD_H__
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "monitor/qdev.h"
 #include "fsdev/qemu-fsdev.h"

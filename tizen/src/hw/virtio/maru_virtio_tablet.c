@@ -28,6 +28,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "emul_state.h"
 #include "maru_virtio_tablet.h"
 #include "hw/maru_device_ids.h"
@@ -129,8 +130,7 @@ static void maru_tablet_bh(void *opaque)
 {
     VirtIOTablet *vt = (VirtIOTablet *)opaque;
     TabletEventEntry *event_entry = NULL;
-    VirtQueueElement elem;
-    int virt_sg_index = 0;
+    VirtQueueElement *elem;
     uint32_t push_len = 0;
 
     if (unlikely(!virtio_queue_ready(vt->vq))) {
@@ -148,8 +148,8 @@ static void maru_tablet_bh(void *opaque)
 
     /* Get a queue buffer which is written by guest side. */
     do {
-        virt_sg_index = virtqueue_pop(vt->vq, &elem);
-    } while (virt_sg_index != 0);
+        elem = virtqueue_pop(vt->vq, sizeof(VirtQueueElement));
+    } while (elem);
 
     qemu_mutex_lock(&vt->mutex);
     while (!QTAILQ_EMPTY(&events_queue)) {
@@ -157,7 +157,7 @@ static void maru_tablet_bh(void *opaque)
         event_entry = QTAILQ_FIRST(&events_queue);
 
         /* copy event into virtio buffer */
-        memcpy(elem.in_sg[0].iov_base + push_len,
+        memcpy(elem->in_sg[0].iov_base + push_len,
                &(event_entry->tablet),
                sizeof(EmulTabletEvent));
         push_len += sizeof(EmulTabletEvent);
@@ -166,7 +166,7 @@ static void maru_tablet_bh(void *opaque)
         QTAILQ_REMOVE(&events_queue, event_entry, node);
         event_queue_cnt--;
     }
-    virtqueue_push(vt->vq, &elem, push_len);
+    virtqueue_push(vt->vq, elem, push_len);
     virtio_notify(&vt->vdev, vt->vq);
     vt->avail = false;
     qemu_mutex_unlock(&vt->mutex);

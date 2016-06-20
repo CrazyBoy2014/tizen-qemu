@@ -134,7 +134,9 @@ extern int dbg_log(enum _debug_class cls, struct _debug_channel *ch,
 #ifndef LOG_TRACE
 #define LOG_TRACE               __DPRINTF(_TRACE,&_dbch_)
 #else
-#error
+//#error
+#undef LOG_TRACE
+#define LOG_TRACE               __DPRINTF(_TRACE,&_dbch_)
 #endif
 #define IS_TRACE_ON             __IS_DEBUG_ON(_TRACE,&_dbch_)
 

@@ -26,6 +26,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_esm.h"
 #include "emul_state.h"
@@ -42,13 +43,12 @@ struct progress_info {
     uint16_t percentage;
 };
 
-static VirtQueueElement elem;
+static VirtQueueElement *elem;
 struct progress_info progress;
 
 static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
 {
     VirtIOESM *vesm = VIRTIO_MARU_ESM(vdev);
-    int index = 0;
 
     TRACE("virtqueue handler.\n");
     if (virtio_queue_empty(vesm->vq)) {
@@ -57,21 +57,20 @@ static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
     }
 
     // Get a queue buffer.
-    index = virtqueue_pop(vq, &elem);
-    TRACE("virtqueue pop. index: %d\n", index);
+    elem = virtqueue_pop(vq, sizeof(VirtQueueElement));
 
-    TRACE("virtio element out number : %d\n", elem.out_num);
-    if (elem.out_num != 1) {
+    TRACE("virtio element out number : %d\n", elem->out_num);
+    if (elem->out_num != 1) {
         ERR("virtio element out number is wierd.\n");
     }
     else {
-        TRACE("caramis elem.out_sg[0].iov_len : %x\n", elem.out_sg[0].iov_len);
-        TRACE("caramis elem.out_sg[0].iov_base : %x\n", elem.out_sg[0].iov_base);
-        if (elem.out_sg[0].iov_len != 4) {
+        TRACE("caramis elem.out_sg[0].iov_len : %x\n", elem->out_sg[0].iov_len);
+        TRACE("caramis elem.out_sg[0].iov_base : %x\n", elem->out_sg[0].iov_base);
+        if (elem->out_sg[0].iov_len != 4) {
             ERR("out lenth is wierd.\n");
         }
         else {
-            progress = *((struct progress_info*)elem.out_sg[0].iov_base);
+            progress = *((struct progress_info*)elem->out_sg[0].iov_base);
             TRACE("Boot up progress is [%u] percent done at %s.\n",
                 progress.percentage,
                 progress.mode == 's' || progress.mode == 'S' ? "system mode" : "user mode");
@@ -95,7 +94,7 @@ static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
     }
 
     // There is no data to copy into guest.
-    virtqueue_push(vesm->vq, &elem, 0);
+    virtqueue_push(vesm->vq, elem, 0);
     virtio_notify(&vesm->vdev, vesm->vq);
 }
 

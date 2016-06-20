@@ -27,6 +27,7 @@
  */
 
 
+#include "qemu/osdep.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_rotary.h"
 #include "util/new_debug_ch.h"
@@ -122,8 +123,7 @@ static void virtio_rotary_bh(void *opaque)
 {
     VirtIORotary *vrtr = (VirtIORotary *)opaque;
     MrRotaryEvent *event;
-    VirtQueueElement elem;
-    int sg_num;
+    VirtQueueElement *elem;
     uint32_t push_len = 0;
 
     if (!vrtr) {
@@ -143,21 +143,20 @@ static void virtio_rotary_bh(void *opaque)
 
     /* get a queue buffer which is written by guest side. */
     do {
-        sg_num = virtqueue_pop(vrtr->vq, &elem);
-        LOG_TRACE("[%s] virtqueue_pop: sg_num(%d)\n", __func__, sg_num);
-    } while (sg_num != 0);
+        elem = virtqueue_pop(vrtr->vq, sizeof(VirtQueueElement));
+    } while (elem);
 
     qemu_mutex_lock(&vrtr->mutex);
     while (rotaryqueue_check_avail(&vrtr->queue)) {
         event = rotaryqueue_pop_head(&vrtr->queue);
         /* rotary kernel driver has only one scattergather list */
-        memcpy(elem.in_sg[0].iov_base + push_len,
+        memcpy(elem->in_sg[0].iov_base + push_len,
                event, sizeof(MrRotaryEvent));
         push_len += sizeof(MrRotaryEvent);
     }
 
     /* length which is really written to the guest */
-    virtqueue_push(vrtr->vq, &elem, push_len);
+    virtqueue_push(vrtr->vq, elem, push_len);
     virtio_notify(&vrtr->vdev, vrtr->vq);
     rotaryqueue_reset(&vrtr->queue);
     vrtr->avail = false;

@@ -29,12 +29,14 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/queue.h"
 #include "qemu/sockets.h"
 #include "qemu/option.h"
 
-#include <monitor/monitor.h>
+#include "monitor/monitor.h"
+#include "qapi/error.h"
 #include "qmp-commands.h"
 #include "qapi/qmp/qjson.h"
 #include "qapi/qmp/json-parser.h"
@@ -169,7 +171,7 @@ static QDict *build_qmp_error_dict(Error *err)
 {
     QObject *obj = qobject_from_jsonf(
             "{ 'error': { 'class': %s, 'desc': %s } }",
-            ErrorClass_lookup[error_get_class(err)], error_get_pretty(err));
+            QapiErrorClass_lookup[error_get_class(err)], error_get_pretty(err));
 
     return qobject_to_qdict(obj);
 }

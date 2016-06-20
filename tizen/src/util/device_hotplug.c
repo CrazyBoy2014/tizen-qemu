@@ -26,6 +26,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "qemu/main-loop.h"
 #include "qemu/config-file.h"
 #include "hw/qdev.h"
@@ -287,7 +288,7 @@ void init_device_hotplug(void)
     state = g_malloc0(sizeof(struct maru_device_hotplug));
 
     event_notifier_init(&state->notifier, 0);
-    event_notifier_set_handler(&state->notifier, device_hotplug_handler);
+    event_notifier_set_handler(&state->notifier, false, device_hotplug_handler);
 
     emulator_add_exit_notifier(&maru_device_hotplug_exit);
 }

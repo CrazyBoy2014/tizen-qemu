@@ -30,6 +30,7 @@
 #ifndef MARU_PM_H_
 #define MARU_PM_H_
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "hw/acpi/acpi.h"
 

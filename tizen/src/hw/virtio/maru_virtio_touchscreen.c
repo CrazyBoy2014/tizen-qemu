@@ -26,7 +26,7 @@
  *
  */
 
-
+#include "qemu/osdep.h"
 #include "qemu/iov.h"
 #include "maru_virtio_touchscreen.h"
 #include "hw/maru_device_ids.h"
@@ -137,13 +137,14 @@ static void maru_virtio_touchscreen_send(void *opaque)
 
     qemu_mutex_lock(&ts->event_mutex);
     QTAILQ_FOREACH(entry, &events_queue, node) {
-        VirtQueueElement element;
+        VirtQueueElement *element;
         EmulTouchEvent *event = &entry->event;
 
-        if (virtqueue_pop(ts->vq, &element)) {
-            len = iov_from_buf(element.in_sg, element.in_num,
+        element = virtqueue_pop(ts->vq, sizeof(VirtQueueElement));
+        if (element) {
+            len = iov_from_buf(element->in_sg, element->in_num,
                     0, event, sizeof(EmulTouchEvent));
-            virtqueue_push(ts->vq, &element, len);
+            virtqueue_push(ts->vq, element, len);
         } else {
             ERR("virtqueue is not available, dropping event.\n");
             break;

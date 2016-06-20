@@ -845,7 +845,6 @@ static void load_linux(PCMachineState *pcms,
         error_report("qemu: could not load kernel '%s': %s\n",
                 kernel_filename, strerror(errno));
 
-        g_free(path);
         exit(1);
     }
 

@@ -30,6 +30,7 @@
 #ifndef MARU_HWKEY_H_
 #define MARU_HWKEY_H_
 
+#include "qemu/osdep.h"
 #include "ui/console.h"
 #include "hw/virtio/virtio.h"
 

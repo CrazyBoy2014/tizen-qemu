@@ -45,6 +45,7 @@ extern bool hax_allowed;
 extern bool hax_allowed;
 #endif
 
+#include "qemu/osdep.h"
 #include "ui/console.h"
 #include "sysemu/sysemu.h"
 #include "block/block_int.h"
