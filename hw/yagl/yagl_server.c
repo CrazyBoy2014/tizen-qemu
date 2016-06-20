@@ -276,6 +276,7 @@ out:
     yagl_marshal_put_uint32_t(&buff, 1);
     yagl_marshal_put_uint32_t(&buff, ss->render_type);
     yagl_marshal_put_uint32_t(&buff, ss->gl_version);
+    yagl_marshal_put_uint32_t(&buff, yagl_protocol_version);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 

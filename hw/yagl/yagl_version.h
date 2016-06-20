@@ -33,8 +33,10 @@
 #include "qemu-common.h"
 
 /*
- * Whenever protocol changes be sure to bump this.
+ * Whenever qemu-kernel interface changes be sure to bump this.
  */
-#define YAGL_VERSION 24
+#define YAGL_VERSION 1
+
+extern uint32_t yagl_protocol_version;
 
 #endif
