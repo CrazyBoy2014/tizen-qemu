@@ -39,7 +39,7 @@
 #include "emulator_common.h"
 #include "emul_state.h"
 
-#include "hw/virtio/maru_virtio_hwkey.h"
+#include "hw/virtio/maru_virtio_input.h"
 #include "hw/maru_pm.h"
 #include "ecs/ecs.h"
 #include "new_debug_ch.h"

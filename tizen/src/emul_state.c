@@ -55,7 +55,7 @@ extern bool hax_allowed;
 
 #include "emulator.h"
 #include "emulator_options.h"
-#include "hw/virtio/maru_virtio_touchscreen.h"
+#include "hw/virtio/maru_virtio_input.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "util/net_helper.h"
 #include "util/new_debug_ch.h"

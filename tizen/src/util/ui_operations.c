@@ -35,10 +35,8 @@
 #include "emul_state.h"
 #include "hw/maru_pm.h"
 #include "util/new_debug_ch.h"
-#include "hw/virtio/maru_virtio_hwkey.h"
-#include "hw/virtio/maru_virtio_touchscreen.h"
+#include "hw/virtio/maru_virtio_input.h"
 #include "hw/virtio/maru_virtio_rotary.h"
-#include "hw/virtio/maru_virtio_keyboard.h"
 #include "hw/pci/maru_brightness.h"
 #include "util/device_hotplug.h"
 
