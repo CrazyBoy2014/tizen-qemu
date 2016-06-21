@@ -33,6 +33,7 @@
 extern "C" {
 #endif
 
+#include "qemu/osdep.h"
 #include "hw/virtio/virtio.h"
 
 #define TYPE_VIRTIO_MARU_ESM "virtio-maru-esm-device"
