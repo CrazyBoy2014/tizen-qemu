@@ -238,7 +238,7 @@ static GLXFBConfig vigs_gl_backend_glx_get_config(struct vigs_gl_backend_glx *gl
         };
 
         if (gl_backend_glx->glXQueryContext(gl_backend_glx->dpy,
-                                            gl_backend_glx->ctx,
+                                            vigs_qt5_gl_context_get(),
                                             GLX_FBCONFIG_ID,
                                             &config_attribs[1]) != Success) {
             VIGS_LOG_CRITICAL("Unable to get context's GLX config");
@@ -417,7 +417,7 @@ static void vigs_gl_backend_glx_destroy(struct vigs_backend *backend)
         gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
                                           gl_backend_glx->read_pixels_sfc);
     }
-    if (!vigs_qt5_onscreen_enabled() && gl_backend_glx->ctx) {
+    if (gl_backend_glx->ctx) {
         gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
                                           gl_backend_glx->ctx);
     }
@@ -443,6 +443,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
 {
     struct vigs_gl_backend_glx *gl_backend_glx;
     GLXFBConfig config;
+    GLXContext share_ctx = NULL;
     Display *x_display = display;
 
     gl_backend_glx = g_malloc0(sizeof(*gl_backend_glx));
@@ -574,57 +575,35 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     }
 
     if (vigs_qt5_onscreen_enabled()) {
-        gl_backend_glx->ctx =
-            (GLXContext)vigs_qt5_gl_context_create(gl_backend_glx->base.is_gl_2);
-
-        if (!gl_backend_glx->ctx) {
+        share_ctx = (GLXContext)vigs_qt5_gl_context_get();
+        if (!share_ctx) {
             goto fail2;
         }
+    }
 
-        config = vigs_gl_backend_glx_get_config(gl_backend_glx);
+    config = vigs_gl_backend_glx_get_config(gl_backend_glx);
+    if (!config) {
+        goto fail2;
+    }
 
-        if (!config) {
-            goto fail2;
-        }
+    if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
+                                            config,
+                                            &gl_backend_glx->read_pixels_sfc)) {
+        goto fail2;
+    }
 
-        if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
-                                                config,
-                                                &gl_backend_glx->read_pixels_sfc)) {
-            goto fail2;
-        }
+    if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
+                                            config,
+                                            share_ctx,
+                                            &gl_backend_glx->ctx)) {
+        goto fail2;
+    }
 
-        if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
-                                                config,
-                                                gl_backend_glx->ctx,
-                                                &gl_backend_glx->read_pixels_ctx)) {
-            goto fail2;
-        }
-    } else {
-        config = vigs_gl_backend_glx_get_config(gl_backend_glx);
-
-        if (!config) {
-            goto fail2;
-        }
-
-        if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
-                                                config,
-                                                &gl_backend_glx->read_pixels_sfc)) {
-            goto fail2;
-        }
-
-        if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
-                                                config,
-                                                NULL,
-                                                &gl_backend_glx->ctx)) {
-            goto fail2;
-        }
-
-        if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
-                                                config,
-                                                gl_backend_glx->ctx,
-                                                &gl_backend_glx->read_pixels_ctx)) {
-            goto fail2;
-        }
+    if (!vigs_gl_backend_glx_create_context(gl_backend_glx,
+                                            config,
+                                            gl_backend_glx->ctx,
+                                            &gl_backend_glx->read_pixels_ctx)) {
+        goto fail2;
     }
 
     if (!vigs_gl_backend_glx_create_surface(gl_backend_glx,
@@ -655,7 +634,7 @@ fail2:
         gl_backend_glx->glXDestroyPbuffer(gl_backend_glx->dpy,
                                           gl_backend_glx->read_pixels_sfc);
     }
-    if (!vigs_qt5_onscreen_enabled() && gl_backend_glx->ctx) {
+    if (gl_backend_glx->ctx) {
         gl_backend_glx->glXDestroyContext(gl_backend_glx->dpy,
                                           gl_backend_glx->ctx);
     }
