@@ -35,10 +35,12 @@ typedef struct VirtIOMaruInput VirtIOMaruInput;
 typedef struct VirtIOTouchscreen VirtIOTouchscreen;
 typedef struct VirtIOKeyboard VirtIOKeyboard;
 typedef struct VirtIOHWKey VirtIOHWKey;
+typedef struct VirtIORotary VirtIORotary;
 
 typedef struct touch_event touch_event;
 typedef struct keyboard_event keyboard_event;
 typedef struct hwkey_event hwkey_event;
+typedef struct rotary_event rotary_event;
 
 //
 // COMMON
@@ -115,5 +117,21 @@ struct VirtIOHWKey
 };
 
 void maru_hwkey_event(int event_type, int keycode);
+
+//
+// ROTARY
+//
+#define TYPE_VIRTIO_MARU_ROTARY "virtio-maru-rotary-device"
+
+struct rotary_event {
+    int32_t delta;
+    int32_t type;
+};
+
+struct VirtIORotary {
+    struct VirtIOMaruInput input;
+};
+
+void maru_rotary_event(int32_t delta, int32_t type);
 
 #endif // __MARU_VIRTIO_INPUT_H__

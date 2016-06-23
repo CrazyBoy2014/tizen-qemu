@@ -38,7 +38,6 @@
 #include "maru_virtio_power.h"
 #include "maru_virtio_nfc.h"
 #include "maru_virtio_vmodem.h"
-#include "maru_virtio_rotary.h"
 #include "maru_virtio_tablet.h"
 
 typedef struct VirtIOTouchscreenPCI VirtIOTouchscreenPCI;

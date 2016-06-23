@@ -5,6 +5,7 @@
  *
  * Contact:
  *  SeokYeon Hwang <syeon.hwang@samsung.com>
+ *  Jinhyung Jo <Jinhyung Jo@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -38,7 +39,7 @@ DECLARE_DEBUG_CHANNEL(input);
 // INPUT COMMON
 //
 
-#define MAX_EVENT_CNT 256
+#define MAX_EVENT_CNT 128
 
 #define TYPE_VIRTIO_MARU_INPUT "virtio-maru-input-device"
 
@@ -529,6 +530,89 @@ static const TypeInfo virtio_hwkey_info = {
 
 
 //
+// ROTARY
+//
+
+#define VIRTIO_MARU_ROTARY(obj) \
+        OBJECT_CHECK(VirtIORotary, (obj), TYPE_VIRTIO_MARU_ROTARY)
+
+static VirtIORotary *rotary;
+static rotary_event rotary_events[MAX_EVENT_CNT];
+
+void maru_rotary_event(int32_t delta, int32_t type)
+{
+    VirtIOMaruInput *input = &rotary->input;
+    rotary_event *event;
+
+    /* skip useless data */
+    if (!delta && !type) {
+        return;
+    }
+
+    if (!check_ready(input)) {
+        return;
+    }
+
+    qemu_mutex_lock(&input->event_mutex);
+
+    event = &rotary_events[input->buf_index++];
+
+    event->delta = delta;
+    event->type = type;
+
+    qemu_mutex_unlock(&input->event_mutex);
+
+    push_event(input);
+
+    LOG_TRACE("[%s] delta(%d), type(%d)\n", __func__, delta, type);
+}
+
+static void virtio_rotary_device_realize(DeviceState *dev, Error **errp)
+{
+    rotary = VIRTIO_MARU_ROTARY(dev);
+
+    LOG_INFO("%s\n", __func__);
+
+    input_common_realize(dev, TYPE_VIRTIO_MARU_ROTARY,
+            VIRTIO_ID_MARU_ROTARY, NULL, NULL,
+            rotary_events, sizeof(rotary_event));
+}
+
+static void virtio_rotary_device_unrealize(DeviceState *dev, Error **errp)
+{
+    LOG_INFO("%s\n", __func__);
+
+    input_common_unrealize(dev);
+}
+
+static void virtio_rotary_device_reset(VirtIODevice *vdev)
+{
+    LOG_INFO("%s\n", __func__);
+
+    input_common_reset(vdev);
+}
+
+static void virtio_rotary_class_init(ObjectClass *klass, void *data)
+{
+    VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
+    vdc->unrealize = virtio_rotary_device_unrealize;
+    vdc->realize = virtio_rotary_device_realize;
+    vdc->reset = virtio_rotary_device_reset;
+    vdc->get_config = default_get_config;
+    vdc->set_config = default_set_config;
+    vdc->get_features = default_get_features;
+}
+
+static const TypeInfo virtio_rotary_info = {
+    .name = TYPE_VIRTIO_MARU_ROTARY,
+    .parent = TYPE_VIRTIO_DEVICE,
+    .instance_size = sizeof(VirtIORotary),
+    .class_init = virtio_rotary_class_init,
+};
+
+
+
+//
 // Register devices
 //
 
@@ -537,6 +621,7 @@ static void virtio_register_types(void)
     type_register_static(&virtio_touchscreen_info);
     type_register_static(&virtio_keyboard_info);
     type_register_static(&virtio_hwkey_info);
+    type_register_static(&virtio_rotary_info);
 }
 
 type_init(virtio_register_types)
