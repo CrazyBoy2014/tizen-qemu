@@ -73,7 +73,7 @@ bool SdbHelper::isSdbReady()
         return false;
     }
 
-    if (QString(get_emul_guest_home_path()).isEmpty()) {
+    if (QString(get_platform_default_home()).isEmpty()) {
         return false;
     }
 
@@ -82,7 +82,7 @@ bool SdbHelper::isSdbReady()
 
 QString SdbHelper::getGuestDefaultPushPath()
 {
-    QString home_path = get_emul_guest_home_path();
+    QString home_path = get_platform_default_home();
     return home_path + "content" + "/";
 }
 
