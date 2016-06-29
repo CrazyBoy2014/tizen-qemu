@@ -33,9 +33,9 @@ qemu_distclean:
 
 # DIBS classpath for emulator-skin.jar
 ifdef CONFIG_WIN32
-DIBS_SWT_DIR=-Dclasspath.dibs=$(MSYS_ROOTDIR)/platforms/tizen-2.3/common/emulator/bin
+DIBS_SWT_DIR=-Dclasspath.dibs=$(MSYS_ROOTDIR)
 else
-DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)/platforms/tizen-2.3/common/emulator/bin
+DIBS_SWT_DIR=-Dclasspath.dibs=$(ROOTDIR)
 endif
 
 # Building check-gl
