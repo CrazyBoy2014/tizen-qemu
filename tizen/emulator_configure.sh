@@ -190,7 +190,7 @@ export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig
 else
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig:${PKG_CONFIG_PATH}
 fi
-
+echo "PKG_CONFIG_PATH:" $PKG_CONFIG_PATH
 case $targetos in
 Linux*)
 cd ..
@@ -232,7 +232,8 @@ echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 ./configure \
  --enable-werror \
- --extra-cflags=-mmacosx-version-min=10.4 \
+ --extra-cflags=-mmacosx-version-min=10.7 \
+ --extra-cflags=-Wno-deprecated-declarations \
  --audio-drv-list=coreaudio \
  --enable-shm \
  --enable-hax \
