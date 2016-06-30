@@ -222,6 +222,7 @@ exec ./configure \
  --audio-drv-list=winwave \
  --enable-hax \
  --disable-vnc \
+ --python=`which python` \
  $CONFIGURE_APPEND \
 ;;
 Darwin*)
