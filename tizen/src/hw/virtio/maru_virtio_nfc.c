@@ -31,9 +31,9 @@
 #include "qemu/osdep.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_nfc.h"
-#include "debug_ch.h"
 #include "ecs/ecs.h"
 
+#include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, nfc);
 
 #define NFC_DEVICE_NAME "virtio-nfc"
@@ -171,8 +171,8 @@ static void flush_nfc_recv_queue(void)
             break;
         }
 
-        INFO(">> virtqueue_pop. index: %d, out_num : %d, in_num : %d\n",
-             index, elem->out_num, elem->in_num);
+        INFO(">> virtqueue_pop. out_num : %d, in_num : %d\n",
+                elem->out_num, elem->in_num);
 
         memcpy(elem->in_sg[0].iov_base, &msginfo->info,
                sizeof(struct nfc_msg_info));

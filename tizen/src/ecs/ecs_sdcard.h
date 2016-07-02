@@ -35,7 +35,6 @@
 #include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "monitor/qdev.h"
-#include "fsdev/qemu-fsdev.h"
 #include "qmp-commands.h"
 #include "sysemu/blockdev.h"
 

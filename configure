@@ -4921,10 +4921,12 @@ if test "$softmmu" = yes ; then
       tools="$tools fsdev/virtfs-proxy-helper\$(EXESUF)"
     elif test "$darwin" = yes ; then
       echo "Enable VirtFS on Darwin"
-      virtfs=yes
+#     virtfs=yes
+      virtfs=no
     elif test "$mingw32" = yes ; then
       echo "Enable VirtFS on Windows"
-      virtfs=yes
+#     virtfs=yes
+      virtfs=no
     else
       if test "$virtfs" = yes; then
         error_exit "VirtFS is supported only on Linux and requires libcap-devel and libattr-devel"

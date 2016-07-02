@@ -34,6 +34,10 @@
 #include "qapi/qmp/qstring.h"
 #include "sysemu/block-backend.h"
 
+#ifdef CONFIG_VIRTFS
+#include "fsdev/qemu-fsdev.h"
+#endif
+
 #include "emulator.h"
 #include "emul_state.h"
 #include "device_hotplug.h"
@@ -47,7 +51,6 @@
 #define FS_MOUNT_TAG                "fileshare"
 
 #include "debug_ch.h"
-
 MULTI_DEBUG_CHANNEL(qemu, hotplug);
 
 struct maru_device_hotplug {
@@ -65,6 +68,8 @@ static struct maru_device_hotplug *state;
 
 static bool do_host_keyboard_attach(void)
 {
+    LOG_INFO("%s\n", __func__);
+
     QDict *qdict = qdict_new();
     qdict_put(qdict, "driver", qstring_from_str(HOST_KEYBOARD_DRIVER));
     qdict_put(qdict, "id", qstring_from_str(HOST_KEYBOARD_DEFAULT_ID));
@@ -80,7 +85,10 @@ static bool do_host_keyboard_attach(void)
 
 static bool do_host_keyboard_detach(void)
 {
+    LOG_INFO("%s\n", __func__);
+
     QDict *qdict = qdict_new();
+    LOG_INFO("%s\n", __func__);
     qdict_put(qdict, "id", qstring_from_str(HOST_KEYBOARD_DEFAULT_ID));
 
     qmp_marshal_device_del(qdict, NULL, &error_abort);
@@ -153,6 +161,7 @@ static bool do_sdcard_detach(const char * const file)
     return true;
 }
 
+#ifdef CONFIG_VIRTFS
 static bool do_hds_attach(const char * const id)
 {
     QemuOpts *fsdev;
@@ -229,6 +238,7 @@ static bool do_hds_detach(const char * const id)
 
     return true;
 }
+#endif
 
 void do_hotplug(int command, void *opaque, size_t size)
 {
@@ -259,10 +269,14 @@ static void device_hotplug_handler(EventNotifier *e)
         do_sdcard_detach(state->opaque);
         break;
     case ATTACH_HDS:
+#ifdef CONFIG_VIRTFS
         do_hds_attach(state->opaque);
+#endif
         break;
     case DETACH_HDS:
+#ifdef CONFIG_VIRTFS
         do_hds_detach(state->opaque);
+#endif
         break;
     default:
         break;

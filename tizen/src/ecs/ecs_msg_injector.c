@@ -456,7 +456,9 @@ static bool injector_req_handle(char *cat, type_action action, const char *data)
         LOG_INFO("emuld connection is %d\n", action);
         set_emuld_connection(action);
     } else if (!strcmp(cat, "hds")) {
+#ifdef CONFIG_VIRTFS
         msgproc_injector_do_hds(cat, action, data);
+#endif
         return true;
     } else if (!strcmp(cat, MSG_TYPE_PACKAGE)) {
         do_package(cat, action, data);

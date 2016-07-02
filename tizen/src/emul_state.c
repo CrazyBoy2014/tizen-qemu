@@ -52,7 +52,9 @@ extern bool hax_allowed;
 #include "sysemu/block-backend.h"
 #include "net/net.h"
 #include "qmp-commands.h"
+#ifdef CONFIG_VIRTFS
 #include "fsdev/qemu-fsdev.h"
+#endif
 
 #include "emulator.h"
 #include "emulator_options.h"
@@ -408,6 +410,7 @@ const char *get_profile_name(void)
     return get_variable("profile");
 }
 
+#ifdef CONFIG_VIRTFS
 // host directory sharing path
 const char* get_host_directory_sharing_path(void)
 {
@@ -416,6 +419,12 @@ const char* get_host_directory_sharing_path(void)
 
     return sharing_path;
 }
+#else
+const char* get_host_directory_sharing_path(void)
+{
+    return NULL;
+}
+#endif
 
 // GPU virtualization
 static bool gpu_accel_enabled;
