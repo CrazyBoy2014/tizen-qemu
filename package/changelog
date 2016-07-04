@@ -1,3 +1,6 @@
+* 2.1.41
+- update libraries
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2016-07-04
 * 2.1.40
 - use GTK2 for SWT 4.5
 == Munkyu Im <munkyu.im@samsung.com> 2016-06-01
