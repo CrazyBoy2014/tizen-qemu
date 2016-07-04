@@ -49,12 +49,7 @@ void GeneralPurposeCon::createItems(QList<HardwareKey *> keyList, QSize size)
     QVBoxLayout *layout = new QVBoxLayout(buttonGroup);
     layout->setMargin(0);
 
-#ifndef CONFIG_DARWIN
     layout->setSpacing(GPC_KEYBUTTON_VSPACING);
-#else
-    /* need more spacing on MacOS */
-    layout->setSpacing(GPC_KEYBUTTON_VSPACING + 11);
-#endif
 
     HardwareKey *hwKey = NULL;
     HWKeyButton *keyButton = NULL;
