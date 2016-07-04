@@ -4678,7 +4678,7 @@ if test "$yagl" = "yes" ; then
   if test "$linux" = "yes" ; then
     LIBS="-lGLU -ldl $LIBS"
   elif test "$mingw32" = "yes" ; then
-    LIBS="-lopengl32 -lglu32 $LIBS"
+    LIBS="-lopengl32 -lgdi32 -lglu32 $LIBS"
   elif test "$darwin" = "yes" ; then
     LIBS="-framework OpenGL -framework AGL -framework GLUT $LIBS"
   else
