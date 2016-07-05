@@ -51,7 +51,6 @@ build()
 	export PKG_CONFIG_PATH=${ROOTDIR}/lib/pkgconfig:${ROOTDIR}/remote/lib/pkgconfig:${ROOTDIR}/libav/lib/pkgconfig:${PKG_CONFIG_PATH}
 
 	cd $SRCDIR/tizen/
-	./emulator_configure.sh x86
 	make all_dibs
 	if [ $? -eq 0 ]
 	then
