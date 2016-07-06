@@ -12,10 +12,14 @@
  */
 
 #include "qemu/osdep.h"
+
 #include <glib.h>
 #include <glib/gprintf.h>
 #include <utime.h>
+
+#if !defined(CONFIG_MARU) || !defined(CONFIG_WIN32)
 #include <sys/uio.h>
+#endif
 
 #include "9p-iov-marshal.h"
 #include "qemu/bswap.h"

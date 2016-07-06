@@ -710,7 +710,7 @@ const char* get_platform_default_home(void)
 void set_platform_default_home(const char *path)
 {
     if (!platform_default_home) {
-         platform_default_home = g_strdup(path);
+        platform_default_home = g_strdup(path);
     } else {
         LOG_INFO("platform home path is already set : %s\n",
                 platform_default_home);

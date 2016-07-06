@@ -16,7 +16,10 @@
 #include <glib/gprintf.h>
 #include <dirent.h>
 #include <utime.h>
+
+#if !defined(CONFIG_MARU) || !defined(CONFIG_WIN32)
 #include <sys/uio.h>
+#endif
 
 #include "9p-marshal.h"
 
