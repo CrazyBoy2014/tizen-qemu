@@ -36,8 +36,7 @@
 #include "eventcast/common.h"
 #include "eventcast/sensor.h"
 #include "eventcast/touch.h"
-#include "hw/virtio/maru_virtio_touchscreen.h"
-#include "hw/virtio/maru_virtio_hwkey.h"
+#include "hw/virtio/maru_virtio_input.h"
 
 #include "util/new_debug_ch.h"
 

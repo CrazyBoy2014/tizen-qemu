@@ -84,7 +84,6 @@ enum {
 typedef  struct EmulatorConfigInfo {
     const char *skin_path;
     const char *file_sharing_path;
-    const char *guest_home_path;
     /* add here */
 } EmulatorConfigInfo;
 
@@ -156,6 +155,9 @@ const char* get_host_ip(void);
 void set_initial_display_resolution(int width, int height);
 int get_display_resolution_width(void);
 int get_display_resolution_height(void);
+
+const char* get_platform_default_home(void);
+void set_platform_default_home(const char *path);
 
 void init_emul_state(void);
 #endif /* __EMUL_STATE_H__ */

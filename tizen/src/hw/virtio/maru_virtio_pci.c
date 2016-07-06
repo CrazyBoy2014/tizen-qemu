@@ -33,15 +33,12 @@
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_evdi.h"
 #include "maru_virtio_esm.h"
-#include "maru_virtio_hwkey.h"
-#include "maru_virtio_keyboard.h"
-#include "maru_virtio_touchscreen.h"
+#include "maru_virtio_input.h"
 #include "maru_virtio_sensor.h"
 #include "maru_virtio_jack.h"
 #include "maru_virtio_power.h"
 #include "maru_virtio_nfc.h"
 #include "maru_virtio_vmodem.h"
-#include "maru_virtio_rotary.h"
 #include "maru_virtio_tablet.h"
 
 typedef struct VirtIOTouchscreenPCI VirtIOTouchscreenPCI;
