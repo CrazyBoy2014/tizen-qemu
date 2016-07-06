@@ -186,11 +186,11 @@ fi
 CONFIGURE_APPEND="--enable-maru --enable-libav --enable-curl --enable-libpng --disable-gtk $CONFIGURE_APPEND"
 
 if [ -z ${PKG_CONFIG_PATH} ] ; then	# avoid pkg-config bug on Windows
-export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig
+export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig
 else
-export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/distrib/lib/pkgconfig:${PKG_CONFIG_PATH}
+export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig:${PKG_CONFIG_PATH}
 fi
-
+echo "PKG_CONFIG_PATH:" $PKG_CONFIG_PATH
 case $targetos in
 Linux*)
 cd ..
@@ -204,6 +204,7 @@ exec ./configure \
  --disable-pie \
  --enable-virtfs \
  --disable-xen \
+ --extra-ldflags=-Wl,-rpath,'\$\$ORIGIN' \
  $CONFIGURE_APPEND \
 ;;
 MINGW*)
@@ -216,11 +217,13 @@ exec ./configure \
  --extra-cflags=-Wno-error=format \
  --extra-cflags=-Wno-error=format-extra-args \
  --extra-cflags=-Wno-error=redundant-decls \
+ --extra-cflags=-Wno-error=deprecated-declarations \
  --extra-ldflags=-Wl,--large-address-aware \
  --cc=gcc \
  --audio-drv-list=winwave \
  --enable-hax \
  --disable-vnc \
+ --python=`which python` \
  $CONFIGURE_APPEND \
 ;;
 Darwin*)
@@ -230,13 +233,15 @@ echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 ./configure \
  --enable-werror \
- --extra-cflags=-mmacosx-version-min=10.4 \
+ --extra-cflags=-mmacosx-version-min=10.7 \
+ --extra-cflags=-Wno-deprecated-declarations \
  --audio-drv-list=coreaudio \
  --enable-shm \
  --enable-hax \
  --disable-vnc \
  --disable-cocoa \
  --disable-sdl \
+ --extra-ldflags=-Wl,-rpath,'@executable_path' \
  $CONFIGURE_APPEND \
 ;;
 esac
