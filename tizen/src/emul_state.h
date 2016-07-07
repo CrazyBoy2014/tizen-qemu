@@ -102,9 +102,11 @@ void set_emulator_condition(int state);
 void set_emul_tap_enable(bool enable);
 void set_emuld_connection(bool connected);
 void set_sdb_connection(bool connected);
+void set_emul_guest_home_path(char *home_path);
 
 /* getter */
 const char* get_emul_skin_path(void);
+const char* get_emul_guest_home_path(void);
 bool get_emul_cpu_accel(void);
 
 int get_emulator_condition(void);
@@ -153,6 +155,9 @@ const char* get_host_ip(void);
 void set_initial_display_resolution(int width, int height);
 int get_display_resolution_width(void);
 int get_display_resolution_height(void);
+
+const char* get_platform_default_home(void);
+void set_platform_default_home(const char *path);
 
 void init_emul_state(void);
 #endif /* __EMUL_STATE_H__ */

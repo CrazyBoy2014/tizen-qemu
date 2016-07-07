@@ -39,17 +39,21 @@
 #include "emulator_common.h"
 #include "emul_state.h"
 
-#include "hw/virtio/maru_virtio_hwkey.h"
+#include "hw/virtio/maru_virtio_input.h"
 #include "hw/maru_pm.h"
 #include "ecs/ecs.h"
 #include "new_debug_ch.h"
 
-DECLARE_DEBUG_CHANNEL(sdb);
+DECLARE_DEBUG_CHANNEL(net_helper);
 
 #define BUF_SIZE 64
+#define MAX_TRIAL 20
+#define MAX_USER_NAME_LEN 36
+#define SLEEP_WAIT_SDB 500  /* ms */
 
 int emul_vm_base_socket;
 static bool sdb_daemon_is_initialized = false;
+static QemuThread thread_id;
 
 int inet_strtoip(const char*  str, uint32_t  *ip)
 {
@@ -206,6 +210,7 @@ clients = QTAILQ_HEAD_INITIALIZER(clients);
 
 static SDB_Noti_Server *current_server;
 static QemuMutex mutex_clients;
+static QemuMutex mutex_request;
 
 static void remove_sdb_client(SDB_Client* client)
 {
@@ -388,6 +393,78 @@ static void suspend_lock_state(int state)
     ecs_suspend_lock_state(state);
 }
 
+static void *get_user_home_path(void *args)
+{
+    FILE *fp;
+    char user_name[MAX_USER_NAME_LEN] = { 0, } ;
+    int index = 0;
+#ifndef CONFIG_WIN32
+    const char *sdb_path = "../../../../../tools/sdb";
+#else
+    const char *sdb_path = "..\\..\\..\\..\\..\\tools\\sdb.exe";
+#endif
+    const char *bin_dir = get_bin_path();
+
+    qemu_mutex_lock(&mutex_request);
+
+    if (get_platform_default_home()) {
+        return NULL;
+    }
+
+    char *cmd_root_off = g_strdup_printf("\"%s%s\" -s emulator-%d root off",
+            bin_dir, sdb_path, get_vm_device_serial_number());
+    char *cmd_get_home = g_strdup_printf("\"%s%s\" -s emulator-%d shell id -un",
+            bin_dir, sdb_path, get_vm_device_serial_number());
+
+    //FIXME: (sdb) cannot check sdb root status
+    fp = popen(cmd_root_off, "r");
+    if (fp == NULL) {
+        LOG_WARNING("Failed to run command\n");
+        g_free(cmd_root_off);
+        return NULL;
+    }
+    g_free(cmd_root_off);
+    pclose(fp);
+
+    while (index++ != MAX_TRIAL) {
+#ifdef CONFIG_WIN32
+        Sleep(SLEEP_WAIT_SDB);
+#else
+        usleep(SLEEP_WAIT_SDB * 1000);
+#endif
+        fp = popen(cmd_get_home, "r");
+        if (fp == NULL) {
+            LOG_WARNING("Failed to run command\n");
+            break;
+        }
+
+        if (fgets(user_name, sizeof(user_name), fp)) {
+            g_strstrip(user_name);
+            if (strlen(user_name) > 0) {
+                char *path = g_strdup_printf("/home/%s/", user_name);
+                set_platform_default_home(path);
+                g_free(path);
+                pclose(fp);
+
+                break;
+            }
+        }
+
+        pclose(fp);
+    }
+    g_free(cmd_get_home);
+
+    if (!get_platform_default_home()) {
+        set_platform_default_home("/tmp/");
+    }
+
+    LOG_INFO("platform_default_user_home: %s\n", get_platform_default_home());
+
+    qemu_mutex_unlock(&mutex_request);
+
+    return NULL;
+}
+
 static void command_handler(char* readbuf, struct sockaddr_in* client_addr)
 {
     char command[RECV_BUF_SIZE];
@@ -399,6 +476,10 @@ static void command_handler(char* readbuf, struct sockaddr_in* client_addr)
     LOG_TRACE("command:%s\n", command);
     if (strcmp(command, "2\n" ) == 0) {
         sdb_daemon_is_initialized = true;
+        if (!get_platform_default_home()) {
+            qemu_thread_create(&thread_id, "get_platform_default_home",
+                    get_user_home_path, NULL, QEMU_THREAD_DETACHED);
+        }
     } else if (strcmp(command, "5\n") == 0) {
         register_sdb_server(readbuf, client_addr);
         set_sdb_connection(true);
@@ -561,12 +642,13 @@ static void start_sdb_noti_server(int server_port)
         return;
     }
 
+    qemu_mutex_init(&mutex_clients);
+    qemu_mutex_init(&mutex_request);
+
     server->server_chan = io_channel_from_socket(server->server_fd);
     server->server_tag = g_io_add_watch(server->server_chan, G_IO_IN, sdb_noti_read, server);
 
     current_server = server;
-
-    qemu_mutex_init(&mutex_clients);
 
     LOG_INFO("success to bind port[127.0.0.1:%d/udp] for sdb noti server in host \n", server_port);
 

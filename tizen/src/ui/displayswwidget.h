@@ -57,6 +57,9 @@ protected:
     void enterEvent(QEvent *event);
     void leaveEvent(QEvent *event);
 
+    void dragEnterEvent(QDragEnterEvent *event);
+    void dropEvent(QDropEvent *event);
+
 private:
     void drawMtPoints(QPainter &painter);
 };

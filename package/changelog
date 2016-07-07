@@ -1,3 +1,28 @@
+* 2.5.12
+- remove extra space for mac os in general skin hw key
+== jihye kim <jihye424.kim@samsung.com> 2016-07-04
+* 2.5.11
+- update emulator prerequisite packages
+== Sooyoung Ha <yoosah.ha@samsung.com> 2016-06-28
+* 2.5.10
+- change default number of hw button to 6 from 4
+== jihye kim<jihye424.kim@samsung.com> 2016-06-27
+* 2.5.9
+- rewrite virtio touchscreen / keyboard device
+- introduce yagl protocol version
+== Sooyoung Ha <yoosah.ha@samsung.com> 2016-06-16
+* 2.5.8
+- use rpath based library loading for Linux
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2016-06-13
+* 2.5.7
+- package: remove spice-server dependancy
+== Sooyoung Ha <yoosah.ha@samsung.com> 2016-06-09
+* 2.5.6
+- apply newest libraries
+== Sooyoung Ha <yoosah.ha@samsung.com> 2016-06-07
+* 2.5.5
+- remove tap uninstaller
+== Munkyu Im <munkyu.im@samsung.com> 2016-05-25
 * 2.5.4
 - introduce "force reboot"
 == SeokYeon Hwang <syeon.hwang@samsung.com> 2016-04-25

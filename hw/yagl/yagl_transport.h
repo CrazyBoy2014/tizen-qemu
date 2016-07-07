@@ -32,6 +32,7 @@
 
 #include "yagl_types.h"
 #include "yagl_vector.h"
+#include "yagl_version.h"
 #include "qemu/queue.h"
 
 #define YAGL_TRANSPORT_MAX_IN 8
@@ -149,6 +150,18 @@ static __inline uint8_t yagl_transport_get_out_uint8_t(struct yagl_transport *t)
 static __inline uint32_t yagl_transport_get_out_uint32_t(struct yagl_transport *t)
 {
     uint32_t tmp = *(uint32_t*)t->ptr;
+    t->ptr += 8;
+    return tmp;
+}
+
+static __inline uint64_t yagl_transport_get_out_uint64_t(struct yagl_transport *t)
+{
+    uint64_t tmp;
+    if (yagl_protocol_version < 24) {
+        tmp = *(uint32_t*)t->ptr;
+    } else {
+        tmp = *(uint64_t*)t->ptr;
+    }
     t->ptr += 8;
     return tmp;
 }

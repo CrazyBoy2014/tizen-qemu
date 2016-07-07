@@ -158,6 +158,7 @@ case $targetos in
 Linux*)
 CONFIGURE_APPEND="
  --extra-ldflags=-rdynamic
+ --extra-ldflags=-Wl,-rpath,'\$\$ORIGIN'
  --audio-drv-list=alsa
  --enable-sdl
  --enable-kvm
@@ -196,6 +197,7 @@ CONFIGURE_APPEND="
  --extra-cflags=-mmacosx-version-min=10.7
  --extra-cflags=-Wno-error=deprecated-declarations
  --extra-ldflags=-lstdc++
+ --extra-ldflags=-Wl,-rpath,'@executable_path'
  --audio-drv-list=coreaudio
  --enable-cocoa
  --enable-hax

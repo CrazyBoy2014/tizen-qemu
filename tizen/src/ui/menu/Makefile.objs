@@ -5,13 +5,19 @@ obj-$(CONFIG_QT) += menuitem.o
 obj-$(CONFIG_QT) += advancedmenuitem.o
 obj-$(CONFIG_QT) += scalemenuitem.o
 obj-$(CONFIG_QT) += screenshotview.o
-obj-$(CONFIG_QT) += shellopener.o
+obj-$(CONFIG_QT) += sdbhelper.o moc_sdbhelper.o
+obj-$(CONFIG_QT) += sdbhelperthread.o moc_sdbhelperthread.o
+
 
 $(obj)/moc_detailedinfodialog.cpp: $(obj)/detailedinfodialog.h
 	moc $< -o $@
 $(obj)/moc_contextmenu.cpp: $(obj)/contextmenu.h
 	moc $< -o $@
 $(obj)/moc_screenshotdialog.cpp: $(obj)/screenshotdialog.h
+	moc $< -o $@
+$(obj)/moc_sdbhelper.cpp: $(obj)/sdbhelper.h
+	moc $< -o $@
+$(obj)/moc_sdbhelperthread.cpp: $(obj)/sdbhelperthread.h
 	moc $< -o $@
 
 # product extension

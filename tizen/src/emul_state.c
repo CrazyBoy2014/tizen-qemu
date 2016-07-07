@@ -55,7 +55,7 @@ extern bool hax_allowed;
 
 #include "emulator.h"
 #include "emulator_options.h"
-#include "hw/virtio/maru_virtio_touchscreen.h"
+#include "hw/virtio/maru_virtio_input.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "util/net_helper.h"
 #include "util/new_debug_ch.h"
@@ -69,11 +69,7 @@ static EmulatorConfigState _emul_state;
 
 int get_max_touch_point(void)
 {
-    if (ts) {
-        return ts->max_finger;
-    } else {
-        return 1;
-    }
+    return virtio_touchscreen_get_max_touch_point();
 }
 
 /* current emulator condition */
@@ -694,6 +690,23 @@ int get_display_resolution_height(void)
     return qemu_console_get_height(NULL, initial_resolution_height);
 }
 
+// guest default home
+static const char *platform_default_home = NULL;
+const char* get_platform_default_home(void)
+{
+    return platform_default_home;
+}
+
+void set_platform_default_home(const char *path)
+{
+    if (!platform_default_home) {
+         platform_default_home = g_strdup(path);
+    } else {
+        LOG_INFO("platform home path is already set : %s\n",
+                platform_default_home);
+    }
+}
+
 static void emul_state_notify_exit(Notifier *notifier, void *data)
 {
     g_free((void *)launch_conf_file);
@@ -728,7 +741,11 @@ static void emul_state_notify_exit(Notifier *notifier, void *data)
 
     g_free((void *)host_ip);
     host_ip = NULL;
+
+    g_free((void *)platform_default_home);
+    platform_default_home = NULL;
 }
+
 
 static Notifier emul_state_exit = { .notify = emul_state_notify_exit };
 

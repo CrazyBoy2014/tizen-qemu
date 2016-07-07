@@ -42,14 +42,17 @@
 #include "input/mousehelper.h"
 
 class MainWindow;
+class SdbHelper;
 
 class DisplayBase
 {
 public:
+    SdbHelper *sdbHelper;
     void switchForm(DisplayType *displayForm);
     void scaleForm(qreal scaleFactor);
     void update();
     void updateGeometry();
+    QWidget *getWidget();
     const QRect &getGeometry();
     QRegion getMask();
 
@@ -81,6 +84,9 @@ protected:
     void handleMouseEnter(QEvent *event);
     void handleMouseLeave(QEvent *event);
 
+    void handleDragEnterEvent(QDragEnterEvent *event);
+    void handleDropEvent(QDropEvent *event);
+
     bool isTsEnabled;
     int rotateAngle;
     qreal scaleFactor;
@@ -103,7 +109,8 @@ private:
 
     TouchScreenHelper *tsHelper;
     MouseHelper *mouseHelper;
-
+    QStringList items;
+    bool dropping;
     QLabel *offGuide;
     QPixmap offGuideImg;
     bool offGuideShown;

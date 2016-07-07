@@ -80,7 +80,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
         + QString::number(get_vm_device_serial_number());
 
     /* for SDB shell */
-    shellOpener = new ShellOpener();
+    sdbHelper = new SdbHelper(this->parent, this->parent->getDisplay());
 
     /* for close */
     longPressTimer = new QTimer(this);
@@ -917,7 +917,7 @@ void ContextMenu::slotShell()
 {
     qDebug("SDB shell");
 
-    const QString sdbPath = shellOpener->getSdbPath();
+    const QString sdbPath = sdbHelper->getSdbPath();
 
     QFileInfo sdbFileInfo(sdbPath);
     if (sdbFileInfo.exists() == false) {
@@ -931,7 +931,7 @@ void ContextMenu::slotShell()
     }
 
     /* start command in a new process */
-    shellOpener->openShell(vmName);
+    sdbHelper->openShell(vmName);
 }
 
 void ContextMenu::slotControlPanel()
@@ -1145,7 +1145,7 @@ ContextMenu::~ContextMenu()
         infoDialog = NULL;
     }
 
-    delete shellOpener;
+    delete sdbHelper;
 
     longPressTimer->stop();
 
