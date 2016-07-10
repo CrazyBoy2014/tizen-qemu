@@ -65,6 +65,7 @@ enum message_action {
     MSG_ACT_PRESSURE = 116,
     MSG_ACT_UV = 117,
     MSG_ACT_HRM = 118,
+    MSG_ACT_PEDO = 119,
     MSG_ACT_LOCATION = 120,
     MSG_ACT_NETBRIDGE = 123
 };

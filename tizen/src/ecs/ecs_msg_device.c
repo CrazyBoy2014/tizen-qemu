@@ -156,6 +156,8 @@ static void msgproc_device_req_sensor(ECS_Client *ccli, ECS__DeviceReq *msg, cha
             get_sensor_uv();
         } else if (action == MSG_ACT_HRM) {
             get_sensor_hrm();
+        } else if (action == MSG_ACT_PEDO) {
+            get_sensor_pedo();
         }
     } else {
         if (data != NULL) {
