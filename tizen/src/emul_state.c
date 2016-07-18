@@ -393,6 +393,11 @@ const char *get_profile_name(void)
     return get_variable("profile");
 }
 
+const char *get_platform_version(void)
+{
+    return get_variable("platform_version");
+}
+
 // host directory sharing path
 const char* get_host_directory_sharing_path(void)
 {
