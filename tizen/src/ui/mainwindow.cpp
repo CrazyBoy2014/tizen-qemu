@@ -381,7 +381,7 @@ void MainWindow::resize(const QSize &size)
 /* override */
 void MainWindow::showEvent(QShowEvent *event)
 {
-    qDebug("show main window");
+    qInfo() << "show main window";
 
     resize(uiInfo->getUiSize());
 
