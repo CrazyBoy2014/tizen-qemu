@@ -46,6 +46,8 @@ void qt5_switch_internal(void);
 void qt5_refresh_internal(void);
 
 const char* qt5_get_version(void);
+
+void qt5_set_force_legacy(bool isLegacy);
 #ifdef __cplusplus
 }
 #endif

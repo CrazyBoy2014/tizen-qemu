@@ -56,6 +56,7 @@ void loadConFormFromXML(QFile *, UiInformation *);
 bool qt5IsOnscreen;
 QApplication *qt5App = NULL;
 QOpenGLContext *qt5GLContext;
+bool isForceLegacy;
 
 static int argc = 0;
 static char *argv[0];
@@ -319,6 +320,11 @@ void qt5_destroy()
     uiInfo = NULL;
 }
 
+void qt5_set_force_legacy(bool isLegacy)
+{
+    isForceLegacy = isLegacy;
+}
+
 void qt5_early_prepare(bool isOnscreen)
 {
     qt5IsOnscreen = isOnscreen;
@@ -346,12 +352,15 @@ void qt5_early_prepare(bool isOnscreen)
         sfcFormat.setAlphaBufferSize(8);
         sfcFormat.setDepthBufferSize(24);
         sfcFormat.setStencilBufferSize(8);
-        // FIXME: modify the version using the gl_version proerty of VIGS
-        sfcFormat.setMajorVersion(3);
 #ifdef CONFIG_DARWIN
-        sfcFormat.setMinorVersion(2);
-        sfcFormat.setProfile(QSurfaceFormat::CoreProfile);
+        // The default OpenGL version for QSurfaceFormat is 2.0.
+        if (!isForceLegacy) {
+            sfcFormat.setMajorVersion(3);
+            sfcFormat.setMinorVersion(2);
+            sfcFormat.setProfile(QSurfaceFormat::CoreProfile);
+        }
 #else
+        sfcFormat.setMajorVersion(3);
         sfcFormat.setMinorVersion(1);
 #endif
         QSurfaceFormat::setDefaultFormat(sfcFormat);
