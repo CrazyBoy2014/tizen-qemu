@@ -141,7 +141,7 @@ extern int dbg_log(enum _debug_class cls, struct _debug_channel *ch,
 #define IS_TRACE_ON             __IS_DEBUG_ON(_TRACE,&_dbch_)
 
 #define DECLARE_DEBUG_CHANNEL(ch) \
-    static struct _debug_channel _dbch_ = { ~0, #ch };
+    static struct _debug_channel _dbch_ = { (unsigned char)~0, #ch };
 
 #ifdef __cplusplus
 }

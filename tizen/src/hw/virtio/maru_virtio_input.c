@@ -95,7 +95,7 @@ static void send_event(void *opaque)
                     input->event_size);
             virtqueue_push(input->vq, element, len);
         } else {
-            LOG_SEVERE("virtqueue is not available, dropping event.\n");
+            LOG_WARNING("virtqueue is not available, dropping event.\n");
             break;
         }
     }
@@ -219,11 +219,11 @@ void virtio_touchscreen_event(int x, int y, int z, int buttons_state)
     VirtIOMaruInput *input = &ts->input;
     touch_event *event;
 
-    qemu_mutex_lock(&input->event_mutex);
-
     if (!check_ready(input)) {
         return;
     }
+
+    qemu_mutex_lock(&input->event_mutex);
 
     event = &touch_events[input->buf_index++];
 
@@ -323,11 +323,11 @@ void virtio_keyboard_event(int keycode)
     VirtIOMaruInput *input = &kbd->input;
     keyboard_event *event;
 
-    qemu_mutex_lock(&input->event_mutex);
-
     if (!check_ready(input)) {
         return;
     }
+
+    qemu_mutex_lock(&input->event_mutex);
 
     event = &keyboard_events[input->buf_index++];
 

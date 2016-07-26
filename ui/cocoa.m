@@ -1161,11 +1161,6 @@ int main (int argc, const char * argv[]) {
                 opt++;
             }
             if (!strcmp(opt, "-h") || !strcmp(opt, "-help") ||
-#ifdef CONFIG_MARU
-                // XXX: we assume that a user do not want to use cocoa UI
-                // if -display is specified
-                !strcmp(opt, "-display") ||
-#endif
                 !strcmp(opt, "-vnc") ||
                 !strcmp(opt, "-nographic") ||
                 !strcmp(opt, "-version") ||
