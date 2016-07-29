@@ -95,7 +95,7 @@ static int hrm_enable;
 static int hrm_delay = 200000000;
 
 static int pedo_value = 1;
-static int pedo_enable = 1;
+static int pedo_enable;
 static int pedo_delay = 200000000;
 
 VirtIOSENSOR *vsensor;
