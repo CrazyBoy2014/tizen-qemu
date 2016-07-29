@@ -976,9 +976,15 @@ void ContextMenu::slotControlPanel()
     QStringList arguments;
 
     // check for new ECP
+#ifndef CONFIG_WIN32
     QString newCommand = QDir(QCoreApplication::applicationDirPath() +
             QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
             SDK_ECP_FILE).absolutePath();
+#else
+    QString newCommand = QDir(QCoreApplication::applicationDirPath() +
+            QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
+            SDK_ECP_FILE + ".exe").absolutePath();
+#endif
     if (QFileInfo(newCommand).exists()) {
         command = newCommand;
 
