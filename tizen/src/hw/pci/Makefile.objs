@@ -1,5 +1,8 @@
 obj-$(CONFIG_LIBAV) += maru_brillcodec_device.o
 obj-$(CONFIG_LIBAV) += maru_brillcodec.o
+obj-$(CONFIG_LIBAV) += maru_tuner.o maru_tuner_decoder.o maru_dtv_audio.o
+obj-y += maru_external_input_pci.o
+
 ifdef CONFIG_LINUX
 LIBS += -ldl
 endif
@@ -38,6 +41,9 @@ maru_brillcodec_device.o-libs := $(LIBAV_LIBS)
 maru_brillcodec.o-cflags := $(LIBAV_CFLAGS)
 maru_brillcodec.o-libs := $(LIBAV_LIBS)
 ifdef CONFIG_LIBAV
+maru_tuner.o-cflags := $(LIBAV_CFLAGS)
+maru_tuner_decoder.o-cflags := $(LIBAV_CFLAGS)
+maru_dtv_audio.o-cflags := $(LIBAV_CFLAGS)
 ifdef CONFIG_DXVA2
 maru_dxva2_plugin.o-cflags := $(LIBAV_CFLAGS)
 endif
