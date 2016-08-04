@@ -30,6 +30,8 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <pthread.h>
+
+#include "qemu/osdep.h"
 #include "exec/memory.h"
 #include "exec/memory-internal.h"
 #include "exec/ram_addr.h"
@@ -1196,7 +1198,7 @@ out:
 static void marutuner_setdma(MaruTunerState *s, uint64_t val)
 {
     // XXX : is 'val' ok? should init memory_region_init?
-    s->vaddr = qemu_get_ram_ptr((ram_addr_t)val);
+    s->vaddr = qemu_get_ram_ptr(NULL, (ram_addr_t)val);
     memset(s->vaddr, 0, MARUTUNER_MEM_SIZE);
 }
 
