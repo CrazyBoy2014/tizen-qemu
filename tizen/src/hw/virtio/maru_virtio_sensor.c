@@ -51,6 +51,7 @@ static QemuMutex rot_mutex;
 static QemuMutex pressure_mutex;
 static QemuMutex uv_mutex;
 static QemuMutex hrm_mutex;
+static QemuMutex pedo_mutex;
 
 static char accel_xyz[__MAX_BUF_SENSOR] = {'1', '0', '0', ',', '9', '8', '0', '6',
                                            '6', '5', ',', '1', '0', '0'};
@@ -95,6 +96,10 @@ static int hrm_rri = 600;
 static int hrm_enable;
 static int hrm_delay = 200000000;
 
+static int pedo_value = 1;
+static int pedo_enable;
+static int pedo_delay = 200000000;
+
 VirtIOSENSOR *vsensor;
 static int sensor_capability;
 
@@ -136,6 +141,9 @@ static type_action get_action(enum sensor_types type)
         break;
     case sensor_type_hrm:
         action = ACTION_HRM;
+        break;
+    case sensor_type_pedo:
+        action = ACTION_PEDO;
         break;
     default:
         break;
@@ -363,6 +371,21 @@ static void __set_sensor_data(enum sensor_types type, char *data, int len)
         sscanf(data, "%d", &hrm_delay);
         qemu_mutex_unlock(&hrm_mutex);
         break;
+    case sensor_type_pedo:
+        qemu_mutex_lock(&pedo_mutex);
+        sscanf(data, "%d", &pedo_value);
+        qemu_mutex_unlock(&pedo_mutex);
+        break;
+    case sensor_type_pedo_enable:
+        qemu_mutex_lock(&pedo_mutex);
+        sscanf(data, "%d", &pedo_enable);
+        qemu_mutex_unlock(&pedo_mutex);
+        break;
+    case sensor_type_pedo_delay:
+        qemu_mutex_lock(&pedo_mutex);
+        sscanf(data, "%d", &pedo_delay);
+        qemu_mutex_unlock(&pedo_mutex);
+        break;
     default:
         return;
     }
@@ -371,6 +394,7 @@ static void __set_sensor_data(enum sensor_types type, char *data, int len)
 static void __get_sensor_data(enum sensor_types type, char *msg_info)
 {
     if (msg_info == NULL) {
+        LOG_WARNING("msg_info is null\n");
         return;
     }
 
@@ -540,6 +564,21 @@ static void __get_sensor_data(enum sensor_types type, char *msg_info)
         sprintf(msg_info, "%d", hrm_delay);
         qemu_mutex_unlock(&hrm_mutex);
         break;
+    case sensor_type_pedo:
+        qemu_mutex_lock(&pedo_mutex);
+        sprintf(msg_info, "%d", pedo_value);
+        qemu_mutex_unlock(&pedo_mutex);
+        break;
+    case sensor_type_pedo_enable:
+        qemu_mutex_lock(&pedo_mutex);
+        sprintf(msg_info, "%d", pedo_enable);
+        qemu_mutex_unlock(&pedo_mutex);
+        break;
+    case sensor_type_pedo_delay:
+        qemu_mutex_lock(&pedo_mutex);
+        sprintf(msg_info, "%d", pedo_delay);
+        qemu_mutex_unlock(&pedo_mutex);
+        break;
     default:
         return;
     }
@@ -658,8 +697,10 @@ static int set_capability(char *sensor)
         return sensor_cap_uv;
     } else if (!strncmp(sensor, SENSOR_NAME_HRM, 3)) {
         return sensor_cap_hrm;
+    } else if (!strncmp(sensor, SENSOR_NAME_PEDO, 4)) {
+        return sensor_cap_pedo;
     } else {
-        LOG_SEVERE("unknown sensor request: %s", sensor);
+        LOG_SEVERE("unknown sensor request: %s\n", sensor);
     }
 
     return 0;
@@ -710,6 +751,7 @@ static void virtio_sensor_realize(DeviceState *dev, Error **errp)
     qemu_mutex_init(&pressure_mutex);
     qemu_mutex_init(&uv_mutex);
     qemu_mutex_init(&hrm_mutex);
+    qemu_mutex_init(&pedo_mutex);
 
     vsensor->vq = virtio_add_queue(&vsensor->vdev, 64, virtio_sensor_vq);
 
@@ -734,6 +776,7 @@ static void virtio_sensor_unrealize(DeviceState *dev, Error **errp)
     qemu_mutex_destroy(&pressure_mutex);
     qemu_mutex_destroy(&uv_mutex);
     qemu_mutex_destroy(&hrm_mutex);
+    qemu_mutex_destroy(&pedo_mutex);
 
     virtio_cleanup(vdev);
 }

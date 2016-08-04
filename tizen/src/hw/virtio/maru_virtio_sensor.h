@@ -80,6 +80,9 @@ enum sensor_types {
     sensor_type_hrm_rri,
     sensor_type_hrm_enable,
     sensor_type_hrm_delay,
+    sensor_type_pedo,
+    sensor_type_pedo_enable,
+    sensor_type_pedo_delay,
     sensor_type_max
 };
 
@@ -93,7 +96,8 @@ enum sensor_capabilities {
     sensor_cap_haptic           = 0x0040,
     sensor_cap_pressure         = 0x0080,
     sensor_cap_uv               = 0x0100,
-    sensor_cap_hrm              = 0x0200
+    sensor_cap_hrm              = 0x0200,
+    sensor_cap_pedo             = 0x0400
 };
 
 #define MESSAGE_TYPE_SENSOR "sensor"
@@ -109,6 +113,7 @@ enum sensor_capabilities {
 #define ACTION_PRESSURE     116
 #define ACTION_UV           117
 #define ACTION_HRM          118
+#define ACTION_PEDO         119
 
 #define ATTRIBUTE_NAME_SENSORS "sensors"
 
@@ -122,6 +127,7 @@ enum sensor_capabilities {
 #define SENSOR_NAME_PRESSURE    "press"
 #define SENSOR_NAME_UV          "uv"
 #define SENSOR_NAME_HRM         "hrm"
+#define SENSOR_NAME_PEDO        "pedo"
 
 #define SENSOR_CAP_TOKEN "&"
 
@@ -201,6 +207,12 @@ void req_sensor_data(enum sensor_types type, enum request_cmd req, char *data, i
 
 #define set_sensor_hrm_rri(data, len) \
     req_sensor_data(sensor_type_hrm_rri, request_set, data, len);
+
+#define get_sensor_pedo()  \
+    req_sensor_data(sensor_type_pedo, request_get, NULL, 0);
+
+#define set_sensor_pedo(data, len) \
+    req_sensor_data(sensor_type_pedo, request_set, data, len);
 
 
 #ifdef __cplusplus
