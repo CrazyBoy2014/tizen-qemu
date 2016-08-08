@@ -5,16 +5,6 @@
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
- * SangJin Kim <sangjin3.kim@samsung.com>
- * KiTae Kim <kt920.kim@samsung.com>
- * JinHyung Jo <jinhyung.jo@samsung.com>
- * SungMin Ha <sungmin82.ha@samsung.com>
- * MunKyu Im <munkyu.im@samsung.com>
- * JiHye Kim <jihye1128.kim@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * DongKyun Yun
- * DoHyung Hong
- * Hyunjun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -37,6 +27,7 @@
  * add some TIZEN-speciaized device...
  */
 
+#include "qemu/osdep.h"
 #include "hw/boards.h"
 #include "hw/i386/pc.h"
 

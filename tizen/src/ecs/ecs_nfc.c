@@ -27,6 +27,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 
 #include "hw/virtio/maru_virtio_nfc.h"

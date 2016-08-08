@@ -31,6 +31,7 @@
 
 #include <stdbool.h>
 
+#include "qemu/osdep.h"
 #include "sysemu/sysemu.h"
 
 void maru_early_qt5_display_init(bool isOnscreen);

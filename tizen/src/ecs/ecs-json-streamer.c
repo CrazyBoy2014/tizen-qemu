@@ -11,8 +11,9 @@
  *
  */
 
-#include "qapi/qmp/json-lexer.h"
+#include "qemu/osdep.h"
 #include "qemu-common.h"
+#include "qapi/qmp/json-lexer.h"
 #include "ecs-json-streamer.h"
 
 #define MAX_TOKEN_SIZE (64ULL << 20)

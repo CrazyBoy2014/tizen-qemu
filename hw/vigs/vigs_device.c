@@ -42,6 +42,7 @@
 #include "ui/console.h"
 #include "qemu/main-loop.h"
 #include "qemu/error-report.h"
+#include "qapi/error.h"
 #include "sysemu/sysemu.h"
 
 #define PCI_VENDOR_ID_VIGS 0x19B2

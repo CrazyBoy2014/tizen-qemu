@@ -31,8 +31,11 @@
 #include <QFileInfo>
 #include <QDirIterator>
 #include <QImageReader>
+#define QObject qemu_QObject
 #include "maru_camera_image.h"
+#include "qemu/osdep.h"
 #include "ui/qemu-pixman.h"
+#undef QObject
 
 // Internal classes
 // TODO: Add debug info and logs

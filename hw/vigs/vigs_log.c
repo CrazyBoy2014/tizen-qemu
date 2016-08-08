@@ -28,6 +28,7 @@
  */
 
 #include "vigs_log.h"
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include <glib/gprintf.h>
 

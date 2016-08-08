@@ -28,13 +28,13 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/option.h"
 #include "qemu/config-file.h"
 
 #include "qmp-commands.h"
 #include "net/slirp.h"
-#include "fsdev/qemu-fsdev.h"
 #include "monitor/qdev.h"
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"
@@ -426,7 +426,9 @@ bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg)
         /* check to emulator target image path */
         send_target_image_information(ccli);
     } else if (!strcmp(cmd, "hds")) {
+#ifdef CONFIG_VIRTFS
         msgproc_device_req_hds(ccli, msg, cmd);
+#endif
     } else if (!strcmp(cmd, "input")) {
         msgproc_device_req_input(ccli, msg, cmd);
     } else if (!strcmp(cmd, "vmname")) {

@@ -31,6 +31,7 @@
 #ifndef __MARU_BRILLCODEC_H__
 #define __MARU_BRILLCODEC_H__
 
+#include "qemu/osdep.h"
 #include "hw/pci/pci.h"
 
 #include "libavcodec/avcodec.h"
