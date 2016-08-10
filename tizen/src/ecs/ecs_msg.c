@@ -175,10 +175,10 @@ bool send_msg_to_guest(const char *cmd, int group, int action, char *data, int d
     }
 
     if (strcmp(cmd, "telephony") == 0) {
-        LOG_TRACE("telephony msg >>");
+        LOG_TRACE("telephony msg >>\n");
         ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
-        LOG_TRACE("evdi msg >> %s", cmd);
+        LOG_TRACE("evdi msg >> %s\n", cmd);
         ret = send_to_evdi(route_ij, sndbuf, sndlen);
     }
 

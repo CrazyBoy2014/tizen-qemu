@@ -160,10 +160,10 @@ static void virtio_vmodem_send(VirtIODevice *vdev, VirtQueue *vq)
 
         LOG_TRACE("vmodem send to ecp.\n");
         send_injector_ntf(_msg.buf, _msg.use);
+        virtqueue_push(vq, elem, 0);
+        virtio_notify(&vio_vmodem->vdev, vq);
     }
 
-    virtqueue_push(vq, elem, sizeof(VirtIOVModem));
-    virtio_notify(&vio_vmodem->vdev, vq);
 }
 
 static uint64_t virtio_vmodem_get_features(VirtIODevice *vdev,
