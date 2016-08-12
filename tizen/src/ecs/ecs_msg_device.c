@@ -28,13 +28,13 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/option.h"
 #include "qemu/config-file.h"
 
 #include "qmp-commands.h"
 #include "net/slirp.h"
-#include "fsdev/qemu-fsdev.h"
 #include "monitor/qdev.h"
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"
@@ -426,12 +426,19 @@ bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg)
         /* check to emulator target image path */
         send_target_image_information(ccli);
     } else if (!strcmp(cmd, "hds")) {
+#ifdef CONFIG_VIRTFS
         msgproc_device_req_hds(ccli, msg, cmd);
+#endif
     } else if (!strcmp(cmd, "input")) {
         msgproc_device_req_input(ccli, msg, cmd);
     } else if (!strcmp(cmd, "vmname")) {
         const char *vmname = get_vm_name();
         msgproc_device_ans(ccli, cmd, true, vmname);
+    } else if (!strcmp(cmd, "vminfo")) {
+        gchar vminfo[128];
+        g_snprintf(vminfo, sizeof(vminfo) - 1, "%s %s %s",
+                get_vm_name(), get_profile_name(), get_platform_version());
+        msgproc_device_ans(ccli, cmd, true, vminfo);
     } else if (!strcmp(cmd, "nfc")) {
         msgproc_device_req_nfc(ccli, msg);
     } else if (!strcmp(cmd, "sdcard")) {

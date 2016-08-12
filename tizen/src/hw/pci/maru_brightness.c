@@ -31,6 +31,7 @@
  */
 
 
+#include "qemu/osdep.h"
 #include "hw/i386/pc.h"
 #include "ui/console.h"
 #include "hw/pci/pci.h"

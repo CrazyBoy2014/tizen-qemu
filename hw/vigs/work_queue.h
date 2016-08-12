@@ -1,9 +1,11 @@
 #ifndef _QEMU_WORK_QUEUE_H
 #define _QEMU_WORK_QUEUE_H
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/queue.h"
 #include "qemu/thread.h"
+#include "qapi/error.h"
 
 struct work_queue_item;
 

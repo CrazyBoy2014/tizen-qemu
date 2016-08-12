@@ -32,6 +32,7 @@
 #include <sys/types.h>
 #include <dirent.h>
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/queue.h"
 

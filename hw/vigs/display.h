@@ -1,6 +1,7 @@
 #ifndef _QEMU_DISPLAY_H
 #define _QEMU_DISPLAY_H
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 
 #define TYPE_DISPLAYOBJECT "display"

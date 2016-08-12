@@ -17,7 +17,6 @@
 #endif
 
 #include <stdbool.h>
-#include "qemu/typedefs.h"
 
 /*
  * pixman image formats are defined to be native endian,

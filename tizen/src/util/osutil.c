@@ -31,6 +31,7 @@
   @brief    Common functions for osutil
  */
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 
 #ifndef CONFIG_WIN32

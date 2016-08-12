@@ -30,6 +30,7 @@
 #ifndef _QEMU_YAGL_TYPES_H
 #define _QEMU_YAGL_TYPES_H
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 
 typedef uint32_t yagl_pid;

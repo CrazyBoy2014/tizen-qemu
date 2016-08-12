@@ -34,6 +34,7 @@
 #include <inttypes.h>
 #include <signal.h>
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/main-loop.h"
 #include "qemu/error-report.h"

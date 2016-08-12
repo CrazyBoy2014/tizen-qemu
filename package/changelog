@@ -1,3 +1,7 @@
+* 2.6.0
+- change dropping action for the installable file
+- update to qemu 2.6
+== Munkyu Im <munkyu.im@samsung.com> 2016-08-08
 * 2.5.17
 - add pedometer sensor device
 == SeokYeon Hwang <syeon.hwang@samsung.com> 2016-07-29

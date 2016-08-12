@@ -1,6 +1,7 @@
 #ifndef _QEMU_WINSYS_H
 #define _QEMU_WINSYS_H
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 
 typedef uint32_t winsys_id;

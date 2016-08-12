@@ -480,7 +480,6 @@ void DisplayBase::handleDropEvent(QDropEvent *event)
     dropping = true;
     QList<QUrl> urls = event->mimeData()->urls();
     QList<QString> fileNameList;
-    int result;
     foreach (const QUrl &url, urls) {
         QString fileName = url.toLocalFile();
         if (!fileName.isEmpty()) {
@@ -502,17 +501,31 @@ void DisplayBase::handleDropEvent(QDropEvent *event)
         if (QString::compare(extension, FILE_EXTENSION_WGT, Qt::CaseInsensitive) == 0 ||
                 QString::compare(extension, FILE_EXTENSION_TPK, Qt::CaseInsensitive) == 0 ||
                 QString::compare(extension, FILE_EXTENSION_RPM, Qt::CaseInsensitive) == 0) {
-            result = QMessageBox::question(win, EMULATOR_TITLE,
-                                           MSG_INSTALL_POPUP + installFileName, QMessageBox::Yes | QMessageBox::Default, QMessageBox::No);
-            if (result == QMessageBox::Yes) {
+
+            QMessageBox *msgBox = new QMessageBox(win);
+            msgBox->setIcon(QMessageBox::Information);
+            msgBox->setWindowTitle(EMULATOR_TITLE);
+            msgBox->setText(QString(MSG_DROPPED_PACKAGE) + MSG_INSTALL_SELECT_DESC + installFileName);
+
+            QPushButton *pButtonPush = msgBox->addButton(BUTTON_PUSH, QMessageBox::NoRole);
+            QPushButton *pButtonInstall = msgBox->addButton(BUTTON_INSTALL, QMessageBox::YesRole);
+            msgBox->addButton(BUTTON_CANCEL, QMessageBox::RejectRole);
+            msgBox->setDefaultButton(pButtonInstall);
+
+            msgBox->exec();
+
+            if (msgBox->clickedButton() == pButtonInstall) {
                 sdbHelper->install(fi);
+            } else if (msgBox->clickedButton() == pButtonPush) {
+                goto push_file;
             }
+
             dropping = false;
             return;
         }
     }
 
-    /* multiple files */
+push_file:
     QString defaultPath = sdbHelper->getGuestDefaultPushPath();
     if (!items.contains(defaultPath)) {
         items << defaultPath;

@@ -45,13 +45,16 @@ extern bool hax_allowed;
 extern bool hax_allowed;
 #endif
 
+#include "qemu/osdep.h"
 #include "ui/console.h"
 #include "sysemu/sysemu.h"
 #include "block/block_int.h"
 #include "sysemu/block-backend.h"
 #include "net/net.h"
 #include "qmp-commands.h"
+#ifdef CONFIG_VIRTFS
 #include "fsdev/qemu-fsdev.h"
+#endif
 
 #include "emulator.h"
 #include "emulator_options.h"
@@ -398,6 +401,7 @@ const char *get_platform_version(void)
     return get_variable("platform_version");
 }
 
+#ifdef CONFIG_VIRTFS
 // host directory sharing path
 const char* get_host_directory_sharing_path(void)
 {
@@ -406,6 +410,12 @@ const char* get_host_directory_sharing_path(void)
 
     return sharing_path;
 }
+#else
+const char* get_host_directory_sharing_path(void)
+{
+    return NULL;
+}
+#endif
 
 // GPU virtualization
 static bool gpu_accel_enabled;
@@ -705,7 +715,7 @@ const char* get_platform_default_home(void)
 void set_platform_default_home(const char *path)
 {
     if (!platform_default_home) {
-         platform_default_home = g_strdup(path);
+        platform_default_home = g_strdup(path);
     } else {
         LOG_INFO("platform home path is already set : %s\n",
                 platform_default_home);
