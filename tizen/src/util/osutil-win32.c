@@ -34,9 +34,10 @@
 #include <windows.h>
 
 #include "png.h"
-#include "qemu/error-report.h"
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
+#include "qemu/error-report.h"
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"

@@ -31,7 +31,9 @@
 #define SUPPORT_MEMORY_MONOPOLIZING
 //#define ENCODE_VIDEO_USE_MEMORY_MONOPOLIZING
 
+#include "qemu/osdep.h"
 #include "qemu/main-loop.h"
+#include "qapi/error.h"
 #include "hw/pci/pci.h"
 
 #include "hw/maru_device_ids.h"

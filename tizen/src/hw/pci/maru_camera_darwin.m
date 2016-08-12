@@ -36,6 +36,8 @@
 #import <Cocoa/Cocoa.h>
 #import <AVFoundation/AVFoundation.h>
 
+#include "qemu/osdep.h"
+#include "qemu/cutils.h"
 #include "qemu-common.h"
 #include "maru_camera.h"
 #include "maru_camera_convert.h"

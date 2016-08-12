@@ -27,6 +27,7 @@
  * refer to hw/virtio/virtio-pci.c
  */
 
+#include "qemu/osdep.h"
 #include "hw/virtio/virtio-pci.h"
 
 #include "hw/maru_device_ids.h"

@@ -28,6 +28,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_vmodem.h"
 #include "maru_virtio_evdi.h"
@@ -97,8 +98,6 @@ bool send_to_vmodem(const uint32_t route, char *data, const uint32_t len)
 
 static void flush_vmodem_recv_queue(void)
 {
-    int index;
-
     if (unlikely(!virtio_queue_ready(vio_vmodem->rvq))) {
         LOG_SEVERE("recv virtio queue is not ready\n");
         return;
@@ -117,16 +116,16 @@ static void flush_vmodem_recv_queue(void)
             break;
         }
 
-        VirtQueueElement elem;
-        index = virtqueue_pop(vio_vmodem->rvq, &elem);
-        if (index == 0) {
+        VirtQueueElement *elem;
+        elem = virtqueue_pop(vio_vmodem->rvq, sizeof(VirtQueueElement));
+        if (!elem) {
             break;
         }
 
-        memset(elem.in_sg[0].iov_base, 0, elem.in_sg[0].iov_len);
-        memcpy(elem.in_sg[0].iov_base, &msginfo->info, sizeof(struct msg_info));
+        memset(elem->in_sg[0].iov_base, 0, elem->in_sg[0].iov_len);
+        memcpy(elem->in_sg[0].iov_base, &msginfo->info, sizeof(struct msg_info));
 
-        virtqueue_push(vio_vmodem->rvq, &elem, sizeof(msg_info));
+        virtqueue_push(vio_vmodem->rvq, elem, sizeof(msg_info));
         virtio_notify(&vio_vmodem->vdev, vio_vmodem->rvq);
 
         QTAILQ_REMOVE(&vmodem_recv_msg_queue, msginfo, next);
@@ -146,7 +145,6 @@ static void virtio_vmodem_recv(VirtIODevice *vdev, VirtQueue *vq)
 static void virtio_vmodem_send(VirtIODevice *vdev, VirtQueue *vq)
 {
     VirtIOVModem *vvmodem = (VirtIOVModem *)vdev;
-    int index = 0;
     struct msg_info _msg;
 
     if (virtio_queue_empty(vvmodem->svq)) {
@@ -154,18 +152,18 @@ static void virtio_vmodem_send(VirtIODevice *vdev, VirtQueue *vq)
         return;
     }
 
-    VirtQueueElement elem;
+    VirtQueueElement *elem;
 
-    while ((index = virtqueue_pop(vq, &elem))) {
+    while ((elem = virtqueue_pop(vq, sizeof(VirtQueueElement)))) {
         memset(&_msg, 0x00, sizeof(_msg));
-        memcpy(&_msg, elem.out_sg[0].iov_base, elem.out_sg[0].iov_len);
+        memcpy(&_msg, elem->out_sg[0].iov_base, elem->out_sg[0].iov_len);
 
         LOG_TRACE("vmodem send to ecp.\n");
         send_injector_ntf(_msg.buf, _msg.use);
+        virtqueue_push(vq, elem, 0);
+        virtio_notify(&vio_vmodem->vdev, vq);
     }
 
-    virtqueue_push(vq, &elem, sizeof(VirtIOVModem));
-    virtio_notify(&vio_vmodem->vdev, vq);
 }
 
 static uint64_t virtio_vmodem_get_features(VirtIODevice *vdev,

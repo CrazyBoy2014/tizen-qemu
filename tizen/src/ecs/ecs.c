@@ -32,6 +32,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
+#include "qemu/osdep.h"
 #include "hw/qdev.h"
 #include "net/net.h"
 #include "ui/console.h"
@@ -43,7 +44,6 @@
 #include "qemu/timer.h"
 #include "qemu/main-loop.h"
 #include "sysemu/char.h"
-#include "config.h"
 #include "qapi/qmp/qint.h"
 
 #include "emulator.h"
@@ -89,12 +89,39 @@ int ecs_get_suspend_state(void)
 
 int ecs_write(int fd, const uint8_t *buf, int len)
 {
-    LOG_TRACE("write buflen : %d, buf : %s\n", len, (char *)buf);
+    int ret, remain;
+
+    LOG_TRACE("write fd: %d, buflen : %d, buf : %s\n", fd, len, (char *)buf);
     if (fd < 0) {
+        LOG_SEVERE("fd is corrupted : %d\n", fd);
         return -1;
     }
 
-    return send_all(fd, buf, len);
+    remain = len;
+    while (len > 0) {
+        ret = send(fd, buf, remain, 0);
+        if (ret < 0) {
+#ifdef _WIN32
+            errno = WSAGetLastError();
+            if (errno != WSAEWOULDBLOCK) {
+                LOG_SEVERE("write error: %d\n", errno);
+                return -1;
+            }
+#else
+            if (errno != EINTR && errno != EAGAIN) {
+                LOG_SEVERE("write error: %d\n", errno);
+                return -1;
+            }
+#endif
+        } else if (ret == 0) {
+            break;
+        } else {
+            buf += ret;
+            remain -= ret;
+        }
+    }
+
+    return len - remain;
 }
 
 void ecs_client_close(ECS_Client *clii)
@@ -381,6 +408,7 @@ static void ecs_read(ECS_Client *cli)
         LOG_SEVERE("client is null.\n");
         return;
     }
+
 #ifndef __WIN32
     if (ioctl(cli->client_fd, FIONREAD, &to_read_bytes) < 0) {
         LOG_SEVERE("ioctl failed\n");
@@ -639,7 +667,7 @@ static void alive_checker(void *opaque)
     }
 
     timer_mod(current_ecs->alive_timer,
-            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + get_ticks_per_sec() * TIMER_ALIVE_S);
+            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + NANOSECONDS_PER_SECOND * TIMER_ALIVE_S);
 
 }
 
@@ -751,7 +779,7 @@ static int socket_initialize(ECS_State *cs)
     cs->alive_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, alive_checker, cs);
 
     timer_mod(cs->alive_timer,
-            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + get_ticks_per_sec() * TIMER_ALIVE_S);
+            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + NANOSECONDS_PER_SECOND * TIMER_ALIVE_S);
 
     return 0;
 }

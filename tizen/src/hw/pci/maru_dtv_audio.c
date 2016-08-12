@@ -27,6 +27,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "tizen/src/emulator.h"
 #include "qemu-common.h"
 #include "hw/maru_device_ids.h"

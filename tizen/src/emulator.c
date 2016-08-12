@@ -32,6 +32,7 @@
 #include <getopt.h>
 #include <libgen.h>
 
+#include "qemu/osdep.h"
 #include "qemu/config-file.h"
 #include "qemu/sockets.h"
 #include "qemu/error-report.h"

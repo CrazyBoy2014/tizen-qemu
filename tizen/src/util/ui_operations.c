@@ -29,6 +29,7 @@
 
 #include "ui_operations.h"
 
+#include "qemu/osdep.h"
 #include "sysemu/sysemu.h"
 #include "ui/input.h"
 

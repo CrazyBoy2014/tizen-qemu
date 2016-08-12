@@ -32,6 +32,7 @@
 #include <string.h>
 #include <glib.h>
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 
 #ifdef CONFIG_WIN32
