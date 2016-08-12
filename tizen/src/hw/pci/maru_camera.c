@@ -35,8 +35,10 @@
 #include <inttypes.h>
 #include <signal.h>
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/main-loop.h"
+#include "qapi/error.h"
 #include "exec/cpu-common.h"
 
 #include "maru_camera.h"

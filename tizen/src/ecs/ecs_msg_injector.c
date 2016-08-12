@@ -31,6 +31,7 @@
 #include <string.h>
 #include <stdlib.h>
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/error-report.h"
 
@@ -114,10 +115,10 @@ static bool injector_send(ECS_Client *ccli, ECS__InjectorReq *msg, char *cmd)
     }
 
     if (strcmp(cmd, "telephony") == 0) {
-        LOG_TRACE("telephony msg >>");
+        LOG_TRACE("telephony msg >>\n");
         ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
-        LOG_TRACE("evdi msg >> %s", cmd);
+        LOG_TRACE("evdi msg >> %s\n", cmd);
         ret = send_to_evdi(route_ij, sndbuf, sndlen);
     }
 
@@ -455,8 +456,13 @@ static bool injector_req_handle(char *cat, type_action action, const char *data)
         LOG_INFO("emuld connection is %d\n", action);
         set_emuld_connection(action);
     } else if (!strcmp(cat, "hds")) {
+#ifdef CONFIG_VIRTFS
         msgproc_injector_do_hds(cat, action, data);
         return true;
+#else
+        LOG_WARNING("VirtFS is not enabled.\n");
+        return false;
+#endif
     } else if (!strcmp(cat, MSG_TYPE_PACKAGE)) {
         do_package(cat, action, data);
         return true;

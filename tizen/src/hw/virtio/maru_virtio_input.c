@@ -87,12 +87,9 @@ static void send_event(void *opaque)
     qemu_mutex_lock(&input->event_mutex);
 
     for (i = 0; i < input->buf_index; ++i) {
-        VirtQueueElement elem;
-        VirtQueueElement *element = &elem;
-// preparing to merge qemu 2.6
-//      element = virtqueue_pop(input->vq, sizeof(VirtQueueElement));
-//      if (element) {
-        if (virtqueue_pop(input->vq, element)) {
+        VirtQueueElement *element =
+            virtqueue_pop(input->vq, sizeof(VirtQueueElement));
+        if (element) {
             len = iov_from_buf(element->in_sg, element->in_num,
                     0, input->events + (input->event_size * i),
                     input->event_size);

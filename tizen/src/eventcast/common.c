@@ -35,6 +35,7 @@
 #define EALREADY WSAEALREADY
 #endif
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/main-loop.h"
 #include "qemu/sockets.h"
@@ -589,7 +590,7 @@ static int start_eventcast_socket(const char *ipaddress, int port)
             LOG_INFO("eventcast socket is connected.\n");
             break;
         } else {
-            int connection_errno = socket_error();
+            int connection_errno = errno;
 
             if (connection_errno == EINPROGRESS) {
                 fd_set writefds;

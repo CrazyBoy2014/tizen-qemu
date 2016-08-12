@@ -1257,7 +1257,7 @@ static int hax_get_fpu(CPUArchState *env)
     memcpy(env->fpregs, fpu.st_mm, sizeof(env->fpregs));
 
     memcpy(env->xmm_regs, fpu.mmx_1, sizeof(fpu.mmx_1));
-    memcpy((XMMReg *)(env->xmm_regs) + 8, fpu.mmx_2, sizeof(fpu.mmx_2));
+    memcpy((ZMMReg *)(env->xmm_regs) + 8, fpu.mmx_2, sizeof(fpu.mmx_2));
     env->mxcsr = fpu.mxcsr;
 
     return 0;
@@ -1278,7 +1278,7 @@ static int hax_set_fpu(CPUArchState *env)
 
     memcpy(fpu.st_mm, env->fpregs, sizeof (env->fpregs));
     memcpy(fpu.mmx_1, env->xmm_regs, sizeof (fpu.mmx_1));
-    memcpy(fpu.mmx_2, (XMMReg *)(env->xmm_regs) + 8, sizeof (fpu.mmx_2));
+    memcpy(fpu.mmx_2, (ZMMReg *)(env->xmm_regs) + 8, sizeof (fpu.mmx_2));
 
     fpu.mxcsr = env->mxcsr;
 

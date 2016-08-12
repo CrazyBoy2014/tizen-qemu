@@ -29,6 +29,7 @@
 
 #include <string.h>
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "fsdev/qemu-fsdev.h"
 

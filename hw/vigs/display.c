@@ -1,6 +1,7 @@
 #include "display.h"
 #include "vigs_qt5.h"
 #include "qom/object_interfaces.h"
+#include "qapi/error.h"
 #if defined(CONFIG_LINUX)
 #include <X11/Xlib.h>
 

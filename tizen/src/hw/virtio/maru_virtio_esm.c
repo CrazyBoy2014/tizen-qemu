@@ -25,10 +25,10 @@
  *
  */
 
-#include "maru_virtio_esm.h"
-
+#include "qemu/osdep.h"
 #include "qemu/iov.h"
 
+#include "maru_virtio_esm.h"
 #include "hw/maru_device_ids.h"
 #include "emul_state.h"
 
@@ -46,7 +46,7 @@ struct progress_info {
     uint16_t percentage;
 };
 
-static VirtQueueElement elem;
+static VirtQueueElement *elem;
 struct progress_info progress;
 
 static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
@@ -59,16 +59,19 @@ static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
         return;
     }
 
-    if (!virtqueue_pop(vq, &elem) || elem.out_num != 1) {
+    // Get a queue buffer.
+    elem = virtqueue_pop(vq, sizeof(VirtQueueElement));
+
+    if (!elem || elem->out_num != 1) {
         LOG_SEVERE("virtqueue is broken or virtio element out number "
                 "is wierd.\n");
     } else {
-        size_t len = iov_to_buf(elem.out_sg, elem.out_num,
+        size_t len = iov_to_buf(elem->out_sg, elem->out_num,
                 0, &progress, sizeof(struct progress_info));
         if (len != 4) {
             LOG_SEVERE("out lenth is wierd.\n");
         }
-
+        progress = *((struct progress_info*)elem->out_sg[0].iov_base);
         LOG_TRACE("Boot up progress is [%u] percent done at %s.\n",
                 progress.percentage,
                 progress.mode == 's' || progress.mode == 'S' ?
@@ -92,7 +95,7 @@ static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
     }
 
     // There is no data to copy into guest.
-    virtqueue_push(vesm->vq, &elem, 0);
+    virtqueue_push(vesm->vq, elem, 0);
     virtio_notify(&vesm->vdev, vesm->vq);
 }
 

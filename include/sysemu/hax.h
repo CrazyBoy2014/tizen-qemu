@@ -20,7 +20,7 @@
 #ifndef _HAX_H
 #define _HAX_H
 
-#include "config-host.h"
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 
 extern bool hax_allowed;

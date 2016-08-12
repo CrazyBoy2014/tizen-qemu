@@ -29,6 +29,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 
 #include <math.h>
@@ -442,6 +443,19 @@ static void _req_set_sensor_mag(int len, const char *data)
     set_sensor_mag(tmp, strlen(tmp));
 }
 
+static void _req_set_sensor_pedo(int len, const char *data)
+{
+    char tmp[TEMP_BUF_SIZE];
+
+    /* get sensor level */
+    len += get_parse_val(data + len, tmp);
+
+    /* value */
+    len += get_parse_val(data + len, tmp);
+
+    set_sensor_pedo(tmp, strlen(tmp));
+}
+
 static void set_battery_data(int len, const char *data)
 {
     char tmp[TEMP_BUF_SIZE];
@@ -514,6 +528,9 @@ void ecs_sensor_set_injector_data(const char *data)
         break;
     case level_hrm:
         _req_set_sensor_hrm(len, data);
+        break;
+    case level_pedo:
+        _req_set_sensor_pedo(len, data);
         break;
     default:
         break;

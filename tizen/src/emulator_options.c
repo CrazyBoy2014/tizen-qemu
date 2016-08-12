@@ -29,10 +29,13 @@
 #include <string.h>
 #include <assert.h>
 #include <locale.h>
+
+#include "qemu/osdep.h"
 #include "qemu/queue.h"
 
 #include "emulator_options.h"
 #include "emul_state.h"
+
 #define LINE_LIMIT 1024
 #define TOKEN_LIMIT 1024
 #define OPTION_LIMIT 256

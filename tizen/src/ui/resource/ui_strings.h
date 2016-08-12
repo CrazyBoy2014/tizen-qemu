@@ -144,6 +144,10 @@
 /* style sheet*/
 #define STYLE_TOOLTIP "QToolTip {"\
                   "color: black; background-color: white; border: 1px solid black; }"
+/* Button text */
+#define BUTTON_PUSH "&Push"
+#define BUTTON_INSTALL "&Install"
+#define BUTTON_CANCEL "&Cancel"
 
 /* ETC */
 #define XML_QT_CTRLKEY_STRING "Ctrl"
@@ -161,7 +165,8 @@
                           "Are you sure you want to continue?"
 #define MSG_CLOSE_POPUP "Do you really want to quit this program?"
 #define MSG_PUSH_POPUP "Are you sure you want to push files or directories\ninto the following directory of the emulator?\n"
-#define MSG_INSTALL_POPUP "Are you sure you want to install the following package file?\n"
+#define MSG_DROPPED_PACKAGE "<strong>A installable file has been dropped.</strong><br><br>"
+#define MSG_INSTALL_SELECT_DESC "To install the file, click Install.<br>To push into the emulator, click Push.<br>To quit, click Cancel.<br>"
 #define MSG_SDB_FAILED_PROCESSING "Failed while processing.\n\nError Message:\n"
 #define MSG_SDB_ROOT_ON "This job needs root priviledge.\n"\
                         "Are you sure you want to continue?"

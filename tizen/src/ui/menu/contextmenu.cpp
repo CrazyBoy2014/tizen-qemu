@@ -45,11 +45,15 @@ void qemu_system_reset_request(void);
 #define MENU_ACTION_REBOOT      1
 void send_shutdown_request(int action);
 
+#define QObject qemu_QObject
 #include "util/net_helper.h"
 #include "util/osutil.h"
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
+#undef QObject
 }
+
+#undef connect
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
@@ -89,7 +93,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     rebootTimer = new QTimer(this);
     rebootTimer->setInterval(HARDWARE_REBOOT_INTERVAL);
     rebootTimer->setSingleShot(true);
-    connect(rebootTimer, SIGNAL(timeout()), this, SLOT(slotDeviceReset()));
+    QObject::connect(rebootTimer, SIGNAL(timeout()), this, SLOT(slotDeviceReset()));
 
     createItems(this, this->parent->getUiInfo()->getMenuList());
 
@@ -230,7 +234,7 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     actionOnTop->setIcon(QIcon(QPixmap(":/icons/alwaysontop.png")));
 #endif
     actionOnTop->setCheckable(true);
-    connect(actionOnTop, SIGNAL(triggered(bool)), this, SLOT(slotOnTop(bool)));
+    QObject::connect(actionOnTop, SIGNAL(triggered(bool)), this, SLOT(slotOnTop(bool)));
 
     /* shortcut */
     if (item->getShortcuts().isEmpty() == false) {
@@ -252,7 +256,7 @@ void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
     actionMove = menu->addAction(
         menuName.isEmpty() ? MENU_MOVE_ITEM_TEXT : menuName);
     actionMove->setIcon(QIcon(QPixmap(":/icons/move.png")));
-    connect(actionMove, SIGNAL(triggered()), this, SLOT(slotMove()));
+    QObject::connect(actionMove, SIGNAL(triggered()), this, SLOT(slotMove()));
 
     /* shortcut */
     if (item->getShortcuts().isEmpty() == false) {
@@ -279,7 +283,7 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
 
         switchGroup = new QActionGroup(this);
         switchMapper = new QSignalMapper(this);
-        connect(switchMapper, SIGNAL(mapped(int)), this, SLOT(slotSwitch(int)));
+        QObject::connect(switchMapper, SIGNAL(mapped(int)), this, SLOT(slotSwitch(int)));
 
         /* shortcuts */
         QAction *switchAction = switchMenu->menuAction();
@@ -309,7 +313,7 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
             action->setActionGroup(switchGroup);
             action->setCheckable(true);
             switchMapper->setMapping(action, i);
-            connect(action, SIGNAL(triggered()), switchMapper, SLOT(map()));
+            QObject::connect(action, SIGNAL(triggered()), switchMapper, SLOT(map()));
         }
 
         action = (QAction *) switchMapper->mapping(
@@ -337,7 +341,7 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
 
         scaleGroup = new QActionGroup(this);
         scaleMapper = new QSignalMapper(this);
-        connect(scaleMapper, SIGNAL(mapped(int)), this, SLOT(slotScale(int)));
+        QObject::connect(scaleMapper, SIGNAL(mapped(int)), this, SLOT(slotScale(int)));
 
         /* shortcuts */
         QAction *scaleAction = scaleMenu->menuAction();
@@ -374,7 +378,7 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
             action->setActionGroup(scaleGroup);
             action->setCheckable(true);
             scaleMapper->setMapping(action, factorIter.key());
-            connect(action, SIGNAL(triggered()), scaleMapper, SLOT(map()));
+            QObject::connect(action, SIGNAL(triggered()), scaleMapper, SLOT(map()));
         }
 
         // TODO: interpolation
@@ -404,7 +408,7 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
 
         controllerGroup = new QActionGroup(this);
         controllerMapper = new QSignalMapper(this);
-        connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
+        QObject::connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
 
         /* shortcuts */
         QAction *conAction = controllerMenu->menuAction();
@@ -433,14 +437,14 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
         action->setActionGroup(controllerGroup);
         action->setCheckable(true);
         action->setChecked(true);
-        connect(action, SIGNAL(triggered()), this, SLOT(slotCloseCon()));
+        QObject::connect(action, SIGNAL(triggered()), this, SLOT(slotCloseCon()));
 
         for (int i = 0; i < conFormList.count(); i++) {
             action = controllerMenu->addAction(conFormList.at(i)->getName());
             action->setActionGroup(controllerGroup);
             action->setCheckable(true);
             controllerMapper->setMapping(action, i);
-            connect(action, SIGNAL(triggered()), controllerMapper, SLOT(map()));
+            QObject::connect(action, SIGNAL(triggered()), controllerMapper, SLOT(map()));
         }
     } else {
         qWarning("cannot create a controllerItem");
@@ -463,7 +467,7 @@ void ContextMenu::createHostKeyboardItem(QMenu *menu, MenuItem *item)
     QAction *hostKbdAction = keyboardMenu->addAction(MENU_ON_ITEM_TEXT);
     hostKbdAction->setActionGroup(keyboardGroup);
     hostKbdAction->setCheckable(true);
-    connect(hostKbdAction, SIGNAL(toggled(bool)), this, SLOT(slotHostKeyboard(bool)));
+    QObject::connect(hostKbdAction, SIGNAL(toggled(bool)), this, SLOT(slotHostKeyboard(bool)));
 
     /* shortcuts */
     // TODO:
@@ -600,7 +604,7 @@ QAction *ContextMenu::addGeneralAction(QMenu *menu,
 {
     QAction *action = menu->addAction(text);
     action->setIcon(icon);
-    connect(action, SIGNAL(triggered()), this, slot);
+    QObject::connect(action, SIGNAL(triggered()), this, slot);
 
     attachShortcut(action, shortcut, slot);
 
@@ -611,8 +615,8 @@ void ContextMenu::attachShortcut(
     QAction *action, QShortcut *shortcut, const char *slot)
 {
     if (action != NULL && shortcut != NULL) {
-        connect(shortcut, SIGNAL(activated()), this, slot);
-        connect(shortcut, SIGNAL(activatedAmbiguously()),
+        QObject::connect(shortcut, SIGNAL(activated()), this, slot);
+        QObject::connect(shortcut, SIGNAL(activatedAmbiguously()),
             this, SLOT(slotAmbiguousShortcut()));
 
         action->setShortcut(shortcut->key());
@@ -953,19 +957,54 @@ void ContextMenu::launchControlPanel(QString& command,
         arguments << httpProxyAddr << httpProxyPort;
     }
 
-    QString loggingCommand = QString("staring ecp: \"" + command + "\"");
+    QString loggingCommand = QString("launching ecp: \"" + command + "\"");
+
+    QStringList wrapArguments;
     for (int i = 0; i < arguments.size(); ++i) {
-        loggingCommand += " \"" + arguments.at(i) + "\"";
+        QString wrapArgument = QString("\"" + arguments.at(i) + "\"");
+         wrapArguments << wrapArgument;
+         loggingCommand += " " + wrapArgument;
     }
+
     qInfo() << qPrintable(loggingCommand);
 
     QString workingDir = QFileInfo(command).canonicalPath();
+#ifndef CONFIG_WIN32
     try {
         QProcess::startDetached(command, arguments, workingDir);
     } catch (QString &error) {
         showMsgBox(QMessageBox::Warning, MSG_INVALID_ECP_OPEN + error);
         return;
     }
+#else
+    QString winArguments = QString("\"" + command +"\"");
+    for (int i = 0; i < arguments.size(); ++i) {
+        winArguments += " \"" + arguments.at(i) + "\"";
+    }
+
+    PROCESS_INFORMATION pinfo;
+
+    STARTUPINFOW startupInfo = { sizeof(STARTUPINFO), 0, 0, 0,
+        (ulong)CW_USEDEFAULT, (ulong)CW_USEDEFAULT,
+        (ulong)CW_USEDEFAULT, (ulong)CW_USEDEFAULT,
+        0, 0, 0, STARTF_USESHOWWINDOW, SW_HIDE, 0, 0, 0, 0, 0
+    };
+    bool success = CreateProcessW(0, (LPWSTR)winArguments.utf16(),
+            0, 0, FALSE, CREATE_UNICODE_ENVIRONMENT | CREATE_NEW_CONSOLE, 0,
+            workingDir.isEmpty() ? 0 : (LPCWSTR)workingDir.utf16(),
+            &startupInfo, &pinfo);
+
+
+    if (!success) {
+        QString error = QString::number(GetLastError());
+        qWarning() << qPrintable(QString("error occured during launching \
+                    ECP: ") + error);
+        showMsgBox(QMessageBox::Warning, MSG_INVALID_ECP_OPEN + error);
+    }
+
+    CloseHandle(pinfo.hThread);
+    CloseHandle(pinfo.hProcess);
+#endif
 }
 
 void ContextMenu::slotControlPanel()
@@ -983,7 +1022,7 @@ void ContextMenu::slotControlPanel()
 #else
     QString newCommand = QDir(QCoreApplication::applicationDirPath() +
             QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
-            SDK_ECP_FILE + ".exe").absolutePath();
+            SDK_ECP_FILE + ".cmd").absolutePath();
 #endif
     if (QFileInfo(newCommand).exists()) {
         command = newCommand;
@@ -1146,7 +1185,7 @@ void ContextMenu::slotClose()
 
     longPressTimer->setInterval(CLOSE_POWER_KEY_INTERVAL);
     longPressTimer->setSingleShot(true);
-    connect(longPressTimer, SIGNAL(timeout()), this, SLOT(slotPwkeyRelease()));
+    QObject::connect(longPressTimer, SIGNAL(timeout()), this, SLOT(slotPwkeyRelease()));
     longPressTimer->start();
 }
 

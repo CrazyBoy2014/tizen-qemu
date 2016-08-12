@@ -29,6 +29,7 @@
 
 #include <pthread.h>
 
+#include "qemu/osdep.h"
 #include "hw/pci/pci.h"
 
 #include "hw/maru_device_ids.h"
@@ -203,8 +204,7 @@ static void virtio_jack_vq(VirtIODevice *vdev, VirtQueue *vq)
 {
     VirtIOJACK *vjack = (VirtIOJACK *)vdev;
     struct msg_info msg;
-    VirtQueueElement elem;
-    int index = 0;
+    VirtQueueElement *elem;
 
     if (vjack->vq == NULL) {
         ERR("virt queue is not ready.\n");
@@ -221,13 +221,11 @@ static void virtio_jack_vq(VirtIODevice *vdev, VirtQueue *vq)
         return;
     }
 
-    while ((index = virtqueue_pop(vq, &elem))) {
+    while ((elem = virtqueue_pop(vq, sizeof(VirtQueueElement)))) {
         memset(&msg, 0x00, sizeof(msg));
-        memcpy(&msg, elem.out_sg[0].iov_base, elem.out_sg[0].iov_len);
+        memcpy(&msg, elem->out_sg[0].iov_base, elem->out_sg[0].iov_len);
 
-        TRACE("handling msg from driver: %s, len: %d, type: %d, req: %d, index: %d\n", msg.buf, strlen(msg.buf), msg.type, msg.req, index);
-
-        handle_msg(&msg, &elem);
+        handle_msg(&msg, elem);
     }
 }
 

@@ -28,13 +28,13 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/option.h"
 #include "qemu/config-file.h"
 
 #include "qmp-commands.h"
 #include "net/slirp.h"
-#include "fsdev/qemu-fsdev.h"
 #include "monitor/qdev.h"
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"
@@ -46,6 +46,11 @@
 #include "ecs.h"
 #include "debug_ch.h"
 #include "ecs_sdcard.h"
+
+#if defined(CONFIG_LIBAV)
+#include "ecs_tuner.h"
+#endif
+
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
@@ -151,6 +156,8 @@ static void msgproc_device_req_sensor(ECS_Client *ccli, ECS__DeviceReq *msg, cha
             get_sensor_uv();
         } else if (action == MSG_ACT_HRM) {
             get_sensor_hrm();
+        } else if (action == MSG_ACT_PEDO) {
+            get_sensor_pedo();
         }
     } else {
         if (data != NULL) {
@@ -304,6 +311,90 @@ static void msgproc_device_req_nfc(ECS_Client *ccli, ECS__DeviceReq *msg)
     g_free(data);
 }
 
+#if defined(CONFIG_LIBAV)
+static void send_tuner_info(struct tune_info *info)
+{
+    char data[TUNER_DATA_SIZE] = {0, };
+    char cmd[10] = "TUNER_DTV";
+
+    if (strlen(info->map_table_path) < MAX_PATH_LEN) {
+        sprintf(data, "%d:%d:%d:%d:%d:%d:%s", info->is_streaming, info->frequency, info->modulation,
+                info->system, info->country, info->playmode, info->map_table_path);
+    }
+
+    make_send_device_ntf(cmd, MSG_GROUP_STATUS, STATUS_TUNER, data);
+}
+
+static bool msgproc_device_req_tuner(ECS_Client* ccli, ECS__DeviceReq* msg, char * cmd)
+{
+    char* data = NULL;
+    struct tune_info info;
+    type_group group = (type_group) (msg->group & 0xff);
+    type_action action = (type_action) (msg->action & 0xff);
+
+    if (msg->has_data && msg->data.len > 0)
+    {
+        data = (char*) g_malloc0(msg->data.len + 1);
+        memcpy(data, msg->data.data, msg->data.len);
+    }
+
+    LOG_INFO("tuner group: %d, action : %d\n", group, action);
+
+    if (action == TUNER_GET_INFO) {
+        if (marutuner_get_tuned_info(&info) < 0) {
+            LOG_TRACE("tuner : Not tuned yet\n");
+            info.is_streaming = false;
+            info.frequency = 0;
+            info.modulation = 13;
+            info.playmode = 1;
+        } else {
+            LOG_TRACE(" tuner : current tune - freq:%ld  mod:%d  is_stream:%s playmode:%d\n",
+                    (long int)info.frequency, info.modulation, info.is_streaming?"on":"off",
+                    info.playmode);
+        }
+        LOG_TRACE("ts_path:%s\n",info.map_table_path);
+        send_tuner_info(&info);
+    } else if (action == TUNER_STILL_INFO) {
+        char token[] = ":";
+        char *section = strtok(data, token);
+        int still_on = atoi(section);
+
+        LOG_TRACE("tuner : Still image : %d \n", still_on);
+        marutuner_switch_playmode(0, still_on);
+    } else if (action == TUNER_CHANGE_CONF) {
+        //call change file function
+        char *path = data;
+        marutuner_set_table_file(path);
+        LOG_TRACE("tuner : change configuration file : %s \n", data);
+    } else {
+        char token[] = ":";
+        char *section = strtok(data, token);
+        info.is_streaming = atoi(section);
+
+        section = strtok(NULL, token);
+        info.frequency = (uint32_t)atoi(section);
+
+        section = strtok(NULL, token);
+        info.modulation = (fe_modulation_t)atoi(section);
+        LOG_TRACE("tuner : antenna=%d, freq=%d, mod=%d",
+                info.is_streaming, info.frequency, info.modulation);
+
+        if (action == TUNER_CHANGE_INFO) {
+            //FIXME use proper devnum value after implementing dual tuner configure is done
+            marutuner_toggle_stream(0, &info, info.is_streaming);
+        } else if (action == TUNER_CHANGE_FILE) {
+            //FIXME use proper devnum value after implementing dual tuner configure is done
+            marutuner_switch_ts(0, &info);
+        }
+    }
+
+    if (data) {
+        g_free(data);
+    }
+    return true;
+}
+#endif
+
 #ifndef CONFIG_EXTENSION_PATH
 bool msgproc_device_req_ext(ECS_Client *ccli, ECS__DeviceReq *msg)
 {
@@ -335,16 +426,27 @@ bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg)
         /* check to emulator target image path */
         send_target_image_information(ccli);
     } else if (!strcmp(cmd, "hds")) {
+#ifdef CONFIG_VIRTFS
         msgproc_device_req_hds(ccli, msg, cmd);
+#endif
     } else if (!strcmp(cmd, "input")) {
         msgproc_device_req_input(ccli, msg, cmd);
     } else if (!strcmp(cmd, "vmname")) {
         const char *vmname = get_vm_name();
         msgproc_device_ans(ccli, cmd, true, vmname);
+    } else if (!strcmp(cmd, "vminfo")) {
+        gchar vminfo[128];
+        g_snprintf(vminfo, sizeof(vminfo) - 1, "%s %s %s",
+                get_vm_name(), get_profile_name(), get_platform_version());
+        msgproc_device_ans(ccli, cmd, true, vminfo);
     } else if (!strcmp(cmd, "nfc")) {
         msgproc_device_req_nfc(ccli, msg);
     } else if (!strcmp(cmd, "sdcard")) {
         handle_sdcard((char *)msg->data.data, msg->data.len);
+    #if defined(CONFIG_LIBAV)
+    } else if (!strcmp(cmd, CMD_TUNER)) {
+        msgproc_device_req_tuner(ccli, msg, cmd);
+    #endif
     } else if (msgproc_device_req_ext(ccli, msg)) {
         LOG_INFO("Extension request. cmd [%s]\n", cmd);
     } else {
