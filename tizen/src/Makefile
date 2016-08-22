@@ -68,12 +68,6 @@ ifdef CONFIG_DARWIN
 endif
 endif
 
-# Enable HW Virtualization on Linux
-ifdef CONFIG_LINUX
-	cp -pP ../supplements/SDK/tizen-kvm $(EMUL_DIR)/etc
-	cp -pP ../supplements/SDK/45-tizen-kvm.rules $(EMUL_DIR)/etc
-endif
-
 # Enable vhost-net on Linux
 ifdef CONFIG_LINUX
 	cp -pP ../supplements/SDK/tizen-vhost-net $(EMUL_DIR)/etc
