@@ -1,3 +1,6 @@
+* 2.1.43
+- tizen-kvm is moved to emulator-supplements package
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2016-08-22
 * 2.1.42
 - change emulator icon
 == jihye kim <jihye424.kim@samsung.com> 2016-08-19
