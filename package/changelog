@@ -1,3 +1,6 @@
+* 2.6.2
+- tizen-kvm is moved to emulator-supplements package
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2016-03-22
 * 2.6.1
 - change emulator icon
 - modify sdb connection
