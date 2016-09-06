@@ -1,14 +1,11 @@
 /*
- * Emulator
+ * osutil
  *
- * Copyright (C) 2012, 2013 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2012 - 2016 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -34,7 +31,7 @@
   @brief    Collection of utilities for win32
  */
 
-#include <png.h>
+#include "png.h"
 #include "emulator_common.h"
 #include "osutil.h"
 #include "emulator.h"
@@ -51,94 +48,73 @@
 
 MULTI_DEBUG_CHANNEL (emulator, osutil);
 
-static HANDLE g_hMapFile;
-static char *g_pBuf;
+static HANDLE lock_file = INVALID_HANDLE_VALUE;
+static char *lock_filename = NULL;
 
 static char g_sdcard[256] = {0,};
 static sdcard_info info;
 static const char *pactempfile = ".autoproxy";
 
-void check_vm_lock_os(void)
+static void remove_vm_lock_os(void)
 {
-    uint32_t port;
-    char *base_port = NULL;
-    char *pBuf;
-    HANDLE hMapFile;
+    g_free(lock_filename);
+    lock_filename = NULL;
 
-    for (port = 26100; port < 26200; port += 10) {
-        base_port = g_strdup_printf("%d", port);
-        hMapFile = OpenFileMapping(FILE_MAP_READ, TRUE, base_port);
-        if (hMapFile == NULL) {
-            INFO("port %s is not used.\n", base_port);
-            continue;
-        } else {
-            pBuf = (char *)MapViewOfFile(hMapFile, FILE_MAP_READ, 0, 0, 50);
-            if (pBuf == NULL) {
-                ERR("Could not map view of file (%d).\n", GetLastError());
-                CloseHandle(hMapFile);
-            }
-
-            if (strcmp(pBuf, get_drive_image_file()) == 0) {
-                maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-                    "Can not execute this VM.\n"
-                    "The same name is running now.");
-                UnmapViewOfFile(pBuf);
-                CloseHandle(hMapFile);
-                free(base_port);
-                exit(0);
-            } else {
-                UnmapViewOfFile(pBuf);
-            }
-        }
-
-        CloseHandle(hMapFile);
-        free(base_port);
+    if (lock_file == INVALID_HANDLE_VALUE) {
+        return;
     }
+
+    CloseHandle(lock_file);
+    lock_file = INVALID_HANDLE_VALUE;
 }
 
+static void notify_remove_lock(Notifier *notifier, void *data)
+{
+    remove_vm_lock_os();
+}
+
+static Notifier remove_lock = { .notify = notify_remove_lock };
+
+/*
+On Windows, emulator will stop before checking lock because platform
+image file and kernel log file are aleady opened with exclusive write
+lock by pre-executed emulator. But it is still useful for
+emulator-manager.
+*/
 void make_vm_lock_os(void)
 {
-    char *port_in_use;
-    char *shared_memory;
-    int base_port;
+    g_assert(lock_file == INVALID_HANDLE_VALUE);
+    g_assert(lock_filename == NULL);
 
-    base_port = get_emul_vm_base_port();
-    shared_memory = g_strdup_printf("%s", get_drive_image_file());
-    port_in_use =  g_strdup_printf("%d", base_port);
-    g_hMapFile = CreateFileMapping(
-                 INVALID_HANDLE_VALUE, /* use paging file */
-                 NULL,                 /* default security */
-                 PAGE_READWRITE,       /* read/write access */
-                 0,                /* maximum object size (high-order DWORD) */
-                 50,               /* maximum object size (low-order DWORD) */
-                 port_in_use);         /* name of mapping object */
-    if (g_hMapFile == NULL) {
-        ERR("Could not create file mapping object (%d).\n", GetLastError());
-        return;
+    lock_filename = g_strdup_printf("%s.lock", get_drive_image_file());
+
+    if (g_mkdir_with_parents(g_path_get_dirname(lock_filename), 0777)) {
+        ERR("Can not create directory for lock file: %ld\n",
+                    GetLastError());
+    }
+    lock_file = CreateFile(lock_filename,
+                           GENERIC_READ | GENERIC_WRITE,
+                           0,       // No share
+                           NULL,
+                           CREATE_ALWAYS,
+                           FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE,
+                           NULL);
+    if (lock_file == INVALID_HANDLE_VALUE) {
+        DWORD error = GetLastError();
+        // On Windows, the file opened by CreateFile has exclusive lock
+        // naturally unless FILE_SHARE_* attribute is set.
+        if (error == ERROR_SHARING_VIOLATION) {
+            maru_register_exit_msg(MARU_EXIT_UNKNOWN,
+                    "Can not execute this VM.\n"
+                    "The same VM may be running now.");
+            exit(1);
+        }
+
+        ERR("Failed to create lock file: %0xlx\n", error);
     }
 
-    g_pBuf = MapViewOfFile(g_hMapFile, FILE_MAP_ALL_ACCESS, 0, 0, 50);
-    if (g_pBuf == NULL) {
-        ERR("Could not map view of file (%d).\n", GetLastError());
-        CloseHandle(g_hMapFile);
-        return;
-    }
-
-    CopyMemory((PVOID)g_pBuf, shared_memory, strlen(shared_memory));
-    free(port_in_use);
-    free(shared_memory);
+    emulator_add_exit_notifier(&remove_lock);
 }
-
-void remove_vm_lock_os(void)
-{
-    if (g_pBuf != NULL) {
-        UnmapViewOfFile(g_pBuf);
-    }
-    if (g_hMapFile != NULL) {
-        CloseHandle(g_hMapFile);
-    }
-}
-
 
 void set_bin_path_os(char const *const exec_argv)
 {

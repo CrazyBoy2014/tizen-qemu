@@ -1,14 +1,11 @@
 /*
- * Emulator
+ * ostuil
  *
- * Copyright (C) 2012, 2013 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2012 - 2016 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -34,9 +31,7 @@
   @brief    Collection of utilities for darwin
  */
 
-#include "emulator_common.h"
 #include "osutil.h"
-#include "emulator.h"
 #include "emul_state.h"
 #include "debug_ch.h"
 #include "maru_err_table.h"
@@ -46,15 +41,15 @@
 #error
 #endif
 
-#include <string.h>
-#include <unistd.h>
-#include <sys/shm.h>
 #include <sys/sysctl.h>
 #include <SystemConfiguration/SystemConfiguration.h>
 
 MULTI_DEBUG_CHANNEL(qemu, osutil);
 
-static int g_shmid;
+void make_vm_lock_os(void) {
+    make_vm_lock_posix();
+}
+
 static CFDictionaryRef proxySettings;
 
 static char *cfstring_to_cstring(CFStringRef str) {
@@ -77,47 +72,6 @@ static int cfnumber_to_int(CFNumberRef num) {
     int value;
     CFNumberGetValue(num, kCFNumberIntType, &value);
     return value;
-}
-
-void check_vm_lock_os(void)
-{
-    /* TODO: */
-}
-
-void make_vm_lock_os(void)
-{
-    char *shared_memory;
-    int base_port;
-    base_port = get_emul_vm_base_port();
-    g_shmid = shmget((key_t)base_port, getpagesize(), 0666|IPC_CREAT);
-    if (g_shmid == -1) {
-        ERR("shmget failed\n");
-        perror("osutil-darwin: ");
-        return;
-    }
-
-    shared_memory = shmat(g_shmid, (char *)0x00, 0);
-    if (shared_memory == (void *)-1) {
-        ERR("shmat failed\n");
-        perror("osutil-darwin: ");
-        return;
-    }
-    g_sprintf(shared_memory, "%s", get_drive_image_file());
-    INFO("shared memory key: %d, value: %s\n", base_port, (char *)shared_memory);
-
-    if (shmdt(shared_memory) == -1) {
-        ERR("shmdt failed\n");
-        perror("osutil-darwin: ");
-    }
-
-}
-
-void remove_vm_lock_os(void)
-{
-    if (shmctl(g_shmid, IPC_RMID, 0) == -1) {
-        ERR("shmctl failed\n");
-        perror("osutil-linux: ");
-    }
 }
 
 void set_bin_path_os(char const *const exec_argv)

@@ -1,14 +1,11 @@
 /*
- * Emulator
+ * osutil
  *
- * Copyright (C) 2012, 2013 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2012-2016 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -43,6 +40,19 @@
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 
 #ifndef CONFIG_WIN32
+
+#include "emulator.h"
+#include "emul_state.h"
+#include "maru_err_table.h"
+
+static int lock_file = -1;
+static struct flock _lock = {
+    .l_type = F_WRLCK,
+    .l_start = 0,
+    .l_whence = SEEK_SET,
+    .l_len = 0,
+};
+
 static sdcard_info info;
 #endif
 const char *pac_tempfile = ".autoproxy";
@@ -122,6 +132,95 @@ static int fd_unlock(int fd)
     lock.l_len = 0;
 
     return fcntl(fd, F_SETLK, &lock);
+}
+
+/*
+ * Check the file lock.
+ * Emulator locks the whole file exclusively. If one of the current lock's
+ * l_type, l_start, l_whence, and l_len is different from my own, other
+ * but emulator locks the file and then we will try to lock the file.
+ */
+static bool fd_checklock(int fd)
+{
+    struct flock lock = _lock;
+
+    if (fcntl(fd, F_GETLK, &lock) < 0) {
+        INFO("Failed to get lock information: %s\n", strerror(errno));
+    } else if (lock.l_type == _lock.l_type &&
+               lock.l_start == _lock.l_start &&
+               lock.l_whence == _lock.l_whence &&
+               lock.l_len == _lock.l_len) {
+        return true;
+    } else {
+        INFO("Lock: type=%d(%d), start=%d, whence=%d, len=%d, pid=%d\n",
+              lock.l_type, _lock.l_type, (int)lock.l_start, lock.l_whence,
+              (int)lock.l_len, lock.l_pid);
+    }
+    return false;
+}
+
+
+static void remove_vm_lock_posix(void)
+{
+    if (lock_file == -1) {
+        return;
+    }
+
+    if (fd_unlock(lock_file)) {
+        INFO("Failed to remove lock from lock file");
+    }
+    close(lock_file);
+
+    lock_file = -1;
+}
+
+static void notify_remove_lock(Notifier *notifier, void *data)
+{
+    remove_vm_lock_posix();
+}
+
+static Notifier remove_lock = { .notify = notify_remove_lock };
+
+void make_vm_lock_posix(void)
+{
+    const char *image_file = get_drive_image_file();
+    int error = 0;
+
+    g_assert(lock_file == -1);
+    g_assert(image_file != NULL);
+
+retry:
+    lock_file = open(image_file, O_RDWR);
+    if (lock_file == -1) {
+        error = errno;
+        ERR("Failed to open image file for lock: %s\n",
+            strerror(error));
+        return;
+    }
+
+    if (fd_lock(lock_file) == -1) {
+        error = errno;
+        if (error == EAGAIN || error == EACCES) {
+            /* Check whether other except emulator locks the file */
+            if (fd_checklock(lock_file) == false) {
+                close(lock_file);
+                INFO("Try to lock again after sleep\n");
+                g_usleep(10000);        /* 10 msec */
+                goto retry;
+            }
+            maru_register_exit_msg(MARU_EXIT_UNKNOWN,
+                        "Can not execute this VM.\n"
+                        "The same name is running now.");
+            exit(1);
+        }
+
+        ERR("Failed to lock image file: %s\n", strerror(error));
+        close(lock_file);
+        lock_file = -1;
+        return;
+    }
+
+    emulator_add_exit_notifier(&remove_lock);
 }
 
 inline bool make_sdcard_lock_posix(char *sdcard)
