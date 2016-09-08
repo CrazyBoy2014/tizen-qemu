@@ -1,14 +1,11 @@
 /*
- * Emulator
+ * osutil
  *
- * Copyright (C) 2012 - 2014 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2012 - 2016 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -34,21 +31,15 @@
   @brief    Collection of utilities for linux
  */
 
-#include <png.h>
+#include "png.h"
 #include "osutil.h"
-#include "emulator.h"
 #include "emul_state.h"
 #include "debug_ch.h"
-#include "maru_err_table.h"
 #include "sdb.h"
 
 #ifndef CONFIG_LINUX
 #error
 #endif
-#include <string.h>
-#include <unistd.h>
-#include <sys/shm.h>
-#include <sys/ipc.h>
 #include <linux/version.h>
 #include <sys/utsname.h>
 #include <sys/sysinfo.h>
@@ -58,8 +49,6 @@
 
 MULTI_DEBUG_CHANNEL(emulator, osutil);
 
-static int g_shmid;
-static char *g_shared_memory;
 static int gproxytool = GSETTINGS;
 
 /* Getting proxy commands */
@@ -76,82 +65,9 @@ static const char* gproxycmds[][2] = {
     { "gconftool-2 -g /system/proxy/socks_port", "gsettings get org.gnome.system.proxy.socks port" },
 };
 
-void check_vm_lock_os(void)
-{
-    int shm_id;
-    void *shm_addr;
-    uint32_t port;
-    int val;
-    struct shmid_ds shm_info;
-
-    for (port = 26100; port < 26200; port += 10) {
-        shm_id = shmget((key_t)port, 0, 0);
-        if (shm_id != -1) {
-            shm_addr = shmat(shm_id, (void *)0, 0);
-            if ((void *)-1 == shm_addr) {
-                ERR("error occured at shmat()\n");
-                break;
-            }
-
-            val = shmctl(shm_id, IPC_STAT, &shm_info);
-            if (val != -1) {
-                INFO("count of process that use shared memory : %d\n",
-                    shm_info.shm_nattch);
-                if ((shm_info.shm_nattch > 0) &&
-                    g_strcmp0(get_drive_image_file(), (char *)shm_addr) == 0) {
-                    if (check_port_bind_listen(port + 1) > 0) {
-                        shmdt(shm_addr);
-                        continue;
-                    }
-                    shmdt(shm_addr);
-                    maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-                                        "Can not execute this VM.\n"
-                                        "The same name is running now.");
-                    exit(0);
-                } else {
-                    shmdt(shm_addr);
-                }
-            }
-        }
-    }
-}
-
 void make_vm_lock_os(void)
 {
-    int base_port;
-
-    base_port = get_emul_vm_base_port();
-
-    g_shmid = shmget((key_t)base_port, getpagesize(), 0666|IPC_CREAT);
-    if (g_shmid == -1) {
-        ERR("shmget failed\n");
-        perror("osutil-linux: ");
-        return;
-    }
-
-    g_shared_memory = shmat(g_shmid, (char *)0x00, 0);
-    if (g_shared_memory == (void *)-1) {
-        ERR("shmat failed\n");
-        perror("osutil-linux: ");
-        return;
-    }
-
-    g_sprintf(g_shared_memory, "%s", get_drive_image_file());
-    INFO("shared memory key: %d value: %s\n",
-        base_port, (char *)g_shared_memory);
-
-    if (shmdt(g_shared_memory) == -1) {
-        ERR("shmdt failed\n");
-        perror("osutil-linux: ");
-    }
-}
-
-void remove_vm_lock_os(void)
-{
-    if (shmctl(g_shmid, IPC_RMID, 0) == -1) {
-        ERR("shmctl failed\n");
-        perror("osutil-linux: ");
-    }
+    make_vm_lock_posix();
 }
 
 void set_bin_path_os(char const *const exec_argv)
