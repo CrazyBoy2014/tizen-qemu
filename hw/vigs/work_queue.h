@@ -6,6 +6,7 @@
 #include "qemu/queue.h"
 #include "qemu/thread.h"
 #include "qapi/error.h"
+#include "hw/qdev-core.h"
 
 struct work_queue_item;
 

@@ -32,6 +32,7 @@
 
 #include "qemu/osdep.h"
 #include "qemu-common.h"
+#include "cpu.h"
 
 typedef uint32_t yagl_pid;
 typedef uint32_t yagl_tid;
