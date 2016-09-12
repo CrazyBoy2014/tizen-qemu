@@ -38,14 +38,14 @@ bool vigs_qt5_onscreen_enabled(void);
 
 void *vigs_qt5_display(void);
 
-void *vigs_qt5_gl_context_create(bool is_gl2);
+void *vigs_qt5_gl_context_get(void);
 
 void vigs_qt5_register_capture_request_listener(void *listener,
                                                 void (*handler)(void *));
 void vigs_qt5_unregister_capture_request_listener(void *listener);
 void vigs_qt5_process_captured(bool captured, void *pixels,
                                int width, int height);
-
+void vigs_qt5_dpy_render_texture(uint32_t tex_id);
 #ifdef __cplusplus
 };
 #endif
