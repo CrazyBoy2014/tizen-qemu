@@ -1,14 +1,11 @@
 /*
- * Emulator
+ * osutil
  *
- * Copyright (C) 2011, 2012 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (C) 2012-2016 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * SeokYeon Hwang <syeon.hwang@samsung.com>
  * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -33,6 +30,12 @@
 #define __OSUTIL_H__
 
 #include "qemu-common.h"
+
+#ifdef CONFIG_WIN32
+#include "sysemu/os-win32.h"
+#else
+#include "sysemu/os-posix.h"
+#endif
 
 #define HTTP_PROTOCOL "http="
 #define HTTP_PREFIX "http://"
@@ -64,9 +67,7 @@
 
 extern const char *pac_tempfile;
 
-void check_vm_lock_os(void);
 void make_vm_lock_os(void);
-void remove_vm_lock_os(void);
 bool make_sdcard_lock_os(char *sdcard);
 int remove_sdcard_lock_os(char *sdcard);
 
@@ -83,6 +84,8 @@ typedef struct sdcard_info
 
 
 #ifndef CONFIG_WIN32
+void make_vm_lock_posix(void);
+
 bool make_sdcard_lock_posix(char *sdcard);
 int remove_sdcard_lock_posix(char *sdcard);
 #endif
