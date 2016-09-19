@@ -1,3 +1,6 @@
+* 2.1.44
+- change locking mechanism
+== jihye kim <jihye424.kim@samsung.com> 2016-09-19
 * 2.1.43
 - tizen-kvm is moved to emulator-supplements package
 == SeokYeon Hwang <syeon.hwang@samsung.com> 2016-08-22
