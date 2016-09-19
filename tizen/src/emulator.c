@@ -109,25 +109,8 @@ static void set_bin_path(char const *const exec_argv)
     set_bin_path_os(exec_argv);
 }
 
-static void check_vm_lock(void)
-{
-    check_vm_lock_os();
-}
-
-static void make_vm_lock(void)
-{
-    make_vm_lock_os();
-}
-
-static void remove_vm_lock(void)
-{
-    remove_vm_lock_os();
-}
-
 static void emulator_notify_exit(Notifier *notifier, void *data)
 {
-    remove_vm_lock();
-
     int i;
     for (i = 0; i < _qemu_argc; ++i) {
         g_free(_qemu_argv[i]);
@@ -304,8 +287,7 @@ const char *prepare_maru(const gchar * const kernel_cmdline)
 
 void prepare_maru_after_device_init(void)
 {
-    check_vm_lock();
-    make_vm_lock();
+    make_vm_lock_os();
     maru_device_hotplug_init();
     qemu_add_opts(&qemu_ecs_opts);
     start_ecs();
