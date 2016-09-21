@@ -431,9 +431,6 @@ bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg)
 #endif
     } else if (!strcmp(cmd, "input")) {
         msgproc_device_req_input(ccli, msg, cmd);
-    } else if (!strcmp(cmd, "vmname")) {
-        const char *vmname = get_vm_name();
-        msgproc_device_ans(ccli, cmd, true, vmname);
     } else if (!strcmp(cmd, "vminfo")) {
         gchar vminfo[128];
         g_snprintf(vminfo, sizeof(vminfo) - 1, "%s %s %s",

@@ -36,12 +36,12 @@ FloatingController::FloatingController(ControllerForm *conForm,
     this->conForm = conForm;
     this->menu = menu;
 
-    setStyleSheet("border-style: none");
+    setStyleSheet("background: transparent; border-style: none");
     setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
     setWindowTitle(conForm->getName());
 
     QGraphicsScene *conScene = new QGraphicsScene(this);
-    conScene->setBackgroundBrush(Qt::black);
+    conScene->setBackgroundBrush(Qt::transparent);
 
     conView = new FloatingConView(this, conForm, conScene);
     conView->resize(conForm->skinImg[LayoutForm::normal].size());

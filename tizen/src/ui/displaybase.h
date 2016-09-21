@@ -50,7 +50,7 @@ public:
     SdbHelper *sdbHelper;
     void switchForm(DisplayType *displayForm);
     void scaleForm(qreal scaleFactor);
-    void update();
+    void invalidateDisplay();
     void updateGeometry();
     QWidget *getWidget();
     const QRect &getGeometry();
@@ -74,8 +74,8 @@ protected:
     DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor, QWidget *w);
     virtual ~DisplayBase();
 
-    void handlePaint(QPaintEvent *event);
-    void handleResize(QResizeEvent *event);
+    void handlePaint();
+    void handleResize();
 
     void handleMousePress(QMouseEvent *event);
     void handleMouseRelease(QMouseEvent *event);

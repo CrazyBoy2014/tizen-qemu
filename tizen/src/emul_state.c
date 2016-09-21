@@ -311,38 +311,38 @@ const char *get_kernel_file(void)
     return qemu_opt_get(qemu_get_machine_opts(), "kernel");
 }
 
-// http proxy
-static const char *http_proxy_addr = NULL;
+// https proxy
+static const char *https_proxy_addr = NULL;
 
-const char *get_http_proxy_addr(void)
+const char *get_https_proxy_addr(void)
 {
-    if (http_proxy_addr) {
-        return http_proxy_addr;
+    if (https_proxy_addr) {
+        return https_proxy_addr;
     }
 
     const char *kernel_cmdline =
         qemu_opt_get(qemu_get_machine_opts(), "append");
 
     // kernel cmdline always contains proxy information
-    char *buf = g_strstr_len(kernel_cmdline, -1, "http_proxy=");
+    char *buf = g_strstr_len(kernel_cmdline, -1, "https_proxy=");
     if (buf) {
         char **token = g_strsplit_set(buf, "= ", 3);
         if (token[0] && token[1] && g_strcmp0(token[1], "")) {
-            http_proxy_addr = g_strdup(token[1]);
+            https_proxy_addr = g_strdup(token[1]);
             g_strfreev(token);
 
-            LOG_INFO("HTTP proxy address: %s\n", http_proxy_addr);
+            LOG_INFO("HTTPS proxy address: %s\n", https_proxy_addr);
 
-            return http_proxy_addr;
+            return https_proxy_addr;
         }
         g_strfreev(token);
     }
 
-    http_proxy_addr = g_strdup("");
+    https_proxy_addr = g_strdup("");
 
-    LOG_INFO("HTTP proxy address is not set.\n");
+    LOG_INFO("HTTPS proxy address is not set.\n");
 
-    return http_proxy_addr;
+    return https_proxy_addr;
 }
 
 // vm_name
@@ -742,8 +742,8 @@ static void emul_state_notify_exit(Notifier *notifier, void *data)
     g_free((void *)swap_image_file);
     swap_image_file = NULL;
 
-    g_free((void *)http_proxy_addr);
-    http_proxy_addr = NULL;
+    g_free((void *)https_proxy_addr);
+    https_proxy_addr = NULL;
 
     g_free((void *)vm_name);
     vm_name = NULL;

@@ -177,6 +177,11 @@ int get_display_pixel_density(void)
     return pixel_density_dpi;
 }
 
+void maru_qt5_set_force_legacy(bool isLegacy)
+{
+    qt5_set_force_legacy(isLegacy);
+}
+
 void maru_qt5_display_init(DisplayState *ds, int full_screen)
 {
     int i;
