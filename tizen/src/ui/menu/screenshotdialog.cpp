@@ -231,14 +231,12 @@ void ScreenShotDialog::updateRatio(int level)
 
 void ScreenShotDialog::updateScreenShot(QPixmap &shotData)
 {
-    /* scaling */
-    QPixmap shotImage = shotData.scaled(shotData.size() * ratio,
-        Qt::KeepAspectRatio, Qt::FastTransformation);
-
-    /* rotate */
-    QMatrix matrix;
-    matrix.rotate(getDisplayAngle());
-    shotImage = shotImage.transformed(matrix);
+    /* scaling & rotate */
+    QTransform transform;
+    QPixmap shotImage =
+        shotData.transformed(
+        transform.scale(ratio, ratio).rotate(getDisplayAngle()),
+        Qt::SmoothTransformation);
 
     /* update */
     scene->setSceneRect(0, 0, shotImage.width(), shotImage.height());

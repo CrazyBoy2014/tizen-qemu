@@ -40,11 +40,11 @@ DisplaySWWidget::DisplaySWWidget(QWidget *parent,
     DisplayType *displayForm, QSize resolution, qreal scaleFactor) :
     QLabel(parent), DisplayBase(displayForm, resolution, scaleFactor, this)
 {
-    /* fill the screen with black surface */
+    /* fill the screen with black(with full alpha) surface */
     QPixmap initImage(
         displayForm->getRect().width() * scaleFactor,
         displayForm->getRect().height() * scaleFactor);
-    initImage.fill(Qt::black);
+    initImage.fill(QColor(0, 0, 0, 255));
     setPixmap(initImage);
     /* to be enable to drop events */
     setAcceptDrops(true);
@@ -71,7 +71,7 @@ void DisplaySWWidget::drawMtPoints(QPainter &painter)
 void DisplaySWWidget::paintEvent(QPaintEvent *event)
 {
     QLabel::paintEvent(event);
-    handlePaint(event);
+    handlePaint();
 
     if (isTsEnabled == true) {
         /* draw multi-touch points */
@@ -96,7 +96,7 @@ void DisplaySWWidget::dropEvent(QDropEvent *event)
 void DisplaySWWidget::resizeEvent(QResizeEvent *event)
 {
     QLabel::resizeEvent(event);
-    handleResize(event);
+    handleResize();
 
     repaint();
 }
