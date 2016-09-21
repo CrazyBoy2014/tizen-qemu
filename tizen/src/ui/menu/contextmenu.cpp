@@ -941,21 +941,19 @@ void ContextMenu::slotShell()
 void ContextMenu::launchControlPanel(QString& command,
         QStringList& arguments)
 {
-    QString httpProxyAddr;
-    QString httpProxyPort;
-    const char *http_proxy_addr = get_http_proxy_addr();
-    if (http_proxy_addr) {
-        char **proxy = g_strsplit(http_proxy_addr, ":", 2);
+    const char *https_proxy_addr = get_https_proxy_addr();
+    if (https_proxy_addr) {
+        char **proxy = g_strsplit(https_proxy_addr, ":", 2);
         if (proxy[0] && proxy[1]) {
-            httpProxyAddr = "-Dhttp.proxyHost=" + QString(proxy[0]);
-            httpProxyPort = "-Dhttp.proxyPort=" + QString(proxy[1]);
+            QString httpsProxyAddr = "-Dhttps.proxyHost=" + QString(proxy[0]);
+            QString httpsProxyPort = "-Dhttps.proxyPort=" + QString(proxy[1]);
+            if (httpsProxyAddr != NULL && httpsProxyPort != NULL) {
+                arguments << httpsProxyAddr << httpsProxyPort;
+            }
         }
         g_strfreev(proxy);
     }
 
-    if (httpProxyAddr != NULL && httpProxyPort != NULL) {
-        arguments << httpProxyAddr << httpProxyPort;
-    }
 
     QString loggingCommand = QString("launching ecp: \"" + command + "\"");
 
@@ -1015,18 +1013,28 @@ void ContextMenu::slotControlPanel()
     QStringList arguments;
 
     // check for new ECP
-#ifndef CONFIG_WIN32
-    QString newCommand = QDir(QCoreApplication::applicationDirPath() +
+#if defined(CONFIG_WIN32)
+    QString ecpCommand = QDir(QCoreApplication::applicationDirPath() +
+            QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
+            SDK_ECP_FILE + ".cmd").absolutePath();
+#elif defined(CONFIG_LINUX)
+    QString ecpCommand = QDir(QCoreApplication::applicationDirPath() +
             QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
             SDK_ECP_FILE).absolutePath();
 #else
-    QString newCommand = QDir(QCoreApplication::applicationDirPath() +
+    QString ecpCommand = QDir(QCoreApplication::applicationDirPath() +
             QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
-            SDK_ECP_FILE + ".cmd").absolutePath();
+            SDK_ECP_FILE + ".app").absolutePath();
 #endif
-    if (QFileInfo(newCommand).exists()) {
-        command = newCommand;
-
+    if (QFileInfo(ecpCommand).exists()) {
+#if defined(CONFIG_DARWIN)
+        // In mac os x, launch .app using "open" command
+        // ex : open emulator-control-panel.app --args vm_name=... platform_version=...
+        command = "open";
+        arguments << ecpCommand << "--args";
+#else
+        command = ecpCommand;
+#endif
         QString vmNameOpt = "vm_name=" + parent->getUiInfo()->getVmName();
         QString platformVersionOpt = "platform_version=" +
             QString::fromLocal8Bit(get_platform_version());

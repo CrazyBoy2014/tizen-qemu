@@ -119,19 +119,18 @@ bool send_to_evdi(const uint32_t route, char *data, const uint32_t len)
 
 static void flush_evdi_recv_queue(void)
 {
+    size_t len;
     if (unlikely(!virtio_queue_ready(vio_evdi->rvq))) {
-        INFO("virtio queue is not ready\n");
+        LOG_INFO("virtio queue is not ready\n");
         return;
     }
 
     if (unlikely(virtio_queue_empty(vio_evdi->rvq))) {
-        TRACE("virtqueue is empty\n");
+        LOG_TRACE("virtqueue is empty\n");
         return;
     }
 
-
     qemu_mutex_lock(&recv_buf_mutex);
-
     while (!QTAILQ_EMPTY(&evdi_recv_msg_queue)) {
         MsgInfo *msginfo = QTAILQ_FIRST(&evdi_recv_msg_queue);
         if (!msginfo) {
@@ -141,22 +140,28 @@ static void flush_evdi_recv_queue(void)
         VirtQueueElement *elem;
         elem = virtqueue_pop(vio_evdi->rvq, sizeof(VirtQueueElement));
         if (!elem) {
-            /* ERR("unexpected empty queue"); */
+            LOG_SEVERE("unexpected empty queue\n");
             break;
         }
 
         memset(elem->in_sg[0].iov_base, 0, elem->in_sg[0].iov_len);
-        memcpy(elem->in_sg[0].iov_base, &msginfo->info, sizeof(struct msg_info));
 
-        virtqueue_push(vio_evdi->rvq, elem, sizeof(msg_info));
+        len = iov_from_buf(elem->in_sg, elem->in_num, 0,
+                           &msginfo->info, sizeof(struct msg_info));
+        if (len != sizeof(struct msg_info)) {
+            LOG_WARNING("len != sizeof(msg_info). len: %zu, sizeof(msg_info): %zu\n",
+                            len, sizeof(struct msg_info));
+            len = sizeof(struct msg_info);
+        }
+        virtqueue_push(vio_evdi->rvq, elem, len);
         virtio_notify(&vio_evdi->vdev, vio_evdi->rvq);
+        g_free(elem);
 
         QTAILQ_REMOVE(&evdi_recv_msg_queue, msginfo, next);
         if (msginfo) {
             free(msginfo);
         }
     }
-
     qemu_mutex_unlock(&recv_buf_mutex);
 
 }
@@ -170,10 +175,12 @@ static void virtio_evdi_send(VirtIODevice *vdev, VirtQueue *vq)
 {
     VirtIOEVDI *vevdi = (VirtIOEVDI *)vdev;
     struct msg_info _msg;
-    int len = 0;
+    struct iovec *iov, *iov2;
+    unsigned int iov_cnt;
+    size_t len;
 
     if (virtio_queue_empty(vevdi->svq)) {
-        INFO("<< virtqueue is empty.\n");
+        LOG_INFO("<< virtqueue is empty.\n");
         return;
     }
 
@@ -181,23 +188,30 @@ static void virtio_evdi_send(VirtIODevice *vdev, VirtQueue *vq)
 
     while ((elem = virtqueue_pop(vq, sizeof(VirtQueueElement)))) {
         memset(&_msg, 0x00, sizeof(_msg));
-        memcpy(&_msg, elem->out_sg[0].iov_base, elem->out_sg[0].iov_len);
 
-        len = iov_from_buf(elem->in_sg, elem->in_num,
-                0, vevdi, sizeof(VirtIOEVDI));
-
-        virtqueue_push(vq, elem, len);
+        iov_cnt = elem->out_num;
+        iov2 = iov = g_memdup(elem->out_sg, sizeof(struct iovec) * iov_cnt);
+        len = iov_to_buf(iov, iov_cnt, 0, &_msg, sizeof(_msg));
+        if (len != sizeof(_msg)) {
+            LOG_WARNING("len != sizeof(_msg). len: %zu, sizeof(_msg): %zu\n"
+                            , len, sizeof(_msg));
+        }
 
         send_injector_ntf(_msg.buf, _msg.use);
+
+        virtqueue_push(vq, elem, 0);
+        virtio_notify(&vio_evdi->vdev, vq);
+
+        g_free(iov2);
+        g_free(elem);
     }
 
-    virtio_notify(&vio_evdi->vdev, vq);
 }
 
 static uint64_t virtio_evdi_get_features(VirtIODevice *vdev,
         uint64_t request_feature, Error **errp)
 {
-    TRACE("virtio_evdi_get_features.\n");
+    LOG_TRACE("virtio_evdi_get_features.\n");
     return 0;
 }
 

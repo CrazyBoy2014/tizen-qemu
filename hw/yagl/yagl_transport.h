@@ -154,7 +154,13 @@ static __inline uint32_t yagl_transport_get_out_uint32_t(struct yagl_transport *
     return tmp;
 }
 
-static __inline uint64_t yagl_transport_get_out_uint64_t(struct yagl_transport *t)
+/*
+ * FIXME This is a workaround to make pointers handling correct for all the
+ * supported platfroms. E.g. some patches have not been applied to tizen 2.4
+ * yagl platfrom package, so there is a need to take additional care of it in
+ * qemu.
+ */
+static __inline uintptr_t yagl_transport_get_out_uintptr_t(struct yagl_transport *t)
 {
     uint64_t tmp;
     if (yagl_protocol_version < 24) {
@@ -163,14 +169,7 @@ static __inline uint64_t yagl_transport_get_out_uint64_t(struct yagl_transport *
         tmp = *(uint64_t*)t->ptr;
     }
     t->ptr += 8;
-    return tmp;
-}
-
-static __inline uintptr_t yagl_transport_get_out_uintptr_t(struct yagl_transport *t)
-{
-    uintptr_t tmp = *(uintptr_t*)t->ptr;
-    t->ptr += 8;
-    return tmp;
+    return (uintptr_t)tmp;
 }
 
 static __inline float yagl_transport_get_out_float(struct yagl_transport *t)

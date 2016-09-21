@@ -29,6 +29,7 @@
 #include <pthread.h>
 
 #include "qemu/osdep.h"
+#include "qemu/iov.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_nfc.h"
 #include "ecs/ecs.h"
@@ -145,13 +146,14 @@ bool send_to_nfc(unsigned char id, unsigned char type, const char *data,
 
 static void flush_nfc_recv_queue(void)
 {
+    size_t len;
     if (unlikely(!virtio_queue_ready(vio_nfc->rvq))) {
-        INFO("virtio queue is not ready\n");
+        LOG_INFO("virtio queue is not ready\n");
         return;
     }
 
     if (unlikely(virtio_queue_empty(vio_nfc->rvq))) {
-        TRACE("virtqueue is empty\n");
+        LOG_TRACE("virtqueue is empty\n");
         return;
     }
 
@@ -167,21 +169,29 @@ static void flush_nfc_recv_queue(void)
         VirtQueueElement *elem;
         elem = virtqueue_pop(vio_nfc->rvq, sizeof(VirtQueueElement));
         if (!elem) {
-            /* ERR("unexpected empty queue"); */
+            LOG_SEVERE("unexpected empty queue\n");
             break;
         }
 
-        INFO(">> virtqueue_pop. out_num : %d, in_num : %d\n",
+        LOG_TRACE(">> virtqueue_pop. out_num : %d, in_num : %d\n",
                 elem->out_num, elem->in_num);
 
-        memcpy(elem->in_sg[0].iov_base, &msginfo->info,
-               sizeof(struct nfc_msg_info));
+        memset(elem->in_sg[0].iov_base, 0, elem->in_sg[0].iov_len);
+        len = iov_from_buf(elem->in_sg, elem->in_num, 0,
+                           &msginfo->info, sizeof(struct nfc_msg_info));
+        if (len != sizeof(struct nfc_msg_info)) {
+            LOG_WARNING("len != sizeof(nfc_msg_info).\n");
+            LOG_WARNING("len: %zu, sizeof(nfc_msg_info): %zu\n",
+                            len, sizeof(struct nfc_msg_info));
+            len = sizeof(struct nfc_msg_info);
+        }
 
-        INFO(">> send to guest use = %d, msg = %s, iov_len = %d\n",
+        LOG_TRACE(">> send to guest use = %d, msg = %s, iov_len = %d\n",
                 msginfo->info.use, msginfo->info.buf, elem->in_sg[0].iov_len);
 
-        virtqueue_push(vio_nfc->rvq, elem, sizeof(nfc_msg_info));
+        virtqueue_push(vio_nfc->rvq, elem, len);
         virtio_notify(&vio_nfc->vdev, vio_nfc->rvq);
+        g_free(elem);
 
         QTAILQ_REMOVE(&nfc_recv_msg_queue, msginfo, next);
         if (msginfo) {
@@ -203,9 +213,12 @@ static void virtio_nfc_send(VirtIODevice *vdev, VirtQueue *vq)
 {
     VirtIONFC *vnfc = (VirtIONFC *)vdev;
     struct nfc_msg_info _msg;
+    struct iovec *iov, *iov2;
+    unsigned int iov_cnt;
+    size_t len;
 
     if (virtio_queue_empty(vnfc->svq)) {
-        INFO("<< virtqueue is empty.\n");
+        LOG_INFO("<< virtqueue is empty.\n");
         return;
     }
 
@@ -213,15 +226,23 @@ static void virtio_nfc_send(VirtIODevice *vdev, VirtQueue *vq)
 
     while ((elem = virtqueue_pop(vq, sizeof(VirtQueueElement)))) {
         memset(&_msg, 0x00, sizeof(_msg));
-        memcpy(&_msg, elem->out_sg[0].iov_base, elem->out_sg[0].iov_len);
 
-        INFO("<< recv from guest len = %d, msg = %s\n", _msg.use, _msg.buf);
+        iov_cnt = elem->out_num;
+        iov2 = iov = g_memdup(elem->out_sg, sizeof(struct iovec) * iov_cnt);
+        len = iov_to_buf(iov, iov_cnt, 0, &_msg, sizeof(_msg));
+        if (len != sizeof(_msg)) {
+            LOG_WARNING("len != sizeof(_msg). len: %zu, sizeof(_msg): %zu\n"
+                            , len, sizeof(_msg));
+        }
+
+        LOG_TRACE("<< recv from guest len = %d, msg = %s\n", _msg.use, _msg.buf);
         send_nfc_ntf(&_msg);
 
+        virtqueue_push(vq, elem, 0);
+        virtio_notify(&vio_nfc->vdev, vq);
+        g_free(iov2);
+        g_free(elem);
     }
-
-    virtqueue_push(vq, elem, sizeof(VirtIONFC));
-    virtio_notify(&vio_nfc->vdev, vq);
 }
 
 static uint64_t virtio_nfc_get_features(VirtIODevice *vdev,

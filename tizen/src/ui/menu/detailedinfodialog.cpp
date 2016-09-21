@@ -54,6 +54,9 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
     win = ((MainWindow *)parent);
     keyboardShortcut = win->getKeyboardShortcut();
 
+    // remove ? button
+    setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
+
     setWindowTitle(DETAILED_INFO_TITLE);
     setMinimumWidth(DIALOG_MIN_WIDTH);
     setMinimumHeight(DIALOG_MIN_HEIGHT);

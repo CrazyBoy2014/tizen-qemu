@@ -29,6 +29,7 @@
  */
 
 #include <QApplication>
+#include <QOpenGLContext>
 
 #include "qt5_supplement.h"
 #include "propertykeyword.h"
@@ -54,6 +55,8 @@ bool is_display_off(void);
 //using namespace std;
 bool qt5IsOnscreen;
 QApplication *qt5App = NULL;
+QOpenGLContext *qt5GLContext;
+bool isForceLegacy;
 
 static int argc = 0;
 static char *argv[0];
@@ -329,7 +332,7 @@ static void qt5_gui_init(void)
     /* GUI */
     qDebug("start!");
 
-    mainwindow = new MainWindow(uiInfo);
+    mainwindow = new MainWindow(uiInfo, qt5IsOnscreen);
     mainwindow->setCaptureRequestHandler(captureRequestListener, captureRequestHandler);
 
     /* position */
@@ -388,15 +391,11 @@ static void qt5_gui_init(void)
     mainwindow->getMainView()->resize(viewSize / 2);
     mainwindow->getMainView()->resize(viewSize);
 #endif
-
-    mainwindow->startDisplaySwapper();
 }
 
 void qt5_destroy()
 {
     qDebug("qt5 destroy");
-
-    mainwindow->terminateDisplaySwapper();
 
     /* write most recently used data information */
     QString mruPath(
@@ -442,6 +441,11 @@ void qt5_destroy()
     uiInfo = NULL;
 }
 
+void qt5_set_force_legacy(bool isLegacy)
+{
+    isForceLegacy = isLegacy;
+}
+
 void qt5_early_prepare(bool isOnscreen)
 {
     qt5IsOnscreen = isOnscreen;
@@ -458,6 +462,30 @@ void qt5_early_prepare(bool isOnscreen)
      * QApplication is constructed. */
     QCoreApplication::setAttribute(Qt::AA_X11InitThreads);
 #endif
+    if (qt5IsOnscreen) {
+        QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
+        QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+
+        QSurfaceFormat sfcFormat;
+        sfcFormat.setRedBufferSize(8);
+        sfcFormat.setGreenBufferSize(8);
+        sfcFormat.setBlueBufferSize(8);
+        sfcFormat.setAlphaBufferSize(8);
+        sfcFormat.setDepthBufferSize(24);
+        sfcFormat.setStencilBufferSize(8);
+#ifdef CONFIG_DARWIN
+        // The default OpenGL version for QSurfaceFormat is 2.0.
+        if (!isForceLegacy) {
+            sfcFormat.setMajorVersion(3);
+            sfcFormat.setMinorVersion(2);
+            sfcFormat.setProfile(QSurfaceFormat::CoreProfile);
+        }
+#else
+        sfcFormat.setMajorVersion(3);
+        sfcFormat.setMinorVersion(1);
+#endif
+        QSurfaceFormat::setDefaultFormat(sfcFormat);
+    }
 
     qt5App = new QApplication(argc, argv);
 
@@ -473,6 +501,9 @@ void qt5_early_prepare(bool isOnscreen)
     eventFilter = new EventFilter();
     qt5App->installNativeEventFilter(eventFilter);
 #endif
+    if (qt5IsOnscreen) {
+        qt5GLContext = QOpenGLContext::globalShareContext();
+    }
 }
 
 void qt5_prepare(void)
@@ -482,10 +513,10 @@ void qt5_prepare(void)
 
 void qt5_update_internal(void *data, int width, int height)
 {
-    QImage image((uchar *)data, width, height, QImage::Format_RGB32);
+    QImage image((uchar *)data, width, height, QImage::Format_ARGB32);
 
-    mainwindow->getScreenWidget()->setPixmap(
-        QPixmap::fromImage(image.transformed(
+    mainwindow->getScreenWidget()->setPixmap(QPixmap::fromImage(
+            image.convertToFormat(QImage::Format_RGB32).transformed(
             mainwindow->getDisplayMatrix(), Qt::SmoothTransformation)));
 }
 
@@ -547,5 +578,12 @@ void qt5_process_captured(bool captured, void *pixels, int width, int height)
 {
     if (mainwindow) {
         mainwindow->processCaptured(captured, pixels, width, height);
+    }
+}
+
+void qt5_update_texture(unsigned int tex_id)
+{
+    if (mainwindow) {
+        mainwindow->updateTexture(tex_id);
     }
 }

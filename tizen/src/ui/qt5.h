@@ -40,4 +40,6 @@ void maru_qt5_display_init(DisplayState *ds, int full_screen);
 void set_display_pixel_density(int dpi);
 int get_display_pixel_density(void);
 
+void maru_qt5_set_force_legacy(bool isLegacy);
+
 #endif // __QT5_H__

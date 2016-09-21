@@ -1420,6 +1420,7 @@ static int local_statfs(FsContext *s, V9fsPath *fs_path, struct statfs *stbuf)
     char *path = fs_path->data;
 
     buffer = rpath(s, path);
+    LOG_TRACE("[%d][%s] statfs(%s)\n", __LINE__, __func__, buffer);
 #ifndef CONFIG_WIN32
     int ret;
     ret = statfs(buffer, stbuf);

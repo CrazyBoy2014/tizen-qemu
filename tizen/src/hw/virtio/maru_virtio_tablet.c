@@ -29,6 +29,7 @@
  */
 
 #include "qemu/osdep.h"
+#include "qemu/iov.h"
 #include "emul_state.h"
 #include "maru_virtio_tablet.h"
 #include "hw/maru_device_ids.h"
@@ -131,7 +132,7 @@ static void maru_tablet_bh(void *opaque)
     VirtIOTablet *vt = (VirtIOTablet *)opaque;
     TabletEventEntry *event_entry = NULL;
     VirtQueueElement *elem;
-    uint32_t push_len = 0;
+    size_t push_len = 0, len;
 
     if (unlikely(!virtio_queue_ready(vt->vq))) {
         ERR("virtio queue is not ready\n");
@@ -147,9 +148,7 @@ static void maru_tablet_bh(void *opaque)
     qemu_mutex_unlock(&vt->mutex);
 
     /* Get a queue buffer which is written by guest side. */
-    do {
-        elem = virtqueue_pop(vt->vq, sizeof(VirtQueueElement));
-    } while (elem);
+    elem = virtqueue_pop(vt->vq, sizeof(VirtQueueElement));
 
     qemu_mutex_lock(&vt->mutex);
     while (!QTAILQ_EMPTY(&events_queue)) {
@@ -157,9 +156,13 @@ static void maru_tablet_bh(void *opaque)
         event_entry = QTAILQ_FIRST(&events_queue);
 
         /* copy event into virtio buffer */
-        memcpy(elem->in_sg[0].iov_base + push_len,
-               &(event_entry->tablet),
-               sizeof(EmulTabletEvent));
+        len = iov_from_buf(elem->in_sg, elem->in_num, push_len,
+                           &(event_entry->tablet), sizeof(EmulTabletEvent));
+        if (len != sizeof(EmulTabletEvent)) {
+            LOG_WARNING("len != sizeof(EmulTabletEvent).\n");
+            LOG_WARNING("len: %zu, sizeof(EmulTabletEvent): %zu\n",
+                        len, sizeof(EmulTabletEvent));
+        }
         push_len += sizeof(EmulTabletEvent);
 
         /* remove host event */
@@ -171,8 +174,9 @@ static void maru_tablet_bh(void *opaque)
     vt->avail = false;
     qemu_mutex_unlock(&vt->mutex);
 
-    TRACE("maru_virtio_tablet_bh: push_len(%u), push events(%zu)\n",
+    LOG_TRACE("maru_virtio_tablet_bh: push_len(%zu), push events(%zu)\n",
           push_len, push_len / sizeof(EmulTabletEvent));
+    g_free(elem);
 }
 
 static uint64_t virtio_tablet_get_features(
