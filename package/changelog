@@ -1,3 +1,8 @@
+* 2.6.4
+- fix transparency bug
+- separate cli vm searching
+- launch ecp using .app file in mac os
+== jihye kim <jihye424.kim@samsung.com> 2016-09-21
 * 2.6.2
 - tizen-kvm is moved to emulator-supplements package
 == SeokYeon Hwang <syeon.hwang@samsung.com> 2016-03-22
