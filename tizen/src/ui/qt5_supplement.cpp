@@ -184,6 +184,7 @@ static void qMessageOutput(QtMsgType type, const QMessageLogContext &context,
     case QtCriticalMsg:
     case QtFatalMsg:
         typeChar = 'S';
+        break;
     default:
         qFatal("invalid message type");
         break;
