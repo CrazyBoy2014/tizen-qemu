@@ -1,3 +1,7 @@
+* 2.6.5
+- temporarily remove shortcut info in mac
+- add missing "break" statement in skin
+== jihye kim <jihye424.kim@samsung.com> 2016-09-22
 * 2.6.4
 - fix transparency bug
 - separate cli vm searching
