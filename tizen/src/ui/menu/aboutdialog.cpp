@@ -30,6 +30,8 @@
 #include "aboutdialog.h"
 #include "resource/ui_strings.h"
 #include "build_info.h"
+#include "mainwindow.h"
+#include "emul_state.h"
 
 AboutDialog::AboutDialog(QWidget *parent) :
     QDialog(parent, Qt::Dialog | Qt::WindowStaysOnTopHint)
@@ -55,6 +57,9 @@ AboutDialog::AboutDialog(QWidget *parent) :
         qWarning() << "failed to load image from" << sdkImagePath;
     }
     upsideLayout->addWidget(imageLabel);
+
+    /* Emulator platform version*/
+    QString platformVersion = QString(get_platform_version()).section('-', 1).trimmed();
 
     /* SDK version */
     QString versionFilePath = QDir(QCoreApplication::applicationDirPath() +
@@ -90,7 +95,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
     */
 
     QString aboutText =
-        "<b>" + QString(EMULATOR_TITLE) + " for " + EMULATOR_BUILD_VER + "</b><p>" +
+        "<b>" + QString(EMULATOR_TITLE) + " for " +  platformVersion + "</b><p>" +
         ABOUT_SDK_VERSION_TEXT + " : " + sdkVer + "<br>" +
         ABOUT_PKG_VERSION_TEXT + " : " + pkgVer + "<br>" +
         /* "Snapshot : " + SnapshotName + "<br>" + */
