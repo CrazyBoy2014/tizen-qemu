@@ -38,6 +38,9 @@ AboutDialog::AboutDialog(QWidget *parent) :
 {
     setWindowTitle(ABOUT_TITLE);
 
+    // remove ? button
+    setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
+
     QVBoxLayout *baseLayout = new QVBoxLayout(this);
     baseLayout->setMargin(0);
     baseLayout->setSpacing(5);
