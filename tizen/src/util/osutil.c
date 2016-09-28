@@ -46,6 +46,7 @@ DECLARE_DEBUG_CHANNEL(osutil)
 
 
 static int lock_file = -1;
+static gchar *lock_filename = NULL;
 static struct flock _lock = {
     .l_type = F_WRLCK,
     .l_start = 0,
@@ -101,6 +102,7 @@ static bool fd_checklock(int fd)
 
 static void remove_vm_lock_posix(void)
 {
+    int error = 0;
     if (lock_file == -1) {
         return;
     }
@@ -109,6 +111,16 @@ static void remove_vm_lock_posix(void)
         LOG_INFO("Failed to remove lock from lock file");
     }
     close(lock_file);
+
+    if (lock_filename != NULL) {
+        if (unlink(lock_filename) == -1) {
+            error = errno;
+            LOG_WARNING("Failed to unlink lock file(%d): %s\n",
+                    error, strerror(error));
+        }
+        g_free(lock_filename);
+        lock_filename = NULL;
+    }
 
     lock_file = -1;
 }
@@ -120,21 +132,22 @@ static void notify_remove_lock(Notifier *notifier, void *data)
 
 static Notifier remove_lock = { .notify = notify_remove_lock };
 
-void make_vm_lock_posix(void)
+void make_vm_lock_posix(gchar *vms_path)
 {
-    const char *image_file = get_drive_image_file();
     int error = 0;
+    lock_filename = g_strdup_printf("%s/%s", vms_path, VMLOCK_FILE);
 
-    g_assert(lock_file == -1);
-    g_assert(image_file != NULL);
+    g_assert(lock_filename != NULL);
 
 retry:
-    lock_file = open(image_file, O_RDWR);
+    lock_file = open(lock_filename, O_RDWR|O_CREAT, 0666);
     if (lock_file == -1) {
         error = errno;
-        LOG_WARNING("Failed to open image file for lock: %s\n",
-                    strerror(error));
-        return;
+        LOG_WARNING("Failed to open file for lock(%d): %s\n",
+                error, strerror(error));
+        error_report("Can not execute this VM. "
+                     "The same VM may be running now.");
+        exit(1);
     }
 
     if (fd_lock(lock_file) == -1) {
