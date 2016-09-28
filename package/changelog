@@ -1,3 +1,8 @@
+* 2.6.6
+- adjust vm lock module
+- change version of about dialog
+- add surface option for AMD gpu driver
+==jihye kim<jihye424.kim@samsung.com> 2016-09-28
 * 2.6.5
 - temporarily remove shortcut info in mac
 - add missing "break" statement in skin
