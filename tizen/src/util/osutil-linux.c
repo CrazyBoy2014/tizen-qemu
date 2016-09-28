@@ -50,8 +50,8 @@
 #include "new_debug_ch.h"
 DECLARE_DEBUG_CHANNEL(osutil);
 
-void make_vm_lock_os(void) {
-    make_vm_lock_posix();
+void make_vm_lock_os(gchar *vms_path) {
+    make_vm_lock_posix(vms_path);
 }
 
 void set_bin_path_os(char const *const exec_argv)
