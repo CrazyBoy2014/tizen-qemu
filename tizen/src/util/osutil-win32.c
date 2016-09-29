@@ -81,15 +81,15 @@ image file and kernel log file are aleady opened with exclusive write
 lock by pre-executed emulator. But it is still useful for
 emulator-manager.
 */
-void make_vm_lock_os(void)
+void make_vm_lock_os(gchar *vm_path)
 {
     g_assert(lock_file == INVALID_HANDLE_VALUE);
     g_assert(lock_filename == NULL);
 
-    lock_filename = g_strdup_printf("%s.lock", get_drive_image_file());
+    lock_filename = g_strdup_printf("%s\\%s", vm_path, VMLOCK_FILE);
 
     if (g_mkdir_with_parents(g_path_get_dirname(lock_filename), 0777)) {
-        ERR("Can not create directory for lock file: %ld\n",
+        ERR("Cannot create directory for lock file: %ld\n",
                     GetLastError());
     }
     lock_file = CreateFile(lock_filename,
@@ -105,7 +105,7 @@ void make_vm_lock_os(void)
         // naturally unless FILE_SHARE_* attribute is set.
         if (error == ERROR_SHARING_VIOLATION) {
             maru_register_exit_msg(MARU_EXIT_UNKNOWN,
-                    "Can not execute this VM.\n"
+                    "Cannot execute this VM.\n"
                     "The same VM may be running now.");
             exit(1);
         }
