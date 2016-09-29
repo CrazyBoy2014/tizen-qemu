@@ -131,7 +131,7 @@ public class PopupMenu {
 		}
 
 		/* Always on top menu */
-		if (SwtUtil.isMacPlatform() == false) { /* not supported on mac */
+		if (SwtUtil.isWindowsPlatform() == true) { /* only supported on windows */
 			if (itemProperties == null ||
 					itemProperties.getTopmostItem() == null) {
 				onTopItem = createOnTopItem(menu, TOPMOST_MENUITEM_NAME);
