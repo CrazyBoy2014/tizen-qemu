@@ -287,7 +287,6 @@ const char *prepare_maru(const gchar * const kernel_cmdline)
 
 void prepare_maru_after_device_init(void)
 {
-    make_vm_lock_os();
     maru_device_hotplug_init();
     qemu_add_opts(&qemu_ecs_opts);
     start_ecs();
@@ -370,6 +369,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
 
     set_bin_path(_qemu_argv[0]);
 
+    make_vm_lock_os(g_path_get_dirname(conf));
     if (!load_conf(conf)) {
         return -1;
     }
