@@ -46,8 +46,8 @@
 
 MULTI_DEBUG_CHANNEL(qemu, osutil);
 
-void make_vm_lock_os(void) {
-    make_vm_lock_posix();
+void make_vm_lock_os(gchar *vm_path) {
+    make_vm_lock_posix(vm_path);
 }
 
 static CFDictionaryRef proxySettings;

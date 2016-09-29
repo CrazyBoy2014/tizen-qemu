@@ -65,9 +65,9 @@ static const char* gproxycmds[][2] = {
     { "gconftool-2 -g /system/proxy/socks_port", "gsettings get org.gnome.system.proxy.socks port" },
 };
 
-void make_vm_lock_os(void)
+void make_vm_lock_os(gchar *vm_path)
 {
-    make_vm_lock_posix();
+    make_vm_lock_posix(vm_path);
 }
 
 void set_bin_path_os(char const *const exec_argv)
