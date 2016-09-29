@@ -1,3 +1,7 @@
+* 2.1.45
+- modify vm lock module
+- remove 'Always on top' menu from linux
+== jihye kim<jihye424.kim@samsung.com> 2016-09-29
 * 2.1.44
 - change locking mechanism
 == jihye kim <jihye424.kim@samsung.com> 2016-09-19
