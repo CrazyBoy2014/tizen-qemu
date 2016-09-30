@@ -38,10 +38,10 @@ DockingController::DockingController(ControllerForm *conForm,
     this->menu = menu;
     this->dockPos = dockPos;
 
-    setStyleSheet("background: transparent; border-style: none");
+    setStyleSheet("border-style: none");
 
     QGraphicsScene *conScene = new QGraphicsScene(this);
-    conScene->setBackgroundBrush(Qt::transparent);
+    conScene->setBackgroundBrush(Qt::black);
 
     conView = new DockingConView(this, conForm, conScene);
     conView->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
