@@ -34,6 +34,8 @@
 #endif
 #include "sysemu/replay.h"
 
+#include "sysemu/hax.h"
+
 /* -icount align implementation. */
 
 typedef struct SyncClocks {
