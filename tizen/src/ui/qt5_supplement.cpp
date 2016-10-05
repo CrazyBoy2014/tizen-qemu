@@ -493,7 +493,7 @@ void qt5_update_internal(void *data, int width, int height)
 
     mainwindow->getScreenWidget()->setPixmap(QPixmap::fromImage(
             image.convertToFormat(QImage::Format_RGB32).transformed(
-            mainwindow->getDisplayMatrix(), Qt::SmoothTransformation)));
+            mainwindow->getDisplayTransform(), Qt::SmoothTransformation)));
 }
 
 void qt5_switch_internal(void)
