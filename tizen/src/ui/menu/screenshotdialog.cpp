@@ -275,6 +275,4 @@ void ScreenShotDialog::showEvent(QShowEvent *event)
 ScreenShotDialog::~ScreenShotDialog()
 {
     qDebug("destroy screenshot dialog");
-
-    win->getPopupMenu()->screenshotDialog = NULL;
 }
