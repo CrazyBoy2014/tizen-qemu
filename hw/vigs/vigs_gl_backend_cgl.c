@@ -62,7 +62,7 @@ static const CGLPixelFormatAttribute pixel_format_legacy_attrs[] =
     kCGLPFAAlphaSize, 8,
     kCGLPFADepthSize, 24,
     kCGLPFAStencilSize, 8,
-    kCGLPFAOpenGLProfile, kCGLOGLPVersion_Legacy,
+    kCGLPFAPBuffer,
     0
 };
 
@@ -255,7 +255,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     CGLError error;
     CGLPixelFormatObj pixel_format;
     int n;
-    CGLContextObj share_ctx = NULL;
+    CGLContextObj qt5_ctx = NULL;
 
     gl_backend_cgl = g_malloc0(sizeof(*gl_backend_cgl));
 
@@ -378,15 +378,15 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     }
 
     if (vigs_qt5_onscreen_enabled()) {
-        share_ctx = (CGLContextObj)vigs_qt5_gl_context_get();
-        if (!share_ctx) {
+        qt5_ctx = (CGLContextObj)vigs_qt5_gl_context_create(gl_backend_cgl->base.is_gl_2);
+        if (!qt5_ctx) {
             goto fail2;
         }
     }
 
     if (!vigs_gl_backend_cgl_create_context(gl_backend_cgl,
                                             pixel_format,
-                                            share_ctx,
+                                            qt5_ctx,
                                             &gl_backend_cgl->context)) {
         goto fail3;
     }

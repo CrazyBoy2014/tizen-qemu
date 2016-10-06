@@ -2295,7 +2295,7 @@ static DisplayType select_display(const char *p)
                 nextopt = endptr;
             } else if (strstart(opts, ",forcelegacy", &nextopt)) {
                 opts = nextopt;
-                maru_qt5_set_force_legacy(true);
+                //maru_qt5_set_force_legacy(true);
             } else {
             invalid_maru_qt_args:
                 error_report(FAILED_TO_DISPLAY_PARSING);
