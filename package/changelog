@@ -1,3 +1,7 @@
+* 2.6.7
+- display: Revert "display: move display functionality to Qt5 GUI" for AMD gpu issue
+- display: fix display rotation failure
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2016-10-05
 * 2.6.6
 - adjust vm lock module
 - change version of about dialog
