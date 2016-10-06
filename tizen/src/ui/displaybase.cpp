@@ -41,6 +41,10 @@ void qt5_graphic_hw_invalidate(void);
 void req_set_sensor_accel_angle(int angle);
 }
 
+uint32_t qt5_window_width = 0;
+uint32_t qt5_window_height = 0;
+int qt5_window_angle = 0;
+
 DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor,
     QWidget *w) : resolution(resolution), widget(w)
 {
@@ -123,7 +127,6 @@ void DisplayBase::showOffGuideImg()
             maskImage.height() * scaleFactor).mask());
     }
 
-    widget->update();
     offGuide->show();
 }
 
@@ -146,7 +149,7 @@ void DisplayBase::switchForm(DisplayType *displayForm)
 {
     qDebug() << "display switch angle:" << displayForm->getAngle();
 
-    rotateAngle = displayForm->getAngle();
+    qt5_window_angle = rotateAngle = displayForm->getAngle();
 
     rect = displayForm->getRect();
     maskImage = displayForm->getMask();
@@ -154,8 +157,8 @@ void DisplayBase::switchForm(DisplayType *displayForm)
     req_set_sensor_accel_angle(rotateAngle); /* update sensor */
     updateGeometry();
 
-    invalidateDisplay();
-    widget->update();
+    update();
+    widget->repaint();
 }
 
 void DisplayBase::scaleForm(qreal scaleFactor)
@@ -166,11 +169,11 @@ void DisplayBase::scaleForm(qreal scaleFactor)
 
     updateGeometry();
 
-    invalidateDisplay();
-    widget->update();
+    update();
+    widget->repaint();
 }
 
-void DisplayBase::invalidateDisplay()
+void DisplayBase::update()
 {
     qt5_graphic_hw_invalidate();
 }
@@ -198,14 +201,17 @@ QRegion DisplayBase::getMask()
     return widget->mask();
 }
 
-void DisplayBase::handlePaint()
+void DisplayBase::handlePaint(QPaintEvent *event)
 {
     /* do nothing */
 }
 
-void DisplayBase::handleResize()
+void DisplayBase::handleResize(QResizeEvent *event)
 {
-    qDebug() << "resize display:" << widget->size();
+    qDebug() << "resize display:" << event->size();
+
+    qt5_window_width = widget->width();
+    qt5_window_height = widget->height();
 
     qt5_graphic_hw_invalidate();
 

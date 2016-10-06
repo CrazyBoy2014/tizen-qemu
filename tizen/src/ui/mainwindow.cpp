@@ -46,7 +46,10 @@ void qt5_graphic_hw_update(void);
 void qemu_system_graceful_shutdown_request(unsigned int sec);
 }
 
-MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
+QOpenGLContext *qt5GLContext = NULL;
+QSurfaceFormat qt5GLFormat;
+
+MainWindow::MainWindow(UiInformation *uiInfo, QWidget *parent) :
     QWidget(parent)
 {
     /* initialize */
@@ -56,6 +59,8 @@ MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
 
     this->display = NULL;
     this->rotary = NULL;
+    this->swapper = NULL;
+    this->swapperThread = NULL;
 
     this->screenWidget = NULL;
     this->captureRequestHandler = NULL;
@@ -67,11 +72,10 @@ MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
     setWindowIcon(QIcon(":/icons/emulator_icon.ico"));
     setWindowFlags(Qt::FramelessWindowHint | Qt::WindowCloseButtonHint);
     setMinimumSize(0, 0);
-    setAttribute(Qt::WA_TranslucentBackground, true);
 
     /* scene */
     mainScene = new QGraphicsScene(this);
-    mainScene->setBackgroundBrush(Qt::transparent);
+    mainScene->setBackgroundBrush(Qt::black);
 
     /* view */
     mainView = new MainView(mainScene, this);
@@ -94,7 +98,7 @@ MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
 
     /* display */
     updateDisplayMatrix();
-    createDisplay(useGL);
+    display = createDisplay(uiInfo->getMainFormDpyType());
 
     /* set HW Key shortcut */
     keyboardShortcut = new KeyboardShortcut(this);
@@ -107,26 +111,81 @@ MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
         SLOT(slotContextMenu(const QPoint&)));
 }
 
-void MainWindow::createDisplay(bool useGL)
+DisplayBase *MainWindow::createDisplay(DisplayType *displayForm)
 {
     qDebug("create a display");
 
-    if (useGL) { /* on-screen rendering */
-        this->display = new DisplayGLWidget(this,
-            uiInfo->getMainFormDpyType(), uiInfo->getResolution(), getUiState()->getScaleFactor());
+    DisplayBase *displayWidget = NULL;
+
+    if (qt5GLContext) { /* on-screen rendering */
+        QGLContext *wrapperContext =
+            QGLContext::fromOpenGLContext(qt5GLContext);
+
+        /*
+         * Qt5 bug, wrapperContext->requestedFormat() doesn't return
+         * originating format, it returns actual format, this may result
+         * in wrong OpenGL context version here.
+         */
+
+        QGLFormat format = QGLFormat::fromSurfaceFormat(qt5GLFormat);
+
+        /*
+         * Qt5 bug, format set here doesn't always have effect, must
+         * set it after QGLWidget is created.
+         */
+        QGLContext *context = new QGLContext(format);
+
+        displayWidget = new DisplayGLWidget(this, context,
+            displayForm, uiInfo->getResolution(), getUiState()->getScaleFactor());
+
+        context->setFormat(format);
+        context->create(wrapperContext);
+
+        /* display swapper */
+        swapperThread = new QThread(this);
+
+        context->doneCurrent();
+        context->moveToThread(swapperThread);
+
+        swapper = new DisplaySwapper(context);
+        swapper->moveToThread(swapperThread);
+
+        connect(swapper, SIGNAL(displayFinished()),
+            swapperThread, SLOT(quit()), Qt::DirectConnection);
+        connect(swapperThread, SIGNAL(finished()), swapper, SLOT(deleteLater()));
+        connect(swapperThread, SIGNAL(finished()), swapperThread, SLOT(deleteLater()));
+
+        swapperThread->start();
     } else { /* off-screen rendering */
         DisplaySWWidget *widget = new DisplaySWWidget(this,
-            uiInfo->getMainFormDpyType(), uiInfo->getResolution(), getUiState()->getScaleFactor());
+            displayForm, uiInfo->getResolution(), getUiState()->getScaleFactor());
 
-        this->screenWidget = widget;
-        this->display = widget;
+        screenWidget = widget;
+        displayWidget = widget;
     }
+
+    return displayWidget;
 }
 
 RotaryView *MainWindow::createRotary()
 {
     qDebug("create a rotary");
     return new RotaryView(this);
+}
+
+void MainWindow::startDisplaySwapper()
+{
+    if (swapper != NULL) {
+        QMetaObject::invokeMethod(swapper, "display", Qt::QueuedConnection);
+    }
+}
+
+void MainWindow::terminateDisplaySwapper()
+{
+    if (swapper != NULL) {
+        swapper->setTerminating();
+        qt5_graphic_hw_update();
+    }
 }
 
 QLabel *MainWindow::getScreenWidget()
@@ -267,7 +326,7 @@ void MainWindow::openController(int index, int dockPos)
 
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
      * So, we need an additional updating for display. */
-    display->invalidateDisplay();
+    display->update();
 
 #ifdef CONFIG_LINUX
     popupMenu->slotOnTop(getUiState()->isOnTop());
@@ -304,7 +363,7 @@ void MainWindow::closeController()
 
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
      * So, we need an additional updating for display. */
-    display->invalidateDisplay();
+    display->update();
 }
 
 /* override */
@@ -459,7 +518,6 @@ void MainWindow::processCaptured(bool captured, void *pixels,
 
     if (captured) {
         qDebug("save captured image: %p", pixels);
-
         // pixels's format is ARGB32
         QImage image =
             QImage((uchar *)pixels, width, height, QImage::Format_ARGB32);
@@ -527,11 +585,6 @@ void MainWindow::turnOffMovingMode()
 bool MainWindow::isMovingMode()
 {
     return (movingWidget != NULL);
-}
-
-void MainWindow::updateTexture(unsigned int texture)
-{
-    ((DisplayGLWidget *)getDisplay())->changedTexture(texture);
 }
 
 /* override */

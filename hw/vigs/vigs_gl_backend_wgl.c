@@ -482,7 +482,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     };
     const char *ext_str = NULL;
     struct vigs_gl_backend_wgl *gl_backend_wgl = NULL;
-    HGLRC share_ctx = NULL;
+    HGLRC qt5_ctx = NULL;
 
     vigs_win_class.cbSize = sizeof(WNDCLASSEXA);
     vigs_win_class.style = 0;
@@ -687,8 +687,9 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     tmp_win = NULL;
 
     if (vigs_qt5_onscreen_enabled()) {
-        share_ctx = (HGLRC)vigs_qt5_gl_context_get();
-        if (!share_ctx) {
+        qt5_ctx =
+            (HGLRC)vigs_qt5_gl_context_create(gl_backend_wgl->base.is_gl_2);
+        if (!qt5_ctx) {
             goto fail;
         }
     }
@@ -728,7 +729,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     }
 
     if (!vigs_gl_backend_wgl_create_context(gl_backend_wgl,
-                                            share_ctx,
+                                            qt5_ctx,
                                             &gl_backend_wgl->ctx)) {
         goto fail;
     }
