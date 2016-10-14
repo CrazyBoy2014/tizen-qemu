@@ -1,3 +1,9 @@
+* 2.6.8
+- change QMatrix to QTransform
+- fix abnormal exit issue
+- remove Qt::AA_X11InitThreads attribute
+- modify backtrace feature for Windows
+== Sooyoung Ha <yoosah.ha@samsung.com> 2016-10-13
 * 2.6.7
 - display: Revert "display: move display functionality to Qt5 GUI" for AMD gpu issue
 - display: fix display rotation failure
