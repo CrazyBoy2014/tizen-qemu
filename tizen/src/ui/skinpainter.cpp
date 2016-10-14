@@ -88,12 +88,11 @@ void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
     painter.drawEllipse(tagLeftTop, COLOR_TAG_SIZE, COLOR_TAG_SIZE);
 
     /* rotate */
-    QMatrix matrix;
-    matrix.rotate(degree);
-    skin = new QPixmap(image.transformed(matrix));
+    QTransform transform;
+    skin = new QPixmap(image.transformed(transform.rotate(degree)));
 
     centeralRect = QRect(
-        centeralRect0.topLeft(), matrix.mapRect(centeralRect0).size());
+        centeralRect0.topLeft(), transform.mapRect(centeralRect0).size());
 }
 
 QImage SkinPainter::getSkinImage() const
