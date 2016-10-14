@@ -58,14 +58,14 @@ public:
 
     UiInformation *getUiInfo(void);
     UIState *getUiState(void);
-    const QMatrix &getDisplayMatrix();
+    const QTransform &getDisplayTransform();
     MainView *getMainView();
     ContextMenu *getPopupMenu();
     DisplayBase *getDisplay();
     KeyboardShortcut *getKeyboardShortcut();
     QLabel *getScreenWidget();
 
-    void updateDisplayMatrix();
+    void updateDisplayTransform();
     void switchForm(int angle);
     void scaleForm(int scale);
     void capture(void);
@@ -105,7 +105,7 @@ private:
     UiInformation *uiInfo;
 
     /* windowing */
-    QMatrix dpyMatrix;
+    QTransform dpyTransform;
     QGraphicsScene *mainScene;
     MainView *mainView;
     DisplayBase *display;
