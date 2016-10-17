@@ -72,6 +72,12 @@
 #define GENERIC_TEXT_DISABLED "Disabled"
 #define GENERIC_TEXT_UNDEFINED "Undefined"
 
+/* clipboard type */
+#define CLIPBOARD_TEXT_NONE "None"
+#define CLIPBOARD_TEXT_HOST_TO_VM "Host To VM"
+#define CLIPBOARD_TEXT_VM_TO_HOST "VM To Host"
+#define CLIPBOARD_TEXT_BIDIRECTIONAL "Bidirectional"
+
 /* context menu */
 #define MENU_ONTOP_ITEM_TEXT "Always on Top"
 #define MENU_MOVE_ITEM_TEXT "Move"
@@ -79,6 +85,7 @@
 #define MENU_SCALE_ITEM_TEXT "Scale"
 #define MENU_CONTROLLER_ITEM_TEXT "Controller"
 #define MENU_HOSTKBD_ITEM_TEXT "Host keyboard"
+#define MENU_CLIPBOARD_ITEM_TEXT "Shared Clipboard"
 #define MENU_SHELL_ITEM_TEXT "Shell"
 #define MENU_ECP_ITEM_TEXT "Control Panel"
 #define MENU_SCREENSHOT_ITEM_TEXT "Screen Shot"

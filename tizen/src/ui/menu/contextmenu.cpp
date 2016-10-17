@@ -36,6 +36,7 @@
 #include "uiutil.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
+#include "menu/clipboardmenuitem.h"
 #include "emul_state.h"
 
 extern "C" {
@@ -66,6 +67,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->switchMenu = NULL;
     this->scaleMenu = NULL;
     this->controllerMenu = NULL;
+    this->clipboardMenu = NULL;
 
     this->actionDetailedInfo = NULL;
     this->actionOnTop = NULL;
@@ -79,6 +81,7 @@ ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
     this->switchMapper = NULL;
     this->scaleMapper = NULL;
     this->controllerMapper = NULL;
+    this->clipboardMapper = NULL;
 
     vmName = this->parent->getUiInfo()->getVmName() + " : "
         + QString::number(get_vm_device_serial_number());
@@ -141,6 +144,10 @@ void ContextMenu::createItems(QMenu *menu, QList<MenuItem *> &list)
         case MenuItemType::controllerItem:
             /* Controller menu */
             createControllerItem(menu, item);
+            break;
+        case MenuItemType::clipboardItem:
+            /* Clipboard menu */
+            createClipboardItem(menu, item);
             break;
         case MenuItemType::hostKeyboardItem:
             /* Host Keyboard menu */
@@ -394,6 +401,67 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
 
     item->setSlot(SLOT(slotScaleShortcutNext()));
     item->setAction(scaleMenu->menuAction());
+}
+
+void ContextMenu::createClipboardItem(QMenu *menu, MenuItem *item)
+{
+    if (menu == NULL || item == NULL) {
+        return;
+    }
+    QMap<int, QString> factorMap = ((ClipboardMenuItem *)item)->getFactorMap();
+
+    if (factorMap.isEmpty() == false) {
+        QString menuName = item->getName();
+        clipboardMenu = menu->addMenu(QIcon(QPixmap(":/icons/shared_clipboard.png")),
+                menuName.isEmpty() ? MENU_CLIPBOARD_ITEM_TEXT : menuName);
+
+        clipboardGroup = new QActionGroup(this);
+        clipboardMapper = new QSignalMapper(this);
+        QObject::connect(clipboardMapper, SIGNAL(mapped(int)), this, SLOT(slotClipboard(int)));
+
+        /* shortcuts */
+        QAction *clipboardAction = clipboardMenu->menuAction();
+        QMap<QString, QKeySequence> shortcuts = item->getShortcuts();
+
+        if (shortcuts.isEmpty() == false) {
+            QMap<QString, QKeySequence>::const_iterator iter;
+            if ((iter = shortcuts.find("prev")) != shortcuts.end()) {
+                QShortcut *shortcut = new QShortcut(iter.value(), parent);
+                attachShortcut(clipboardAction, shortcut, SLOT(slotClipboardShortcutPrev()));
+            }
+            if ((iter = shortcuts.find("next")) != shortcuts.end()) {
+                QShortcut *shortcut = new QShortcut(iter.value(), parent);
+                attachShortcut(clipboardAction, shortcut, SLOT(slotClipboardShortcutNext()));
+            }
+
+            if (clipboardAction->shortcut().isEmpty() == true) {
+                QShortcut *shortcut = new QShortcut(
+                        item->getShortcuts().begin().value(), parent);
+                attachShortcut(clipboardAction, shortcut, SLOT(slotClipboardShortcutNext()));
+            }
+        }
+
+        QAction *action = NULL;
+        QMapIterator<int, QString> factorIter(factorMap);
+        while(factorIter.hasNext()) {
+            factorIter.next();
+
+            QString factorName = factorIter.value();
+            action = clipboardMenu->addAction(factorName);
+            action->setActionGroup(clipboardGroup);
+            action->setCheckable(true);
+            clipboardMapper->setMapping(action, factorIter.key());
+            if (factorIter.key() == CLIPBOARD_NONE) {
+                action->setChecked(true);
+            }
+            QObject::connect(action, SIGNAL(triggered()), clipboardMapper, SLOT(map()));
+        }
+
+    } else {
+        qWarning("cannot create a clipboardItem");
+    }
+
+    item->setAction(clipboardMenu->menuAction());
 }
 
 void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
@@ -821,6 +889,59 @@ void ContextMenu::slotScale(int scale)
     parent->scaleForm(scale);
 }
 
+void ContextMenu::slotClipboardShortcutPrev()
+{
+    QList<QAction *> clipboardActions = clipboardGroup->actions();
+    if (clipboardActions.count() < 2) {
+        return;
+    }
+
+    int index = 0;
+
+    QAction *action = clipboardGroup->checkedAction();
+    if (action != NULL) {
+        index = clipboardActions.indexOf(action);
+        if (index == 0) {
+            index = clipboardActions.count() - 1;
+        } else {
+            index--;
+        }
+    }
+
+    QAction *prevAction = clipboardActions.at(index);
+    prevAction->setChecked(true);
+    prevAction->trigger();
+
+    qDebug() << "shortcut: prev" << clipboardMenu->title() << prevAction->text();
+}
+
+void ContextMenu::slotClipboardShortcutNext()
+{
+    QList<QAction *> clipboardActions = clipboardGroup->actions();
+    if (clipboardActions.count() < 2) {
+        return;
+    }
+
+    int index = 0;
+
+    QAction *action = clipboardGroup->checkedAction();
+    if (action != NULL) {
+        index = clipboardActions.indexOf(action);
+        if (index == clipboardActions.count() - 1) {
+            index = 0;
+        } else {
+            index++;
+        }
+    }
+
+    QAction *nextAction = clipboardActions.at(index);
+    nextAction->setChecked(true);
+    nextAction->trigger();
+
+    qDebug() << "shortcut: next" << clipboardMenu->title() << nextAction->text();
+}
+
+
 void ContextMenu::slotScaleShortcutPrev()
 {
     QList<QAction *> scaleActions = scaleGroup->actions();
@@ -884,6 +1005,12 @@ void ContextMenu::slotController(int index)
         /* update controller shortcut info */
         infoDialog->updateShortcutTableItems();
     }
+}
+
+void ContextMenu::slotClipboard(int type)
+{
+    qDebug("shared clipboard: %d", type);
+    this->parent->getDisplay()->getClipboard()->setType(static_cast<ClipboardType>(type));
 }
 
 void ContextMenu::slotCloseCon()
