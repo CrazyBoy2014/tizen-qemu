@@ -26,6 +26,8 @@ obj-y += hw/
 # NSRunLoop
 obj-$(CONFIG_DARWIN) += ns_event.o
 
+obj-$(CONFIG_WIN32) += clipboard_win.o
+
 ifdef CONFIG_EXTENSION_PATH
 obj-y += $(CONFIG_EXTENSION_PATH)/
 endif

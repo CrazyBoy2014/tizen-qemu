@@ -48,6 +48,7 @@
 #include "util/device_hotplug.h"
 #include "util/exported_strings.h"
 #ifdef CONFIG_WIN32
+#include "clipboard_win.h"
 #include <windows.h>
 #include <sddl.h>
 #endif
@@ -74,7 +75,9 @@ char tizen_target_path[PATH_MAX];
 
 int _qemu_argc;
 char **_qemu_argv;
-
+#ifdef CONFIG_WIN32
+static QemuThread thread_clipboard_id;
+#endif
 void emulator_add_exit_notifier(Notifier *notify)
 {
     qemu_add_exit_notifier(notify);
@@ -245,7 +248,12 @@ void prepare_maru_after_device_init(void)
 {
     init_device_hotplug();
     start_ecs();
-
+#ifdef CONFIG_WIN32
+    HANDLE hRenderEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+    qemu_thread_create(&thread_clipboard_id, "start_clipboard",
+            start_clipboard, NULL, QEMU_THREAD_DETACHED);
+    CloseHandle(hRenderEvent);
+#endif
     // Only for intent logging of essential information
     get_vm_name();
     get_vm_data_path();

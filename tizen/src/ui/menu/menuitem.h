@@ -45,6 +45,7 @@ namespace MenuItemType
         switchItem,
         scaleItem,
         controllerItem,
+        clipboardItem,
         hostKeyboardItem,
         shellItem,
         controlPanelItem,

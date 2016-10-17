@@ -54,6 +54,12 @@
 #define MSG_TYPE_PACKAGE        "package"
 #define MSG_TYPE_SYSTEM         "system"
 #define MSG_TYPE_CAP            "cap"
+#define MSG_TYPE_CLIPBOARD      "clipboard"
+
+#define GROUP_CLIPBOARD_END                   0
+#define GROUP_CLIPBOARD_CONTINUE              1
+#define ACTION_CLIPBOARD_TEXT                  0
+#define ACTION_CLIPBOARD_UNICODETEXT           1
 
 #define MSG_GROUP_STATUS        15
 
@@ -81,6 +87,7 @@ enum ecs_system_action {
 void send_shutdown_request(int action);
 
 void make_send_device_ntf(char *cmd, int group, int action, char *data);
+void make_send_injector_ntf(char *cmd, int group, int action, const char *data, size_t len);
 
 bool send_injector_ntf(const char *data, const int len);
 bool send_monitor_ntf(const char *data, const int len);

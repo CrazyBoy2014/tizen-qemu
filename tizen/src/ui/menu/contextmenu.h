@@ -41,6 +41,7 @@
 #include "menu/menuitem.h"
 #include "menu/sdbhelper.h"
 #include "input/keyboardshortcut.h"
+#include "clipboard.h"
 
 class MainWindow;
 
@@ -82,6 +83,10 @@ public slots:
     void slotScaleShortcutPrev();
     void slotScaleShortcutNext();
 
+    void slotClipboard(int type);
+    void slotClipboardShortcutPrev();
+    void slotClipboardShortcutNext();
+
     void slotController(int index);
     void slotCloseCon();
     void slotConShortcutPrev();
@@ -114,6 +119,7 @@ protected:
     void createSwitchItem(QMenu *menu, MenuItem *item);
     void createScaleItem(QMenu *menu, MenuItem *item);
     void createControllerItem(QMenu *menu, MenuItem *item);
+    void createClipboardItem(QMenu *menu, MenuItem *item);
     void createHostKeyboardItem(QMenu *menu, MenuItem *item);
     void createShellItem(QMenu *menu, MenuItem *item);
     void createControlPanelItem(QMenu *menu, MenuItem *item);
@@ -139,11 +145,13 @@ private:
     QMenu *switchMenu;
     QMenu *scaleMenu;
     QMenu *controllerMenu;
+    QMenu *clipboardMenu;
 
     QActionGroup *switchGroup;
     QActionGroup *scaleGroup;
     QActionGroup *keyboardGroup;
     QActionGroup *controllerGroup;
+    QActionGroup *clipboardGroup;
 
     QAction *actionDetailedInfo;
     QAction *actionOnTop;
@@ -159,6 +167,7 @@ private:
     QSignalMapper *switchMapper;
     QSignalMapper *scaleMapper;
     QSignalMapper *controllerMapper;
+    QSignalMapper *clipboardMapper;
 
     SdbHelper *sdbHelper;
     QTimer *longPressTimer;

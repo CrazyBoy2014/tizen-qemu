@@ -40,9 +40,11 @@
 #include "layout/displaytype.h"
 #include "input/touchscreenhelper.h"
 #include "input/mousehelper.h"
+#include "clipboard.h"
 
 class MainWindow;
 class SdbHelper;
+class Clipboard;
 
 class DisplayBase
 {
@@ -69,6 +71,7 @@ public:
     void turnOnMovingMode();
     void turnOffMovingMode();
     bool isMovingMode();
+    Clipboard* getClipboard();
 
 protected:
     DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor, QWidget *w);
@@ -108,6 +111,7 @@ private:
     QPixmap maskImage;
     QPoint offset;
 
+    Clipboard *clipboard;
     TouchScreenHelper *tsHelper;
     MouseHelper *mouseHelper;
     QStringList items;
