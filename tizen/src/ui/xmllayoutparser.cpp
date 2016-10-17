@@ -60,6 +60,7 @@ XmlLayoutParser::XmlLayoutParser(const QString &path, UiInformation *uiInfo)
     menuItems.insert(SWITCH_MENU_KEYWORD, MenuItemType::switchItem);
     menuItems.insert(SCALE_MENU_KEYWORD, MenuItemType::scaleItem);
     menuItems.insert(CONTROLLER_MENU_KEYWORD, MenuItemType::controllerItem);
+    menuItems.insert(CLIPBOARD_MENU_KEYWORD, MenuItemType::clipboardItem);
     menuItems.insert(HOSTKBD_MENU_KEYWORD, MenuItemType::hostKeyboardItem);
     menuItems.insert(SHELL_MENU_KEYWORD, MenuItemType::shellItem);
     menuItems.insert(ECP_MENU_KEYWORD, MenuItemType::controlPanelItem);
@@ -533,6 +534,44 @@ ScaleMenuItem *XmlLayoutParser::parseScaleMenuItem(
     return item;
 }
 
+ClipboardMenuItem *XmlLayoutParser::parseClipboardMenuItem(
+    QXmlStreamReader &xml, const int depth)
+{
+    /* attribute */
+    QString menuName = xml.attributes().value(NAME_ATTR_KEYWORD).toString();
+    ClipboardMenuItem *item = new ClipboardMenuItem(menuName);
+
+    QDEBUG_INDENT(depth) << CLIPBOARD_MENU_KEYWORD << " {";
+
+    QXmlStreamReader::TokenType token = xml.readNext();
+
+    while (xml.atEnd() == false && (xml.name() == CLIPBOARD_MENU_KEYWORD &&
+        token == QXmlStreamReader::EndElement) == false) /* ~ </clipboardItem> */
+    {
+        if (token == QXmlStreamReader::StartElement) {
+            if (xml.name() == SHORTCUT_KEYWORD) {
+                parseShortcuts(xml, depth + 1, item->getShortcuts());
+            } else if (xml.name() == FACTORLIST_KEYWORD) {
+                int defaultFactor = 0;
+                const int cnt = parseFactorList(xml, depth + 1,
+                    item->getFactorMap(), &defaultFactor);
+                QDEBUG_INDENT(depth + 1) << FACTORLIST_KEYWORD << ": " << cnt;
+
+                item->setDefaultClipboardFactor(defaultFactor);
+            } else {
+                QWARN_INDENT(depth + 1) << "undefined element: " << xml.name();
+            }
+        }
+
+        token = xml.readNext();
+    }
+
+    QDEBUG_INDENT(depth) << "}";
+
+    return item;
+}
+
+
 MenuItem *XmlLayoutParser::parseGeneralMenuItem(
     QXmlStreamReader &xml, const int depth, int menuType)
 {
@@ -593,6 +632,11 @@ int XmlLayoutParser::parseMenuList(QXmlStreamReader &xml,
                 // Scale
                 item = dynamic_cast<MenuItem *>(
                     parseScaleMenuItem(xml, depth + 1));
+                break;
+            case MenuItemType::clipboardItem:
+                // Clipboard
+                item = dynamic_cast<MenuItem *>(
+                    parseClipboardMenuItem(xml, depth + 1));
                 break;
             case MenuItemType::infoItem:
             case MenuItemType::onTopItem:

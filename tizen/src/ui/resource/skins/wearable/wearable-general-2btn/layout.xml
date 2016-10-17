@@ -46,6 +46,9 @@
                 <controllerItem name="Controller">
                     <shortcut>Ctrl+Shift+K</shortcut>
                 </controllerItem>
+                <clipboardItem name="Shared Clipboard">
+                    <shortcut>Ctrl+Shift+C</shortcut>
+                </clipboardItem>
                 <screenShotItem name="Screen Shot">
                     <shortcut>Ctrl+Shift+F12</shortcut>
                 </screenShotItem>

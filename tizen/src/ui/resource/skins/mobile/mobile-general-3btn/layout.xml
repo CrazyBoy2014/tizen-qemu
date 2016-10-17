@@ -56,6 +56,15 @@
                 <controllerItem name="Controller">
                     <shortcut>Ctrl+Shift+K</shortcut>
                 </controllerItem>
+                <clipboardItem name="Shared Clipboard">
+                    <shortcut>Ctrl+Shift+C</shortcut>
+                    <factorList default="0">
+                        <factor name="None">0</factor>
+                        <factor name="Host to VM">1</factor>
+                        <factor name="VM to Host">2</factor>
+                        <factor name="Bidirectional">3</factor>
+                    </factorList>
+                </clipboardItem>
                 <screenShotItem name="Screen Shot">
                     <shortcut>Ctrl+Shift+F12</shortcut>
                 </screenShotItem>

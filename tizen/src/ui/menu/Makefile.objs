@@ -4,6 +4,7 @@ obj-$(CONFIG_QT) += contextmenu.o moc_contextmenu.o
 obj-$(CONFIG_QT) += menuitem.o
 obj-$(CONFIG_QT) += advancedmenuitem.o
 obj-$(CONFIG_QT) += scalemenuitem.o
+obj-$(CONFIG_QT) += clipboardmenuitem.o
 obj-$(CONFIG_QT) += screenshotview.o
 obj-$(CONFIG_QT) += sdbhelper.o moc_sdbhelper.o
 obj-$(CONFIG_QT) += sdbhelperthread.o moc_sdbhelperthread.o

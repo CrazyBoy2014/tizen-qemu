@@ -75,6 +75,7 @@
 #define SWITCH_MENU_KEYWORD "switchItem"
 #define SCALE_MENU_KEYWORD "scaleItem"
 #define CONTROLLER_MENU_KEYWORD "controllerItem"
+#define CLIPBOARD_MENU_KEYWORD "clipboardItem"
 #define HOSTKBD_MENU_KEYWORD "hostKeyboardItem"
 #define SHELL_MENU_KEYWORD "shellItem"
 #define ECP_MENU_KEYWORD "controlPanelItem"
