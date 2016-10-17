@@ -155,6 +155,38 @@ void msgproc_keepalive_ans(ECS_Client *ccli, ECS__KeepAliveAns *msg)
     ccli->keep_alive = 0;
 }
 
+void make_send_injector_ntf(char *cmd, int group, int action, const char *data, size_t len)
+{
+    int msg_length = 15;
+    type_length length = 0;
+    if (data != NULL) {
+        length = len;
+        //length = strlen(data);
+    }
+
+    msg_length += length;
+
+    char *send_msg = (char *) g_malloc0(msg_length);
+    if (!send_msg) {
+        return;
+    }
+
+    memcpy(send_msg, cmd, 10);
+    memcpy(send_msg + 10, &length, sizeof(unsigned short));
+    memcpy(send_msg + 12, &group, sizeof(unsigned char));
+    memcpy(send_msg + 13, &action, sizeof(unsigned char));
+    if (data != NULL) {
+        memcpy(send_msg + 14, data, length);
+        LOG_TRACE(">> print len = %zd, data\" %s\"\n", length, data);
+    }
+
+    //send_injector_ntf(send_msg, msg_length);
+    LOG_TRACE("evdi msg >> %s\n", cmd);
+    send_to_evdi(route_ij, send_msg, msg_length);
+
+    free(send_msg);
+}
+
 void make_send_device_ntf(char *cmd, int group, int action, char *data)
 {
     int msg_length = 15;

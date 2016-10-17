@@ -68,5 +68,6 @@
         <file>icons/ss_copy_sel.png</file>
         <file>icons/ss_refresh_sel.png</file>
         <file>icons/move.png</file>
+        <file>icons/shared_clipboard.png</file>
     </qresource>
 </RCC>

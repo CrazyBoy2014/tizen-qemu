@@ -62,6 +62,7 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
     this->grabWinPos = win->pos();
     this->dropping = false;
     this->sdbHelper = new SdbHelper((MainWindow *)widget->parentWidget(), this);
+    this->clipboard = new Clipboard();
 
     this->isTsEnabled = is_touchscreen_enabled();
     if (isTsEnabled == true) {
@@ -79,7 +80,6 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
         widget->setCursor(Qt::BlankCursor);
         widget->setMouseTracking(true);
     }
-
     loadOffGuideImg();
 
     req_set_sensor_accel_angle(rotateAngle); /* update sensor */
@@ -189,6 +189,11 @@ const QRect &DisplayBase::getGeometry()
 QRegion DisplayBase::getMask()
 {
     return widget->mask();
+}
+
+Clipboard* DisplayBase::getClipboard()
+{
+    return this->clipboard;
 }
 
 void DisplayBase::handlePaint()
