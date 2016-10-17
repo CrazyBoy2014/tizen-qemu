@@ -46,6 +46,7 @@
 #include "debug_ch.h"
 #include "util/osutil.h"
 #include "util/exported_strings.h"
+#include "../ui/clipboard_connector.h"
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
@@ -568,6 +569,9 @@ static bool injector_req_handle(char *cat, type_action action, const char *data)
         } else {
             LOG_SEVERE("guest ip is null!\n");
         }
+        return true;
+    } else if (!strcmp(cat, MSG_TYPE_CLIPBOARD)) {
+        Clipboard_setData(data);
         return true;
     }
     return false;

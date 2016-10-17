@@ -40,6 +40,7 @@
 #include "menu/menuitem.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
+#include "menu/clipboardmenuitem.h"
 
 
 class XmlLayoutParser
@@ -71,6 +72,7 @@ private:
         const int depth, QMap<QString, QKeySequence> &map);
     AdvancedMenuItem *parseAdvancedMenuItem(QXmlStreamReader &xml, const int depth);
     ScaleMenuItem *parseScaleMenuItem(QXmlStreamReader &xml, const int depth);
+    ClipboardMenuItem *parseClipboardMenuItem(QXmlStreamReader &xml, const int depth);
     MenuItem *parseGeneralMenuItem(QXmlStreamReader &xml,
         const int depth, int menuType);
     int parseMenuList(QXmlStreamReader &xml,
