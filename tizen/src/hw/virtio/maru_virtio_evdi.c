@@ -102,6 +102,8 @@ bool send_to_evdi(const uint32_t route, char *data, const uint32_t len)
         _msg->info.index = count;
 
         qemu_mutex_lock(&recv_buf_mutex);
+        ERR("added size: %d, left: %d\n", size, left);
+        //ERR("queue message: %s\n", _msg->info.buf + 14);
 
         QTAILQ_INSERT_TAIL(&evdi_recv_msg_queue, _msg, next);
 
@@ -115,7 +117,6 @@ bool send_to_evdi(const uint32_t route, char *data, const uint32_t len)
 
     return true;
 }
-
 
 static void flush_evdi_recv_queue(void)
 {
@@ -136,7 +137,6 @@ static void flush_evdi_recv_queue(void)
         if (!msginfo) {
             break;
         }
-
         VirtQueueElement *elem;
         elem = virtqueue_pop(vio_evdi->rvq, sizeof(VirtQueueElement));
         if (!elem) {
@@ -144,6 +144,7 @@ static void flush_evdi_recv_queue(void)
             break;
         }
 
+        LOG_INFO("pop message: %s\n", msginfo->info.buf + 14);
         memset(elem->in_sg[0].iov_base, 0, elem->in_sg[0].iov_len);
 
         len = iov_from_buf(elem->in_sg, elem->in_num, 0,
@@ -156,11 +157,9 @@ static void flush_evdi_recv_queue(void)
         virtqueue_push(vio_evdi->rvq, elem, len);
         virtio_notify(&vio_evdi->vdev, vio_evdi->rvq);
         g_free(elem);
-
         QTAILQ_REMOVE(&evdi_recv_msg_queue, msginfo, next);
-        if (msginfo) {
-            free(msginfo);
-        }
+
+        free(msginfo);
     }
     qemu_mutex_unlock(&recv_buf_mutex);
 
@@ -233,8 +232,8 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
 
     virtio_init(vdev, TYPE_VIRTIO_MARU_EVDI, VIRTIO_ID_MARU_EVDI, 0); /* EVDI_DEVICE_NAME */
 
-    vio_evdi->rvq = virtio_add_queue(&vio_evdi->vdev, 256, virtio_evdi_recv);
-    vio_evdi->svq = virtio_add_queue(&vio_evdi->vdev, 256, virtio_evdi_send);
+    vio_evdi->rvq = virtio_add_queue(&vio_evdi->vdev, 1024, virtio_evdi_recv);
+    vio_evdi->svq = virtio_add_queue(&vio_evdi->vdev, 1024, virtio_evdi_send);
 
     vio_evdi->bh = qemu_bh_new(maru_evdi_bh, vio_evdi);
 

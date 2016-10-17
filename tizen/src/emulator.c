@@ -74,7 +74,6 @@ char tizen_target_path[PATH_MAX];
 
 int _qemu_argc;
 char **_qemu_argv;
-
 void emulator_add_exit_notifier(Notifier *notify)
 {
     qemu_add_exit_notifier(notify);
