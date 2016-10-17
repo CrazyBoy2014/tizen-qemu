@@ -25,6 +25,8 @@ obj-$(CONFIG_QT) += uiinformation.o
 obj-$(CONFIG_QT) += uistate.o
 obj-$(CONFIG_QT) += uiutil.o
 obj-$(CONFIG_QT) += qrc_resource.o
+obj-$(CONFIG_QT) += clipboard.o moc_clipboard.o
+obj-$(CONFIG_QT) += clipboard_connector.o
 
 obj-$(CONFIG_QT) += controller/
 obj-$(CONFIG_QT) += input/
@@ -40,4 +42,6 @@ $(obj)/moc_mainwindow.cpp: $(obj)/mainwindow.h
 $(obj)/moc_skinkeyitem.cpp: $(obj)/skinkeyitem.h
 	moc $< -o $@
 $(obj)/moc_rotaryview.cpp: $(obj)/rotaryview.h
+	moc $< -o $@
+$(obj)/moc_clipboard.cpp: $(obj)/clipboard.h
 	moc $< -o $@
