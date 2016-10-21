@@ -220,42 +220,10 @@ struct vigs_gl_backend
      * Display thread related.
      * @{
      */
-
-    struct vigs_vector dpy_v1;
-    struct vigs_vector dpy_v2;
-
-    GLuint dpy_vao;
-
-    GLuint dpy_tex_prog_vs_id;
-    GLuint dpy_tex_prog_fs_id;
-    GLuint dpy_tex_prog_id;
-    GLint dpy_tex_prog_proj_loc;
-    GLint dpy_tex_prog_vertCoord_loc;
-    GLint dpy_tex_prog_texCoord_loc;
-    GLint dpy_tex_prog_brightness_loc;
-
-    GLuint dpy_scale_prog_vs_id;
-    GLuint dpy_scale_prog_fs_id;
-    GLuint dpy_scale_prog_id;
-    GLint dpy_scale_prog_proj_loc;
-    GLint dpy_scale_prog_vertCoord_loc;
-    GLint dpy_scale_prog_texCoord_loc;
-    GLint dpy_scale_prog_texSize_loc;
-    GLint dpy_scale_prog_brightness_loc;
-
-    GLuint dpy_vbo;
-    uint32_t dpy_vbo_size;
-
     GLuint dpy_tex;
     GLuint dpy_fb;
-    GLfloat dpy_tex_ortho[16];
     uint32_t dpy_tex_width;
     uint32_t dpy_tex_height;
-
-    GLuint mt_tex;
-    GLfloat mt_tex_ortho[16];
-    uint32_t mt_tex_width;
-    uint32_t mt_tex_height;
 
     /*
      * @}

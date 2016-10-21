@@ -37,12 +37,8 @@ struct vigs_onscreen_server
     struct vigs_server base;
 
     QemuMutex mutex;
-    QemuCond cond;
-    bool updated;
-    bool composited;
-    bool dirty;
-
     int invalidate_cnt;
+    struct work_queue *display_queue;
 };
 
 struct vigs_server *vigs_onscreen_server_create(uint8_t *vram_ptr,

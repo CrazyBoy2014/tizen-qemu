@@ -35,12 +35,10 @@
 #define MAINWINDOW_H
 
 #include <QWidget>
-#include <QGLContext>
 
 #include "menu/contextmenu.h"
 #include "mainview.h"
 #include "displaybase.h"
-#include "displayswapper.h"
 #include "rotaryview.h"
 #include "uiinformation.h"
 #include "controller/dockingcontroller.h"
@@ -55,7 +53,9 @@ class MainWindow : public QWidget
 public:
     bool isMovingMode;
 
-    explicit MainWindow(UiInformation *uiInfo, QWidget *parent = 0);
+    explicit MainWindow(UiInformation *uiInfo,
+                        bool useGL,
+                        QWidget *parent = 0);
     ~MainWindow();
 
     UiInformation *getUiInfo(void);
@@ -84,11 +84,11 @@ public:
     FloatingController *getFloatingCon();
     void openController(int index, int dockPos);
     void closeController();
-    void startDisplaySwapper();
-    void terminateDisplaySwapper();
 
     void turnOnMovingMode();
     void turnOffMovingMode();
+
+    void updateTexture(unsigned int texture);
 
 public slots:
     void slotContextMenu(const QPoint &pos);
@@ -103,7 +103,7 @@ protected:
     QLabel *screenWidget;
 
 private:
-    DisplayBase *createDisplay(DisplayType *displayForm);
+    void createDisplay(bool useGL);
     RotaryView *createRotary();
 
     UiInformation *uiInfo;
@@ -116,8 +116,6 @@ private:
     RotaryView *rotary;
 
     ContextMenu *popupMenu;
-    QThread *swapperThread;
-    DisplaySwapper *swapper;
     KeyboardShortcut *keyboardShortcut;
     MovingWidget *movingWidget;
 
