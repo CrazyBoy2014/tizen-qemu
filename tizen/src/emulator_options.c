@@ -220,7 +220,12 @@ bool load_conf(const char * const conf)
 
     assert(!!conf);
     filename = g_strdup(conf);
-    file = fopen(filename, "r");
+    if(!g_file_test(filename, G_FILE_TEST_IS_REGULAR)) {
+        fprintf(stderr,
+            "Profile configuration file [%s] is invalid.\n", filename);
+        return false;
+    }
+    file = g_fopen(filename, "r");
     if (!file) {
         fprintf(stderr,
             "Profile configuration file [%s] is not found.\n", filename);
