@@ -67,6 +67,8 @@ MainWindow::MainWindow(UiInformation *uiInfo, QWidget *parent) :
     this->captureRequestData = NULL;
     this->movingWidget = NULL;
 
+    this->isMovingMode = false;
+
     /* windowing */
     setWindowTitle(EMULATOR_TITLE);
     setWindowIcon(QIcon(":/icons/emulator_icon.ico"));
@@ -561,12 +563,17 @@ void MainWindow::turnOnMovingMode()
 {
     qDebug("enter the moving mode");
 
+    if (isMovingMode) {
+        return;
+    }
+
     getDisplay()->turnOnMovingMode();
 
-    if (isMovingMode() == false) {
+    if (movingWidget == NULL) {
         movingWidget = new MovingWidget(this);
     }
 
+    isMovingMode = true;
     movingWidget->show();
 }
 
@@ -574,17 +581,14 @@ void MainWindow::turnOffMovingMode()
 {
     qDebug("leave the moving mode");
 
+    if (!isMovingMode) {
+        return;
+    }
+
     getDisplay()->turnOffMovingMode();
 
-    if (isMovingMode() == true) {
-        movingWidget->close();
-        movingWidget = NULL;
-    }
-}
-
-bool MainWindow::isMovingMode()
-{
-    return (movingWidget != NULL);
+    movingWidget->close();
+    isMovingMode = false;
 }
 
 /* override */
@@ -604,17 +608,29 @@ void MainWindow::closeEvent(QCloseEvent *event)
     }
 }
 
+QMessageBox *MainWindow::showMsgBox(
+    QMessageBox::Icon iconType, const QString &text,
+    QMessageBox::StandardButtons buttons,
+    QMessageBox::StandardButton defaultButton)
+{
+    qWarning() << text;
+
+    QMessageBox *msgBox = new QMessageBox(iconType,
+        EMULATOR_TITLE, text, buttons, this);
+    if (defaultButton != QMessageBox::NoButton) {
+        msgBox->setDefaultButton(defaultButton);
+    }
+    msgBox->setAttribute(Qt::WA_DeleteOnClose);
+    msgBox->show(); /* non-blocking */
+
+#ifdef CONFIG_LINUX
+    popupMenu->slotOnTop(getUiState()->isOnTop());
+#endif
+
+    return msgBox;
+}
+
 MainWindow::~MainWindow()
 {
     qDebug("destroy main window");
-
-    if (popupMenu) {
-        delete popupMenu;
-        popupMenu = NULL;
-    }
-
-    if (rotary != NULL) {
-        delete rotary;
-        rotary = NULL;
-    }
 }
