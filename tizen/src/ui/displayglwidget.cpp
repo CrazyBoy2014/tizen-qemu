@@ -341,7 +341,9 @@ void DisplayGLWidget::drawMultiTouchPoints()
 /* override */
 void DisplayGLWidget::initializeGL()
 {
-    qDebug("initialize GL");
+    qDebug("initialize GL: OpenGL %d.%d(Profile: %d)",
+           format().majorVersion(), format().minorVersion(),
+           format().profile());
 
     mFuncs = QOpenGLContext::currentContext()->functions();
 
