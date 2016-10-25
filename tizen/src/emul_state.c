@@ -549,10 +549,7 @@ bool is_netclient_tap_attached(void)
                                           NET_CLIENT_OPTIONS_KIND_NIC,
                                           MAX_QUEUE_NUM);
     for (i = 0; i < queues; ++i) {
-        if (ncs[i]->info->type == NET_CLIENT_OPTIONS_KIND_TAP &&
-                (ncs[i]->peer->info->type == NET_CLIENT_OPTIONS_KIND_NIC ||
-                // for legacy -net option.
-                 ncs[i]->peer->info->type == NET_CLIENT_OPTIONS_KIND_HUBPORT)) {
+        if (ncs[i]->info->type == NET_CLIENT_OPTIONS_KIND_TAP) {
             return true;
         }
     }
