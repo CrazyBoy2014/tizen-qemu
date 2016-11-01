@@ -94,6 +94,10 @@ void make_vm_lock_os(gchar *vms_path)
     if (g_mkdir_with_parents(g_path_get_dirname(lock_filename), 0777)) {
         LOG_WARNING("Can not create directory for lock file: %ld\n",
                     GetLastError());
+        // do not create the lock file.
+        g_free(lock_filename);
+        lock_filename = NULL;
+        return;
     }
     lock_file = CreateFile(lock_filename,
             GENERIC_READ | GENERIC_WRITE,
@@ -107,6 +111,8 @@ void make_vm_lock_os(gchar *vms_path)
         // On Windows, the file opened by CreateFile has exclusive lock
         // naturally unless FILE_SHARE_* attribute is set.
         if (error == ERROR_SHARING_VIOLATION) {
+            g_free(lock_filename);
+            lock_filename = NULL;
             error_report("Can not execute this VM. "
                     "The same VM may be running now.");
             exit(1);

@@ -145,9 +145,10 @@ retry:
         error = errno;
         LOG_WARNING("Failed to open file for lock(%d): %s\n",
                 error, strerror(error));
-        error_report("Can not execute this VM. "
-                     "The same VM may be running now.");
-        exit(1);
+        // do not create the lock file.
+        g_free(lock_filename);
+        lock_filename = NULL;
+        return;
     }
 
     if (fd_lock(lock_file) == -1) {
@@ -165,10 +166,7 @@ retry:
             exit(1);
         }
 
-        LOG_WARNING("Failed to lock image file: %s\n", strerror(error));
-        close(lock_file);
-        lock_file = -1;
-        return;
+        LOG_WARNING("Failed to lock file: %s\n", strerror(error));
     }
 
     emulator_add_exit_notifier(&remove_lock);
