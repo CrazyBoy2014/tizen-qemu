@@ -1,11 +1,12 @@
 /*
  * Virtio 9p backend for Maru
- * Based on hw/9pfs/virtio-9p-local.c:
+ * Based on hw/9pfs/9p-local.c:
  *
- * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
+ * Copyright (c) 2016 Samsung Electronics Co., Ltd All Rights Reserved
  *
  * Contact:
  *  Sooyoung Ha <yoosah.ha@samsung.com>
+ *  SeokYeon Hwang <syeon.hwang@samsung.com>
  *  YeongKyoon Lee <yeongkyoon.lee@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
@@ -29,9 +30,9 @@
 
 #include "qemu/osdep.h"
 #include "9p.h"
-#include "fsdev/qemu-fsdev.h"   /* local_ops */
 #ifndef CONFIG_WIN32
 #include "9p-xattr.h"
+#include "fsdev/qemu-fsdev.h"   /* local_ops */
 #include <arpa/inet.h>
 #include <pwd.h>
 #include <grp.h>
@@ -571,12 +572,12 @@ static struct dirent *local_readdir(FsContext *ctx, V9fsFidOpenState *fs)
     struct dirent *entry;
 
 again:
-#ifndef CONFIG_WIN32
     entry = readdir(fs->dir.stream);
     if (!entry) {
         return NULL;
     }
 
+#ifndef CONFIG_WIN32
     if (ctx->export_flags & V9FS_SM_MAPPED) {
         entry->d_type = DT_UNKNOWN;
     } else if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
@@ -587,13 +588,8 @@ again:
         entry->d_type = DT_UNKNOWN;
     }
 #else
-    int ret = errno;
-    *result = readdir(fs->dir.stream);
-    ret = (ret == errno ? 0 : errno);
-    entry = *result;
     if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
-        if (!ret && *result != NULL &&
-                !strcmp(entry->d_name, VIRTFS_META_DIR)) {
+        if (!strcmp(entry->d_name, VIRTFS_META_DIR)) {
             /* skp the meta data directory */
             goto again;
         }
