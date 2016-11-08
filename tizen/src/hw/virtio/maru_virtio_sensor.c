@@ -726,6 +726,11 @@ static void parse_sensor_capability(char *lists)
     LOG_INFO("sensor device capabilty enabled with %02x\n", sensor_capability);
 }
 
+int get_sensor_capability(void)
+{
+    return sensor_capability;
+}
+
 static void virtio_sensor_realize(DeviceState *dev, Error **errp)
 {
     LOG_INFO("initialize virtio-sensor device\n");

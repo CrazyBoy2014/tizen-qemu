@@ -55,6 +55,7 @@
 #define MSG_TYPE_HDS            "hds"
 #define MSG_TYPE_PACKAGE        "package"
 #define MSG_TYPE_SYSTEM         "system"
+#define MSG_TYPE_CAP            "cap"
 
 #define MSG_GROUP_STATUS        15
 
@@ -94,5 +95,9 @@ bool send_nfc_ntf(struct nfc_msg_info *msg);
 int ecs_get_suspend_state(void);
 void ecs_set_suspend_state(int state);
 void ecs_suspend_lock_state(int state);
+
+/* Device capabilities check */
+const char* ecs_get_device_capabilities(void);
+void ecs_set_device_capabilities(const char* cap);
 
 #endif /* __ECS_H__ */
