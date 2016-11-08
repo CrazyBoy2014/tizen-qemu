@@ -156,7 +156,8 @@ void maru_early_qt5_display_init(bool isOnscreen)
     }
 }
 
-static void maru_qt5_display_fini(void)
+// should be called before exit main()
+void maru_qt5_display_fini(void)
 {
     if (qt5_console) {
         g_free(qt5_console);
@@ -212,7 +213,6 @@ void maru_qt5_display_init(DisplayState *ds, int full_screen)
     if (full_screen) {
         /* TODO */
     }
-    atexit(maru_qt5_display_fini);
 
     /* TODO
     mouse_mode_notifier.notify = qt2_mouse_mode_change;

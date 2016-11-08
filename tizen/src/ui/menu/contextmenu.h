@@ -128,10 +128,6 @@ private:
         const QString &text, QShortcut *shortcut, const char *slot);
     void attachShortcut(QAction *action, QShortcut *shortcut, const char *slot);
 
-    QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
-        QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
-        QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
-
     MainWindow *parent;
     QString vmName;
     DetailedInfoDialog *infoDialog;

@@ -30,6 +30,7 @@
 
 #include "config-host.h"
 #include "mainwindow.h"
+#include "displaybase.h"
 #include "sdbhelper.h"
 #include "sdbhelperthread.h"
 #include "resource/ui_strings.h"

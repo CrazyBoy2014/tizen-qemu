@@ -197,6 +197,8 @@ void send_shutdown_request(int action)
     if (!ret) {
         LOG_SEVERE("fail to send evdi shutdown system call to emuld.\n");
     }
+
+    ecs_set_device_capabilities(NULL);
 }
 
 bool ntf_to_injector(const char *data, const int len)
