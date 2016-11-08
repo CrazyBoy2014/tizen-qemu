@@ -193,6 +193,4 @@ RotaryView::~RotaryView()
     qDebug("destroy rotary view");
 
     timer->stop();
-
-    scene()->clear();
 }

@@ -53,9 +53,6 @@ private:
     int command;
     QString errorMsg;
     QString outMsg;
-    QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
-        QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
-        QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
 
 signals:
     void errorOccured(QString errString, int exitCode);
