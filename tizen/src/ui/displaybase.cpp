@@ -110,21 +110,22 @@ void DisplayBase::showOffGuideImg()
 {
     offGuideShown = true;
 
-    offGuide = new QLabel(win);
-    offGuide->setAttribute(Qt::WA_DeleteOnClose);
-    offGuide->setStyleSheet(
-        "background-color: black; border-style: none;");
-    offGuide->setAlignment(Qt::AlignCenter);
+    if (!offGuide) {
+        offGuide = new QLabel(win);
+        offGuide->setStyleSheet(
+                "background-color: black; border-style: none;");
+        offGuide->setAlignment(Qt::AlignCenter);
 
-    offGuide->setGeometry(getGeometry());
-    offGuide->setPixmap(offGuideImg.scaled(
-        getGeometry().width(), getGeometry().height(),
-        Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        offGuide->setGeometry(getGeometry());
+        offGuide->setPixmap(offGuideImg.scaled(
+                    getGeometry().width(), getGeometry().height(),
+                    Qt::KeepAspectRatio, Qt::SmoothTransformation));
 
-    if (maskImage.size() != QSize(0, 0)) {
-        offGuide->setMask(maskImage.scaled(
-            maskImage.width() * scaleFactor,
-            maskImage.height() * scaleFactor).mask());
+        if (maskImage.size() != QSize(0, 0)) {
+            offGuide->setMask(maskImage.scaled(
+                        maskImage.width() * scaleFactor,
+                        maskImage.height() * scaleFactor).mask());
+        }
     }
 
     offGuide->show();
@@ -134,7 +135,6 @@ void DisplayBase::hideOffGuideImg()
 {
     if (offGuide != NULL) {
         offGuide->close();
-        offGuide = NULL;
     }
 
     offGuideShown = false;

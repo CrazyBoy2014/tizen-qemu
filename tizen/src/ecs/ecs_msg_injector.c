@@ -463,6 +463,10 @@ static bool injector_req_handle(char *cat, type_action action, const char *data)
         LOG_WARNING("VirtFS is not enabled.\n");
         return false;
 #endif
+    } else if (!strcmp(cat, MSG_TYPE_CAP)) {
+        LOG_INFO("set capabilities: %s\n", data);
+        ecs_set_device_capabilities(data);
+        return true;
     } else if (!strcmp(cat, MSG_TYPE_PACKAGE)) {
         do_package(cat, action, data);
         return true;

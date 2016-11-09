@@ -30,6 +30,9 @@ obj-y += qt5_error_report.o
 
 # error handler
 obj-y += error_handler.o
+ifdef CONFIG_WIN32
+LIBS += -ldbghelp
+endif
 
 # debug channel
 obj-y += new_debug_ch.o

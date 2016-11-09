@@ -40,11 +40,11 @@ DisplaySWWidget::DisplaySWWidget(QWidget *parent,
     DisplayType *displayForm, QSize resolution, qreal scaleFactor) :
     QLabel(parent), DisplayBase(displayForm, resolution, scaleFactor, this)
 {
-    /* fill the screen with black surface */
+    /* fill the screen with black(with full alpha) surface */
     QPixmap initImage(
         displayForm->getRect().width() * scaleFactor,
         displayForm->getRect().height() * scaleFactor);
-    initImage.fill(Qt::black);
+    initImage.fill(QColor(0, 0, 0, 255));
     setPixmap(initImage);
     /* to be enable to drop events */
     setAcceptDrops(true);

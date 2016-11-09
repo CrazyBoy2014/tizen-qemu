@@ -87,11 +87,10 @@ void KeyboardShortcut::registerHwKeyShortcuts(QList<HardwareKey *> &list)
 void KeyboardShortcut::cancelHwKeyShortcuts(QList<HardwareKey *> &list)
 {
     for (int index = 0; index < list.count(); index++) {
-        delete hwKeyShortcutMap.value(list.at(index));
-        hwKeyShortcutMap.remove(list.at(index));
+        delete hwKeyShortcutMap.take(list.at(index));
     }
 
-    qDebug() << hwKeyShortcutMap.count() << "shortcuts have been registered";
+    qDebug() << hwKeyShortcutMap.count() << "shortcuts have been unregistered";
 }
 
 void KeyboardShortcut::slotHwKeyShortcut(int keycode)

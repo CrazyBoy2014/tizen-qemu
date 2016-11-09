@@ -53,19 +53,24 @@ class MainWindow : public QWidget
     Q_OBJECT
 
 public:
+    bool isMovingMode;
+
     explicit MainWindow(UiInformation *uiInfo, QWidget *parent = 0);
     ~MainWindow();
 
     UiInformation *getUiInfo(void);
     UIState *getUiState(void);
-    const QMatrix &getDisplayMatrix();
+    const QTransform &getDisplayTransform();
     MainView *getMainView();
     ContextMenu *getPopupMenu();
     DisplayBase *getDisplay();
     KeyboardShortcut *getKeyboardShortcut();
     QLabel *getScreenWidget();
+    QMessageBox *showMsgBox(QMessageBox::Icon iconType, const QString &text,
+        QMessageBox::StandardButtons buttons = QMessageBox::NoButton,
+        QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
 
-    void updateDisplayMatrix();
+    void updateDisplayTransform();
     void switchForm(int angle);
     void scaleForm(int scale);
     void capture(void);
@@ -84,7 +89,6 @@ public:
 
     void turnOnMovingMode();
     void turnOffMovingMode();
-    bool isMovingMode();
 
 public slots:
     void slotContextMenu(const QPoint &pos);
@@ -105,7 +109,7 @@ private:
     UiInformation *uiInfo;
 
     /* windowing */
-    QMatrix dpyMatrix;
+    QTransform dpyTransform;
     QGraphicsScene *mainScene;
     MainView *mainView;
     DisplayBase *display;

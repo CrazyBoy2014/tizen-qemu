@@ -431,14 +431,14 @@ bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg)
 #endif
     } else if (!strcmp(cmd, "input")) {
         msgproc_device_req_input(ccli, msg, cmd);
-    } else if (!strcmp(cmd, "vmname")) {
-        const char *vmname = get_vm_name();
-        msgproc_device_ans(ccli, cmd, true, vmname);
     } else if (!strcmp(cmd, "vminfo")) {
         gchar vminfo[128];
         g_snprintf(vminfo, sizeof(vminfo) - 1, "%s %s %s",
                 get_vm_name(), get_profile_name(), get_platform_version());
         msgproc_device_ans(ccli, cmd, true, vminfo);
+    } else if (!strcmp(cmd, MSG_TYPE_CAP)) {
+        const char* cap = ecs_get_device_capabilities();
+        make_send_device_ntf(cmd, MSG_GROUP_STATUS, 0, (char*)cap);
     } else if (!strcmp(cmd, "nfc")) {
         msgproc_device_req_nfc(ccli, msg);
     } else if (!strcmp(cmd, "sdcard")) {
