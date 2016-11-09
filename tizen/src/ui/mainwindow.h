@@ -88,7 +88,7 @@ public:
     void turnOnMovingMode();
     void turnOffMovingMode();
 
-    void updateTexture(unsigned int texture);
+    void updateTexture(void *dpy_item);
 
 public slots:
     void slotContextMenu(const QPoint &pos);

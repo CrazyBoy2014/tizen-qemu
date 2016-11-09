@@ -45,7 +45,7 @@ void vigs_qt5_register_capture_request_listener(void *listener,
 void vigs_qt5_unregister_capture_request_listener(void *listener);
 void vigs_qt5_process_captured(bool captured, void *pixels,
                                int width, int height);
-void vigs_qt5_dpy_render_texture(uint32_t tex_id);
+void vigs_qt5_dpy_render_texture(void *dpy_item);
 #ifdef __cplusplus
 };
 #endif

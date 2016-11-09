@@ -34,8 +34,24 @@
 
 
 #include "displaybase.h"
+#include <QMutex>
 #include <QOpenGLWidget>
 #include <QMatrix4x4>
+
+extern "C" {
+#include "qemu/thread.h"
+
+// FIXME: move it to common header
+struct dpy_item {
+    GLuint tex;
+    uint32_t width;
+    uint32_t height;
+
+    bool available;
+    QemuMutex mutex;
+};
+}
+
 
 class QOpenGLFunctions;
 class QOpenGLShaderProgram;
@@ -53,7 +69,7 @@ public:
                     QSize resolution, qreal scaleFactor);
     ~DisplayGLWidget();
 
-    void changedTexture(unsigned int texture);
+    void changedTexture(struct dpy_item *tex);
 
 protected:
     void initializeGL();
@@ -82,7 +98,10 @@ private:
     QImage maskQImage;
     GLuint maskTexture;
 
-    GLuint dpyTexture;
+    dpy_item* current;
+    dpy_item* next;
+    QMutex textureListMutex;
+
     GLuint mtTexture;
     QMatrix4x4 mOrtho;
     GLfloat mVertCoords[12];
@@ -92,6 +111,7 @@ private:
     QOpenGLBuffer *mVBO;
     QOpenGLShaderProgram *texProgram;
     QOpenGLShaderProgram *scaleProgram;
+
 };
 
 #endif // DISPLAYGLWIDGET_H

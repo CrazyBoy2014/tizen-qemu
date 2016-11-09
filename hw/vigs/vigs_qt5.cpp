@@ -43,7 +43,7 @@ extern void qt5_register_capture_request_listener(void *listener,
 extern void qt5_unregister_capture_request_listener(void *listener);
 extern void qt5_process_captured(bool captured, void *pixels,
                                  int width, int height);
-extern void qt5_update_texture(unsigned int tex_id);
+extern void qt5_update_texture(void *dpy_item);
 
 bool vigs_qt5_onscreen_enabled(void)
 {
@@ -114,7 +114,7 @@ void vigs_qt5_process_captured(bool captured, void *pixels,
     qt5_process_captured(captured, pixels, width, height);
 }
 
-void vigs_qt5_dpy_render_texture(uint32_t tex_id)
+void vigs_qt5_dpy_render_texture(void *dpy_item)
 {
-    qt5_update_texture(tex_id);
+    qt5_update_texture(dpy_item);
 }

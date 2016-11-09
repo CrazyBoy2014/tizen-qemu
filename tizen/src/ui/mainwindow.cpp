@@ -533,9 +533,9 @@ void MainWindow::turnOffMovingMode()
     isMovingMode = false;
 }
 
-void MainWindow::updateTexture(unsigned int texture)
+void MainWindow::updateTexture(void *item)
 {
-    ((DisplayGLWidget *)getDisplay())->changedTexture(texture);
+    ((DisplayGLWidget *)getDisplay())->changedTexture((struct dpy_item *)item);
 }
 
 /* override */

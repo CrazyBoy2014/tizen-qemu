@@ -212,20 +212,28 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent,
     this->maskQImage = displayForm->getMask().toImage();
     this->maskTexture = 0;
     this->needScale = false;
-    this->dpyTexture = 0;
     this->mtTexture = 0;
     this->texProgram = NULL;
     this->scaleProgram = NULL;
+    this->next = NULL;
+    this->current = NULL;
 
     /* to be enable to drop events */
     setAcceptDrops(true);
 }
 
-void DisplayGLWidget::changedTexture(unsigned int id)
+void DisplayGLWidget::changedTexture(struct dpy_item *item)
 {
-    if (dpyTexture != id) {
-        dpyTexture = id;
+    // wait while "next" is being updated since it is fast enough.
+    textureListMutex.lock();
+    if (next) {
+        qemu_mutex_lock(&next->mutex);
+        next->available = true;
+        qemu_mutex_unlock(&next->mutex);
     }
+    next = item;
+    textureListMutex.unlock();
+
     this->update();
 }
 
@@ -247,8 +255,6 @@ void DisplayGLWidget::drawQuad(GLuint textureID, bool isMask)
     program->bind();
     program->enableAttributeArray("vertCoord");
     program->enableAttributeArray("texCoord");
-    int vertCoordLoc = program->attributeLocation("vertCoord");
-    int texCoordLoc = program->attributeLocation("texCoord");
     program->setUniformValue("proj", mOrtho);
     if (needScale) {
         GLfloat texSize[2];
@@ -261,9 +267,8 @@ void DisplayGLWidget::drawQuad(GLuint textureID, bool isMask)
     mVBO->bind();
     mVBO->write(0, mVertCoords, COORDS_SIZE);
     mVBO->write(COORDS_SIZE, mTexCoords, COORDS_SIZE);
-    mFuncs->glVertexAttribPointer(vertCoordLoc, 2, GL_FLOAT, GL_FALSE, 0, 0);
-    mFuncs->glVertexAttribPointer(texCoordLoc, 2, GL_FLOAT, GL_FALSE, 0,
-                                  TO_VOIDP(COORDS_SIZE));
+    program->setAttributeArray("vertCoord", GL_FLOAT, NULL, 2, 0);
+    program->setAttributeArray("texCoord", GL_FLOAT, TO_VOIDP(COORDS_SIZE), 2, 0);
     mVBO->release();
 
     mFuncs->glDrawArrays(GL_TRIANGLES, 0, COORD_COUNT);
@@ -314,8 +319,6 @@ void DisplayGLWidget::drawMultiTouchPoints()
     texProgram->bind();
     texProgram->enableAttributeArray("vertCoord");
     texProgram->enableAttributeArray("texCoord");
-    int vertCoordLoc = texProgram->attributeLocation("vertCoord");
-    int texCoordLoc = texProgram->attributeLocation("texCoord");
 
     QMatrix4x4 mat;
     mat.ortho(0.0f, (float)width(),
@@ -323,10 +326,10 @@ void DisplayGLWidget::drawMultiTouchPoints()
               -1.0f, 1.0f);
     texProgram->setUniformValue("proj", mat);
     texProgram->setUniformValue("brightness", 0.7f);
-
-    mFuncs->glVertexAttribPointer(vertCoordLoc, 2, GL_FLOAT, GL_FALSE, 0, 0);
-    mFuncs->glVertexAttribPointer(texCoordLoc, 2, GL_FLOAT, GL_FALSE, 0,
-                                  TO_VOIDP(pointList.count() * COORDS_SIZE));
+    texProgram->setAttributeArray("vertCoord", GL_FLOAT, NULL, 2, 0);
+    texProgram->setAttributeArray("texCoord", GL_FLOAT,
+                                  TO_VOIDP(pointList.count() * COORDS_SIZE),
+                                  2, 0);
     mVBO->release();
 
     mFuncs->glDrawArrays(GL_TRIANGLES, 0, pointList.count() * COORD_COUNT);
@@ -427,14 +430,14 @@ void DisplayGLWidget::initializeGL()
                              (const void *)maskQImage.constBits());
         mFuncs->glBindTexture(GL_TEXTURE_2D, curTexture);
     }
+    mFuncs->glDisable(GL_DEPTH_TEST);
+    mFuncs->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    mFuncs->glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 /* override */
 void DisplayGLWidget::paintGL()
 {
-    mFuncs->glDisable(GL_DEPTH_TEST);
-    mFuncs->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    mFuncs->glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     mFuncs->glEnable(GL_BLEND);
 
     if (maskTexture) {
@@ -450,9 +453,25 @@ void DisplayGLWidget::paintGL()
                  0.0f, (float)mGuestResolution.height(),
                  -1.0f, 1.0f);
     needScale = (mGuestResolution.width() != width())
-                 || (mGuestResolution.height() != height());
+        || (mGuestResolution.height() != height());
 
-    drawQuad(dpyTexture, false);
+    // wait while "next" is being updated since it is fast enough.
+    textureListMutex.lock();
+    if (next) {
+        if (current) {
+            qemu_mutex_lock(&current->mutex);
+            current->available = true;
+            qemu_mutex_unlock(&current->mutex);
+        }
+        current = next;
+        next = NULL;
+    }
+    textureListMutex.unlock();
+
+    if (current) {
+        drawQuad(current->tex, false);
+    }
+
     if (isTsEnabled) {
         drawMultiTouchPoints();
     }

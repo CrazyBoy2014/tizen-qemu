@@ -594,9 +594,9 @@ void qt5_process_captured(bool captured, void *pixels, int width, int height)
     }
 }
 
-void qt5_update_texture(unsigned int tex_id)
+void qt5_update_texture(void *dpy_item)
 {
     if (mainwindow) {
-        mainwindow->updateTexture(tex_id);
+        mainwindow->updateTexture(dpy_item);
     }
 }

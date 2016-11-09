@@ -37,6 +37,8 @@
 #include <GL/glext.h>
 #include "winsys_gl.h"
 
+#define TEXTURE_NUM 5
+
 struct vigs_gl_pool;
 
 struct vigs_gl_backend
@@ -220,10 +222,19 @@ struct vigs_gl_backend
      * Display thread related.
      * @{
      */
-    GLuint dpy_tex;
+
+    struct dpy_item {
+        GLuint tex;
+        uint32_t width;
+        uint32_t height;
+
+        bool available;
+        QemuMutex mutex;
+    } dpy_items[TEXTURE_NUM], *current_dpy;
+
+    uint32_t dpy_idx;
+
     GLuint dpy_fb;
-    uint32_t dpy_tex_width;
-    uint32_t dpy_tex_height;
 
     /*
      * @}

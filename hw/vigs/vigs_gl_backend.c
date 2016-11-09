@@ -527,11 +527,19 @@ static void vigs_gl_draw_update_vert_tex_buffer(struct vigs_gl_backend *backend,
             VIGS_LOG_ERROR("glMapBufferRange failed");
         }
     } else {
-        backend->Finish();
-        backend->BufferSubData(GL_ARRAY_BUFFER, 0,
-                               (size / 2), vigs_vector_data(&backend->v1));
-        backend->BufferSubData(GL_ARRAY_BUFFER, (size / 2),
-                               (size / 2), vigs_vector_data(&backend->v2));
+        ptr = backend->MapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
+        if (ptr) {
+            memcpy(ptr, vigs_vector_data(&backend->v1), size / 2);
+            memcpy(ptr + (size / 2), vigs_vector_data(&backend->v2), size / 2);
+
+            backend->UnmapBuffer(GL_ARRAY_BUFFER);
+        } else {
+            backend->Finish();
+            backend->BufferSubData(GL_ARRAY_BUFFER, 0,
+                                   (size / 2), vigs_vector_data(&backend->v1));
+            backend->BufferSubData(GL_ARRAY_BUFFER, (size / 2),
+                                   (size / 2), vigs_vector_data(&backend->v2));
+        }
     }
 }
 
@@ -583,9 +591,16 @@ static void vigs_gl_draw_color_prog(struct vigs_gl_backend *backend,
             VIGS_LOG_ERROR("glMapBufferRange failed");
         }
     } else {
-        backend->Finish();
-        backend->BufferSubData(GL_ARRAY_BUFFER, 0, size,
-                               vigs_vector_data(&backend->v1));
+        ptr = backend->MapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
+        if (ptr) {
+            memcpy(ptr, vigs_vector_data(&backend->v1), size);
+
+            backend->UnmapBuffer(GL_ARRAY_BUFFER);
+        } else {
+            backend->Finish();
+            backend->BufferSubData(GL_ARRAY_BUFFER, 0, size,
+                                   vigs_vector_data(&backend->v1));
+        }
     }
 
     backend->Uniform4fv(backend->color_prog_color_loc, 1, color);
@@ -770,14 +785,40 @@ static bool vigs_gl_update_dpy_texture(struct vigs_gl_backend *gl_backend,
 {
     GLuint cur_tex = 0;
 
-    gl_backend->GetIntegerv(GL_TEXTURE_BINDING_2D, (GLint*)&cur_tex);
+    if (vigs_qt5_onscreen_enabled()) {
+        // find available texture by iteration.
+        // it is OK, since we have only very few textures.
+        gl_backend->current_dpy = NULL;
+        int i;
+        for (i = 0; i < TEXTURE_NUM; ++i) {
+            struct dpy_item *item = &(gl_backend->dpy_items[i]);
+            if(likely(!qemu_mutex_trylock(&item->mutex))) {
+                if (item->available) {
+                    item->available = false;
+                    gl_backend->current_dpy = item;
+                    qemu_mutex_unlock(&item->mutex);
+                    break;
+                }
+                qemu_mutex_unlock(&item->mutex);
+            }
+        }
+        if (unlikely(!gl_backend->current_dpy)) {
+            // can not enter here.
+            // simply we drop this frame.
+            return false;
+        }
+    } else {
+        gl_backend->current_dpy = &gl_backend->dpy_items[0];
+    }
 
-    if (gl_backend->dpy_tex) {
-        if ((gl_backend->dpy_tex_width == width) &&
-            (gl_backend->dpy_tex_height == height)) {
+    gl_backend->GetIntegerv(GL_TEXTURE_BINDING_2D, (GLint *)&cur_tex);
+
+    if (gl_backend->current_dpy->tex) {
+        if ((gl_backend->current_dpy->width == width) &&
+            (gl_backend->current_dpy->height == height)) {
             return true;
         }
-        gl_backend->BindTexture(GL_TEXTURE_2D, gl_backend->dpy_tex);
+        gl_backend->BindTexture(GL_TEXTURE_2D, gl_backend->current_dpy->tex);
     } else {
         GLuint tmp_tex = 0;
 
@@ -787,7 +828,7 @@ static bool vigs_gl_update_dpy_texture(struct vigs_gl_backend *gl_backend,
             return false;
         }
 
-        gl_backend->dpy_tex = tmp_tex;
+        gl_backend->current_dpy->tex = tmp_tex;
 
         gl_backend->BindTexture(GL_TEXTURE_2D, tmp_tex);
 
@@ -804,8 +845,8 @@ static bool vigs_gl_update_dpy_texture(struct vigs_gl_backend *gl_backend,
 
     gl_backend->BindTexture(GL_TEXTURE_2D, cur_tex);
 
-    gl_backend->dpy_tex_width = width;
-    gl_backend->dpy_tex_height = height;
+    gl_backend->current_dpy->width = width;
+    gl_backend->current_dpy->height = height;
 
     return true;
 }
@@ -2040,7 +2081,7 @@ static bool vigs_gl_backend_composite(struct vigs_surface *surface,
     }
 
     gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                                     GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
+                                     GL_TEXTURE_2D, gl_backend->current_dpy->tex, 0);
 
     gl_backend->Clear(GL_COLOR_BUFFER_BIT);
 
@@ -2144,10 +2185,10 @@ static bool vigs_gl_backend_capture(struct vigs_surface *surface,
 
         gl_backend->BindFramebuffer(GL_FRAMEBUFFER, gl_backend->dpy_fb);
         gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                                         GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
+                                         GL_TEXTURE_2D, gl_backend->current_dpy->tex, 0);
 
-        gl_backend->ReadPixels(0, 0, gl_backend->dpy_tex_width,
-                               gl_backend->dpy_tex_height,
+        gl_backend->ReadPixels(0, 0, gl_backend->current_dpy->width,
+                               gl_backend->current_dpy->height,
                                GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
                                pixels);
         gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -2176,7 +2217,9 @@ static bool vigs_gl_backend_display(struct vigs_backend *backend,
     VIGS_LOG_TRACE("enter");
 
     if (vigs_qt5_onscreen_enabled()) {
-        vigs_qt5_dpy_render_texture(gl_backend->dpy_tex);
+        if (gl_backend->current_dpy && gl_backend->current_dpy->tex) {
+            vigs_qt5_dpy_render_texture(gl_backend->current_dpy);
+        }
         return true;
     }
 
@@ -2192,10 +2235,10 @@ static bool vigs_gl_backend_display(struct vigs_backend *backend,
         }
 
         gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                                         GL_TEXTURE_2D, gl_backend->dpy_tex, 0);
+                                         GL_TEXTURE_2D, gl_backend->current_dpy->tex, 0);
 
-        gl_backend->ReadPixels(0, 0, gl_backend->dpy_tex_width,
-                               gl_backend->dpy_tex_height,
+        gl_backend->ReadPixels(0, 0, gl_backend->current_dpy->width,
+                               gl_backend->current_dpy->height,
                                GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
                                display_data);
 
@@ -2408,6 +2451,12 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
     vigs_vector_init(&gl_backend->v1, 0);
     vigs_vector_init(&gl_backend->v2, 0);
 
+    int i;
+    for (i = 0; i < TEXTURE_NUM; ++i) {
+        gl_backend->dpy_items[i].available = true;
+        qemu_mutex_init(&gl_backend->dpy_items[i].mutex);
+    }
+
     return true;
 
 fail:
@@ -2419,8 +2468,12 @@ fail:
 void vigs_gl_backend_cleanup(struct vigs_gl_backend *gl_backend)
 {
     if (gl_backend->make_current(gl_backend, true)) {
-        if (gl_backend->dpy_tex) {
-            gl_backend->DeleteTextures(1, &gl_backend->dpy_tex);
+        int i;
+        for (i = 0; i < TEXTURE_NUM; i++) {
+            if (gl_backend->dpy_items[i].tex) {
+                gl_backend->DeleteTextures(1, &gl_backend->dpy_items[i].tex);
+            }
+            qemu_mutex_destroy(&gl_backend->dpy_items[i].mutex);
         }
         if (gl_backend->dpy_fb) {
             gl_backend->DeleteFramebuffers(1, &gl_backend->dpy_fb);
