@@ -38,18 +38,13 @@
         <file>icons/about.png</file>
         <file>icons/advanced.png</file>
         <file>icons/close.png</file>
-        <file>icons/system_reset.png</file>
-        <file>icons/force_close.png</file>
         <file>icons/rotate.png</file>
         <file>icons/scale.png</file>
         <file>icons/control_panel.png</file>
-        <file>icons/detailed_info.png</file>
         <file>icons/screen_shot.png</file>
-        <file>icons/host_keyboard.png</file>
         <file>icons/save_screenshot_dialog.png</file>
         <file>icons/copy_screenshot_dialog.png</file>
         <file>icons/refresh_screenshot_dialog.png</file>
-        <file>icons/alwaysontop.png</file>
         <file>icons/move.png</file>
     </qresource>
 </RCC>
