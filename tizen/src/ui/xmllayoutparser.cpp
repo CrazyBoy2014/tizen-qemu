@@ -790,21 +790,12 @@ void XmlLayoutParser::makeGeneralCon(ControllerForm *form)
 {
     const int keyCount = form->getKeyList().count();
 
-    int width = GPC_KEYBUTTON_WIDTH;
+    int width = GPC_KEYBUTTON_WIDTH + GPC_KEYBUTTON_HSPACING;
     int height = GPC_HEAD_SPACING;
-    if (keyCount < GPC_KEYBUTTON_DEFAULT_CNT) {
-        height += (GPC_KEYBUTTON_HEIGHT * keyCount) +
-            (GPC_KEYBUTTON_VSPACING * (keyCount - 1)) + GPC_TAIL_SPACING;
-    } else {
-        width += (GPC_SCROLLBAR_WIDTH + GPC_SCROLLBAR_HSPACING);
-        height += (GPC_KEYBUTTON_HEIGHT * GPC_KEYBUTTON_DEFAULT_CNT)
-            + (GPC_KEYBUTTON_VSPACING * (GPC_KEYBUTTON_DEFAULT_CNT - 1)) +
-            GPC_TAIL_SPACING;
-    }
+    height += (GPC_KEYBUTTON_HEIGHT * keyCount) +
+                (GPC_KEYBUTTON_VSPACING * (keyCount - 1)) + GPC_TAIL_SPACING;
 
-    SkinPainter painter("controller-skin",
-        QSize(width, qMax(height, QT_LAYOUT_MINIMUM - 20)), 0,
-        QPoint(14, GPC_HEAD_SPACING - 1), uiInfo->getVMColor());
+    SkinPainter painter(QSize(width, qMax(height, QT_LAYOUT_MINIMUM - 20)), 0);
 
     form->skinImg[LayoutForm::normal] = painter.getSkinImage();
     form->setCenteralRect(painter.getCenteralRect());

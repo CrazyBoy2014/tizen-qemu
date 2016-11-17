@@ -41,28 +41,25 @@ HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
 {
     this->hwKey = hwKey;
 
+    setText("");
     setFocusPolicy(Qt::NoFocus);
     setStyleSheet(
         "QPushButton {"
             "width: " + QString::number(size.width()) + ";" +
             "height: " + QString::number(size.height()) + ";" +
             "border: none; color: white;"
-            "background: url(\":images/controller-skin/keybutton_normal.png\");"
+            "background: url(\":images/controller-skin/" + hwKey->getName() +"_normal.png\");"
         "}"
         "QPushButton:hover {"
-            "background: url(\":images/controller-skin/keybutton_hover.png\");"
+            "background: url(\":images/controller-skin/" + hwKey->getName() +"_hover.png\");"
         "}"
         "QPushButton:pressed {"
-            "background: url(\":images/controller-skin/keybutton_pushed.png\");"
+            "background: url(\":images/controller-skin/" + hwKey->getName() +"_pushed.png\");"
+        "}"
+        "QToolTip {"
+            "color:#2E2E2E; background-color:#CCCCCC;"
         "}"
     );
-}
-
-/* override */
-void HWKeyButton::showEvent(QShowEvent *event)
-{
-    // keep 10% space for margin
-    setText(fontMetrics().elidedText(text(), Qt::ElideRight, width() * 0.9));
 }
 
 /* override */

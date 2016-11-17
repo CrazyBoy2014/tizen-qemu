@@ -21,11 +21,11 @@
                 <keycode>116</keycode>
                 <shortcut>Ctrl+Shift+F8</shortcut>
             </key>
-            <key name="Volume +">
+            <key name="VolumeUp">
                 <keycode>115</keycode>
                 <shortcut>Ctrl+Shift+]</shortcut>
             </key>
-            <key name="Volume -">
+            <key name="VolumeDown">
                 <keycode>114</keycode>
                 <shortcut>Ctrl+Shift+[</shortcut>
             </key>

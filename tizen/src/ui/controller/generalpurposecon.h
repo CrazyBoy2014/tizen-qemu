@@ -30,30 +30,28 @@
 #ifndef GENERALPURPOSECON_H
 #define GENERALPURPOSECON_H
 
-#include <QVBoxLayout>
-#include <QScrollArea>
-#include <QScrollBar>
-
 #include "layout/hardwarekey.h"
+#include "controller/hwkeybutton.h"
+#include "layout/controllerform.h"
 
-#define GPC_HEAD_SPACING (14)
-#define GPC_TAIL_SPACING (3)
-#define GPC_KEYBUTTON_WIDTH (104)
-#define GPC_KEYBUTTON_HEIGHT (29)
-#define GPC_KEYBUTTON_VSPACING (7)
-#define GPC_KEYBUTTON_DEFAULT_CNT (6)
-#define GPC_SCROLLBAR_WIDTH (0)
-#define GPC_SCROLLBAR_HSPACING (4)
+#define GPC_HEAD_SPACING (8)
+#define GPC_LEFT_SPACING (8)
+#define GPC_TAIL_SPACING (8)
+#define GPC_KEYBUTTON_WIDTH (35)
+#define GPC_KEYBUTTON_HEIGHT (35)
+#define GPC_KEYBUTTON_VSPACING (15)
+#define GPC_KEYBUTTON_HSPACING (15)
 
-class GeneralPurposeCon : public QWidget
+class GeneralPurposeCon
 {
+
 public:
-    GeneralPurposeCon(QWidget *parent,
-        QList<HardwareKey *> keyList, QSize size);
+    GeneralPurposeCon();
     ~GeneralPurposeCon();
+    QList<HWKeyButton *> createButtons(QWidget *parent, ControllerForm *form);
 
 private:
-    void createItems(QList<HardwareKey *> keyList, QSize size);
+    void createKeyList(QWidget *parent, QList<HardwareKey *> keyList, QPoint topLeft, QList<HWKeyButton *> &buttonList);
 };
 
 #endif // GENERALPURPOSECON_H

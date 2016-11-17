@@ -43,6 +43,29 @@ SkinPainter::SkinPainter(const QString &patchPath,
     drawSkin(path, centerPatch, degree, tagLeftTop, tagColor);
 }
 
+SkinPainter::SkinPainter(QSize centerPatch, int degree)
+{
+    drawSkin(centerPatch, degree);
+}
+
+void SkinPainter::drawSkin(QSize center, int degree) {
+    qDebug() << "draw skin surface";
+
+    QRect centeralRect(0, 0, center.width(), center.height());
+    QPixmap image(center.width(), center.height());
+    image.fill(Qt::transparent);
+
+    QPainter painter(&image);
+    painter.fillRect(centeralRect, QBrush(QColor(244, 244, 244)));
+
+    /* rotate */
+    QTransform transform;
+    skin = new QPixmap(image.transformed(transform.rotate(degree)));
+
+    this->centeralRect = QRect(centeralRect.topLeft(),
+            transform.mapRect(centeralRect).size());
+}
+
 void SkinPainter::drawSkin(QString patchPath, QSize center, int degree,
     QPoint tagLeftTop, QColor tagColor)
 {
