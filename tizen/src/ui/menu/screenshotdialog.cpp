@@ -78,7 +78,10 @@ void ScreenShotDialog::createItems(QGridLayout *layout)
     /* Save */
     actionSave = new QAction(SCREENSHOT_SAVE_TEXT, this);
     actionSave->setShortcuts(QKeySequence::Save);
-    actionSave->setIcon(QIcon(":/icons/save_screenshot_dialog.png"));
+    QIcon saveIcon = QIcon(":/icons/ss_save_nor.png");
+    saveIcon.addPixmap(QPixmap(":/icons/ss_save_mv.png"), QIcon::Active);
+    saveIcon.addPixmap(QPixmap(":/icons/ss_save_sel.png"), QIcon::Selected);
+    actionSave->setIcon(saveIcon);
     actionSave->setToolTip(SCREENSHOT_SAVE_TOOLTIP);
     connect(actionSave, SIGNAL(triggered()), this, SLOT(slotSave()));
     toolBar->addAction(actionSave);
@@ -86,7 +89,10 @@ void ScreenShotDialog::createItems(QGridLayout *layout)
     /* Copy */
     actionCopy = new QAction(SCREENSHOT_COPY_TEXT, this);
     actionCopy->setShortcuts(QKeySequence::Copy);
-    actionCopy->setIcon(QIcon(":/icons/copy_screenshot_dialog.png"));
+    QIcon copyIcon = QIcon(":/icons/ss_copy_nor.png");
+    copyIcon.addPixmap(QPixmap(":/icons/ss_copy_mv.png"), QIcon::Active);
+    copyIcon.addPixmap(QPixmap(":/icons/ss_copy_sel.png"), QIcon::Selected);
+    actionCopy->setIcon(copyIcon);
     actionCopy->setToolTip(SCREENSHOT_COPY_TOOLTIP);
     connect(actionCopy, SIGNAL(triggered()), this, SLOT(slotCopy()));
     toolBar->addAction(actionCopy);
@@ -94,7 +100,10 @@ void ScreenShotDialog::createItems(QGridLayout *layout)
     /* Refresh */
     actionRefresh = new QAction(SCREENSHOT_REFRESH_TEXT, this);
     actionRefresh->setShortcuts(QKeySequence::Refresh);
-    actionRefresh->setIcon(QIcon(":/icons/refresh_screenshot_dialog.png"));
+    QIcon refreshIcon = QIcon(":/icons/ss_refresh_nor.png");
+    refreshIcon.addPixmap(QPixmap(":/icons/ss_refresh_mv.png"), QIcon::Active);
+    refreshIcon.addPixmap(QPixmap(":/icons/ss_refresh_sel.png"), QIcon::Selected);
+    actionRefresh->setIcon(refreshIcon);
     actionRefresh->setToolTip(SCREENSHOT_REFRESH_TOOLTIP);
     connect(actionRefresh, SIGNAL(triggered()),
         win->getPopupMenu(), SLOT(slotRequestScreenshot()));

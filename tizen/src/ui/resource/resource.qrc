@@ -42,9 +42,15 @@
         <file>icons/scale.png</file>
         <file>icons/control_panel.png</file>
         <file>icons/screen_shot.png</file>
-        <file>icons/save_screenshot_dialog.png</file>
-        <file>icons/copy_screenshot_dialog.png</file>
-        <file>icons/refresh_screenshot_dialog.png</file>
+        <file>icons/ss_save_nor.png</file>
+        <file>icons/ss_copy_nor.png</file>
+        <file>icons/ss_refresh_nor.png</file>
+        <file>icons/ss_save_mv.png</file>
+        <file>icons/ss_copy_mv.png</file>
+        <file>icons/ss_refresh_mv.png</file>
+        <file>icons/ss_save_sel.png</file>
+        <file>icons/ss_copy_sel.png</file>
+        <file>icons/ss_refresh_sel.png</file>
         <file>icons/move.png</file>
     </qresource>
 </RCC>
