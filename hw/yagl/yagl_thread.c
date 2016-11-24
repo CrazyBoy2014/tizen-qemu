@@ -62,13 +62,6 @@ static __inline void yagl_cpu_synchronize_state(struct yagl_process_state *ps)
                 &ps->cr[0],
                 sizeof(ps->cr));
         env->hflags = ps->hflags;
-
-        // FIXME: Somtimes "hflags" is not synced propery on HAX.
-        // It can be bug on synchronizing CPU state
-        env->efer = ps->efer;
-        if (env->efer & MSR_EFER_LMA) {
-            env->hflags |= HF_LMA_MASK;
-        }
     }
 }
 #else

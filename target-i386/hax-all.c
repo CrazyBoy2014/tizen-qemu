@@ -1234,8 +1234,14 @@ static int hax_sync_vcpu_register(CPUArchState *env, int set)
         if (ret < 0)
             return -1;
     }
+
+    // it should be done after get_msrs, since it needs
+    // EFER synchonization
+#if 0
     if (!set)
         hax_setup_qemu_emulator(env);
+#endif
+
     return 0;
 }
 
@@ -1405,6 +1411,8 @@ static int hax_arch_get_registers(CPUArchState *env)
     ret = hax_get_msrs(env);
     if (ret < 0)
         return ret;
+
+    hax_setup_qemu_emulator(env);
 
     return 0;
 }
