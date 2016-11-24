@@ -113,7 +113,6 @@ private:
     bool dropping;
     QLabel *offGuide;
     QPixmap offGuideImg;
-    bool offGuideShown;
 
     QPoint grabPos;
     QPoint grabWinPos;

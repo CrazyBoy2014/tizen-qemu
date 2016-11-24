@@ -213,7 +213,7 @@ void ContextMenu::createInfoItem(QMenu *menu, MenuItem *item)
         menu, QIcon(QPixmap(":/icons/detailed_info.png")),
         menuName.isEmpty() ? vmName : menuName,
         item->getShortcuts().isEmpty()? NULL :
-            new QShortcut(item->getShortcuts().begin().value(), parent),
+        new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotDetailedInfo()));
 
     actionDetailedInfo->setIconText(menuName.isEmpty() ? QString(DETAILED_INFO_TITLE) : menuName);
@@ -231,8 +231,12 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
     actionOnTop = menu->addAction(
         menuName.isEmpty() ? MENU_ONTOP_ITEM_TEXT : menuName);
 #ifdef CONFIG_DARWIN
-    actionOnTop->setIcon(QIcon(QPixmap(":/icons/alwaysontop.png")));
+        // add dummy icon
+        QPixmap pix = QPixmap(QSize(16, 16));
+        pix.fill(Qt::transparent);
+        actionOnTop->setIcon(QIcon(pix));
 #endif
+
     actionOnTop->setCheckable(true);
     QObject::connect(actionOnTop, SIGNAL(triggered(bool)), this, SLOT(slotOnTop(bool)));
 
@@ -253,17 +257,11 @@ void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
     }
 
     QString menuName = item->getName();
-    actionMove = menu->addAction(
-        menuName.isEmpty() ? MENU_MOVE_ITEM_TEXT : menuName);
-    actionMove->setIcon(QIcon(QPixmap(":/icons/move.png")));
-    QObject::connect(actionMove, SIGNAL(triggered()), this, SLOT(slotMove()));
-
-    /* shortcut */
-    if (item->getShortcuts().isEmpty() == false) {
-        QShortcut *shortcut = new QShortcut(
-            item->getShortcuts().begin().value(), parent);
-        attachShortcut(actionMove, shortcut, SLOT(slotMove()));
-    }
+    actionMove = addGeneralAction(menu, QIcon(QPixmap(":/icons/move.png")),
+        menuName.isEmpty() ? MENU_MOVE_ITEM_TEXT : menuName,
+        item->getShortcuts().isEmpty() ? NULL
+        : new QShortcut(item->getShortcuts().begin().value(), parent),
+        SLOT(slotMove()));
 
     item->setAction(actionMove);
 }
@@ -403,9 +401,17 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
 
     if (conFormList.isEmpty() == false) {
         QString menuName = item->getName();
-        controllerMenu = menu->addMenu(
-            menuName.isEmpty() ? MENU_CONTROLLER_ITEM_TEXT : menuName);
 
+#ifdef CONFIG_DARWIN
+        // add dummy icon
+        QPixmap pix = QPixmap(QSize(16, 16));
+        pix.fill(Qt::transparent);
+        controllerMenu = menu->addMenu(QIcon(pix),
+                    menuName.isEmpty() ? MENU_CONTROLLER_ITEM_TEXT : menuName);
+#else
+        controllerMenu = menu->addMenu(
+                    menuName.isEmpty() ? MENU_CONTROLLER_ITEM_TEXT : menuName);
+#endif
         controllerGroup = new QActionGroup(this);
         controllerMapper = new QSignalMapper(this);
         QObject::connect(controllerMapper, SIGNAL(mapped(int)), this, SLOT(slotController(int)));
@@ -460,7 +466,7 @@ void ContextMenu::createHostKeyboardItem(QMenu *menu, MenuItem *item)
     }
 
     QString menuName = item->getName();
-    QMenu *keyboardMenu = menu->addMenu(QIcon(QPixmap(":/icons/host_keyboard.png")),
+    QMenu *keyboardMenu = menu->addMenu(QIcon(),
         menuName.isEmpty() ? MENU_HOSTKBD_ITEM_TEXT : menuName);
     keyboardGroup = new QActionGroup(this);
 
@@ -556,7 +562,7 @@ void ContextMenu::createSystemResetItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionSystemReset = addGeneralAction(
-        menu, QIcon(QPixmap(":/icons/system_reset.png")),
+        menu, QIcon(),
         menuName.isEmpty() ? MENU_FORCECLOSE_ITEM_TEXT : menuName,
         item->getShortcuts().isEmpty()? NULL :
             new QShortcut(item->getShortcuts().begin().value(), parent),
@@ -573,7 +579,7 @@ void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
 
     QString menuName = item->getName();
     actionForceClose = addGeneralAction(
-        menu, QIcon(QPixmap(":/icons/force_close.png")),
+        menu, QIcon(),
         menuName.isEmpty() ? MENU_FORCECLOSE_ITEM_TEXT : menuName,
         item->getShortcuts().isEmpty()? NULL :
             new QShortcut(item->getShortcuts().begin().value(), parent),
@@ -603,7 +609,19 @@ QAction *ContextMenu::addGeneralAction(QMenu *menu,
     const QIcon &icon, const QString &text, QShortcut *shortcut, const char *slot)
 {
     QAction *action = menu->addAction(text);
+
+#ifdef CONFIG_DARWIN
+    // set dummy icon
+    if (icon.isNull()) {
+        QPixmap pix = QPixmap(QSize(16, 16));
+        pix.fill(Qt::transparent);
+        action->setIcon(QIcon(pix));
+    } else {
+        action->setIcon(icon);
+    }
+#else
     action->setIcon(icon);
+#endif
     QObject::connect(action, SIGNAL(triggered()), this, slot);
 
     attachShortcut(action, shortcut, slot);
