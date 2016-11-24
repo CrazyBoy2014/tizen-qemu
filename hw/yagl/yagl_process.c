@@ -62,7 +62,6 @@ struct yagl_process_state
                 &((CPUX86State *)current_cpu->env_ptr)->cr[0],
                 sizeof(ps->cr));
         ps->hflags = env->hflags;
-        ps->efer = env->efer;
     }
 #endif
 

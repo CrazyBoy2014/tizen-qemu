@@ -58,7 +58,6 @@ struct yagl_process_state
 #if defined (CONFIG_KVM) || defined (CONFIG_HAX)
     target_ulong cr[5];
     uint32_t hflags;
-    uint64_t efer;
 #endif
 };
 
