@@ -96,7 +96,12 @@ void KeyboardShortcut::cancelHwKeyShortcuts(QList<HardwareKey *> &list)
 void KeyboardShortcut::slotHwKeyShortcut(int keycode)
 {
     qDebug() << "shortcut: \"HW key\"" << keycode;
-
+    MainView *mainView = win->getMainView();
+    if (mainView) {
+        mainView->getKbdHelper()->autoKeyRelease();
+    } else {
+        qWarning() << "mainView is not ready.";
+    }
     do_hw_key_event(KEY_PRESSED, keycode);
     do_hw_key_event(KEY_RELEASED, keycode);
 }
