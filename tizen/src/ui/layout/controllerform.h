@@ -44,9 +44,11 @@ public:
 
     void setCenteralRect(const QRect &rect);
     QRect getCenteralRect();
+    QList<ControllerForm *> &getSubFormList();
 
 private:
     QRect centeralRect;
+    QList<ControllerForm *> subFormList;
 };
 
 #endif // CONTROLLERFORM_H

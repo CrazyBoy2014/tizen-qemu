@@ -58,6 +58,11 @@ DockingConView *DockingController::getConView()
     return conView;
 }
 
+MainWindow *DockingController::getMainWindow()
+{
+    return win;
+}
+
 int DockingController::getDockPos()
 {
     return dockPos;

@@ -33,6 +33,7 @@
 FloatingController::FloatingController(ControllerForm *conForm,
     QAction *menu, QWidget *parent) : QDialog(parent)
 {
+    this->win = (MainWindow *)parent;
     this->conForm = conForm;
     this->menu = menu;
 
@@ -55,6 +56,11 @@ ControllerForm *FloatingController::getConForm()
 FloatingConView *FloatingController::getConView()
 {
     return conView;
+}
+
+MainWindow *FloatingController::getMainWindow()
+{
+    return win;
 }
 
 /* override */

@@ -36,6 +36,18 @@
         <file>images/controller-skin/VolumeUp_hover.png</file>
         <file>images/controller-skin/VolumeUp_normal.png</file>
         <file>images/controller-skin/VolumeUp_pushed.png</file>
+        <file>images/controller-skin/Shell_hover.png</file>
+        <file>images/controller-skin/Shell_normal.png</file>
+        <file>images/controller-skin/Shell_pushed.png</file>
+        <file>images/controller-skin/Rotate_hover.png</file>
+        <file>images/controller-skin/Rotate_normal.png</file>
+        <file>images/controller-skin/Rotate_pushed.png</file>
+        <file>images/controller-skin/Screen Shot_hover.png</file>
+        <file>images/controller-skin/Screen Shot_normal.png</file>
+        <file>images/controller-skin/Screen Shot_pushed.png</file>
+        <file>images/controller-skin/Control Panel_hover.png</file>
+        <file>images/controller-skin/Control Panel_normal.png</file>
+        <file>images/controller-skin/Control Panel_pushed.png</file>
 
         <file>icons/emulator_icon.ico</file>
         <file>icons/shell.png</file>

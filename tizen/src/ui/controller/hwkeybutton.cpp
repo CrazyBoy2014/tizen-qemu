@@ -60,6 +60,24 @@ HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
             "color:#2E2E2E; background-color:#CCCCCC;"
         "}"
     );
+
+    //FIXME: set slot for menu button
+    if (hwKey->getKeycode() == 0) {
+        QString name = hwKey->getName();
+        if (QString::compare(name, "Control Panel") == 0) {
+            slot = SLOT(slotControlPanel());
+        } else if (QString::compare(name, "Screen Shot") == 0) {
+            slot = SLOT(slotRequestScreenshot());
+        } else if (QString::compare(name, "Rotate") == 0) {
+            slot = SLOT(slotSwitchShortcutNext());
+        } else if (QString::compare(name, "Shell") == 0) {
+            slot = SLOT(slotShell());
+        } else {
+            slot = NULL;
+        }
+    } else {
+        slot = NULL;
+    }
 }
 
 /* override */
@@ -67,8 +85,10 @@ void HWKeyButton::mousePressEvent(QMouseEvent *event)
 {
     const int keycode = hwKey->getKeycode();
 
-    qDebug() << hwKey->getName() << "key button pressed:" << keycode;
-    do_hw_key_event(KEY_PRESSED, keycode);
+    if (keycode > 0) {
+        qDebug() << hwKey->getName() << "key button pressed:" << keycode;
+        do_hw_key_event(KEY_PRESSED, keycode);
+    }
 
     QPushButton::mousePressEvent(event);
 }
@@ -78,10 +98,17 @@ void HWKeyButton::mouseReleaseEvent(QMouseEvent *event)
 {
     const int keycode = hwKey->getKeycode();
 
-    qDebug() << hwKey->getName() << "key button released:" << keycode;
-    do_hw_key_event(KEY_RELEASED, keycode);
+    if (keycode > 0) {
+        qDebug() << hwKey->getName() << "key button released:" << keycode;
+        do_hw_key_event(KEY_RELEASED, keycode);
+    }
 
     QPushButton::mouseReleaseEvent(event);
+}
+
+const char *HWKeyButton::getSlot()
+{
+    return slot;
 }
 
 HWKeyButton::~HWKeyButton()

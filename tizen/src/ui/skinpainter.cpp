@@ -43,12 +43,12 @@ SkinPainter::SkinPainter(const QString &patchPath,
     drawSkin(path, centerPatch, degree, tagLeftTop, tagColor);
 }
 
-SkinPainter::SkinPainter(QSize centerPatch, int degree)
+SkinPainter::SkinPainter(QSize centerPatch, int degree, QList<Separator *> separators)
 {
-    drawSkin(centerPatch, degree);
+    drawSkin(centerPatch, degree, separators);
 }
 
-void SkinPainter::drawSkin(QSize center, int degree) {
+void SkinPainter::drawSkin(QSize center, int degree, QList<Separator *> separators) {
     qDebug() << "draw skin surface";
 
     QRect centeralRect(0, 0, center.width(), center.height());
@@ -57,6 +57,13 @@ void SkinPainter::drawSkin(QSize center, int degree) {
 
     QPainter painter(&image);
     painter.fillRect(centeralRect, QBrush(QColor(244, 244, 244)));
+
+    // add separators
+    for (int i = 0; i < separators.count(); i++) {
+        Separator *s = separators.at(i);
+        painter.setPen(s->pen);
+        painter.drawLine(0, s->hOffset, center.width(), s->hOffset);
+    }
 
     /* rotate */
     QTransform transform;

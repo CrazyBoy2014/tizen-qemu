@@ -69,6 +69,15 @@ void FloatingConView::createItems(ControllerForm *conForm)
         GeneralPurposeCon *generalCon = new GeneralPurposeCon();
         QList<HWKeyButton *> buttons
                     = generalCon->createButtons(parentWidget(), conForm);
+
+        for (int i = 0; i < buttons.count(); i++) {
+            HWKeyButton *button = buttons.at(i);
+            if (button->getSlot() == NULL) {
+                continue;
+            }
+            connect(button, SIGNAL(clicked()),
+                    parent->getMainWindow()->getPopupMenu(), button->getSlot());
+        }
     }
 }
 

@@ -44,6 +44,11 @@ QRect ControllerForm::getCenteralRect()
     return centeralRect;
 }
 
+QList<ControllerForm *> &ControllerForm::getSubFormList()
+{
+    return subFormList;
+}
+
 ControllerForm::~ControllerForm()
 {
     qDebug("destroy con layout");
