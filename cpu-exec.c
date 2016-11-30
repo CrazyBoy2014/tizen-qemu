@@ -621,8 +621,9 @@ int cpu_exec(CPUState *cpu)
             }
 
 #ifdef CONFIG_HAX
-            if (hax_enabled() && !hax_vcpu_exec(cpu))
-                longjmp(cpu->jmp_env, 1);
+            if (hax_enabled() && !hax_vcpu_exec(cpu)) {
+                break;
+            }
 #endif
 
             cpu->tb_flushed = false; /* reset before first TB lookup */
