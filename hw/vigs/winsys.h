@@ -3,6 +3,7 @@
 
 #include "qemu/osdep.h"
 #include "qemu-common.h"
+#include "hw/qdev-core.h"
 
 typedef uint32_t winsys_id;
 
