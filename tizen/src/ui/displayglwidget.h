@@ -39,6 +39,7 @@
 #include <QMatrix4x4>
 
 extern "C" {
+#include "qemu/compiler.h"
 #include "qemu/thread.h"
 
 // FIXME: move it to common header
