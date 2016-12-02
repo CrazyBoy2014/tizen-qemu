@@ -347,11 +347,11 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 /* override */
 void MainWindow::setMask(const QRegion &region)
 {
+
+    clearMask();
+
     if (region.isEmpty() == false) {
         QWidget::setMask(region);
-    } else if (mask().isEmpty() == false) {
-        qDebug("removes any mask set");
-        clearMask();
     }
 }
 
