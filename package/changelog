@@ -1,3 +1,7 @@
+* 2.6.13
+- add new screen
+- update to qemu 2.7
+== jihye kim <jihye424.kim@samsung.com> 2016-12-05
 * 2.6.12
 - release pressed keys before input H/W keycode
 == Munkyu Im <munkyu.im@samsung.com> 2016-11-25
