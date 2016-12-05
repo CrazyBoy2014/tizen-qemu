@@ -31,6 +31,7 @@
 
 #include "qemu/osdep.h"
 #include "qemu-common.h"
+#include "qemu/thread.h"
 #include "fsdev/qemu-fsdev.h"
 
 #include "emul_state.h"

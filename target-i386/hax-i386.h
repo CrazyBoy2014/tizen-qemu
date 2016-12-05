@@ -14,6 +14,7 @@
 
 //#include "android/utils/debug.h"
 #include "sysemu/hax.h"
+#include "cpu.h"
 
 #ifdef CONFIG_DARWIN
 typedef int hax_fd;

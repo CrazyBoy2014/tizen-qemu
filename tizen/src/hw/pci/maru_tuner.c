@@ -34,7 +34,6 @@
 #include "qemu/osdep.h"
 #include "exec/memory.h"
 #include "exec/memory-internal.h"
-#include "exec/ram_addr.h"
 #include "tizen/src/emulator.h"
 #include "qemu/config-file.h"
 #include "qemu/main-loop.h"
@@ -1198,7 +1197,7 @@ out:
 static void marutuner_setdma(MaruTunerState *s, uint64_t val)
 {
     // XXX : is 'val' ok? should init memory_region_init?
-    s->vaddr = qemu_get_ram_ptr(NULL, (ram_addr_t)val);
+    s->vaddr = qemu_map_ram_ptr(NULL, (ram_addr_t)val);
     memset(s->vaddr, 0, MARUTUNER_MEM_SIZE);
 }
 

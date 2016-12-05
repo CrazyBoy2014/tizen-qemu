@@ -234,6 +234,8 @@ QRegion UiInformation::getMainKeyRegion(
     QRegion baseRegion = base->mask().subtracted(QRect(
         keyRect.topLeft() * uiState.getScaleFactor(),
         keyRect.size() * uiState.getScaleFactor()));
+    // FIXME: clear key rectangle region
+    base->setMask(baseRegion);
 
     QImage keyImage = getMainForm()->skinImg[type].copy(keyRect);
     QImage regionImage = keyImage.scaled(

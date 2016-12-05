@@ -141,7 +141,7 @@ void maru_early_qt5_display_init(bool isOnscreen)
     char *icon_path = g_malloc0(sizeof(char) * path_len);
     snprintf(icon_path, path_len, "%s%s%s",
         get_bin_path(), SDK_EMULATOR_ICONS_PATH, EMULATOR_ICON_FILE);
-    fprintf(stdout, "application icon path: %s\n", icon_path);
+    LOG_TRACE("application icon path: %s\n", icon_path);
 
     set_application_icon(icon_path);
     g_free(icon_path);

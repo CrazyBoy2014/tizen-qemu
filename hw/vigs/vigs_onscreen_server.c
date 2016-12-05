@@ -32,6 +32,24 @@
 #include "vigs_log.h"
 #include "work_queue.h"
 
+struct vigs_display_work_item
+{
+    struct work_queue_item base;
+
+    struct vigs_server *server;
+};
+
+static void vigs_onscreen_server_display_work(struct work_queue_item *wq_item)
+{
+    struct vigs_display_work_item *item = (struct vigs_display_work_item*)wq_item;
+    struct vigs_server *server = item->server;
+
+    server->backend->display(server->backend, NULL);
+    vigs_server_finish_update_display(server, false);
+
+    g_free(item);
+}
+
 static bool vigs_onscreen_server_begin_update(struct vigs_server *server,
                                               bool is_capturing,
                                               bool force)
@@ -52,10 +70,6 @@ static bool vigs_onscreen_server_begin_update(struct vigs_server *server,
         goto out;
     }
 
-    onscreen_server->updated = false;
-    onscreen_server->composited = false;
-    onscreen_server->dirty = false;
-
 out:
     qemu_mutex_unlock(&onscreen_server->mutex);
 
@@ -68,73 +82,37 @@ static void vigs_onscreen_server_finish_update(struct vigs_server *server,
 {
     struct vigs_onscreen_server *onscreen_server =
         (struct vigs_onscreen_server*)server;
-
-    qemu_mutex_lock(&onscreen_server->mutex);
-
-    onscreen_server->updated = true;
-    onscreen_server->composited = composited;
-    onscreen_server->dirty = dirty;
-
-    qemu_mutex_unlock(&onscreen_server->mutex);
-
-    qemu_cond_signal(&onscreen_server->cond);
-}
-
-static bool vigs_onscreen_server_display(struct vigs_server *server,
-                                         bool *displayed)
-{
-    struct vigs_onscreen_server *onscreen_server =
-        (struct vigs_onscreen_server*)server;
     bool force = false;
 
     qemu_mutex_lock(&onscreen_server->mutex);
-
-    /*
-     * Wait until rendering is finished.
-     */
-    while (!onscreen_server->updated) {
-        qemu_cond_wait(&onscreen_server->cond, &onscreen_server->mutex);
-    }
 
     if (onscreen_server->invalidate_cnt > 0) {
         --onscreen_server->invalidate_cnt;
         force = true;
     }
 
-    onscreen_server->updated = false;
-
     qemu_mutex_unlock(&onscreen_server->mutex);
 
-    *displayed = true;
+    if (composited || force) {
+        struct vigs_display_work_item *item;
 
-    if (onscreen_server->dirty) {
-        /*
-         * Software composition took place, finish ASAP and
-         * process captured data.
-         */
-        vigs_server_finish_update_display(server, true);
-        return vigs_server_process_captured(server, force);
-    } else if (onscreen_server->composited) {
-        /*
-         * Hw composition took place, display the content.
-         */
-        server->backend->display(server->backend, NULL);
-    } else if (force) {
-        /*
-         * Nothing happened, but if it's a forced display, then
-         * we should try to display hw stuff first, if there isn't any
-         * then display sw stuff.
-         */
-        if (!server->backend->display(server->backend, NULL)) {
-            vigs_server_finish_update_display(server, false);
-            return vigs_server_process_captured(server, force);
-        }
+        item = g_malloc(sizeof(*item));
+
+        work_queue_item_init(&item->base, &vigs_onscreen_server_display_work);
+
+        item->server = server;
+
+        work_queue_add_item(onscreen_server->display_queue, &item->base);
     } else {
-        *displayed = false;
+        vigs_server_finish_update_display(server, false);
     }
 
-    vigs_server_finish_update_display(server, false);
+}
 
+static bool vigs_onscreen_server_display(struct vigs_server *server,
+                                         bool *displayed)
+{
+    *displayed = false;
     return false;
 }
 
@@ -150,7 +128,6 @@ static void vigs_onscreen_server_destroy(struct vigs_server *server)
     struct vigs_onscreen_server *onscreen_server =
         (struct vigs_onscreen_server*)server;
 
-    qemu_cond_destroy(&onscreen_server->cond);
     qemu_mutex_destroy(&onscreen_server->mutex);
 
     vigs_server_cleanup(server);
@@ -178,7 +155,8 @@ struct vigs_server *vigs_onscreen_server_create(uint8_t *vram_ptr,
     }
 
     qemu_mutex_init(&server->mutex);
-    qemu_cond_init(&server->cond);
+
+    server->display_queue = render_queue;
 
     server->base.begin_update = &vigs_onscreen_server_begin_update;
     server->base.finish_update = &vigs_onscreen_server_finish_update;

@@ -71,7 +71,7 @@ void DisplaySWWidget::drawMtPoints(QPainter &painter)
 void DisplaySWWidget::paintEvent(QPaintEvent *event)
 {
     QLabel::paintEvent(event);
-    handlePaint(event);
+    handlePaint();
 
     if (isTsEnabled == true) {
         /* draw multi-touch points */
@@ -96,7 +96,7 @@ void DisplaySWWidget::dropEvent(QDropEvent *event)
 void DisplaySWWidget::resizeEvent(QResizeEvent *event)
 {
     QLabel::resizeEvent(event);
-    handleResize(event);
+    handleResize();
 
     repaint();
 }

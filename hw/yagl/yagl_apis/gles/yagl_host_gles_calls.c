@@ -122,10 +122,20 @@ static GLuint yagl_gles_bind_array(uint32_t indx,
             YAGL_LOG_ERROR("glMapBufferRange failed");
         }
     } else {
-        gles_api_ts->driver->Finish();
-        gles_api_ts->driver->BufferSubData(GL_ARRAY_BUFFER,
-                                           first * stride, data_count,
-                                           data);
+        ptr = gles_api_ts->driver->MapBuffer(GL_ARRAY_BUFFER,
+                                             GL_WRITE_ONLY);
+
+        if (ptr) {
+            void *addr = (void *)((uintptr_t)ptr + (uintptr_t)(first * stride));
+            memcpy(addr, data, data_count);
+
+            gles_api_ts->driver->UnmapBuffer(GL_ARRAY_BUFFER);
+        } else {
+            gles_api_ts->driver->Finish();
+            gles_api_ts->driver->BufferSubData(GL_ARRAY_BUFFER,
+                                               first * stride, data_count,
+                                               data);
+        }
     }
 
     return current_vbo;
@@ -168,9 +178,18 @@ static GLuint yagl_gles_bind_ebo(const GLvoid *data, int32_t size)
             YAGL_LOG_ERROR("glMapBufferRange failed");
         }
     } else {
-        gles_api_ts->driver->Finish();
-        gles_api_ts->driver->BufferSubData(GL_ELEMENT_ARRAY_BUFFER,
-                                           0, size, data);
+        ptr = gles_api_ts->driver->MapBuffer(GL_ELEMENT_ARRAY_BUFFER,
+                                             GL_WRITE_ONLY);
+
+        if (ptr) {
+            memcpy(ptr, data, size);
+
+            gles_api_ts->driver->UnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+        } else {
+            gles_api_ts->driver->Finish();
+            gles_api_ts->driver->BufferSubData(GL_ELEMENT_ARRAY_BUFFER,
+                                               0, size, data);
+        }
     }
 
     return current_ebo;
@@ -913,8 +932,25 @@ void yagl_host_glBufferSubData(GLenum target,
             YAGL_LOG_ERROR("glMapBufferRange failed");
         }
     } else {
-        gles_api_ts->driver->Finish();
-        gles_api_ts->driver->BufferSubData(target, offset, data_count, data);
+        if (target == GL_ARRAY_BUFFER ||
+            target == GL_ELEMENT_ARRAY_BUFFER ||
+            target == GL_PIXEL_PACK_BUFFER ||
+            target == GL_PIXEL_UNPACK_BUFFER) {
+            ptr = gles_api_ts->driver->MapBuffer(target, GL_WRITE_ONLY);
+
+            if (ptr) {
+                void *addr = (void *)((uintptr_t)ptr + (uintptr_t)(offset));
+                memcpy(addr, data, data_count);
+
+                gles_api_ts->driver->UnmapBuffer(target);
+            } else {
+                YAGL_LOG_ERROR("glMapBuffer failed");
+            }
+        } else {
+            gles_api_ts->driver->Finish();
+            gles_api_ts->driver->BufferSubData(target, offset,
+                                               data_count, data);
+        }
     }
 }
 
