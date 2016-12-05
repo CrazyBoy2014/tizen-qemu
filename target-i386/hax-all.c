@@ -27,6 +27,8 @@
 #include "strings.h"
 #include "hax-i386.h"
 #include "hax-slot.h"
+#include "exec/exec-all.h"
+#include "exec/ioport.h"
 #include "hw/boards.h"
 #include "sysemu/accel.h"
 #include "exec/address-spaces.h"

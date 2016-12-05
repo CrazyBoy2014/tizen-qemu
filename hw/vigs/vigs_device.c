@@ -52,6 +52,8 @@
 
 #define VIGS_EXTRA_INVALIDATION (9)
 
+bool nodisplay = false;
+
 typedef struct VIGSState
 {
     PCIDevice dev;
@@ -526,7 +528,7 @@ static int vigs_device_init(PCIDevice *dev)
     }
 
     // XXX: VBLANK emulation
-    if (display_type == DT_NONE || display_type == DT_NOGRAPHIC) {
+    if (nodisplay) {
         VIGS_LOG_INFO("VIGS vblank emulation enabled");
         vigs_vblank_timer_init(s);
     }

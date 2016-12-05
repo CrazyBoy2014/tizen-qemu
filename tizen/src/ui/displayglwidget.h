@@ -4,9 +4,9 @@
  * Copyright (C) 2014 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
+ * Jinhyung Jo <jinhyung.jo@samsung.com>
  * GiWoong Kim <giwoong.kim@samsung.com>
  * SeokYeon Hwang <syeon.hwang@samsung.com>
- * Sangho Park <sangho.p@samsung.com>
  * Stanislav Vorobiov
  *
  * This program is free software; you can redistribute it and/or
@@ -32,25 +32,50 @@
 #ifndef DISPLAYGLWIDGET_H
 #define DISPLAYGLWIDGET_H
 
-#include <QGLWidget>
 
 #include "displaybase.h"
+#include <QMutex>
+#include <QOpenGLWidget>
+#include <QMatrix4x4>
 
-class DisplayGLWidget : public QGLWidget,
+extern "C" {
+#include "qemu/compiler.h"
+#include "qemu/thread.h"
+
+// FIXME: move it to common header
+struct dpy_item {
+    GLuint tex;
+    uint32_t width;
+    uint32_t height;
+
+    bool available;
+    QemuMutex mutex;
+};
+}
+
+
+class QOpenGLFunctions;
+class QOpenGLShaderProgram;
+class QOpenGLVertexArrayObject;
+class QOpenGLBuffer;
+
+class DisplayGLWidget : public QOpenGLWidget,
                         public DisplayBase
 {
     Q_OBJECT
 
 public:
-    DisplayGLWidget(QWidget *parent, QGLContext *context,
-        DisplayType *displayForm, QSize resolution, qreal scaleFactor);
+    DisplayGLWidget(QWidget *parent,
+                    DisplayType *displayForm,
+                    QSize resolution, qreal scaleFactor);
     ~DisplayGLWidget();
+
+    void changedTexture(struct dpy_item *tex);
 
 protected:
     void initializeGL();
-
-    void paintEvent(QPaintEvent *event);
-    void resizeEvent(QResizeEvent *event);
+    void paintGL();
+    void resizeGL(int w, int h);
 
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
@@ -61,6 +86,33 @@ protected:
 
     void dragEnterEvent(QDragEnterEvent *event);
     void dropEvent(QDropEvent *event);
+
+private:
+    float getBrightness();
+    void drawQuad(GLuint texture, bool isMask);
+    void drawMultiTouchPoints();
+
+    QSize mGuestResolution;
+    QOpenGLFunctions *mFuncs;
+
+    bool needScale;
+    QImage maskQImage;
+    GLuint maskTexture;
+
+    dpy_item* current;
+    dpy_item* next;
+    QMutex textureListMutex;
+
+    GLuint mtTexture;
+    QMatrix4x4 mOrtho;
+    GLfloat mVertCoords[12];
+    GLfloat mTexCoords[12];
+
+    QOpenGLVertexArrayObject *mVAO;
+    QOpenGLBuffer *mVBO;
+    QOpenGLShaderProgram *texProgram;
+    QOpenGLShaderProgram *scaleProgram;
+
 };
 
 #endif // DISPLAYGLWIDGET_H

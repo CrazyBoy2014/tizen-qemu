@@ -547,10 +547,10 @@ bool is_netclient_tap_attached(void)
     int queues, i;
 
     queues = qemu_find_net_clients_except(NULL, ncs,
-                                          NET_CLIENT_OPTIONS_KIND_NIC,
+                                          NET_CLIENT_DRIVER_NIC,
                                           MAX_QUEUE_NUM);
     for (i = 0; i < queues; ++i) {
-        if (ncs[i]->info->type == NET_CLIENT_OPTIONS_KIND_TAP) {
+        if (ncs[i]->info->type == NET_CLIENT_DRIVER_TAP) {
             return true;
         }
     }
