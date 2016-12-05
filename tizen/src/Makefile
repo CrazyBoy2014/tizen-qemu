@@ -52,6 +52,7 @@ install: all
 	mkdir -p $(EMUL_DIR)/data/bios
 	cp -pP ../../pc-bios/bios-256k.bin $(EMUL_DIR)/data/bios
 	cp -pP ../../pc-bios/linuxboot.bin $(EMUL_DIR)/data/bios
+	cp -pP ../../pc-bios/linuxboot_dma.bin $(EMUL_DIR)/data/bios
 	cp -pP ../../pc-bios/efi-virtio.rom $(EMUL_DIR)/data/bios
 	cp -pP ../../pc-bios/acpi-dsdt.aml $(EMUL_DIR)/data/bios
 

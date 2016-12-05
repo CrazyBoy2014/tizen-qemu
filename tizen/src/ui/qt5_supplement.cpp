@@ -29,6 +29,7 @@
  */
 
 #include <QApplication>
+#include <QOpenGLContext>
 
 #include "qt5_supplement.h"
 #include "propertykeyword.h"
@@ -54,6 +55,7 @@ bool is_display_off(void);
 //using namespace std;
 bool qt5IsOnscreen;
 QApplication *qt5App = NULL;
+QOpenGLContext *qt5GLContext;
 bool isForceLegacy;
 
 static int argc = 0;
@@ -225,13 +227,6 @@ const char *qt5_get_version(void)
 
 static void qt5_gui_init(void)
 {
-    QCoreApplication::setApplicationName(EMULATOR_TITLE);
-
-    qInfo() << "* Qt version (compile time):" << QT_VERSION_STR;
-    qInfo() << "* Qt version (runtime):" << qVersion();
-    qInfo() << "* working path:" << QDir::currentPath();
-    qInfo() << "* binary path:" << QCoreApplication::applicationDirPath();
-
     uiInfo = new UiInformation();
 
     /* parameter parsing */
@@ -331,7 +326,7 @@ static void qt5_gui_init(void)
     /* GUI */
     qDebug("start!");
 
-    mainwindow = new MainWindow(uiInfo);
+    mainwindow = new MainWindow(uiInfo, qt5IsOnscreen);
     mainwindow->setCaptureRequestHandler(captureRequestListener, captureRequestHandler);
 
     /* position */
@@ -390,15 +385,11 @@ static void qt5_gui_init(void)
     mainwindow->getMainView()->resize(viewSize / 2);
     mainwindow->getMainView()->resize(viewSize);
 #endif
-
-    mainwindow->startDisplaySwapper();
 }
 
 void qt5_destroy()
 {
     qDebug("qt5 destroy");
-
-    mainwindow->terminateDisplaySwapper();
 
     /* write most recently used data information */
     QString mruPath(
@@ -455,20 +446,77 @@ void qt5_early_prepare(bool isOnscreen)
 
     Q_INIT_RESOURCE(resource);
 
+    if (qt5IsOnscreen) {
+        QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
+        QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+
+        QSurfaceFormat sfcFormat;
+        sfcFormat.setRedBufferSize(8);
+        sfcFormat.setGreenBufferSize(8);
+        sfcFormat.setBlueBufferSize(8);
+        sfcFormat.setAlphaBufferSize(8);
+        sfcFormat.setDepthBufferSize(24);
+        sfcFormat.setStencilBufferSize(8);
+
+        if (isForceLegacy) {
+            sfcFormat.setMajorVersion(2);
+            sfcFormat.setMinorVersion(1);
+        } else {
+            sfcFormat.setMajorVersion(3);
+            sfcFormat.setMinorVersion(2);
+            sfcFormat.setProfile(QSurfaceFormat::CoreProfile);
+        }
+        QSurfaceFormat::setDefaultFormat(sfcFormat);
+    }
+
     qt5App = new QApplication(argc, argv);
 
-    /* add the path in the application's main() function, right after the
-     * QApplication object is created */
-    qt5App->addLibraryPath(QDir::currentPath()); //TODO: consider a symbolic link
+    // add the path in the application's main() function,
+    // right after the QApplication object is created.
+    // TODO: consider a symbolic link
+    qt5App->addLibraryPath(QDir::currentPath());
 
     qInstallMessageHandler(qMessageOutput);
-
-    qDebug() << "* Qt plugin library path:" << QCoreApplication::libraryPaths();
-
 #ifdef CONFIG_WIN32
     eventFilter = new EventFilter();
     qt5App->installNativeEventFilter(eventFilter);
 #endif
+    if (qt5IsOnscreen) {
+        qt5GLContext = QOpenGLContext::globalShareContext();
+        qDebug("* Qt global share context: OpenGL %d.%d(Profile:%d)",
+               qt5GLContext->format().majorVersion(),
+               qt5GLContext->format().minorVersion(),
+               qt5GLContext->format().profile());
+
+// There are 2 issues:
+// With some Radeon GPU, the Qt5 library makes error with glCreateShader,
+// compilation error like below in Qt5 internal implementations:
+// Implicit version number 110 not supported by GL3 forward compatible context
+// And the issue that happens with the force legacy.(gl_version=2).
+// This code is W/A to experience,
+// I do not know the exact cause and solution.(IMHO, it is a Qt's bug.)
+// On Mac OS X(macOS), must explicitly usr the OpenGL version, exclude.
+#ifndef CONFIG_DARWIN
+        if (!isForceLegacy) {
+            QSurfaceFormat defFormat = QSurfaceFormat::defaultFormat();
+            defFormat.setMajorVersion(2);
+            defFormat.setMinorVersion(1);
+            defFormat.setProfile(QSurfaceFormat::NoProfile);
+            QSurfaceFormat::setDefaultFormat(defFormat);
+        }
+#endif
+        qDebug("* Qt requested default format: OpenGL %d.%d(Profile:%d)",
+               QSurfaceFormat::defaultFormat().majorVersion(),
+               QSurfaceFormat::defaultFormat().minorVersion(),
+               QSurfaceFormat::defaultFormat().profile());
+    }
+    QCoreApplication::setApplicationName(EMULATOR_TITLE);
+
+    qInfo() << "* Qt version (compile time):" << QT_VERSION_STR;
+    qInfo() << "* Qt version (runtime):" << qVersion();
+    qInfo() << "* working path:" << QDir::currentPath();
+    qInfo() << "* binary path:" << QCoreApplication::applicationDirPath();
+    qInfo() << "* Qt plugin library path:" << QCoreApplication::libraryPaths();
 }
 
 void qt5_prepare(void)
@@ -543,5 +591,12 @@ void qt5_process_captured(bool captured, void *pixels, int width, int height)
 {
     if (mainwindow) {
         mainwindow->processCaptured(captured, pixels, width, height);
+    }
+}
+
+void qt5_update_texture(void *dpy_item)
+{
+    if (mainwindow) {
+        mainwindow->updateTexture(dpy_item);
     }
 }

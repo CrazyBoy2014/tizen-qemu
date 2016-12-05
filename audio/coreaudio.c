@@ -46,8 +46,6 @@
 #define MAC_OS_X_VERSION_10_6 1060
 #endif
 
-static int isAtexit;
-
 typedef struct {
     int buffer_frames;
     int nbuffers;
@@ -397,11 +395,6 @@ static inline UInt32 isPlaying (AudioDeviceID deviceID)
     return result;
 }
 
-static void coreaudio_atexit (void)
-{
-    isAtexit = 1;
-}
-
 static int coreaudio_lock (coreaudioVoice *core, const char *fn_name)
 {
     int err;
@@ -547,7 +540,7 @@ static void coreaudio_fini_voice (coreaudioVoice *core, bool isInput)
     const char *typ = isInput ? "capture" : "playback";
     int err;
 
-    if (!isAtexit) {
+    if (!audio_is_cleaning_up()) {
         /* stop playback/capture */
         if (isPlaying(core->deviceID)) {
             status = AudioDeviceStop(core->deviceID, core->ioprocid);
@@ -590,7 +583,7 @@ static int coreaudio_ctl_voice (coreaudioVoice *core, int cmd, bool isInput)
 
     case VOICE_DISABLE:
         /* stop playback/capture */
-        if (!isAtexit) {
+        if (!audio_is_cleaning_up()) {
             if (isPlaying(core->deviceID)) {
                 status = AudioDeviceStop(core->deviceID,
                                          core->ioprocid);
@@ -860,7 +853,6 @@ static void *coreaudio_audio_init (void)
     CoreaudioConf *conf = g_malloc(sizeof(CoreaudioConf));
     *conf = glob_conf;
 
-    atexit(coreaudio_atexit);
     return conf;
 }
 
