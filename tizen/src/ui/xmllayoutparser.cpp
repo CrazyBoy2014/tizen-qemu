@@ -36,6 +36,7 @@
 #include "layout/keycodetype.h"
 #include "controller/generalpurposecon.h"
 #include "resource/ui_strings.h"
+#include "generalskinview.h"
 
 #define LOG_LINE_HEAD_CHAR "> "
 #define LOG_INDENTATION_SIZE 2
@@ -375,14 +376,15 @@ int XmlLayoutParser::parseMainFormList(QXmlStreamReader &xml,
                     /* image validation */
                     if (form->skinImg[LayoutForm::normal].size() == QSize(0, 0)) {
                         QDEBUG_INDENT(depth + 1) << "(general purpose skin type)";
-
-                        SkinPainter painter("main-skin",
-                            uiInfo->getResolution(), form->getDpyType()->getAngle(),
-                            QPoint(30, 16), uiInfo->getVMColor());
+                        QList<Separator *> list;
+                        SkinPainter painter(uiInfo->getResolution(),
+                                form->getDpyType()->getAngle(), list);
                         form->setGeneralPurpose(true);
 
                         form->skinImg[LayoutForm::normal] = painter.getSkinImage();
                         form->getDpyType()->setRect(painter.getCenteralRect());
+                        // set offset for title bar
+                        form->getDpyType()->setOffset(QPoint(BORDER_SIZE, HEADER_HEIGHT + BORDER_SIZE));
                     }
 
                     list.append(form);

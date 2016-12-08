@@ -40,11 +40,14 @@ public:
 
     void setRect(QRect rect);
     QRect getRect();
+    void setOffset(QPoint offset);
+    QPoint getOffset();
     int getAngle();
     QPixmap getMask();
 
 private:
     QRect rect;
+    QPoint offset;
     int angle;
     QPixmap mask;
 };

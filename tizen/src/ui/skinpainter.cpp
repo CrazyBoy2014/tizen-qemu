@@ -53,7 +53,7 @@ void SkinPainter::drawSkin(QSize center, int degree, QList<Separator *> separato
 
     QRect centeralRect(0, 0, center.width(), center.height());
     QPixmap image(center.width(), center.height());
-    image.fill(Qt::transparent);
+    image.fill(Qt::black);
 
     QPainter painter(&image);
     painter.fillRect(centeralRect, QBrush(QColor(244, 244, 244)));

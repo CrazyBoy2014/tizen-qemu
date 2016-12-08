@@ -32,6 +32,8 @@
  */
 
 #include "mainwindow.h"
+#include "generalskinview.h"
+#include "phoneshapeskinview.h"
 #include "layout/mainform.h"
 #include "displayglwidget.h"
 #include "displayswwidget.h"
@@ -76,7 +78,14 @@ MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
     mainScene->setBackgroundBrush(Qt::transparent);
 
     /* view */
-    mainView = new MainView(mainScene, this);
+    if (uiInfo->getMainForm()->isGeneralPurpose()) {
+        mainView = new GeneralSkinView(mainScene, this);
+    } else {
+        mainView = new PhoneShapeSkinView(mainScene, this);
+    }
+
+    uiInfo->setMainView(mainView);
+
     mainView->updateLayout();
 
     /* rotary */

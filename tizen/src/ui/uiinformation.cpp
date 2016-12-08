@@ -29,6 +29,7 @@
 
 #include "uiinformation.h"
 #include "resource/ui_strings.h"
+#include "mainview.h"
 
 UiInformation::UiInformation() :
     basePort(0)
@@ -55,6 +56,8 @@ QString UiInformation::getSkinPath() { return skinPath; }
 
 void UiInformation::setSkinName(QString name) { skinName = name; }
 QString UiInformation::getSkinName() { return skinName; }
+
+void UiInformation::setMainView(MainView *view) { mainView = view; }
 
 QList<MainForm *> &UiInformation::getMainFormList()
 {
@@ -150,8 +153,7 @@ ControllerForm *UiInformation::getConForm()
 /* size */
 QSize UiInformation::getMainSize()
 {
-    return getMainForm()->
-        skinImg[LayoutForm::normal].size() * uiState.getScaleFactor();
+    return mainView->getMainSize();
 }
 
 QSize UiInformation::getConSize()
@@ -182,12 +184,7 @@ QSize UiInformation::getUiSize()
 /* region */
 QRegion UiInformation::getMainRegion()
 {
-    QImage *mainImage = &(getMainForm()->skinImg[LayoutForm::normal]);
-    QImage regionImage = mainImage->scaled(
-        mainImage->width() * uiState.getScaleFactor(),
-        mainImage->height() * uiState.getScaleFactor()).createAlphaMask();
-
-    return QRegion(QBitmap::fromImage(regionImage));
+    return mainView->getMainRegion();
 }
 
 QRegion UiInformation::getConRegion()
@@ -221,7 +218,7 @@ QRegion UiInformation::getUiRegion()
             }
         }
 
-        conRegion.translate(getMainSize().width() + 1, vShift);
+        conRegion.translate(getMainSize().width(), vShift);
         uiRegion = uiRegion.united(conRegion);
     }
 
