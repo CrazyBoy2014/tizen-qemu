@@ -496,7 +496,7 @@ void qt5_early_prepare(bool isOnscreen)
 // This code is W/A to experience,
 // I do not know the exact cause and solution.(IMHO, it is a Qt's bug.)
 // On Mac OS X(macOS), must explicitly usr the OpenGL version, exclude.
-#ifndef CONFIG_DARWIN
+#ifdef CONFIG_WIN32
         if (!isForceLegacy) {
             QSurfaceFormat defFormat = QSurfaceFormat::defaultFormat();
             defFormat.setMajorVersion(2);

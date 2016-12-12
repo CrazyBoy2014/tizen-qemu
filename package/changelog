@@ -1,6 +1,9 @@
+* 2.6.15
+- W/A for OpenGL context version mismatch
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2016-12-12
 * 2.6.14
 - disable modern interface for maru devices
-= minkee Lee <minkee.lee@samsung.com> 2016-12-05
+== minkee Lee <minkee.lee@samsung.com> 2016-12-05
 * 2.6.13
 - add new screen
 - update to qemu 2.7
