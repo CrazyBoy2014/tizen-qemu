@@ -78,7 +78,7 @@ static void msgproc_injector_ans(ECS_Client *ccli, const char *category, bool su
     master.type = ECS__MASTER__TYPE__INJECTOR_ANS;
     master.injector_ans = &ans;
 
-    pb_to_all_clients(&master);
+    pb_to_single_client(&master, ccli);
 
     g_free(ans.category);
 }
