@@ -78,7 +78,7 @@ static void msgproc_injector_ans(ECS_Client *ccli, const char *category, bool su
     master.type = ECS__MASTER__TYPE__INJECTOR_ANS;
     master.injector_ans = &ans;
 
-    pb_to_all_clients(&master);
+    pb_to_single_client(&master, ccli);
 
     g_free(ans.category);
 }
@@ -318,9 +318,9 @@ static bool push_package(const char *data)
 
     char *addon = strtok((char *)data, token);
 #ifndef CONFIG_WIN32
-    ret = sprintf(cmd, "\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" /opt/usr/apps/tmp/sdk_tools/%s 2>&1",
+    ret = sprintf(cmd, "\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" /tmp/.emulator/apps/%s 2>&1",
 #else
-    ret = sprintf(cmd, "cmd /S /C \"\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" /opt/usr/apps/tmp/sdk_tools/%s 2>&1\"",
+    ret = sprintf(cmd, "cmd /S /C \"\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" /tmp/.emulator/apps/%s 2>&1\"",
 #endif
             bin_dir, sdb_path, get_vm_device_serial_number(),
             bin_dir, platform_path, get_profile_name(), addon_path, addon,
