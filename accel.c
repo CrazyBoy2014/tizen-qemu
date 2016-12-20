@@ -33,7 +33,6 @@
 #include "sysemu/qtest.h"
 #include "hw/xen/xen.h"
 #include "qom/object.h"
-#include "hw/boards.h"
 #include "sysemu/hax.h"
 #include "qemu/error-report.h"
 
