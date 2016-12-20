@@ -280,18 +280,10 @@ static void device_hotplug_handler(EventNotifier *e)
         do_sdcard_detach(state->opaque);
         break;
     case ATTACH_HDS:
-#ifdef CONFIG_VIRTFS
         do_hds_attach(state->opaque);
-#else
-        LOG_WARNING("VirtFS is not enabled.\n");
-#endif
         break;
     case DETACH_HDS:
-#ifdef CONFIG_VIRTFS
         do_hds_detach(state->opaque);
-#else
-        LOG_WARNING("VirtFS is not enabled.\n");
-#endif
         break;
     default:
         break;
