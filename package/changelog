@@ -1,3 +1,9 @@
+* 2.6.18
+- separate package file path by platform version
+== Munkyu Im <munkyu.im@samsung.com> 2017-01-02
+* 2.6.17
+- fix wrong version for platform 2.3.2
+== Munkyu Im <munkyu.im@samsung.com> 2016-12-20
 * 2.6.15
 - W/A for OpenGL context version mismatch
 == Jinhyung Jo <jinhyung.jo@samsung.com> 2016-12-12
