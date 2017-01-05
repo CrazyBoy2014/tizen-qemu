@@ -42,6 +42,10 @@ public:
 
 protected:
     void showEvent(QShowEvent *event);
+
+private:
+    QLayout *makeAboutText();
+    void makeTitleText(QWidget *widget);
 };
 
 #endif // ABOUTDIALOG_H
