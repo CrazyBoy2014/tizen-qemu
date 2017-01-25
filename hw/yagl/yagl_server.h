@@ -37,6 +37,7 @@ struct yagl_api;
 struct yagl_process_state;
 struct yagl_egl_backend;
 struct yagl_gles_driver;
+struct yagl_vk_driver;
 struct work_queue;
 struct winsys_interface;
 
@@ -68,6 +69,7 @@ struct yagl_server_state
 struct yagl_server_state
     *yagl_server_state_create(struct yagl_egl_backend *egl_backend,
                               struct yagl_gles_driver *gles_driver,
+                              struct yagl_vk_driver *vk_driver,
                               struct work_queue *render_queue,
                               struct winsys_interface *wsi);
 

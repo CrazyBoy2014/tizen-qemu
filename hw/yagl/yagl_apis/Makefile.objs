@@ -1,2 +1,3 @@
 obj-y += egl/
 obj-y += gles/
+obj-y += vulkan/

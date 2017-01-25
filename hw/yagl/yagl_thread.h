@@ -58,6 +58,7 @@ struct yagl_thread_state
      */
     void *egl_api_ts;
     void *gles_api_ts;
+    void *vk_api_ts;
     void *egl_offscreen_ts;
     void *egl_onscreen_ts;
     /*

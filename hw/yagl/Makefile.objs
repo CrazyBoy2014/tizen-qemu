@@ -24,6 +24,7 @@ obj-y += yagl_stats.o
 obj-y += yagl_compiled_transfer.o
 obj-y += yagl_egl_native_config.o
 obj-y += yagl_egl_surface_attribs.o
+obj-y += yagl_vk_driver.o
 obj-y += yagl_apis/
 obj-y += yagl_backends/
 obj-y += yagl_drivers/

@@ -36,8 +36,10 @@
 #include "yagl_egl_backend.h"
 #include "yagl_apis/egl/yagl_egl_api.h"
 #include "yagl_apis/gles/yagl_gles_api.h"
+#include "yagl_apis/vulkan/yagl_vk_api.h"
 #include <GL/gl.h>
 #include "yagl_gles_driver.h"
+#include "yagl_vk_driver.h"
 
 static __inline void yagl_marshal_put_uint32_t(uint8_t** buff, uint32_t value)
 {
@@ -71,6 +73,7 @@ static struct yagl_thread_state
 struct yagl_server_state
     *yagl_server_state_create(struct yagl_egl_backend *egl_backend,
                               struct yagl_gles_driver *gles_driver,
+                              struct yagl_vk_driver *vk_driver,
                               struct work_queue *render_queue,
                               struct winsys_interface *wsi)
 {
@@ -93,6 +96,19 @@ struct yagl_server_state
 
     if (!ss->apis[yagl_api_id_gles - 1]) {
         gles_driver->destroy(gles_driver);
+
+        goto fail;
+    }
+
+    /*
+     * vk_driver can be NULL here if the host does not support Vulkan API.
+     */
+    ss->apis[yagl_api_id_vk - 1] = yagl_vk_api_create(vk_driver);
+
+    if (!ss->apis[yagl_api_id_vk - 1]) {
+        if (vk_driver) {
+            vk_driver->destroy(vk_driver);
+        }
 
         goto fail;
     }
