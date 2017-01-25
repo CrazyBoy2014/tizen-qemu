@@ -47,6 +47,7 @@
 #include "hw/vigs/winsys.h"
 #include "yagl_gles_driver.h"
 #include "yagl_version.h"
+#include "yagl_vk_driver.h"
 
 #define PCI_VENDOR_ID_YAGL 0x19B1
 #define PCI_DEVICE_ID_YAGL 0x1010
@@ -230,6 +231,7 @@ static int yagl_device_init(PCIDevice *dev)
     struct yagl_egl_driver *egl_driver = NULL;
     struct yagl_egl_backend *egl_backend = NULL;
     struct yagl_gles_driver *gles_driver = NULL;
+    struct yagl_vk_driver *vk_driver = NULL;
 
     if (s->protocol > 0) {
         yagl_protocol_version = s->protocol;
@@ -314,6 +316,19 @@ static int yagl_device_init(PCIDevice *dev)
         goto fail;
     }
 
+    vk_driver = yagl_vk_driver_create();
+
+    if (!vk_driver) {
+        /*
+         * Vulkan API support is optional, hence just print a warning here.
+         */
+        YAGL_LOG_WARN("Vulkan API will not be available");
+        /*
+         * FIXME temporary goto for debug purposes. Remove this before release.
+         */
+        goto fail;
+    }
+
     if (wsiobj && wsiobj->gl_wsi) {
         egl_backend = yagl_egl_onscreen_create(wsiobj->gl_wsi,
                                                egl_driver,
@@ -332,7 +347,7 @@ static int yagl_device_init(PCIDevice *dev)
      */
     egl_driver = NULL;
 
-    s->ss = yagl_server_state_create(egl_backend, gles_driver,
+    s->ss = yagl_server_state_create(egl_backend, gles_driver, vk_driver,
                                      wqobj->wq,
                                      (wsiobj ? wsiobj->gl_wsi : NULL));
 
@@ -341,6 +356,7 @@ static int yagl_device_init(PCIDevice *dev)
      */
     egl_backend = NULL;
     gles_driver = NULL;
+    vk_driver = NULL;
 
     if (!s->ss) {
         goto fail;
@@ -359,6 +375,10 @@ fail:
 
     if (egl_driver) {
         egl_driver->destroy(egl_driver);
+    }
+
+    if (vk_driver) {
+        vk_driver->destroy(vk_driver);
     }
 
     yagl_handle_gen_cleanup();

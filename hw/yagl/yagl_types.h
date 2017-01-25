@@ -58,10 +58,11 @@ typedef enum
 typedef enum
 {
     yagl_api_id_egl = 1,
-    yagl_api_id_gles = 2
+    yagl_api_id_gles = 2,
+    yagl_api_id_vk = 3
 } yagl_api_id;
 
-#define YAGL_NUM_APIS 2
+#define YAGL_NUM_APIS 3
 
 typedef enum
 {
