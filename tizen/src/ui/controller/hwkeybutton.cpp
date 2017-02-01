@@ -28,6 +28,7 @@
  */
 
 #include <QDebug>
+#include <QFile>
 
 #include "hwkeybutton.h"
 
@@ -36,30 +37,27 @@ extern "C" {
 #include "util/ui_operations.h"
 }
 
+#define DEFAULT_NAME "keybutton"
+
 HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
     QPushButton(hwKey->getName(), parent)
 {
     this->hwKey = hwKey;
-
     setText("");
     setFocusPolicy(Qt::NoFocus);
-    setStyleSheet(
-        "QPushButton {"
-            "width: " + QString::number(size.width()) + ";" +
-            "height: " + QString::number(size.height()) + ";" +
-            "border: none; color: white;"
-            "background: url(\":images/controller-skin/" + hwKey->getName() +"_normal.png\");"
-        "}"
-        "QPushButton:hover {"
-            "background: url(\":images/controller-skin/" + hwKey->getName() +"_hover.png\");"
-        "}"
-        "QPushButton:pressed {"
-            "background: url(\":images/controller-skin/" + hwKey->getName() +"_pushed.png\");"
-        "}"
-        "QToolTip {"
-            "color:#2E2E2E; background-color:#CCCCCC;"
-        "}"
-    );
+
+    if (!hwKey->getNormalImagePath().isEmpty()) {
+        initialize(size);
+    } else {
+        if (QFile::exists(":images/controller-skin/" + hwKey->getName() + "_normal.png")
+        && QFile::exists(":images/controller-skin/" + hwKey->getName() + "_hover.png")
+        && QFile::exists(":images/controller-skin/" + hwKey->getName() + "_pushed.png")) {
+            initialize(hwKey->getName(), size);
+        } else {
+            setText(hwKey->getName());
+            initialize(DEFAULT_NAME, size);
+        }
+    }
 
     //FIXME: set slot for menu button
     if (hwKey->getKeycode() == 0) {
@@ -77,6 +75,59 @@ HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
         }
     } else {
         slot = NULL;
+    }
+}
+
+void HWKeyButton::initialize(QSize size)
+{
+    // use image file path
+    // path is absolute path
+    setStyleSheet(
+        "QPushButton {"
+            "width: " + QString::number(size.width()) + ";" +
+            "height: " + QString::number(size.height()) + ";" +
+            "border: none; color: black;"
+            "background: url(" + hwKey->getNormalImagePath() + ");"
+        "}"
+        "QPushButton:hover {"
+            "background: url(" + hwKey->getHoverImagePath() + ");"
+        "}"
+        "QPushButton:pressed {"
+            "background: url(" + hwKey->getPushImagePath() + ");"
+        "}"
+        "QToolTip {"
+            "color:#2E2E2E; background-color:#CCCCCC;"
+        "}"
+    );
+}
+
+void HWKeyButton::initialize(QString name, QSize size)
+{
+    // use key button name
+    // path is relative path
+    setStyleSheet(
+        "QPushButton {"
+            "width: " + QString::number(size.width()) + ";" +
+            "height: " + QString::number(size.height()) + ";" +
+            "border: none; color: black;"
+            "background: url(\":images/controller-skin/" + name +"_normal.png\");"
+        "}"
+        "QPushButton:hover {"
+            "background: url(\":images/controller-skin/" + name +"_hover.png\");"
+        "}"
+        "QPushButton:pressed {"
+            "background: url(\":images/controller-skin/" + name +"_pushed.png\");"
+        "}"
+        "QToolTip {"
+            "color:#2E2E2E; background-color:#CCCCCC;"
+        "}"
+    );
+}
+
+void HWKeyButton::showEvent(QShowEvent *event)
+{
+    if (!text().isEmpty()) {
+        setText(fontMetrics().elidedText(text(), Qt::ElideRight, width() * 1.2));
     }
 }
 

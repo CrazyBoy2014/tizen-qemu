@@ -258,7 +258,10 @@ HardwareKey *XmlLayoutParser::parseKey(QXmlStreamReader &xml, const int depth)
         token = xml.readNext();
     }
 
-    return new HardwareKey(keyName, keycodeType, keyRegion, keyTooptip, keySequence);
+    HardwareKey *key = new HardwareKey(keyName, keycodeType, keyRegion, keyTooptip, keySequence);
+    key->setImagePath(this->xmlPath);
+
+    return key;
 }
 
 int XmlLayoutParser::parseKeyList(QXmlStreamReader &xml,
