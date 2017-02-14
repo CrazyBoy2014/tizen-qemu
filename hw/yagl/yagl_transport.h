@@ -53,6 +53,14 @@ struct yagl_transport_in_array
     int32_t *count;
 };
 
+struct yagl_transport_chunk
+{
+    QLIST_ENTRY(yagl_transport_chunk) entry;
+
+    int32_t el_size;
+    int32_t count;
+};
+
 struct yagl_transport
 {
     /*
@@ -95,6 +103,8 @@ struct yagl_transport
 
     QLIST_HEAD(, yagl_compiled_transfer) compiled_transfers;
 
+    QLIST_HEAD(, yagl_transport_chunk) chunks;
+
     /*
      * @}
      */
@@ -119,6 +129,10 @@ void yagl_transport_reset(struct yagl_transport *t,
                           uint32_t batch_size,
                           uint32_t out_arrays_size);
 
+void *yagl_transport_get_tmp_buff(struct yagl_transport *t,
+                                  int32_t el_size,
+                                  int32_t count);
+
 bool yagl_transport_begin_call(struct yagl_transport *t,
                                yagl_api_id *api_id,
                                yagl_func_id *func_id);
@@ -136,6 +150,14 @@ void yagl_transport_get_in_array(struct yagl_transport *t,
                                  int32_t *maxcount,
                                  int32_t **count);
 
+void yagl_transport_get_out_reserved(struct yagl_transport *t,
+                                     const void **data,
+                                     int32_t size);
+
+void yagl_transport_get_in_struct(struct yagl_transport *t,
+                                  void **data,
+                                  int32_t size);
+
 const char **yagl_transport_get_out_string_array(const char *data,
                                                  int32_t data_count,
                                                  int32_t *array_count);
@@ -150,6 +172,13 @@ static __inline uint8_t yagl_transport_get_out_uint8_t(struct yagl_transport *t)
 static __inline uint32_t yagl_transport_get_out_uint32_t(struct yagl_transport *t)
 {
     uint32_t tmp = *(uint32_t*)t->ptr;
+    t->ptr += 8;
+    return tmp;
+}
+
+static __inline uint64_t yagl_transport_get_out_uint64_t(struct yagl_transport *t)
+{
+    uint64_t tmp = *(uint64_t *)t->ptr;
     t->ptr += 8;
     return tmp;
 }
@@ -170,6 +199,11 @@ static __inline uintptr_t yagl_transport_get_out_uintptr_t(struct yagl_transport
     }
     t->ptr += 8;
     return (uintptr_t)tmp;
+}
+
+static __inline uintptr_t yagl_transport_get_out_size_t(struct yagl_transport *t)
+{
+    return (size_t)yagl_transport_get_out_uintptr_t(t);
 }
 
 static __inline float yagl_transport_get_out_float(struct yagl_transport *t)

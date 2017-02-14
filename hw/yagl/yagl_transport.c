@@ -120,6 +120,7 @@ struct yagl_transport *yagl_transport_create(void)
     }
 
     QLIST_INIT(&t->compiled_transfers);
+    QLIST_INIT(&t->chunks);
 
     return t;
 }
@@ -232,6 +233,21 @@ void yagl_transport_reset(struct yagl_transport *t,
     t->out_array_ptr = batch_data + YAGL_TRANSPORT_BATCH_HEADER_SIZE + batch_size;
 }
 
+void *yagl_transport_get_tmp_buff(struct yagl_transport *t,
+                                  int32_t el_size,
+                                  int32_t count)
+{
+    struct yagl_transport_chunk *chunk = g_malloc(sizeof(*chunk) +
+                                                  el_size * count);
+
+    chunk->el_size = el_size;
+    chunk->count = count;
+
+    QLIST_INSERT_HEAD(&t->chunks, chunk, entry);
+
+    return (chunk + 1);
+}
+
 bool yagl_transport_begin_call(struct yagl_transport *t,
                                yagl_api_id *api_id,
                                yagl_func_id *func_id)
@@ -245,11 +261,14 @@ bool yagl_transport_begin_call(struct yagl_transport *t,
     t->direct = yagl_transport_get_out_uint32_t(t);
     t->num_in_arrays = 0;
 
+    assert(QLIST_EMPTY(&t->chunks));
+
     return true;
 }
 
 void yagl_transport_end_call(struct yagl_transport *t)
 {
+    struct yagl_transport_chunk *chunk, *tmp;
     uint32_t i;
 
     for (i = 0; i < t->num_in_arrays; ++i) {
@@ -262,6 +281,13 @@ void yagl_transport_end_call(struct yagl_transport *t)
                                    *in_array->count * in_array->el_size);
         }
     }
+
+    QLIST_FOREACH_SAFE(chunk, &t->chunks, entry, tmp) {
+        QLIST_REMOVE(chunk, entry);
+        g_free(chunk);
+    }
+
+    assert(QLIST_EMPTY(&t->chunks));
 }
 
 void yagl_transport_get_out_array(struct yagl_transport *t,
@@ -337,6 +363,26 @@ void yagl_transport_get_in_array(struct yagl_transport *t,
 
         t->ptr += (size + 7U) & ~7U;
     }
+}
+
+void yagl_transport_get_out_reserved(struct yagl_transport *t,
+                                     const void **data,
+                                     int32_t size)
+{
+    *data = t->ptr;
+    t->ptr += (size + 7U) & ~7U;
+}
+
+void yagl_transport_get_in_struct(struct yagl_transport *t,
+                                  void **data,
+                                  int32_t size)
+{
+    int32_t maxcount = size;
+    int32_t *count;
+
+    yagl_transport_get_in_array(t, 1, data, &maxcount, &count);
+
+    *count = size;
 }
 
 const char **yagl_transport_get_out_string_array(const char *data,
