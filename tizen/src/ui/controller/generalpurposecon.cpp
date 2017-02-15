@@ -37,10 +37,31 @@ GeneralPurposeCon::GeneralPurposeCon()
     qDebug("create general purpose controller");
 }
 
+void GeneralPurposeCon::createHeaderBarAndBorder(QGraphicsScene *scene, UiInformation *uiInfo, bool isFloating)
+{
+    QSize size = uiInfo->getConSize();
+
+    // draw color bar
+    scene->addRect(0, 0, size.width(), GPC_HEAD_BAR_HEIGHT, QPen(Qt::NoPen),
+            QBrush(uiInfo->getVMColor()));
+
+    if (GPC_BORDER_SIZE > 0) {
+        float bsize = GPC_BORDER_SIZE / 2;
+        QPen borderPen(QColor(153, 153, 153), GPC_BORDER_SIZE, Qt::SolidLine);
+        if (isFloating) { // draw left border
+            scene->addLine(bsize, GPC_HEAD_BAR_HEIGHT + bsize, bsize, size.height(), borderPen);
+        }
+        // draw bottom border
+        scene->addLine(bsize, size.height() - bsize, size.width(), size.height() - bsize, borderPen);
+        // draw right border
+        scene->addLine(size.width() - bsize, GPC_HEAD_BAR_HEIGHT + bsize, size.width() - bsize, size.height(), borderPen);
+    }
+}
+
 QList<HWKeyButton *> GeneralPurposeCon::createButtons(QWidget *parent, ControllerForm *form)
 {
     QPoint topLeft = form->getCenteralRect().topLeft();
-    topLeft.setX(topLeft.x() + GPC_LEFT_SPACING);
+    topLeft.setX(topLeft.x() + GPC_LEFT_SPACING + GPC_BORDER_SIZE);
     topLeft.setY(topLeft.y() + GPC_HEAD_SPACING);
 
     QList<HWKeyButton *> buttonList;

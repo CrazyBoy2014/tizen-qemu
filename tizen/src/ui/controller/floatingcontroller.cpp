@@ -45,6 +45,7 @@ FloatingController::FloatingController(ControllerForm *conForm,
     conScene->setBackgroundBrush(Qt::transparent);
 
     conView = new FloatingConView(this, conForm, conScene);
+    resize(conForm->skinImg[LayoutForm::normal].size());
     conView->resize(conForm->skinImg[LayoutForm::normal].size());
 }
 

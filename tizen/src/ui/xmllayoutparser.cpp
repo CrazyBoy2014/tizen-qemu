@@ -802,8 +802,8 @@ void XmlLayoutParser::makeGeneralCon(ControllerForm *form)
 {
     int keyCount = form->getKeyList().count();
 
-    int width = GPC_KEYBUTTON_WIDTH + GPC_KEYBUTTON_HSPACING;
-    int height = GPC_HEAD_SPACING;
+    int width = GPC_KEYBUTTON_WIDTH + GPC_KEYBUTTON_HSPACING + GPC_BORDER_SIZE * 2;
+    int height = GPC_HEAD_SPACING + GPC_BORDER_SIZE;
     height += (GPC_KEYBUTTON_HEIGHT * keyCount) +
                 (GPC_KEYBUTTON_VSPACING * (keyCount - 1));
 

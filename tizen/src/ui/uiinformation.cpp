@@ -88,28 +88,29 @@ QColor UiInformation::getVMColor()
 
     switch((basePort / 10) % 10) {
     case 0:
-        break;
+        return QColor(0, 150, 221); //#0096DD
     case 1:
-        return QColor(246, 226, 0);
+        return QColor(32, 212, 204); //#20D4CC
     case 2:
-        return QColor(0, 246, 12);
+        return QColor(229, 100, 172); //#E564AC
     case 3:
-        return QColor(168, 43, 255);
+        return QColor(255,138, 23); //#FF8A17
     case 4:
-        return QColor(246, 110, 0);
+        return QColor(169, 125, 252); //#A97DFC
     case 5:
-        return QColor(245, 48, 233);
+        return QColor(226, 71, 94); //#E2475E
     case 6:
-        return QColor(94, 73, 255);
+        return QColor(255, 198, 0); //#FFC600
     case 7:
-        return QColor(179, 246, 0);
+        return QColor(0, 166, 81); //#B8A288
     case 8:
-        return QColor(245, 48, 48);
+        return QColor(29, 223, 221); //#00A651
     case 9:
-        return QColor(29, 223, 221);
+        return QColor(141, 198, 64); //#8DC63F
     }
 
-    return QColor(0, 174, 239);
+    qWarning() << "invalid base port:" << basePort;
+    return QColor(0, 255, 0);
 }
 
 /* form */

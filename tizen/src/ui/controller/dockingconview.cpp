@@ -67,6 +67,8 @@ void DockingConView::createItems(ControllerForm *conForm)
         }
     } else {
         GeneralPurposeCon *generalCon = new GeneralPurposeCon();
+
+        generalCon->createHeaderBarAndBorder(scene(), parent->getMainWindow()->getUiInfo(), false);
         QList<HWKeyButton *> buttons
                     = generalCon->createButtons(parentWidget(), conForm);
 

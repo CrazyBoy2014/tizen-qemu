@@ -67,6 +67,8 @@ void FloatingConView::createItems(ControllerForm *conForm)
         }
     } else {
         GeneralPurposeCon *generalCon = new GeneralPurposeCon();
+
+        generalCon->createHeaderBarAndBorder(scene(), parent->getMainWindow()->getUiInfo(), true);
         QList<HWKeyButton *> buttons
                     = generalCon->createButtons(parentWidget(), conForm);
 

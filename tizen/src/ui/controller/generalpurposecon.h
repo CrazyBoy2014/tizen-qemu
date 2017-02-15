@@ -33,8 +33,11 @@
 #include "layout/hardwarekey.h"
 #include "controller/hwkeybutton.h"
 #include "layout/controllerform.h"
+#include "uiinformation.h"
 
-#define GPC_HEAD_SPACING (8)
+#define GPC_HEAD_BAR_HEIGHT (5)
+#define GPC_BORDER_SIZE (1.0)
+#define GPC_HEAD_SPACING (8) + GPC_HEAD_BAR_HEIGHT
 #define GPC_LEFT_SPACING (8)
 #define GPC_TAIL_SPACING (8)
 #define GPC_KEYBUTTON_WIDTH (35)
@@ -48,6 +51,7 @@ class GeneralPurposeCon
 public:
     GeneralPurposeCon();
     ~GeneralPurposeCon();
+    void createHeaderBarAndBorder(QGraphicsScene *scene, UiInformation *uiInfo, bool isFloating);
     QList<HWKeyButton *> createButtons(QWidget *parent, ControllerForm *form);
 
 private:

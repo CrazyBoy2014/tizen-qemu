@@ -90,7 +90,7 @@ void GeneralSkinView::createItems()
     scene()->addLine(BORDER_SIZE, HEADER_HEIGHT + BORDER_SIZE, size.width() - BORDER_SIZE, HEADER_HEIGHT + BORDER_SIZE, linePen);
 
     if (BORDER_SIZE > 0) {
-        QPen boaderPen(QColor(0, 138, 248), BORDER_SIZE * 2, Qt::SolidLine);
+        QPen boaderPen(win->getUiInfo()->getVMColor(), BORDER_SIZE * 2, Qt::SolidLine);
         scene()->addRect(0, 0, size.width(), size.height(), boaderPen);
     }
 
