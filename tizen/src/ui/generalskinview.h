@@ -35,8 +35,12 @@
 
 #include "mainview.h"
 
-#define BORDER_SIZE (2)
-#define HEADER_HEIGHT (30)
+#define OUT_LINE_SIZE (1.0)
+#define INNER_LINE_SIZE (1.0)
+// BORDER_SIZE = OUT_LINE_SIZE + BORDER_LINE_SIZE + INNER_LINE_SIZE
+#define BORDER_SIZE (6.0)
+#define HEADER_BAR_HEIGHT (5)
+#define HEADER_HEIGHT (30) + HEADER_BAR_HEIGHT
 
 class MainWindow;
 

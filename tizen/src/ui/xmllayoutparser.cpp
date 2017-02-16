@@ -387,7 +387,7 @@ int XmlLayoutParser::parseMainFormList(QXmlStreamReader &xml,
                         form->skinImg[LayoutForm::normal] = painter.getSkinImage();
                         form->getDpyType()->setRect(painter.getCenteralRect());
                         // set offset for title bar
-                        form->getDpyType()->setOffset(QPoint(BORDER_SIZE, HEADER_HEIGHT + BORDER_SIZE));
+                        form->getDpyType()->setOffset(QPoint(BORDER_SIZE, HEADER_HEIGHT));
                     }
 
                     list.append(form);
