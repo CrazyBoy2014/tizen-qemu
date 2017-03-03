@@ -1,14 +1,14 @@
 #!/bin/bash -x
 
 TIZEN_SDK_INSTALL_PATH=`echo ${INSTALLED_PATH}`
-TIZEN_PLATFORM_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-3.0/common/emulator/etc
+TIZEN_PLATFORM_ETC_PATH=$TIZEN_SDK_INSTALL_PATH/platforms/tizen-x.x/common/emulator/etc
 if [ -z "${TIZEN_SDK_INSTALL_PATH}" ]
 then
 #   echo "There is no TIZEN_SDK_PATH ENV" >> /tmp/emulator.log
    exit 2;
 fi
 
-PLATFORM_VERSION=tizen-3.0
+PLATFORM_VERSION=tizen-x.x
 
 LSB_RELEASE=`which lsb_release`
 if [ "${LSB_RELEASE}" = "" ]; then
