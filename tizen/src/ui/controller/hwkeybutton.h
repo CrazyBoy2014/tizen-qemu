@@ -40,14 +40,18 @@ class HWKeyButton : public QPushButton
 public:
     HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size);
     ~HWKeyButton();
+    virtual const char *getSlot();
 
 protected:
+    virtual void initialize(QSize size);
+    virtual void initialize(QString name, QSize size);
     void showEvent(QShowEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
 
 private:
     HardwareKey *hwKey;
+    const char *slot;
 };
 
 #endif // HWKEYBUTTON_H

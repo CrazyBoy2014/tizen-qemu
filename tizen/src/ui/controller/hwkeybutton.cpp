@@ -28,6 +28,7 @@
  */
 
 #include <QDebug>
+#include <QFile>
 
 #include "hwkeybutton.h"
 
@@ -36,33 +37,98 @@ extern "C" {
 #include "util/ui_operations.h"
 }
 
+#define DEFAULT_NAME "keybutton"
+
 HWKeyButton::HWKeyButton(QWidget *parent, HardwareKey *hwKey, QSize size) :
     QPushButton(hwKey->getName(), parent)
 {
     this->hwKey = hwKey;
-
+    setText("");
     setFocusPolicy(Qt::NoFocus);
+
+    if (!hwKey->getNormalImagePath().isEmpty()) {
+        initialize(size);
+    } else {
+        if (QFile::exists(":images/controller-skin/" + hwKey->getName() + "_normal.png")
+        && QFile::exists(":images/controller-skin/" + hwKey->getName() + "_hover.png")
+        && QFile::exists(":images/controller-skin/" + hwKey->getName() + "_pushed.png")) {
+            initialize(hwKey->getName(), size);
+        } else {
+            setText(hwKey->getName());
+            initialize(DEFAULT_NAME, size);
+        }
+    }
+
+    //FIXME: set slot for menu button
+    if (hwKey->getKeycode() == 0) {
+        QString name = hwKey->getName();
+        if (QString::compare(name, "Control Panel") == 0) {
+            slot = SLOT(slotControlPanel());
+        } else if (QString::compare(name, "Screen Shot") == 0) {
+            slot = SLOT(slotRequestScreenshot());
+        } else if (QString::compare(name, "Rotate") == 0) {
+            slot = SLOT(slotSwitchShortcutNext());
+        } else if (QString::compare(name, "Shell") == 0) {
+            slot = SLOT(slotShell());
+        } else {
+            slot = NULL;
+        }
+    } else {
+        slot = NULL;
+    }
+}
+
+void HWKeyButton::initialize(QSize size)
+{
+    // use image file path
+    // path is absolute path
     setStyleSheet(
         "QPushButton {"
             "width: " + QString::number(size.width()) + ";" +
             "height: " + QString::number(size.height()) + ";" +
-            "border: none; color: white;"
-            "background: url(\":images/controller-skin/keybutton_normal.png\");"
+            "border: none; color: black;"
+            "background: url(" + hwKey->getNormalImagePath() + ");"
         "}"
         "QPushButton:hover {"
-            "background: url(\":images/controller-skin/keybutton_hover.png\");"
+            "background: url(" + hwKey->getHoverImagePath() + ");"
         "}"
         "QPushButton:pressed {"
-            "background: url(\":images/controller-skin/keybutton_pushed.png\");"
+            "background: url(" + hwKey->getPushImagePath() + ");"
+        "}"
+        "QToolTip {"
+            "color:#2E2E2E; background-color:#CCCCCC;"
         "}"
     );
 }
 
-/* override */
+void HWKeyButton::initialize(QString name, QSize size)
+{
+    // use key button name
+    // path is relative path
+    setStyleSheet(
+        "QPushButton {"
+            "width: " + QString::number(size.width()) + ";" +
+            "height: " + QString::number(size.height()) + ";" +
+            "border: none; color: black;"
+            "background: url(\":images/controller-skin/" + name +"_normal.png\");"
+        "}"
+        "QPushButton:hover {"
+            "background: url(\":images/controller-skin/" + name +"_hover.png\");"
+        "}"
+        "QPushButton:pressed {"
+            "background: url(\":images/controller-skin/" + name +"_pushed.png\");"
+        "}"
+        "QToolTip {"
+            "color:#2E2E2E; background-color:#CCCCCC;"
+        "}"
+    );
+}
+
 void HWKeyButton::showEvent(QShowEvent *event)
 {
-    // keep 10% space for margin
-    setText(fontMetrics().elidedText(text(), Qt::ElideRight, width() * 0.9));
+    if (!text().isEmpty()) {
+        setText(fontMetrics().elidedText(text(), Qt::ElideRight, width() * 1.2));
+    }
 }
 
 /* override */
@@ -70,8 +136,10 @@ void HWKeyButton::mousePressEvent(QMouseEvent *event)
 {
     const int keycode = hwKey->getKeycode();
 
-    qDebug() << hwKey->getName() << "key button pressed:" << keycode;
-    do_hw_key_event(KEY_PRESSED, keycode);
+    if (keycode > 0) {
+        qDebug() << hwKey->getName() << "key button pressed:" << keycode;
+        do_hw_key_event(KEY_PRESSED, keycode);
+    }
 
     QPushButton::mousePressEvent(event);
 }
@@ -81,10 +149,17 @@ void HWKeyButton::mouseReleaseEvent(QMouseEvent *event)
 {
     const int keycode = hwKey->getKeycode();
 
-    qDebug() << hwKey->getName() << "key button released:" << keycode;
-    do_hw_key_event(KEY_RELEASED, keycode);
+    if (keycode > 0) {
+        qDebug() << hwKey->getName() << "key button released:" << keycode;
+        do_hw_key_event(KEY_RELEASED, keycode);
+    }
 
     QPushButton::mouseReleaseEvent(event);
+}
+
+const char *HWKeyButton::getSlot()
+{
+    return slot;
 }
 
 HWKeyButton::~HWKeyButton()

@@ -1,4 +1,4 @@
-Version: 2.6.18
+Version: 2.8.0.2
 Maintainer: SeokYeon Hwang <syeon.hwang@samsung.com>
 Source: emulator
 
@@ -118,3 +118,4 @@ Package: tv-3.0-emulator-qemu-skins
 OS: macos-64
 Build-host-os: macos-64
 Description: Skin images for TV 3.0 Tizen Emulator
+

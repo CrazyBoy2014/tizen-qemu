@@ -35,6 +35,8 @@
 #include "layout/controllerform.h"
 #include "floatingconview.h"
 
+class MainWindow;
+
 class FloatingController : public QDialog
 {
     Q_OBJECT
@@ -45,6 +47,7 @@ public:
 
     ControllerForm *getConForm();
     FloatingConView *getConView();
+    MainWindow *getMainWindow();
 
 protected:
     void showEvent(QShowEvent *event);
@@ -53,6 +56,7 @@ protected:
     void reject();
 
 private:
+    MainWindow *win;
     FloatingConView *conView;
     ControllerForm *conForm;
     QAction *menu;

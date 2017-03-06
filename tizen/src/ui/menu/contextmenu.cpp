@@ -982,7 +982,7 @@ void ContextMenu::launchControlPanel(QString& command,
          loggingCommand += " " + wrapArgument;
     }
 
-    qInfo() << qPrintable(loggingCommand);
+    qInfo() << loggingCommand;
 
     QString workingDir = QFileInfo(command).canonicalPath();
 #ifndef CONFIG_WIN32
@@ -1032,9 +1032,10 @@ void ContextMenu::slotControlPanel()
 
     // check for new ECP
 #if defined(CONFIG_WIN32)
-    QString ecpCommand = QDir(QCoreApplication::applicationDirPath() +
+    QString tmpEcpCommand = QDir(QCoreApplication::applicationDirPath() +
             QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
             SDK_ECP_FILE + ".cmd").absolutePath();
+    QString ecpCommand = QDir::toNativeSeparators(tmpEcpCommand);
 #elif defined(CONFIG_LINUX)
     QString ecpCommand = QDir(QCoreApplication::applicationDirPath() +
             QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
