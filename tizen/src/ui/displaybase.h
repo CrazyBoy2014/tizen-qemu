@@ -106,6 +106,7 @@ private:
     QWidget *widget; /* inherited by widget */
     QRect rect;
     QPixmap maskImage;
+    QPoint offset;
 
     TouchScreenHelper *tsHelper;
     MouseHelper *mouseHelper;

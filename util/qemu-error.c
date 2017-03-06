@@ -14,52 +14,6 @@
 #include "monitor/monitor.h"
 #include "qemu/error-report.h"
 
-#ifdef CONFIG_MARU
-static QLIST_HEAD(, ErrorReporter) error_reporters =
-    QLIST_HEAD_INITIALIZER(error_reporters);
-
-void add_error_reporter(ErrorReporter *new_reporter)
-{
-    QLIST_INSERT_HEAD(&error_reporters, new_reporter, node);
-}
-
-static void report_to_clients(const char *fmt, va_list ap)
-{
-    ErrorReporter *reporter;
-    QLIST_FOREACH(reporter, &error_reporters, node) {
-        if (reporter->report) {
-            (*(reporter->report))(fmt, ap);
-        }
-    }
-}
-#endif
-
-/*
- * Print to current monitor if we have one, else to stderr.
- * TODO should return int, so callers can calculate width, but that
- * requires surgery to monitor_vprintf().  Left for another day.
- */
-void error_vprintf(const char *fmt, va_list ap)
-{
-    if (cur_mon && !monitor_cur_is_qmp()) {
-        monitor_vprintf(cur_mon, fmt, ap);
-    } else {
-#ifdef CONFIG_MARU
-        va_list ap_copy;
-        va_copy(ap_copy, ap);
-        vfprintf(stderr, fmt, ap_copy);
-        va_end(ap_copy);
-        report_to_clients(fmt, ap);
-#else
-        vfprintf(stderr, fmt, ap);
-#endif
-    }
-}
-
-/*
- * Print to current monitor if we have one, else to stderr.
- * TODO just like error_vprintf()
- */
 void error_printf(const char *fmt, ...)
 {
     va_list ap;
@@ -73,11 +27,9 @@ void error_printf_unless_qmp(const char *fmt, ...)
 {
     va_list ap;
 
-    if (!monitor_cur_is_qmp()) {
-        va_start(ap, fmt);
-        error_vprintf(fmt, ap);
-        va_end(ap);
-    }
+    va_start(ap, fmt);
+    error_vprintf_unless_qmp(fmt, ap);
+    va_end(ap);
 }
 
 static Location std_loc = {

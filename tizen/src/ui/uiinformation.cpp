@@ -29,6 +29,7 @@
 
 #include "uiinformation.h"
 #include "resource/ui_strings.h"
+#include "mainview.h"
 
 UiInformation::UiInformation() :
     basePort(0)
@@ -55,6 +56,8 @@ QString UiInformation::getSkinPath() { return skinPath; }
 
 void UiInformation::setSkinName(QString name) { skinName = name; }
 QString UiInformation::getSkinName() { return skinName; }
+
+void UiInformation::setMainView(MainView *view) { mainView = view; }
 
 QList<MainForm *> &UiInformation::getMainFormList()
 {
@@ -85,28 +88,29 @@ QColor UiInformation::getVMColor()
 
     switch((basePort / 10) % 10) {
     case 0:
-        break;
+        return QColor(0, 150, 221); //#0096DD
     case 1:
-        return QColor(246, 226, 0);
+        return QColor(32, 212, 204); //#20D4CC
     case 2:
-        return QColor(0, 246, 12);
+        return QColor(229, 100, 172); //#E564AC
     case 3:
-        return QColor(168, 43, 255);
+        return QColor(255,138, 23); //#FF8A17
     case 4:
-        return QColor(246, 110, 0);
+        return QColor(169, 125, 252); //#A97DFC
     case 5:
-        return QColor(245, 48, 233);
+        return QColor(226, 71, 94); //#E2475E
     case 6:
-        return QColor(94, 73, 255);
+        return QColor(255, 198, 0); //#FFC600
     case 7:
-        return QColor(179, 246, 0);
+        return QColor(0, 166, 81); //#B8A288
     case 8:
-        return QColor(245, 48, 48);
+        return QColor(29, 223, 221); //#00A651
     case 9:
-        return QColor(29, 223, 221);
+        return QColor(141, 198, 64); //#8DC63F
     }
 
-    return QColor(0, 174, 239);
+    qWarning() << "invalid base port:" << basePort;
+    return QColor(0, 255, 0);
 }
 
 /* form */
@@ -150,8 +154,7 @@ ControllerForm *UiInformation::getConForm()
 /* size */
 QSize UiInformation::getMainSize()
 {
-    return getMainForm()->
-        skinImg[LayoutForm::normal].size() * uiState.getScaleFactor();
+    return mainView->getMainSize();
 }
 
 QSize UiInformation::getConSize()
@@ -182,12 +185,7 @@ QSize UiInformation::getUiSize()
 /* region */
 QRegion UiInformation::getMainRegion()
 {
-    QImage *mainImage = &(getMainForm()->skinImg[LayoutForm::normal]);
-    QImage regionImage = mainImage->scaled(
-        mainImage->width() * uiState.getScaleFactor(),
-        mainImage->height() * uiState.getScaleFactor()).createAlphaMask();
-
-    return QRegion(QBitmap::fromImage(regionImage));
+    return mainView->getMainRegion();
 }
 
 QRegion UiInformation::getConRegion()
@@ -221,7 +219,7 @@ QRegion UiInformation::getUiRegion()
             }
         }
 
-        conRegion.translate(getMainSize().width() + 1, vShift);
+        conRegion.translate(getMainSize().width(), vShift);
         uiRegion = uiRegion.united(conRegion);
     }
 
