@@ -362,7 +362,7 @@ static void qt5_gui_init(void)
     }
 
     /* controller */
-    const int defaultDockPos = Qt::AlignRight | Qt::AlignCenter;
+    const int defaultDockPos = Qt::AlignRight | Qt::AlignTop;
     mainwindow->getUiState()->getConState()->setRecentlyDockPos(defaultDockPos);
 
     int conIndex = mruInfo.value(SKIN_PROPERTY_CONTROLLER_INDEX).toInt();

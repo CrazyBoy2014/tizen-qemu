@@ -21,14 +21,30 @@
                 <keycode>116</keycode>
                 <shortcut>Ctrl+Shift+F8</shortcut>
             </key>
-            <key name="Volume +">
+            <key name="VolumeUp">
                 <keycode>115</keycode>
                 <shortcut>Ctrl+Shift+]</shortcut>
             </key>
-            <key name="Volume -">
+            <key name="VolumeDown">
                 <keycode>114</keycode>
                 <shortcut>Ctrl+Shift+[</shortcut>
             </key>
         </keyList>
+        <form name="Menu Window">
+            <keyList>
+                <key name="Rotate">
+                    <shortcut>Ctrl+Shift+Left</shortcut>
+                </key>
+                <key name="Shell">
+                    <shortcut>Ctrl+Shift+S</shortcut>
+                </key>
+                <key name="Control Panel">
+                    <shortcut>Ctrl+Shift+P</shortcut>
+                </key>
+                <key name="Screen Shot">
+                    <shortcut>Ctrl+Shift+F12</shortcut>
+                </key>
+            </keyList>
+        </form>
     </form>
 </ControllerUI>

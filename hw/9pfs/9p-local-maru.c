@@ -587,6 +587,7 @@ again:
         }
         entry->d_type = DT_UNKNOWN;
     }
+
 #else
     if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
         if (!strcmp(entry->d_name, VIRTFS_META_DIR)) {
@@ -1558,20 +1559,16 @@ static int local_name_to_path(FsContext *ctx, V9fsPath *dir_path,
     LOG_TRACE("[%d][ Enter >> %s]\n", __LINE__, __func__);
     if (dir_path) {
 #ifndef CONFIG_WIN32
-        v9fs_string_sprintf((V9fsString *)target, "%s/%s",
-                            dir_path->data, name);
+        v9fs_path_sprintf(target, "%s/%s", dir_path->data, name);
 #else
-        v9fs_string_sprintf((V9fsString *)target, "%s\\%s",
-                            dir_path->data, name);
+        v9fs_path_sprintf(target, "%s\\%s", dir_path->data, name);
     while((target->data)[strlen(target->data)-1] == '\\'){
         (target->data)[strlen(target->data)-1] = '\0';
     }
 #endif
     } else {
-        v9fs_string_sprintf((V9fsString *)target, "%s", name);
+        v9fs_path_sprintf(target, "%s", name);
     }
-    /* Bump the size for including terminating NULL */
-    target->size++;
     return 0;
 }
 

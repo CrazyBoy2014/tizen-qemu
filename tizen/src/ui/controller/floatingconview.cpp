@@ -55,10 +55,9 @@ void FloatingConView::createItems(ControllerForm *conForm)
     bezelItem = createBezelItem(NULL, conForm);
     scene()->addItem(bezelItem);
 
-    /* HW keys */
-    QList<HardwareKey *> &keyList = conForm->getKeyList();
-
     if (conForm->isGeneralPurpose() == false) {
+        /* HW keys */
+        QList<HardwareKey *> &keyList = conForm->getKeyList();
         HardwareKey *hwKey = NULL;
         for (int i = 0; i < keyList.count(); i++) {
             hwKey = keyList.at(i);
@@ -67,15 +66,20 @@ void FloatingConView::createItems(ControllerForm *conForm)
             }
         }
     } else {
-        QSize conSize(conForm->getCenteralRect().width(),
-            conForm->getCenteralRect().height() - (GPC_HEAD_SPACING + GPC_TAIL_SPACING));
+        GeneralPurposeCon *generalCon = new GeneralPurposeCon();
 
-        GeneralPurposeCon *generalCon =
-            new GeneralPurposeCon(parentWidget(), keyList, conSize);
+        generalCon->createHeaderBarAndBorder(scene(), parent->getMainWindow()->getUiInfo(), true);
+        QList<HWKeyButton *> buttons
+                    = generalCon->createButtons(parentWidget(), conForm);
 
-        generalCon->resize(conSize);
-        const QPoint topLeft = conForm->getCenteralRect().topLeft();
-        generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);
+        for (int i = 0; i < buttons.count(); i++) {
+            HWKeyButton *button = buttons.at(i);
+            if (button->getSlot() == NULL) {
+                continue;
+            }
+            connect(button, SIGNAL(clicked()),
+                    parent->getMainWindow()->getPopupMenu(), button->getSlot());
+        }
     }
 }
 
