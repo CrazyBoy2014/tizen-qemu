@@ -33,6 +33,7 @@
 FloatingController::FloatingController(ControllerForm *conForm,
     QAction *menu, QWidget *parent) : QDialog(parent)
 {
+    this->win = (MainWindow *)parent;
     this->conForm = conForm;
     this->menu = menu;
 
@@ -44,6 +45,7 @@ FloatingController::FloatingController(ControllerForm *conForm,
     conScene->setBackgroundBrush(Qt::transparent);
 
     conView = new FloatingConView(this, conForm, conScene);
+    resize(conForm->skinImg[LayoutForm::normal].size());
     conView->resize(conForm->skinImg[LayoutForm::normal].size());
 }
 
@@ -55,6 +57,11 @@ ControllerForm *FloatingController::getConForm()
 FloatingConView *FloatingController::getConView()
 {
     return conView;
+}
+
+MainWindow *FloatingController::getMainWindow()
+{
+    return win;
 }
 
 /* override */

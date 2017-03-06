@@ -48,13 +48,19 @@ public:
     QRect &getRect();
     QString getTooltip();
     QKeySequence getKeySequence();
-
+    void setImagePath(QString path);
+    QString getNormalImagePath();
+    QString getHoverImagePath();
+    QString getPushImagePath();
 private:
     QString name;
     KeycodeType keycodeType;
     QRect region;
     QString tooltip;
     QKeySequence keySequence;
+    QString normalImagePath;
+    QString hoverImagePath;
+    QString pushImagePath;
 };
 
 #endif // HARDWAREKEY_H

@@ -26,7 +26,8 @@
  * - S-Core Co., Ltd
  *
  */
-
+#include <QFileInfo>
+#include <QDir>
 #include "hardwarekey.h"
 
 HardwareKey::HardwareKey(QString name, const KeycodeType &keycodeType,
@@ -37,6 +38,9 @@ HardwareKey::HardwareKey(QString name, const KeycodeType &keycodeType,
     this->region = region;
     this->tooltip = tooltip;
     this->keySequence = keySequence;
+    this->normalImagePath = "";
+    this->hoverImagePath = "";
+    this->pushImagePath = "";
 }
 
 QString HardwareKey::getName()
@@ -72,6 +76,40 @@ QString HardwareKey::getTooltip()
 QKeySequence HardwareKey::getKeySequence()
 {
     return keySequence;
+}
+
+void HardwareKey::setImagePath(QString path)
+{
+    if (path == NULL || path.isEmpty()) {
+        return;
+    }
+
+    QFileInfo normalImage(path + QDir::separator() + name + "_normal.png");
+    QFileInfo hoverImage(path + QDir::separator() + name + "_hover.png");
+    QFileInfo pushImage(path + QDir::separator() + name + "_pushed.png");
+
+    if (normalImage.exists() && normalImage.isFile()
+            && hoverImage.exists() && hoverImage.isFile()
+            && pushImage.exists() && pushImage.isFile()) {
+        normalImagePath = normalImage.absoluteFilePath();
+        hoverImagePath = hoverImage.absoluteFilePath();
+        pushImagePath = pushImage.absoluteFilePath();
+    }
+}
+
+QString HardwareKey::getNormalImagePath()
+{
+    return normalImagePath;
+}
+
+QString HardwareKey::getHoverImagePath()
+{
+    return hoverImagePath;
+}
+
+QString HardwareKey::getPushImagePath()
+{
+    return pushImagePath;
 }
 
 HardwareKey::~HardwareKey()

@@ -34,7 +34,7 @@
 
 #define EMULATOR_TITLE "Tizen Emulator"
 
-#define SDK_OFFICIAL_NAME "Tizen SDK"
+#define SDK_OFFICIAL_NAME "TIZEN STUDIO"
 #define SDK_OFFICIAL_URL "https://developer.tizen.org"
 
 /* SDK path */
@@ -48,7 +48,7 @@
 #define SDK_ECP_FILE_JAR "emulator-control-panel.jar"
 
 /* resource file name */
-#define SDK_ABOUT_IMAGE_FILE "tizen_sdk.png"
+#define SDK_ABOUT_IMAGE_FILE "about_bg.png"
 #define SDK_VERSION_FILE "sdk.version"
 #define SDK_VERSION_FILE_KEY "TIZEN_SDK_VERSION"
 #define EMULATOR_ICON_FILE "emulator_icon.ico"
@@ -127,7 +127,7 @@
 #define ABOUT_SDK_VERSION_TEXT "SDK Version"
 #define ABOUT_PKG_VERSION_TEXT "Package Version"
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
-#define ABOUT_VISIT_TEXT "Visit"
+#define ABOUT_VISIT_TEXT "Tizen site"
 
 /* SDB related */
 #define FILE_EXTENSION_WGT "wgt"

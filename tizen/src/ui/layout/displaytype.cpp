@@ -46,6 +46,16 @@ QRect DisplayType::getRect()
     return rect;
 }
 
+void DisplayType::setOffset(QPoint offset)
+{
+    this->offset = offset;
+}
+
+QPoint DisplayType::getOffset()
+{
+    return offset;
+}
+
 int DisplayType::getAngle()
 {
     return angle % 360;

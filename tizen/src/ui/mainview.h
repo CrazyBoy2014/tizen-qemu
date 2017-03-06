@@ -50,14 +50,13 @@ public:
     void releaseWindow();
     void updateLayout();
 
+    virtual QSize getMainSize();
+    virtual QRegion getMainRegion();
+
 protected:
+    virtual void createItems();
     void grabWindow(QPoint pos);
     QRegion getKeyWinRegion(QWidget *base, QRect &keyRect, LayoutForm::SkinImgType type);
-
-    void resizeEvent(QResizeEvent *event);
-    void mousePressEvent(QMouseEvent *event);
-    void mouseReleaseEvent(QMouseEvent *event);
-    void mouseMoveEvent(QMouseEvent *event);
     void keyPressEvent(QKeyEvent *event);
     void keyReleaseEvent(QKeyEvent *event);
     void focusOutEvent(QFocusEvent *event);
@@ -66,9 +65,6 @@ protected:
     SkinBezelItem *bezelItem;
     QPoint grabWinPos;
     KeyboardHelper *kbdHelper;
-
-private:
-    void createItems(MainForm *form);
 };
 
 #endif // MAINVIEW_H

@@ -48,6 +48,7 @@ public:
 
     ControllerForm *getConForm();
     DockingConView *getConView();
+    MainWindow *getMainWindow();
     int getDockPos();
     void updateGeometry();
 
