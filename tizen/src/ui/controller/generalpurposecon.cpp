@@ -32,14 +32,17 @@
 
 #include "generalpurposecon.h"
 #include "resource/ui_strings.h"
+#include "menu/advancedmenuitem.h"
 
-GeneralPurposeCon::GeneralPurposeCon()
+GeneralPurposeCon::GeneralPurposeCon(MainWindow *window)
 {
     qDebug("create general purpose controller");
+    mainWindow = window;
 }
 
-void GeneralPurposeCon::createHeaderBarAndBorder(QGraphicsScene *scene, UiInformation *uiInfo, bool isFloating)
+void GeneralPurposeCon::createHeaderBarAndBorder(QGraphicsScene *scene, bool isFloating)
 {
+    UiInformation *uiInfo = mainWindow->getUiInfo();
     QSize size = uiInfo->getConSize();
 
     // draw color bar
@@ -124,9 +127,41 @@ void GeneralPurposeCon::createKeyList(QWidget *parent, QList<HardwareKey *> keyL
             keyButton->setToolTip(hwKey->getName() + "  " + tooltip);
             keyButton->move(topLeft.x() + (GPC_KEYBUTTON_WIDTH + GPC_KEYBUTTON_HSPACING) * c,
                     topLeft.y() + (GPC_KEYBUTTON_HEIGHT + GPC_KEYBUTTON_VSPACING) * i);
+            if (hwKey->getKeycode() == 0) {
+                // set menu slot
+                bool find = setMenuSlot(keyButton, hwKey->getName(), mainWindow->getUiInfo()->getMenuList());
+                if (!find) {
+                    QObject::connect(keyButton, SIGNAL(clicked()), mainWindow->getPopupMenu(),
+                            SLOT(slotUndefinedMenu()));
+                }
+            }
             buttonList.append(keyButton);
         }
     }
+}
+
+bool GeneralPurposeCon::setMenuSlot(HWKeyButton *button, QString name, QList<MenuItem *> &list)
+{
+    MenuItem *item = NULL;
+    bool find = false;
+    for (int i = 0; i < list.count(); i++) {
+        item = list.at(i);
+        if (item->getType() == MenuItemType::advancedItem) {
+           find = setMenuSlot(button, name, ((AdvancedMenuItem *)item)->getMenuList());
+           if (find == true) {
+               break;
+           }
+        } else {
+            if (QString::compare(name, item->getName()) == 0) {
+                QObject::connect(button,
+                        SIGNAL(clicked()), mainWindow->getPopupMenu(), item->getSlot());
+                find = true;
+                break;
+            }
+        }
+    }
+
+    return find;
 }
 
 GeneralPurposeCon::~GeneralPurposeCon()

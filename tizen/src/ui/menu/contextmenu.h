@@ -101,6 +101,8 @@ public slots:
     void slotClose();
     void slotPwkeyRelease();
 
+    void slotUndefinedMenu();
+
 protected:
     void createItems(QMenu *menu, QList<MenuItem *> &list);
     void createSeparator(QMenu *menu);
