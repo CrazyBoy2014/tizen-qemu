@@ -43,18 +43,14 @@ struct Separator
 class SkinPainter
 {
 public:
-    SkinPainter(const QString &patchPath, QSize centerPatch, int degree,
-        QPoint tagLeftTop, QColor tagColor);
-    SkinPainter(QSize centerPatch, int degree, QList<Separator *> separators);
+    SkinPainter(QSize centerPatch, int degree);
     ~SkinPainter();
 
     QImage getSkinImage() const;
     QRect getCenteralRect();
 
 private:
-    void drawSkin(QString patchPath, QSize center, int degree,
-        QPoint tagLeftTop, QColor tagColor);
-    void drawSkin(QSize center, int degree, QList<Separator *> separators);
+    void drawSkin(QSize center, int degree);
 
     QPixmap *skin;
     QRect centeralRect;

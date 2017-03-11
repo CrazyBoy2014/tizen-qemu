@@ -70,7 +70,7 @@ void FloatingConView::createItems(ControllerForm *conForm)
 
         generalCon->createHeaderBarAndBorder(scene(), parent->getMainWindow()->getUiInfo(), true);
         QList<HWKeyButton *> buttons
-                    = generalCon->createButtons(parentWidget(), conForm);
+                    = generalCon->createButtons(scene(), parentWidget(), conForm);
 
         for (int i = 0; i < buttons.count(); i++) {
             HWKeyButton *button = buttons.at(i);

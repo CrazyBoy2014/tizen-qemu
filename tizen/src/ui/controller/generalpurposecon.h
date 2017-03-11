@@ -44,6 +44,7 @@
 #define GPC_KEYBUTTON_HEIGHT (35)
 #define GPC_KEYBUTTON_VSPACING (15)
 #define GPC_KEYBUTTON_HSPACING (15)
+#define GPC_MINIUM_HEIGHT (272)
 
 class GeneralPurposeCon
 {
@@ -52,10 +53,10 @@ public:
     GeneralPurposeCon();
     ~GeneralPurposeCon();
     void createHeaderBarAndBorder(QGraphicsScene *scene, UiInformation *uiInfo, bool isFloating);
-    QList<HWKeyButton *> createButtons(QWidget *parent, ControllerForm *form);
+    QList<HWKeyButton *> createButtons(QGraphicsScene *scene, QWidget *parent, ControllerForm *form);
 
 private:
-    void createKeyList(QWidget *parent, QList<HardwareKey *> keyList, QPoint topLeft, QList<HWKeyButton *> &buttonList);
+    void createKeyList(QWidget *parent, QList<HardwareKey *> keyList, QPoint topLeft, int count, QList<HWKeyButton *> &buttonList);
 };
 
 #endif // GENERALPURPOSECON_H
