@@ -2,4 +2,5 @@
 obj-y += yagl_vk_api.o
 obj-y += yagl_vk_api_ps.o
 obj-y += yagl_vk_api_ts.o
+obj-y += yagl_vk_calls.o
 obj-y += yagl_host_vk_calls.o

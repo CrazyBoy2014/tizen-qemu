@@ -27,6 +27,7 @@
  */
 
 #include "yagl_host_vk_calls.h"
+#include "yagl_vk_calls.h"
 #include "yagl_vk_api.h"
 #include "yagl_vk_driver.h"
 #include "yagl_vk_api_ps.h"
@@ -36,7 +37,6 @@
 #include "yagl_log.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
-#include "yagl_transport.h"
 #include "yagl_object_map.h"
 
 static YAGL_DEFINE_TLS(struct yagl_vk_api_ts *, vk_api_ts);
@@ -129,21 +129,14 @@ void yagl_host_tmp_vkCreateObject(yagl_vk_object_name name)
  * @}
  */
 
-static void yagl_host_vk_dummy_func(struct yagl_transport *t)
-{
-    YAGL_LOG_FUNC_SET(yagl_host_vk_dummy_func);
-
-    YAGL_LOG_DEBUG("Vulkan dummy call");
-}
-
 static yagl_api_func yagl_host_vk_get_func(struct yagl_api_ps *api_ps,
                                            uint32_t func_id)
 {
-    YAGL_LOG_FUNC_SET(yagl_host_vk_get_func);
-
-    YAGL_LOG_DEBUG("func_id: %u", func_id);
-
-    return yagl_host_vk_dummy_func;
+    if (func_id >= yagl_vk_api_num_funcs) {
+        return NULL;
+    } else {
+        return yagl_vk_api_funcs[func_id];
+    }
 }
 
 static void yagl_host_vk_thread_init(struct yagl_api_ps *api_ps)
@@ -223,3 +216,60 @@ struct yagl_api_ps *yagl_host_vk_process_init(struct yagl_api *api)
 
     return &vk_api_ps->base;
 }
+
+/*
+ * yagl_host_* calls implementation.
+ * @{
+ */
+
+void yagl_host_vkGetPhysicalDeviceProperties(VkPhysicalDeviceProperties *pProperties)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetPhysicalDeviceProperties, NULL);
+
+    *pProperties = vk_api_ts->driver->pdev_props;
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkGetPhysicalDeviceFeatures(VkPhysicalDeviceFeatures *pFeatures)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetPhysicalDeviceFeatures, NULL);
+
+    *pFeatures = vk_api_ts->driver->pdev_features;
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkGetPhysicalDeviceFormatProperties(VkFormat format, VkFormatProperties *pFormatProperties)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetPhysicalDeviceFormatProperties, NULL);
+
+    vk_api_ts->driver->GetPhysicalDeviceFormatProperties(vk_api_ts->driver->pdev,
+                                                         format,
+                                                         pFormatProperties);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties *pImageFormatProperties)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetPhysicalDeviceImageFormatProperties, NULL);
+
+    result = vk_api_ts->driver->GetPhysicalDeviceImageFormatProperties(vk_api_ts->driver->pdev,
+                                                                       format,
+                                                                       type,
+                                                                       tiling,
+                                                                       usage,
+                                                                       flags,
+                                                                       pImageFormatProperties);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+/*
+ * @}
+ */

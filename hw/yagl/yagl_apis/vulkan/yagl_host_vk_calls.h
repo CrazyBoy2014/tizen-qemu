@@ -29,8 +29,15 @@
 #ifndef _QEMU_YAGL_HOST_VK_CALLS_H
 #define _QEMU_YAGL_HOST_VK_CALLS_H
 
+#include "vulkan/vulkan.h"
+
 struct yagl_api;
 
 struct yagl_api_ps *yagl_host_vk_process_init(struct yagl_api *api);
+
+void yagl_host_vkGetPhysicalDeviceProperties(VkPhysicalDeviceProperties *pProperties);
+void yagl_host_vkGetPhysicalDeviceFeatures(VkPhysicalDeviceFeatures *pFeatures);
+void yagl_host_vkGetPhysicalDeviceFormatProperties(VkFormat format, VkFormatProperties *pFormatProperties);
+VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties *pImageFormatProperties);
 
 #endif
