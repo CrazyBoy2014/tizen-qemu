@@ -40,6 +40,7 @@ typedef uint32_t yagl_func_id;
 typedef uint32_t yagl_host_handle;
 typedef uint32_t yagl_object_name;
 typedef uint32_t yagl_winsys_id;
+typedef yagl_object_name yagl_vk_object_name;
 
 struct yagl_transport;
 

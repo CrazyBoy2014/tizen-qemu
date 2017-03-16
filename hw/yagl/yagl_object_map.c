@@ -100,3 +100,14 @@ yagl_object_name yagl_object_map_get(struct yagl_object_map *object_map,
         return 0;
     }
 }
+
+struct yagl_object *yagl_object_map_get_raw(struct yagl_object_map *object_map,
+                                            yagl_object_name local_name)
+{
+    struct yagl_object *item = g_hash_table_lookup(object_map->entries,
+                                                   GUINT_TO_POINTER(local_name));
+
+    assert(item);
+
+    return item;
+}

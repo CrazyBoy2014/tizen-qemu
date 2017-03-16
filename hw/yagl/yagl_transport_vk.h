@@ -31,14 +31,9 @@
 
 #include "yagl_transport.h"
 
-static __inline void *yagl_transport_get_out_vk_handle(struct yagl_transport *t)
+static __inline yagl_vk_object_name yagl_transport_get_out_vk_object(struct yagl_transport *t)
 {
-    return (void *)yagl_transport_get_out_uintptr_t(t);
-}
-
-static __inline uint64_t yagl_transport_get_out_vk_ndsp_handle(struct yagl_transport *t)
-{
-    return yagl_transport_get_out_uint64_t(t);
+    return (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
 }
 
 #endif

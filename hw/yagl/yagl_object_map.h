@@ -61,4 +61,7 @@ void yagl_object_map_remove_all(struct yagl_object_map *object_map);
 yagl_object_name yagl_object_map_get(struct yagl_object_map *object_map,
                                      yagl_object_name local_name);
 
+struct yagl_object *yagl_object_map_get_raw(struct yagl_object_map *object_map,
+                                            yagl_object_name local_name);
+
 #endif
