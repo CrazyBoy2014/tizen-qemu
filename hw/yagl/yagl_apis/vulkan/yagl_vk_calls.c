@@ -1099,7 +1099,19 @@ static void yagl_func_vkCmdExecuteCommands(struct yagl_transport *t)
     yagl_host_vkCmdExecuteCommands(commandBuffer, commandBufferCount, pCommandBuffers);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 48;
+/*
+ * vkDeleteObjects, id = 48
+ */
+
+static void yagl_func_vkDeleteObjects(struct yagl_transport *t)
+{
+    uint32_t objectCount;
+    const yagl_vk_object_name *objects;
+    yagl_transport_get_out_array(t, sizeof(yagl_vk_object_name), (const void **) &objects, (int32_t *) &objectCount);
+    yagl_host_vkDeleteObjects(objectCount, objects);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 49;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -1150,4 +1162,5 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkCmdNextSubpass,
     &yagl_func_vkCmdEndRenderPass,
     &yagl_func_vkCmdExecuteCommands,
+    &yagl_func_vkDeleteObjects,
 };

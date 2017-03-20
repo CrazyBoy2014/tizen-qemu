@@ -118,7 +118,6 @@ void yagl_host_tmp_vkCreateObject(yagl_vk_object_name name)
                        VK_NULL_HANDLE,
                        VK_NULL_HANDLE,
                        yagl_vk_object_destroy);
-    yagl_vk_object_remove(name);
 }
 
 /*
@@ -221,6 +220,19 @@ struct yagl_api_ps *yagl_host_vk_process_init(struct yagl_api *api)
  * yagl_host_* calls implementation.
  * @{
  */
+
+void yagl_host_vkDeleteObjects(uint32_t objectCount, const yagl_vk_object_name *objects)
+{
+    uint32_t i;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkDeleteObjects, NULL);
+
+    for (i = 0; i < objectCount; i++) {
+        yagl_vk_object_remove(objects[i]);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
 
 void yagl_host_vkGetPhysicalDeviceProperties(VkPhysicalDeviceProperties *pProperties)
 {

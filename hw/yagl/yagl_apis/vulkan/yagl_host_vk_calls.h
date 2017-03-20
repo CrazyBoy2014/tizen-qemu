@@ -30,11 +30,13 @@
 #define _QEMU_YAGL_HOST_VK_CALLS_H
 
 #include "vulkan/vulkan.h"
+#include "yagl_types.h"
 
 struct yagl_api;
 
 struct yagl_api_ps *yagl_host_vk_process_init(struct yagl_api *api);
 
+void yagl_host_vkDeleteObjects(uint32_t objectCount, const yagl_vk_object_name *objects);
 void yagl_host_vkGetPhysicalDeviceProperties(VkPhysicalDeviceProperties *pProperties);
 void yagl_host_vkGetPhysicalDeviceFeatures(VkPhysicalDeviceFeatures *pFeatures);
 void yagl_host_vkGetPhysicalDeviceFormatProperties(VkFormat format, VkFormatProperties *pFormatProperties);
