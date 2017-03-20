@@ -270,6 +270,402 @@ VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkI
     return result;
 }
 
+void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdBindPipeline, NULL);
+
+    vk_api_ts->driver->CmdBindPipeline(commandBuffer, pipelineBindPoint, pipeline);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount, const VkViewport *pViewports)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetViewport, NULL);
+
+    vk_api_ts->driver->CmdSetViewport(commandBuffer, firstViewport, viewportCount, pViewports);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount, const VkRect2D *pScissors)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetScissor, NULL);
+
+    vk_api_ts->driver->CmdSetScissor(commandBuffer, firstScissor, scissorCount, pScissors);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetLineWidth(VkCommandBuffer commandBuffer, float lineWidth)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetLineWidth, NULL);
+
+    vk_api_ts->driver->CmdSetLineWidth(commandBuffer, lineWidth);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetDepthBias(VkCommandBuffer commandBuffer, float depthBiasConstantFactor, float depthBiasClamp, float depthBiasSlopeFactor)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetDepthBias, NULL);
+
+    vk_api_ts->driver->CmdSetDepthBias(commandBuffer, depthBiasConstantFactor, depthBiasClamp, depthBiasSlopeFactor);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetBlendConstants(VkCommandBuffer commandBuffer, const float blendConstants[4])
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetBlendConstants, NULL);
+
+    vk_api_ts->driver->CmdSetBlendConstants(commandBuffer, blendConstants);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetDepthBounds(VkCommandBuffer commandBuffer, float minDepthBounds, float maxDepthBounds)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetDepthBounds, NULL);
+
+    vk_api_ts->driver->CmdSetDepthBounds(commandBuffer, minDepthBounds, maxDepthBounds);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetStencilCompareMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, uint32_t compareMask)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetStencilCompareMask, NULL);
+
+    vk_api_ts->driver->CmdSetStencilCompareMask(commandBuffer, faceMask, compareMask);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetStencilWriteMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, uint32_t writeMask)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetStencilWriteMask, NULL);
+
+    vk_api_ts->driver->CmdSetStencilWriteMask(commandBuffer, faceMask, writeMask);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetStencilReference(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, uint32_t reference)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetStencilReference, NULL);
+
+    vk_api_ts->driver->CmdSetStencilReference(commandBuffer, faceMask, reference);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdBindDescriptorSets(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipelineLayout layout, uint32_t firstSet, uint32_t descriptorSetCount, const VkDescriptorSet *pDescriptorSets, uint32_t dynamicOffsetCount, const uint32_t *pDynamicOffsets)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdBindDescriptorSets, NULL);
+
+    vk_api_ts->driver->CmdBindDescriptorSets(commandBuffer, pipelineBindPoint, layout, firstSet, descriptorSetCount, pDescriptorSets, dynamicOffsetCount, pDynamicOffsets);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdBindIndexBuffer(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkIndexType indexType)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdBindIndexBuffer, NULL);
+
+    vk_api_ts->driver->CmdBindIndexBuffer(commandBuffer, buffer, offset, indexType);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdBindVertexBuffers(VkCommandBuffer commandBuffer, uint32_t firstBinding, uint32_t bindingCount, const VkBuffer *pBuffers, const VkDeviceSize *pOffsets)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdBindVertexBuffers, NULL);
+
+    vk_api_ts->driver->CmdBindVertexBuffers(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdDraw(VkCommandBuffer commandBuffer, uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdDraw, NULL);
+
+    vk_api_ts->driver->CmdDraw(commandBuffer, vertexCount, instanceCount, firstVertex, firstInstance);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdDrawIndexed(VkCommandBuffer commandBuffer, uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex, int32_t vertexOffset, uint32_t firstInstance)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdDrawIndexed, NULL);
+
+    vk_api_ts->driver->CmdDrawIndexed(commandBuffer, indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdDrawIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, uint32_t drawCount, uint32_t stride)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdDrawIndirect, NULL);
+
+    vk_api_ts->driver->CmdDrawIndirect(commandBuffer, buffer, offset, drawCount, stride);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdDrawIndexedIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, uint32_t drawCount, uint32_t stride)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdDrawIndexedIndirect, NULL);
+
+    vk_api_ts->driver->CmdDrawIndexedIndirect(commandBuffer, buffer, offset, drawCount, stride);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdDispatch(VkCommandBuffer commandBuffer, uint32_t x, uint32_t y, uint32_t z)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdDispatch, NULL);
+
+    vk_api_ts->driver->CmdDispatch(commandBuffer, x, y, z);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdDispatchIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdDispatchIndirect, NULL);
+
+    vk_api_ts->driver->CmdDispatchIndirect(commandBuffer, buffer, offset);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdCopyBuffer(VkCommandBuffer commandBuffer, VkBuffer srcBuffer, VkBuffer dstBuffer, uint32_t regionCount, const VkBufferCopy *pRegions)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdCopyBuffer, NULL);
+
+    vk_api_ts->driver->CmdCopyBuffer(commandBuffer, srcBuffer, dstBuffer, regionCount, pRegions);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdCopyImage(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout, VkImage dstImage, VkImageLayout dstImageLayout, uint32_t regionCount, const VkImageCopy *pRegions)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdCopyImage, NULL);
+
+    vk_api_ts->driver->CmdCopyImage(commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdBlitImage(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout, VkImage dstImage, VkImageLayout dstImageLayout, uint32_t regionCount, const VkImageBlit *pRegions, VkFilter filter)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdBlitImage, NULL);
+
+    vk_api_ts->driver->CmdBlitImage(commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions, filter);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdCopyBufferToImage(VkCommandBuffer commandBuffer, VkBuffer srcBuffer, VkImage dstImage, VkImageLayout dstImageLayout, uint32_t regionCount, const VkBufferImageCopy *pRegions)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdCopyBufferToImage, NULL);
+
+    vk_api_ts->driver->CmdCopyBufferToImage(commandBuffer, srcBuffer, dstImage, dstImageLayout, regionCount, pRegions);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdCopyImageToBuffer(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout, VkBuffer dstBuffer, uint32_t regionCount, const VkBufferImageCopy *pRegions)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdCopyImageToBuffer, NULL);
+
+    vk_api_ts->driver->CmdCopyImageToBuffer(commandBuffer, srcImage, srcImageLayout, dstBuffer, regionCount, pRegions);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdUpdateBuffer(VkCommandBuffer commandBuffer, VkBuffer dstBuffer, VkDeviceSize dstOffset, VkDeviceSize dataSize, const void *pData)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdUpdateBuffer, NULL);
+
+    vk_api_ts->driver->CmdUpdateBuffer(commandBuffer, dstBuffer, dstOffset, dataSize, pData);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdFillBuffer(VkCommandBuffer commandBuffer, VkBuffer dstBuffer, VkDeviceSize dstOffset, VkDeviceSize size, uint32_t data)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdFillBuffer, NULL);
+
+    vk_api_ts->driver->CmdFillBuffer(commandBuffer, dstBuffer, dstOffset, size, data);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdClearColorImage(VkCommandBuffer commandBuffer, VkImage image, VkImageLayout imageLayout, const VkClearColorValue *pColor, uint32_t rangeCount, const VkImageSubresourceRange *pRanges)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdClearColorImage, NULL);
+
+    vk_api_ts->driver->CmdClearColorImage(commandBuffer, image, imageLayout, pColor, rangeCount, pRanges);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdClearDepthStencilImage(VkCommandBuffer commandBuffer, VkImage image, VkImageLayout imageLayout, const VkClearDepthStencilValue *pDepthStencil, uint32_t rangeCount, const VkImageSubresourceRange *pRanges)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdClearDepthStencilImage, NULL);
+
+    vk_api_ts->driver->CmdClearDepthStencilImage(commandBuffer, image, imageLayout, pDepthStencil, rangeCount, pRanges);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdClearAttachments(VkCommandBuffer commandBuffer, uint32_t attachmentCount, const VkClearAttachment *pAttachments, uint32_t rectCount, const VkClearRect *pRects)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdClearAttachments, NULL);
+
+    vk_api_ts->driver->CmdClearAttachments(commandBuffer, attachmentCount, pAttachments, rectCount, pRects);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdResolveImage(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout, VkImage dstImage, VkImageLayout dstImageLayout, uint32_t regionCount, const VkImageResolve *pRegions)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdResolveImage, NULL);
+
+    vk_api_ts->driver->CmdResolveImage(commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdSetEvent(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags stageMask)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdSetEvent, NULL);
+
+    vk_api_ts->driver->CmdSetEvent(commandBuffer, event, stageMask);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdResetEvent(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags stageMask)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdResetEvent, NULL);
+
+    vk_api_ts->driver->CmdResetEvent(commandBuffer, event, stageMask);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdWaitEvents(VkCommandBuffer commandBuffer, uint32_t eventCount, const VkEvent *pEvents, VkPipelineStageFlags srcStageMask, VkPipelineStageFlags dstStageMask, uint32_t memoryBarrierCount, const VkMemoryBarrier *pMemoryBarriers, uint32_t bufferMemoryBarrierCount, const VkBufferMemoryBarrier *pBufferMemoryBarriers, uint32_t imageMemoryBarrierCount, const VkImageMemoryBarrier *pImageMemoryBarriers)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdWaitEvents, NULL);
+
+    vk_api_ts->driver->CmdWaitEvents(commandBuffer, eventCount, pEvents, srcStageMask, dstStageMask, memoryBarrierCount, pMemoryBarriers, bufferMemoryBarrierCount, pBufferMemoryBarriers, imageMemoryBarrierCount, pImageMemoryBarriers);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdPipelineBarrier(VkCommandBuffer commandBuffer, VkPipelineStageFlags srcStageMask, VkPipelineStageFlags dstStageMask, VkDependencyFlags dependencyFlags, uint32_t memoryBarrierCount, const VkMemoryBarrier *pMemoryBarriers, uint32_t bufferMemoryBarrierCount, const VkBufferMemoryBarrier *pBufferMemoryBarriers, uint32_t imageMemoryBarrierCount, const VkImageMemoryBarrier *pImageMemoryBarriers)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdPipelineBarrier, NULL);
+
+    vk_api_ts->driver->CmdPipelineBarrier(commandBuffer, srcStageMask, dstStageMask, dependencyFlags, memoryBarrierCount, pMemoryBarriers, bufferMemoryBarrierCount, pBufferMemoryBarriers, imageMemoryBarrierCount, pImageMemoryBarriers);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdBeginQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t query, VkQueryControlFlags flags)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdBeginQuery, NULL);
+
+    vk_api_ts->driver->CmdBeginQuery(commandBuffer, queryPool, query, flags);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdEndQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t query)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdEndQuery, NULL);
+
+    vk_api_ts->driver->CmdEndQuery(commandBuffer, queryPool, query);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdResetQueryPool(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t firstQuery, uint32_t queryCount)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdResetQueryPool, NULL);
+
+    vk_api_ts->driver->CmdResetQueryPool(commandBuffer, queryPool, firstQuery, queryCount);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdWriteTimestamp(VkCommandBuffer commandBuffer, VkPipelineStageFlagBits pipelineStage, VkQueryPool queryPool, uint32_t query)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdWriteTimestamp, NULL);
+
+    vk_api_ts->driver->CmdWriteTimestamp(commandBuffer, pipelineStage, queryPool, query);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdCopyQueryPoolResults(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t firstQuery, uint32_t queryCount, VkBuffer dstBuffer, VkDeviceSize dstOffset, VkDeviceSize stride, VkQueryResultFlags flags)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdCopyQueryPoolResults, NULL);
+
+    vk_api_ts->driver->CmdCopyQueryPoolResults(commandBuffer, queryPool, firstQuery, queryCount, dstBuffer, dstOffset, stride, flags);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdPushConstants(VkCommandBuffer commandBuffer, VkPipelineLayout layout, VkShaderStageFlags stageFlags, uint32_t offset, uint32_t size, const void *pValues)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdPushConstants, NULL);
+
+    vk_api_ts->driver->CmdPushConstants(commandBuffer, layout, stageFlags, offset, size, pValues);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdBeginRenderPass(VkCommandBuffer commandBuffer, const VkRenderPassBeginInfo *pRenderPassBegin, VkSubpassContents contents)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdBeginRenderPass, NULL);
+
+    vk_api_ts->driver->CmdBeginRenderPass(commandBuffer, pRenderPassBegin, contents);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdNextSubpass(VkCommandBuffer commandBuffer, VkSubpassContents contents)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdNextSubpass, NULL);
+
+    vk_api_ts->driver->CmdNextSubpass(commandBuffer, contents);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdEndRenderPass(VkCommandBuffer commandBuffer)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdEndRenderPass, NULL);
+
+    vk_api_ts->driver->CmdEndRenderPass(commandBuffer);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkCmdExecuteCommands(VkCommandBuffer commandBuffer, uint32_t commandBufferCount, const VkCommandBuffer *pCommandBuffers)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCmdExecuteCommands, NULL);
+
+    vk_api_ts->driver->CmdExecuteCommands(commandBuffer, commandBufferCount, pCommandBuffers);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
 /*
  * @}
  */
