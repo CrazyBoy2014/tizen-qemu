@@ -1173,7 +1173,102 @@ static void yagl_func_vkCreateBufferView(struct yagl_transport *t)
     *vkCreateBufferView_ret = yagl_host_vkCreateBufferView(buffer_view_name, pCreateInfo);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 52;
+/*
+ * vkCreateImage, id = 52
+ */
+
+static void yagl_func_vkCreateImage(struct yagl_transport *t)
+{
+    yagl_vk_object_name image_name;
+    const VkImageCreateInfo *pCreateInfo;
+    VkImageCreateInfo *tmp_pCreateInfo;
+    packed_VkExtent3D *packed_pCreateInfo_extent;
+    VkResult *vkCreateImage_ret;
+
+    image_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkImageCreateInfo), 1);
+    tmp_pCreateInfo->flags = (VkImageCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->imageType = (VkImageType)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->format = (VkFormat)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_extent, sizeof(packed_VkExtent3D) * 1);
+    yagl_unpack_VkExtent3D(&tmp_pCreateInfo->extent, packed_pCreateInfo_extent);
+    tmp_pCreateInfo->mipLevels = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->arrayLayers = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->samples = (VkSampleCountFlagBits)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->tiling = (VkImageTiling)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->usage = (VkImageUsageFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->sharingMode = (VkSharingMode)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo->pQueueFamilyIndices, (int32_t *) &tmp_pCreateInfo->queueFamilyIndexCount);
+    tmp_pCreateInfo->initialLayout = (VkImageLayout)yagl_transport_get_out_uint32_t(t);
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateImage_ret);
+    *vkCreateImage_ret = yagl_host_vkCreateImage(image_name, pCreateInfo);
+}
+
+/*
+ * vkBindImageMemory, id = 53
+ */
+
+static void yagl_func_vkBindImageMemory(struct yagl_transport *t)
+{
+    VkImage image;
+    VkDeviceMemory memory;
+    VkDeviceSize deviceOffset;
+    VkResult *vkBindImageMemory_ret;
+
+    image = YAGL_VK_GET_HANDLE_NODISP(VkImage, yagl_transport_get_out_vk_object(t));
+    memory = YAGL_VK_GET_HANDLE_NODISP(VkDeviceMemory, yagl_transport_get_out_vk_object(t));
+    deviceOffset = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
+    yagl_transport_get_in_arg(t, (void **) &vkBindImageMemory_ret);
+    *vkBindImageMemory_ret = yagl_host_vkBindImageMemory(image, memory, deviceOffset);
+}
+
+/*
+ * vkGetImageSubresourceLayout, id = 54
+ */
+
+static void yagl_func_vkGetImageSubresourceLayout(struct yagl_transport *t)
+{
+    VkImage image;
+    const VkImageSubresource *pSubresource;
+    VkSubresourceLayout *pLayout;
+    VkImageSubresource *tmp_pSubresource;
+    VkSubresourceLayout tmp_pLayout;
+    packed_VkImageSubresource *packed_pSubresource;
+    packed_VkSubresourceLayout *packed_pLayout;
+    image = YAGL_VK_GET_HANDLE_NODISP(VkImage, yagl_transport_get_out_vk_object(t));
+    tmp_pSubresource = yagl_transport_get_tmp_buff(t, sizeof(VkImageSubresource), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pSubresource, sizeof(packed_VkImageSubresource) * 1);
+    yagl_unpack_VkImageSubresource(tmp_pSubresource, packed_pSubresource);
+    pSubresource = (const VkImageSubresource *)tmp_pSubresource;
+    pLayout = &tmp_pLayout;
+    yagl_transport_get_in_struct(t, (void **) &packed_pLayout, sizeof(packed_VkSubresourceLayout));
+    yagl_host_vkGetImageSubresourceLayout(image, pSubresource, pLayout);
+    yagl_pack_VkSubresourceLayout(packed_pLayout, pLayout);
+}
+
+/*
+ * vkCreateImageView, id = 55
+ */
+
+static void yagl_func_vkCreateImageView(struct yagl_transport *t)
+{
+    yagl_vk_object_name image_view_name;
+    const VkImageViewCreateInfo *pCreateInfo;
+    VkImageViewCreateInfo *tmp_pCreateInfo;
+    packed_VkImageViewCreateInfo *packed_pCreateInfo;
+    VkResult *vkCreateImageView_ret;
+
+    image_view_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkImageViewCreateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo, sizeof(packed_VkImageViewCreateInfo) * 1);
+    yagl_unpack_VkImageViewCreateInfo(tmp_pCreateInfo, packed_pCreateInfo);
+    pCreateInfo = (const VkImageViewCreateInfo *)tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateImageView_ret);
+    *vkCreateImageView_ret = yagl_host_vkCreateImageView(image_view_name, pCreateInfo);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 56;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -1228,4 +1323,8 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkCreateBuffer,
     &yagl_func_vkBindBufferMemory,
     &yagl_func_vkCreateBufferView,
+    &yagl_func_vkCreateImage,
+    &yagl_func_vkBindImageMemory,
+    &yagl_func_vkGetImageSubresourceLayout,
+    &yagl_func_vkCreateImageView,
 };

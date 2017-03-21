@@ -44,6 +44,10 @@ VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkI
 VkResult yagl_host_vkCreateBuffer(yagl_vk_object_name buffer_name, const VkBufferCreateInfo *pCreateInfo);
 VkResult yagl_host_vkBindBufferMemory(VkBuffer buffer, VkDeviceMemory memory, VkDeviceSize memoryOffset);
 VkResult yagl_host_vkCreateBufferView(yagl_vk_object_name buffer_view_name, const VkBufferViewCreateInfo *pCreateInfo);
+VkResult yagl_host_vkCreateImage(yagl_vk_object_name image_name, const VkImageCreateInfo *pCreateInfo);
+VkResult yagl_host_vkBindImageMemory(VkImage image, VkDeviceMemory memory, VkDeviceSize deviceOffset);
+void yagl_host_vkGetImageSubresourceLayout(VkImage image, const VkImageSubresource *pSubresource, VkSubresourceLayout *pLayout);
+VkResult yagl_host_vkCreateImageView(yagl_vk_object_name image_view_name, const VkImageViewCreateInfo *pCreateInfo);
 void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
 void yagl_host_vkCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount, const VkViewport *pViewports);
 void yagl_host_vkCmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount, const VkRect2D *pScissors);

@@ -137,6 +137,39 @@ static void yagl_vk_buffer_view_destroy(struct yagl_object *obj)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
+static void yagl_vk_image_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_image_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyImage(vk_obj->device,
+                         YAGL_TO_VK_HANDLE_NODISP(VkImage, vk_obj->handle),
+                         NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_image_view_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_image_view_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyImageView(vk_obj->device,
+                             YAGL_TO_VK_HANDLE_NODISP(VkImageView,
+                                                      vk_obj->handle),
+                             NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
 /*
  * @}
  */
@@ -356,6 +389,88 @@ VkResult yagl_host_vkCreateBufferView(yagl_vk_object_name buffer_view_name,
                            VK_TO_YAGL_HANDLE_NODISP(buffer_view),
                            vk_api_ts->driver->device,
                            yagl_vk_buffer_view_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateImage(yagl_vk_object_name image_name,
+                                 const VkImageCreateInfo *pCreateInfo)
+{
+    VkImage image;
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateImage, NULL);
+
+    result = vk_api_ts->driver->CreateImage(vk_api_ts->driver->device,
+                                            pCreateInfo,
+                                            NULL,
+                                            &image);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(image_name,
+                           VK_TO_YAGL_HANDLE_NODISP(image),
+                           vk_api_ts->driver->device,
+                           yagl_vk_image_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkBindImageMemory(VkImage image,
+                                     VkDeviceMemory memory,
+                                     VkDeviceSize memoryOffset)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkBindImageMemory, NULL);
+
+    result = vk_api_ts->driver->BindImageMemory(vk_api_ts->driver->device,
+                                                image,
+                                                memory,
+                                                memoryOffset);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+void yagl_host_vkGetImageSubresourceLayout(VkImage image,
+                                           const VkImageSubresource *pSubresource,
+                                           VkSubresourceLayout *pLayout)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetImageSubresourceLayout, NULL);
+
+    vk_api_ts->driver->GetImageSubresourceLayout(vk_api_ts->driver->device,
+                                                 image,
+                                                 pSubresource,
+                                                 pLayout);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+VkResult yagl_host_vkCreateImageView(yagl_vk_object_name image_view_name,
+                                     const VkImageViewCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkImageView image_view;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateImageView, NULL);
+
+    result = vk_api_ts->driver->CreateImageView(vk_api_ts->driver->device,
+                                                pCreateInfo,
+                                                NULL,
+                                                &image_view);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(image_view_name,
+                           VK_TO_YAGL_HANDLE_NODISP(image_view),
+                           vk_api_ts->driver->device,
+                           yagl_vk_image_view_destroy);
     }
 
     YAGL_LOG_FUNC_EXIT(NULL);
@@ -758,7 +873,3 @@ void yagl_host_vkCmdExecuteCommands(VkCommandBuffer commandBuffer, uint32_t comm
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
-
-/*
- * @}
- */
