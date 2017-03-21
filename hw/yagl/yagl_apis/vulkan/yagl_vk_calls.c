@@ -1111,7 +1111,69 @@ static void yagl_func_vkDeleteObjects(struct yagl_transport *t)
     yagl_host_vkDeleteObjects(objectCount, objects);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 49;
+/*
+ * vkCreateBuffer, id = 49
+ */
+
+static void yagl_func_vkCreateBuffer(struct yagl_transport *t)
+{
+    yagl_vk_object_name buffer_name;
+    const VkBufferCreateInfo *pCreateInfo;
+    VkBufferCreateInfo *tmp_pCreateInfo;
+    VkResult *vkCreateBuffer_ret;
+
+    buffer_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkBufferCreateInfo), 1);
+    tmp_pCreateInfo->flags = (VkBufferCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->size = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
+    tmp_pCreateInfo->usage = (VkBufferUsageFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->sharingMode = (VkSharingMode)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo->pQueueFamilyIndices, (int32_t *) &tmp_pCreateInfo->queueFamilyIndexCount);
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateBuffer_ret);
+    *vkCreateBuffer_ret = yagl_host_vkCreateBuffer(buffer_name, pCreateInfo);
+}
+
+/*
+ * vkBindBufferMemory, id = 50
+ */
+
+static void yagl_func_vkBindBufferMemory(struct yagl_transport *t)
+{
+    VkBuffer buffer;
+    VkDeviceMemory memory;
+    VkDeviceSize memoryOffset;
+    VkResult *vkBindBufferMemory_ret;
+
+    buffer = YAGL_VK_GET_HANDLE_NODISP(VkBuffer, yagl_transport_get_out_vk_object(t));
+    memory = YAGL_VK_GET_HANDLE_NODISP(VkDeviceMemory, yagl_transport_get_out_vk_object(t));
+    memoryOffset = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
+    yagl_transport_get_in_arg(t, (void **) &vkBindBufferMemory_ret);
+    *vkBindBufferMemory_ret = yagl_host_vkBindBufferMemory(buffer, memory, memoryOffset);
+}
+
+/*
+ * vkCreateBufferView, id = 51
+ */
+
+static void yagl_func_vkCreateBufferView(struct yagl_transport *t)
+{
+    yagl_vk_object_name buffer_view_name;
+    const VkBufferViewCreateInfo *pCreateInfo;
+    VkBufferViewCreateInfo *tmp_pCreateInfo;
+    packed_VkBufferViewCreateInfo *packed_pCreateInfo;
+    VkResult *vkCreateBufferView_ret;
+
+    buffer_view_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkBufferViewCreateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo, sizeof(packed_VkBufferViewCreateInfo) * 1);
+    yagl_unpack_VkBufferViewCreateInfo(tmp_pCreateInfo, packed_pCreateInfo);
+    pCreateInfo = (const VkBufferViewCreateInfo *)tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateBufferView_ret);
+    *vkCreateBufferView_ret = yagl_host_vkCreateBufferView(buffer_view_name, pCreateInfo);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 52;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -1163,4 +1225,7 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkCmdEndRenderPass,
     &yagl_func_vkCmdExecuteCommands,
     &yagl_func_vkDeleteObjects,
+    &yagl_func_vkCreateBuffer,
+    &yagl_func_vkBindBufferMemory,
+    &yagl_func_vkCreateBufferView,
 };

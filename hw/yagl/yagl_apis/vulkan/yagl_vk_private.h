@@ -58,4 +58,24 @@ yagl_vk_handle yagl_vk_object_get_handle(yagl_vk_object_name name);
 #define YAGL_VK_GET_GLOBAL_NAME(__VkType, __handle) \
     ((yagl_object_name)0)
 
+/*
+ * Cast VkHandle to yagl_vk_handle
+ */
+
+#define VK_TO_YAGL_HANDLE(__vk_handle) \
+    ((yagl_vk_handle)(uintptr_t)__vk_handle)
+
+#define VK_TO_YAGL_HANDLE_NODISP(__vk_handle) \
+    ((yagl_vk_handle)__vk_handle)
+
+/*
+ * Cast yagl_vk_handle to VkHandle
+ */
+
+#define YAGL_TO_VK_HANDLE(__VkType, __yagl_handle ) \
+    ((__VkType)(uintptr_t)__yagl_handle)
+
+#define YAGL_TO_VK_HANDLE_NODISP(__VkType, __yagl_handle ) \
+    ((__VkType)__yagl_handle)
+
 #endif
