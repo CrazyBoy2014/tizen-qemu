@@ -1,3 +1,8 @@
+* 2.8.0.3
+- fix issue that SDB shell not opened in mac os
+- improve the number of controller menu limitation
+- controller is extended when button increase
+== minkee Lee <minkee.lee@samsung.com> 2017-03-21
 * 2.8.0.2
 - package: unify packaging regardless of version
 == Jinhyung Jo <jinhyung.jo@samsung.com> 2017-03-06
