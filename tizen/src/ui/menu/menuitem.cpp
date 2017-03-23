@@ -61,6 +61,17 @@ QAction *MenuItem::getAction()
     return action;
 }
 
+const char *MenuItem::getSlot()
+{
+    return slot;
+}
+
+void MenuItem::setSlot(const char *slot)
+{
+    this->slot = slot;
+}
+
+
 MenuItem::~MenuItem()
 {
     /* do nothing */

@@ -67,12 +67,16 @@ public:
     QMap<QString, QKeySequence> &getShortcuts();
     void setAction(QAction *action);
     QAction *getAction();
+    const char *getSlot();
+    void setSlot(const char *slot);
 
 private:
     int type;
     QString name;
     QMap<QString, QKeySequence> shortcuts;
     QAction *action;
+
+    const char *slot;
 };
 
 #endif // MENUITEM_H
