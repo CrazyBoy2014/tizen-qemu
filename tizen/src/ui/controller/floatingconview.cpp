@@ -66,20 +66,11 @@ void FloatingConView::createItems(ControllerForm *conForm)
             }
         }
     } else {
-        GeneralPurposeCon *generalCon = new GeneralPurposeCon();
+        GeneralPurposeCon *generalCon = new GeneralPurposeCon(parent->getMainWindow());
 
-        generalCon->createHeaderBarAndBorder(scene(), parent->getMainWindow()->getUiInfo(), true);
+        generalCon->createHeaderBarAndBorder(scene(), true);
         QList<HWKeyButton *> buttons
-                    = generalCon->createButtons(parentWidget(), conForm);
-
-        for (int i = 0; i < buttons.count(); i++) {
-            HWKeyButton *button = buttons.at(i);
-            if (button->getSlot() == NULL) {
-                continue;
-            }
-            connect(button, SIGNAL(clicked()),
-                    parent->getMainWindow()->getPopupMenu(), button->getSlot());
-        }
+                    = generalCon->createButtons(scene(), parentWidget(), conForm);
     }
 }
 

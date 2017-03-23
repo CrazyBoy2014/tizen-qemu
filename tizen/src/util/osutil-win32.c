@@ -206,7 +206,7 @@ bool make_sdcard_lock_os(char *sdcard)
     }
 
     fname = g_strdup_printf("%s.lck", sdcard);
-    h = CreateFile(g_win32_locale_filename_from_utf8(fname),
+    h = CreateFile(fname,
             GENERIC_READ,
             0,               // No share
             NULL,

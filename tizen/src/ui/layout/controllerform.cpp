@@ -49,6 +49,16 @@ QList<ControllerForm *> &ControllerForm::getSubFormList()
     return subFormList;
 }
 
+int ControllerForm::getRowCount()
+{
+    return rowCount;
+}
+
+void ControllerForm::setRowCount(int count)
+{
+    rowCount = count;
+}
+
 ControllerForm::~ControllerForm()
 {
     qDebug("destroy con layout");
