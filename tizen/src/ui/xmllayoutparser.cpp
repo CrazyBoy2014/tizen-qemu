@@ -28,6 +28,7 @@
  *
  */
 
+#include <math.h>
 #include "config-host.h"
 
 #include "xmllayoutparser.h"
@@ -379,9 +380,8 @@ int XmlLayoutParser::parseMainFormList(QXmlStreamReader &xml,
                     /* image validation */
                     if (form->skinImg[LayoutForm::normal].size() == QSize(0, 0)) {
                         QDEBUG_INDENT(depth + 1) << "(general purpose skin type)";
-                        QList<Separator *> list;
                         SkinPainter painter(uiInfo->getResolution(),
-                                form->getDpyType()->getAngle(), list);
+                                form->getDpyType()->getAngle());
                         form->setGeneralPurpose(true);
 
                         form->skinImg[LayoutForm::normal] = painter.getSkinImage();
@@ -800,34 +800,44 @@ QString XmlLayoutParser::parseControllerUI(QXmlStreamReader &xml)
 
 void XmlLayoutParser::makeGeneralCon(ControllerForm *form)
 {
-    int keyCount = form->getKeyList().count();
-
-    int width = GPC_KEYBUTTON_WIDTH + GPC_KEYBUTTON_HSPACING + GPC_BORDER_SIZE * 2;
-    int height = GPC_HEAD_SPACING + GPC_BORDER_SIZE;
-    height += (GPC_KEYBUTTON_HEIGHT * keyCount) +
-                (GPC_KEYBUTTON_VSPACING * (keyCount - 1));
-
-    // add sub form
-    QList<Separator *> sList;
-    QPen pen(QColor(205, 205, 205), 1, Qt::SolidLine);
-    for (int i = 0; i < form->getSubFormList().count(); i++) {
-        // for separator
-        Separator *s = new Separator();
-        s->pen = pen;
-        s->hOffset = height + GPC_KEYBUTTON_VSPACING / 2;
-        sList.append(s);
-
-        ControllerForm *subForm = form->getSubFormList().at(i);
-        keyCount = subForm->getKeyList().count();
-
-        height += (GPC_KEYBUTTON_HEIGHT * keyCount) +
-                (GPC_KEYBUTTON_VSPACING * keyCount);
+    int skinHeight = uiInfo->getResolution().height() / 2;
+    if (skinHeight < GPC_MINIUM_HEIGHT) {
+        skinHeight = GPC_MINIUM_HEIGHT;
+    } else {
+        // TODO: neet to determine extra space size.
+        // add extra space to the controller relative to several button size or height.
+        skinHeight += (GPC_KEYBUTTON_HEIGHT + GPC_KEYBUTTON_VSPACING) * 3;
     }
 
-    height += GPC_TAIL_SPACING;
+    int hOffset = GPC_HEAD_SPACING + GPC_BORDER_SIZE + GPC_TAIL_SPACING;
 
-    SkinPainter painter(QSize(width, qMax(height, QT_LAYOUT_MINIMUM - 20)), 0, sList);
+    int conWidth = GPC_BORDER_SIZE * 2;
+    int conHeight = 0;
+    int columnCount = 0;
+    int keyCount = 0;
 
+    do {
+        columnCount++;
+
+        conWidth += (GPC_KEYBUTTON_WIDTH + GPC_KEYBUTTON_HSPACING);
+        conHeight = hOffset;
+
+        keyCount = ceil(form->getKeyList().count() / (float)columnCount);
+        form->setRowCount(keyCount);
+        conHeight += (GPC_KEYBUTTON_HEIGHT * keyCount) +
+                (GPC_KEYBUTTON_VSPACING * (keyCount - 1));
+
+        for (int i = 0; i < form->getSubFormList().count(); i++) {
+            ControllerForm *subForm = form->getSubFormList().at(i);
+
+            keyCount = ceil(subForm->getKeyList().count() / (float) columnCount);
+            subForm->setRowCount(keyCount);
+            conHeight += (GPC_KEYBUTTON_HEIGHT + GPC_KEYBUTTON_VSPACING) * keyCount;
+        }
+
+    } while (skinHeight < conHeight);
+
+    SkinPainter painter(QSize(conWidth, qMax(conHeight, QT_LAYOUT_MINIMUM - 20)), 0);
     form->skinImg[LayoutForm::normal] = painter.getSkinImage();
     form->setCenteralRect(painter.getCenteralRect());
     form->setGeneralPurpose(true);
