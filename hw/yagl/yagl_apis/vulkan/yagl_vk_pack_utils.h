@@ -7,7 +7,6 @@
 
 static __inline void yagl_pack_VkAllocationCallbacks(packed_VkAllocationCallbacks *packed_arg, const VkAllocationCallbacks *arg)
 {
-    packed_arg->pUserData = (uint64_t)(uintptr_t)arg->pUserData;
     packed_arg->pfnAllocation = (uint64_t)(uintptr_t)arg->pfnAllocation;
     packed_arg->pfnReallocation = (uint64_t)(uintptr_t)arg->pfnReallocation;
     packed_arg->pfnFree = (uint64_t)(uintptr_t)arg->pfnFree;
@@ -17,7 +16,7 @@ static __inline void yagl_pack_VkAllocationCallbacks(packed_VkAllocationCallback
 
 static __inline void yagl_unpack_VkAllocationCallbacks(VkAllocationCallbacks *arg, const packed_VkAllocationCallbacks *packed_arg)
 {
-    arg->pUserData = (void *)(uintptr_t)packed_arg->pUserData;
+    arg->pUserData = NULL;
     arg->pfnAllocation = (PFN_vkAllocationFunction)(uintptr_t)packed_arg->pfnAllocation;
     arg->pfnReallocation = (PFN_vkReallocationFunction)(uintptr_t)packed_arg->pfnReallocation;
     arg->pfnFree = (PFN_vkFreeFunction)(uintptr_t)packed_arg->pfnFree;
@@ -143,8 +142,6 @@ static __inline void yagl_unpack_VkBufferImageCopy(VkBufferImageCopy *arg, const
 
 static __inline void yagl_pack_VkBufferMemoryBarrier(packed_VkBufferMemoryBarrier *packed_arg, const VkBufferMemoryBarrier *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->srcAccessMask = (VkAccessFlags)arg->srcAccessMask;
     packed_arg->dstAccessMask = (VkAccessFlags)arg->dstAccessMask;
     packed_arg->srcQueueFamilyIndex = (uint32_t)arg->srcQueueFamilyIndex;
@@ -156,8 +153,8 @@ static __inline void yagl_pack_VkBufferMemoryBarrier(packed_VkBufferMemoryBarrie
 
 static __inline void yagl_unpack_VkBufferMemoryBarrier(VkBufferMemoryBarrier *arg, const packed_VkBufferMemoryBarrier *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+    arg->pNext = NULL;
     arg->srcAccessMask = (VkAccessFlags)packed_arg->srcAccessMask;
     arg->dstAccessMask = (VkAccessFlags)packed_arg->dstAccessMask;
     arg->srcQueueFamilyIndex = (uint32_t)packed_arg->srcQueueFamilyIndex;
@@ -169,8 +166,6 @@ static __inline void yagl_unpack_VkBufferMemoryBarrier(VkBufferMemoryBarrier *ar
 
 static __inline void yagl_pack_VkBufferViewCreateInfo(packed_VkBufferViewCreateInfo *packed_arg, const VkBufferViewCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkBufferViewCreateFlags)arg->flags;
     packed_arg->buffer = YAGL_VK_GET_GLOBAL_NAME(VkBuffer, arg->buffer);
     packed_arg->format = (VkFormat)arg->format;
@@ -180,8 +175,8 @@ static __inline void yagl_pack_VkBufferViewCreateInfo(packed_VkBufferViewCreateI
 
 static __inline void yagl_unpack_VkBufferViewCreateInfo(VkBufferViewCreateInfo *arg, const packed_VkBufferViewCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_BUFFER_VIEW_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkBufferViewCreateFlags)packed_arg->flags;
     arg->buffer = YAGL_VK_GET_HANDLE_NODISP(VkBuffer, packed_arg->buffer);
     arg->format = (VkFormat)packed_arg->format;
@@ -293,8 +288,6 @@ static __inline void yagl_unpack_VkClearRect(VkClearRect *arg, const packed_VkCl
 
 static __inline void yagl_pack_VkCommandBufferAllocateInfo(packed_VkCommandBufferAllocateInfo *packed_arg, const VkCommandBufferAllocateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->commandPool = YAGL_VK_GET_GLOBAL_NAME(VkCommandPool, arg->commandPool);
     packed_arg->level = (VkCommandBufferLevel)arg->level;
     packed_arg->commandBufferCount = (uint32_t)arg->commandBufferCount;
@@ -302,8 +295,8 @@ static __inline void yagl_pack_VkCommandBufferAllocateInfo(packed_VkCommandBuffe
 
 static __inline void yagl_unpack_VkCommandBufferAllocateInfo(VkCommandBufferAllocateInfo *arg, const packed_VkCommandBufferAllocateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    arg->pNext = NULL;
     arg->commandPool = YAGL_VK_GET_HANDLE_NODISP(VkCommandPool, packed_arg->commandPool);
     arg->level = (VkCommandBufferLevel)packed_arg->level;
     arg->commandBufferCount = (uint32_t)packed_arg->commandBufferCount;
@@ -311,8 +304,6 @@ static __inline void yagl_unpack_VkCommandBufferAllocateInfo(VkCommandBufferAllo
 
 static __inline void yagl_pack_VkCommandBufferInheritanceInfo(packed_VkCommandBufferInheritanceInfo *packed_arg, const VkCommandBufferInheritanceInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->renderPass = YAGL_VK_GET_GLOBAL_NAME(VkRenderPass, arg->renderPass);
     packed_arg->subpass = (uint32_t)arg->subpass;
     packed_arg->framebuffer = YAGL_VK_GET_GLOBAL_NAME(VkFramebuffer, arg->framebuffer);
@@ -323,8 +314,8 @@ static __inline void yagl_pack_VkCommandBufferInheritanceInfo(packed_VkCommandBu
 
 static __inline void yagl_unpack_VkCommandBufferInheritanceInfo(VkCommandBufferInheritanceInfo *arg, const packed_VkCommandBufferInheritanceInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO;
+    arg->pNext = NULL;
     arg->renderPass = YAGL_VK_GET_HANDLE_NODISP(VkRenderPass, packed_arg->renderPass);
     arg->subpass = (uint32_t)packed_arg->subpass;
     arg->framebuffer = YAGL_VK_GET_HANDLE_NODISP(VkFramebuffer, packed_arg->framebuffer);
@@ -335,16 +326,14 @@ static __inline void yagl_unpack_VkCommandBufferInheritanceInfo(VkCommandBufferI
 
 static __inline void yagl_pack_VkCommandPoolCreateInfo(packed_VkCommandPoolCreateInfo *packed_arg, const VkCommandPoolCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkCommandPoolCreateFlags)arg->flags;
     packed_arg->queueFamilyIndex = (uint32_t)arg->queueFamilyIndex;
 }
 
 static __inline void yagl_unpack_VkCommandPoolCreateInfo(VkCommandPoolCreateInfo *arg, const packed_VkCommandPoolCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkCommandPoolCreateFlags)packed_arg->flags;
     arg->queueFamilyIndex = (uint32_t)packed_arg->queueFamilyIndex;
 }
@@ -367,8 +356,6 @@ static __inline void yagl_unpack_VkComponentMapping(VkComponentMapping *arg, con
 
 static __inline void yagl_pack_VkCopyDescriptorSet(packed_VkCopyDescriptorSet *packed_arg, const VkCopyDescriptorSet *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->srcSet = YAGL_VK_GET_GLOBAL_NAME(VkDescriptorSet, arg->srcSet);
     packed_arg->srcBinding = (uint32_t)arg->srcBinding;
     packed_arg->srcArrayElement = (uint32_t)arg->srcArrayElement;
@@ -380,8 +367,8 @@ static __inline void yagl_pack_VkCopyDescriptorSet(packed_VkCopyDescriptorSet *p
 
 static __inline void yagl_unpack_VkCopyDescriptorSet(VkCopyDescriptorSet *arg, const packed_VkCopyDescriptorSet *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_COPY_DESCRIPTOR_SET;
+    arg->pNext = NULL;
     arg->srcSet = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorSet, packed_arg->srcSet);
     arg->srcBinding = (uint32_t)packed_arg->srcBinding;
     arg->srcArrayElement = (uint32_t)packed_arg->srcArrayElement;
@@ -393,62 +380,53 @@ static __inline void yagl_unpack_VkCopyDescriptorSet(VkCopyDescriptorSet *arg, c
 
 static __inline void yagl_pack_VkDebugReportCallbackCreateInfoEXT(packed_VkDebugReportCallbackCreateInfoEXT *packed_arg, const VkDebugReportCallbackCreateInfoEXT *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkDebugReportFlagsEXT)arg->flags;
     packed_arg->pfnCallback = (uint64_t)(uintptr_t)arg->pfnCallback;
-    packed_arg->pUserData = (uint64_t)(uintptr_t)arg->pUserData;
 }
 
 static __inline void yagl_unpack_VkDebugReportCallbackCreateInfoEXT(VkDebugReportCallbackCreateInfoEXT *arg, const packed_VkDebugReportCallbackCreateInfoEXT *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT;
+    arg->pNext = NULL;
     arg->flags = (VkDebugReportFlagsEXT)packed_arg->flags;
     arg->pfnCallback = (PFN_vkDebugReportCallbackEXT)(uintptr_t)packed_arg->pfnCallback;
-    arg->pUserData = (void *)(uintptr_t)packed_arg->pUserData;
+    arg->pUserData = NULL;
 }
 
 static __inline void yagl_pack_VkDedicatedAllocationBufferCreateInfoNV(packed_VkDedicatedAllocationBufferCreateInfoNV *packed_arg, const VkDedicatedAllocationBufferCreateInfoNV *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->dedicatedAllocation = (VkBool32)arg->dedicatedAllocation;
 }
 
 static __inline void yagl_unpack_VkDedicatedAllocationBufferCreateInfoNV(VkDedicatedAllocationBufferCreateInfoNV *arg, const packed_VkDedicatedAllocationBufferCreateInfoNV *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_BUFFER_CREATE_INFO_NV;
+    arg->pNext = NULL;
     arg->dedicatedAllocation = (VkBool32)packed_arg->dedicatedAllocation;
 }
 
 static __inline void yagl_pack_VkDedicatedAllocationImageCreateInfoNV(packed_VkDedicatedAllocationImageCreateInfoNV *packed_arg, const VkDedicatedAllocationImageCreateInfoNV *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->dedicatedAllocation = (VkBool32)arg->dedicatedAllocation;
 }
 
 static __inline void yagl_unpack_VkDedicatedAllocationImageCreateInfoNV(VkDedicatedAllocationImageCreateInfoNV *arg, const packed_VkDedicatedAllocationImageCreateInfoNV *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_IMAGE_CREATE_INFO_NV;
+    arg->pNext = NULL;
     arg->dedicatedAllocation = (VkBool32)packed_arg->dedicatedAllocation;
 }
 
 static __inline void yagl_pack_VkDedicatedAllocationMemoryAllocateInfoNV(packed_VkDedicatedAllocationMemoryAllocateInfoNV *packed_arg, const VkDedicatedAllocationMemoryAllocateInfoNV *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->image = YAGL_VK_GET_GLOBAL_NAME(VkImage, arg->image);
     packed_arg->buffer = YAGL_VK_GET_GLOBAL_NAME(VkBuffer, arg->buffer);
 }
 
 static __inline void yagl_unpack_VkDedicatedAllocationMemoryAllocateInfoNV(VkDedicatedAllocationMemoryAllocateInfoNV *arg, const packed_VkDedicatedAllocationMemoryAllocateInfoNV *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_MEMORY_ALLOCATE_INFO_NV;
+    arg->pNext = NULL;
     arg->image = YAGL_VK_GET_HANDLE_NODISP(VkImage, packed_arg->image);
     arg->buffer = YAGL_VK_GET_HANDLE_NODISP(VkBuffer, packed_arg->buffer);
 }
@@ -521,16 +499,14 @@ static __inline void yagl_unpack_VkDisplayModeParametersKHR(VkDisplayModeParamet
 
 static __inline void yagl_pack_VkDisplayModeCreateInfoKHR(packed_VkDisplayModeCreateInfoKHR *packed_arg, const VkDisplayModeCreateInfoKHR *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkDisplayModeCreateFlagsKHR)arg->flags;
     yagl_pack_VkDisplayModeParametersKHR(&packed_arg->parameters, &arg->parameters);
 }
 
 static __inline void yagl_unpack_VkDisplayModeCreateInfoKHR(VkDisplayModeCreateInfoKHR *arg, const packed_VkDisplayModeCreateInfoKHR *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_DISPLAY_MODE_CREATE_INFO_KHR;
+    arg->pNext = NULL;
     arg->flags = (VkDisplayModeCreateFlagsKHR)packed_arg->flags;
     yagl_unpack_VkDisplayModeParametersKHR(&arg->parameters, &packed_arg->parameters);
 }
@@ -563,8 +539,6 @@ static __inline void yagl_unpack_VkDisplayPlaneCapabilitiesKHR(VkDisplayPlaneCap
 
 static __inline void yagl_pack_VkDisplayPresentInfoKHR(packed_VkDisplayPresentInfoKHR *packed_arg, const VkDisplayPresentInfoKHR *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     yagl_pack_VkRect2D(&packed_arg->srcRect, &arg->srcRect);
     yagl_pack_VkRect2D(&packed_arg->dstRect, &arg->dstRect);
     packed_arg->persistent = (VkBool32)arg->persistent;
@@ -572,8 +546,8 @@ static __inline void yagl_pack_VkDisplayPresentInfoKHR(packed_VkDisplayPresentIn
 
 static __inline void yagl_unpack_VkDisplayPresentInfoKHR(VkDisplayPresentInfoKHR *arg, const packed_VkDisplayPresentInfoKHR *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_DISPLAY_PRESENT_INFO_KHR;
+    arg->pNext = NULL;
     yagl_unpack_VkRect2D(&arg->srcRect, &packed_arg->srcRect);
     yagl_unpack_VkRect2D(&arg->dstRect, &packed_arg->dstRect);
     arg->persistent = (VkBool32)packed_arg->persistent;
@@ -615,29 +589,25 @@ static __inline void yagl_unpack_VkDrawIndirectCommand(VkDrawIndirectCommand *ar
 
 static __inline void yagl_pack_VkEventCreateInfo(packed_VkEventCreateInfo *packed_arg, const VkEventCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkEventCreateFlags)arg->flags;
 }
 
 static __inline void yagl_unpack_VkEventCreateInfo(VkEventCreateInfo *arg, const packed_VkEventCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_EVENT_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkEventCreateFlags)packed_arg->flags;
 }
 
 static __inline void yagl_pack_VkExportMemoryAllocateInfoNV(packed_VkExportMemoryAllocateInfoNV *packed_arg, const VkExportMemoryAllocateInfoNV *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->handleTypes = (VkExternalMemoryHandleTypeFlagsNV)arg->handleTypes;
 }
 
 static __inline void yagl_unpack_VkExportMemoryAllocateInfoNV(VkExportMemoryAllocateInfoNV *arg, const packed_VkExportMemoryAllocateInfoNV *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO_NV;
+    arg->pNext = NULL;
     arg->handleTypes = (VkExternalMemoryHandleTypeFlagsNV)packed_arg->handleTypes;
 }
 
@@ -689,29 +659,25 @@ static __inline void yagl_unpack_VkExternalImageFormatPropertiesNV(VkExternalIma
 
 static __inline void yagl_pack_VkExternalMemoryImageCreateInfoNV(packed_VkExternalMemoryImageCreateInfoNV *packed_arg, const VkExternalMemoryImageCreateInfoNV *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->handleTypes = (VkExternalMemoryHandleTypeFlagsNV)arg->handleTypes;
 }
 
 static __inline void yagl_unpack_VkExternalMemoryImageCreateInfoNV(VkExternalMemoryImageCreateInfoNV *arg, const packed_VkExternalMemoryImageCreateInfoNV *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO_NV;
+    arg->pNext = NULL;
     arg->handleTypes = (VkExternalMemoryHandleTypeFlagsNV)packed_arg->handleTypes;
 }
 
 static __inline void yagl_pack_VkFenceCreateInfo(packed_VkFenceCreateInfo *packed_arg, const VkFenceCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkFenceCreateFlags)arg->flags;
 }
 
 static __inline void yagl_unpack_VkFenceCreateInfo(VkFenceCreateInfo *arg, const packed_VkFenceCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkFenceCreateFlags)packed_arg->flags;
 }
 
@@ -797,8 +763,6 @@ static __inline void yagl_unpack_VkImageSubresourceRange(VkImageSubresourceRange
 
 static __inline void yagl_pack_VkImageMemoryBarrier(packed_VkImageMemoryBarrier *packed_arg, const VkImageMemoryBarrier *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->srcAccessMask = (VkAccessFlags)arg->srcAccessMask;
     packed_arg->dstAccessMask = (VkAccessFlags)arg->dstAccessMask;
     packed_arg->oldLayout = (VkImageLayout)arg->oldLayout;
@@ -811,8 +775,8 @@ static __inline void yagl_pack_VkImageMemoryBarrier(packed_VkImageMemoryBarrier 
 
 static __inline void yagl_unpack_VkImageMemoryBarrier(VkImageMemoryBarrier *arg, const packed_VkImageMemoryBarrier *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+    arg->pNext = NULL;
     arg->srcAccessMask = (VkAccessFlags)packed_arg->srcAccessMask;
     arg->dstAccessMask = (VkAccessFlags)packed_arg->dstAccessMask;
     arg->oldLayout = (VkImageLayout)packed_arg->oldLayout;
@@ -857,8 +821,6 @@ static __inline void yagl_unpack_VkImageSubresource(VkImageSubresource *arg, con
 
 static __inline void yagl_pack_VkImageViewCreateInfo(packed_VkImageViewCreateInfo *packed_arg, const VkImageViewCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkImageViewCreateFlags)arg->flags;
     packed_arg->image = YAGL_VK_GET_GLOBAL_NAME(VkImage, arg->image);
     packed_arg->viewType = (VkImageViewType)arg->viewType;
@@ -869,8 +831,8 @@ static __inline void yagl_pack_VkImageViewCreateInfo(packed_VkImageViewCreateInf
 
 static __inline void yagl_unpack_VkImageViewCreateInfo(VkImageViewCreateInfo *arg, const packed_VkImageViewCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkImageViewCreateFlags)packed_arg->flags;
     arg->image = YAGL_VK_GET_HANDLE_NODISP(VkImage, packed_arg->image);
     arg->viewType = (VkImageViewType)packed_arg->viewType;
@@ -897,8 +859,6 @@ static __inline void yagl_unpack_VkLayerProperties(VkLayerProperties *arg, const
 
 static __inline void yagl_pack_VkMappedMemoryRange(packed_VkMappedMemoryRange *packed_arg, const VkMappedMemoryRange *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->memory = YAGL_VK_GET_GLOBAL_NAME(VkDeviceMemory, arg->memory);
     packed_arg->offset = (VkDeviceSize)arg->offset;
     packed_arg->size = (VkDeviceSize)arg->size;
@@ -906,8 +866,8 @@ static __inline void yagl_pack_VkMappedMemoryRange(packed_VkMappedMemoryRange *p
 
 static __inline void yagl_unpack_VkMappedMemoryRange(VkMappedMemoryRange *arg, const packed_VkMappedMemoryRange *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
+    arg->pNext = NULL;
     arg->memory = YAGL_VK_GET_HANDLE_NODISP(VkDeviceMemory, packed_arg->memory);
     arg->offset = (VkDeviceSize)packed_arg->offset;
     arg->size = (VkDeviceSize)packed_arg->size;
@@ -915,32 +875,28 @@ static __inline void yagl_unpack_VkMappedMemoryRange(VkMappedMemoryRange *arg, c
 
 static __inline void yagl_pack_VkMemoryAllocateInfo(packed_VkMemoryAllocateInfo *packed_arg, const VkMemoryAllocateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->allocationSize = (VkDeviceSize)arg->allocationSize;
     packed_arg->memoryTypeIndex = (uint32_t)arg->memoryTypeIndex;
 }
 
 static __inline void yagl_unpack_VkMemoryAllocateInfo(VkMemoryAllocateInfo *arg, const packed_VkMemoryAllocateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    arg->pNext = NULL;
     arg->allocationSize = (VkDeviceSize)packed_arg->allocationSize;
     arg->memoryTypeIndex = (uint32_t)packed_arg->memoryTypeIndex;
 }
 
 static __inline void yagl_pack_VkMemoryBarrier(packed_VkMemoryBarrier *packed_arg, const VkMemoryBarrier *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->srcAccessMask = (VkAccessFlags)arg->srcAccessMask;
     packed_arg->dstAccessMask = (VkAccessFlags)arg->dstAccessMask;
 }
 
 static __inline void yagl_unpack_VkMemoryBarrier(VkMemoryBarrier *arg, const packed_VkMemoryBarrier *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+    arg->pNext = NULL;
     arg->srcAccessMask = (VkAccessFlags)packed_arg->srcAccessMask;
     arg->dstAccessMask = (VkAccessFlags)packed_arg->dstAccessMask;
 }
@@ -1443,8 +1399,6 @@ static __inline void yagl_unpack_VkStencilOpState(VkStencilOpState *arg, const p
 
 static __inline void yagl_pack_VkPipelineDepthStencilStateCreateInfo(packed_VkPipelineDepthStencilStateCreateInfo *packed_arg, const VkPipelineDepthStencilStateCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkPipelineDepthStencilStateCreateFlags)arg->flags;
     packed_arg->depthTestEnable = (VkBool32)arg->depthTestEnable;
     packed_arg->depthWriteEnable = (VkBool32)arg->depthWriteEnable;
@@ -1459,8 +1413,8 @@ static __inline void yagl_pack_VkPipelineDepthStencilStateCreateInfo(packed_VkPi
 
 static __inline void yagl_unpack_VkPipelineDepthStencilStateCreateInfo(VkPipelineDepthStencilStateCreateInfo *arg, const packed_VkPipelineDepthStencilStateCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkPipelineDepthStencilStateCreateFlags)packed_arg->flags;
     arg->depthTestEnable = (VkBool32)packed_arg->depthTestEnable;
     arg->depthWriteEnable = (VkBool32)packed_arg->depthWriteEnable;
@@ -1475,8 +1429,6 @@ static __inline void yagl_unpack_VkPipelineDepthStencilStateCreateInfo(VkPipelin
 
 static __inline void yagl_pack_VkPipelineInputAssemblyStateCreateInfo(packed_VkPipelineInputAssemblyStateCreateInfo *packed_arg, const VkPipelineInputAssemblyStateCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkPipelineInputAssemblyStateCreateFlags)arg->flags;
     packed_arg->topology = (VkPrimitiveTopology)arg->topology;
     packed_arg->primitiveRestartEnable = (VkBool32)arg->primitiveRestartEnable;
@@ -1484,8 +1436,8 @@ static __inline void yagl_pack_VkPipelineInputAssemblyStateCreateInfo(packed_VkP
 
 static __inline void yagl_unpack_VkPipelineInputAssemblyStateCreateInfo(VkPipelineInputAssemblyStateCreateInfo *arg, const packed_VkPipelineInputAssemblyStateCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkPipelineInputAssemblyStateCreateFlags)packed_arg->flags;
     arg->topology = (VkPrimitiveTopology)packed_arg->topology;
     arg->primitiveRestartEnable = (VkBool32)packed_arg->primitiveRestartEnable;
@@ -1493,8 +1445,6 @@ static __inline void yagl_unpack_VkPipelineInputAssemblyStateCreateInfo(VkPipeli
 
 static __inline void yagl_pack_VkPipelineRasterizationStateCreateInfo(packed_VkPipelineRasterizationStateCreateInfo *packed_arg, const VkPipelineRasterizationStateCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkPipelineRasterizationStateCreateFlags)arg->flags;
     packed_arg->depthClampEnable = (VkBool32)arg->depthClampEnable;
     packed_arg->rasterizerDiscardEnable = (VkBool32)arg->rasterizerDiscardEnable;
@@ -1510,8 +1460,8 @@ static __inline void yagl_pack_VkPipelineRasterizationStateCreateInfo(packed_VkP
 
 static __inline void yagl_unpack_VkPipelineRasterizationStateCreateInfo(VkPipelineRasterizationStateCreateInfo *arg, const packed_VkPipelineRasterizationStateCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkPipelineRasterizationStateCreateFlags)packed_arg->flags;
     arg->depthClampEnable = (VkBool32)packed_arg->depthClampEnable;
     arg->rasterizerDiscardEnable = (VkBool32)packed_arg->rasterizerDiscardEnable;
@@ -1527,30 +1477,26 @@ static __inline void yagl_unpack_VkPipelineRasterizationStateCreateInfo(VkPipeli
 
 static __inline void yagl_pack_VkPipelineRasterizationStateRasterizationOrderAMD(packed_VkPipelineRasterizationStateRasterizationOrderAMD *packed_arg, const VkPipelineRasterizationStateRasterizationOrderAMD *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->rasterizationOrder = (VkRasterizationOrderAMD)arg->rasterizationOrder;
 }
 
 static __inline void yagl_unpack_VkPipelineRasterizationStateRasterizationOrderAMD(VkPipelineRasterizationStateRasterizationOrderAMD *arg, const packed_VkPipelineRasterizationStateRasterizationOrderAMD *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_RASTERIZATION_ORDER_AMD;
+    arg->pNext = NULL;
     arg->rasterizationOrder = (VkRasterizationOrderAMD)packed_arg->rasterizationOrder;
 }
 
 static __inline void yagl_pack_VkPipelineTessellationStateCreateInfo(packed_VkPipelineTessellationStateCreateInfo *packed_arg, const VkPipelineTessellationStateCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkPipelineTessellationStateCreateFlags)arg->flags;
     packed_arg->patchControlPoints = (uint32_t)arg->patchControlPoints;
 }
 
 static __inline void yagl_unpack_VkPipelineTessellationStateCreateInfo(VkPipelineTessellationStateCreateInfo *arg, const packed_VkPipelineTessellationStateCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_PIPELINE_TESSELLATION_STATE_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkPipelineTessellationStateCreateFlags)packed_arg->flags;
     arg->patchControlPoints = (uint32_t)packed_arg->patchControlPoints;
 }
@@ -1571,8 +1517,6 @@ static __inline void yagl_unpack_VkPushConstantRange(VkPushConstantRange *arg, c
 
 static __inline void yagl_pack_VkQueryPoolCreateInfo(packed_VkQueryPoolCreateInfo *packed_arg, const VkQueryPoolCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkQueryPoolCreateFlags)arg->flags;
     packed_arg->queryType = (VkQueryType)arg->queryType;
     packed_arg->queryCount = (uint32_t)arg->queryCount;
@@ -1581,8 +1525,8 @@ static __inline void yagl_pack_VkQueryPoolCreateInfo(packed_VkQueryPoolCreateInf
 
 static __inline void yagl_unpack_VkQueryPoolCreateInfo(VkQueryPoolCreateInfo *arg, const packed_VkQueryPoolCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkQueryPoolCreateFlags)packed_arg->flags;
     arg->queryType = (VkQueryType)packed_arg->queryType;
     arg->queryCount = (uint32_t)packed_arg->queryCount;
@@ -1607,8 +1551,6 @@ static __inline void yagl_unpack_VkQueueFamilyProperties(VkQueueFamilyProperties
 
 static __inline void yagl_pack_VkSamplerCreateInfo(packed_VkSamplerCreateInfo *packed_arg, const VkSamplerCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkSamplerCreateFlags)arg->flags;
     packed_arg->magFilter = (VkFilter)arg->magFilter;
     packed_arg->minFilter = (VkFilter)arg->minFilter;
@@ -1629,8 +1571,8 @@ static __inline void yagl_pack_VkSamplerCreateInfo(packed_VkSamplerCreateInfo *p
 
 static __inline void yagl_unpack_VkSamplerCreateInfo(VkSamplerCreateInfo *arg, const packed_VkSamplerCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkSamplerCreateFlags)packed_arg->flags;
     arg->magFilter = (VkFilter)packed_arg->magFilter;
     arg->minFilter = (VkFilter)packed_arg->minFilter;
@@ -1651,15 +1593,13 @@ static __inline void yagl_unpack_VkSamplerCreateInfo(VkSamplerCreateInfo *arg, c
 
 static __inline void yagl_pack_VkSemaphoreCreateInfo(packed_VkSemaphoreCreateInfo *packed_arg, const VkSemaphoreCreateInfo *arg)
 {
-    packed_arg->sType = (VkStructureType)arg->sType;
-    packed_arg->pNext = (uint64_t)(uintptr_t)arg->pNext;
     packed_arg->flags = (VkSemaphoreCreateFlags)arg->flags;
 }
 
 static __inline void yagl_unpack_VkSemaphoreCreateInfo(VkSemaphoreCreateInfo *arg, const packed_VkSemaphoreCreateInfo *packed_arg)
 {
-    arg->sType = (VkStructureType)packed_arg->sType;
-    arg->pNext = (void *)(uintptr_t)packed_arg->pNext;
+    arg->sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+    arg->pNext = NULL;
     arg->flags = (VkSemaphoreCreateFlags)packed_arg->flags;
 }
 

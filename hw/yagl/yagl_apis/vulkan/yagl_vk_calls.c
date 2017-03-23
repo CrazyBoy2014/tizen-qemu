@@ -1036,6 +1036,8 @@ static void yagl_func_vkCmdBeginRenderPass(struct yagl_transport *t)
     size_t i0 = 0;
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
     tmp_pRenderPassBegin = yagl_transport_get_tmp_buff(t, sizeof(VkRenderPassBeginInfo), 1);
+    tmp_pRenderPassBegin->sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+    tmp_pRenderPassBegin->pNext = NULL;
     tmp_pRenderPassBegin->renderPass = YAGL_VK_GET_HANDLE_NODISP(VkRenderPass, yagl_transport_get_out_vk_object(t));
     tmp_pRenderPassBegin->framebuffer = YAGL_VK_GET_HANDLE_NODISP(VkFramebuffer, yagl_transport_get_out_vk_object(t));
     yagl_transport_get_out_reserved(t, (const void **)&packed_pRenderPassBegin_renderArea, sizeof(packed_VkRect2D) * 1);
@@ -1124,6 +1126,8 @@ static void yagl_func_vkCreateBuffer(struct yagl_transport *t)
 
     buffer_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkBufferCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
     tmp_pCreateInfo->flags = (VkBufferCreateFlags)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo->size = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
     tmp_pCreateInfo->usage = (VkBufferUsageFlags)yagl_transport_get_out_uint32_t(t);
@@ -1187,6 +1191,8 @@ static void yagl_func_vkCreateImage(struct yagl_transport *t)
 
     image_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkImageCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
     tmp_pCreateInfo->flags = (VkImageCreateFlags)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo->imageType = (VkImageType)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo->format = (VkFormat)yagl_transport_get_out_uint32_t(t);

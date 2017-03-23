@@ -6,7 +6,6 @@
 #pragma pack(push, 1)
 
 typedef struct packed_VkAllocationCallbacks {
-    uint64_t pUserData;
     uint64_t pfnAllocation;
     uint64_t pfnReallocation;
     uint64_t pfnFree;
@@ -66,8 +65,6 @@ typedef struct packed_VkBufferImageCopy {
 } packed_VkBufferImageCopy;
 
 typedef struct packed_VkBufferMemoryBarrier {
-    VkStructureType sType;
-    uint64_t pNext;
     VkAccessFlags srcAccessMask;
     VkAccessFlags dstAccessMask;
     uint32_t srcQueueFamilyIndex;
@@ -78,8 +75,6 @@ typedef struct packed_VkBufferMemoryBarrier {
 } packed_VkBufferMemoryBarrier;
 
 typedef struct packed_VkBufferViewCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkBufferViewCreateFlags flags;
     yagl_object_name buffer;
     VkFormat format;
@@ -131,16 +126,12 @@ typedef struct packed_VkClearRect {
 } packed_VkClearRect;
 
 typedef struct packed_VkCommandBufferAllocateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     yagl_object_name commandPool;
     VkCommandBufferLevel level;
     uint32_t commandBufferCount;
 } packed_VkCommandBufferAllocateInfo;
 
 typedef struct packed_VkCommandBufferInheritanceInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     yagl_object_name renderPass;
     uint32_t subpass;
     yagl_object_name framebuffer;
@@ -150,8 +141,6 @@ typedef struct packed_VkCommandBufferInheritanceInfo {
 } packed_VkCommandBufferInheritanceInfo;
 
 typedef struct packed_VkCommandPoolCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkCommandPoolCreateFlags flags;
     uint32_t queueFamilyIndex;
 } packed_VkCommandPoolCreateInfo;
@@ -164,8 +153,6 @@ typedef struct packed_VkComponentMapping {
 } packed_VkComponentMapping;
 
 typedef struct packed_VkCopyDescriptorSet {
-    VkStructureType sType;
-    uint64_t pNext;
     yagl_object_name srcSet;
     uint32_t srcBinding;
     uint32_t srcArrayElement;
@@ -176,28 +163,19 @@ typedef struct packed_VkCopyDescriptorSet {
 } packed_VkCopyDescriptorSet;
 
 typedef struct packed_VkDebugReportCallbackCreateInfoEXT {
-    VkStructureType sType;
-    uint64_t pNext;
     VkDebugReportFlagsEXT flags;
     uint64_t pfnCallback;
-    uint64_t pUserData;
 } packed_VkDebugReportCallbackCreateInfoEXT;
 
 typedef struct packed_VkDedicatedAllocationBufferCreateInfoNV {
-    VkStructureType sType;
-    uint64_t pNext;
     VkBool32 dedicatedAllocation;
 } packed_VkDedicatedAllocationBufferCreateInfoNV;
 
 typedef struct packed_VkDedicatedAllocationImageCreateInfoNV {
-    VkStructureType sType;
-    uint64_t pNext;
     VkBool32 dedicatedAllocation;
 } packed_VkDedicatedAllocationImageCreateInfoNV;
 
 typedef struct packed_VkDedicatedAllocationMemoryAllocateInfoNV {
-    VkStructureType sType;
-    uint64_t pNext;
     yagl_object_name image;
     yagl_object_name buffer;
 } packed_VkDedicatedAllocationMemoryAllocateInfoNV;
@@ -231,8 +209,6 @@ typedef struct packed_VkDisplayModeParametersKHR {
 } packed_VkDisplayModeParametersKHR;
 
 typedef struct packed_VkDisplayModeCreateInfoKHR {
-    VkStructureType sType;
-    uint64_t pNext;
     VkDisplayModeCreateFlagsKHR flags;
     packed_VkDisplayModeParametersKHR parameters;
 } packed_VkDisplayModeCreateInfoKHR;
@@ -250,8 +226,6 @@ typedef struct packed_VkDisplayPlaneCapabilitiesKHR {
 } packed_VkDisplayPlaneCapabilitiesKHR;
 
 typedef struct packed_VkDisplayPresentInfoKHR {
-    VkStructureType sType;
-    uint64_t pNext;
     packed_VkRect2D srcRect;
     packed_VkRect2D dstRect;
     VkBool32 persistent;
@@ -273,14 +247,10 @@ typedef struct packed_VkDrawIndirectCommand {
 } packed_VkDrawIndirectCommand;
 
 typedef struct packed_VkEventCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkEventCreateFlags flags;
 } packed_VkEventCreateInfo;
 
 typedef struct packed_VkExportMemoryAllocateInfoNV {
-    VkStructureType sType;
-    uint64_t pNext;
     VkExternalMemoryHandleTypeFlagsNV handleTypes;
 } packed_VkExportMemoryAllocateInfoNV;
 
@@ -305,14 +275,10 @@ typedef struct packed_VkExternalImageFormatPropertiesNV {
 } packed_VkExternalImageFormatPropertiesNV;
 
 typedef struct packed_VkExternalMemoryImageCreateInfoNV {
-    VkStructureType sType;
-    uint64_t pNext;
     VkExternalMemoryHandleTypeFlagsNV handleTypes;
 } packed_VkExternalMemoryImageCreateInfoNV;
 
 typedef struct packed_VkFenceCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkFenceCreateFlags flags;
 } packed_VkFenceCreateInfo;
 
@@ -346,8 +312,6 @@ typedef struct packed_VkImageSubresourceRange {
 } packed_VkImageSubresourceRange;
 
 typedef struct packed_VkImageMemoryBarrier {
-    VkStructureType sType;
-    uint64_t pNext;
     VkAccessFlags srcAccessMask;
     VkAccessFlags dstAccessMask;
     VkImageLayout oldLayout;
@@ -373,8 +337,6 @@ typedef struct packed_VkImageSubresource {
 } packed_VkImageSubresource;
 
 typedef struct packed_VkImageViewCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkImageViewCreateFlags flags;
     yagl_object_name image;
     VkImageViewType viewType;
@@ -391,23 +353,17 @@ typedef struct packed_VkLayerProperties {
 } packed_VkLayerProperties;
 
 typedef struct packed_VkMappedMemoryRange {
-    VkStructureType sType;
-    uint64_t pNext;
     yagl_object_name memory;
     VkDeviceSize offset;
     VkDeviceSize size;
 } packed_VkMappedMemoryRange;
 
 typedef struct packed_VkMemoryAllocateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkDeviceSize allocationSize;
     uint32_t memoryTypeIndex;
 } packed_VkMemoryAllocateInfo;
 
 typedef struct packed_VkMemoryBarrier {
-    VkStructureType sType;
-    uint64_t pNext;
     VkAccessFlags srcAccessMask;
     VkAccessFlags dstAccessMask;
 } packed_VkMemoryBarrier;
@@ -644,8 +600,6 @@ typedef struct packed_VkStencilOpState {
 } packed_VkStencilOpState;
 
 typedef struct packed_VkPipelineDepthStencilStateCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkPipelineDepthStencilStateCreateFlags flags;
     VkBool32 depthTestEnable;
     VkBool32 depthWriteEnable;
@@ -659,16 +613,12 @@ typedef struct packed_VkPipelineDepthStencilStateCreateInfo {
 } packed_VkPipelineDepthStencilStateCreateInfo;
 
 typedef struct packed_VkPipelineInputAssemblyStateCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkPipelineInputAssemblyStateCreateFlags flags;
     VkPrimitiveTopology topology;
     VkBool32 primitiveRestartEnable;
 } packed_VkPipelineInputAssemblyStateCreateInfo;
 
 typedef struct packed_VkPipelineRasterizationStateCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkPipelineRasterizationStateCreateFlags flags;
     VkBool32 depthClampEnable;
     VkBool32 rasterizerDiscardEnable;
@@ -683,14 +633,10 @@ typedef struct packed_VkPipelineRasterizationStateCreateInfo {
 } packed_VkPipelineRasterizationStateCreateInfo;
 
 typedef struct packed_VkPipelineRasterizationStateRasterizationOrderAMD {
-    VkStructureType sType;
-    uint64_t pNext;
     VkRasterizationOrderAMD rasterizationOrder;
 } packed_VkPipelineRasterizationStateRasterizationOrderAMD;
 
 typedef struct packed_VkPipelineTessellationStateCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkPipelineTessellationStateCreateFlags flags;
     uint32_t patchControlPoints;
 } packed_VkPipelineTessellationStateCreateInfo;
@@ -702,8 +648,6 @@ typedef struct packed_VkPushConstantRange {
 } packed_VkPushConstantRange;
 
 typedef struct packed_VkQueryPoolCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkQueryPoolCreateFlags flags;
     VkQueryType queryType;
     uint32_t queryCount;
@@ -718,8 +662,6 @@ typedef struct packed_VkQueueFamilyProperties {
 } packed_VkQueueFamilyProperties;
 
 typedef struct packed_VkSamplerCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkSamplerCreateFlags flags;
     VkFilter magFilter;
     VkFilter minFilter;
@@ -739,8 +681,6 @@ typedef struct packed_VkSamplerCreateInfo {
 } packed_VkSamplerCreateInfo;
 
 typedef struct packed_VkSemaphoreCreateInfo {
-    VkStructureType sType;
-    uint64_t pNext;
     VkSemaphoreCreateFlags flags;
 } packed_VkSemaphoreCreateInfo;
 
