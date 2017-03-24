@@ -1358,7 +1358,53 @@ static void yagl_func_vkResetEvent(struct yagl_transport *t)
     *vkResetEvent_ret = yagl_host_vkResetEvent(event);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 61;
+/*
+ * vkCreateQueryPool, id = 61
+ */
+
+static void yagl_func_vkCreateQueryPool(struct yagl_transport *t)
+{
+    yagl_vk_object_name query_pool_name;
+    const VkQueryPoolCreateInfo *pCreateInfo;
+    VkQueryPoolCreateInfo *tmp_pCreateInfo;
+    packed_VkQueryPoolCreateInfo *packed_pCreateInfo;
+    VkResult *vkCreateQueryPool_ret;
+
+    query_pool_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkQueryPoolCreateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo, sizeof(packed_VkQueryPoolCreateInfo) * 1);
+    yagl_unpack_VkQueryPoolCreateInfo(tmp_pCreateInfo, packed_pCreateInfo);
+    pCreateInfo = (const VkQueryPoolCreateInfo *)tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateQueryPool_ret);
+    *vkCreateQueryPool_ret = yagl_host_vkCreateQueryPool(query_pool_name, pCreateInfo);
+}
+
+/*
+ * vkGetQueryPoolResults, id = 62
+ */
+
+static void yagl_func_vkGetQueryPoolResults(struct yagl_transport *t)
+{
+    VkQueryPool queryPool;
+    uint32_t firstQuery;
+    uint32_t queryCount;
+    size_t dataSize;
+    void *pData;
+    VkDeviceSize stride;
+    VkQueryResultFlags flags;
+    VkResult *vkGetQueryPoolResults_ret;
+
+    queryPool = YAGL_VK_GET_HANDLE_NODISP(VkQueryPool, yagl_transport_get_out_vk_object(t));
+    firstQuery = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    queryCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    stride = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
+    flags = (VkQueryResultFlags)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_in_array(t, sizeof(void), (void **) &pData, NULL, (int32_t **) &dataSize);
+    yagl_transport_get_in_arg(t, (void **) &vkGetQueryPoolResults_ret);
+    *vkGetQueryPoolResults_ret = yagl_host_vkGetQueryPoolResults(queryPool, firstQuery, queryCount, dataSize, pData, stride, flags);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 63;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -1422,4 +1468,6 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetEventStatus,
     &yagl_func_vkSetEvent,
     &yagl_func_vkResetEvent,
+    &yagl_func_vkCreateQueryPool,
+    &yagl_func_vkGetQueryPoolResults,
 };

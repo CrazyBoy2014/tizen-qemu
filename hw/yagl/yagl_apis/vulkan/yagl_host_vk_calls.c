@@ -137,6 +137,23 @@ static void yagl_vk_event_destroy(struct yagl_object *obj)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
+static void yagl_vk_query_pool_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_query_pool_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyQueryPool(vk_obj->device,
+                             YAGL_TO_VK_HANDLE_NODISP(VkQueryPool,
+                                                      vk_obj->handle),
+                             NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
 static void yagl_vk_buffer_destroy(struct yagl_object *obj)
 {
     struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
@@ -447,6 +464,57 @@ VkResult yagl_host_vkResetEvent(VkEvent event)
 
     result = vk_api_ts->driver->ResetEvent(vk_api_ts->driver->device,
                                            event);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateQueryPool(yagl_vk_object_name query_pool_name,
+                                     const VkQueryPoolCreateInfo *pCreateInfo)
+{
+    VkQueryPool query_pool;
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateQueryPool, NULL);
+
+    result = vk_api_ts->driver->CreateQueryPool(vk_api_ts->driver->device,
+                                                pCreateInfo,
+                                                NULL,
+                                                &query_pool);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(query_pool_name,
+                           VK_TO_YAGL_HANDLE_NODISP(query_pool),
+                           vk_api_ts->driver->device,
+                           yagl_vk_query_pool_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkGetQueryPoolResults(VkQueryPool queryPool,
+                                         uint32_t firstQuery,
+                                         uint32_t queryCount,
+                                         size_t dataSize,
+                                         void *pData,
+                                         VkDeviceSize stride,
+                                         VkQueryResultFlags flags)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetQueryPoolResults, NULL);
+
+    result = vk_api_ts->driver->GetQueryPoolResults(vk_api_ts->driver->device,
+                                                    queryPool,
+                                                    firstQuery,
+                                                    queryCount,
+                                                    dataSize,
+                                                    pData,
+                                                    stride,
+                                                    flags);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 

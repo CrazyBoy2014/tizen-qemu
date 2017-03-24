@@ -46,6 +46,8 @@ VkResult yagl_host_vkCreateEvent(yagl_vk_object_name event_name, const VkEventCr
 VkResult yagl_host_vkGetEventStatus(VkEvent event);
 VkResult yagl_host_vkSetEvent(VkEvent event);
 VkResult yagl_host_vkResetEvent(VkEvent event);
+VkResult yagl_host_vkCreateQueryPool(yagl_vk_object_name query_pool_name, const VkQueryPoolCreateInfo *pCreateInfo);
+VkResult yagl_host_vkGetQueryPoolResults(VkQueryPool queryPool, uint32_t firstQuery, uint32_t queryCount, size_t dataSize, void *pData, VkDeviceSize stride, VkQueryResultFlags flags);
 VkResult yagl_host_vkCreateBuffer(yagl_vk_object_name buffer_name, const VkBufferCreateInfo *pCreateInfo);
 VkResult yagl_host_vkBindBufferMemory(VkBuffer buffer, VkDeviceMemory memory, VkDeviceSize memoryOffset);
 VkResult yagl_host_vkCreateBufferView(yagl_vk_object_name buffer_view_name, const VkBufferViewCreateInfo *pCreateInfo);
