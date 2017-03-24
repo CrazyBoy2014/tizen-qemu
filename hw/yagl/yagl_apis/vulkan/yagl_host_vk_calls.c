@@ -104,6 +104,39 @@ yagl_vk_handle yagl_vk_object_get_handle(yagl_vk_object_name name)
  * @{
  */
 
+static void yagl_vk_semaphore_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_semaphore_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroySemaphore(vk_obj->device,
+                             YAGL_TO_VK_HANDLE_NODISP(VkSemaphore,
+                                                      vk_obj->handle),
+                             NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_event_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_event_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyEvent(vk_obj->device,
+                         YAGL_TO_VK_HANDLE_NODISP(VkEvent, vk_obj->handle),
+                         NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
 static void yagl_vk_buffer_destroy(struct yagl_object *obj)
 {
     struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
@@ -322,6 +355,98 @@ VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkI
                                                                        usage,
                                                                        flags,
                                                                        pImageFormatProperties);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateSemaphore(yagl_vk_object_name semaphore_name,
+                                     const VkSemaphoreCreateInfo *pCreateInfo)
+{
+    VkSemaphore semaphore;
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateSemaphore, NULL);
+
+    result = vk_api_ts->driver->CreateSemaphore(vk_api_ts->driver->device,
+                                                pCreateInfo,
+                                                NULL,
+                                                &semaphore);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(semaphore_name,
+                           VK_TO_YAGL_HANDLE_NODISP(semaphore),
+                           vk_api_ts->driver->device,
+                           yagl_vk_semaphore_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateEvent(yagl_vk_object_name event_name,
+                                 const VkEventCreateInfo *pCreateInfo)
+{
+    VkEvent event;
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateEvent, NULL);
+
+    result = vk_api_ts->driver->CreateEvent(vk_api_ts->driver->device,
+                                            pCreateInfo,
+                                            NULL,
+                                            &event);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(event_name,
+                           VK_TO_YAGL_HANDLE_NODISP(event),
+                           vk_api_ts->driver->device,
+                           yagl_vk_event_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkGetEventStatus(VkEvent event)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetEventStatus, NULL);
+
+    result = vk_api_ts->driver->GetEventStatus(vk_api_ts->driver->device,
+                                               event);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkSetEvent(VkEvent event)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkSetEvent, NULL);
+
+    result = vk_api_ts->driver->SetEvent(vk_api_ts->driver->device,
+                                         event);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkResetEvent(VkEvent event)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkResetEvent, NULL);
+
+    result = vk_api_ts->driver->ResetEvent(vk_api_ts->driver->device,
+                                           event);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 

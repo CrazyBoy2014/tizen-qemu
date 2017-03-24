@@ -41,6 +41,11 @@ void yagl_host_vkGetPhysicalDeviceProperties(VkPhysicalDeviceProperties *pProper
 void yagl_host_vkGetPhysicalDeviceFeatures(VkPhysicalDeviceFeatures *pFeatures);
 void yagl_host_vkGetPhysicalDeviceFormatProperties(VkFormat format, VkFormatProperties *pFormatProperties);
 VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties *pImageFormatProperties);
+VkResult yagl_host_vkCreateSemaphore(yagl_vk_object_name semaphore_name, const VkSemaphoreCreateInfo *pCreateInfo);
+VkResult yagl_host_vkCreateEvent(yagl_vk_object_name event_name, const VkEventCreateInfo *pCreateInfo);
+VkResult yagl_host_vkGetEventStatus(VkEvent event);
+VkResult yagl_host_vkSetEvent(VkEvent event);
+VkResult yagl_host_vkResetEvent(VkEvent event);
 VkResult yagl_host_vkCreateBuffer(yagl_vk_object_name buffer_name, const VkBufferCreateInfo *pCreateInfo);
 VkResult yagl_host_vkBindBufferMemory(VkBuffer buffer, VkDeviceMemory memory, VkDeviceSize memoryOffset);
 VkResult yagl_host_vkCreateBufferView(yagl_vk_object_name buffer_view_name, const VkBufferViewCreateInfo *pCreateInfo);

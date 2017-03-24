@@ -1274,7 +1274,91 @@ static void yagl_func_vkCreateImageView(struct yagl_transport *t)
     *vkCreateImageView_ret = yagl_host_vkCreateImageView(image_view_name, pCreateInfo);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 56;
+/*
+ * vkCreateSemaphore, id = 56
+ */
+
+static void yagl_func_vkCreateSemaphore(struct yagl_transport *t)
+{
+    yagl_vk_object_name semaphore_name;
+    const VkSemaphoreCreateInfo *pCreateInfo;
+    VkSemaphoreCreateInfo *tmp_pCreateInfo;
+    packed_VkSemaphoreCreateInfo *packed_pCreateInfo;
+    VkResult *vkCreateSemaphore_ret;
+
+    semaphore_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkSemaphoreCreateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo, sizeof(packed_VkSemaphoreCreateInfo) * 1);
+    yagl_unpack_VkSemaphoreCreateInfo(tmp_pCreateInfo, packed_pCreateInfo);
+    pCreateInfo = (const VkSemaphoreCreateInfo *)tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateSemaphore_ret);
+    *vkCreateSemaphore_ret = yagl_host_vkCreateSemaphore(semaphore_name, pCreateInfo);
+}
+
+/*
+ * vkCreateEvent, id = 57
+ */
+
+static void yagl_func_vkCreateEvent(struct yagl_transport *t)
+{
+    yagl_vk_object_name event_name;
+    const VkEventCreateInfo *pCreateInfo;
+    VkEventCreateInfo *tmp_pCreateInfo;
+    packed_VkEventCreateInfo *packed_pCreateInfo;
+    VkResult *vkCreateEvent_ret;
+
+    event_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkEventCreateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo, sizeof(packed_VkEventCreateInfo) * 1);
+    yagl_unpack_VkEventCreateInfo(tmp_pCreateInfo, packed_pCreateInfo);
+    pCreateInfo = (const VkEventCreateInfo *)tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateEvent_ret);
+    *vkCreateEvent_ret = yagl_host_vkCreateEvent(event_name, pCreateInfo);
+}
+
+/*
+ * vkGetEventStatus, id = 58
+ */
+
+static void yagl_func_vkGetEventStatus(struct yagl_transport *t)
+{
+    VkEvent event;
+    VkResult *vkGetEventStatus_ret;
+
+    event = YAGL_VK_GET_HANDLE_NODISP(VkEvent, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_arg(t, (void **) &vkGetEventStatus_ret);
+    *vkGetEventStatus_ret = yagl_host_vkGetEventStatus(event);
+}
+
+/*
+ * vkSetEvent, id = 59
+ */
+
+static void yagl_func_vkSetEvent(struct yagl_transport *t)
+{
+    VkEvent event;
+    VkResult *vkSetEvent_ret;
+
+    event = YAGL_VK_GET_HANDLE_NODISP(VkEvent, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_arg(t, (void **) &vkSetEvent_ret);
+    *vkSetEvent_ret = yagl_host_vkSetEvent(event);
+}
+
+/*
+ * vkResetEvent, id = 60
+ */
+
+static void yagl_func_vkResetEvent(struct yagl_transport *t)
+{
+    VkEvent event;
+    VkResult *vkResetEvent_ret;
+
+    event = YAGL_VK_GET_HANDLE_NODISP(VkEvent, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_arg(t, (void **) &vkResetEvent_ret);
+    *vkResetEvent_ret = yagl_host_vkResetEvent(event);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 61;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -1333,4 +1417,9 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkBindImageMemory,
     &yagl_func_vkGetImageSubresourceLayout,
     &yagl_func_vkCreateImageView,
+    &yagl_func_vkCreateSemaphore,
+    &yagl_func_vkCreateEvent,
+    &yagl_func_vkGetEventStatus,
+    &yagl_func_vkSetEvent,
+    &yagl_func_vkResetEvent,
 };
