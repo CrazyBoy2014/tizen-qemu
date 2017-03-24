@@ -41,6 +41,12 @@ void yagl_host_vkGetPhysicalDeviceProperties(VkPhysicalDeviceProperties *pProper
 void yagl_host_vkGetPhysicalDeviceFeatures(VkPhysicalDeviceFeatures *pFeatures);
 void yagl_host_vkGetPhysicalDeviceFormatProperties(VkFormat format, VkFormatProperties *pFormatProperties);
 VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties *pImageFormatProperties);
+void yagl_host_vkGetPhysicalDeviceMemoryProperties(VkPhysicalDeviceMemoryProperties *pMemoryProperties);
+VkResult yagl_host_vkAllocateMemory(yagl_vk_object_name name, const VkMemoryAllocateInfo *pAllocateInfo);
+VkResult yagl_host_vkFlushMappedMemoryRanges(VkDeviceMemory memory, uint32_t memoryRangeCount, const VkDeviceSize *pMemoryRanges, VkDeviceSize memorySize, const void *pMemory);
+VkResult yagl_host_vkInvalidateMappedMemoryRanges(VkDeviceMemory memory, uint32_t memoryRangeCount, const VkDeviceSize *pMemoryRanges, VkDeviceSize memorySize, void *pMemory);
+void yagl_host_vkGetImageMemoryRequirements(VkImage image, VkMemoryRequirements *pMemoryRequirements);
+void yagl_host_vkGetBufferMemoryRequirements(VkBuffer buffer, VkMemoryRequirements *pMemoryRequirements);
 VkResult yagl_host_vkCreateSemaphore(yagl_vk_object_name semaphore_name, const VkSemaphoreCreateInfo *pCreateInfo);
 VkResult yagl_host_vkCreateEvent(yagl_vk_object_name event_name, const VkEventCreateInfo *pCreateInfo);
 VkResult yagl_host_vkGetEventStatus(VkEvent event);

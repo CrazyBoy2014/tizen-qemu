@@ -2135,7 +2135,117 @@ static void yagl_func_vkGetRenderAreaGranularity(struct yagl_transport *t)
     yagl_pack_VkExtent2D(packed_pGranularity, pGranularity);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 79;
+/*
+ * vkGetPhysicalDeviceMemoryProperties, id = 79
+ */
+
+static void yagl_func_vkGetPhysicalDeviceMemoryProperties(struct yagl_transport *t)
+{
+    VkPhysicalDeviceMemoryProperties *pMemoryProperties;
+    VkPhysicalDeviceMemoryProperties tmp_pMemoryProperties;
+    packed_VkPhysicalDeviceMemoryProperties *packed_pMemoryProperties;
+    pMemoryProperties = &tmp_pMemoryProperties;
+    yagl_transport_get_in_struct(t, (void **) &packed_pMemoryProperties, sizeof(packed_VkPhysicalDeviceMemoryProperties));
+    yagl_host_vkGetPhysicalDeviceMemoryProperties(pMemoryProperties);
+    yagl_pack_VkPhysicalDeviceMemoryProperties(packed_pMemoryProperties, pMemoryProperties);
+}
+
+/*
+ * vkAllocateMemory, id = 80
+ */
+
+static void yagl_func_vkAllocateMemory(struct yagl_transport *t)
+{
+    yagl_vk_object_name name;
+    const VkMemoryAllocateInfo *pAllocateInfo;
+    VkMemoryAllocateInfo *tmp_pAllocateInfo;
+    packed_VkMemoryAllocateInfo *packed_pAllocateInfo;
+    VkResult *vkAllocateMemory_ret;
+
+    name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pAllocateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkMemoryAllocateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pAllocateInfo, sizeof(packed_VkMemoryAllocateInfo) * 1);
+    yagl_unpack_VkMemoryAllocateInfo(tmp_pAllocateInfo, packed_pAllocateInfo);
+    pAllocateInfo = (const VkMemoryAllocateInfo *)tmp_pAllocateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkAllocateMemory_ret);
+    *vkAllocateMemory_ret = yagl_host_vkAllocateMemory(name, pAllocateInfo);
+}
+
+/*
+ * vkFlushMappedMemoryRanges, id = 81
+ */
+
+static void yagl_func_vkFlushMappedMemoryRanges(struct yagl_transport *t)
+{
+    VkDeviceMemory memory;
+    uint32_t memoryRangeCount;
+    const VkDeviceSize *pMemoryRanges;
+    VkDeviceSize memorySize;
+    const void *pMemory;
+    VkResult *vkFlushMappedMemoryRanges_ret;
+
+    memory = YAGL_VK_GET_HANDLE_NODISP(VkDeviceMemory, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_out_array(t, sizeof(VkDeviceSize), (const void **) &pMemoryRanges, (int32_t *) &memoryRangeCount);
+    yagl_transport_get_out_array(t, 1, (const void **) &pMemory, (int32_t *) &memorySize);
+    yagl_transport_get_in_arg(t, (void **) &vkFlushMappedMemoryRanges_ret);
+    *vkFlushMappedMemoryRanges_ret = yagl_host_vkFlushMappedMemoryRanges(memory, memoryRangeCount, pMemoryRanges, memorySize, pMemory);
+}
+
+/*
+ * vkInvalidateMappedMemoryRanges, id = 82
+ */
+
+static void yagl_func_vkInvalidateMappedMemoryRanges(struct yagl_transport *t)
+{
+    VkDeviceMemory memory;
+    uint32_t memoryRangeCount;
+    const VkDeviceSize *pMemoryRanges;
+    VkDeviceSize memorySize;
+    void *pMemory;
+    VkResult *vkInvalidateMappedMemoryRanges_ret;
+
+    memory = YAGL_VK_GET_HANDLE_NODISP(VkDeviceMemory, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_out_array(t, sizeof(VkDeviceSize), (const void **) &pMemoryRanges, (int32_t *) &memoryRangeCount);
+    yagl_transport_get_in_array(t, 1, (void **) &pMemory, NULL, (int32_t **) &memorySize);
+    yagl_transport_get_in_arg(t, (void **) &vkInvalidateMappedMemoryRanges_ret);
+    *vkInvalidateMappedMemoryRanges_ret = yagl_host_vkInvalidateMappedMemoryRanges(memory, memoryRangeCount, pMemoryRanges, memorySize, pMemory);
+}
+
+/*
+ * vkGetImageMemoryRequirements, id = 83
+ */
+
+static void yagl_func_vkGetImageMemoryRequirements(struct yagl_transport *t)
+{
+    VkImage image;
+    VkMemoryRequirements *pMemoryRequirements;
+    VkMemoryRequirements tmp_pMemoryRequirements;
+    packed_VkMemoryRequirements *packed_pMemoryRequirements;
+    image = YAGL_VK_GET_HANDLE_NODISP(VkImage, yagl_transport_get_out_vk_object(t));
+    pMemoryRequirements = &tmp_pMemoryRequirements;
+    yagl_transport_get_in_struct(t, (void **) &packed_pMemoryRequirements, sizeof(packed_VkMemoryRequirements));
+    yagl_host_vkGetImageMemoryRequirements(image, pMemoryRequirements);
+    yagl_pack_VkMemoryRequirements(packed_pMemoryRequirements, pMemoryRequirements);
+}
+
+/*
+ * vkGetBufferMemoryRequirements, id = 84
+ */
+
+static void yagl_func_vkGetBufferMemoryRequirements(struct yagl_transport *t)
+{
+    VkBuffer buffer;
+    VkMemoryRequirements *pMemoryRequirements;
+    VkMemoryRequirements tmp_pMemoryRequirements;
+    packed_VkMemoryRequirements *packed_pMemoryRequirements;
+    buffer = YAGL_VK_GET_HANDLE_NODISP(VkBuffer, yagl_transport_get_out_vk_object(t));
+    pMemoryRequirements = &tmp_pMemoryRequirements;
+    yagl_transport_get_in_struct(t, (void **) &packed_pMemoryRequirements, sizeof(packed_VkMemoryRequirements));
+    yagl_host_vkGetBufferMemoryRequirements(buffer, pMemoryRequirements);
+    yagl_pack_VkMemoryRequirements(packed_pMemoryRequirements, pMemoryRequirements);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 85;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -2217,4 +2327,10 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkCreateFramebuffer,
     &yagl_func_vkCreateRenderPass,
     &yagl_func_vkGetRenderAreaGranularity,
+    &yagl_func_vkGetPhysicalDeviceMemoryProperties,
+    &yagl_func_vkAllocateMemory,
+    &yagl_func_vkFlushMappedMemoryRanges,
+    &yagl_func_vkInvalidateMappedMemoryRanges,
+    &yagl_func_vkGetImageMemoryRequirements,
+    &yagl_func_vkGetBufferMemoryRequirements,
 };

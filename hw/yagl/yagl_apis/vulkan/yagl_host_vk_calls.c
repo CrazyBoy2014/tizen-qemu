@@ -138,6 +138,22 @@ yagl_vk_handle yagl_vk_object_get_handle(yagl_vk_object_name name)
  * @{
  */
 
+static void yagl_vk_memory_free(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_buffer_destroy, "%llx", vk_obj->handle);
+
+    driver->FreeMemory(vk_obj->device,
+                       YAGL_TO_VK_HANDLE_NODISP(VkDeviceMemory, vk_obj->handle),
+                       NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
 static void yagl_vk_semaphore_destroy(struct yagl_object *obj)
 {
     struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
@@ -578,6 +594,162 @@ VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkI
     YAGL_LOG_FUNC_EXIT(NULL);
 
     return result;
+}
+
+void yagl_host_vkGetPhysicalDeviceMemoryProperties(VkPhysicalDeviceMemoryProperties *pMemoryProperties)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetPhysicalDeviceMemoryProperties, NULL);
+
+    *pMemoryProperties = vk_api_ts->driver->pdev_mem_props;
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+VkResult yagl_host_vkAllocateMemory(yagl_vk_object_name name, const VkMemoryAllocateInfo *pAllocateInfo)
+{
+    VkDeviceMemory memory;
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkAllocateMemory, NULL);
+
+    result = vk_api_ts->driver->AllocateMemory(vk_api_ts->driver->device,
+                                               pAllocateInfo,
+                                               NULL,
+                                               &memory);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(name,
+                           VK_TO_YAGL_HANDLE_NODISP(memory),
+                           vk_api_ts->driver->device,
+                           yagl_vk_memory_free);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkFlushMappedMemoryRanges(VkDeviceMemory memory, uint32_t memoryRangeCount, const VkDeviceSize *pMemoryRanges, VkDeviceSize memorySize, const void *pMemory)
+{
+    const void *data_ptr = pMemory;
+    void *map_ptr;
+    int i;
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkFlushMappedMemoryRanges, NULL);
+
+    result = vk_api_ts->driver->MapMemory(vk_api_ts->driver->device,
+                                          memory,
+                                          0,
+                                          VK_WHOLE_SIZE,
+                                          0,
+                                          &map_ptr);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkMapMemory failed");
+        goto out;
+    }
+
+    for (i = 0; i < (memoryRangeCount / 2); i++) {
+        VkDeviceSize offset = pMemoryRanges[(i * 2) + 0];
+        VkDeviceSize size = pMemoryRanges[(i * 2) + 1];
+
+        map_ptr += offset;
+
+        if (i > 0) {
+            data_ptr += offset;
+        }
+
+        if ((data_ptr + size) > (pMemory + memorySize)) {
+            YAGL_LOG_ERROR("out of range");
+            result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+            goto out_unmap;
+        }
+
+        memcpy(map_ptr, data_ptr, size);
+
+        data_ptr += size;
+    }
+
+out_unmap:
+    vk_api_ts->driver->UnmapMemory(vk_api_ts->driver->device, memory);
+
+out:
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkInvalidateMappedMemoryRanges(VkDeviceMemory memory, uint32_t memoryRangeCount, const VkDeviceSize *pMemoryRanges, VkDeviceSize memorySize, void *pMemory)
+{
+    void *map_ptr, *data_ptr = pMemory;
+    int i;
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkInvalidateMappedMemoryRanges, NULL);
+
+    result = vk_api_ts->driver->MapMemory(vk_api_ts->driver->device,
+                                          memory,
+                                          0,
+                                          VK_WHOLE_SIZE,
+                                          0,
+                                          &map_ptr);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkMapMemory failed");
+        goto out;
+    }
+
+    for (i = 0; i < (memoryRangeCount / 2); i++) {
+        VkDeviceSize offset = pMemoryRanges[(i * 2) + 0];
+        VkDeviceSize size = pMemoryRanges[(i * 2) + 1];
+
+        map_ptr += offset;
+
+        if (i > 0) {
+            data_ptr += offset;
+        }
+
+        if ((data_ptr + size) > (pMemory + memorySize)) {
+            YAGL_LOG_ERROR("out of range");
+            result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+            goto out_unmap;
+        }
+
+        memcpy(data_ptr, map_ptr, size);
+
+        data_ptr += size;
+    }
+
+out_unmap:
+    vk_api_ts->driver->UnmapMemory(vk_api_ts->driver->device, memory);
+
+out:
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+void yagl_host_vkGetImageMemoryRequirements(VkImage image, VkMemoryRequirements *pMemoryRequirements)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetImageMemoryRequirements, NULL);
+
+    vk_api_ts->driver->GetImageMemoryRequirements(vk_api_ts->driver->device,
+                                                  image,
+                                                  pMemoryRequirements);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkGetBufferMemoryRequirements(VkBuffer buffer, VkMemoryRequirements *pMemoryRequirements)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetBufferMemoryRequirements, NULL);
+
+    vk_api_ts->driver->GetBufferMemoryRequirements(vk_api_ts->driver->device,
+                                                   buffer,
+                                                   pMemoryRequirements);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
 }
 
 VkResult yagl_host_vkCreateSemaphore(yagl_vk_object_name semaphore_name,

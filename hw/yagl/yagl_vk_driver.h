@@ -54,6 +54,7 @@ struct yagl_vk_driver {
     VkPhysicalDevice pdev;
     VkPhysicalDeviceProperties pdev_props;
     VkPhysicalDeviceFeatures pdev_features;
+    VkPhysicalDeviceMemoryProperties pdev_mem_props;
 
     VkInstance instance;
     VkDevice device;

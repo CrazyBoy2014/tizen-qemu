@@ -226,6 +226,7 @@ static int yagl_vk_driver_init(struct yagl_vk_driver *driver)
         driver->pdev = pdevs[i];
         driver->pdev_props = pdev_props;
         driver->pdev_features = pdev_features;
+        driver->pdev_mem_props = mem_props;
 
         /*
          * Create default VkDevice with all the available features enabled.
