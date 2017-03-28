@@ -220,6 +220,74 @@ static void yagl_vk_image_view_destroy(struct yagl_object *obj)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
+static void yagl_vk_shader_module_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_shader_module_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyShaderModule(vk_obj->device,
+                                YAGL_TO_VK_HANDLE_NODISP(VkShaderModule,
+                                                         vk_obj->handle),
+                                NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_pipeline_cache_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_pipeline_cache_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyPipelineCache(vk_obj->device,
+                                 YAGL_TO_VK_HANDLE_NODISP(VkPipelineCache,
+                                                          vk_obj->handle),
+                                 NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_pipeline_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_pipeline_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyPipeline(vk_obj->device,
+                            YAGL_TO_VK_HANDLE_NODISP(VkPipeline,
+                                                     vk_obj->handle),
+                            NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_pipeline_layout_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_pipeline_layout_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyPipelineLayout(vk_obj->device,
+                                  YAGL_TO_VK_HANDLE_NODISP(VkPipelineLayout,
+                                                           vk_obj->handle),
+                                  NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
 /*
  * @}
  */
@@ -664,6 +732,209 @@ VkResult yagl_host_vkCreateImageView(yagl_vk_object_name image_view_name,
                            VK_TO_YAGL_HANDLE_NODISP(image_view),
                            vk_api_ts->driver->device,
                            yagl_vk_image_view_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateShaderModule(yagl_vk_object_name shader_name,
+                                        const VkShaderModuleCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkShaderModule shader_module;
+    VkShaderModuleCreateInfo fixed_info = *pCreateInfo;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateShaderModule, NULL);
+
+    /*
+     * FIXME Since pCode is handled as an array of uint32_t elements, we have to
+     * fixup codeSize before putting the struct into the transport. Here we need
+     * to restore the proper value before passing it to Vulkan.
+     *
+     * This is a workaround. Check also comments in platform yagl package.
+     */
+    fixed_info.codeSize *= sizeof(*(pCreateInfo->pCode));
+
+    result = vk_api_ts->driver->CreateShaderModule(vk_api_ts->driver->device,
+                                                   &fixed_info,
+                                                   NULL,
+                                                   &shader_module);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(shader_name,
+                           VK_TO_YAGL_HANDLE_NODISP(shader_module),
+                           vk_api_ts->driver->device,
+                           yagl_vk_shader_module_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreatePipelineCache(yagl_vk_object_name pipeline_cache_name,
+                                         const VkPipelineCacheCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkPipelineCache pipeline_cache;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreatePipelineCache, NULL);
+
+    result = vk_api_ts->driver->CreatePipelineCache(vk_api_ts->driver->device,
+                                                    pCreateInfo,
+                                                    NULL,
+                                                    &pipeline_cache);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(pipeline_cache_name,
+                           VK_TO_YAGL_HANDLE_NODISP(pipeline_cache),
+                           vk_api_ts->driver->device,
+                           yagl_vk_pipeline_cache_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkGetPipelineCacheData(VkPipelineCache pipelineCache,
+                                          size_t *pDataSize,
+                                          void *pData)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetPipelineCacheData, NULL);
+
+    result = vk_api_ts->driver->GetPipelineCacheData(vk_api_ts->driver->device,
+                                                     pipelineCache,
+                                                     pDataSize,
+                                                     pData);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkMergePipelineCaches(VkPipelineCache dstCache,
+                                         uint32_t srcCacheCount,
+                                         const VkPipelineCache *pSrcCaches)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkMergePipelineCaches, NULL);
+
+    result = vk_api_ts->driver->MergePipelineCaches(vk_api_ts->driver->device,
+                                                    dstCache,
+                                                    srcCacheCount,
+                                                    pSrcCaches);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateGraphicsPipelines(VkPipelineCache pipelineCache,
+                                             uint32_t createInfoCount,
+                                             const yagl_vk_object_name *pipeline_names,
+                                             const VkGraphicsPipelineCreateInfo *pCreateInfos)
+{
+    VkResult result;
+    VkPipeline *pipelines = g_malloc(sizeof(*pipelines) * createInfoCount);
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateGraphicsPipelines, NULL);
+
+    if (pipelines == NULL) {
+        result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+        goto exit;
+    }
+
+    result = vk_api_ts->driver->CreateGraphicsPipelines(vk_api_ts->driver->device,
+                                                        pipelineCache,
+                                                        createInfoCount,
+                                                        pCreateInfos,
+                                                        NULL,
+                                                        pipelines);
+
+    if (result == VK_SUCCESS) {
+        uint32_t i;
+
+        for (i = 0; i < createInfoCount; i++) {
+            yagl_vk_object_add(pipeline_names[i],
+                               VK_TO_YAGL_HANDLE_NODISP(pipelines[i]),
+                               vk_api_ts->driver->device,
+                               yagl_vk_pipeline_destroy);
+        }
+    }
+
+    g_free(pipelines);
+
+exit:
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateComputePipelines(VkPipelineCache pipelineCache,
+                                            uint32_t createInfoCount,
+                                            const yagl_vk_object_name *pipeline_names,
+                                            const VkComputePipelineCreateInfo *pCreateInfos)
+{
+    VkResult result;
+    VkPipeline *pipelines = g_malloc(sizeof(*pipelines) * createInfoCount);
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateComputePipelines, NULL);
+
+    if (pipelines == NULL) {
+        result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+        goto exit;
+    }
+
+    result = vk_api_ts->driver->CreateComputePipelines(vk_api_ts->driver->device,
+                                                       pipelineCache,
+                                                       createInfoCount,
+                                                       pCreateInfos,
+                                                       NULL,
+                                                       pipelines);
+
+    if (result == VK_SUCCESS) {
+        uint32_t i;
+
+        for (i = 0; i < createInfoCount; i++) {
+            yagl_vk_object_add(pipeline_names[i],
+                               VK_TO_YAGL_HANDLE_NODISP(pipelines[i]),
+                               vk_api_ts->driver->device,
+                               yagl_vk_pipeline_destroy);
+        }
+    }
+
+    g_free(pipelines);
+
+exit:
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreatePipelineLayout(yagl_vk_object_name pipeline_layout_name,
+                                          const VkPipelineLayoutCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkPipelineLayout pipeline_layout;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreatePipelineLayout, NULL);
+
+    result = vk_api_ts->driver->CreatePipelineLayout(vk_api_ts->driver->device,
+                                                     pCreateInfo,
+                                                     NULL,
+                                                     &pipeline_layout);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(pipeline_layout_name,
+                           VK_TO_YAGL_HANDLE_NODISP(pipeline_layout),
+                           vk_api_ts->driver->device,
+                           yagl_vk_pipeline_layout_destroy);
     }
 
     YAGL_LOG_FUNC_EXIT(NULL);

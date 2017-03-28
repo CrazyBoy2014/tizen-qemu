@@ -55,6 +55,13 @@ VkResult yagl_host_vkCreateImage(yagl_vk_object_name image_name, const VkImageCr
 VkResult yagl_host_vkBindImageMemory(VkImage image, VkDeviceMemory memory, VkDeviceSize deviceOffset);
 void yagl_host_vkGetImageSubresourceLayout(VkImage image, const VkImageSubresource *pSubresource, VkSubresourceLayout *pLayout);
 VkResult yagl_host_vkCreateImageView(yagl_vk_object_name image_view_name, const VkImageViewCreateInfo *pCreateInfo);
+VkResult yagl_host_vkCreateShaderModule(yagl_vk_object_name shader_name, const VkShaderModuleCreateInfo *pCreateInfo);
+VkResult yagl_host_vkCreatePipelineCache(yagl_vk_object_name pipeline_cache_name, const VkPipelineCacheCreateInfo *pCreateInfo);
+VkResult yagl_host_vkGetPipelineCacheData(VkPipelineCache pipelineCache, size_t *pDataSize, void *pData);
+VkResult yagl_host_vkMergePipelineCaches(VkPipelineCache dstCache, uint32_t srcCacheCount, const VkPipelineCache *pSrcCaches);
+VkResult yagl_host_vkCreateGraphicsPipelines(VkPipelineCache  pipelineCache, uint32_t createInfoCount, const yagl_vk_object_name *pipeline_names, const VkGraphicsPipelineCreateInfo *pCreateInfos);
+VkResult yagl_host_vkCreateComputePipelines(VkPipelineCache  pipelineCache, uint32_t createInfoCount, const yagl_vk_object_name *pipeline_names, const VkComputePipelineCreateInfo *pCreateInfos);
+VkResult yagl_host_vkCreatePipelineLayout(yagl_vk_object_name pipeline_layout_name, const VkPipelineLayoutCreateInfo *pCreateInfo);
 void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
 void yagl_host_vkCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount, const VkViewport *pViewports);
 void yagl_host_vkCmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount, const VkRect2D *pScissors);

@@ -1404,7 +1404,389 @@ static void yagl_func_vkGetQueryPoolResults(struct yagl_transport *t)
     *vkGetQueryPoolResults_ret = yagl_host_vkGetQueryPoolResults(queryPool, firstQuery, queryCount, dataSize, pData, stride, flags);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 63;
+/*
+ * vkCreateShaderModule, id = 63
+ */
+
+static void yagl_func_vkCreateShaderModule(struct yagl_transport *t)
+{
+    yagl_vk_object_name shader_name;
+    const VkShaderModuleCreateInfo *pCreateInfo;
+    VkShaderModuleCreateInfo *tmp_pCreateInfo;
+    VkResult *vkCreateShaderModule_ret;
+
+    shader_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkShaderModuleCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
+    tmp_pCreateInfo->flags = (VkShaderModuleCreateFlags)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo->pCode, (int32_t *) &tmp_pCreateInfo->codeSize);
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateShaderModule_ret);
+    *vkCreateShaderModule_ret = yagl_host_vkCreateShaderModule(shader_name, pCreateInfo);
+}
+
+/*
+ * vkCreatePipelineCache, id = 64
+ */
+
+static void yagl_func_vkCreatePipelineCache(struct yagl_transport *t)
+{
+    yagl_vk_object_name pipeline_cache_name;
+    const VkPipelineCacheCreateInfo *pCreateInfo;
+    VkPipelineCacheCreateInfo *tmp_pCreateInfo;
+    VkResult *vkCreatePipelineCache_ret;
+
+    pipeline_cache_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineCacheCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
+    tmp_pCreateInfo->flags = (VkPipelineCacheCreateFlags)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_array(t, sizeof(void), (const void **) &tmp_pCreateInfo->pInitialData, (int32_t *) &tmp_pCreateInfo->initialDataSize);
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreatePipelineCache_ret);
+    *vkCreatePipelineCache_ret = yagl_host_vkCreatePipelineCache(pipeline_cache_name, pCreateInfo);
+}
+
+/*
+ * vkGetPipelineCacheData, id = 65
+ */
+
+static void yagl_func_vkGetPipelineCacheData(struct yagl_transport *t)
+{
+    VkPipelineCache pipelineCache;
+    size_t *pDataSize;
+    void *pData;
+    VkResult *vkGetPipelineCacheData_ret;
+
+    pipelineCache = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_array(t, sizeof(void), (void **) &pData, NULL, (int32_t **) &pDataSize);
+    yagl_transport_get_in_arg(t, (void **) &vkGetPipelineCacheData_ret);
+    *vkGetPipelineCacheData_ret = yagl_host_vkGetPipelineCacheData(pipelineCache, pDataSize, pData);
+}
+
+/*
+ * vkMergePipelineCaches, id = 66
+ */
+
+static void yagl_func_vkMergePipelineCaches(struct yagl_transport *t)
+{
+    VkPipelineCache dstCache;
+    uint32_t srcCacheCount;
+    const VkPipelineCache *pSrcCaches;
+    VkPipelineCache *tmp_pSrcCaches;
+    size_t i0 = 0;
+    VkResult *vkMergePipelineCaches_ret;
+
+    dstCache = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
+    srcCacheCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pSrcCaches = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineCache), srcCacheCount);
+
+    for (i0 = 0; i0 < srcCacheCount; ++i0) {
+        tmp_pSrcCaches[i0] = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
+    }
+    pSrcCaches = (VkPipelineCache *) tmp_pSrcCaches;
+    yagl_transport_get_in_arg(t, (void **) &vkMergePipelineCaches_ret);
+    *vkMergePipelineCaches_ret = yagl_host_vkMergePipelineCaches(dstCache, srcCacheCount, pSrcCaches);
+}
+
+/*
+ * vkCreateGraphicsPipelines, id = 67
+ */
+
+static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
+{
+    VkPipelineCache  pipelineCache;
+    uint32_t createInfoCount;
+    const yagl_vk_object_name *pipeline_names;
+    const VkGraphicsPipelineCreateInfo *pCreateInfos;
+    VkGraphicsPipelineCreateInfo *tmp_pCreateInfos;
+    VkPipelineShaderStageCreateInfo *tmp_pCreateInfos_pStages;
+    VkSpecializationInfo *tmp_pCreateInfos_pStages_pSpecializationInfo;
+    VkSpecializationMapEntry *tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries;
+    VkPipelineVertexInputStateCreateInfo *tmp_pCreateInfos_pVertexInputState;
+    VkVertexInputBindingDescription *tmp_pCreateInfos_pVertexInputState_pVertexBindingDescriptions;
+    VkVertexInputAttributeDescription *tmp_pCreateInfos_pVertexInputState_pVertexAttributeDescriptions;
+    VkPipelineInputAssemblyStateCreateInfo *tmp_pCreateInfos_pInputAssemblyState;
+    VkPipelineTessellationStateCreateInfo *tmp_pCreateInfos_pTessellationState;
+    VkPipelineViewportStateCreateInfo *tmp_pCreateInfos_pViewportState;
+    VkViewport *tmp_pCreateInfos_pViewportState_pViewports;
+    VkRect2D *tmp_pCreateInfos_pViewportState_pScissors;
+    VkPipelineRasterizationStateCreateInfo *tmp_pCreateInfos_pRasterizationState;
+    VkPipelineMultisampleStateCreateInfo *tmp_pCreateInfos_pMultisampleState;
+    VkPipelineDepthStencilStateCreateInfo *tmp_pCreateInfos_pDepthStencilState;
+    VkPipelineColorBlendStateCreateInfo *tmp_pCreateInfos_pColorBlendState;
+    VkPipelineColorBlendAttachmentState *tmp_pCreateInfos_pColorBlendState_pAttachments;
+    VkPipelineDynamicStateCreateInfo *tmp_pCreateInfos_pDynamicState;
+    packed_VkSpecializationMapEntry *packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries;
+    packed_VkVertexInputBindingDescription *packed_pCreateInfos_pVertexInputState_pVertexBindingDescriptions;
+    packed_VkVertexInputAttributeDescription *packed_pCreateInfos_pVertexInputState_pVertexAttributeDescriptions;
+    packed_VkPipelineInputAssemblyStateCreateInfo *packed_pCreateInfos_pInputAssemblyState;
+    packed_VkPipelineTessellationStateCreateInfo *packed_pCreateInfos_pTessellationState;
+    packed_VkViewport *packed_pCreateInfos_pViewportState_pViewports;
+    packed_VkRect2D *packed_pCreateInfos_pViewportState_pScissors;
+    packed_VkPipelineRasterizationStateCreateInfo *packed_pCreateInfos_pRasterizationState;
+    packed_VkPipelineDepthStencilStateCreateInfo *packed_pCreateInfos_pDepthStencilState;
+    packed_VkPipelineColorBlendAttachmentState *packed_pCreateInfos_pColorBlendState_pAttachments;
+    size_t i0 = 0;
+    VkResult *vkCreateGraphicsPipelines_ret;
+
+     pipelineCache = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
+    createInfoCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_array(t, sizeof(yagl_vk_object_name), (const void **) &pipeline_names, (int32_t *) &createInfoCount);
+    tmp_pCreateInfos = yagl_transport_get_tmp_buff(t, sizeof(VkGraphicsPipelineCreateInfo), createInfoCount);
+
+    for (i0 = 0; i0 < createInfoCount; ++i0) {
+        size_t i1= 0;
+
+        tmp_pCreateInfos[i0].sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+        tmp_pCreateInfos[i0].pNext = NULL;
+        tmp_pCreateInfos[i0].flags = (VkPipelineCreateFlags)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos[i0].stageCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos_pStages = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineShaderStageCreateInfo), tmp_pCreateInfos[i0].stageCount);
+
+        for (i1 = 0; i1 < tmp_pCreateInfos[i0].stageCount; ++i1) {
+            size_t i2= 0;
+
+            tmp_pCreateInfos_pStages[i1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+            tmp_pCreateInfos_pStages[i1].pNext = NULL;
+            tmp_pCreateInfos_pStages[i1].flags = (VkPipelineShaderStageCreateFlags)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pStages[i1].stage = (VkShaderStageFlagBits)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pStages[i1].module = YAGL_VK_GET_HANDLE_NODISP(VkShaderModule, yagl_transport_get_out_vk_object(t));
+            yagl_transport_get_out_array(t, sizeof(char), (const void **) &tmp_pCreateInfos_pStages[i1].pName, (int32_t *) NULL);
+            if (yagl_transport_get_out_uintptr_t(t)) {
+                tmp_pCreateInfos_pStages_pSpecializationInfo = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationInfo), 1);
+                tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+                tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationMapEntry), tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount);
+                yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries, sizeof(packed_VkSpecializationMapEntry) * tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount);
+
+                for (i2 = 0; i2 < tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount; ++i2) {
+                    yagl_unpack_VkSpecializationMapEntry(&tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries[i2], &packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries[i2]);
+                }
+                tmp_pCreateInfos_pStages_pSpecializationInfo->pMapEntries = (const VkSpecializationMapEntry *)tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries;
+                yagl_transport_get_out_array(t, sizeof(void), (const void **) &tmp_pCreateInfos_pStages_pSpecializationInfo->pData, (int32_t *) &tmp_pCreateInfos_pStages_pSpecializationInfo->dataSize);
+                tmp_pCreateInfos_pStages[i1].pSpecializationInfo = tmp_pCreateInfos_pStages_pSpecializationInfo;
+            } else {
+                tmp_pCreateInfos_pStages[i1].pSpecializationInfo = NULL;
+            }
+        }
+        tmp_pCreateInfos[i0].pStages = (VkPipelineShaderStageCreateInfo *) tmp_pCreateInfos_pStages;
+        tmp_pCreateInfos_pVertexInputState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineVertexInputStateCreateInfo), 1);
+        tmp_pCreateInfos_pVertexInputState->sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+        tmp_pCreateInfos_pVertexInputState->pNext = NULL;
+        tmp_pCreateInfos_pVertexInputState->flags = (VkPipelineVertexInputStateCreateFlags)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos_pVertexInputState->vertexBindingDescriptionCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos_pVertexInputState_pVertexBindingDescriptions = yagl_transport_get_tmp_buff(t, sizeof(VkVertexInputBindingDescription), tmp_pCreateInfos_pVertexInputState->vertexBindingDescriptionCount);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pVertexInputState_pVertexBindingDescriptions, sizeof(packed_VkVertexInputBindingDescription) * tmp_pCreateInfos_pVertexInputState->vertexBindingDescriptionCount);
+
+        for (i1 = 0; i1 < tmp_pCreateInfos_pVertexInputState->vertexBindingDescriptionCount; ++i1) {
+            yagl_unpack_VkVertexInputBindingDescription(&tmp_pCreateInfos_pVertexInputState_pVertexBindingDescriptions[i1], &packed_pCreateInfos_pVertexInputState_pVertexBindingDescriptions[i1]);
+        }
+        tmp_pCreateInfos_pVertexInputState->pVertexBindingDescriptions = (const VkVertexInputBindingDescription *)tmp_pCreateInfos_pVertexInputState_pVertexBindingDescriptions;
+        tmp_pCreateInfos_pVertexInputState->vertexAttributeDescriptionCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos_pVertexInputState_pVertexAttributeDescriptions = yagl_transport_get_tmp_buff(t, sizeof(VkVertexInputAttributeDescription), tmp_pCreateInfos_pVertexInputState->vertexAttributeDescriptionCount);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pVertexInputState_pVertexAttributeDescriptions, sizeof(packed_VkVertexInputAttributeDescription) * tmp_pCreateInfos_pVertexInputState->vertexAttributeDescriptionCount);
+
+        for (i1 = 0; i1 < tmp_pCreateInfos_pVertexInputState->vertexAttributeDescriptionCount; ++i1) {
+            yagl_unpack_VkVertexInputAttributeDescription(&tmp_pCreateInfos_pVertexInputState_pVertexAttributeDescriptions[i1], &packed_pCreateInfos_pVertexInputState_pVertexAttributeDescriptions[i1]);
+        }
+        tmp_pCreateInfos_pVertexInputState->pVertexAttributeDescriptions = (const VkVertexInputAttributeDescription *)tmp_pCreateInfos_pVertexInputState_pVertexAttributeDescriptions;
+        tmp_pCreateInfos[i0].pVertexInputState = tmp_pCreateInfos_pVertexInputState;
+        tmp_pCreateInfos_pInputAssemblyState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineInputAssemblyStateCreateInfo), 1);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pInputAssemblyState, sizeof(packed_VkPipelineInputAssemblyStateCreateInfo) * 1);
+        yagl_unpack_VkPipelineInputAssemblyStateCreateInfo(tmp_pCreateInfos_pInputAssemblyState, packed_pCreateInfos_pInputAssemblyState);
+        tmp_pCreateInfos[i0].pInputAssemblyState = (const VkPipelineInputAssemblyStateCreateInfo *)tmp_pCreateInfos_pInputAssemblyState;
+        tmp_pCreateInfos_pTessellationState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineTessellationStateCreateInfo), 1);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pTessellationState, sizeof(packed_VkPipelineTessellationStateCreateInfo) * 1);
+        yagl_unpack_VkPipelineTessellationStateCreateInfo(tmp_pCreateInfos_pTessellationState, packed_pCreateInfos_pTessellationState);
+        tmp_pCreateInfos[i0].pTessellationState = (const VkPipelineTessellationStateCreateInfo *)tmp_pCreateInfos_pTessellationState;
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfos_pViewportState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineViewportStateCreateInfo), 1);
+            tmp_pCreateInfos_pViewportState->sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+            tmp_pCreateInfos_pViewportState->pNext = NULL;
+            tmp_pCreateInfos_pViewportState->flags = (VkPipelineViewportStateCreateFlags)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pViewportState->viewportCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pViewportState_pViewports = yagl_transport_get_tmp_buff(t, sizeof(VkViewport), tmp_pCreateInfos_pViewportState->viewportCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pViewportState_pViewports, sizeof(packed_VkViewport) * tmp_pCreateInfos_pViewportState->viewportCount);
+
+            for (i1 = 0; i1 < tmp_pCreateInfos_pViewportState->viewportCount; ++i1) {
+                yagl_unpack_VkViewport(&tmp_pCreateInfos_pViewportState_pViewports[i1], &packed_pCreateInfos_pViewportState_pViewports[i1]);
+            }
+            tmp_pCreateInfos_pViewportState->pViewports = (const VkViewport *)tmp_pCreateInfos_pViewportState_pViewports;
+            tmp_pCreateInfos_pViewportState->scissorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pViewportState_pScissors = yagl_transport_get_tmp_buff(t, sizeof(VkRect2D), tmp_pCreateInfos_pViewportState->scissorCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pViewportState_pScissors, sizeof(packed_VkRect2D) * tmp_pCreateInfos_pViewportState->scissorCount);
+
+            for (i1 = 0; i1 < tmp_pCreateInfos_pViewportState->scissorCount; ++i1) {
+                yagl_unpack_VkRect2D(&tmp_pCreateInfos_pViewportState_pScissors[i1], &packed_pCreateInfos_pViewportState_pScissors[i1]);
+            }
+            tmp_pCreateInfos_pViewportState->pScissors = (const VkRect2D *)tmp_pCreateInfos_pViewportState_pScissors;
+            tmp_pCreateInfos[i0].pViewportState = tmp_pCreateInfos_pViewportState;
+        } else {
+            tmp_pCreateInfos[i0].pViewportState = NULL;
+        }
+        tmp_pCreateInfos_pRasterizationState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineRasterizationStateCreateInfo), 1);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pRasterizationState, sizeof(packed_VkPipelineRasterizationStateCreateInfo) * 1);
+        yagl_unpack_VkPipelineRasterizationStateCreateInfo(tmp_pCreateInfos_pRasterizationState, packed_pCreateInfos_pRasterizationState);
+        tmp_pCreateInfos[i0].pRasterizationState = (const VkPipelineRasterizationStateCreateInfo *)tmp_pCreateInfos_pRasterizationState;
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfos_pMultisampleState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineMultisampleStateCreateInfo), 1);
+            tmp_pCreateInfos_pMultisampleState->sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+            tmp_pCreateInfos_pMultisampleState->pNext = NULL;
+            tmp_pCreateInfos_pMultisampleState->flags = (VkPipelineMultisampleStateCreateFlags)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pMultisampleState->sampleShadingEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pMultisampleState->minSampleShading = (float)yagl_transport_get_out_uint32_t(t);
+            yagl_transport_get_out_array(t, sizeof(VkSampleMask), (const void **) &tmp_pCreateInfos_pMultisampleState->pSampleMask, (int32_t *) &tmp_pCreateInfos_pMultisampleState->rasterizationSamples);
+            tmp_pCreateInfos_pMultisampleState->alphaToCoverageEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pMultisampleState->alphaToOneEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos[i0].pMultisampleState = tmp_pCreateInfos_pMultisampleState;
+        } else {
+            tmp_pCreateInfos[i0].pMultisampleState = NULL;
+        }
+        tmp_pCreateInfos_pDepthStencilState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineDepthStencilStateCreateInfo), 1);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pDepthStencilState, sizeof(packed_VkPipelineDepthStencilStateCreateInfo) * 1);
+        yagl_unpack_VkPipelineDepthStencilStateCreateInfo(tmp_pCreateInfos_pDepthStencilState, packed_pCreateInfos_pDepthStencilState);
+        tmp_pCreateInfos[i0].pDepthStencilState = (const VkPipelineDepthStencilStateCreateInfo *)tmp_pCreateInfos_pDepthStencilState;
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfos_pColorBlendState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineColorBlendStateCreateInfo), 1);
+            tmp_pCreateInfos_pColorBlendState->sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+            tmp_pCreateInfos_pColorBlendState->pNext = NULL;
+            tmp_pCreateInfos_pColorBlendState->flags = (VkPipelineColorBlendStateCreateFlags)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pColorBlendState->logicOpEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pColorBlendState->logicOp = (VkLogicOp)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pColorBlendState->attachmentCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pColorBlendState_pAttachments = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineColorBlendAttachmentState), tmp_pCreateInfos_pColorBlendState->attachmentCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pColorBlendState_pAttachments, sizeof(packed_VkPipelineColorBlendAttachmentState) * tmp_pCreateInfos_pColorBlendState->attachmentCount);
+
+            for (i1 = 0; i1 < tmp_pCreateInfos_pColorBlendState->attachmentCount; ++i1) {
+                yagl_unpack_VkPipelineColorBlendAttachmentState(&tmp_pCreateInfos_pColorBlendState_pAttachments[i1], &packed_pCreateInfos_pColorBlendState_pAttachments[i1]);
+            }
+            tmp_pCreateInfos_pColorBlendState->pAttachments = (const VkPipelineColorBlendAttachmentState *)tmp_pCreateInfos_pColorBlendState_pAttachments;
+            yagl_transport_get_out_array(t, sizeof(float), (const void **) &tmp_pCreateInfos_pColorBlendState->blendConstants[0], (int32_t *) NULL);
+            tmp_pCreateInfos[i0].pColorBlendState = tmp_pCreateInfos_pColorBlendState;
+        } else {
+            tmp_pCreateInfos[i0].pColorBlendState = NULL;
+        }
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfos_pDynamicState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineDynamicStateCreateInfo), 1);
+            tmp_pCreateInfos_pDynamicState->sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+            tmp_pCreateInfos_pDynamicState->pNext = NULL;
+            tmp_pCreateInfos_pDynamicState->flags = (VkPipelineDynamicStateCreateFlags)yagl_transport_get_out_uint32_t(t);
+            yagl_transport_get_out_array(t, sizeof(VkDynamicState), (const void **) &tmp_pCreateInfos_pDynamicState->pDynamicStates, (int32_t *) &tmp_pCreateInfos_pDynamicState->dynamicStateCount);
+            tmp_pCreateInfos[i0].pDynamicState = tmp_pCreateInfos_pDynamicState;
+        } else {
+            tmp_pCreateInfos[i0].pDynamicState = NULL;
+        }
+        tmp_pCreateInfos[i0].layout = YAGL_VK_GET_HANDLE_NODISP(VkPipelineLayout, yagl_transport_get_out_vk_object(t));
+        tmp_pCreateInfos[i0].renderPass = YAGL_VK_GET_HANDLE_NODISP(VkRenderPass, yagl_transport_get_out_vk_object(t));
+        tmp_pCreateInfos[i0].subpass = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos[i0].basePipelineHandle = YAGL_VK_GET_HANDLE_NODISP(VkPipeline, yagl_transport_get_out_vk_object(t));
+        tmp_pCreateInfos[i0].basePipelineIndex = (int32_t)yagl_transport_get_out_uint32_t(t);
+    }
+    pCreateInfos = (VkGraphicsPipelineCreateInfo *) tmp_pCreateInfos;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateGraphicsPipelines_ret);
+    *vkCreateGraphicsPipelines_ret = yagl_host_vkCreateGraphicsPipelines( pipelineCache, createInfoCount, pipeline_names, pCreateInfos);
+}
+
+/*
+ * vkCreateComputePipelines, id = 68
+ */
+
+static void yagl_func_vkCreateComputePipelines(struct yagl_transport *t)
+{
+    VkPipelineCache  pipelineCache;
+    uint32_t createInfoCount;
+    const yagl_vk_object_name *pipeline_names;
+    const VkComputePipelineCreateInfo *pCreateInfos;
+    VkComputePipelineCreateInfo *tmp_pCreateInfos;
+    VkSpecializationInfo *tmp_pCreateInfos_stage_pSpecializationInfo;
+    VkSpecializationMapEntry *tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries;
+    packed_VkSpecializationMapEntry *packed_pCreateInfos_stage_pSpecializationInfo_pMapEntries;
+    size_t i0 = 0;
+    VkResult *vkCreateComputePipelines_ret;
+
+     pipelineCache = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
+    createInfoCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_array(t, sizeof(yagl_vk_object_name), (const void **) &pipeline_names, (int32_t *) &createInfoCount);
+    tmp_pCreateInfos = yagl_transport_get_tmp_buff(t, sizeof(VkComputePipelineCreateInfo), createInfoCount);
+
+    for (i0 = 0; i0 < createInfoCount; ++i0) {
+        size_t i1= 0;
+
+        tmp_pCreateInfos[i0].sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+        tmp_pCreateInfos[i0].pNext = NULL;
+        tmp_pCreateInfos[i0].flags = (VkPipelineCreateFlags)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos[i0].stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+        tmp_pCreateInfos[i0].stage.pNext = NULL;
+        tmp_pCreateInfos[i0].stage.flags = (VkPipelineShaderStageCreateFlags)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos[i0].stage.stage = (VkShaderStageFlagBits)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfos[i0].stage.module = YAGL_VK_GET_HANDLE_NODISP(VkShaderModule, yagl_transport_get_out_vk_object(t));
+        yagl_transport_get_out_array(t, sizeof(char), (const void **) &tmp_pCreateInfos[i0].stage.pName, (int32_t *) NULL);
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfos_stage_pSpecializationInfo = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationInfo), 1);
+            tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationMapEntry), tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_stage_pSpecializationInfo_pMapEntries, sizeof(packed_VkSpecializationMapEntry) * tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount);
+
+            for (i1 = 0; i1 < tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount; ++i1) {
+                yagl_unpack_VkSpecializationMapEntry(&tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries[i1], &packed_pCreateInfos_stage_pSpecializationInfo_pMapEntries[i1]);
+            }
+            tmp_pCreateInfos_stage_pSpecializationInfo->pMapEntries = (const VkSpecializationMapEntry *)tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries;
+            yagl_transport_get_out_array(t, sizeof(void), (const void **) &tmp_pCreateInfos_stage_pSpecializationInfo->pData, (int32_t *) &tmp_pCreateInfos_stage_pSpecializationInfo->dataSize);
+            tmp_pCreateInfos[i0].stage.pSpecializationInfo = tmp_pCreateInfos_stage_pSpecializationInfo;
+        } else {
+            tmp_pCreateInfos[i0].stage.pSpecializationInfo = NULL;
+        }
+        tmp_pCreateInfos[i0].layout = YAGL_VK_GET_HANDLE_NODISP(VkPipelineLayout, yagl_transport_get_out_vk_object(t));
+        tmp_pCreateInfos[i0].basePipelineHandle = YAGL_VK_GET_HANDLE_NODISP(VkPipeline, yagl_transport_get_out_vk_object(t));
+        tmp_pCreateInfos[i0].basePipelineIndex = (int32_t)yagl_transport_get_out_uint32_t(t);
+    }
+    pCreateInfos = (VkComputePipelineCreateInfo *) tmp_pCreateInfos;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateComputePipelines_ret);
+    *vkCreateComputePipelines_ret = yagl_host_vkCreateComputePipelines( pipelineCache, createInfoCount, pipeline_names, pCreateInfos);
+}
+
+/*
+ * vkCreatePipelineLayout, id = 69
+ */
+
+static void yagl_func_vkCreatePipelineLayout(struct yagl_transport *t)
+{
+    yagl_vk_object_name pipeline_layout_name;
+    const VkPipelineLayoutCreateInfo *pCreateInfo;
+    VkPipelineLayoutCreateInfo *tmp_pCreateInfo;
+    VkDescriptorSetLayout *tmp_pCreateInfo_pSetLayouts;
+    VkPushConstantRange *tmp_pCreateInfo_pPushConstantRanges;
+    packed_VkPushConstantRange *packed_pCreateInfo_pPushConstantRanges;
+    size_t i0 = 0;
+    VkResult *vkCreatePipelineLayout_ret;
+
+    pipeline_layout_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineLayoutCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
+    tmp_pCreateInfo->flags = (VkPipelineLayoutCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->setLayoutCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo_pSetLayouts = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorSetLayout), tmp_pCreateInfo->setLayoutCount);
+
+    for (i0 = 0; i0 < tmp_pCreateInfo->setLayoutCount; ++i0) {
+        tmp_pCreateInfo_pSetLayouts[i0] = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorSetLayout, yagl_transport_get_out_vk_object(t));
+    }
+    tmp_pCreateInfo->pSetLayouts = (VkDescriptorSetLayout *) tmp_pCreateInfo_pSetLayouts;
+    tmp_pCreateInfo->pushConstantRangeCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo_pPushConstantRanges = yagl_transport_get_tmp_buff(t, sizeof(VkPushConstantRange), tmp_pCreateInfo->pushConstantRangeCount);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pPushConstantRanges, sizeof(packed_VkPushConstantRange) * tmp_pCreateInfo->pushConstantRangeCount);
+
+    for (i0 = 0; i0 < tmp_pCreateInfo->pushConstantRangeCount; ++i0) {
+        yagl_unpack_VkPushConstantRange(&tmp_pCreateInfo_pPushConstantRanges[i0], &packed_pCreateInfo_pPushConstantRanges[i0]);
+    }
+    tmp_pCreateInfo->pPushConstantRanges = (const VkPushConstantRange *)tmp_pCreateInfo_pPushConstantRanges;
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreatePipelineLayout_ret);
+    *vkCreatePipelineLayout_ret = yagl_host_vkCreatePipelineLayout(pipeline_layout_name, pCreateInfo);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 70;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -1470,4 +1852,11 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkResetEvent,
     &yagl_func_vkCreateQueryPool,
     &yagl_func_vkGetQueryPoolResults,
+    &yagl_func_vkCreateShaderModule,
+    &yagl_func_vkCreatePipelineCache,
+    &yagl_func_vkGetPipelineCacheData,
+    &yagl_func_vkMergePipelineCaches,
+    &yagl_func_vkCreateGraphicsPipelines,
+    &yagl_func_vkCreateComputePipelines,
+    &yagl_func_vkCreatePipelineLayout,
 };
