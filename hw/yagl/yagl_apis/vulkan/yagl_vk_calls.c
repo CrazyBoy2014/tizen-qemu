@@ -602,7 +602,7 @@ static void yagl_func_vkCmdUpdateBuffer(struct yagl_transport *t)
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
     dstBuffer = YAGL_VK_GET_HANDLE_NODISP(VkBuffer, yagl_transport_get_out_vk_object(t));
     dstOffset = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
-    yagl_transport_get_out_array(t, sizeof(void), (const void **) &pData, (int32_t *) &dataSize);
+    yagl_transport_get_out_array(t, 1, (const void **) &pData, (int32_t *) &dataSize);
     yagl_host_vkCmdUpdateBuffer(commandBuffer, dstBuffer, dstOffset, dataSize, pData);
 }
 
@@ -1016,7 +1016,7 @@ static void yagl_func_vkCmdPushConstants(struct yagl_transport *t)
     layout = YAGL_VK_GET_HANDLE_NODISP(VkPipelineLayout, yagl_transport_get_out_vk_object(t));
     stageFlags = (VkShaderStageFlags)yagl_transport_get_out_uint32_t(t);
     offset = (uint32_t)yagl_transport_get_out_uint32_t(t);
-    yagl_transport_get_out_array(t, sizeof(void), (const void **) &pValues, (int32_t *) &size);
+    yagl_transport_get_out_array(t, 1, (const void **) &pValues, (int32_t *) &size);
     yagl_host_vkCmdPushConstants(commandBuffer, layout, stageFlags, offset, size, pValues);
 }
 
@@ -1399,7 +1399,7 @@ static void yagl_func_vkGetQueryPoolResults(struct yagl_transport *t)
     queryCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
     stride = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
     flags = (VkQueryResultFlags)yagl_transport_get_out_uint32_t(t);
-    yagl_transport_get_in_array(t, sizeof(void), (void **) &pData, NULL, (int32_t **) &dataSize);
+    yagl_transport_get_in_array(t, 1, (void **) &pData, NULL, (int32_t **) &dataSize);
     yagl_transport_get_in_arg(t, (void **) &vkGetQueryPoolResults_ret);
     *vkGetQueryPoolResults_ret = yagl_host_vkGetQueryPoolResults(queryPool, firstQuery, queryCount, dataSize, pData, stride, flags);
 }
@@ -1442,7 +1442,7 @@ static void yagl_func_vkCreatePipelineCache(struct yagl_transport *t)
     tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO;
     tmp_pCreateInfo->pNext = NULL;
     tmp_pCreateInfo->flags = (VkPipelineCacheCreateFlags)yagl_transport_get_out_uint32_t(t);
-    yagl_transport_get_out_array(t, sizeof(void), (const void **) &tmp_pCreateInfo->pInitialData, (int32_t *) &tmp_pCreateInfo->initialDataSize);
+    yagl_transport_get_out_array(t, 1, (const void **) &tmp_pCreateInfo->pInitialData, (int32_t *) &tmp_pCreateInfo->initialDataSize);
     pCreateInfo = tmp_pCreateInfo;
     yagl_transport_get_in_arg(t, (void **) &vkCreatePipelineCache_ret);
     *vkCreatePipelineCache_ret = yagl_host_vkCreatePipelineCache(pipeline_cache_name, pCreateInfo);
@@ -1460,7 +1460,7 @@ static void yagl_func_vkGetPipelineCacheData(struct yagl_transport *t)
     VkResult *vkGetPipelineCacheData_ret;
 
     pipelineCache = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
-    yagl_transport_get_in_array(t, sizeof(void), (void **) &pData, NULL, (int32_t **) &pDataSize);
+    yagl_transport_get_in_array(t, 1, (void **) &pData, NULL, (int32_t **) &pDataSize);
     yagl_transport_get_in_arg(t, (void **) &vkGetPipelineCacheData_ret);
     *vkGetPipelineCacheData_ret = yagl_host_vkGetPipelineCacheData(pipelineCache, pDataSize, pData);
 }
@@ -1564,7 +1564,7 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
                     yagl_unpack_VkSpecializationMapEntry(&tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries[i2], &packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries[i2]);
                 }
                 tmp_pCreateInfos_pStages_pSpecializationInfo->pMapEntries = (const VkSpecializationMapEntry *)tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries;
-                yagl_transport_get_out_array(t, sizeof(void), (const void **) &tmp_pCreateInfos_pStages_pSpecializationInfo->pData, (int32_t *) &tmp_pCreateInfos_pStages_pSpecializationInfo->dataSize);
+                yagl_transport_get_out_array(t, 1, (const void **) &tmp_pCreateInfos_pStages_pSpecializationInfo->pData, (int32_t *) &tmp_pCreateInfos_pStages_pSpecializationInfo->dataSize);
                 tmp_pCreateInfos_pStages[i1].pSpecializationInfo = tmp_pCreateInfos_pStages_pSpecializationInfo;
             } else {
                 tmp_pCreateInfos_pStages[i1].pSpecializationInfo = NULL;
@@ -1732,7 +1732,7 @@ static void yagl_func_vkCreateComputePipelines(struct yagl_transport *t)
                 yagl_unpack_VkSpecializationMapEntry(&tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries[i1], &packed_pCreateInfos_stage_pSpecializationInfo_pMapEntries[i1]);
             }
             tmp_pCreateInfos_stage_pSpecializationInfo->pMapEntries = (const VkSpecializationMapEntry *)tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries;
-            yagl_transport_get_out_array(t, sizeof(void), (const void **) &tmp_pCreateInfos_stage_pSpecializationInfo->pData, (int32_t *) &tmp_pCreateInfos_stage_pSpecializationInfo->dataSize);
+            yagl_transport_get_out_array(t, 1, (const void **) &tmp_pCreateInfos_stage_pSpecializationInfo->pData, (int32_t *) &tmp_pCreateInfos_stage_pSpecializationInfo->dataSize);
             tmp_pCreateInfos[i0].stage.pSpecializationInfo = tmp_pCreateInfos_stage_pSpecializationInfo;
         } else {
             tmp_pCreateInfos[i0].stage.pSpecializationInfo = NULL;
