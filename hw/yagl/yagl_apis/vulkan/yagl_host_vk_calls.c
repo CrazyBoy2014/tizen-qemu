@@ -388,6 +388,40 @@ static void yagl_vk_descriptor_set_free(struct yagl_object *obj)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
+static void yagl_vk_framebuffer_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_framebuffer_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyFramebuffer(vk_obj->device,
+                               YAGL_TO_VK_HANDLE_NODISP(VkFramebuffer,
+                                                        vk_obj->handle),
+                               NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_render_pass_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_render_pass_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyRenderPass(vk_obj->device,
+                              YAGL_TO_VK_HANDLE_NODISP(VkRenderPass,
+                                                       vk_obj->handle),
+                              NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
 /*
  * @}
  */
@@ -1183,6 +1217,65 @@ void yagl_host_vkUpdateDescriptorSets(uint32_t descriptorWriteCount,
                                             pDescriptorWrites,
                                             descriptorCopyCount,
                                             pDescriptorCopies);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+VkResult yagl_host_vkCreateFramebuffer(yagl_vk_object_name framebuffer_name, const VkFramebufferCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkFramebuffer framebuffer;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateFramebuffer, NULL);
+
+    result = vk_api_ts->driver->CreateFramebuffer(vk_api_ts->driver->device,
+                                                  pCreateInfo,
+                                                  NULL,
+                                                  &framebuffer);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(framebuffer_name,
+                           VK_TO_YAGL_HANDLE_NODISP(framebuffer),
+                           vk_api_ts->driver->device,
+                           yagl_vk_framebuffer_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateRenderPass(yagl_vk_object_name render_pass_name, const VkRenderPassCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkRenderPass render_pass;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateRenderPass, NULL);
+
+    result = vk_api_ts->driver->CreateRenderPass(vk_api_ts->driver->device,
+                                                 pCreateInfo,
+                                                 NULL,
+                                                 &render_pass);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(render_pass_name,
+                           VK_TO_YAGL_HANDLE_NODISP(render_pass),
+                           vk_api_ts->driver->device,
+                           yagl_vk_render_pass_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+void yagl_host_vkGetRenderAreaGranularity(VkRenderPass renderPass, VkExtent2D *pGranularity)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetRenderAreaGranularity, NULL);
+
+    vk_api_ts->driver->GetRenderAreaGranularity(vk_api_ts->driver->device,
+                                                renderPass,
+                                                pGranularity);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }

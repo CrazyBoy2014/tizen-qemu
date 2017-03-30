@@ -1994,7 +1994,148 @@ static void yagl_func_vkUpdateDescriptorSets(struct yagl_transport *t)
     yagl_host_vkUpdateDescriptorSets(descriptorWriteCount, pDescriptorWrites, descriptorCopyCount, pDescriptorCopies);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 76;
+/*
+ * vkCreateFramebuffer, id = 76
+ */
+
+static void yagl_func_vkCreateFramebuffer(struct yagl_transport *t)
+{
+    yagl_vk_object_name framebuffer_name;
+    const VkFramebufferCreateInfo *pCreateInfo;
+    VkFramebufferCreateInfo *tmp_pCreateInfo;
+    VkImageView *tmp_pCreateInfo_pAttachments;
+    size_t i0 = 0;
+    VkResult *vkCreateFramebuffer_ret;
+
+    framebuffer_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkFramebufferCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
+    tmp_pCreateInfo->flags = (VkFramebufferCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->renderPass = YAGL_VK_GET_HANDLE_NODISP(VkRenderPass, yagl_transport_get_out_vk_object(t));
+    tmp_pCreateInfo->attachmentCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo_pAttachments = yagl_transport_get_tmp_buff(t, sizeof(VkImageView), tmp_pCreateInfo->attachmentCount);
+
+    for (i0 = 0; i0 < tmp_pCreateInfo->attachmentCount; ++i0) {
+        tmp_pCreateInfo_pAttachments[i0] = YAGL_VK_GET_HANDLE_NODISP(VkImageView, yagl_transport_get_out_vk_object(t));
+    }
+    tmp_pCreateInfo->pAttachments = (VkImageView *) tmp_pCreateInfo_pAttachments;
+    tmp_pCreateInfo->width = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->height = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->layers = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateFramebuffer_ret);
+    *vkCreateFramebuffer_ret = yagl_host_vkCreateFramebuffer(framebuffer_name, pCreateInfo);
+}
+
+/*
+ * vkCreateRenderPass, id = 77
+ */
+
+static void yagl_func_vkCreateRenderPass(struct yagl_transport *t)
+{
+    yagl_vk_object_name render_pass_name;
+    const VkRenderPassCreateInfo *pCreateInfo;
+    VkRenderPassCreateInfo *tmp_pCreateInfo;
+    VkAttachmentDescription *tmp_pCreateInfo_pAttachments;
+    VkSubpassDescription *tmp_pCreateInfo_pSubpasses;
+    VkAttachmentReference *tmp_pCreateInfo_pSubpasses_pInputAttachments;
+    VkAttachmentReference *tmp_pCreateInfo_pSubpasses_pColorAttachments;
+    VkAttachmentReference *tmp_pCreateInfo_pSubpasses_pResolveAttachments;
+    VkAttachmentReference *tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment;
+    VkSubpassDependency *tmp_pCreateInfo_pDependencies;
+    packed_VkAttachmentDescription *packed_pCreateInfo_pAttachments;
+    packed_VkAttachmentReference *packed_pCreateInfo_pSubpasses_pInputAttachments;
+    packed_VkAttachmentReference *packed_pCreateInfo_pSubpasses_pColorAttachments;
+    packed_VkAttachmentReference *packed_pCreateInfo_pSubpasses_pResolveAttachments;
+    packed_VkAttachmentReference *packed_pCreateInfo_pSubpasses_pDepthStencilAttachment;
+    packed_VkSubpassDependency *packed_pCreateInfo_pDependencies;
+    size_t i0 = 0;
+    VkResult *vkCreateRenderPass_ret;
+
+    render_pass_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkRenderPassCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
+    tmp_pCreateInfo->flags = (VkRenderPassCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->attachmentCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo_pAttachments = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentDescription), tmp_pCreateInfo->attachmentCount);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pAttachments, sizeof(packed_VkAttachmentDescription) * tmp_pCreateInfo->attachmentCount);
+
+    for (i0 = 0; i0 < tmp_pCreateInfo->attachmentCount; ++i0) {
+        yagl_unpack_VkAttachmentDescription(&tmp_pCreateInfo_pAttachments[i0], &packed_pCreateInfo_pAttachments[i0]);
+    }
+    tmp_pCreateInfo->pAttachments = (const VkAttachmentDescription *)tmp_pCreateInfo_pAttachments;
+    tmp_pCreateInfo->subpassCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo_pSubpasses = yagl_transport_get_tmp_buff(t, sizeof(VkSubpassDescription), tmp_pCreateInfo->subpassCount);
+
+    for (i0 = 0; i0 < tmp_pCreateInfo->subpassCount; ++i0) {
+        size_t i1= 0;
+
+        tmp_pCreateInfo_pSubpasses[i0].flags = (VkSubpassDescriptionFlags)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pSubpasses[i0].pipelineBindPoint = (VkPipelineBindPoint)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pSubpasses[i0].inputAttachmentCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pSubpasses_pInputAttachments = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentReference), tmp_pCreateInfo_pSubpasses[i0].inputAttachmentCount);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pSubpasses_pInputAttachments, sizeof(packed_VkAttachmentReference) * tmp_pCreateInfo_pSubpasses[i0].inputAttachmentCount);
+
+        for (i1 = 0; i1 < tmp_pCreateInfo_pSubpasses[i0].inputAttachmentCount; ++i1) {
+            yagl_unpack_VkAttachmentReference(&tmp_pCreateInfo_pSubpasses_pInputAttachments[i1], &packed_pCreateInfo_pSubpasses_pInputAttachments[i1]);
+        }
+        tmp_pCreateInfo_pSubpasses[i0].pInputAttachments = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pInputAttachments;
+        tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pSubpasses_pColorAttachments = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentReference), tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pSubpasses_pColorAttachments, sizeof(packed_VkAttachmentReference) * tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount);
+
+        for (i1 = 0; i1 < tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount; ++i1) {
+            yagl_unpack_VkAttachmentReference(&tmp_pCreateInfo_pSubpasses_pColorAttachments[i1], &packed_pCreateInfo_pSubpasses_pColorAttachments[i1]);
+        }
+        tmp_pCreateInfo_pSubpasses[i0].pColorAttachments = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pColorAttachments;
+        tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pSubpasses_pResolveAttachments = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentReference), tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pSubpasses_pResolveAttachments, sizeof(packed_VkAttachmentReference) * tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount);
+
+        for (i1 = 0; i1 < tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount; ++i1) {
+            yagl_unpack_VkAttachmentReference(&tmp_pCreateInfo_pSubpasses_pResolveAttachments[i1], &packed_pCreateInfo_pSubpasses_pResolveAttachments[i1]);
+        }
+        tmp_pCreateInfo_pSubpasses[i0].pResolveAttachments = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pResolveAttachments;
+        tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentReference), 1);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pSubpasses_pDepthStencilAttachment, sizeof(packed_VkAttachmentReference) * 1);
+        yagl_unpack_VkAttachmentReference(tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment, packed_pCreateInfo_pSubpasses_pDepthStencilAttachment);
+        tmp_pCreateInfo_pSubpasses[i0].pDepthStencilAttachment = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment;
+        yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo_pSubpasses[i0].pPreserveAttachments, (int32_t *) &tmp_pCreateInfo_pSubpasses[i0].preserveAttachmentCount);
+    }
+    tmp_pCreateInfo->pSubpasses = (VkSubpassDescription *) tmp_pCreateInfo_pSubpasses;
+    tmp_pCreateInfo->dependencyCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo_pDependencies = yagl_transport_get_tmp_buff(t, sizeof(VkSubpassDependency), tmp_pCreateInfo->dependencyCount);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pDependencies, sizeof(packed_VkSubpassDependency) * tmp_pCreateInfo->dependencyCount);
+
+    for (i0 = 0; i0 < tmp_pCreateInfo->dependencyCount; ++i0) {
+        yagl_unpack_VkSubpassDependency(&tmp_pCreateInfo_pDependencies[i0], &packed_pCreateInfo_pDependencies[i0]);
+    }
+    tmp_pCreateInfo->pDependencies = (const VkSubpassDependency *)tmp_pCreateInfo_pDependencies;
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateRenderPass_ret);
+    *vkCreateRenderPass_ret = yagl_host_vkCreateRenderPass(render_pass_name, pCreateInfo);
+}
+
+/*
+ * vkGetRenderAreaGranularity, id = 78
+ */
+
+static void yagl_func_vkGetRenderAreaGranularity(struct yagl_transport *t)
+{
+    VkRenderPass renderPass;
+    VkExtent2D *pGranularity;
+    VkExtent2D tmp_pGranularity;
+    packed_VkExtent2D *packed_pGranularity;
+    renderPass = YAGL_VK_GET_HANDLE_NODISP(VkRenderPass, yagl_transport_get_out_vk_object(t));
+    pGranularity = &tmp_pGranularity;
+    yagl_transport_get_in_struct(t, (void **) &packed_pGranularity, sizeof(packed_VkExtent2D));
+    yagl_host_vkGetRenderAreaGranularity(renderPass, pGranularity);
+    yagl_pack_VkExtent2D(packed_pGranularity, pGranularity);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 79;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -2073,4 +2214,7 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkResetDescriptorPool,
     &yagl_func_vkAllocateDescriptorSets,
     &yagl_func_vkUpdateDescriptorSets,
+    &yagl_func_vkCreateFramebuffer,
+    &yagl_func_vkCreateRenderPass,
+    &yagl_func_vkGetRenderAreaGranularity,
 };

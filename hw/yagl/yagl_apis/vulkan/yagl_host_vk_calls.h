@@ -68,6 +68,9 @@ VkResult yagl_host_vkCreateDescriptorPool(yagl_vk_object_name pool_name, const V
 VkResult yagl_host_vkResetDescriptorPool(VkDescriptorPool descriptorPool, VkDescriptorPoolResetFlags flags);
 VkResult yagl_host_vkAllocateDescriptorSets(const VkDescriptorSetAllocateInfo *pAllocateInfo, const yagl_vk_object_name *set_names);
 void yagl_host_vkUpdateDescriptorSets(uint32_t descriptorWriteCount, const VkWriteDescriptorSet *pDescriptorWrites, uint32_t descriptorCopyCount, const VkCopyDescriptorSet *pDescriptorCopies);
+VkResult yagl_host_vkCreateFramebuffer(yagl_vk_object_name framebuffer_name, const VkFramebufferCreateInfo *pCreateInfo);
+VkResult yagl_host_vkCreateRenderPass(yagl_vk_object_name render_pass_name, const VkRenderPassCreateInfo *pCreateInfo);
+void yagl_host_vkGetRenderAreaGranularity(VkRenderPass renderPass, VkExtent2D *pGranularity);
 void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
 void yagl_host_vkCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount, const VkViewport *pViewports);
 void yagl_host_vkCmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount, const VkRect2D *pScissors);
