@@ -1786,7 +1786,215 @@ static void yagl_func_vkCreatePipelineLayout(struct yagl_transport *t)
     *vkCreatePipelineLayout_ret = yagl_host_vkCreatePipelineLayout(pipeline_layout_name, pCreateInfo);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 70;
+/*
+ * vkCreateSampler, id = 70
+ */
+
+static void yagl_func_vkCreateSampler(struct yagl_transport *t)
+{
+    yagl_vk_object_name sampler_name;
+    const VkSamplerCreateInfo *pCreateInfo;
+    VkSamplerCreateInfo *tmp_pCreateInfo;
+    packed_VkSamplerCreateInfo *packed_pCreateInfo;
+    VkResult *vkCreateSampler_ret;
+
+    sampler_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkSamplerCreateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo, sizeof(packed_VkSamplerCreateInfo) * 1);
+    yagl_unpack_VkSamplerCreateInfo(tmp_pCreateInfo, packed_pCreateInfo);
+    pCreateInfo = (const VkSamplerCreateInfo *)tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateSampler_ret);
+    *vkCreateSampler_ret = yagl_host_vkCreateSampler(sampler_name, pCreateInfo);
+}
+
+/*
+ * vkCreateDescriptorSetLayout, id = 71
+ */
+
+static void yagl_func_vkCreateDescriptorSetLayout(struct yagl_transport *t)
+{
+    yagl_vk_object_name layout_name;
+    const VkDescriptorSetLayoutCreateInfo *pCreateInfo;
+    VkDescriptorSetLayoutCreateInfo *tmp_pCreateInfo;
+    VkDescriptorSetLayoutBinding *tmp_pCreateInfo_pBindings;
+    VkSampler *tmp_pCreateInfo_pBindings_pImmutableSamplers;
+    size_t i0 = 0;
+    VkResult *vkCreateDescriptorSetLayout_ret;
+
+    layout_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorSetLayoutCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
+    tmp_pCreateInfo->flags = (VkDescriptorSetLayoutCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->bindingCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo_pBindings = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorSetLayoutBinding), tmp_pCreateInfo->bindingCount);
+
+    for (i0 = 0; i0 < tmp_pCreateInfo->bindingCount; ++i0) {
+        size_t i1= 0;
+
+        tmp_pCreateInfo_pBindings[i0].binding = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pBindings[i0].descriptorType = (VkDescriptorType)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pBindings[i0].descriptorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pBindings[i0].stageFlags = (VkShaderStageFlags)yagl_transport_get_out_uint32_t(t);
+        tmp_pCreateInfo_pBindings_pImmutableSamplers = yagl_transport_get_tmp_buff(t, sizeof(VkSampler), tmp_pCreateInfo_pBindings[i0].descriptorCount);
+
+        for (i1 = 0; i1 < tmp_pCreateInfo_pBindings[i0].descriptorCount; ++i1) {
+            tmp_pCreateInfo_pBindings_pImmutableSamplers[i1] = YAGL_VK_GET_HANDLE_NODISP(VkSampler, yagl_transport_get_out_vk_object(t));
+        }
+        tmp_pCreateInfo_pBindings[i0].pImmutableSamplers = (VkSampler *) tmp_pCreateInfo_pBindings_pImmutableSamplers;
+    }
+    tmp_pCreateInfo->pBindings = (VkDescriptorSetLayoutBinding *) tmp_pCreateInfo_pBindings;
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateDescriptorSetLayout_ret);
+    *vkCreateDescriptorSetLayout_ret = yagl_host_vkCreateDescriptorSetLayout(layout_name, pCreateInfo);
+}
+
+/*
+ * vkCreateDescriptorPool, id = 72
+ */
+
+static void yagl_func_vkCreateDescriptorPool(struct yagl_transport *t)
+{
+    yagl_vk_object_name pool_name;
+    const VkDescriptorPoolCreateInfo *pCreateInfo;
+    VkDescriptorPoolCreateInfo *tmp_pCreateInfo;
+    VkDescriptorPoolSize *tmp_pCreateInfo_pPoolSizes;
+    packed_VkDescriptorPoolSize *packed_pCreateInfo_pPoolSizes;
+    size_t i0 = 0;
+    VkResult *vkCreateDescriptorPool_ret;
+
+    pool_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorPoolCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
+    tmp_pCreateInfo->flags = (VkDescriptorPoolCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->maxSets = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->poolSizeCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo_pPoolSizes = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorPoolSize), tmp_pCreateInfo->poolSizeCount);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pPoolSizes, sizeof(packed_VkDescriptorPoolSize) * tmp_pCreateInfo->poolSizeCount);
+
+    for (i0 = 0; i0 < tmp_pCreateInfo->poolSizeCount; ++i0) {
+        yagl_unpack_VkDescriptorPoolSize(&tmp_pCreateInfo_pPoolSizes[i0], &packed_pCreateInfo_pPoolSizes[i0]);
+    }
+    tmp_pCreateInfo->pPoolSizes = (const VkDescriptorPoolSize *)tmp_pCreateInfo_pPoolSizes;
+    pCreateInfo = tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateDescriptorPool_ret);
+    *vkCreateDescriptorPool_ret = yagl_host_vkCreateDescriptorPool(pool_name, pCreateInfo);
+}
+
+/*
+ * vkResetDescriptorPool, id = 73
+ */
+
+static void yagl_func_vkResetDescriptorPool(struct yagl_transport *t)
+{
+    VkDescriptorPool descriptorPool;
+    VkDescriptorPoolResetFlags flags;
+    VkResult *vkResetDescriptorPool_ret;
+
+    descriptorPool = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorPool, yagl_transport_get_out_vk_object(t));
+    flags = (VkDescriptorPoolResetFlags)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_in_arg(t, (void **) &vkResetDescriptorPool_ret);
+    *vkResetDescriptorPool_ret = yagl_host_vkResetDescriptorPool(descriptorPool, flags);
+}
+
+/*
+ * vkAllocateDescriptorSets, id = 74
+ */
+
+static void yagl_func_vkAllocateDescriptorSets(struct yagl_transport *t)
+{
+    const VkDescriptorSetAllocateInfo *pAllocateInfo;
+    const yagl_vk_object_name *set_names;
+    VkDescriptorSetAllocateInfo *tmp_pAllocateInfo;
+    VkDescriptorSetLayout *tmp_pAllocateInfo_pSetLayouts;
+    size_t i0 = 0;
+    VkResult *vkAllocateDescriptorSets_ret;
+
+    tmp_pAllocateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorSetAllocateInfo), 1);
+    tmp_pAllocateInfo->sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+    tmp_pAllocateInfo->pNext = NULL;
+    tmp_pAllocateInfo->descriptorPool = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorPool, yagl_transport_get_out_vk_object(t));
+    tmp_pAllocateInfo_pSetLayouts = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorSetLayout), tmp_pAllocateInfo->descriptorSetCount);
+
+    for (i0 = 0; i0 < tmp_pAllocateInfo->descriptorSetCount; ++i0) {
+        tmp_pAllocateInfo_pSetLayouts[i0] = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorSetLayout, yagl_transport_get_out_vk_object(t));
+    }
+    tmp_pAllocateInfo->pSetLayouts = (VkDescriptorSetLayout *) tmp_pAllocateInfo_pSetLayouts;
+    pAllocateInfo = tmp_pAllocateInfo;
+    yagl_transport_get_out_array(t, sizeof(yagl_vk_object_name), (const void **) &set_names, (int32_t *) &pAllocateInfo->descriptorSetCount);
+    yagl_transport_get_in_arg(t, (void **) &vkAllocateDescriptorSets_ret);
+    *vkAllocateDescriptorSets_ret = yagl_host_vkAllocateDescriptorSets(pAllocateInfo, set_names);
+}
+
+/*
+ * vkUpdateDescriptorSets, id = 75
+ */
+
+static void yagl_func_vkUpdateDescriptorSets(struct yagl_transport *t)
+{
+    uint32_t descriptorWriteCount;
+    const VkWriteDescriptorSet *pDescriptorWrites;
+    uint32_t descriptorCopyCount;
+    const VkCopyDescriptorSet *pDescriptorCopies;
+    VkWriteDescriptorSet *tmp_pDescriptorWrites;
+    VkDescriptorImageInfo *tmp_pDescriptorWrites_pImageInfo;
+    VkDescriptorBufferInfo *tmp_pDescriptorWrites_pBufferInfo;
+    VkBufferView *tmp_pDescriptorWrites_pTexelBufferView;
+    VkCopyDescriptorSet *tmp_pDescriptorCopies;
+    packed_VkDescriptorImageInfo *packed_pDescriptorWrites_pImageInfo;
+    packed_VkDescriptorBufferInfo *packed_pDescriptorWrites_pBufferInfo;
+    packed_VkCopyDescriptorSet *packed_pDescriptorCopies;
+    size_t i0 = 0;
+    descriptorWriteCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pDescriptorWrites = yagl_transport_get_tmp_buff(t, sizeof(VkWriteDescriptorSet), descriptorWriteCount);
+
+    for (i0 = 0; i0 < descriptorWriteCount; ++i0) {
+        size_t i1= 0;
+
+        tmp_pDescriptorWrites[i0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        tmp_pDescriptorWrites[i0].pNext = NULL;
+        tmp_pDescriptorWrites[i0].dstSet = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorSet, yagl_transport_get_out_vk_object(t));
+        tmp_pDescriptorWrites[i0].dstBinding = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pDescriptorWrites[i0].dstArrayElement = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pDescriptorWrites[i0].descriptorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pDescriptorWrites[i0].descriptorType = (VkDescriptorType)yagl_transport_get_out_uint32_t(t);
+        tmp_pDescriptorWrites[i0].descriptorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pDescriptorWrites_pImageInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorImageInfo), tmp_pDescriptorWrites[i0].descriptorCount);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pDescriptorWrites_pImageInfo, sizeof(packed_VkDescriptorImageInfo) * tmp_pDescriptorWrites[i0].descriptorCount);
+
+        for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
+            yagl_unpack_VkDescriptorImageInfo(&tmp_pDescriptorWrites_pImageInfo[i1], &packed_pDescriptorWrites_pImageInfo[i1]);
+        }
+        tmp_pDescriptorWrites[i0].pImageInfo = (const VkDescriptorImageInfo *)tmp_pDescriptorWrites_pImageInfo;
+        tmp_pDescriptorWrites[i0].descriptorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pDescriptorWrites_pBufferInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorBufferInfo), tmp_pDescriptorWrites[i0].descriptorCount);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pDescriptorWrites_pBufferInfo, sizeof(packed_VkDescriptorBufferInfo) * tmp_pDescriptorWrites[i0].descriptorCount);
+
+        for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
+            yagl_unpack_VkDescriptorBufferInfo(&tmp_pDescriptorWrites_pBufferInfo[i1], &packed_pDescriptorWrites_pBufferInfo[i1]);
+        }
+        tmp_pDescriptorWrites[i0].pBufferInfo = (const VkDescriptorBufferInfo *)tmp_pDescriptorWrites_pBufferInfo;
+        tmp_pDescriptorWrites_pTexelBufferView = yagl_transport_get_tmp_buff(t, sizeof(VkBufferView), tmp_pDescriptorWrites[i0].descriptorCount);
+
+        for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
+            tmp_pDescriptorWrites_pTexelBufferView[i1] = YAGL_VK_GET_HANDLE_NODISP(VkBufferView, yagl_transport_get_out_vk_object(t));
+        }
+        tmp_pDescriptorWrites[i0].pTexelBufferView = (VkBufferView *) tmp_pDescriptorWrites_pTexelBufferView;
+    }
+    pDescriptorWrites = (VkWriteDescriptorSet *) tmp_pDescriptorWrites;
+    descriptorCopyCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pDescriptorCopies = yagl_transport_get_tmp_buff(t, sizeof(VkCopyDescriptorSet), descriptorCopyCount);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pDescriptorCopies, sizeof(packed_VkCopyDescriptorSet) * descriptorCopyCount);
+
+    for (i0 = 0; i0 < descriptorCopyCount; ++i0) {
+        yagl_unpack_VkCopyDescriptorSet(&tmp_pDescriptorCopies[i0], &packed_pDescriptorCopies[i0]);
+    }
+    pDescriptorCopies = (const VkCopyDescriptorSet *)tmp_pDescriptorCopies;
+    yagl_host_vkUpdateDescriptorSets(descriptorWriteCount, pDescriptorWrites, descriptorCopyCount, pDescriptorCopies);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 76;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -1859,4 +2067,10 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkCreateGraphicsPipelines,
     &yagl_func_vkCreateComputePipelines,
     &yagl_func_vkCreatePipelineLayout,
+    &yagl_func_vkCreateSampler,
+    &yagl_func_vkCreateDescriptorSetLayout,
+    &yagl_func_vkCreateDescriptorPool,
+    &yagl_func_vkResetDescriptorPool,
+    &yagl_func_vkAllocateDescriptorSets,
+    &yagl_func_vkUpdateDescriptorSets,
 };

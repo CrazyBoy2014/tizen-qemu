@@ -57,6 +57,26 @@ struct yagl_vk_object
     VkDevice device;
 };
 
+struct yagl_vk_descriptor_set
+{
+    struct yagl_vk_object base;
+
+    VkDescriptorPool pool;
+};
+
+static void yagl_vk_object_init(struct yagl_vk_object *obj,
+                                yagl_vk_object_name name,
+                                yagl_vk_handle handle,
+                                VkDevice device,
+                                void (*destroy_func)(struct yagl_object */*obj*/))
+{
+    obj->base.global_name = 0; /* unused */
+    obj->base.destroy = destroy_func;
+    obj->driver = vk_api_ts->driver;
+    obj->handle = handle;
+    obj->device = device;
+}
+
 static void yagl_vk_object_add(yagl_vk_object_name name,
                                yagl_vk_handle handle,
                                VkDevice device,
@@ -66,15 +86,29 @@ static void yagl_vk_object_add(yagl_vk_object_name name,
 
     obj = g_malloc(sizeof(*obj));
 
-    obj->base.global_name = 0; /* unused */
-    obj->base.destroy = destroy_func;
-    obj->driver = vk_api_ts->driver;
-    obj->handle = handle;
-    obj->device = device;
+    yagl_vk_object_init(obj, name, handle, device, destroy_func);
 
     yagl_object_map_add(cur_ts->ps->object_map,
                         (yagl_object_name)name,
                         &obj->base);
+}
+
+static void yagl_vk_descriptor_set_add(yagl_vk_object_name name,
+                                       yagl_vk_handle handle,
+                                       VkDevice device,
+                                       VkDescriptorPool pool,
+                                       void (*destroy_func)(struct yagl_object */*obj*/))
+{
+    struct yagl_vk_descriptor_set *set;
+
+    set = g_malloc(sizeof(*set));
+
+    yagl_vk_object_init(&set->base, name, handle, device, destroy_func);
+    set->pool = pool;
+
+    yagl_object_map_add(cur_ts->ps->object_map,
+                        (yagl_object_name)name,
+                        &set->base.base);
 }
 
 static __inline struct yagl_vk_object *yagl_vk_object_get(yagl_vk_object_name name)
@@ -284,6 +318,72 @@ static void yagl_vk_pipeline_layout_destroy(struct yagl_object *obj)
                                   NULL);
 
     g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_sampler_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_sampler_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroySampler(vk_obj->device,
+                           YAGL_TO_VK_HANDLE_NODISP(VkSampler, vk_obj->handle),
+                           NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_descriptor_set_layout_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_descriptor_set_layout_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyDescriptorSetLayout(vk_obj->device,
+                                       YAGL_TO_VK_HANDLE_NODISP(VkDescriptorSetLayout,
+                                                                vk_obj->handle),
+                                       NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_descriptor_pool_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_descriptor_pool_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyDescriptorPool(vk_obj->device,
+                                  YAGL_TO_VK_HANDLE_NODISP(VkDescriptorPool,
+                                                           vk_obj->handle),
+                                  NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_descriptor_set_free(struct yagl_object *obj)
+{
+    struct yagl_vk_descriptor_set *set = (struct yagl_vk_descriptor_set *)obj;
+    struct yagl_vk_driver *driver = set->base.driver;
+    VkDescriptorSet vk_set = YAGL_TO_VK_HANDLE_NODISP(VkDescriptorSet,
+                                                      set->base.handle);
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_descriptor_set_free, "%llx", set->base.handle);
+
+    driver->FreeDescriptorSets(set->base.device, set->pool, 1, &vk_set);
+
+    g_free(set);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -940,6 +1040,151 @@ VkResult yagl_host_vkCreatePipelineLayout(yagl_vk_object_name pipeline_layout_na
     YAGL_LOG_FUNC_EXIT(NULL);
 
     return result;
+}
+
+VkResult yagl_host_vkCreateSampler(yagl_vk_object_name sampler_name,
+                                   const VkSamplerCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkSampler sampler;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateSampler, NULL);
+
+    result = vk_api_ts->driver->CreateSampler(vk_api_ts->driver->device,
+                                              pCreateInfo,
+                                              NULL,
+                                              &sampler);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(sampler_name,
+                           VK_TO_YAGL_HANDLE_NODISP(sampler),
+                           vk_api_ts->driver->device,
+                           yagl_vk_sampler_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateDescriptorSetLayout(yagl_vk_object_name layout_name,
+                                               const VkDescriptorSetLayoutCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkDescriptorSetLayout layout;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateDescriptorSetLayout, NULL);
+
+    result = vk_api_ts->driver->CreateDescriptorSetLayout(vk_api_ts->driver->device,
+                                                          pCreateInfo,
+                                                          NULL,
+                                                          &layout);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(layout_name,
+                           VK_TO_YAGL_HANDLE_NODISP(layout),
+                           vk_api_ts->driver->device,
+                           yagl_vk_descriptor_set_layout_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateDescriptorPool(yagl_vk_object_name pool_name,
+                                          const VkDescriptorPoolCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkDescriptorPool pool;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateDescriptorPool, NULL);
+
+    result = vk_api_ts->driver->CreateDescriptorPool(vk_api_ts->driver->device,
+                                                     pCreateInfo,
+                                                     NULL,
+                                                     &pool);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(pool_name,
+                           VK_TO_YAGL_HANDLE_NODISP(pool),
+                           vk_api_ts->driver->device,
+                           yagl_vk_descriptor_pool_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkResetDescriptorPool(VkDescriptorPool descriptorPool,
+                                         VkDescriptorPoolResetFlags flags)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkResetDescriptorPool, NULL);
+
+    result = vk_api_ts->driver->ResetDescriptorPool(vk_api_ts->driver->device,
+                                                    descriptorPool,
+                                                    flags);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkAllocateDescriptorSets(const VkDescriptorSetAllocateInfo *pAllocateInfo,
+                                            const yagl_vk_object_name *set_names)
+{
+    VkResult result;
+    VkDescriptorSet *sets;
+    uint32_t i;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkAllocateDescriptorSets, NULL);
+
+    sets = g_malloc(pAllocateInfo->descriptorSetCount * sizeof(*sets));
+
+    if (sets == NULL) {
+        result = VK_ERROR_OUT_OF_HOST_MEMORY;
+        goto exit;
+    }
+
+    result = vk_api_ts->driver->AllocateDescriptorSets(vk_api_ts->driver->device,
+                                                       pAllocateInfo,
+                                                       sets);
+
+    if (result == VK_SUCCESS) {
+        for (i = 0; i < pAllocateInfo->descriptorSetCount; i++) {
+            yagl_vk_descriptor_set_add(set_names[i],
+                                       VK_TO_YAGL_HANDLE_NODISP(sets[i]),
+                                       vk_api_ts->driver->device,
+                                       pAllocateInfo->descriptorPool,
+                                       yagl_vk_descriptor_set_free);
+        }
+    }
+
+    g_free(sets);
+
+exit:
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+void yagl_host_vkUpdateDescriptorSets(uint32_t descriptorWriteCount,
+                                      const VkWriteDescriptorSet *pDescriptorWrites,
+                                      uint32_t descriptorCopyCount,
+                                      const VkCopyDescriptorSet *pDescriptorCopies)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkUpdateDescriptorSets, NULL);
+
+    vk_api_ts->driver->UpdateDescriptorSets(vk_api_ts->driver->device,
+                                            descriptorWriteCount,
+                                            pDescriptorWrites,
+                                            descriptorCopyCount,
+                                            pDescriptorCopies);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
 }
 
 void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline)

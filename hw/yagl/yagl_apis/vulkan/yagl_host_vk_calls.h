@@ -62,6 +62,12 @@ VkResult yagl_host_vkMergePipelineCaches(VkPipelineCache dstCache, uint32_t srcC
 VkResult yagl_host_vkCreateGraphicsPipelines(VkPipelineCache  pipelineCache, uint32_t createInfoCount, const yagl_vk_object_name *pipeline_names, const VkGraphicsPipelineCreateInfo *pCreateInfos);
 VkResult yagl_host_vkCreateComputePipelines(VkPipelineCache  pipelineCache, uint32_t createInfoCount, const yagl_vk_object_name *pipeline_names, const VkComputePipelineCreateInfo *pCreateInfos);
 VkResult yagl_host_vkCreatePipelineLayout(yagl_vk_object_name pipeline_layout_name, const VkPipelineLayoutCreateInfo *pCreateInfo);
+VkResult yagl_host_vkCreateSampler(yagl_vk_object_name sampler_name, const VkSamplerCreateInfo *pCreateInfo);
+VkResult yagl_host_vkCreateDescriptorSetLayout(yagl_vk_object_name layout_name, const VkDescriptorSetLayoutCreateInfo *pCreateInfo);
+VkResult yagl_host_vkCreateDescriptorPool(yagl_vk_object_name pool_name, const VkDescriptorPoolCreateInfo *pCreateInfo);
+VkResult yagl_host_vkResetDescriptorPool(VkDescriptorPool descriptorPool, VkDescriptorPoolResetFlags flags);
+VkResult yagl_host_vkAllocateDescriptorSets(const VkDescriptorSetAllocateInfo *pAllocateInfo, const yagl_vk_object_name *set_names);
+void yagl_host_vkUpdateDescriptorSets(uint32_t descriptorWriteCount, const VkWriteDescriptorSet *pDescriptorWrites, uint32_t descriptorCopyCount, const VkCopyDescriptorSet *pDescriptorCopies);
 void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
 void yagl_host_vkCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount, const VkViewport *pViewports);
 void yagl_host_vkCmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount, const VkRect2D *pScissors);
