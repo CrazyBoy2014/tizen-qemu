@@ -154,6 +154,22 @@ static void yagl_vk_memory_free(struct yagl_object *obj)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
+static void yagl_vk_fence_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_fence_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyFence(vk_obj->device,
+                         YAGL_TO_VK_HANDLE_NODISP(VkFence, vk_obj->handle),
+                         NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
 static void yagl_vk_semaphore_destroy(struct yagl_object *obj)
 {
     struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
@@ -603,6 +619,91 @@ void yagl_host_vkGetPhysicalDeviceMemoryProperties(VkPhysicalDeviceMemoryPropert
     *pMemoryProperties = vk_api_ts->driver->pdev_mem_props;
 
     YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+VkResult yagl_host_vkQueueSubmit(uint32_t submitCount, const VkSubmitInfo *pSubmits, VkFence fence)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkQueueSubmit, NULL);
+
+    result = vk_api_ts->driver->QueueSubmit(vk_api_ts->driver->queue,
+                                            submitCount,
+                                            pSubmits,
+                                            fence);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkQueueWaitIdle(void)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkQueueWaitIdle, NULL);
+
+    result = vk_api_ts->driver->QueueWaitIdle(vk_api_ts->driver->queue);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkCreateFence(yagl_vk_object_name fence_name, const VkFenceCreateInfo *pCreateInfo)
+{
+    VkFence fence;
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateFence, NULL);
+
+    result = vk_api_ts->driver->CreateFence(vk_api_ts->driver->device,
+                                            pCreateInfo,
+                                            NULL,
+                                            &fence);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(fence_name,
+                           VK_TO_YAGL_HANDLE_NODISP(fence),
+                           vk_api_ts->driver->device,
+                           yagl_vk_fence_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkResetFences(uint32_t fenceCount, const VkFence *pFences)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkResetFences, NULL);
+
+    result = vk_api_ts->driver->ResetFences(vk_api_ts->driver->device,
+                                            fenceCount,
+                                            pFences);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkWaitForFences(uint32_t fenceCount, const VkFence *pFences, VkBool32 waitAll, uint64_t timeout)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkWaitForFences, NULL);
+
+    result = vk_api_ts->driver->WaitForFences(vk_api_ts->driver->device,
+                                              fenceCount,
+                                              pFences,
+                                              waitAll,
+                                              timeout);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
 }
 
 VkResult yagl_host_vkAllocateMemory(yagl_vk_object_name name, const VkMemoryAllocateInfo *pAllocateInfo)

@@ -2245,7 +2245,142 @@ static void yagl_func_vkGetBufferMemoryRequirements(struct yagl_transport *t)
     yagl_pack_VkMemoryRequirements(packed_pMemoryRequirements, pMemoryRequirements);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 85;
+/*
+ * vkQueueSubmit, id = 85
+ */
+
+static void yagl_func_vkQueueSubmit(struct yagl_transport *t)
+{
+    uint32_t submitCount;
+    const VkSubmitInfo *pSubmits;
+    VkFence fence;
+    VkSubmitInfo *tmp_pSubmits;
+    VkSemaphore *tmp_pSubmits_pWaitSemaphores;
+    VkCommandBuffer *tmp_pSubmits_pCommandBuffers;
+    VkSemaphore *tmp_pSubmits_pSignalSemaphores;
+    size_t i0 = 0;
+    VkResult *vkQueueSubmit_ret;
+
+    submitCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pSubmits = yagl_transport_get_tmp_buff(t, sizeof(VkSubmitInfo), submitCount);
+
+    for (i0 = 0; i0 < submitCount; ++i0) {
+        size_t i1= 0;
+
+        tmp_pSubmits[i0].sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+        tmp_pSubmits[i0].pNext = NULL;
+        tmp_pSubmits_pWaitSemaphores = yagl_transport_get_tmp_buff(t, sizeof(VkSemaphore), tmp_pSubmits[i0].waitSemaphoreCount);
+
+        for (i1 = 0; i1 < tmp_pSubmits[i0].waitSemaphoreCount; ++i1) {
+            tmp_pSubmits_pWaitSemaphores[i1] = YAGL_VK_GET_HANDLE_NODISP(VkSemaphore, yagl_transport_get_out_vk_object(t));
+        }
+        tmp_pSubmits[i0].pWaitSemaphores = (VkSemaphore *) tmp_pSubmits_pWaitSemaphores;
+        yagl_transport_get_out_array(t, sizeof(VkPipelineStageFlags), (const void **) &tmp_pSubmits[i0].pWaitDstStageMask, (int32_t *) &tmp_pSubmits[i0].waitSemaphoreCount);
+        tmp_pSubmits[i0].commandBufferCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pSubmits_pCommandBuffers = yagl_transport_get_tmp_buff(t, sizeof(VkCommandBuffer), tmp_pSubmits[i0].commandBufferCount);
+
+        for (i1 = 0; i1 < tmp_pSubmits[i0].commandBufferCount; ++i1) {
+            tmp_pSubmits_pCommandBuffers[i1] = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
+        }
+        tmp_pSubmits[i0].pCommandBuffers = (VkCommandBuffer *) tmp_pSubmits_pCommandBuffers;
+        tmp_pSubmits[i0].signalSemaphoreCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pSubmits_pSignalSemaphores = yagl_transport_get_tmp_buff(t, sizeof(VkSemaphore), tmp_pSubmits[i0].signalSemaphoreCount);
+
+        for (i1 = 0; i1 < tmp_pSubmits[i0].signalSemaphoreCount; ++i1) {
+            tmp_pSubmits_pSignalSemaphores[i1] = YAGL_VK_GET_HANDLE_NODISP(VkSemaphore, yagl_transport_get_out_vk_object(t));
+        }
+        tmp_pSubmits[i0].pSignalSemaphores = (VkSemaphore *) tmp_pSubmits_pSignalSemaphores;
+    }
+    pSubmits = (VkSubmitInfo *) tmp_pSubmits;
+    fence = YAGL_VK_GET_HANDLE_NODISP(VkFence, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_arg(t, (void **) &vkQueueSubmit_ret);
+    *vkQueueSubmit_ret = yagl_host_vkQueueSubmit(submitCount, pSubmits, fence);
+}
+
+/*
+ * vkQueueWaitIdle, id = 86
+ */
+
+static void yagl_func_vkQueueWaitIdle(struct yagl_transport *t)
+{
+    VkResult *vkQueueWaitIdle_ret;
+
+    yagl_transport_get_in_arg(t, (void **) &vkQueueWaitIdle_ret);
+    *vkQueueWaitIdle_ret = yagl_host_vkQueueWaitIdle();
+}
+
+/*
+ * vkCreateFence, id = 87
+ */
+
+static void yagl_func_vkCreateFence(struct yagl_transport *t)
+{
+    yagl_vk_object_name fence_name;
+    const VkFenceCreateInfo *pCreateInfo;
+    VkFenceCreateInfo *tmp_pCreateInfo;
+    packed_VkFenceCreateInfo *packed_pCreateInfo;
+    VkResult *vkCreateFence_ret;
+
+    fence_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkFenceCreateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo, sizeof(packed_VkFenceCreateInfo) * 1);
+    yagl_unpack_VkFenceCreateInfo(tmp_pCreateInfo, packed_pCreateInfo);
+    pCreateInfo = (const VkFenceCreateInfo *)tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateFence_ret);
+    *vkCreateFence_ret = yagl_host_vkCreateFence(fence_name, pCreateInfo);
+}
+
+/*
+ * vkResetFences, id = 88
+ */
+
+static void yagl_func_vkResetFences(struct yagl_transport *t)
+{
+    uint32_t fenceCount;
+    const VkFence *pFences;
+    VkFence *tmp_pFences;
+    size_t i0 = 0;
+    VkResult *vkResetFences_ret;
+
+    fenceCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pFences = yagl_transport_get_tmp_buff(t, sizeof(VkFence), fenceCount);
+
+    for (i0 = 0; i0 < fenceCount; ++i0) {
+        tmp_pFences[i0] = YAGL_VK_GET_HANDLE_NODISP(VkFence, yagl_transport_get_out_vk_object(t));
+    }
+    pFences = (VkFence *) tmp_pFences;
+    yagl_transport_get_in_arg(t, (void **) &vkResetFences_ret);
+    *vkResetFences_ret = yagl_host_vkResetFences(fenceCount, pFences);
+}
+
+/*
+ * vkWaitForFences, id = 89
+ */
+
+static void yagl_func_vkWaitForFences(struct yagl_transport *t)
+{
+    uint32_t fenceCount;
+    const VkFence *pFences;
+    VkBool32 waitAll;
+    uint64_t timeout;
+    VkFence *tmp_pFences;
+    size_t i0 = 0;
+    VkResult *vkWaitForFences_ret;
+
+    fenceCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pFences = yagl_transport_get_tmp_buff(t, sizeof(VkFence), fenceCount);
+
+    for (i0 = 0; i0 < fenceCount; ++i0) {
+        tmp_pFences[i0] = YAGL_VK_GET_HANDLE_NODISP(VkFence, yagl_transport_get_out_vk_object(t));
+    }
+    pFences = (VkFence *) tmp_pFences;
+    waitAll = (VkBool32)yagl_transport_get_out_uint32_t(t);
+    timeout = (uint64_t)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_in_arg(t, (void **) &vkWaitForFences_ret);
+    *vkWaitForFences_ret = yagl_host_vkWaitForFences(fenceCount, pFences, waitAll, timeout);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 90;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -2333,4 +2468,9 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkInvalidateMappedMemoryRanges,
     &yagl_func_vkGetImageMemoryRequirements,
     &yagl_func_vkGetBufferMemoryRequirements,
+    &yagl_func_vkQueueSubmit,
+    &yagl_func_vkQueueWaitIdle,
+    &yagl_func_vkCreateFence,
+    &yagl_func_vkResetFences,
+    &yagl_func_vkWaitForFences,
 };
