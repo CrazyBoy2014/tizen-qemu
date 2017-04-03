@@ -64,6 +64,13 @@ struct yagl_vk_descriptor_set
     VkDescriptorPool pool;
 };
 
+struct yagl_vk_command_buffer
+{
+    struct yagl_vk_object base;
+
+    VkCommandPool pool;
+};
+
 static void yagl_vk_object_init(struct yagl_vk_object *obj,
                                 yagl_vk_object_name name,
                                 yagl_vk_handle handle,
@@ -109,6 +116,24 @@ static void yagl_vk_descriptor_set_add(yagl_vk_object_name name,
     yagl_object_map_add(cur_ts->ps->object_map,
                         (yagl_object_name)name,
                         &set->base.base);
+}
+
+static void yagl_vk_command_buffer_add(yagl_vk_object_name name,
+                                       yagl_vk_handle handle,
+                                       VkDevice device,
+                                       VkCommandPool pool,
+                                       void (*destroy_func)(struct yagl_object */*obj*/))
+{
+    struct yagl_vk_command_buffer *cmd;
+
+    cmd = g_malloc(sizeof(*cmd));
+
+    yagl_vk_object_init(&cmd->base, name, handle, device, destroy_func);
+    cmd->pool = pool;
+
+    yagl_object_map_add(cur_ts->ps->object_map,
+                        (yagl_object_name)name,
+                        &cmd->base.base);
 }
 
 static __inline struct yagl_vk_object *yagl_vk_object_get(yagl_vk_object_name name)
@@ -450,6 +475,39 @@ static void yagl_vk_render_pass_destroy(struct yagl_object *obj)
                               NULL);
 
     g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_command_pool_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_object *vk_obj = (struct yagl_vk_object *)obj;
+    struct yagl_vk_driver *driver = vk_obj->driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_command_pool_destroy, "%llx", vk_obj->handle);
+
+    driver->DestroyCommandPool(vk_obj->device,
+                               YAGL_TO_VK_HANDLE_NODISP(VkCommandPool,
+                                                        vk_obj->handle),
+                               NULL);
+
+    g_free(vk_obj);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_command_buffer_free(struct yagl_object *obj)
+{
+    struct yagl_vk_command_buffer *cmd = (struct yagl_vk_command_buffer *)obj;
+    struct yagl_vk_driver *driver = cmd->base.driver;
+    VkCommandBuffer vk_cmd = YAGL_TO_VK_HANDLE(VkCommandBuffer,
+                                               cmd->base.handle);
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_command_buffer_free, "%llx", cmd->base.handle);
+
+    driver->FreeCommandBuffers(cmd->base.device, cmd->pool, 1, &vk_cmd);
+
+    g_free(cmd);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -1551,6 +1609,125 @@ void yagl_host_vkGetRenderAreaGranularity(VkRenderPass renderPass, VkExtent2D *p
                                                 pGranularity);
 
     YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+VkResult yagl_host_vkCreateCommandPool(yagl_vk_object_name pool_name,
+                                       const VkCommandPoolCreateInfo *pCreateInfo)
+{
+    VkResult result;
+    VkCommandPool command_pool;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateCommandPool, NULL);
+
+    result = vk_api_ts->driver->CreateCommandPool(vk_api_ts->driver->device,
+                                                  pCreateInfo,
+                                                  NULL,
+                                                  &command_pool);
+
+    if (result == VK_SUCCESS) {
+        yagl_vk_object_add(pool_name,
+                           VK_TO_YAGL_HANDLE_NODISP(command_pool),
+                           vk_api_ts->driver->device,
+                           yagl_vk_command_pool_destroy);
+    }
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkResetCommandPool(VkCommandPool commandPool,
+                                      VkCommandPoolResetFlags flags)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkResetCommandPool, NULL);
+
+    result = vk_api_ts->driver->ResetCommandPool(vk_api_ts->driver->device,
+                                                 commandPool, flags);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkAllocateCommandBuffers(const VkCommandBufferAllocateInfo *info,
+                                            const yagl_vk_object_name *cmd_names)
+{
+    VkResult result;
+    VkCommandBuffer *cmds;
+    uint32_t i;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkAllocateCommandBuffers, NULL);
+
+    cmds = g_malloc(info->commandBufferCount * sizeof(*cmds));
+
+    if (cmds == NULL) {
+        result = VK_ERROR_OUT_OF_HOST_MEMORY;
+        goto exit;
+    }
+
+    result = vk_api_ts->driver->AllocateCommandBuffers(vk_api_ts->driver->device,
+                                                       info,
+                                                       cmds);
+
+    if (result == VK_SUCCESS) {
+        for (i = 0; i < info->commandBufferCount; i++) {
+            yagl_vk_command_buffer_add(cmd_names[i],
+                                       VK_TO_YAGL_HANDLE(cmds[i]),
+                                       vk_api_ts->driver->device,
+                                       info->commandPool,
+                                       yagl_vk_command_buffer_free);
+        }
+    }
+
+    g_free(cmds);
+
+exit:
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkBeginCommandBuffer(VkCommandBuffer commandBuffer,
+                                        const VkCommandBufferBeginInfo *info)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkBeginCommandBuffer, NULL);
+
+    result = vk_api_ts->driver->BeginCommandBuffer(commandBuffer, info);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkEndCommandBuffer(VkCommandBuffer commandBuffer)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkEndCommandBuffer, NULL);
+
+    result = vk_api_ts->driver->EndCommandBuffer(commandBuffer);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkResetCommandBuffer(VkCommandBuffer commandBuffer,
+                                        VkCommandBufferResetFlags flags)
+{
+    VkResult result;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkResetCommandBuffer, NULL);
+
+    result = vk_api_ts->driver->ResetCommandBuffer(commandBuffer, flags);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
 }
 
 void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline)

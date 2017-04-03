@@ -82,6 +82,12 @@ void yagl_host_vkUpdateDescriptorSets(uint32_t descriptorWriteCount, const VkWri
 VkResult yagl_host_vkCreateFramebuffer(yagl_vk_object_name framebuffer_name, const VkFramebufferCreateInfo *pCreateInfo);
 VkResult yagl_host_vkCreateRenderPass(yagl_vk_object_name render_pass_name, const VkRenderPassCreateInfo *pCreateInfo);
 void yagl_host_vkGetRenderAreaGranularity(VkRenderPass renderPass, VkExtent2D *pGranularity);
+VkResult yagl_host_vkCreateCommandPool(yagl_vk_object_name pool_name, const VkCommandPoolCreateInfo *pCreateInfo);
+VkResult yagl_host_vkResetCommandPool(VkCommandPool commandPool, VkCommandPoolResetFlags flags);
+VkResult yagl_host_vkAllocateCommandBuffers(const VkCommandBufferAllocateInfo *pAllocateInfo, const yagl_vk_object_name *cmd_names);
+VkResult yagl_host_vkBeginCommandBuffer(VkCommandBuffer commandBuffer, const VkCommandBufferBeginInfo *pBeginInfo);
+VkResult yagl_host_vkEndCommandBuffer(VkCommandBuffer commandBuffer);
+VkResult yagl_host_vkResetCommandBuffer(VkCommandBuffer commandBuffer, VkCommandBufferResetFlags flags);
 void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
 void yagl_host_vkCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount, const VkViewport *pViewports);
 void yagl_host_vkCmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount, const VkRect2D *pScissors);

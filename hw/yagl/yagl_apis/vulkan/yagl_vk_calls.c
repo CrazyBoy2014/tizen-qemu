@@ -2380,7 +2380,122 @@ static void yagl_func_vkWaitForFences(struct yagl_transport *t)
     *vkWaitForFences_ret = yagl_host_vkWaitForFences(fenceCount, pFences, waitAll, timeout);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 90;
+/*
+ * vkCreateCommandPool, id = 90
+ */
+
+static void yagl_func_vkCreateCommandPool(struct yagl_transport *t)
+{
+    yagl_vk_object_name pool_name;
+    const VkCommandPoolCreateInfo *pCreateInfo;
+    VkCommandPoolCreateInfo *tmp_pCreateInfo;
+    packed_VkCommandPoolCreateInfo *packed_pCreateInfo;
+    VkResult *vkCreateCommandPool_ret;
+
+    pool_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkCommandPoolCreateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo, sizeof(packed_VkCommandPoolCreateInfo) * 1);
+    yagl_unpack_VkCommandPoolCreateInfo(tmp_pCreateInfo, packed_pCreateInfo);
+    pCreateInfo = (const VkCommandPoolCreateInfo *)tmp_pCreateInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkCreateCommandPool_ret);
+    *vkCreateCommandPool_ret = yagl_host_vkCreateCommandPool(pool_name, pCreateInfo);
+}
+
+/*
+ * vkResetCommandPool, id = 91
+ */
+
+static void yagl_func_vkResetCommandPool(struct yagl_transport *t)
+{
+    VkCommandPool commandPool;
+    VkCommandPoolResetFlags flags;
+    VkResult *vkResetCommandPool_ret;
+
+    commandPool = YAGL_VK_GET_HANDLE_NODISP(VkCommandPool, yagl_transport_get_out_vk_object(t));
+    flags = (VkCommandPoolResetFlags)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_in_arg(t, (void **) &vkResetCommandPool_ret);
+    *vkResetCommandPool_ret = yagl_host_vkResetCommandPool(commandPool, flags);
+}
+
+/*
+ * vkAllocateCommandBuffers, id = 92
+ */
+
+static void yagl_func_vkAllocateCommandBuffers(struct yagl_transport *t)
+{
+    const VkCommandBufferAllocateInfo *pAllocateInfo;
+    const yagl_vk_object_name *cmd_names;
+    VkCommandBufferAllocateInfo *tmp_pAllocateInfo;
+    packed_VkCommandBufferAllocateInfo *packed_pAllocateInfo;
+    VkResult *vkAllocateCommandBuffers_ret;
+
+    tmp_pAllocateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkCommandBufferAllocateInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pAllocateInfo, sizeof(packed_VkCommandBufferAllocateInfo) * 1);
+    yagl_unpack_VkCommandBufferAllocateInfo(tmp_pAllocateInfo, packed_pAllocateInfo);
+    pAllocateInfo = (const VkCommandBufferAllocateInfo *)tmp_pAllocateInfo;
+    yagl_transport_get_out_array(t, sizeof(yagl_vk_object_name), (const void **) &cmd_names, (int32_t *) &pAllocateInfo->commandBufferCount);
+    yagl_transport_get_in_arg(t, (void **) &vkAllocateCommandBuffers_ret);
+    *vkAllocateCommandBuffers_ret = yagl_host_vkAllocateCommandBuffers(pAllocateInfo, cmd_names);
+}
+
+/*
+ * vkBeginCommandBuffer, id = 93
+ */
+
+static void yagl_func_vkBeginCommandBuffer(struct yagl_transport *t)
+{
+    VkCommandBuffer commandBuffer;
+    const VkCommandBufferBeginInfo *pBeginInfo;
+    VkCommandBufferBeginInfo *tmp_pBeginInfo;
+    VkCommandBufferInheritanceInfo *tmp_pBeginInfo_pInheritanceInfo;
+    packed_VkCommandBufferInheritanceInfo *packed_pBeginInfo_pInheritanceInfo;
+    VkResult *vkBeginCommandBuffer_ret;
+
+    commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
+    tmp_pBeginInfo = yagl_transport_get_tmp_buff(t, sizeof(VkCommandBufferBeginInfo), 1);
+    tmp_pBeginInfo->sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    tmp_pBeginInfo->pNext = NULL;
+    tmp_pBeginInfo->flags = (VkCommandBufferUsageFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pBeginInfo_pInheritanceInfo = yagl_transport_get_tmp_buff(t, sizeof(VkCommandBufferInheritanceInfo), 1);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pBeginInfo_pInheritanceInfo, sizeof(packed_VkCommandBufferInheritanceInfo) * 1);
+    yagl_unpack_VkCommandBufferInheritanceInfo(tmp_pBeginInfo_pInheritanceInfo, packed_pBeginInfo_pInheritanceInfo);
+    tmp_pBeginInfo->pInheritanceInfo = (const VkCommandBufferInheritanceInfo *)tmp_pBeginInfo_pInheritanceInfo;
+    pBeginInfo = tmp_pBeginInfo;
+    yagl_transport_get_in_arg(t, (void **) &vkBeginCommandBuffer_ret);
+    *vkBeginCommandBuffer_ret = yagl_host_vkBeginCommandBuffer(commandBuffer, pBeginInfo);
+}
+
+/*
+ * vkEndCommandBuffer, id = 94
+ */
+
+static void yagl_func_vkEndCommandBuffer(struct yagl_transport *t)
+{
+    VkCommandBuffer commandBuffer;
+    VkResult *vkEndCommandBuffer_ret;
+
+    commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_arg(t, (void **) &vkEndCommandBuffer_ret);
+    *vkEndCommandBuffer_ret = yagl_host_vkEndCommandBuffer(commandBuffer);
+}
+
+/*
+ * vkResetCommandBuffer, id = 95
+ */
+
+static void yagl_func_vkResetCommandBuffer(struct yagl_transport *t)
+{
+    VkCommandBuffer commandBuffer;
+    VkCommandBufferResetFlags flags;
+    VkResult *vkResetCommandBuffer_ret;
+
+    commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
+    flags = (VkCommandBufferResetFlags)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_in_arg(t, (void **) &vkResetCommandBuffer_ret);
+    *vkResetCommandBuffer_ret = yagl_host_vkResetCommandBuffer(commandBuffer, flags);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 96;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -2473,4 +2588,10 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkCreateFence,
     &yagl_func_vkResetFences,
     &yagl_func_vkWaitForFences,
+    &yagl_func_vkCreateCommandPool,
+    &yagl_func_vkResetCommandPool,
+    &yagl_func_vkAllocateCommandBuffers,
+    &yagl_func_vkBeginCommandBuffer,
+    &yagl_func_vkEndCommandBuffer,
+    &yagl_func_vkResetCommandBuffer,
 };
