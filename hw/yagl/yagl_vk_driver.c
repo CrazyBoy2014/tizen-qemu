@@ -318,7 +318,7 @@ static void yagl_vk_driver_destroy(struct yagl_vk_driver *driver)
     g_free(driver);
 }
 
-struct yagl_vk_driver *yagl_vk_driver_create(void)
+struct yagl_vk_driver *yagl_vk_driver_create(struct winsys_interface *wsi)
 {
     struct yagl_vk_driver *driver = NULL;
 
@@ -347,6 +347,7 @@ struct yagl_vk_driver *yagl_vk_driver_create(void)
         goto fail;
     }
 
+    driver->wsi = wsi;
     driver->destroy = yagl_vk_driver_destroy;
 
     return driver;

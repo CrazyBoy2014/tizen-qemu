@@ -132,5 +132,8 @@ void yagl_host_vkCmdBeginRenderPass(VkCommandBuffer commandBuffer, const VkRende
 void yagl_host_vkCmdNextSubpass(VkCommandBuffer commandBuffer, VkSubpassContents contents);
 void yagl_host_vkCmdEndRenderPass(VkCommandBuffer commandBuffer);
 void yagl_host_vkCmdExecuteCommands(VkCommandBuffer commandBuffer, uint32_t commandBufferCount, const VkCommandBuffer *pCommandBuffers);
+VkResult yagl_host_vkCreatePresentableImageYAGL(yagl_vk_object_name image_name, const VkImageCreateInfo *pCreateInfo, yagl_winsys_id surface_id);
+VkResult yagl_host_vkAcquireNextImageYAGL(yagl_vk_object_name image_name, VkSemaphore semaphore, VkFence fence);
+VkResult yagl_host_vkQueuePresentYAGL(uint32_t waitSemaphoreCount, const VkSemaphore *pWaitSemaphores, yagl_vk_object_name image_name);
 
 #endif

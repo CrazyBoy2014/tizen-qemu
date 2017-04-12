@@ -316,7 +316,7 @@ static int yagl_device_init(PCIDevice *dev)
         goto fail;
     }
 
-    vk_driver = yagl_vk_driver_create();
+    vk_driver = yagl_vk_driver_create(wsiobj ? wsiobj->gl_wsi : NULL);
 
     if (!vk_driver) {
         /*

@@ -38,6 +38,7 @@
 #include "yagl_process.h"
 #include "yagl_thread.h"
 #include "yagl_object_map.h"
+#include "hw/vigs/winsys.h"
 
 static YAGL_DEFINE_TLS(struct yagl_vk_api_ts *, vk_api_ts);
 
@@ -69,6 +70,15 @@ struct yagl_vk_command_buffer
     struct yagl_vk_object base;
 
     VkCommandPool pool;
+};
+
+struct yagl_vk_presentable_image
+{
+    struct yagl_vk_object base;
+
+    VkDeviceMemory memory;
+
+    struct winsys_surface *sfc;
 };
 
 static void yagl_vk_object_init(struct yagl_vk_object *obj,
@@ -134,6 +144,29 @@ static void yagl_vk_command_buffer_add(yagl_vk_object_name name,
     yagl_object_map_add(cur_ts->ps->object_map,
                         (yagl_object_name)name,
                         &cmd->base.base);
+}
+
+static void yagl_vk_presentable_image_add(yagl_vk_object_name name,
+                                          yagl_vk_handle handle,
+                                          VkDevice device,
+                                          VkDeviceMemory memory,
+                                          struct winsys_surface *sfc,
+                                          void (*destroy_func)(struct yagl_object */*obj*/))
+{
+    struct yagl_vk_presentable_image *image;
+
+    image = g_malloc(sizeof(*image));
+
+    yagl_vk_object_init(&image->base, name, handle, device, destroy_func);
+
+    sfc->acquire(sfc);
+
+    image->memory = memory;
+    image->sfc = sfc;
+
+    yagl_object_map_add(cur_ts->ps->object_map,
+                        (yagl_object_name)name,
+                        &image->base.base);
 }
 
 static __inline struct yagl_vk_object *yagl_vk_object_get(yagl_vk_object_name name)
@@ -508,6 +541,28 @@ static void yagl_vk_command_buffer_free(struct yagl_object *obj)
     driver->FreeCommandBuffers(cmd->base.device, cmd->pool, 1, &vk_cmd);
 
     g_free(cmd);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+static void yagl_vk_presentable_image_destroy(struct yagl_object *obj)
+{
+    struct yagl_vk_presentable_image *image =
+        (struct yagl_vk_presentable_image *)obj;
+    struct yagl_vk_driver *driver = image->base.driver;
+
+    YAGL_LOG_FUNC_ENTER(yagl_vk_presentable_image_destroy,
+                        "%llx", image->base.handle);
+
+    driver->DestroyImage(image->base.device,
+                         YAGL_TO_VK_HANDLE_NODISP(VkImage, image->base.handle),
+                         NULL);
+
+    driver->FreeMemory(image->base.device, image->memory, NULL);
+
+    image->sfc->release(image->sfc);
+
+    g_free(image);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -2125,3 +2180,553 @@ void yagl_host_vkCmdExecuteCommands(VkCommandBuffer commandBuffer, uint32_t comm
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
+
+/*
+ * Vulkan WSI.
+ * @{
+ */
+
+static bool yagl_vk_memory_type_from_properties(const VkPhysicalDeviceMemoryProperties *props,
+                                                uint32_t type_bits,
+                                                VkFlags reqs_mask,
+                                                uint32_t *type_idx)
+{
+    uint32_t i;
+
+    for (i = 0; i < props->memoryTypeCount; i++) {
+        if (type_bits & (1 << i)) {
+            if ((props->memoryTypes[i].propertyFlags & reqs_mask) == reqs_mask) {
+                *type_idx = i;
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+static VkResult yagl_vk_create_backed_image(VkDevice device,
+                                            const VkImageCreateInfo *pCreateInfo,
+                                            VkFlags reqs_mask,
+                                            VkImage *pImage,
+                                            VkDeviceMemory *pMemory)
+{
+    VkResult result;
+    VkMemoryRequirements reqs;
+    VkImage image = VK_NULL_HANDLE;
+    VkDeviceMemory memory = VK_NULL_HANDLE;
+
+    VkMemoryAllocateInfo allocate_info = {
+        .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+        .pNext = NULL,
+        .allocationSize = 0,
+        .memoryTypeIndex = 0,
+    };
+
+    YAGL_LOG_FUNC_SET(yagl_vk_create_backed_image);
+
+    result = vk_api_ts->driver->CreateImage(device, pCreateInfo, NULL, &image);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkCreateImage failed: %d", result);
+        goto fail;
+    }
+
+    vk_api_ts->driver->GetImageMemoryRequirements(device, image, &reqs);
+    allocate_info.allocationSize = reqs.size;
+
+    if (!yagl_vk_memory_type_from_properties(&vk_api_ts->driver->pdev_mem_props,
+                                             reqs.memoryTypeBits,
+                                             reqs_mask,
+                                             &allocate_info.memoryTypeIndex)) {
+        YAGL_LOG_ERROR("yagl_vk_memory_type_from_properties failed");
+        result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+        goto fail;
+    }
+
+    result = vk_api_ts->driver->AllocateMemory(device,
+                                               &allocate_info,
+                                               NULL,
+                                               &memory);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkAllocateMemory failed: %d", result);
+        goto fail;
+    }
+
+    result = vk_api_ts->driver->BindImageMemory(device, image, memory, 0);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkBindImageMemory failed: %d", result);
+        goto fail;
+    }
+
+    *pImage = image;
+    *pMemory = memory;
+
+    return result;
+
+fail:
+    if (image != VK_NULL_HANDLE) {
+        vk_api_ts->driver->DestroyImage(device, image, NULL);
+    }
+
+    if (memory != VK_NULL_HANDLE) {
+        vk_api_ts->driver->FreeMemory(device, memory, NULL);
+    }
+
+    return result;
+}
+
+static VkResult yagl_vk_dump_to_surface(VkImage image,
+                                        VkDeviceMemory memory,
+                                        struct winsys_surface *sfc)
+{
+    VkResult result;
+    VkSubresourceLayout layout;
+    void *map_ptr;
+
+    VkImageSubresource image_subresource = {
+        .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+        .mipLevel = 0,
+        .arrayLayer = 0,
+    };
+
+    YAGL_LOG_FUNC_SET(yagl_vk_dump_to_surface);
+
+    result = vk_api_ts->driver->MapMemory(vk_api_ts->driver->device,
+                                          memory,
+                                          0,
+                                          VK_WHOLE_SIZE,
+                                          0,
+                                          &map_ptr);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkMapMemory failed: %d", result);
+        return result;
+    }
+
+    vk_api_ts->driver->GetImageSubresourceLayout(vk_api_ts->driver->device,
+                                                 image,
+                                                 &image_subresource,
+                                                 &layout);
+
+    map_ptr += layout.offset;
+
+    /*
+     * FIXME Should we check for e.g. rowPitch?
+     */
+    sfc->draw_pixels_scaled(sfc, map_ptr, layout.rowPitch / 4, sfc->height);
+
+    vk_api_ts->driver->UnmapMemory(vk_api_ts->driver->device, memory);
+
+    return result;
+}
+
+static void yagl_vk_do_blit(VkCommandBuffer cmd,
+                            VkImage src_image,
+                            VkImage dst_image,
+                            uint32_t width,
+                            uint32_t height)
+{
+    VkImageCopy copy_region = {
+        .srcSubresource = {
+            .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+            .mipLevel = 0,
+            .baseArrayLayer = 0,
+            .layerCount = 1,
+        },
+        .srcOffset = (VkOffset3D) { 0, 0, 0 },
+        .dstSubresource = {
+            .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+            .mipLevel = 0,
+            .baseArrayLayer = 0,
+            .layerCount = 1,
+        },
+        .dstOffset = (VkOffset3D) { 0, 0, 0 },
+        .extent = (VkExtent3D) { width, height, 1 }
+    };
+
+    /*
+     * Transition src image layout from VK_IMAGE_LAYOUT_GENERAL to
+     * VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL.
+     */
+    VkImageMemoryBarrier src_barrier = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+        .pNext = NULL,
+        .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT |
+                         VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+        .dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT,
+        .oldLayout = VK_IMAGE_LAYOUT_GENERAL,
+        .newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .image = src_image,
+        .subresourceRange = {
+           .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+           .baseMipLevel = 0,
+           .levelCount = 1,
+           .baseArrayLayer = 0,
+           .layerCount = 1,
+        },
+    };
+
+    /*
+     * Transition dst image layout from VK_IMAGE_LAYOUT_UNDEFINED to
+     * VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL.
+     */
+    VkImageMemoryBarrier dst_barrier = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+        .pNext = NULL,
+        .srcAccessMask = 0,
+        .dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
+        .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+        .newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .image = dst_image,
+        .subresourceRange = {
+           .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+           .baseMipLevel = 0,
+           .levelCount = 1,
+           .baseArrayLayer = 0,
+           .layerCount = 1,
+        },
+    };
+
+    /*
+     * Restore the src image layout to what it was before.
+     */
+    VkImageMemoryBarrier src_restore_barrier = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+        .pNext = NULL,
+        .srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT,
+        .dstAccessMask = 0,
+        .oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        .newLayout = VK_IMAGE_LAYOUT_GENERAL,
+        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .image = src_image,
+        .subresourceRange = {
+           .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+           .baseMipLevel = 0,
+           .levelCount = 1,
+           .baseArrayLayer = 0,
+           .layerCount = 1,
+        },
+    };
+
+    /*
+     * The dst image needs to be transitioned from the optimal copy layout
+     * to the layout we can read with the CPU.
+     */
+    VkImageMemoryBarrier dst_restore_barrier = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+        .pNext = NULL,
+        .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
+        .dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT |
+                         VK_ACCESS_HOST_READ_BIT,
+        .oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+        .newLayout = VK_IMAGE_LAYOUT_GENERAL,
+        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .image = dst_image,
+        .subresourceRange = {
+           .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+           .baseMipLevel = 0,
+           .levelCount = 1,
+           .baseArrayLayer = 0,
+           .layerCount = 1,
+        },
+    };
+
+    vk_api_ts->driver->CmdPipelineBarrier(cmd,
+                                          VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                          VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                          0,
+                                          0, NULL,
+                                          0, NULL,
+                                          1, &src_barrier);
+
+    vk_api_ts->driver->CmdPipelineBarrier(cmd,
+                                          VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                          VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                          0,
+                                          0, NULL,
+                                          0, NULL,
+                                          1, &dst_barrier);
+
+
+    vk_api_ts->driver->CmdCopyImage(cmd,
+                                    src_image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                                    dst_image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                    1, &copy_region);
+
+    vk_api_ts->driver->CmdPipelineBarrier(cmd,
+                                          VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                          VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                          0,
+                                          0, NULL,
+                                          0, NULL,
+                                          1, &src_restore_barrier);
+
+    vk_api_ts->driver->CmdPipelineBarrier(cmd,
+                                          VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                          VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                          0,
+                                          0, NULL,
+                                          0, NULL,
+                                          1, &dst_restore_barrier);
+}
+
+VkResult yagl_host_vkCreatePresentableImageYAGL(yagl_vk_object_name image_name, const VkImageCreateInfo *pCreateInfo, yagl_winsys_id surface_id)
+{
+    VkResult result;
+    VkImage image;
+    VkDeviceMemory memory;
+    struct winsys_surface *sfc;
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkCreatePresentableImageYAGL, NULL);
+
+    sfc = vk_api_ts->driver->wsi->acquire_surface(vk_api_ts->driver->wsi,
+                                                  surface_id);
+
+    if (sfc == NULL) {
+        YAGL_LOG_ERROR("acquire_surface(%u) failed", surface_id);
+        result = VK_ERROR_SURFACE_LOST_KHR;
+        goto out;
+    }
+
+    /*
+     * FIXME Perhaps we should check this on target.
+     */
+    if ((sfc->width != pCreateInfo->extent.width) ||
+        (sfc->height != pCreateInfo->extent.height) ||
+        (pCreateInfo->format != VK_FORMAT_B8G8R8A8_UNORM)) {
+        result = VK_ERROR_FORMAT_NOT_SUPPORTED;
+        goto out_release;
+    }
+
+    result = yagl_vk_create_backed_image(vk_api_ts->driver->device,
+                                         pCreateInfo,
+                                         0, /* no special memory requirements */
+                                         &image,
+                                         &memory);
+
+    if (result == VK_SUCCESS) {
+        /*
+         * Surface is now owned by yagl_vk_presentable_image object.
+         */
+        yagl_vk_presentable_image_add(image_name,
+                                      VK_TO_YAGL_HANDLE_NODISP(image),
+                                      vk_api_ts->driver->device,
+                                      memory,
+                                      sfc,
+                                      yagl_vk_presentable_image_destroy);
+    }
+
+out_release:
+    sfc->release(sfc);
+
+out:
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkAcquireNextImageYAGL(yagl_vk_object_name image_name, VkSemaphore semaphore, VkFence fence)
+{
+    VkResult result;
+
+    VkSubmitInfo submit_info = {
+        .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
+        .pNext = NULL,
+        .waitSemaphoreCount = 0,
+        .pWaitSemaphores = NULL,
+        .pWaitDstStageMask = NULL,
+        .commandBufferCount = 0,
+        .pCommandBuffers = NULL,
+        .signalSemaphoreCount = 1,
+        .pSignalSemaphores = &semaphore,
+    };
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkAcquireNextImageYAGL, NULL);
+
+    /*
+     * This is actaully a no-op. Here we just need to signal the given semaphore
+     * and fence.
+     */
+    result = vk_api_ts->driver->QueueSubmit(vk_api_ts->driver->queue,
+                                            1, &submit_info,
+                                            fence);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+VkResult yagl_host_vkQueuePresentYAGL(uint32_t waitSemaphoreCount, const VkSemaphore *pWaitSemaphores, yagl_vk_object_name image_name)
+{
+    VkResult result;
+    uint32_t i;
+    VkCommandBuffer cmd = VK_NULL_HANDLE;
+    struct {
+        VkImage image;
+        VkDeviceMemory memory;
+    } staging = {
+        VK_NULL_HANDLE,
+        VK_NULL_HANDLE,
+    };
+    struct yagl_vk_driver *driver = vk_api_ts->driver;
+    struct yagl_vk_presentable_image *image =
+        (struct yagl_vk_presentable_image *)yagl_vk_object_get(image_name);
+
+    VkCommandBufferAllocateInfo cmd_alloc_info = {
+        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+        .pNext = NULL,
+        .commandPool = driver->cmd_pool,
+        .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+        .commandBufferCount = 1,
+    };
+
+    VkCommandBufferBeginInfo cmd_begin_info = {
+        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+        .pNext = NULL,
+        .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
+        .pInheritanceInfo = NULL,
+    };
+
+    VkPipelineStageFlags *stage_flags =
+        g_malloc(sizeof(*stage_flags) * waitSemaphoreCount);
+
+    VkSubmitInfo submit_info = {
+        .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
+        .pNext = NULL,
+        .waitSemaphoreCount = waitSemaphoreCount,
+        .pWaitSemaphores = pWaitSemaphores,
+        .pWaitDstStageMask = stage_flags,
+        .commandBufferCount = 1,
+        .pCommandBuffers = &cmd,
+        .signalSemaphoreCount = 0,
+        .pSignalSemaphores = NULL,
+    };
+
+    VkImageCreateInfo staging_info = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+        .pNext = NULL,
+        .flags = 0,
+        .imageType = VK_IMAGE_TYPE_2D,
+        .format = VK_FORMAT_B8G8R8A8_UNORM,
+        .extent = (VkExtent3D) { image->sfc->width, image->sfc->height, 1 },
+        .mipLevels = 1,
+        .arrayLayers = 1,
+        .samples = VK_SAMPLE_COUNT_1_BIT,
+        .tiling = VK_IMAGE_TILING_LINEAR,
+        .usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+        .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+        .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+    };
+
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkQueuePresentYAGL, NULL);
+
+    /*
+     * TODO
+     * We also need to keep a host-visible staging image for each created
+     * swapchain. E.g. we can use pCreateInfo fields to distinguish swapchains.
+     * This image will be used as a destination for copy cmd. Later it will be
+     * memcpy'ed from to the given surface.
+     */
+    result = yagl_vk_create_backed_image(vk_api_ts->driver->device,
+                                         &staging_info,
+                                         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
+                                         &staging.image,
+                                         &staging.memory);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("yagl_vk_create_backed_image failed: %d", result);
+        goto fail;
+    }
+
+    result = driver->AllocateCommandBuffers(driver->device,
+                                            &cmd_alloc_info,
+                                            &cmd);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkAllocateCommandBuffers failed: %d", result);
+        goto fail;
+    }
+
+    result = driver->BeginCommandBuffer(cmd, &cmd_begin_info);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkBeginCommandBuffer failed: %d", result);
+        goto fail;
+    }
+
+    yagl_vk_do_blit(cmd,
+                    YAGL_TO_VK_HANDLE_NODISP(VkImage, image->base.handle),
+                    staging.image,
+                    image->sfc->width,
+                    image->sfc->height);
+
+    result = driver->EndCommandBuffer(cmd);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkEndCommandBuffer failed: %d", result);
+        goto fail;
+    }
+
+    for (i = 0; i < waitSemaphoreCount; i++) {
+        stage_flags[i] = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    }
+
+    result = driver->QueueSubmit(driver->queue,
+                                 1, &submit_info,
+                                 VK_NULL_HANDLE);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("QueueSubmit failed: %d", result);
+        goto fail;
+    }
+
+    result = driver->QueueWaitIdle(driver->queue);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("QueueWaitIdle failed: %d", result);
+        goto fail;
+    }
+
+    result = yagl_vk_dump_to_surface(staging.image, staging.memory, image->sfc);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("yagl_vk_dump_to_surface failed: %d", result);
+        goto fail;
+    }
+
+fail:
+    if (staging.image != VK_NULL_HANDLE) {
+        vk_api_ts->driver->DestroyImage(driver->device, staging.image, NULL);
+    }
+
+    if (staging.memory != VK_NULL_HANDLE) {
+        vk_api_ts->driver->FreeMemory(driver->device, staging.memory, NULL);
+    }
+
+    if (cmd != VK_NULL_HANDLE) {
+        driver->FreeCommandBuffers(driver->device, driver->cmd_pool, 1, &cmd);
+    }
+
+    g_free(stage_flags);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
+/*
+ * @}
+ */
+
+/*
+ * @}
+ */

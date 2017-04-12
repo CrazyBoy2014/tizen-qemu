@@ -2495,7 +2495,86 @@ static void yagl_func_vkResetCommandBuffer(struct yagl_transport *t)
     *vkResetCommandBuffer_ret = yagl_host_vkResetCommandBuffer(commandBuffer, flags);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 96;
+/*
+ * vkCreatePresentableImageYAGL, id = 96
+ */
+
+static void yagl_func_vkCreatePresentableImageYAGL(struct yagl_transport *t)
+{
+    yagl_vk_object_name image_name;
+    const VkImageCreateInfo *pCreateInfo;
+    yagl_winsys_id surface_id;
+    VkImageCreateInfo *tmp_pCreateInfo;
+    packed_VkExtent3D *packed_pCreateInfo_extent;
+    VkResult *vkCreatePresentableImageYAGL_ret;
+
+    image_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo = yagl_transport_get_tmp_buff(t, sizeof(VkImageCreateInfo), 1);
+    tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    tmp_pCreateInfo->pNext = NULL;
+    tmp_pCreateInfo->flags = (VkImageCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->imageType = (VkImageType)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->format = (VkFormat)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_extent, sizeof(packed_VkExtent3D) * 1);
+    yagl_unpack_VkExtent3D(&tmp_pCreateInfo->extent, packed_pCreateInfo_extent);
+    tmp_pCreateInfo->mipLevels = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->arrayLayers = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->samples = (VkSampleCountFlagBits)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->tiling = (VkImageTiling)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->usage = (VkImageUsageFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->sharingMode = (VkSharingMode)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo->pQueueFamilyIndices, (int32_t *) &tmp_pCreateInfo->queueFamilyIndexCount);
+    tmp_pCreateInfo->initialLayout = (VkImageLayout)yagl_transport_get_out_uint32_t(t);
+    pCreateInfo = tmp_pCreateInfo;
+    surface_id = (yagl_winsys_id)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_in_arg(t, (void **) &vkCreatePresentableImageYAGL_ret);
+    *vkCreatePresentableImageYAGL_ret = yagl_host_vkCreatePresentableImageYAGL(image_name, pCreateInfo, surface_id);
+}
+
+/*
+ * vkAcquireNextImageYAGL, id = 97
+ */
+
+static void yagl_func_vkAcquireNextImageYAGL(struct yagl_transport *t)
+{
+    yagl_vk_object_name image_name;
+    VkSemaphore semaphore;
+    VkFence fence;
+    VkResult *vkAcquireNextImageYAGL_ret;
+
+    image_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    semaphore = YAGL_VK_GET_HANDLE_NODISP(VkSemaphore, yagl_transport_get_out_vk_object(t));
+    fence = YAGL_VK_GET_HANDLE_NODISP(VkFence, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_arg(t, (void **) &vkAcquireNextImageYAGL_ret);
+    *vkAcquireNextImageYAGL_ret = yagl_host_vkAcquireNextImageYAGL(image_name, semaphore, fence);
+}
+
+/*
+ * vkQueuePresentYAGL, id = 98
+ */
+
+static void yagl_func_vkQueuePresentYAGL(struct yagl_transport *t)
+{
+    uint32_t waitSemaphoreCount;
+    const VkSemaphore *pWaitSemaphores;
+    yagl_vk_object_name image_name;
+    VkSemaphore *tmp_pWaitSemaphores;
+    size_t i0 = 0;
+    VkResult *vkQueuePresentYAGL_ret;
+
+    waitSemaphoreCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pWaitSemaphores = yagl_transport_get_tmp_buff(t, sizeof(VkSemaphore), waitSemaphoreCount);
+
+    for (i0 = 0; i0 < waitSemaphoreCount; ++i0) {
+        tmp_pWaitSemaphores[i0] = YAGL_VK_GET_HANDLE_NODISP(VkSemaphore, yagl_transport_get_out_vk_object(t));
+    }
+    pWaitSemaphores = (VkSemaphore *) tmp_pWaitSemaphores;
+    image_name = (yagl_vk_object_name)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_in_arg(t, (void **) &vkQueuePresentYAGL_ret);
+    *vkQueuePresentYAGL_ret = yagl_host_vkQueuePresentYAGL(waitSemaphoreCount, pWaitSemaphores, image_name);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 99;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -2594,4 +2673,7 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkBeginCommandBuffer,
     &yagl_func_vkEndCommandBuffer,
     &yagl_func_vkResetCommandBuffer,
+    &yagl_func_vkCreatePresentableImageYAGL,
+    &yagl_func_vkAcquireNextImageYAGL,
+    &yagl_func_vkQueuePresentYAGL,
 };

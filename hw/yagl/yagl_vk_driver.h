@@ -33,6 +33,7 @@
 #include "yagl_vk_x_calls.h"
 
 struct yagl_dyn_lib;
+struct winsys_interface;
 
 struct yagl_vk_driver {
     struct yagl_dyn_lib *dyn_lib;
@@ -61,9 +62,11 @@ struct yagl_vk_driver {
     VkQueue queue;
     VkCommandPool cmd_pool;
 
+    struct winsys_interface *wsi;
+
     void (*destroy)(struct yagl_vk_driver */*driver*/);
 };
 
-struct yagl_vk_driver *yagl_vk_driver_create(void);
+struct yagl_vk_driver *yagl_vk_driver_create(struct winsys_interface *wsi);
 
 #endif
