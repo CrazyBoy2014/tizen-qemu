@@ -105,7 +105,23 @@ static void yagl_vk_object_add(yagl_vk_object_name name,
 
     yagl_vk_object_init(obj, name, handle, device, destroy_func);
 
-    yagl_object_map_add(cur_ts->ps->object_map,
+    yagl_object_map_add(vk_api_ts->ps->object_map,
+                        (yagl_object_name)name,
+                        &obj->base);
+}
+
+static void yagl_vk_pool_add(yagl_vk_object_name name,
+                             yagl_vk_handle handle,
+                             VkDevice device,
+                             void (*destroy_func)(struct yagl_object */*obj*/))
+{
+    struct yagl_vk_object *obj;
+
+    obj = g_malloc(sizeof(*obj));
+
+    yagl_vk_object_init(obj, name, handle, device, destroy_func);
+
+    yagl_object_map_add(vk_api_ts->ps->pool_map,
                         (yagl_object_name)name,
                         &obj->base);
 }
@@ -123,7 +139,7 @@ static void yagl_vk_descriptor_set_add(yagl_vk_object_name name,
     yagl_vk_object_init(&set->base, name, handle, device, destroy_func);
     set->pool = pool;
 
-    yagl_object_map_add(cur_ts->ps->object_map,
+    yagl_object_map_add(vk_api_ts->ps->object_map,
                         (yagl_object_name)name,
                         &set->base.base);
 }
@@ -141,7 +157,7 @@ static void yagl_vk_command_buffer_add(yagl_vk_object_name name,
     yagl_vk_object_init(&cmd->base, name, handle, device, destroy_func);
     cmd->pool = pool;
 
-    yagl_object_map_add(cur_ts->ps->object_map,
+    yagl_object_map_add(vk_api_ts->ps->object_map,
                         (yagl_object_name)name,
                         &cmd->base.base);
 }
@@ -164,19 +180,39 @@ static void yagl_vk_presentable_image_add(yagl_vk_object_name name,
     image->memory = memory;
     image->sfc = sfc;
 
-    yagl_object_map_add(cur_ts->ps->object_map,
+    yagl_object_map_add(vk_api_ts->ps->object_map,
                         (yagl_object_name)name,
                         &image->base.base);
 }
 
 static __inline struct yagl_vk_object *yagl_vk_object_get(yagl_vk_object_name name)
 {
-    return (name > 0) ? (struct yagl_vk_object *)yagl_object_map_get_raw(cur_ts->ps->object_map, name) : NULL;
+    struct yagl_vk_object *obj = NULL;
+
+    if (name > 0) {
+        obj = (struct yagl_vk_object *)
+            yagl_object_map_get_raw(vk_api_ts->ps->object_map, name);
+
+        if (obj == NULL) {
+            obj = (struct yagl_vk_object *)
+                yagl_object_map_get_raw(vk_api_ts->ps->pool_map, name);
+        }
+
+        assert(obj);
+    }
+
+    return obj;
 }
 
 static __inline void yagl_vk_object_remove(yagl_vk_object_name name)
 {
-    yagl_object_map_remove(cur_ts->ps->object_map, name);
+    int deleted = yagl_object_map_remove_raw(vk_api_ts->ps->object_map, name);
+
+    if (!deleted) {
+        deleted = yagl_object_map_remove_raw(vk_api_ts->ps->pool_map, name);
+    }
+
+    assert(deleted);
 }
 
 yagl_vk_handle yagl_vk_object_get_handle(yagl_vk_object_name name)
@@ -626,6 +662,21 @@ static void yagl_host_vk_process_destroy(struct yagl_api_ps *api_ps)
 
     YAGL_LOG_FUNC_ENTER(yagl_host_vk_process_destroy, NULL);
 
+    /*
+     * Ensure the device has finished with our objects.
+     */
+    vk_api_ps->driver->DeviceWaitIdle(vk_api_ps->driver->device);
+
+    yagl_object_map_remove_all(vk_api_ps->object_map);
+    yagl_object_map_destroy(vk_api_ps->object_map);
+
+    /*
+     * Note: pool_map shall be cleaned-up only after all items in object_map are
+     * destroyed.
+     */
+    yagl_object_map_remove_all(vk_api_ps->pool_map);
+    yagl_object_map_destroy(vk_api_ps->pool_map);
+
     yagl_vk_api_ps_cleanup(vk_api_ps);
     yagl_api_ps_cleanup(&vk_api_ps->base);
 
@@ -653,6 +704,8 @@ struct yagl_api_ps *yagl_host_vk_process_init(struct yagl_api *api)
     vk_api_ps->base.destroy = &yagl_host_vk_process_destroy;
 
     yagl_vk_api_ps_init(vk_api_ps, vk_api->driver);
+    vk_api_ps->object_map = yagl_object_map_create();
+    vk_api_ps->pool_map = yagl_object_map_create();
 
     YAGL_LOG_FUNC_EXIT(NULL);
 
@@ -1517,19 +1570,27 @@ VkResult yagl_host_vkCreateDescriptorPool(yagl_vk_object_name pool_name,
 {
     VkResult result;
     VkDescriptorPool pool;
+    VkDescriptorPoolCreateInfo fixed_info = *pCreateInfo;
 
     YAGL_LOG_FUNC_ENTER(yagl_host_vkCreateDescriptorPool, NULL);
 
+    /*
+     * FIXME It is invalid to call vkFreeDescriptorSets() with a pool created
+     * without setting VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT. Work
+     * it around by forcing this flag.
+     */
+    fixed_info.flags |= VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+
     result = vk_api_ts->driver->CreateDescriptorPool(vk_api_ts->driver->device,
-                                                     pCreateInfo,
+                                                     &fixed_info,
                                                      NULL,
                                                      &pool);
 
     if (result == VK_SUCCESS) {
-        yagl_vk_object_add(pool_name,
-                           VK_TO_YAGL_HANDLE_NODISP(pool),
-                           vk_api_ts->driver->device,
-                           yagl_vk_descriptor_pool_destroy);
+        yagl_vk_pool_add(pool_name,
+                         VK_TO_YAGL_HANDLE_NODISP(pool),
+                         vk_api_ts->driver->device,
+                         yagl_vk_descriptor_pool_destroy);
     }
 
     YAGL_LOG_FUNC_EXIT(NULL);
@@ -1680,10 +1741,10 @@ VkResult yagl_host_vkCreateCommandPool(yagl_vk_object_name pool_name,
                                                   &command_pool);
 
     if (result == VK_SUCCESS) {
-        yagl_vk_object_add(pool_name,
-                           VK_TO_YAGL_HANDLE_NODISP(command_pool),
-                           vk_api_ts->driver->device,
-                           yagl_vk_command_pool_destroy);
+        yagl_vk_pool_add(pool_name,
+                         VK_TO_YAGL_HANDLE_NODISP(command_pool),
+                         vk_api_ts->driver->device,
+                         yagl_vk_command_pool_destroy);
     }
 
     YAGL_LOG_FUNC_EXIT(NULL);

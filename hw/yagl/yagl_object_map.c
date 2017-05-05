@@ -82,6 +82,16 @@ void yagl_object_map_remove(struct yagl_object_map *object_map,
     assert(g_hash_table_size(object_map->entries) < size);
 }
 
+int yagl_object_map_remove_raw(struct yagl_object_map *object_map,
+                               yagl_object_name local_name)
+{
+    guint size = g_hash_table_size(object_map->entries);
+
+    g_hash_table_remove(object_map->entries, GUINT_TO_POINTER(local_name));
+
+    return (g_hash_table_size(object_map->entries) < size);
+}
+
 void yagl_object_map_remove_all(struct yagl_object_map *object_map)
 {
     g_hash_table_remove_all(object_map->entries);
@@ -106,8 +116,6 @@ struct yagl_object *yagl_object_map_get_raw(struct yagl_object_map *object_map,
 {
     struct yagl_object *item = g_hash_table_lookup(object_map->entries,
                                                    GUINT_TO_POINTER(local_name));
-
-    assert(item);
 
     return item;
 }

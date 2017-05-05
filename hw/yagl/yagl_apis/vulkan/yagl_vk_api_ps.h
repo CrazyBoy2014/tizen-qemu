@@ -33,12 +33,21 @@
 #include <glib.h>
 
 struct yagl_vk_driver;
+struct yagl_object_map;
 
 struct yagl_vk_api_ps
 {
     struct yagl_api_ps base;
 
     struct yagl_vk_driver *driver;
+
+    struct yagl_object_map *object_map;
+
+    /*
+     * We need to keep pools in a separate map in order to ensure they
+     * are deleted only after all the generated objects have gone.
+     */
+    struct yagl_object_map *pool_map;
 };
 
 void yagl_vk_api_ps_init(struct yagl_vk_api_ps *vk_api_ps,
