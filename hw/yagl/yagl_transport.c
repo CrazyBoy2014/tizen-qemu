@@ -237,8 +237,13 @@ void *yagl_transport_get_tmp_buff(struct yagl_transport *t,
                                   int32_t el_size,
                                   int32_t count)
 {
-    struct yagl_transport_chunk *chunk = g_malloc(sizeof(*chunk) +
-                                                  el_size * count);
+    struct yagl_transport_chunk *chunk;
+
+    if (el_size * count <= 0) {
+        return NULL;
+    }
+
+    chunk = g_malloc0(sizeof(*chunk) + el_size * count);
 
     chunk->el_size = el_size;
     chunk->count = count;
@@ -297,15 +302,16 @@ void yagl_transport_get_out_array(struct yagl_transport *t,
 {
     target_ulong va = (target_ulong)yagl_transport_get_out_va(t);
     uint32_t size;
+    int32_t n;
 
-    *count = yagl_transport_get_out_uint32_t(t);
+    n = yagl_transport_get_out_uint32_t(t);
 
     if (!va) {
         *data = NULL;
-        return;
+        goto out;
     }
 
-    size = (*count > 0) ? (*count * el_size) : 0;
+    size = (n > 0) ? (n * el_size) : 0;
 
     if (t->direct) {
         *data = t->out_array_ptr;
@@ -313,6 +319,11 @@ void yagl_transport_get_out_array(struct yagl_transport *t,
     } else {
         *data = t->ptr;
         t->ptr += (size + 7U) & ~7U;
+    }
+
+out:
+    if (count) {
+        *count = n;
     }
 }
 
@@ -326,19 +337,20 @@ void yagl_transport_get_in_array(struct yagl_transport *t,
     uint32_t size;
     struct yagl_transport_in_array *in_array;
     uint32_t offset;
+    int32_t maxn;
 
     offset = t->ptr - t->batch_data;
 
     *count = (int32_t*)(t->pages[offset / TARGET_PAGE_SIZE] +
                         (offset & ~TARGET_PAGE_MASK));
-    *maxcount = yagl_transport_get_out_uint32_t(t);
+    maxn = yagl_transport_get_out_uint32_t(t);
 
     if (!va) {
         *data = NULL;
         return;
     }
 
-    size = (*maxcount > 0) ? (*maxcount * el_size) : 0;
+    size = (maxn > 0) ? (maxn * el_size) : 0;
 
     in_array = &t->in_arrays[t->num_in_arrays];
 
@@ -362,6 +374,10 @@ void yagl_transport_get_in_array(struct yagl_transport *t,
         *data = t->ptr;
 
         t->ptr += (size + 7U) & ~7U;
+    }
+
+    if (maxcount) {
+        *maxcount = maxn;
     }
 }
 
