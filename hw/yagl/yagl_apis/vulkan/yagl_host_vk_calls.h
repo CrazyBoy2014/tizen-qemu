@@ -44,6 +44,9 @@ VkResult yagl_host_vkGetPhysicalDeviceImageFormatProperties(VkFormat format, VkI
 void yagl_host_vkGetPhysicalDeviceMemoryProperties(VkPhysicalDeviceMemoryProperties *pMemoryProperties);
 VkResult yagl_host_vkQueueSubmit(uint32_t submitCount, const VkSubmitInfo *pSubmits, VkFence fence);
 VkResult yagl_host_vkQueueWaitIdle(void);
+void yagl_host_vkGetImageSparseMemoryRequirements(VkImage image, uint32_t *pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements *pSparseMemoryRequirements);
+void yagl_host_vkGetPhysicalDeviceSparseImageFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkSampleCountFlagBits samples, VkImageUsageFlags usage, VkImageTiling tiling, uint32_t *pPropertyCount, VkSparseImageFormatProperties *pProperties);
+VkResult yagl_host_vkQueueBindSparse(uint32_t bindInfoCount, const VkBindSparseInfo *pBindInfo, VkFence fence);
 VkResult yagl_host_vkCreateFence(yagl_vk_object_name fence_name, const VkFenceCreateInfo *pCreateInfo);
 VkResult yagl_host_vkResetFences(uint32_t fenceCount, const VkFence *pFences);
 VkResult yagl_host_vkWaitForFences(uint32_t fenceCount, const VkFence *pFences, VkBool32 waitAll, uint64_t timeout);

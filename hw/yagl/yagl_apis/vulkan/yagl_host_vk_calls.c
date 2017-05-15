@@ -816,6 +816,60 @@ VkResult yagl_host_vkQueueWaitIdle(void)
     return result;
 }
 
+void yagl_host_vkGetImageSparseMemoryRequirements(VkImage image,
+                                                  uint32_t *pSparseMemoryRequirementCount,
+                                                  VkSparseImageMemoryRequirements *pSparseMemoryRequirements)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetImageSparseMemoryRequirements, NULL);
+
+    vk_api_ts->driver->GetImageSparseMemoryRequirements(vk_api_ts->driver->device,
+                                                        image,
+                                                        pSparseMemoryRequirementCount,
+                                                        pSparseMemoryRequirements);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+void yagl_host_vkGetPhysicalDeviceSparseImageFormatProperties(VkPhysicalDevice physicalDevice,
+                                                              VkFormat format,
+                                                              VkImageType type,
+                                                              VkSampleCountFlagBits samples,
+                                                              VkImageUsageFlags usage,
+                                                              VkImageTiling tiling,
+                                                              uint32_t *pPropertyCount,
+                                                              VkSparseImageFormatProperties *pProperties)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkGetPhysicalDeviceSparseImageFormatProperties, NULL);
+
+    vk_api_ts->driver->GetPhysicalDeviceSparseImageFormatProperties(physicalDevice,
+                                                                    format,
+                                                                    type,
+                                                                    samples,
+                                                                    usage,
+                                                                    tiling,
+                                                                    pPropertyCount,
+                                                                    pProperties);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+VkResult yagl_host_vkQueueBindSparse(uint32_t bindInfoCount,
+                                     const VkBindSparseInfo *pBindInfo,
+                                     VkFence fence)
+{
+    YAGL_LOG_FUNC_ENTER(yagl_host_vkQueueBindSparse, NULL);
+    VkResult result;
+
+    result = vk_api_ts->driver->QueueBindSparse(vk_api_ts->driver->queue,
+                                                bindInfoCount,
+                                                pBindInfo,
+                                                fence);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
+
+    return result;
+}
+
 VkResult yagl_host_vkCreateFence(yagl_vk_object_name fence_name, const VkFenceCreateInfo *pCreateInfo)
 {
     VkFence fence;

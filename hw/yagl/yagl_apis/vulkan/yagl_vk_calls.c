@@ -278,6 +278,7 @@ static void yagl_func_vkCmdBindDescriptorSets(struct yagl_transport *t)
         tmp_pDescriptorSets[i0] = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorSet, yagl_transport_get_out_vk_object(t));
     }
     pDescriptorSets = (VkDescriptorSet *) tmp_pDescriptorSets;
+    dynamicOffsetCount = 0;
     yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &pDynamicOffsets, (int32_t *) &dynamicOffsetCount);
     yagl_host_vkCmdBindDescriptorSets(commandBuffer, pipelineBindPoint, layout, firstSet, descriptorSetCount, pDescriptorSets, dynamicOffsetCount, pDynamicOffsets);
 }
@@ -314,6 +315,7 @@ static void yagl_func_vkCmdBindVertexBuffers(struct yagl_transport *t)
     size_t i0 = 0;
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
     firstBinding = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    bindingCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
     tmp_pBuffers = yagl_transport_get_tmp_buff(t, sizeof(VkBuffer), bindingCount);
 
     for (i0 = 0; i0 < bindingCount; ++i0) {
@@ -602,6 +604,7 @@ static void yagl_func_vkCmdUpdateBuffer(struct yagl_transport *t)
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
     dstBuffer = YAGL_VK_GET_HANDLE_NODISP(VkBuffer, yagl_transport_get_out_vk_object(t));
     dstOffset = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
+    dataSize = 0;
     yagl_transport_get_out_array(t, 1, (const void **) &pData, (int32_t *) &dataSize);
     yagl_host_vkCmdUpdateBuffer(commandBuffer, dstBuffer, dstOffset, dataSize, pData);
 }
@@ -1016,6 +1019,7 @@ static void yagl_func_vkCmdPushConstants(struct yagl_transport *t)
     layout = YAGL_VK_GET_HANDLE_NODISP(VkPipelineLayout, yagl_transport_get_out_vk_object(t));
     stageFlags = (VkShaderStageFlags)yagl_transport_get_out_uint32_t(t);
     offset = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    size = 0;
     yagl_transport_get_out_array(t, 1, (const void **) &pValues, (int32_t *) &size);
     yagl_host_vkCmdPushConstants(commandBuffer, layout, stageFlags, offset, size, pValues);
 }
@@ -1043,13 +1047,17 @@ static void yagl_func_vkCmdBeginRenderPass(struct yagl_transport *t)
     yagl_transport_get_out_reserved(t, (const void **)&packed_pRenderPassBegin_renderArea, sizeof(packed_VkRect2D) * 1);
     yagl_unpack_VkRect2D(&tmp_pRenderPassBegin->renderArea, packed_pRenderPassBegin_renderArea);
     tmp_pRenderPassBegin->clearValueCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
-    tmp_pRenderPassBegin_pClearValues = yagl_transport_get_tmp_buff(t, sizeof(VkClearValue), tmp_pRenderPassBegin->clearValueCount);
-    yagl_transport_get_out_reserved(t, (const void **)&packed_pRenderPassBegin_pClearValues, sizeof(packed_VkClearValue) * tmp_pRenderPassBegin->clearValueCount);
+    if (yagl_transport_get_out_uintptr_t(t)) {
+        tmp_pRenderPassBegin_pClearValues = yagl_transport_get_tmp_buff(t, sizeof(VkClearValue), tmp_pRenderPassBegin->clearValueCount);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pRenderPassBegin_pClearValues, sizeof(packed_VkClearValue) * tmp_pRenderPassBegin->clearValueCount);
 
-    for (i0 = 0; i0 < tmp_pRenderPassBegin->clearValueCount; ++i0) {
-        yagl_unpack_VkClearValue(&tmp_pRenderPassBegin_pClearValues[i0], &packed_pRenderPassBegin_pClearValues[i0]);
+        for (i0 = 0; i0 < tmp_pRenderPassBegin->clearValueCount; ++i0) {
+            yagl_unpack_VkClearValue(&tmp_pRenderPassBegin_pClearValues[i0], &packed_pRenderPassBegin_pClearValues[i0]);
+        }
+        tmp_pRenderPassBegin->pClearValues = (const VkClearValue *)tmp_pRenderPassBegin_pClearValues;
+    } else {
+        tmp_pRenderPassBegin->pClearValues = NULL;
     }
-    tmp_pRenderPassBegin->pClearValues = (const VkClearValue *)tmp_pRenderPassBegin_pClearValues;
     pRenderPassBegin = tmp_pRenderPassBegin;
     contents = (VkSubpassContents)yagl_transport_get_out_uint32_t(t);
     yagl_host_vkCmdBeginRenderPass(commandBuffer, pRenderPassBegin, contents);
@@ -1109,6 +1117,7 @@ static void yagl_func_vkDeleteObjects(struct yagl_transport *t)
 {
     uint32_t objectCount;
     const yagl_vk_object_name *objects;
+    objectCount = 0;
     yagl_transport_get_out_array(t, sizeof(yagl_vk_object_name), (const void **) &objects, (int32_t *) &objectCount);
     yagl_host_vkDeleteObjects(objectCount, objects);
 }
@@ -1132,6 +1141,7 @@ static void yagl_func_vkCreateBuffer(struct yagl_transport *t)
     tmp_pCreateInfo->size = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
     tmp_pCreateInfo->usage = (VkBufferUsageFlags)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo->sharingMode = (VkSharingMode)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->queueFamilyIndexCount = 0;
     yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo->pQueueFamilyIndices, (int32_t *) &tmp_pCreateInfo->queueFamilyIndexCount);
     pCreateInfo = tmp_pCreateInfo;
     yagl_transport_get_in_arg(t, (void **) &vkCreateBuffer_ret);
@@ -1204,6 +1214,7 @@ static void yagl_func_vkCreateImage(struct yagl_transport *t)
     tmp_pCreateInfo->tiling = (VkImageTiling)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo->usage = (VkImageUsageFlags)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo->sharingMode = (VkSharingMode)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->queueFamilyIndexCount = 0;
     yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo->pQueueFamilyIndices, (int32_t *) &tmp_pCreateInfo->queueFamilyIndexCount);
     tmp_pCreateInfo->initialLayout = (VkImageLayout)yagl_transport_get_out_uint32_t(t);
     pCreateInfo = tmp_pCreateInfo;
@@ -1392,6 +1403,7 @@ static void yagl_func_vkGetQueryPoolResults(struct yagl_transport *t)
     void *pData;
     VkDeviceSize stride;
     VkQueryResultFlags flags;
+    int32_t *dataSize_ptr;
     VkResult *vkGetQueryPoolResults_ret;
 
     queryPool = YAGL_VK_GET_HANDLE_NODISP(VkQueryPool, yagl_transport_get_out_vk_object(t));
@@ -1399,7 +1411,8 @@ static void yagl_func_vkGetQueryPoolResults(struct yagl_transport *t)
     queryCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
     stride = (VkDeviceSize)yagl_transport_get_out_uint64_t(t);
     flags = (VkQueryResultFlags)yagl_transport_get_out_uint32_t(t);
-    yagl_transport_get_in_array(t, 1, (void **) &pData, NULL, (int32_t **) &dataSize);
+    yagl_transport_get_in_array(t, 1, (void **) &pData, NULL, (int32_t **)&dataSize_ptr);
+    dataSize = *dataSize_ptr;
     yagl_transport_get_in_arg(t, (void **) &vkGetQueryPoolResults_ret);
     *vkGetQueryPoolResults_ret = yagl_host_vkGetQueryPoolResults(queryPool, firstQuery, queryCount, dataSize, pData, stride, flags);
 }
@@ -1420,6 +1433,7 @@ static void yagl_func_vkCreateShaderModule(struct yagl_transport *t)
     tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
     tmp_pCreateInfo->pNext = NULL;
     tmp_pCreateInfo->flags = (VkShaderModuleCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->codeSize = 0;
     yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo->pCode, (int32_t *) &tmp_pCreateInfo->codeSize);
     pCreateInfo = tmp_pCreateInfo;
     yagl_transport_get_in_arg(t, (void **) &vkCreateShaderModule_ret);
@@ -1442,6 +1456,7 @@ static void yagl_func_vkCreatePipelineCache(struct yagl_transport *t)
     tmp_pCreateInfo->sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO;
     tmp_pCreateInfo->pNext = NULL;
     tmp_pCreateInfo->flags = (VkPipelineCacheCreateFlags)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->initialDataSize = 0;
     yagl_transport_get_out_array(t, 1, (const void **) &tmp_pCreateInfo->pInitialData, (int32_t *) &tmp_pCreateInfo->initialDataSize);
     pCreateInfo = tmp_pCreateInfo;
     yagl_transport_get_in_arg(t, (void **) &vkCreatePipelineCache_ret);
@@ -1460,7 +1475,7 @@ static void yagl_func_vkGetPipelineCacheData(struct yagl_transport *t)
     VkResult *vkGetPipelineCacheData_ret;
 
     pipelineCache = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
-    yagl_transport_get_in_array(t, 1, (void **) &pData, NULL, (int32_t **) &pDataSize);
+    yagl_transport_get_in_array(t, 1, (void **) &pData, NULL, (int32_t **)&pDataSize);
     yagl_transport_get_in_arg(t, (void **) &vkGetPipelineCacheData_ret);
     *vkGetPipelineCacheData_ret = yagl_host_vkGetPipelineCacheData(pipelineCache, pDataSize, pData);
 }
@@ -1532,7 +1547,7 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
     VkResult *vkCreateGraphicsPipelines_ret;
 
      pipelineCache = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
-    createInfoCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    createInfoCount = 0;
     yagl_transport_get_out_array(t, sizeof(yagl_vk_object_name), (const void **) &pipeline_names, (int32_t *) &createInfoCount);
     tmp_pCreateInfos = yagl_transport_get_tmp_buff(t, sizeof(VkGraphicsPipelineCreateInfo), createInfoCount);
 
@@ -1557,13 +1572,18 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
             if (yagl_transport_get_out_uintptr_t(t)) {
                 tmp_pCreateInfos_pStages_pSpecializationInfo = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationInfo), 1);
                 tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
-                tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationMapEntry), tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount);
-                yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries, sizeof(packed_VkSpecializationMapEntry) * tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount);
+                if (yagl_transport_get_out_uintptr_t(t)) {
+                    tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationMapEntry), tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount);
+                    yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries, sizeof(packed_VkSpecializationMapEntry) * tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount);
 
-                for (i2 = 0; i2 < tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount; ++i2) {
-                    yagl_unpack_VkSpecializationMapEntry(&tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries[i2], &packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries[i2]);
+                    for (i2 = 0; i2 < tmp_pCreateInfos_pStages_pSpecializationInfo->mapEntryCount; ++i2) {
+                        yagl_unpack_VkSpecializationMapEntry(&tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries[i2], &packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries[i2]);
+                    }
+                    tmp_pCreateInfos_pStages_pSpecializationInfo->pMapEntries = (const VkSpecializationMapEntry *)tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries;
+                } else {
+                    tmp_pCreateInfos_pStages_pSpecializationInfo->pMapEntries = NULL;
                 }
-                tmp_pCreateInfos_pStages_pSpecializationInfo->pMapEntries = (const VkSpecializationMapEntry *)tmp_pCreateInfos_pStages_pSpecializationInfo_pMapEntries;
+                tmp_pCreateInfos_pStages_pSpecializationInfo->dataSize = 0;
                 yagl_transport_get_out_array(t, 1, (const void **) &tmp_pCreateInfos_pStages_pSpecializationInfo->pData, (int32_t *) &tmp_pCreateInfos_pStages_pSpecializationInfo->dataSize);
                 tmp_pCreateInfos_pStages[i1].pSpecializationInfo = tmp_pCreateInfos_pStages_pSpecializationInfo;
             } else {
@@ -1596,31 +1616,43 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
         yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pInputAssemblyState, sizeof(packed_VkPipelineInputAssemblyStateCreateInfo) * 1);
         yagl_unpack_VkPipelineInputAssemblyStateCreateInfo(tmp_pCreateInfos_pInputAssemblyState, packed_pCreateInfos_pInputAssemblyState);
         tmp_pCreateInfos[i0].pInputAssemblyState = (const VkPipelineInputAssemblyStateCreateInfo *)tmp_pCreateInfos_pInputAssemblyState;
-        tmp_pCreateInfos_pTessellationState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineTessellationStateCreateInfo), 1);
-        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pTessellationState, sizeof(packed_VkPipelineTessellationStateCreateInfo) * 1);
-        yagl_unpack_VkPipelineTessellationStateCreateInfo(tmp_pCreateInfos_pTessellationState, packed_pCreateInfos_pTessellationState);
-        tmp_pCreateInfos[i0].pTessellationState = (const VkPipelineTessellationStateCreateInfo *)tmp_pCreateInfos_pTessellationState;
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfos_pTessellationState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineTessellationStateCreateInfo), 1);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pTessellationState, sizeof(packed_VkPipelineTessellationStateCreateInfo) * 1);
+            yagl_unpack_VkPipelineTessellationStateCreateInfo(tmp_pCreateInfos_pTessellationState, packed_pCreateInfos_pTessellationState);
+            tmp_pCreateInfos[i0].pTessellationState = (const VkPipelineTessellationStateCreateInfo *)tmp_pCreateInfos_pTessellationState;
+        } else {
+            tmp_pCreateInfos[i0].pTessellationState = NULL;
+        }
         if (yagl_transport_get_out_uintptr_t(t)) {
             tmp_pCreateInfos_pViewportState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineViewportStateCreateInfo), 1);
             tmp_pCreateInfos_pViewportState->sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
             tmp_pCreateInfos_pViewportState->pNext = NULL;
             tmp_pCreateInfos_pViewportState->flags = (VkPipelineViewportStateCreateFlags)yagl_transport_get_out_uint32_t(t);
             tmp_pCreateInfos_pViewportState->viewportCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
-            tmp_pCreateInfos_pViewportState_pViewports = yagl_transport_get_tmp_buff(t, sizeof(VkViewport), tmp_pCreateInfos_pViewportState->viewportCount);
-            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pViewportState_pViewports, sizeof(packed_VkViewport) * tmp_pCreateInfos_pViewportState->viewportCount);
+            if (yagl_transport_get_out_uintptr_t(t)) {
+                tmp_pCreateInfos_pViewportState_pViewports = yagl_transport_get_tmp_buff(t, sizeof(VkViewport), tmp_pCreateInfos_pViewportState->viewportCount);
+                yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pViewportState_pViewports, sizeof(packed_VkViewport) * tmp_pCreateInfos_pViewportState->viewportCount);
 
-            for (i1 = 0; i1 < tmp_pCreateInfos_pViewportState->viewportCount; ++i1) {
-                yagl_unpack_VkViewport(&tmp_pCreateInfos_pViewportState_pViewports[i1], &packed_pCreateInfos_pViewportState_pViewports[i1]);
+                for (i1 = 0; i1 < tmp_pCreateInfos_pViewportState->viewportCount; ++i1) {
+                    yagl_unpack_VkViewport(&tmp_pCreateInfos_pViewportState_pViewports[i1], &packed_pCreateInfos_pViewportState_pViewports[i1]);
+                }
+                tmp_pCreateInfos_pViewportState->pViewports = (const VkViewport *)tmp_pCreateInfos_pViewportState_pViewports;
+            } else {
+                tmp_pCreateInfos_pViewportState->pViewports = NULL;
             }
-            tmp_pCreateInfos_pViewportState->pViewports = (const VkViewport *)tmp_pCreateInfos_pViewportState_pViewports;
             tmp_pCreateInfos_pViewportState->scissorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
-            tmp_pCreateInfos_pViewportState_pScissors = yagl_transport_get_tmp_buff(t, sizeof(VkRect2D), tmp_pCreateInfos_pViewportState->scissorCount);
-            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pViewportState_pScissors, sizeof(packed_VkRect2D) * tmp_pCreateInfos_pViewportState->scissorCount);
+            if (yagl_transport_get_out_uintptr_t(t)) {
+                tmp_pCreateInfos_pViewportState_pScissors = yagl_transport_get_tmp_buff(t, sizeof(VkRect2D), tmp_pCreateInfos_pViewportState->scissorCount);
+                yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pViewportState_pScissors, sizeof(packed_VkRect2D) * tmp_pCreateInfos_pViewportState->scissorCount);
 
-            for (i1 = 0; i1 < tmp_pCreateInfos_pViewportState->scissorCount; ++i1) {
-                yagl_unpack_VkRect2D(&tmp_pCreateInfos_pViewportState_pScissors[i1], &packed_pCreateInfos_pViewportState_pScissors[i1]);
+                for (i1 = 0; i1 < tmp_pCreateInfos_pViewportState->scissorCount; ++i1) {
+                    yagl_unpack_VkRect2D(&tmp_pCreateInfos_pViewportState_pScissors[i1], &packed_pCreateInfos_pViewportState_pScissors[i1]);
+                }
+                tmp_pCreateInfos_pViewportState->pScissors = (const VkRect2D *)tmp_pCreateInfos_pViewportState_pScissors;
+            } else {
+                tmp_pCreateInfos_pViewportState->pScissors = NULL;
             }
-            tmp_pCreateInfos_pViewportState->pScissors = (const VkRect2D *)tmp_pCreateInfos_pViewportState_pScissors;
             tmp_pCreateInfos[i0].pViewportState = tmp_pCreateInfos_pViewportState;
         } else {
             tmp_pCreateInfos[i0].pViewportState = NULL;
@@ -1636,6 +1668,7 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
             tmp_pCreateInfos_pMultisampleState->flags = (VkPipelineMultisampleStateCreateFlags)yagl_transport_get_out_uint32_t(t);
             tmp_pCreateInfos_pMultisampleState->sampleShadingEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
             tmp_pCreateInfos_pMultisampleState->minSampleShading = (float)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pMultisampleState->rasterizationSamples = 0;
             yagl_transport_get_out_array(t, sizeof(VkSampleMask), (const void **) &tmp_pCreateInfos_pMultisampleState->pSampleMask, (int32_t *) &tmp_pCreateInfos_pMultisampleState->rasterizationSamples);
             tmp_pCreateInfos_pMultisampleState->alphaToCoverageEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
             tmp_pCreateInfos_pMultisampleState->alphaToOneEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
@@ -1643,10 +1676,14 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
         } else {
             tmp_pCreateInfos[i0].pMultisampleState = NULL;
         }
-        tmp_pCreateInfos_pDepthStencilState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineDepthStencilStateCreateInfo), 1);
-        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pDepthStencilState, sizeof(packed_VkPipelineDepthStencilStateCreateInfo) * 1);
-        yagl_unpack_VkPipelineDepthStencilStateCreateInfo(tmp_pCreateInfos_pDepthStencilState, packed_pCreateInfos_pDepthStencilState);
-        tmp_pCreateInfos[i0].pDepthStencilState = (const VkPipelineDepthStencilStateCreateInfo *)tmp_pCreateInfos_pDepthStencilState;
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfos_pDepthStencilState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineDepthStencilStateCreateInfo), 1);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_pDepthStencilState, sizeof(packed_VkPipelineDepthStencilStateCreateInfo) * 1);
+            yagl_unpack_VkPipelineDepthStencilStateCreateInfo(tmp_pCreateInfos_pDepthStencilState, packed_pCreateInfos_pDepthStencilState);
+            tmp_pCreateInfos[i0].pDepthStencilState = (const VkPipelineDepthStencilStateCreateInfo *)tmp_pCreateInfos_pDepthStencilState;
+        } else {
+            tmp_pCreateInfos[i0].pDepthStencilState = NULL;
+        }
         if (yagl_transport_get_out_uintptr_t(t)) {
             tmp_pCreateInfos_pColorBlendState = yagl_transport_get_tmp_buff(t, sizeof(VkPipelineColorBlendStateCreateInfo), 1);
             tmp_pCreateInfos_pColorBlendState->sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
@@ -1672,6 +1709,7 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
             tmp_pCreateInfos_pDynamicState->sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
             tmp_pCreateInfos_pDynamicState->pNext = NULL;
             tmp_pCreateInfos_pDynamicState->flags = (VkPipelineDynamicStateCreateFlags)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pDynamicState->dynamicStateCount = 0;
             yagl_transport_get_out_array(t, sizeof(VkDynamicState), (const void **) &tmp_pCreateInfos_pDynamicState->pDynamicStates, (int32_t *) &tmp_pCreateInfos_pDynamicState->dynamicStateCount);
             tmp_pCreateInfos[i0].pDynamicState = tmp_pCreateInfos_pDynamicState;
         } else {
@@ -1706,7 +1744,7 @@ static void yagl_func_vkCreateComputePipelines(struct yagl_transport *t)
     VkResult *vkCreateComputePipelines_ret;
 
      pipelineCache = YAGL_VK_GET_HANDLE_NODISP(VkPipelineCache, yagl_transport_get_out_vk_object(t));
-    createInfoCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    createInfoCount = 0;
     yagl_transport_get_out_array(t, sizeof(yagl_vk_object_name), (const void **) &pipeline_names, (int32_t *) &createInfoCount);
     tmp_pCreateInfos = yagl_transport_get_tmp_buff(t, sizeof(VkComputePipelineCreateInfo), createInfoCount);
 
@@ -1725,13 +1763,18 @@ static void yagl_func_vkCreateComputePipelines(struct yagl_transport *t)
         if (yagl_transport_get_out_uintptr_t(t)) {
             tmp_pCreateInfos_stage_pSpecializationInfo = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationInfo), 1);
             tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
-            tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationMapEntry), tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount);
-            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_stage_pSpecializationInfo_pMapEntries, sizeof(packed_VkSpecializationMapEntry) * tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount);
+            if (yagl_transport_get_out_uintptr_t(t)) {
+                tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries = yagl_transport_get_tmp_buff(t, sizeof(VkSpecializationMapEntry), tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount);
+                yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfos_stage_pSpecializationInfo_pMapEntries, sizeof(packed_VkSpecializationMapEntry) * tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount);
 
-            for (i1 = 0; i1 < tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount; ++i1) {
-                yagl_unpack_VkSpecializationMapEntry(&tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries[i1], &packed_pCreateInfos_stage_pSpecializationInfo_pMapEntries[i1]);
+                for (i1 = 0; i1 < tmp_pCreateInfos_stage_pSpecializationInfo->mapEntryCount; ++i1) {
+                    yagl_unpack_VkSpecializationMapEntry(&tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries[i1], &packed_pCreateInfos_stage_pSpecializationInfo_pMapEntries[i1]);
+                }
+                tmp_pCreateInfos_stage_pSpecializationInfo->pMapEntries = (const VkSpecializationMapEntry *)tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries;
+            } else {
+                tmp_pCreateInfos_stage_pSpecializationInfo->pMapEntries = NULL;
             }
-            tmp_pCreateInfos_stage_pSpecializationInfo->pMapEntries = (const VkSpecializationMapEntry *)tmp_pCreateInfos_stage_pSpecializationInfo_pMapEntries;
+            tmp_pCreateInfos_stage_pSpecializationInfo->dataSize = 0;
             yagl_transport_get_out_array(t, 1, (const void **) &tmp_pCreateInfos_stage_pSpecializationInfo->pData, (int32_t *) &tmp_pCreateInfos_stage_pSpecializationInfo->dataSize);
             tmp_pCreateInfos[i0].stage.pSpecializationInfo = tmp_pCreateInfos_stage_pSpecializationInfo;
         } else {
@@ -1836,12 +1879,16 @@ static void yagl_func_vkCreateDescriptorSetLayout(struct yagl_transport *t)
         tmp_pCreateInfo_pBindings[i0].descriptorType = (VkDescriptorType)yagl_transport_get_out_uint32_t(t);
         tmp_pCreateInfo_pBindings[i0].descriptorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
         tmp_pCreateInfo_pBindings[i0].stageFlags = (VkShaderStageFlags)yagl_transport_get_out_uint32_t(t);
-        tmp_pCreateInfo_pBindings_pImmutableSamplers = yagl_transport_get_tmp_buff(t, sizeof(VkSampler), tmp_pCreateInfo_pBindings[i0].descriptorCount);
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfo_pBindings_pImmutableSamplers = yagl_transport_get_tmp_buff(t, sizeof(VkSampler), tmp_pCreateInfo_pBindings[i0].descriptorCount);
 
-        for (i1 = 0; i1 < tmp_pCreateInfo_pBindings[i0].descriptorCount; ++i1) {
-            tmp_pCreateInfo_pBindings_pImmutableSamplers[i1] = YAGL_VK_GET_HANDLE_NODISP(VkSampler, yagl_transport_get_out_vk_object(t));
+            for (i1 = 0; i1 < tmp_pCreateInfo_pBindings[i0].descriptorCount; ++i1) {
+                tmp_pCreateInfo_pBindings_pImmutableSamplers[i1] = YAGL_VK_GET_HANDLE_NODISP(VkSampler, yagl_transport_get_out_vk_object(t));
+            }
+            tmp_pCreateInfo_pBindings[i0].pImmutableSamplers = (VkSampler *) tmp_pCreateInfo_pBindings_pImmutableSamplers;
+        } else {
+            tmp_pCreateInfo_pBindings[i0].pImmutableSamplers = NULL;
         }
-        tmp_pCreateInfo_pBindings[i0].pImmutableSamplers = (VkSampler *) tmp_pCreateInfo_pBindings_pImmutableSamplers;
     }
     tmp_pCreateInfo->pBindings = (VkDescriptorSetLayoutBinding *) tmp_pCreateInfo_pBindings;
     pCreateInfo = tmp_pCreateInfo;
@@ -1915,6 +1962,7 @@ static void yagl_func_vkAllocateDescriptorSets(struct yagl_transport *t)
     tmp_pAllocateInfo->sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
     tmp_pAllocateInfo->pNext = NULL;
     tmp_pAllocateInfo->descriptorPool = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorPool, yagl_transport_get_out_vk_object(t));
+    tmp_pAllocateInfo->descriptorSetCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
     tmp_pAllocateInfo_pSetLayouts = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorSetLayout), tmp_pAllocateInfo->descriptorSetCount);
 
     for (i0 = 0; i0 < tmp_pAllocateInfo->descriptorSetCount; ++i0) {
@@ -1957,30 +2005,40 @@ static void yagl_func_vkUpdateDescriptorSets(struct yagl_transport *t)
         tmp_pDescriptorWrites[i0].dstSet = YAGL_VK_GET_HANDLE_NODISP(VkDescriptorSet, yagl_transport_get_out_vk_object(t));
         tmp_pDescriptorWrites[i0].dstBinding = (uint32_t)yagl_transport_get_out_uint32_t(t);
         tmp_pDescriptorWrites[i0].dstArrayElement = (uint32_t)yagl_transport_get_out_uint32_t(t);
-        tmp_pDescriptorWrites[i0].descriptorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
         tmp_pDescriptorWrites[i0].descriptorType = (VkDescriptorType)yagl_transport_get_out_uint32_t(t);
         tmp_pDescriptorWrites[i0].descriptorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
-        tmp_pDescriptorWrites_pImageInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorImageInfo), tmp_pDescriptorWrites[i0].descriptorCount);
-        yagl_transport_get_out_reserved(t, (const void **)&packed_pDescriptorWrites_pImageInfo, sizeof(packed_VkDescriptorImageInfo) * tmp_pDescriptorWrites[i0].descriptorCount);
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pDescriptorWrites_pImageInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorImageInfo), tmp_pDescriptorWrites[i0].descriptorCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pDescriptorWrites_pImageInfo, sizeof(packed_VkDescriptorImageInfo) * tmp_pDescriptorWrites[i0].descriptorCount);
 
-        for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
-            yagl_unpack_VkDescriptorImageInfo(&tmp_pDescriptorWrites_pImageInfo[i1], &packed_pDescriptorWrites_pImageInfo[i1]);
+            for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
+                yagl_unpack_VkDescriptorImageInfo(&tmp_pDescriptorWrites_pImageInfo[i1], &packed_pDescriptorWrites_pImageInfo[i1]);
+            }
+            tmp_pDescriptorWrites[i0].pImageInfo = (const VkDescriptorImageInfo *)tmp_pDescriptorWrites_pImageInfo;
+        } else {
+            tmp_pDescriptorWrites[i0].pImageInfo = NULL;
         }
-        tmp_pDescriptorWrites[i0].pImageInfo = (const VkDescriptorImageInfo *)tmp_pDescriptorWrites_pImageInfo;
-        tmp_pDescriptorWrites[i0].descriptorCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
-        tmp_pDescriptorWrites_pBufferInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorBufferInfo), tmp_pDescriptorWrites[i0].descriptorCount);
-        yagl_transport_get_out_reserved(t, (const void **)&packed_pDescriptorWrites_pBufferInfo, sizeof(packed_VkDescriptorBufferInfo) * tmp_pDescriptorWrites[i0].descriptorCount);
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pDescriptorWrites_pBufferInfo = yagl_transport_get_tmp_buff(t, sizeof(VkDescriptorBufferInfo), tmp_pDescriptorWrites[i0].descriptorCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pDescriptorWrites_pBufferInfo, sizeof(packed_VkDescriptorBufferInfo) * tmp_pDescriptorWrites[i0].descriptorCount);
 
-        for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
-            yagl_unpack_VkDescriptorBufferInfo(&tmp_pDescriptorWrites_pBufferInfo[i1], &packed_pDescriptorWrites_pBufferInfo[i1]);
+            for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
+                yagl_unpack_VkDescriptorBufferInfo(&tmp_pDescriptorWrites_pBufferInfo[i1], &packed_pDescriptorWrites_pBufferInfo[i1]);
+            }
+            tmp_pDescriptorWrites[i0].pBufferInfo = (const VkDescriptorBufferInfo *)tmp_pDescriptorWrites_pBufferInfo;
+        } else {
+            tmp_pDescriptorWrites[i0].pBufferInfo = NULL;
         }
-        tmp_pDescriptorWrites[i0].pBufferInfo = (const VkDescriptorBufferInfo *)tmp_pDescriptorWrites_pBufferInfo;
-        tmp_pDescriptorWrites_pTexelBufferView = yagl_transport_get_tmp_buff(t, sizeof(VkBufferView), tmp_pDescriptorWrites[i0].descriptorCount);
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pDescriptorWrites_pTexelBufferView = yagl_transport_get_tmp_buff(t, sizeof(VkBufferView), tmp_pDescriptorWrites[i0].descriptorCount);
 
-        for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
-            tmp_pDescriptorWrites_pTexelBufferView[i1] = YAGL_VK_GET_HANDLE_NODISP(VkBufferView, yagl_transport_get_out_vk_object(t));
+            for (i1 = 0; i1 < tmp_pDescriptorWrites[i0].descriptorCount; ++i1) {
+                tmp_pDescriptorWrites_pTexelBufferView[i1] = YAGL_VK_GET_HANDLE_NODISP(VkBufferView, yagl_transport_get_out_vk_object(t));
+            }
+            tmp_pDescriptorWrites[i0].pTexelBufferView = (VkBufferView *) tmp_pDescriptorWrites_pTexelBufferView;
+        } else {
+            tmp_pDescriptorWrites[i0].pTexelBufferView = NULL;
         }
-        tmp_pDescriptorWrites[i0].pTexelBufferView = (VkBufferView *) tmp_pDescriptorWrites_pTexelBufferView;
     }
     pDescriptorWrites = (VkWriteDescriptorSet *) tmp_pDescriptorWrites;
     descriptorCopyCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
@@ -2090,18 +2148,26 @@ static void yagl_func_vkCreateRenderPass(struct yagl_transport *t)
             yagl_unpack_VkAttachmentReference(&tmp_pCreateInfo_pSubpasses_pColorAttachments[i1], &packed_pCreateInfo_pSubpasses_pColorAttachments[i1]);
         }
         tmp_pCreateInfo_pSubpasses[i0].pColorAttachments = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pColorAttachments;
-        tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
-        tmp_pCreateInfo_pSubpasses_pResolveAttachments = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentReference), tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount);
-        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pSubpasses_pResolveAttachments, sizeof(packed_VkAttachmentReference) * tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount);
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfo_pSubpasses_pResolveAttachments = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentReference), tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pSubpasses_pResolveAttachments, sizeof(packed_VkAttachmentReference) * tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount);
 
-        for (i1 = 0; i1 < tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount; ++i1) {
-            yagl_unpack_VkAttachmentReference(&tmp_pCreateInfo_pSubpasses_pResolveAttachments[i1], &packed_pCreateInfo_pSubpasses_pResolveAttachments[i1]);
+            for (i1 = 0; i1 < tmp_pCreateInfo_pSubpasses[i0].colorAttachmentCount; ++i1) {
+                yagl_unpack_VkAttachmentReference(&tmp_pCreateInfo_pSubpasses_pResolveAttachments[i1], &packed_pCreateInfo_pSubpasses_pResolveAttachments[i1]);
+            }
+            tmp_pCreateInfo_pSubpasses[i0].pResolveAttachments = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pResolveAttachments;
+        } else {
+            tmp_pCreateInfo_pSubpasses[i0].pResolveAttachments = NULL;
         }
-        tmp_pCreateInfo_pSubpasses[i0].pResolveAttachments = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pResolveAttachments;
-        tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentReference), 1);
-        yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pSubpasses_pDepthStencilAttachment, sizeof(packed_VkAttachmentReference) * 1);
-        yagl_unpack_VkAttachmentReference(tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment, packed_pCreateInfo_pSubpasses_pDepthStencilAttachment);
-        tmp_pCreateInfo_pSubpasses[i0].pDepthStencilAttachment = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment;
+        if (yagl_transport_get_out_uintptr_t(t)) {
+            tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment = yagl_transport_get_tmp_buff(t, sizeof(VkAttachmentReference), 1);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pCreateInfo_pSubpasses_pDepthStencilAttachment, sizeof(packed_VkAttachmentReference) * 1);
+            yagl_unpack_VkAttachmentReference(tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment, packed_pCreateInfo_pSubpasses_pDepthStencilAttachment);
+            tmp_pCreateInfo_pSubpasses[i0].pDepthStencilAttachment = (const VkAttachmentReference *)tmp_pCreateInfo_pSubpasses_pDepthStencilAttachment;
+        } else {
+            tmp_pCreateInfo_pSubpasses[i0].pDepthStencilAttachment = NULL;
+        }
+        tmp_pCreateInfo_pSubpasses[i0].preserveAttachmentCount = 0;
         yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo_pSubpasses[i0].pPreserveAttachments, (int32_t *) &tmp_pCreateInfo_pSubpasses[i0].preserveAttachmentCount);
     }
     tmp_pCreateInfo->pSubpasses = (VkSubpassDescription *) tmp_pCreateInfo_pSubpasses;
@@ -2185,7 +2251,9 @@ static void yagl_func_vkFlushMappedMemoryRanges(struct yagl_transport *t)
     VkResult *vkFlushMappedMemoryRanges_ret;
 
     memory = YAGL_VK_GET_HANDLE_NODISP(VkDeviceMemory, yagl_transport_get_out_vk_object(t));
+    memoryRangeCount = 0;
     yagl_transport_get_out_array(t, sizeof(VkDeviceSize), (const void **) &pMemoryRanges, (int32_t *) &memoryRangeCount);
+    memorySize = 0;
     yagl_transport_get_out_array(t, 1, (const void **) &pMemory, (int32_t *) &memorySize);
     yagl_transport_get_in_arg(t, (void **) &vkFlushMappedMemoryRanges_ret);
     *vkFlushMappedMemoryRanges_ret = yagl_host_vkFlushMappedMemoryRanges(memory, memoryRangeCount, pMemoryRanges, memorySize, pMemory);
@@ -2202,11 +2270,14 @@ static void yagl_func_vkInvalidateMappedMemoryRanges(struct yagl_transport *t)
     const VkDeviceSize *pMemoryRanges;
     VkDeviceSize memorySize;
     void *pMemory;
+    int32_t *memorySize_ptr;
     VkResult *vkInvalidateMappedMemoryRanges_ret;
 
     memory = YAGL_VK_GET_HANDLE_NODISP(VkDeviceMemory, yagl_transport_get_out_vk_object(t));
+    memoryRangeCount = 0;
     yagl_transport_get_out_array(t, sizeof(VkDeviceSize), (const void **) &pMemoryRanges, (int32_t *) &memoryRangeCount);
-    yagl_transport_get_in_array(t, 1, (void **) &pMemory, NULL, (int32_t **) &memorySize);
+    yagl_transport_get_in_array(t, 1, (void **) &pMemory, NULL, (int32_t **)&memorySize_ptr);
+    memorySize = *memorySize_ptr;
     yagl_transport_get_in_arg(t, (void **) &vkInvalidateMappedMemoryRanges_ret);
     *vkInvalidateMappedMemoryRanges_ret = yagl_host_vkInvalidateMappedMemoryRanges(memory, memoryRangeCount, pMemoryRanges, memorySize, pMemory);
 }
@@ -2269,6 +2340,7 @@ static void yagl_func_vkQueueSubmit(struct yagl_transport *t)
 
         tmp_pSubmits[i0].sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
         tmp_pSubmits[i0].pNext = NULL;
+        tmp_pSubmits[i0].waitSemaphoreCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
         tmp_pSubmits_pWaitSemaphores = yagl_transport_get_tmp_buff(t, sizeof(VkSemaphore), tmp_pSubmits[i0].waitSemaphoreCount);
 
         for (i1 = 0; i1 < tmp_pSubmits[i0].waitSemaphoreCount; ++i1) {
@@ -2456,10 +2528,14 @@ static void yagl_func_vkBeginCommandBuffer(struct yagl_transport *t)
     tmp_pBeginInfo->sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
     tmp_pBeginInfo->pNext = NULL;
     tmp_pBeginInfo->flags = (VkCommandBufferUsageFlags)yagl_transport_get_out_uint32_t(t);
-    tmp_pBeginInfo_pInheritanceInfo = yagl_transport_get_tmp_buff(t, sizeof(VkCommandBufferInheritanceInfo), 1);
-    yagl_transport_get_out_reserved(t, (const void **)&packed_pBeginInfo_pInheritanceInfo, sizeof(packed_VkCommandBufferInheritanceInfo) * 1);
-    yagl_unpack_VkCommandBufferInheritanceInfo(tmp_pBeginInfo_pInheritanceInfo, packed_pBeginInfo_pInheritanceInfo);
-    tmp_pBeginInfo->pInheritanceInfo = (const VkCommandBufferInheritanceInfo *)tmp_pBeginInfo_pInheritanceInfo;
+    if (yagl_transport_get_out_uintptr_t(t)) {
+        tmp_pBeginInfo_pInheritanceInfo = yagl_transport_get_tmp_buff(t, sizeof(VkCommandBufferInheritanceInfo), 1);
+        yagl_transport_get_out_reserved(t, (const void **)&packed_pBeginInfo_pInheritanceInfo, sizeof(packed_VkCommandBufferInheritanceInfo) * 1);
+        yagl_unpack_VkCommandBufferInheritanceInfo(tmp_pBeginInfo_pInheritanceInfo, packed_pBeginInfo_pInheritanceInfo);
+        tmp_pBeginInfo->pInheritanceInfo = (const VkCommandBufferInheritanceInfo *)tmp_pBeginInfo_pInheritanceInfo;
+    } else {
+        tmp_pBeginInfo->pInheritanceInfo = NULL;
+    }
     pBeginInfo = tmp_pBeginInfo;
     yagl_transport_get_in_arg(t, (void **) &vkBeginCommandBuffer_ret);
     *vkBeginCommandBuffer_ret = yagl_host_vkBeginCommandBuffer(commandBuffer, pBeginInfo);
@@ -2523,6 +2599,7 @@ static void yagl_func_vkCreatePresentableImageYAGL(struct yagl_transport *t)
     tmp_pCreateInfo->tiling = (VkImageTiling)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo->usage = (VkImageUsageFlags)yagl_transport_get_out_uint32_t(t);
     tmp_pCreateInfo->sharingMode = (VkSharingMode)yagl_transport_get_out_uint32_t(t);
+    tmp_pCreateInfo->queueFamilyIndexCount = 0;
     yagl_transport_get_out_array(t, sizeof(uint32_t), (const void **) &tmp_pCreateInfo->pQueueFamilyIndices, (int32_t *) &tmp_pCreateInfo->queueFamilyIndexCount);
     tmp_pCreateInfo->initialLayout = (VkImageLayout)yagl_transport_get_out_uint32_t(t);
     pCreateInfo = tmp_pCreateInfo;
@@ -2574,7 +2651,175 @@ static void yagl_func_vkQueuePresentYAGL(struct yagl_transport *t)
     *vkQueuePresentYAGL_ret = yagl_host_vkQueuePresentYAGL(waitSemaphoreCount, pWaitSemaphores, image_name);
 }
 
-const uint32_t yagl_vk_api_num_funcs = 99;
+/*
+ * vkGetImageSparseMemoryRequirements, id = 99
+ */
+
+static void yagl_func_vkGetImageSparseMemoryRequirements(struct yagl_transport *t)
+{
+    VkImage image;
+    uint32_t *pSparseMemoryRequirementCount;
+    VkSparseImageMemoryRequirements *pSparseMemoryRequirements;
+    packed_VkSparseImageMemoryRequirements *packed_pSparseMemoryRequirements;
+    size_t i0 = 0;
+    image = YAGL_VK_GET_HANDLE_NODISP(VkImage, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_array(t, sizeof(packed_VkSparseImageMemoryRequirements), (void **) &packed_pSparseMemoryRequirements, (int32_t *)NULL, (int32_t **) &pSparseMemoryRequirementCount);
+    if (packed_pSparseMemoryRequirements) {
+        pSparseMemoryRequirements = yagl_transport_get_tmp_buff(t, sizeof(VkSparseImageMemoryRequirements), *pSparseMemoryRequirementCount);
+    } else {
+        pSparseMemoryRequirements = NULL;
+    }
+    yagl_host_vkGetImageSparseMemoryRequirements(image, pSparseMemoryRequirementCount, pSparseMemoryRequirements);
+    if (pSparseMemoryRequirements) {
+
+        for (i0 = 0; i0 < *pSparseMemoryRequirementCount; ++i0) {
+            yagl_pack_VkSparseImageMemoryRequirements(&packed_pSparseMemoryRequirements[i0], &pSparseMemoryRequirements[i0]);
+        }
+    }
+}
+
+/*
+ * vkGetPhysicalDeviceSparseImageFormatProperties, id = 100
+ */
+
+static void yagl_func_vkGetPhysicalDeviceSparseImageFormatProperties(struct yagl_transport *t)
+{
+    VkPhysicalDevice physicalDevice;
+    VkFormat format;
+    VkImageType type;
+    VkSampleCountFlagBits samples;
+    VkImageUsageFlags usage;
+    VkImageTiling tiling;
+    uint32_t *pPropertyCount;
+    VkSparseImageFormatProperties *pProperties;
+    packed_VkSparseImageFormatProperties *packed_pProperties;
+    size_t i0 = 0;
+    physicalDevice = YAGL_VK_GET_HANDLE(VkPhysicalDevice, yagl_transport_get_out_vk_object(t));
+    format = (VkFormat)yagl_transport_get_out_uint32_t(t);
+    type = (VkImageType)yagl_transport_get_out_uint32_t(t);
+    samples = (VkSampleCountFlagBits)yagl_transport_get_out_uint32_t(t);
+    usage = (VkImageUsageFlags)yagl_transport_get_out_uint32_t(t);
+    tiling = (VkImageTiling)yagl_transport_get_out_uint32_t(t);
+    yagl_transport_get_in_array(t, sizeof(packed_VkSparseImageFormatProperties), (void **) &packed_pProperties, (int32_t *)NULL, (int32_t **) &pPropertyCount);
+    if (packed_pProperties) {
+        pProperties = yagl_transport_get_tmp_buff(t, sizeof(VkSparseImageFormatProperties), *pPropertyCount);
+    } else {
+        pProperties = NULL;
+    }
+    yagl_host_vkGetPhysicalDeviceSparseImageFormatProperties(physicalDevice, format, type, samples, usage, tiling, pPropertyCount, pProperties);
+    if (pProperties) {
+
+        for (i0 = 0; i0 < *pPropertyCount; ++i0) {
+            yagl_pack_VkSparseImageFormatProperties(&packed_pProperties[i0], &pProperties[i0]);
+        }
+    }
+}
+
+/*
+ * vkQueueBindSparse, id = 101
+ */
+
+static void yagl_func_vkQueueBindSparse(struct yagl_transport *t)
+{
+    uint32_t bindInfoCount;
+    const VkBindSparseInfo *pBindInfo;
+    VkFence fence;
+    VkBindSparseInfo *tmp_pBindInfo;
+    VkSemaphore *tmp_pBindInfo_pWaitSemaphores;
+    VkSparseBufferMemoryBindInfo *tmp_pBindInfo_pBufferBinds;
+    VkSparseMemoryBind *tmp_pBindInfo_pBufferBinds_pBinds;
+    VkSparseImageOpaqueMemoryBindInfo *tmp_pBindInfo_pImageOpaqueBinds;
+    VkSparseMemoryBind *tmp_pBindInfo_pImageOpaqueBinds_pBinds;
+    VkSparseImageMemoryBindInfo *tmp_pBindInfo_pImageBinds;
+    VkSparseImageMemoryBind *tmp_pBindInfo_pImageBinds_pBinds;
+    VkSemaphore *tmp_pBindInfo_pSignalSemaphores;
+    packed_VkSparseMemoryBind *packed_pBindInfo_pBufferBinds_pBinds;
+    packed_VkSparseMemoryBind *packed_pBindInfo_pImageOpaqueBinds_pBinds;
+    packed_VkSparseImageMemoryBind *packed_pBindInfo_pImageBinds_pBinds;
+    size_t i0 = 0;
+    VkResult *vkQueueBindSparse_ret;
+
+    bindInfoCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+    tmp_pBindInfo = yagl_transport_get_tmp_buff(t, sizeof(VkBindSparseInfo), bindInfoCount);
+
+    for (i0 = 0; i0 < bindInfoCount; ++i0) {
+        size_t i1= 0;
+
+        tmp_pBindInfo[i0].sType = VK_STRUCTURE_TYPE_BIND_SPARSE_INFO;
+        tmp_pBindInfo[i0].pNext = NULL;
+        tmp_pBindInfo[i0].waitSemaphoreCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pBindInfo_pWaitSemaphores = yagl_transport_get_tmp_buff(t, sizeof(VkSemaphore), tmp_pBindInfo[i0].waitSemaphoreCount);
+
+        for (i1 = 0; i1 < tmp_pBindInfo[i0].waitSemaphoreCount; ++i1) {
+            tmp_pBindInfo_pWaitSemaphores[i1] = YAGL_VK_GET_HANDLE_NODISP(VkSemaphore, yagl_transport_get_out_vk_object(t));
+        }
+        tmp_pBindInfo[i0].pWaitSemaphores = (VkSemaphore *) tmp_pBindInfo_pWaitSemaphores;
+        tmp_pBindInfo[i0].bufferBindCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pBindInfo_pBufferBinds = yagl_transport_get_tmp_buff(t, sizeof(VkSparseBufferMemoryBindInfo), tmp_pBindInfo[i0].bufferBindCount);
+
+        for (i1 = 0; i1 < tmp_pBindInfo[i0].bufferBindCount; ++i1) {
+            size_t i2= 0;
+
+            tmp_pBindInfo_pBufferBinds[i1].buffer = YAGL_VK_GET_HANDLE_NODISP(VkBuffer, yagl_transport_get_out_vk_object(t));
+            tmp_pBindInfo_pBufferBinds[i1].bindCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+            tmp_pBindInfo_pBufferBinds_pBinds = yagl_transport_get_tmp_buff(t, sizeof(VkSparseMemoryBind), tmp_pBindInfo_pBufferBinds[i1].bindCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pBindInfo_pBufferBinds_pBinds, sizeof(packed_VkSparseMemoryBind) * tmp_pBindInfo_pBufferBinds[i1].bindCount);
+
+            for (i2 = 0; i2 < tmp_pBindInfo_pBufferBinds[i1].bindCount; ++i2) {
+                yagl_unpack_VkSparseMemoryBind(&tmp_pBindInfo_pBufferBinds_pBinds[i2], &packed_pBindInfo_pBufferBinds_pBinds[i2]);
+            }
+            tmp_pBindInfo_pBufferBinds[i1].pBinds = (const VkSparseMemoryBind *)tmp_pBindInfo_pBufferBinds_pBinds;
+        }
+        tmp_pBindInfo[i0].pBufferBinds = (VkSparseBufferMemoryBindInfo *) tmp_pBindInfo_pBufferBinds;
+        tmp_pBindInfo[i0].imageOpaqueBindCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pBindInfo_pImageOpaqueBinds = yagl_transport_get_tmp_buff(t, sizeof(VkSparseImageOpaqueMemoryBindInfo), tmp_pBindInfo[i0].imageOpaqueBindCount);
+
+        for (i1 = 0; i1 < tmp_pBindInfo[i0].imageOpaqueBindCount; ++i1) {
+            size_t i2= 0;
+
+            tmp_pBindInfo_pImageOpaqueBinds[i1].image = YAGL_VK_GET_HANDLE_NODISP(VkImage, yagl_transport_get_out_vk_object(t));
+            tmp_pBindInfo_pImageOpaqueBinds[i1].bindCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+            tmp_pBindInfo_pImageOpaqueBinds_pBinds = yagl_transport_get_tmp_buff(t, sizeof(VkSparseMemoryBind), tmp_pBindInfo_pImageOpaqueBinds[i1].bindCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pBindInfo_pImageOpaqueBinds_pBinds, sizeof(packed_VkSparseMemoryBind) * tmp_pBindInfo_pImageOpaqueBinds[i1].bindCount);
+
+            for (i2 = 0; i2 < tmp_pBindInfo_pImageOpaqueBinds[i1].bindCount; ++i2) {
+                yagl_unpack_VkSparseMemoryBind(&tmp_pBindInfo_pImageOpaqueBinds_pBinds[i2], &packed_pBindInfo_pImageOpaqueBinds_pBinds[i2]);
+            }
+            tmp_pBindInfo_pImageOpaqueBinds[i1].pBinds = (const VkSparseMemoryBind *)tmp_pBindInfo_pImageOpaqueBinds_pBinds;
+        }
+        tmp_pBindInfo[i0].pImageOpaqueBinds = (VkSparseImageOpaqueMemoryBindInfo *) tmp_pBindInfo_pImageOpaqueBinds;
+        tmp_pBindInfo[i0].imageBindCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pBindInfo_pImageBinds = yagl_transport_get_tmp_buff(t, sizeof(VkSparseImageMemoryBindInfo), tmp_pBindInfo[i0].imageBindCount);
+
+        for (i1 = 0; i1 < tmp_pBindInfo[i0].imageBindCount; ++i1) {
+            size_t i2= 0;
+
+            tmp_pBindInfo_pImageBinds[i1].image = YAGL_VK_GET_HANDLE_NODISP(VkImage, yagl_transport_get_out_vk_object(t));
+            tmp_pBindInfo_pImageBinds[i1].bindCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+            tmp_pBindInfo_pImageBinds_pBinds = yagl_transport_get_tmp_buff(t, sizeof(VkSparseImageMemoryBind), tmp_pBindInfo_pImageBinds[i1].bindCount);
+            yagl_transport_get_out_reserved(t, (const void **)&packed_pBindInfo_pImageBinds_pBinds, sizeof(packed_VkSparseImageMemoryBind) * tmp_pBindInfo_pImageBinds[i1].bindCount);
+
+            for (i2 = 0; i2 < tmp_pBindInfo_pImageBinds[i1].bindCount; ++i2) {
+                yagl_unpack_VkSparseImageMemoryBind(&tmp_pBindInfo_pImageBinds_pBinds[i2], &packed_pBindInfo_pImageBinds_pBinds[i2]);
+            }
+            tmp_pBindInfo_pImageBinds[i1].pBinds = (const VkSparseImageMemoryBind *)tmp_pBindInfo_pImageBinds_pBinds;
+        }
+        tmp_pBindInfo[i0].pImageBinds = (VkSparseImageMemoryBindInfo *) tmp_pBindInfo_pImageBinds;
+        tmp_pBindInfo[i0].signalSemaphoreCount = (uint32_t)yagl_transport_get_out_uint32_t(t);
+        tmp_pBindInfo_pSignalSemaphores = yagl_transport_get_tmp_buff(t, sizeof(VkSemaphore), tmp_pBindInfo[i0].signalSemaphoreCount);
+
+        for (i1 = 0; i1 < tmp_pBindInfo[i0].signalSemaphoreCount; ++i1) {
+            tmp_pBindInfo_pSignalSemaphores[i1] = YAGL_VK_GET_HANDLE_NODISP(VkSemaphore, yagl_transport_get_out_vk_object(t));
+        }
+        tmp_pBindInfo[i0].pSignalSemaphores = (VkSemaphore *) tmp_pBindInfo_pSignalSemaphores;
+    }
+    pBindInfo = (VkBindSparseInfo *) tmp_pBindInfo;
+    fence = YAGL_VK_GET_HANDLE_NODISP(VkFence, yagl_transport_get_out_vk_object(t));
+    yagl_transport_get_in_arg(t, (void **) &vkQueueBindSparse_ret);
+    *vkQueueBindSparse_ret = yagl_host_vkQueueBindSparse(bindInfoCount, pBindInfo, fence);
+}
+
+const uint32_t yagl_vk_api_num_funcs = 102;
 
 yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkGetPhysicalDeviceProperties,
@@ -2676,4 +2921,7 @@ yagl_api_func yagl_vk_api_funcs[] = {
     &yagl_func_vkCreatePresentableImageYAGL,
     &yagl_func_vkAcquireNextImageYAGL,
     &yagl_func_vkQueuePresentYAGL,
+    &yagl_func_vkGetImageSparseMemoryRequirements,
+    &yagl_func_vkGetPhysicalDeviceSparseImageFormatProperties,
+    &yagl_func_vkQueueBindSparse,
 };
