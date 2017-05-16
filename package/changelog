@@ -1,3 +1,9 @@
+* 2.8.0.5
+- modify configure for recent OS
+== minkee Lee <minkee.lee@samsung.com> 2017-05-15
+* 2.8.0.4
+- modify TV layout and controller
+== Changseok Oh <seok.oh@samsung.com> 2017-04-07
 * 2.8.0.3
 - fix issue that SDB shell not opened in mac os
 - improve the number of controller menu limitation
