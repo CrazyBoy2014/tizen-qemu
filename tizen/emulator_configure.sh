@@ -193,10 +193,10 @@ CONFIGURE_APPEND="
 Darwin*)
 CONFIGURE_APPEND="
  --cc=clang
- --cxx=clang
- --extra-cflags=-mmacosx-version-min=10.7
+ --cxx=clang++
+ --extra-cflags=-mmacosx-version-min=10.9
  --extra-cflags=-Wno-error=deprecated-declarations
- --extra-ldflags=-lstdc++
+ --extra-cflags=-Wno-error=address-of-packed-member
  --extra-ldflags=-Wl,-rpath,'@executable_path'
  --audio-drv-list=coreaudio
  --enable-cocoa
