@@ -157,7 +157,7 @@ static void yagl_func_vkCmdSetLineWidth(struct yagl_transport *t)
     VkCommandBuffer commandBuffer;
     float lineWidth;
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
-    lineWidth = (float)yagl_transport_get_out_uint32_t(t);
+    lineWidth = (float)yagl_transport_get_out_float(t);
     yagl_host_vkCmdSetLineWidth(commandBuffer, lineWidth);
 }
 
@@ -172,9 +172,9 @@ static void yagl_func_vkCmdSetDepthBias(struct yagl_transport *t)
     float depthBiasClamp;
     float depthBiasSlopeFactor;
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
-    depthBiasConstantFactor = (float)yagl_transport_get_out_uint32_t(t);
-    depthBiasClamp = (float)yagl_transport_get_out_uint32_t(t);
-    depthBiasSlopeFactor = (float)yagl_transport_get_out_uint32_t(t);
+    depthBiasConstantFactor = (float)yagl_transport_get_out_float(t);
+    depthBiasClamp = (float)yagl_transport_get_out_float(t);
+    depthBiasSlopeFactor = (float)yagl_transport_get_out_float(t);
     yagl_host_vkCmdSetDepthBias(commandBuffer, depthBiasConstantFactor, depthBiasClamp, depthBiasSlopeFactor);
 }
 
@@ -185,9 +185,11 @@ static void yagl_func_vkCmdSetDepthBias(struct yagl_transport *t)
 static void yagl_func_vkCmdSetBlendConstants(struct yagl_transport *t)
 {
     VkCommandBuffer commandBuffer;
-    const float blendConstants[4];
+    float blendConstants[4];
+    float *tmp_blendConstants;
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
-    yagl_transport_get_out_array(t, sizeof(float), (const void **) &blendConstants[0], (int32_t *) NULL);
+    yagl_transport_get_out_array(t, sizeof(float), (const void **) &tmp_blendConstants, (int32_t *) NULL);
+    memcpy(&blendConstants[0], tmp_blendConstants, sizeof(float) * 4);
     yagl_host_vkCmdSetBlendConstants(commandBuffer, blendConstants);
 }
 
@@ -201,8 +203,8 @@ static void yagl_func_vkCmdSetDepthBounds(struct yagl_transport *t)
     float minDepthBounds;
     float maxDepthBounds;
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
-    minDepthBounds = (float)yagl_transport_get_out_uint32_t(t);
-    maxDepthBounds = (float)yagl_transport_get_out_uint32_t(t);
+    minDepthBounds = (float)yagl_transport_get_out_float(t);
+    maxDepthBounds = (float)yagl_transport_get_out_float(t);
     yagl_host_vkCmdSetDepthBounds(commandBuffer, minDepthBounds, maxDepthBounds);
 }
 
@@ -1532,6 +1534,7 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
     VkPipelineDepthStencilStateCreateInfo *tmp_pCreateInfos_pDepthStencilState;
     VkPipelineColorBlendStateCreateInfo *tmp_pCreateInfos_pColorBlendState;
     VkPipelineColorBlendAttachmentState *tmp_pCreateInfos_pColorBlendState_pAttachments;
+    float *tmp_pCreateInfos_pColorBlendState_blendConstants;
     VkPipelineDynamicStateCreateInfo *tmp_pCreateInfos_pDynamicState;
     packed_VkSpecializationMapEntry *packed_pCreateInfos_pStages_pSpecializationInfo_pMapEntries;
     packed_VkVertexInputBindingDescription *packed_pCreateInfos_pVertexInputState_pVertexBindingDescriptions;
@@ -1667,7 +1670,7 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
             tmp_pCreateInfos_pMultisampleState->pNext = NULL;
             tmp_pCreateInfos_pMultisampleState->flags = (VkPipelineMultisampleStateCreateFlags)yagl_transport_get_out_uint32_t(t);
             tmp_pCreateInfos_pMultisampleState->sampleShadingEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
-            tmp_pCreateInfos_pMultisampleState->minSampleShading = (float)yagl_transport_get_out_uint32_t(t);
+            tmp_pCreateInfos_pMultisampleState->minSampleShading = (float)yagl_transport_get_out_float(t);
             tmp_pCreateInfos_pMultisampleState->rasterizationSamples = 0;
             yagl_transport_get_out_array(t, sizeof(VkSampleMask), (const void **) &tmp_pCreateInfos_pMultisampleState->pSampleMask, (int32_t *) &tmp_pCreateInfos_pMultisampleState->rasterizationSamples);
             tmp_pCreateInfos_pMultisampleState->alphaToCoverageEnable = (VkBool32)yagl_transport_get_out_uint32_t(t);
@@ -1699,7 +1702,8 @@ static void yagl_func_vkCreateGraphicsPipelines(struct yagl_transport *t)
                 yagl_unpack_VkPipelineColorBlendAttachmentState(&tmp_pCreateInfos_pColorBlendState_pAttachments[i1], &packed_pCreateInfos_pColorBlendState_pAttachments[i1]);
             }
             tmp_pCreateInfos_pColorBlendState->pAttachments = (const VkPipelineColorBlendAttachmentState *)tmp_pCreateInfos_pColorBlendState_pAttachments;
-            yagl_transport_get_out_array(t, sizeof(float), (const void **) &tmp_pCreateInfos_pColorBlendState->blendConstants[0], (int32_t *) NULL);
+            yagl_transport_get_out_array(t, sizeof(float), (const void **) &tmp_pCreateInfos_pColorBlendState_blendConstants, (int32_t *) NULL);
+            memcpy(&tmp_pCreateInfos_pColorBlendState->blendConstants[0], tmp_pCreateInfos_pColorBlendState_blendConstants, sizeof(float) * 4);
             tmp_pCreateInfos[i0].pColorBlendState = tmp_pCreateInfos_pColorBlendState;
         } else {
             tmp_pCreateInfos[i0].pColorBlendState = NULL;
@@ -2447,7 +2451,7 @@ static void yagl_func_vkWaitForFences(struct yagl_transport *t)
     }
     pFences = (VkFence *) tmp_pFences;
     waitAll = (VkBool32)yagl_transport_get_out_uint32_t(t);
-    timeout = (uint64_t)yagl_transport_get_out_uint32_t(t);
+    timeout = (uint64_t)yagl_transport_get_out_uint64_t(t);
     yagl_transport_get_in_arg(t, (void **) &vkWaitForFences_ret);
     *vkWaitForFences_ret = yagl_host_vkWaitForFences(fenceCount, pFences, waitAll, timeout);
 }
