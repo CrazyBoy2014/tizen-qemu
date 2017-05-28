@@ -140,6 +140,7 @@
 #define SDB_INSTALL_FAILURE "val[fail]"
 #define SDB_PUSH_COMMNAD 1
 #define SDB_INSTALL_COMMAND 2
+#define SDB_INSTALL_RPM_COMMAND 3
 #define PROGRESSBAR_DEFAULT_WITDH 100
 #define PROGRESSBAR_DEFAULT_HEIGHT 20
 
@@ -172,6 +173,8 @@
 #define MSG_SDB_FAILED_PROCESSING "Failed while processing.\n\nError Message:\n"
 #define MSG_SDB_ROOT_ON "This job needs root priviledge.\n"\
                         "Are you sure you want to continue?"
+#define MSG_MOUNT_WARNING "Unable to install rpm package!\nRoot filesystem is read-only.\n"\
+                          "Remount the root filesystem with read-write and retry."
 #define MSG_EMPTY_DIR "Target directory is empty.\n"
 
 /* qFatal messages */
