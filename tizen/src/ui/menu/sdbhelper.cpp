@@ -123,12 +123,13 @@ void SdbHelper::push(QList<QString> srcList, const QString &dest)
     SdbHelperThread *thread = new SdbHelperThread(this);
     thread->setArguments(SDB_PUSH_COMMNAD , program, argList);
     connect(thread, SIGNAL(started()), this, SLOT(handleThreadStarted()));
+    connect(thread, SIGNAL(error(QString)), this, SLOT(handleError(QString)));
     connect(thread, SIGNAL(finished()), this, SLOT(handleThreadFinished()));
     connect(thread, SIGNAL(finished()), thread, SLOT(deleteLater()));
     thread->start();
 }
 
-void SdbHelper::install(QFileInfo fi)
+void SdbHelper::install(QFileInfo &fi)
 {
     if (QString::compare(fi.suffix(), FILE_EXTENSION_RPM, Qt::CaseInsensitive) == 0) {
         installRpm(fi);
@@ -152,7 +153,7 @@ void SdbHelper::install(QFileInfo fi)
     thread->start();
 }
 
-void SdbHelper::installRpm(QFileInfo fi)
+void SdbHelper::installRpm(QFileInfo &fi)
 {
     QString program;
     QStringList argRootOn;
@@ -160,6 +161,7 @@ void SdbHelper::installRpm(QFileInfo fi)
     QStringList argInstall;
     QStringList argRemove;
     QStringList argRootOff;
+    QStringList argCheckMount;
     QList<QStringList> argList;
     QString baseName = fi.fileName();
     QString destFileName = QString(GUEST_TMP_PATH + baseName);
@@ -171,6 +173,14 @@ void SdbHelper::installRpm(QFileInfo fi)
     if (result == QMessageBox::No) {
         return;
     }
+
+    QProcess process;
+
+    argCheckMount << "-s" << sdbSerialName << "shell" << "mount";
+    argCheckMount << "|" << "grep" << "on / type";
+    argCheckMount << "|" << "/usr/bin/cut" << "-d" << "\"(\"" << "-f2";
+    argCheckMount << "|" << "/usr/bin/cut" << "-d" << "\")\"" << "-f1";
+    argList << argCheckMount;
 
     //FIXME: (sdb) cannot check sdb root status
     argRootOn << "-s" << sdbSerialName << "root" << "on";
@@ -191,12 +201,20 @@ void SdbHelper::installRpm(QFileInfo fi)
     qDebug() << program << argList;
 
     SdbHelperThread *thread = new SdbHelperThread(this);
-    thread->setArguments(SDB_INSTALL_COMMAND, program, argList);
+    thread->setArguments(SDB_INSTALL_RPM_COMMAND, program, argList);
     connect(thread, SIGNAL(started()), this, SLOT(handleThreadStarted()));
+    connect(thread, SIGNAL(error(QString)), this, SLOT(handleError(QString)));
     connect(thread, SIGNAL(finished()), this, SLOT(handleThreadFinished()));
     connect(thread, SIGNAL(finished()), thread, SLOT(deleteLater()));
     thread->start();
+    return;
 }
+void SdbHelper::handleError(QString message)
+{
+    QMessageBox::warning(mainWindow, EMULATOR_TITLE, message,
+                QMessageBox::Ok | QMessageBox::Default);
+}
+
 
 void SdbHelper::handleThreadStarted()
 {

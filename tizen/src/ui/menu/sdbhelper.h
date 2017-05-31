@@ -44,7 +44,7 @@ public:
     QString getSdbPath();
     QString getGuestDefaultPushPath();
     QString getSerialName();
-    void install(QFileInfo fi);
+    void install(QFileInfo &fi);
     void push(QList<QString> src, const QString &dest);
     void openShell(QString title);
     bool isProgressing();
@@ -67,12 +67,13 @@ private:
     QProcess *process;
     DisplayBase *displaybase;
     void setProgressing(bool isProgressing);
-    void installRpm(QFileInfo fi);
+    void installRpm(QFileInfo &fi);
 
 public slots:
     void handleThreadStarted();
     void handleThreadFinished();
     void handleGeometryChanged(QRect rect);
+    void handleError(QString message);
 };
 
 #endif // SDBHELPER_H
