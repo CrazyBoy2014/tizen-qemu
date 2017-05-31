@@ -66,9 +66,14 @@ void SdbHelperThread::run()
         errorMsg = QString::fromLocal8Bit(process->readAllStandardError());
         qDebug() << "errorMsg" << errorMsg;
         qDebug() << "outMsg" << outMsg;
+        if (command == SDB_INSTALL_RPM_COMMAND && i == 0 && outMsg.startsWith("ro")) {
+            qWarning() << "read only platform";
+            emit error(QString(MSG_MOUNT_WARNING));
+            return;
+        }
 
         //FIXME: (sdb) general sdb installation failure message is printed with stdout */
-        if (command == SDB_INSTALL_COMMAND && outMsg.contains(SDB_INSTALL_FAILURE)) {
+        if (command != SDB_PUSH_COMMNAD && outMsg.contains(SDB_INSTALL_FAILURE)) {
             emit errorOccured(outMsg, process->exitCode());
             return;
         }

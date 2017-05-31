@@ -57,6 +57,7 @@ private:
 signals:
     void errorOccured(QString errString, int exitCode);
     void finished(QString outMsg);
+    void error(QString message);
 
 public slots:
     void handleErrorOccured(QString errString, int exitCode);
