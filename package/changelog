@@ -1,3 +1,6 @@
+* 2.8.0.6
+- add checking mount system for rpm file
+== Munkyu Im <munkyu.im@samsung.com> 2017-05-31
 * 2.8.0.5
 - modify configure for recent OS
 == minkee Lee <minkee.lee@samsung.com> 2017-05-15
