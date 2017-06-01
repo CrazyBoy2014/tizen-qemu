@@ -124,7 +124,7 @@
 			<class name="org.tizen.emulator.skin.EmulatorShmSkin" />
 		</javah>
 		<exec dir="native_src" executable="cc" failifexecutionfails="false">
-			<arg line="-mmacosx-version-min=10.4" />
+			<arg line="-mmacosx-version-min=10.9" />
 			<arg line="-c" />
 			<arg line="share.c" />
 			<arg line="-o" />
