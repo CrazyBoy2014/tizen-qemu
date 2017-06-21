@@ -23,6 +23,9 @@ struct winsys_surface
                                uint8_t */*pixels*/,
                                uint32_t /*width*/,
                                uint32_t /*height*/);
+
+    void (*draw_vulkan_image)(struct winsys_surface */*sfc*/,
+                              uint64_t /*image*/);
 };
 
 struct winsys_info

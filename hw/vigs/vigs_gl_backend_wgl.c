@@ -646,6 +646,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     VIGS_GL_GET_PROC(ActiveTexture, glActiveTexture);
 
     VIGS_GL_GET_PROC_OPTIONAL(MapBufferRange, glMapBufferRange);
+    VIGS_GL_GET_PROC_OPTIONAL(DrawVkImageNV, glDrawVkImageNV);
 
     if (!vigs_gl_backend_wgl_check_gl_version(gl_backend_wgl,
                                               gl_version,
@@ -676,6 +677,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
         VIGS_GL_GET_PROC(GenVertexArrays, glGenVertexArrays);
         VIGS_GL_GET_PROC(BindVertexArray, glBindVertexArray);
         VIGS_GL_GET_PROC(DeleteVertexArrays, glDeleteVertexArrays);
+        VIGS_GL_GET_PROC(GetStringi, glGetStringi);
     }
 
     gl_backend_wgl->wglMakeCurrent(NULL, NULL);

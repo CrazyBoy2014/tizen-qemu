@@ -327,6 +327,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     VIGS_GL_GET_PROC(ActiveTexture, glActiveTexture);
 
     VIGS_GL_GET_PROC_OPTIONAL(MapBufferRange, glMapBufferRange);
+    VIGS_GL_GET_PROC_OPTIONAL(DrawVkImageNV, glDrawVkImageNV);
 
     if (!vigs_gl_backend_cgl_check_gl_version(gl_backend_cgl,
                                               gl_version,
@@ -361,6 +362,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
         VIGS_GL_GET_PROC(GenVertexArrays, glGenVertexArrays);
         VIGS_GL_GET_PROC(BindVertexArray, glBindVertexArray);
         VIGS_GL_GET_PROC(DeleteVertexArrays, glDeleteVertexArrays);
+        VIGS_GL_GET_PROC(GetStringi, glGetStringi);
 
         error = CGLChoosePixelFormat(pixel_format_3_2_core_attrs,
                                      &pixel_format,

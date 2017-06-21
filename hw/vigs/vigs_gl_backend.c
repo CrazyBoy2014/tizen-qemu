@@ -963,6 +963,33 @@ static void vigs_winsys_gl_surface_draw_pixels_scaled(struct winsys_surface *sfc
     }
 }
 
+static void vigs_winsys_gl_surface_draw_vulkan_image(struct winsys_surface *sfc,
+                                                     uint64_t image)
+{
+    struct vigs_winsys_gl_surface *vigs_sfc = (struct vigs_winsys_gl_surface*)sfc;
+    bool has_current = vigs_sfc->backend->has_current(vigs_sfc->backend);
+    if (!vigs_sfc->parent) {
+        return;
+    }
+
+    if (has_current ||
+        vigs_sfc->backend->make_current(vigs_sfc->backend, true)) {
+
+        vigs_sfc->parent->base.draw_vulkan_image(&vigs_sfc->parent->base,
+                                                 image);
+
+        vigs_sfc->parent->base.is_dirty = true;
+
+        vigs_sfc->backend->Finish();
+
+        if (!has_current) {
+            vigs_sfc->backend->make_current(vigs_sfc->backend, false);
+        }
+    } else {
+        VIGS_LOG_CRITICAL("make_current failed");
+    }
+}
+
 static GLuint vigs_winsys_gl_surface_get_texture(struct winsys_gl_surface *sfc)
 {
     struct vigs_winsys_gl_surface *vigs_sfc = (struct vigs_winsys_gl_surface*)sfc;
@@ -1024,6 +1051,9 @@ static struct vigs_winsys_gl_surface
     ws_sfc->base.base.set_dirty = &vigs_winsys_gl_surface_set_dirty;
     ws_sfc->base.base.draw_pixels = &vigs_winsys_gl_surface_draw_pixels;
     ws_sfc->base.base.draw_pixels_scaled = &vigs_winsys_gl_surface_draw_pixels_scaled;
+    if (backend->DrawVkImageNV) {
+        ws_sfc->base.base.draw_vulkan_image = &vigs_winsys_gl_surface_draw_vulkan_image;
+    }
     ws_sfc->base.get_texture = &vigs_winsys_gl_surface_get_texture;
     ws_sfc->tex_internalformat = tex_internalformat;
     ws_sfc->tex_format = tex_format;
@@ -1307,6 +1337,39 @@ static void vigs_gl_surface_draw_pixels_scaled(struct vigs_surface *sfc,
     tex_coords[11] = (GLfloat)height / sfc_h;
 
     vigs_gl_draw_tex_prog(gl_backend, 6);
+
+out:
+    gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+static void vigs_gl_surface_draw_vulkan_image(struct vigs_surface *sfc,
+                                              uint64_t image)
+{
+    struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)sfc->backend;
+    struct vigs_gl_surface *gl_sfc = (struct vigs_gl_surface*)sfc;
+    struct vigs_winsys_gl_surface *ws_sfc = get_ws_sfc(gl_sfc);
+    GLfloat width = ws_sfc->base.base.width;
+    GLfloat height = ws_sfc->base.base.height;
+
+    if (!vigs_winsys_gl_surface_create_texture(ws_sfc)) {
+        goto out;
+    }
+
+    if (!vigs_gl_surface_setup_framebuffer(gl_sfc,
+                                           gl_backend->tex_prog_id,
+                                           gl_backend->tex_prog_proj_loc)) {
+        goto out;
+    }
+
+    gl_backend->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                     GL_TEXTURE_2D, ws_sfc->tex, 0);
+
+    gl_backend->DrawVkImageNV((GLuint64)image, 0,
+                              0, 0,
+                              width, height,
+                              0,
+                              0, 1,
+                              1, 0);
 
 out:
     gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -1930,6 +1993,7 @@ static struct vigs_surface *vigs_gl_backend_create_surface(struct vigs_backend *
     gl_sfc->base.read_pixels = &vigs_gl_surface_read_pixels;
     gl_sfc->base.draw_pixels = &vigs_gl_surface_draw_pixels;
     gl_sfc->base.draw_pixels_scaled = &vigs_gl_surface_draw_pixels_scaled;
+    gl_sfc->base.draw_vulkan_image = &vigs_gl_surface_draw_vulkan_image;
     gl_sfc->base.copy = &vigs_gl_surface_copy;
     gl_sfc->base.solid_fill = &vigs_gl_surface_solid_fill;
     gl_sfc->base.ga_copy = &vigs_gl_surface_ga_copy;
@@ -2512,6 +2576,26 @@ bool vigs_gl_backend_init(struct vigs_gl_backend *gl_backend)
 
         gl_backend->MapBufferRange = NULL;
     } else {
+        GLint i, n;
+        bool is_found = false;
+
+        gl_backend->GetIntegerv(GL_NUM_EXTENSIONS, &n);
+
+        for (i = 0; i < n; i++) {
+            const char *tmp = (const char *)gl_backend->GetStringi(GL_EXTENSIONS, i);
+
+            if (strcmp(tmp, "GL_NV_draw_vulkan_image") == 0) {
+                VIGS_LOG_INFO("GL_NV_draw_vulkan_image extension found");
+                is_found = true;
+                break;
+            }
+        }
+
+        if (!is_found) {
+            VIGS_LOG_INFO("GL_NV_draw_vulkan_image extension not found");
+            gl_backend->DrawVkImageNV = NULL;
+        }
+
         gl_backend->GenVertexArrays(1, &gl_backend->vao);
 
         if (!gl_backend->vao) {

@@ -2594,6 +2594,127 @@ static void yagl_vk_do_blit(VkCommandBuffer cmd,
                                           1, &dst_restore_barrier);
 }
 
+static VkResult yagl_vk_prepare_staging_image(struct yagl_vk_presentable_image *image,
+                                              VkCommandBuffer *cmd_ptr,
+                                              VkImage *staging_image_ptr,
+                                              VkDeviceMemory *staging_memory_ptr)
+{
+    VkResult result;
+    VkCommandBuffer cmd;
+    VkImage staging_image;
+    VkDeviceMemory staging_memory;
+    VkFlags mem_reqs = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                       VK_MEMORY_PROPERTY_HOST_COHERENT_BIT |
+                       VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
+    struct yagl_vk_driver *driver = vk_api_ts->driver;
+
+    VkCommandBufferAllocateInfo cmd_alloc_info = {
+        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+        .pNext = NULL,
+        .commandPool = driver->cmd_pool,
+        .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+        .commandBufferCount = 1,
+    };
+
+    VkCommandBufferBeginInfo cmd_begin_info = {
+        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+        .pNext = NULL,
+        .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
+        .pInheritanceInfo = NULL,
+    };
+
+    VkImageCreateInfo staging_info = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+        .pNext = NULL,
+        .flags = 0,
+        .imageType = VK_IMAGE_TYPE_2D,
+        .format = VK_FORMAT_B8G8R8A8_UNORM,
+        .extent = (VkExtent3D) { image->sfc->width, image->sfc->height, 1 },
+        .mipLevels = 1,
+        .arrayLayers = 1,
+        .samples = VK_SAMPLE_COUNT_1_BIT,
+        .tiling = VK_IMAGE_TILING_LINEAR,
+        .usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+        .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+        .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+    };
+
+    YAGL_LOG_FUNC_SET(yagl_vk_prepare_staging_image);
+
+retry:
+    /*
+     * First, try to create host-visible + coherent + cached staging image to
+     * achieve better performance. Fallback to host-visible + coherent if
+     * failed.
+     */
+    result = yagl_vk_create_backed_image(vk_api_ts->driver->device,
+                                         &staging_info,
+                                         mem_reqs,
+                                         &staging_image,
+                                         &staging_memory);
+
+    if ((result == VK_ERROR_OUT_OF_DEVICE_MEMORY) &&
+        (mem_reqs & VK_MEMORY_PROPERTY_HOST_CACHED_BIT)) {
+        mem_reqs &= ~VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
+        goto retry;
+    }
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("yagl_vk_create_backed_image failed: %d", result);
+        goto fail;
+    }
+
+    result = driver->AllocateCommandBuffers(driver->device,
+                                            &cmd_alloc_info,
+                                            &cmd);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkAllocateCommandBuffers failed: %d", result);
+        goto fail;
+    }
+
+    result = driver->BeginCommandBuffer(cmd, &cmd_begin_info);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkBeginCommandBuffer failed: %d", result);
+        goto fail;
+    }
+
+    yagl_vk_do_blit(cmd,
+                    YAGL_TO_VK_HANDLE_NODISP(VkImage, image->base.handle),
+                    staging_image,
+                    image->sfc->width,
+                    image->sfc->height);
+
+    result = driver->EndCommandBuffer(cmd);
+
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkEndCommandBuffer failed: %d", result);
+        goto fail;
+    }
+
+    *cmd_ptr = cmd;
+    *staging_image_ptr = staging_image;
+    *staging_memory_ptr = staging_memory;
+
+    return result;
+
+fail:
+    if (cmd != VK_NULL_HANDLE) {
+        driver->FreeCommandBuffers(driver->device, driver->cmd_pool, 1, &cmd);
+    }
+
+    if (staging_image != VK_NULL_HANDLE) {
+        vk_api_ts->driver->DestroyImage(driver->device, staging_image, NULL);
+    }
+
+    if (staging_memory != VK_NULL_HANDLE) {
+        vk_api_ts->driver->FreeMemory(driver->device, staging_memory, NULL);
+    }
+
+    return result;
+}
+
 VkResult yagl_host_vkCreatePresentableImageYAGL(yagl_vk_object_name image_name, const VkImageCreateInfo *pCreateInfo, yagl_winsys_id surface_id)
 {
     VkResult result;
@@ -2695,22 +2816,6 @@ VkResult yagl_host_vkQueuePresentYAGL(uint32_t waitSemaphoreCount, const VkSemap
     struct yagl_vk_driver *driver = vk_api_ts->driver;
     struct yagl_vk_presentable_image *image =
         (struct yagl_vk_presentable_image *)yagl_vk_object_get(image_name);
-
-    VkCommandBufferAllocateInfo cmd_alloc_info = {
-        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
-        .pNext = NULL,
-        .commandPool = driver->cmd_pool,
-        .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-        .commandBufferCount = 1,
-    };
-
-    VkCommandBufferBeginInfo cmd_begin_info = {
-        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
-        .pNext = NULL,
-        .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
-        .pInheritanceInfo = NULL,
-    };
-
     VkPipelineStageFlags *stage_flags =
         g_malloc(sizeof(*stage_flags) * waitSemaphoreCount);
 
@@ -2720,75 +2825,27 @@ VkResult yagl_host_vkQueuePresentYAGL(uint32_t waitSemaphoreCount, const VkSemap
         .waitSemaphoreCount = waitSemaphoreCount,
         .pWaitSemaphores = pWaitSemaphores,
         .pWaitDstStageMask = stage_flags,
-        .commandBufferCount = 1,
-        .pCommandBuffers = &cmd,
+        .commandBufferCount = 0,
+        .pCommandBuffers = NULL,
         .signalSemaphoreCount = 0,
         .pSignalSemaphores = NULL,
     };
 
-    VkImageCreateInfo staging_info = {
-        .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
-        .pNext = NULL,
-        .flags = 0,
-        .imageType = VK_IMAGE_TYPE_2D,
-        .format = VK_FORMAT_B8G8R8A8_UNORM,
-        .extent = (VkExtent3D) { image->sfc->width, image->sfc->height, 1 },
-        .mipLevels = 1,
-        .arrayLayers = 1,
-        .samples = VK_SAMPLE_COUNT_1_BIT,
-        .tiling = VK_IMAGE_TILING_LINEAR,
-        .usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT,
-        .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-        .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-    };
-
     YAGL_LOG_FUNC_ENTER(yagl_host_vkQueuePresentYAGL, NULL);
 
-    /*
-     * TODO
-     * We also need to keep a host-visible staging image for each created
-     * swapchain. E.g. we can use pCreateInfo fields to distinguish swapchains.
-     * This image will be used as a destination for copy cmd. Later it will be
-     * memcpy'ed from to the given surface.
-     */
-    result = yagl_vk_create_backed_image(vk_api_ts->driver->device,
-                                         &staging_info,
-                                         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
-                                         &staging.image,
-                                         &staging.memory);
+    if (!image->sfc->draw_vulkan_image) {
+        result = yagl_vk_prepare_staging_image(image,
+                                               &cmd,
+                                               &staging.image,
+                                               &staging.memory);
 
-    if (result != VK_SUCCESS) {
-        YAGL_LOG_ERROR("yagl_vk_create_backed_image failed: %d", result);
-        goto fail;
-    }
+        if (result != VK_SUCCESS) {
+            YAGL_LOG_ERROR("yagl_vk_prepare_staging_image failed: %d", result);
+            goto out;
+        }
 
-    result = driver->AllocateCommandBuffers(driver->device,
-                                            &cmd_alloc_info,
-                                            &cmd);
-
-    if (result != VK_SUCCESS) {
-        YAGL_LOG_ERROR("vkAllocateCommandBuffers failed: %d", result);
-        goto fail;
-    }
-
-    result = driver->BeginCommandBuffer(cmd, &cmd_begin_info);
-
-    if (result != VK_SUCCESS) {
-        YAGL_LOG_ERROR("vkBeginCommandBuffer failed: %d", result);
-        goto fail;
-    }
-
-    yagl_vk_do_blit(cmd,
-                    YAGL_TO_VK_HANDLE_NODISP(VkImage, image->base.handle),
-                    staging.image,
-                    image->sfc->width,
-                    image->sfc->height);
-
-    result = driver->EndCommandBuffer(cmd);
-
-    if (result != VK_SUCCESS) {
-        YAGL_LOG_ERROR("vkEndCommandBuffer failed: %d", result);
-        goto fail;
+        submit_info.commandBufferCount = 1;
+        submit_info.pCommandBuffers = &cmd;
     }
 
     for (i = 0; i < waitSemaphoreCount; i++) {
@@ -2801,24 +2858,35 @@ VkResult yagl_host_vkQueuePresentYAGL(uint32_t waitSemaphoreCount, const VkSemap
 
     if (result != VK_SUCCESS) {
         YAGL_LOG_ERROR("QueueSubmit failed: %d", result);
-        goto fail;
+        goto out;
     }
 
     result = driver->QueueWaitIdle(driver->queue);
 
     if (result != VK_SUCCESS) {
         YAGL_LOG_ERROR("QueueWaitIdle failed: %d", result);
-        goto fail;
+        goto out;
     }
 
-    result = yagl_vk_dump_to_surface(staging.image, staging.memory, image->sfc);
+    if (image->sfc->draw_vulkan_image) {
+        uint64_t vk_image =
+            (uint64_t)YAGL_TO_VK_HANDLE_NODISP(VkImage, image->base.handle);
 
-    if (result != VK_SUCCESS) {
-        YAGL_LOG_ERROR("yagl_vk_dump_to_surface failed: %d", result);
-        goto fail;
+        image->sfc->draw_vulkan_image(image->sfc, vk_image);
+    } else {
+        result = yagl_vk_dump_to_surface(staging.image,
+                                         staging.memory,
+                                         image->sfc);
+
+        if (result != VK_SUCCESS) {
+            YAGL_LOG_ERROR("yagl_vk_dump_to_surface failed: %d", result);
+            goto out;
+        }
     }
 
-fail:
+out:
+    g_free(stage_flags);
+
     if (staging.image != VK_NULL_HANDLE) {
         vk_api_ts->driver->DestroyImage(driver->device, staging.image, NULL);
     }
@@ -2830,8 +2898,6 @@ fail:
     if (cmd != VK_NULL_HANDLE) {
         driver->FreeCommandBuffers(driver->device, driver->cmd_pool, 1, &cmd);
     }
-
-    g_free(stage_flags);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 

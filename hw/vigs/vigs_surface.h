@@ -65,6 +65,9 @@ struct vigs_surface
                                uint32_t /*width*/,
                                uint32_t /*height*/);
 
+    void (*draw_vulkan_image)(struct vigs_surface */*sfc*/,
+                              uint64_t /*image*/);
+
     void (*copy)(struct vigs_surface */*dst*/,
                  struct vigs_surface */*src*/,
                  const struct vigsp_copy */*entries*/,

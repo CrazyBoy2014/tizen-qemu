@@ -540,6 +540,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
     VIGS_GL_GET_PROC(ActiveTexture, glActiveTexture);
 
     VIGS_GL_GET_PROC_OPTIONAL(MapBufferRange, glMapBufferRange);
+    VIGS_GL_GET_PROC_OPTIONAL(DrawVkImageNV, glDrawVkImageNV);
 
     gl_backend_glx->dpy = x_display;
 
@@ -572,6 +573,7 @@ struct vigs_backend *vigs_gl_backend_create(void *display,
         VIGS_GL_GET_PROC(GenVertexArrays, glGenVertexArrays);
         VIGS_GL_GET_PROC(BindVertexArray, glBindVertexArray);
         VIGS_GL_GET_PROC(DeleteVertexArrays, glDeleteVertexArrays);
+        VIGS_GL_GET_PROC(GetStringi, glGetStringi);
     }
 
     if (vigs_qt5_onscreen_enabled()) {

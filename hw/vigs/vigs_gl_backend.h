@@ -145,9 +145,26 @@ struct vigs_gl_backend
     void (GLAPIENTRY* GenVertexArrays)(GLsizei n, GLuint* arrays);
     void (GLAPIENTRY* BindVertexArray)(GLuint array);
     void (GLAPIENTRY* DeleteVertexArrays)(GLsizei n, const GLuint* arrays);
+    const GLubyte *(GLAPIENTRY* GetStringi)(GLenum name, GLuint index);
 
     /*
      * @}
+     */
+
+    /*
+     * GL_NV_draw_vulkan_image extension
+     *@{
+     */
+
+    void (GLAPIENTRY* DrawVkImageNV)(GLuint64 vkImage, GLuint sampler,
+                                     GLfloat x0, GLfloat y0,
+                                     GLfloat x1, GLfloat y1,
+                                     GLfloat z,
+                                     GLfloat s0, GLfloat t0,
+                                     GLfloat s1, GLfloat t1);
+
+    /*
+     *@}
      */
 
     struct vigs_gl_pool *tex_pool;
