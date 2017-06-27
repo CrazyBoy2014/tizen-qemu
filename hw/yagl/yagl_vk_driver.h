@@ -67,6 +67,7 @@ struct yagl_vk_driver {
     void (*destroy)(struct yagl_vk_driver */*driver*/);
 };
 
-struct yagl_vk_driver *yagl_vk_driver_create(struct winsys_interface *wsi);
+struct yagl_vk_driver *yagl_vk_driver_create(const char *vk_loader,
+                                             struct winsys_interface *wsi);
 
 #endif

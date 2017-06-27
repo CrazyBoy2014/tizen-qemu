@@ -103,14 +103,14 @@ struct yagl_server_state
     /*
      * vk_driver can be NULL here if the host does not support Vulkan API.
      */
-    ss->apis[yagl_api_id_vk - 1] = yagl_vk_api_create(vk_driver);
+    if (vk_driver) {
+        ss->apis[yagl_api_id_vk - 1] = yagl_vk_api_create(vk_driver);
 
-    if (!ss->apis[yagl_api_id_vk - 1]) {
-        if (vk_driver) {
+        if (!ss->apis[yagl_api_id_vk - 1]) {
             vk_driver->destroy(vk_driver);
-        }
 
-        goto fail;
+            goto fail;
+        }
     }
 
     ss->render_type = egl_backend->render_type;

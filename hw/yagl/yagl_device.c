@@ -77,6 +77,7 @@ typedef struct YaGLState
     char *render_queue;
     char *wsi;
     char *gl_version;
+    char *vk_loader;
     uint32_t protocol;
     MemoryRegion iomem;
     struct yagl_server_state *ss;
@@ -316,17 +317,14 @@ static int yagl_device_init(PCIDevice *dev)
         goto fail;
     }
 
-    vk_driver = yagl_vk_driver_create(wsiobj ? wsiobj->gl_wsi : NULL);
+    vk_driver = yagl_vk_driver_create(s->vk_loader,
+                                      wsiobj ? wsiobj->gl_wsi : NULL);
 
     if (!vk_driver) {
         /*
          * Vulkan API support is optional, hence just print a warning here.
          */
         YAGL_LOG_WARN("Vulkan API will not be available");
-        /*
-         * FIXME temporary goto for debug purposes. Remove this before release.
-         */
-        goto fail;
     }
 
     if (wsiobj && wsiobj->gl_wsi) {
@@ -428,6 +426,7 @@ static Property yagl_properties[] = {
     DEFINE_PROP_STRING("render_queue", YaGLState, render_queue),
     DEFINE_PROP_STRING("wsi", YaGLState, wsi),
     DEFINE_PROP_STRING("gl_version", YaGLState, gl_version),
+    DEFINE_PROP_STRING("vk_loader", YaGLState, vk_loader),
     DEFINE_PROP_UINT32("protocol", YaGLState, protocol, 24),
     DEFINE_PROP_END_OF_LIST(),
 };

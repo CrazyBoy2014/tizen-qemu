@@ -32,7 +32,28 @@
 #include "yagl_thread.h"
 #include "yagl_log.h"
 
+#if defined(CONFIG_LINUX)
 #define LIBVK_IMAGE_NAME "libvulkan.so.1"
+#elif defined(CONFIG_WIN32)
+
+/*
+ * FIXME It seems that windows.h also defines CreateSemaphore and CreateEvent
+ * so eventually they get resolved with '*A' suffix. Work it around by
+ * undefining them.
+ */
+
+#ifdef CreateSemaphore
+#undef CreateSemaphore
+#endif
+
+#ifdef CreateEvent
+#undef CreateEvent
+#endif
+
+#define LIBVK_IMAGE_NAME "vulkan-1.dll"
+#else
+#define LIBVK_IMAGE_NAME NULL
+#endif
 
 #define YAGL_VK_GET_EXPORTED_SYM(driver, sym) \
     yagl_dyn_lib_get_sym((driver)->dyn_lib, sym)
@@ -318,11 +339,19 @@ static void yagl_vk_driver_destroy(struct yagl_vk_driver *driver)
     g_free(driver);
 }
 
-struct yagl_vk_driver *yagl_vk_driver_create(struct winsys_interface *wsi)
+struct yagl_vk_driver *yagl_vk_driver_create(const char *vk_loader,
+                                             struct winsys_interface *wsi)
 {
     struct yagl_vk_driver *driver = NULL;
 
     YAGL_LOG_FUNC_SET(yagl_vk_driver_create);
+
+    vk_loader = vk_loader ? : LIBVK_IMAGE_NAME;
+
+    if (!vk_loader) {
+        YAGL_LOG_ERROR("No Vulkan loader specified");
+        goto fail;
+    }
 
     driver = g_malloc0(sizeof(*driver));
 
@@ -336,8 +365,9 @@ struct yagl_vk_driver *yagl_vk_driver_create(struct winsys_interface *wsi)
         goto fail;
     }
 
-    if (!yagl_dyn_lib_load(driver->dyn_lib, LIBVK_IMAGE_NAME)) {
-        YAGL_LOG_ERROR("Unable to load " LIBVK_IMAGE_NAME ": %s",
+    if (!yagl_dyn_lib_load(driver->dyn_lib, vk_loader)) {
+        YAGL_LOG_ERROR("Unable to load %s: %s",
+                       vk_loader,
                        yagl_dyn_lib_get_error(driver->dyn_lib));
         goto fail;
     }
