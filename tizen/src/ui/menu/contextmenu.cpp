@@ -218,6 +218,7 @@ void ContextMenu::createInfoItem(QMenu *menu, MenuItem *item)
 
     actionDetailedInfo->setIconText(menuName.isEmpty() ? QString(DETAILED_INFO_TITLE) : menuName);
 
+    item->setSlot(SLOT(slotDetailedInfo()));
     item->setAction(actionDetailedInfo);
 }
 
@@ -247,6 +248,7 @@ void ContextMenu::createOnTopItem(QMenu *menu, MenuItem *item)
         attachShortcut(actionOnTop, shortcut, SLOT(slotOnTopShortcut()));
     }
 
+    item->setSlot(SLOT(slotOnTopShortcut()));
     item->setAction(actionOnTop);
 }
 
@@ -263,6 +265,7 @@ void ContextMenu::createMoveItem(QMenu *menu, MenuItem *item)
         : new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotMove()));
 
+    item->setSlot(SLOT(slotMove()));
     item->setAction(actionMove);
 }
 
@@ -321,6 +324,7 @@ void ContextMenu::createSwitchItem(QMenu *menu, MenuItem *item)
         qWarning("cannot create a switchItem");
     }
 
+    item->setSlot(SLOT(slotSwitchShortcutNext()));
     item->setAction(switchMenu->menuAction());
 }
 
@@ -388,6 +392,7 @@ void ContextMenu::createScaleItem(QMenu *menu, MenuItem *item)
         qWarning("cannot create a scaleItem");
     }
 
+    item->setSlot(SLOT(slotScaleShortcutNext()));
     item->setAction(scaleMenu->menuAction());
 }
 
@@ -456,6 +461,7 @@ void ContextMenu::createControllerItem(QMenu *menu, MenuItem *item)
         qWarning("cannot create a controllerItem");
     }
 
+    item->setSlot(SLOT(slotConShortcutNext()));
     item->setAction(controllerMenu->menuAction());
 }
 
@@ -483,6 +489,7 @@ void ContextMenu::createHostKeyboardItem(QMenu *menu, MenuItem *item)
     hostKbdAction->setCheckable(true);
     hostKbdAction->setChecked(true);
 
+    // item->setSlot(slotHostKeyboardShortcut());
     item->setAction(hostKbdAction);
 }
 
@@ -500,6 +507,7 @@ void ContextMenu::createShellItem(QMenu *menu, MenuItem *item)
             new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotShell()));
 
+    item->setSlot(SLOT(slotShell()));
     item->setAction(actionShell);
 }
 
@@ -517,6 +525,7 @@ void ContextMenu::createControlPanelItem(QMenu *menu, MenuItem *item)
             new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotControlPanel()));
 
+    item->setSlot(SLOT(slotControlPanel()));
     item->setAction(actionControlPanel);
 }
 
@@ -534,6 +543,7 @@ void ContextMenu::createScreenShotItem(QMenu *menu, MenuItem *item)
             new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotRequestScreenshot()));
 
+    item->setSlot(SLOT(slotRequestScreenshot()));
     item->setAction(actionScreenShot);
 }
 
@@ -551,6 +561,7 @@ void ContextMenu::createAboutItem(QMenu *menu, MenuItem *item)
             new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotAbout()));
 
+    item->setSlot(SLOT(slotAbout()));
     item->setAction(actionAbout);
 }
 
@@ -568,6 +579,7 @@ void ContextMenu::createSystemResetItem(QMenu *menu, MenuItem *item)
             new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotSystemReset()));
 
+    item->setSlot(SLOT(slotSystemReset()));
     item->setAction(actionSystemReset);
 }
 
@@ -585,6 +597,7 @@ void ContextMenu::createForceCloseItem(QMenu *menu, MenuItem *item)
             new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotForceClose()));
 
+    item->setSlot(SLOT(slotForceClose()));
     item->setAction(actionForceClose);
 }
 
@@ -602,6 +615,7 @@ void ContextMenu::createCloseItem(QMenu *menu, MenuItem *item)
             new QShortcut(item->getShortcuts().begin().value(), parent),
         SLOT(slotClose()));
 
+    item->setSlot(SLOT(slotClose()));
     item->setAction(actionClose);
 }
 
@@ -671,6 +685,11 @@ bool ContextMenu::eventFilter(QObject *obj, QEvent *event)
     return QObject::eventFilter(obj, event);
 }
 
+void ContextMenu::slotUndefinedMenu()
+{
+    QMessageBox::warning(parent, EMULATOR_TITLE, MENU_UNDEFINED_ERROR);
+}
+
 void ContextMenu::slotAmbiguousShortcut()
 {
     /* When a shortcut's key sequence is completed, activatedAmbiguously()
@@ -678,9 +697,7 @@ void ContextMenu::slotAmbiguousShortcut()
      * start of one or more other shortcuts). */
     qWarning("one shortcut key was overlapped with another");
 
-    QMessageBox::warning(parent, EMULATOR_TITLE,
-        "When a key sequence is being typed at the keyboard, "\
-        "it is said to be ambiguous as long as it matches the start of more than one shortcut.");
+    QMessageBox::warning(parent, EMULATOR_TITLE, MENE_AMBIGUOUS_SHORTCUT);
 }
 
 void ContextMenu::slotDetailedInfo()
@@ -982,7 +999,7 @@ void ContextMenu::launchControlPanel(QString& command,
          loggingCommand += " " + wrapArgument;
     }
 
-    qInfo() << qPrintable(loggingCommand);
+    qInfo() << loggingCommand;
 
     QString workingDir = QFileInfo(command).canonicalPath();
 #ifndef CONFIG_WIN32
@@ -1032,9 +1049,10 @@ void ContextMenu::slotControlPanel()
 
     // check for new ECP
 #if defined(CONFIG_WIN32)
-    QString ecpCommand = QDir(QCoreApplication::applicationDirPath() +
+    QString tmpEcpCommand = QDir(QCoreApplication::applicationDirPath() +
             QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +
             SDK_ECP_FILE + ".cmd").absolutePath();
+    QString ecpCommand = QDir::toNativeSeparators(tmpEcpCommand);
 #elif defined(CONFIG_LINUX)
     QString ecpCommand = QDir(QCoreApplication::applicationDirPath() +
             QDir::separator() + SDK_EMULATOR_TOOLS_BIN_PATH +

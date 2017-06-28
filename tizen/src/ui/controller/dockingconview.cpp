@@ -55,10 +55,9 @@ void DockingConView::createItems(ControllerForm *conForm)
     bezelItem = createBezelItem(NULL, conForm);
     scene()->addItem(bezelItem);
 
-    /* HW keys */
-    QList<HardwareKey *> &keyList = conForm->getKeyList();
-
     if (conForm->isGeneralPurpose() == false) {
+        /* HW keys */
+        QList<HardwareKey *> &keyList = conForm->getKeyList();
         HardwareKey *hwKey = NULL;
         for (int i = 0; i < keyList.count(); i++) {
             hwKey = keyList.at(i);
@@ -67,12 +66,11 @@ void DockingConView::createItems(ControllerForm *conForm)
             }
         }
     } else {
-        GeneralPurposeCon *generalCon = new GeneralPurposeCon(parentWidget(), keyList,
-            QSize(conForm->getCenteralRect().width(),
-                conForm->getCenteralRect().height() - GPC_HEAD_SPACING));
+        GeneralPurposeCon *generalCon = new GeneralPurposeCon(parent->getMainWindow());
 
-        QPoint topLeft = conForm->getCenteralRect().topLeft();
-        generalCon->move(topLeft.x(), topLeft.y() + GPC_HEAD_SPACING);
+        generalCon->createHeaderBarAndBorder(scene(), false);
+        QList<HWKeyButton *> buttons
+                    = generalCon->createButtons(scene(), parentWidget(), conForm);
     }
 }
 

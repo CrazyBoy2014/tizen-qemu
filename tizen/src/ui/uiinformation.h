@@ -37,6 +37,8 @@
 #include "layout/controllerform.h"
 #include "menu/menuitem.h"
 
+class MainView;
+
 class UiInformation
 {
 public:
@@ -61,6 +63,7 @@ public:
     QList<MenuItem *> &getMenuList();
 
     UIState *getUiState();
+    void setMainView(MainView *view);
 
     QColor getVMColor();
     MainForm *getMainForm(); /* current */
@@ -89,6 +92,8 @@ private:
     QList<MenuItem *> menuList;
 
     UIState uiState; /* runtime information */
+
+    MainView *mainView;
 };
 
 #endif // UIINFORMATION_H

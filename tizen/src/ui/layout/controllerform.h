@@ -44,9 +44,15 @@ public:
 
     void setCenteralRect(const QRect &rect);
     QRect getCenteralRect();
+    QList<ControllerForm *> &getSubFormList();
+
+    int getRowCount();
+    void setRowCount(int count);
 
 private:
+    int rowCount; // for general purpose skin
     QRect centeralRect;
+    QList<ControllerForm *> subFormList;
 };
 
 #endif // CONTROLLERFORM_H

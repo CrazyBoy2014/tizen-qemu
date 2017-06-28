@@ -46,6 +46,7 @@ DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scale
 {
     this->win = (MainWindow *)widget->parentWidget();
     this->rect = displayForm->getRect();
+    this->offset = displayForm->getOffset();
     this->maskImage = displayForm->getMask();
     this->rotateAngle = displayForm->getAngle();
     this->scaleFactor = scaleFactor;
@@ -175,7 +176,7 @@ void DisplayBase::updateGeometry()
 
     qreal sx = rect.x() * scaleFactor;
     qreal sy = rect.y() * scaleFactor;
-    widget->setGeometry(qRound(sx), qRound(sy),
+    widget->setGeometry(qRound(sx) + offset.x(), qRound(sy) + offset.y(),
         rect.width() * scaleFactor,
         rect.height() * scaleFactor);
 }

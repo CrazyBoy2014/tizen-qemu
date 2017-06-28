@@ -63,7 +63,7 @@ endif
 
 ifdef CONFIG_QT
 	cp -pP ui/resource/images/display_off_guide.png $(EMUL_DIR)/images
-	cp -pP ui/resource/images/tizen_sdk.png $(EMUL_DIR)/images
+	cp -pP ui/resource/images/about_bg.png $(EMUL_DIR)/images
 ifdef CONFIG_DARWIN
 	cp -pP ui/resource/icons/emulator_icon.ico $(EMUL_DIR)/icons
 endif

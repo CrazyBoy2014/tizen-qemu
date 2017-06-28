@@ -34,7 +34,7 @@
 
 #define EMULATOR_TITLE "Tizen Emulator"
 
-#define SDK_OFFICIAL_NAME "Tizen SDK"
+#define SDK_OFFICIAL_NAME "TIZEN STUDIO"
 #define SDK_OFFICIAL_URL "https://developer.tizen.org"
 
 /* SDK path */
@@ -48,7 +48,7 @@
 #define SDK_ECP_FILE_JAR "emulator-control-panel.jar"
 
 /* resource file name */
-#define SDK_ABOUT_IMAGE_FILE "tizen_sdk.png"
+#define SDK_ABOUT_IMAGE_FILE "about_bg.png"
 #define SDK_VERSION_FILE "sdk.version"
 #define SDK_VERSION_FILE_KEY "TIZEN_SDK_VERSION"
 #define EMULATOR_ICON_FILE "emulator_icon.ico"
@@ -89,6 +89,9 @@
 #define MENU_ON_ITEM_TEXT "On"
 #define MENU_OFF_ITEM_TEXT "OFF"
 
+#define MENU_UNDEFINED_ERROR "The corresponding context menu does not exist"
+#define MENE_AMBIGUOUS_SHORTCUT "When a key sequence is being typed at the keyboard,\n"\
+        "it is said to be ambiguous as long as it matches the start of more than one shortcut."
 /* detailed info dialog */
 #define DETAILED_INFO_TITLE "Detailed Info"
 #define DETAILED_INFO_VMTAB_TITLE "VM Info"
@@ -127,7 +130,7 @@
 #define ABOUT_SDK_VERSION_TEXT "SDK Version"
 #define ABOUT_PKG_VERSION_TEXT "Package Version"
 #define ABOUT_BUILD_DATE_TEXT "Build Date"
-#define ABOUT_VISIT_TEXT "Visit"
+#define ABOUT_VISIT_TEXT "Tizen site"
 
 /* SDB related */
 #define FILE_EXTENSION_WGT "wgt"
@@ -137,6 +140,7 @@
 #define SDB_INSTALL_FAILURE "val[fail]"
 #define SDB_PUSH_COMMNAD 1
 #define SDB_INSTALL_COMMAND 2
+#define SDB_INSTALL_RPM_COMMAND 3
 #define PROGRESSBAR_DEFAULT_WITDH 100
 #define PROGRESSBAR_DEFAULT_HEIGHT 20
 
@@ -169,6 +173,8 @@
 #define MSG_SDB_FAILED_PROCESSING "Failed while processing.\n\nError Message:\n"
 #define MSG_SDB_ROOT_ON "This job needs root priviledge.\n"\
                         "Are you sure you want to continue?"
+#define MSG_MOUNT_WARNING "Unable to install rpm package!\nRoot filesystem is read-only.\n"\
+                          "Remount the root filesystem with read-write and retry."
 #define MSG_EMPTY_DIR "Target directory is empty.\n"
 
 /* qFatal messages */

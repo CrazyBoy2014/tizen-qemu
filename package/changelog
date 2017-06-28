@@ -1,3 +1,32 @@
+* 2.8.0.6
+- add checking mount system for rpm file
+== Munkyu Im <munkyu.im@samsung.com> 2017-05-31
+* 2.8.0.5
+- modify configure for recent OS
+== minkee Lee <minkee.lee@samsung.com> 2017-05-15
+* 2.8.0.4
+- modify TV layout and controller
+== Changseok Oh <seok.oh@samsung.com> 2017-04-07
+* 2.8.0.3
+- fix issue that SDB shell not opened in mac os
+- improve the number of controller menu limitation
+- controller is extended when button increase
+== minkee Lee <minkee.lee@samsung.com> 2017-03-21
+* 2.8.0.2
+- package: unify packaging regardless of version
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2017-03-06
+* 2.6.18
+- separate package file path by platform version
+== Munkyu Im <munkyu.im@samsung.com> 2017-01-02
+* 2.6.17
+- fix wrong version for platform 2.3.2
+== Munkyu Im <munkyu.im@samsung.com> 2016-12-20
+* 2.6.15
+- W/A for OpenGL context version mismatch
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2016-12-12
+* 2.6.14
+- disable modern interface for maru devices
+== minkee Lee <minkee.lee@samsung.com> 2016-12-05
 * 2.6.13
 - add new screen
 - update to qemu 2.7

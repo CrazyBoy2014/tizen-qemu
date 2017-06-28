@@ -42,6 +42,8 @@ public:
     ~HWKeyButton();
 
 protected:
+    virtual void initialize(QSize size);
+    virtual void initialize(QString name, QSize size);
     void showEvent(QShowEvent *event);
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);

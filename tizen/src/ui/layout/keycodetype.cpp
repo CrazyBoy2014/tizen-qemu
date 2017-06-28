@@ -51,8 +51,8 @@ KeycodeType::KeycodeType(int shortPress, int longPress)
 
 int KeycodeType::getShortPressKeycode()
 {
-    if (shortPress <= 0) {
-        qWarning() << "invalid short press keycode:" << shortPress;
+    if (shortPress < 0) {
+        qWarning() << "invalid short press key code:" << shortPress;
     }
 
     return shortPress;
