@@ -82,7 +82,12 @@
 /* 16  YUV 4:2:2     */
 #define V4L2_PIX_FMT_YYUV    MAKEFOURCC('Y', 'Y', 'U', 'V')
 
-void convert_frame(uint32_t pixel_format, int frame_width, int frame_height,
-                   size_t frame_size, void *frame_pixels, void *video_buf);
+uint32_t get_bytesperline(uint32_t pixfmt, uint32_t width);
+
+uint32_t get_sizeimage(uint32_t pixfmt, uint32_t width, uint32_t height);
+
+uint8_t convert_frame(uint32_t src_format, uint32_t dst_format,
+                    uint32_t width, uint32_t height, size_t frame_size,
+                    void *src_buf, void *dst_buf, bool reverse);
 
 #endif /* _MARU_CAMERA_DARWIN_H_ */
