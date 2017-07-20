@@ -88,8 +88,8 @@ void yagl_host_vkGetRenderAreaGranularity(VkRenderPass renderPass, VkExtent2D *p
 VkResult yagl_host_vkCreateCommandPool(yagl_vk_object_name pool_name, const VkCommandPoolCreateInfo *pCreateInfo);
 VkResult yagl_host_vkResetCommandPool(VkCommandPool commandPool, VkCommandPoolResetFlags flags);
 VkResult yagl_host_vkAllocateCommandBuffers(const VkCommandBufferAllocateInfo *pAllocateInfo, const yagl_vk_object_name *cmd_names);
-VkResult yagl_host_vkBeginCommandBuffer(VkCommandBuffer commandBuffer, const VkCommandBufferBeginInfo *pBeginInfo);
-VkResult yagl_host_vkEndCommandBuffer(VkCommandBuffer commandBuffer);
+void yagl_host_vkBeginCommandBuffer(VkCommandBuffer commandBuffer, const VkCommandBufferBeginInfo *pBeginInfo);
+void yagl_host_vkEndCommandBuffer(VkCommandBuffer commandBuffer);
 VkResult yagl_host_vkResetCommandBuffer(VkCommandBuffer commandBuffer, VkCommandBufferResetFlags flags);
 void yagl_host_vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
 void yagl_host_vkCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount, const VkViewport *pViewports);

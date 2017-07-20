@@ -2525,8 +2525,6 @@ static void yagl_func_vkBeginCommandBuffer(struct yagl_transport *t)
     VkCommandBufferBeginInfo *tmp_pBeginInfo;
     VkCommandBufferInheritanceInfo *tmp_pBeginInfo_pInheritanceInfo;
     packed_VkCommandBufferInheritanceInfo *packed_pBeginInfo_pInheritanceInfo;
-    VkResult *vkBeginCommandBuffer_ret;
-
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
     tmp_pBeginInfo = yagl_transport_get_tmp_buff(t, sizeof(VkCommandBufferBeginInfo), 1);
     tmp_pBeginInfo->sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
@@ -2541,8 +2539,7 @@ static void yagl_func_vkBeginCommandBuffer(struct yagl_transport *t)
         tmp_pBeginInfo->pInheritanceInfo = NULL;
     }
     pBeginInfo = tmp_pBeginInfo;
-    yagl_transport_get_in_arg(t, (void **) &vkBeginCommandBuffer_ret);
-    *vkBeginCommandBuffer_ret = yagl_host_vkBeginCommandBuffer(commandBuffer, pBeginInfo);
+    yagl_host_vkBeginCommandBuffer(commandBuffer, pBeginInfo);
 }
 
 /*
@@ -2552,11 +2549,8 @@ static void yagl_func_vkBeginCommandBuffer(struct yagl_transport *t)
 static void yagl_func_vkEndCommandBuffer(struct yagl_transport *t)
 {
     VkCommandBuffer commandBuffer;
-    VkResult *vkEndCommandBuffer_ret;
-
     commandBuffer = YAGL_VK_GET_HANDLE(VkCommandBuffer, yagl_transport_get_out_vk_object(t));
-    yagl_transport_get_in_arg(t, (void **) &vkEndCommandBuffer_ret);
-    *vkEndCommandBuffer_ret = yagl_host_vkEndCommandBuffer(commandBuffer);
+    yagl_host_vkEndCommandBuffer(commandBuffer);
 }
 
 /*

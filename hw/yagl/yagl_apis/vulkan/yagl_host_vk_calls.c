@@ -1859,8 +1859,8 @@ exit:
     return result;
 }
 
-VkResult yagl_host_vkBeginCommandBuffer(VkCommandBuffer commandBuffer,
-                                        const VkCommandBufferBeginInfo *info)
+void yagl_host_vkBeginCommandBuffer(VkCommandBuffer commandBuffer,
+                                    const VkCommandBufferBeginInfo *info)
 {
     VkResult result;
 
@@ -1868,12 +1868,14 @@ VkResult yagl_host_vkBeginCommandBuffer(VkCommandBuffer commandBuffer,
 
     result = vk_api_ts->driver->BeginCommandBuffer(commandBuffer, info);
 
-    YAGL_LOG_FUNC_EXIT(NULL);
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkBeginCommandBuffer failed");
+    }
 
-    return result;
+    YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-VkResult yagl_host_vkEndCommandBuffer(VkCommandBuffer commandBuffer)
+void yagl_host_vkEndCommandBuffer(VkCommandBuffer commandBuffer)
 {
     VkResult result;
 
@@ -1881,9 +1883,11 @@ VkResult yagl_host_vkEndCommandBuffer(VkCommandBuffer commandBuffer)
 
     result = vk_api_ts->driver->EndCommandBuffer(commandBuffer);
 
-    YAGL_LOG_FUNC_EXIT(NULL);
+    if (result != VK_SUCCESS) {
+        YAGL_LOG_ERROR("vkEndCommandBuffer failed");
+    }
 
-    return result;
+    YAGL_LOG_FUNC_EXIT(NULL);
 }
 
 VkResult yagl_host_vkResetCommandBuffer(VkCommandBuffer commandBuffer,
