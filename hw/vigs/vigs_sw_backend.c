@@ -352,6 +352,17 @@ static void vigs_sw_surface_ga_copy(struct vigs_surface *dst,
      */
 }
 
+static void vigs_sw_surface_convert(struct vigs_surface *dst,
+                                    uint32_t dst_format,
+                                    struct vigs_surface *src,
+                                    uint32_t src_format,
+                                    int y_invert)
+{
+    /*
+     * Dummy. Not needed.
+     */
+}
+
 static void vigs_sw_surface_destroy(struct vigs_surface *sfc)
 {
     struct vigs_sw_surface *sw_sfc = (struct vigs_sw_surface*)sfc;
@@ -401,6 +412,7 @@ static struct vigs_surface *vigs_sw_backend_create_surface(struct vigs_backend *
     sw_sfc->base.copy = &vigs_sw_surface_copy;
     sw_sfc->base.solid_fill = &vigs_sw_surface_solid_fill;
     sw_sfc->base.ga_copy = &vigs_sw_surface_ga_copy;
+    sw_sfc->base.convert = &vigs_sw_surface_convert;
     sw_sfc->base.destroy = &vigs_sw_surface_destroy;
 
     return &sw_sfc->base;
