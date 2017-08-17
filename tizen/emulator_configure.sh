@@ -232,9 +232,13 @@ echo ""
 echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 ./configure \
+ --cc=clang \
+ --cxx=clang++ \
  --enable-werror \
- --extra-cflags=-mmacosx-version-min=10.7 \
- --extra-cflags=-Wno-deprecated-declarations \
+ --extra-cflags=-mmacosx-version-min=10.9 \
+ --extra-cflags=-Wno-error=deprecated-declarations \
+ --extra-cflags=-Wno-error=address-of-packed-member \
+ --extra-cflags=-Wno-error=constant-conversion \
  --audio-drv-list=coreaudio \
  --enable-shm \
  --enable-hax \
