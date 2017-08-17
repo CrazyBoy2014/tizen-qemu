@@ -1,3 +1,9 @@
+* 2.1.47
+- change framework used in macOS
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2017-06-07
+* 2.1.46
+- update version for full dibs build
+== SeokYeon Hwang <syeon.hwang@samsung.com> 2016-11-21
 * 2.1.45
 - modify vm lock module
 - remove 'Always on top' menu from linux
