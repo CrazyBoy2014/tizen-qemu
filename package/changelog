@@ -1,3 +1,6 @@
+* 2.8.0.8
+- delete skin package from qemu
+== jihye kim <jihye424.kim@samsung.com> 2017-08-22
 * 2.8.0.6
 - add checking mount system for rpm file
 == Munkyu Im <munkyu.im@samsung.com> 2017-05-31
