@@ -213,8 +213,12 @@ void epi_init(void)
                     if (strcmp(EXT_RPM, ext)) {
                         continue;
                     }
-                    if (strcasestr(pkg_list, sub_dir_entry->d_name)) {
-                        continue;
+                    char* checkDup = strcasestr(pkg_list, sub_dir_entry->d_name);
+                    if (checkDup != NULL) {
+                        checkDup--;
+                        if (*checkDup == ' ') {
+                            continue;
+                        }
                     }
 
                     pkg_count++;
