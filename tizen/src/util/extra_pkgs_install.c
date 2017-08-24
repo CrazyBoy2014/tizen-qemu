@@ -205,8 +205,15 @@ void epi_init(void)
                     ext = &sub_dir_entry->d_name[strlen(sub_dir_entry->d_name) - 4];
                     if (strcmp(EXT_RPM, ext))
                         continue;
-                    if (strcasestr(pkg_list, sub_dir_entry->d_name))
-                        continue;
+                    }
+
+                    char* checkDup = strcasestr(pkg_list, sub_dir_entry->d_name);
+                    if (checkDup != NULL) {
+                        checkDup--;
+                        if (*checkDup == ' ') {
+                            continue;
+                        }
+                    }
 
                     pkg_count++;
                     add_addon_pkgs_name(pkgs, sub_dir_entry->d_name);
