@@ -82,6 +82,12 @@ struct vigs_surface
                     uint32_t /*src_stride*/,
                     const struct vigsp_copy */*entry*/);
 
+    void (*convert)(struct vigs_surface */*dst*/,
+                    uint32_t /*dst_format*/,
+                    struct vigs_surface */*src*/,
+                    uint32_t /*src_format*/,
+                    int /*y_invert*/);
+
     void (*destroy)(struct vigs_surface */*sfc*/);
 };
 
