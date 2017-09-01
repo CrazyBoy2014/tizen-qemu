@@ -257,6 +257,20 @@ static void vigs_comm_dispatch_ga_copy(struct vigs_comm_batch_ops *ops,
                  &request->entry);
 }
 
+static void vigs_comm_convert(struct vigs_comm_batch_ops *ops,
+                              void *user_data,
+                              struct vigsp_cmd_convert_request *request)
+{
+    VIGS_LOG_TRACE("src = %u, dst = %u\n", request->src_id, request->dst_id);
+
+    ops->convert(user_data,
+                 request->src_id,
+                 request->src_format,
+                 request->dst_id,
+                 request->dst_format,
+                 request->y_invert);
+}
+
 /*
  * @}
  */
@@ -282,11 +296,13 @@ static const vigs_dispatch_func vigs_dispatch_table[] =
     VIGS_DISPATCH_ENTRY(vigsp_cmd_set_plane,
                         vigs_comm_dispatch_set_plane),
     VIGS_DISPATCH_ENTRY(vigsp_cmd_ga_copy,
-                        vigs_comm_dispatch_ga_copy)
+                        vigs_comm_dispatch_ga_copy),
+    VIGS_DISPATCH_ENTRY(vigsp_cmd_convert,
+                        vigs_comm_convert)
 };
 
 #define VIGS_MIN_BATCH_CMD_ID vigsp_cmd_create_surface
-#define VIGS_MAX_BATCH_CMD_ID vigsp_cmd_ga_copy
+#define VIGS_MAX_BATCH_CMD_ID vigsp_cmd_convert
 
 struct vigs_comm *vigs_comm_create(uint8_t *ram_ptr)
 {
