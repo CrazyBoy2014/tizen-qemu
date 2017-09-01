@@ -34,8 +34,6 @@
 
 #include "ecs_internal.h"
 
-#define HOST_LISTEN_ADDR        "127.0.0.1"
-
 #define COMMANDS_TYPE           "type"
 #define COMMANDS_DATA           "data"
 
