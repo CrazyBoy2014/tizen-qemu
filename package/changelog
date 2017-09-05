@@ -1,3 +1,6 @@
+* 2.8.0.11
+- add checking device state before run command
+== Munkyu Im <munkyu.im@samsung.com> 2017-09-05
 * 2.8.0.10
 - implement hardware surface convert cmd in VIGS
 == Jinhyung Jo <jinhyung.jo@samsung.com> 2017-09-01
