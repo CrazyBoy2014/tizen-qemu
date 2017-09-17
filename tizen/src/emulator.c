@@ -188,12 +188,9 @@ static void prepare_basic_features(gchar * const kernel_cmdline)
         socks_proxy[PROXY_BUFFER_LEN] = { 0, },
         dns[PROXY_BUFFER_LEN] = { 0, };
 
-    set_base_port();
-
 #if defined(CONFIG_SPICE) && defined(CONFIG_LINUX)
     clean_websocket_port(SIGKILL);
 #endif
-
 
     get_host_proxy(http_proxy, https_proxy, ftp_proxy, socks_proxy);
     /* using "DNS" provided by default QEMU */
@@ -272,6 +269,8 @@ const char *prepare_maru(const gchar * const kernel_cmdline)
 
     /* Prepare basic features */
     LOG_INFO("Prepare_basic_features\n");
+    init_sdb_and_vm_base_port();
+
     prepare_basic_features(maru_kernel_cmdline);
 
     /* Prepare GL acceleration */
@@ -290,8 +289,6 @@ void prepare_maru_after_device_init(void)
     maru_device_hotplug_init();
     qemu_add_opts(&qemu_ecs_opts);
     start_ecs();
-    start_sdb_noti_server(get_device_serial_number() + SDB_UDP_SENSOR_INDEX);
-    sdb_setup();
 }
 
 #if defined(CONFIG_SDL) || defined(CONFIG_USE_SHM)
