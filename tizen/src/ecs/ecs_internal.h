@@ -70,6 +70,23 @@ enum message_action {
     MSG_ACT_NETBRIDGE = 123
 };
 
+enum injector_level {
+    level_accel = 1,
+    level_proxi = 2,
+    level_light = 3,
+    level_gyro = 4,
+    level_geo = 5,
+    level_battery = 8,
+    level_earjack = 9,
+    level_usb= 10,
+    level_tilt = 12,
+    level_magnetic = 13,
+    level_pressure = 20,
+    level_uv = 21,
+    level_hrm = 22,
+    level_pedo = 23,
+};
+
 typedef struct sbuf {
     int _netlen;
     int _use;
@@ -125,6 +142,8 @@ typedef unsigned short  type_length;
 typedef unsigned char   type_group;
 typedef unsigned char   type_action;
 
+int parse_val(const char *buff, unsigned char data, char *parsbuf);
+int get_parse_val(const char *buf, char *tmp);
 
 void read_val_short(const char *data, unsigned short *ret_val);
 void read_val_char(const char *data, unsigned char *ret_val);
