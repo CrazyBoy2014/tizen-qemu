@@ -327,27 +327,6 @@ static void add_sdb_client(struct sockaddr_in* addr, int port, const char* seria
     send_to_sdb_client(client, runstate_check(RUN_STATE_SUSPENDED));
 }
 
-static int parse_val(char* buff, unsigned char data, char* parsbuf)
-{
-    int count = 0;
-
-    while (1) {
-        if (count > 12) {
-            return -1;
-        }
-
-        if (buff[count] == data) {
-            count++;
-            strncpy(parsbuf, buff, count);
-            return count;
-        }
-
-        count++;
-    }
-
-    return 0;
-}
-
 #define SDB_SERVER_PORT 26097
 static void register_sdb_server(char* readbuf, struct sockaddr_in* client_addr)
 {
