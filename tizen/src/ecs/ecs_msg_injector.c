@@ -176,6 +176,86 @@ static void send_status_injector_ntf(const char *cmd, int cmdlen, int act, char 
     free(status_msg);
 }
 
+static void set_battery_data(int len, const char *data)
+{
+    char tmp[MAX_INJECTOR_REQ_DATA];
+    int id = 0, status = 0, level = 0;
+
+    /* remove item size */
+    len += get_parse_val(data + len, tmp);
+
+    /* id */
+    len += get_parse_val(data + len, tmp);
+    id = atoi(tmp);
+
+    /* status */
+    len += get_parse_val(data + len, tmp);
+    status = atoi(tmp);
+
+    if (id == 1) {
+        set_power_capacity(status);
+        if (status == 100) {
+            set_power_charge_full(1);
+        } else {
+            set_power_charge_full(0);
+        }
+    } else if (id == 2) {
+        level = get_power_capacity();
+        set_jack_charger(status);
+        if (level != 100 && status == 1) {
+            set_power_charge_now(1);
+        } else {
+            set_power_charge_now(0);
+        }
+    }
+}
+
+static void set_earjack_data(int len, const char *data)
+{
+    char tmpbuf[MAX_INJECTOR_REQ_DATA];
+    int x;
+
+    len += get_parse_val(data + len, tmpbuf);
+    len += get_parse_val(data + len, tmpbuf);
+
+    x = atoi(tmpbuf);
+
+    set_jack_earjack(x);
+}
+
+static void set_usb_data(int len, const char *data)
+{
+    char tmpbuf[MAX_INJECTOR_REQ_DATA];
+    int x;
+
+    len += get_parse_val(data + len, tmpbuf);
+    len += get_parse_val(data + len, tmpbuf);
+
+    x = atoi(tmpbuf);
+
+    set_jack_usb(x);
+}
+
+static void ecs_device_set_injector_data(const char *data)
+{
+    char tmpbuf[MAX_INJECTOR_REQ_DATA];
+    int len = get_parse_val(data, tmpbuf);
+
+    switch (atoi(tmpbuf)) {
+    case level_battery:
+        set_battery_data(len, data);
+        break;
+    case level_earjack:
+        set_earjack_data(len, data);
+        break;
+    case level_usb:
+        set_usb_data(len, data);
+        break;
+    default:
+        break;
+    }
+}
+
 static bool injector_req_sensor(ECS_Client *ccli, ECS__InjectorReq *msg, char *cmd)
 {
     char data[MAX_INJECTOR_REQ_DATA];
@@ -213,6 +293,7 @@ static bool injector_req_sensor(ECS_Client *ccli, ECS__InjectorReq *msg, char *c
         return true;
     } else if (msg->data.data && msg->data.len > 0) {
         ecs_sensor_set_injector_data((char *) msg->data.data);
+        ecs_device_set_injector_data((char *) msg->data.data);
         return injector_send(ccli, msg, cmd);
     }
 
