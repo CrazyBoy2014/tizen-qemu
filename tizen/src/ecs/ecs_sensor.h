@@ -31,21 +31,6 @@
 #ifndef __ECS_SENSOR_H__
 #define __ECS_SENSOR_H__
 
-enum injector_level {
-    level_accel = 1,
-    level_proxi = 2,
-    level_light = 3,
-    level_gyro = 4,
-    level_geo = 5,
-    level_battery = 8,
-    level_tilt = 12,
-    level_magnetic = 13,
-    level_pressure = 20,
-    level_uv = 21,
-    level_hrm = 22,
-    level_pedo = 23,
-};
-
 /* skin rotation request */
 int accel_min_max(double value);
 #if defined(CONFIG_QT)
