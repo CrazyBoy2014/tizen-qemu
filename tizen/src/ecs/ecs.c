@@ -218,7 +218,9 @@ int ecs_write(int fd, const uint8_t *buf, int len)
             }
 #else
             if (errno != EINTR && errno != EAGAIN) {
-                LOG_SEVERE("write error: %d\n", errno);
+                if (errno != EPIPE) {
+                    LOG_SEVERE("write error: %d\n", errno);
+                }
                 return -1;
             }
 #endif
