@@ -44,43 +44,11 @@
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
 #define TEMP_BUF_SIZE   255
-#define MAX_VAL_LENGTH  40
 
 #define ACCEL_MAX       1961330
 
 #define SENSOR_ANGLE_MIN    0
 #define SENSOR_ANGLE_MAX    360
-
-static int parse_val(const char *buff, unsigned char data, char *parsbuf)
-{
-    int count = 0;
-
-    while (1) {
-        if (count > MAX_VAL_LENGTH) {
-            return -1;
-        }
-        if (buff[count] == data) {
-            count++;
-            strncpy(parsbuf, buff, count);
-            return count;
-        }
-        count++;
-    }
-
-    return 0;
-}
-
-static int get_parse_val(const char *buf, char *tmp)
-{
-    int index = 0;
-
-    memset(tmp, 0, strlen(tmp));
-
-    index = parse_val(buf, 0x0a, tmp);
-    tmp[index - 1] = 0;
-
-    return index;
-}
 
 int accel_min_max(double value)
 {
@@ -456,40 +424,6 @@ static void _req_set_sensor_pedo(int len, const char *data)
     set_sensor_pedo(tmp, strlen(tmp));
 }
 
-static void set_battery_data(int len, const char *data)
-{
-    char tmp[TEMP_BUF_SIZE];
-    int id = 0, status = 0, level = 0;
-
-    /* remove item size */
-    len += get_parse_val(data + len, tmp);
-
-    /* id */
-    len += get_parse_val(data + len, tmp);
-    id = atoi(tmp);
-
-    /* status */
-    len += get_parse_val(data + len, tmp);
-    status = atoi(tmp);
-
-    if (id == 1) {
-        set_power_capacity(status);
-        if (status == 100) {
-            set_power_charge_full(1);
-        } else {
-            set_power_charge_full(0);
-        }
-    } else if (id == 2) {
-        level = get_power_capacity();
-        set_jack_charger(status);
-        if (level != 100 && status == 1) {
-            set_power_charge_now(1);
-        } else {
-            set_power_charge_now(0);
-        }
-    }
-}
-
 void ecs_sensor_set_injector_data(const char *data)
 {
     char tmpbuf[TEMP_BUF_SIZE];
@@ -510,9 +444,6 @@ void ecs_sensor_set_injector_data(const char *data)
         break;
     case level_geo:
         _req_set_sensor_geo(len, data);
-        break;
-    case level_battery:
-        set_battery_data(len, data);
         break;
     case level_tilt:
         _req_set_sensor_tilt(len, data);
