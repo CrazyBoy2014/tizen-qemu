@@ -215,8 +215,13 @@ void epi_init(void)
                     }
                     char* checkDup = strcasestr(pkg_list, sub_dir_entry->d_name);
                     if (checkDup != NULL) {
+                        if (checkDup == pkg_list) {
+                            LOG_INFO("duplicated package : %s\n", sub_dir_entry->d_name);
+                            continue;
+                        }
                         checkDup--;
                         if (*checkDup == ' ') {
+                            LOG_INFO("duplicated package: %s\n", sub_dir_entry->d_name);
                             continue;
                         }
                     }
