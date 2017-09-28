@@ -67,6 +67,39 @@
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
+int parse_val(const char *buff, unsigned char data, char *parsbuf)
+{
+    int count = 0;
+
+    while (1) {
+        if (count > 40) {
+            return -1;
+        }
+        if (buff[count] == data) {
+            count++;
+            strncpy(parsbuf, buff, count);
+            return count;
+        }
+        count++;
+    }
+
+    return 0;
+}
+
+int get_parse_val(const char *buf, char *tmp)
+{
+    int index = 0;
+
+    memset(tmp, 0, strlen(tmp));
+
+    index = parse_val(buf, 0x0a, tmp);
+    if (index > 1) {
+        tmp[index - 1] = 0;
+    }
+
+    return index;
+}
+
 static void *build_master(ECS__Master *master, int *payloadsize)
 {
     int len_pack = ecs__master__get_packed_size(master);

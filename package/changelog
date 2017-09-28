@@ -1,3 +1,6 @@
+* 2.8.0.12
+- support vfat sdcard since tizen 3.0
+== Jinhyung Choi <jinh0.choi@samsung.com> 2017-09-21
 * 2.8.0.11
 - add checking device state before run command
 == Munkyu Im <munkyu.im@samsung.com> 2017-09-05
