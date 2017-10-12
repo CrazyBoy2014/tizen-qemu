@@ -111,6 +111,13 @@ struct vigs_comm_batch_ops
                     vigsp_u32 /*dst_stride*/,
                     const struct vigsp_copy */*entry*/);
 
+    void (*convert)(void */*user_data*/,
+                    vigsp_surface_id /*src_id*/,
+                    vigsp_u32 /*src_format*/,
+                    vigsp_surface_id /*dst_id*/,
+                    vigsp_u32 /*dst_format*/,
+                    vigsp_bool /*y_invert*/);
+
     void (*end)(void */*user_data*/, vigsp_fence_seq /*fence_seq*/);
 };
 

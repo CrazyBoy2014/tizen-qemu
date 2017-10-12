@@ -401,6 +401,46 @@ static void vigs_server_dispatch_ga_copy(void *user_data,
     dst->is_dirty = true;
 }
 
+static void vigs_server_dispatch_convert(void *user_data,
+                                         vigsp_surface_id src_id,
+                                         vigsp_u32 src_format,
+                                         vigsp_surface_id dst_id,
+                                         vigsp_u32 dst_format,
+                                         vigsp_bool y_invert)
+{
+    struct vigs_server *server = user_data;
+    struct vigs_surface *src;
+    struct vigs_surface *dst;
+
+    if (!server->initialized) {
+        VIGS_LOG_ERROR("not initialized");
+        return;
+    }
+
+    src = g_hash_table_lookup(server->surfaces, GUINT_TO_POINTER(src_id));
+
+    if (!src) {
+        VIGS_LOG_ERROR("src surface %u not found", src_id);
+        return;
+    }
+
+    if (src_id == dst_id) {
+        dst = src;
+    } else {
+        dst = g_hash_table_lookup(server->surfaces, GUINT_TO_POINTER(dst_id));
+
+        if (!dst) {
+            VIGS_LOG_ERROR("dst surface %u not found", dst_id);
+            return;
+        }
+    }
+
+
+    dst->convert(dst, dst_format, src, src_format, y_invert);
+
+    dst->is_dirty = true;
+}
+
 static void vigs_server_dispatch_batch_end(void *user_data,
                                            vigsp_fence_seq fence_seq)
 {
@@ -424,6 +464,7 @@ static struct vigs_comm_batch_ops vigs_server_dispatch_batch_ops =
     .solid_fill = &vigs_server_dispatch_solid_fill,
     .set_plane = &vigs_server_dispatch_set_plane,
     .ga_copy = &vigs_server_dispatch_ga_copy,
+    .convert = &vigs_server_dispatch_convert,
     .end = &vigs_server_dispatch_batch_end
 };
 

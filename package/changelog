@@ -1,3 +1,15 @@
+* 2.8.0.12
+- support vfat sdcard since tizen 3.0
+== Jinhyung Choi <jinh0.choi@samsung.com> 2017-09-21
+* 2.8.0.11
+- add checking device state before run command
+== Munkyu Im <munkyu.im@samsung.com> 2017-09-05
+* 2.8.0.10
+- implement hardware surface convert cmd in VIGS
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2017-09-01
+* 2.8.0.8
+- delete skin package from qemu
+== jihye kim <jihye424.kim@samsung.com> 2017-08-22
 * 2.8.0.6
 - add checking mount system for rpm file
 == Munkyu Im <munkyu.im@samsung.com> 2017-05-31
