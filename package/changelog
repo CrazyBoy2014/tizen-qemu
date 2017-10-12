@@ -1,9 +1,6 @@
-* 2.1.34
+* 2.1.32
 - arrange base port management
-== Munkyu Im <munkyu.im@samsung.com> 2017-09-17
-* 2.1.33
-- change address for finding base port
-== Munkyu Im <munkyu.im@samsung.com> 2017-09-15
+== Munkyu Im <munkyu.im@samsung.com> 2017-09-25
 * 2.1.31
 - change framework used in macOS
 == Jinhyung Jo <jinhyung.jo@samsung.com> 2017-06-07
