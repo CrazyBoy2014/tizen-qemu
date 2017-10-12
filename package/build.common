@@ -51,26 +51,6 @@ install_common()
 		mkdir -p $EMULATOR_X86_DIR
 		cp -pPR $SRCDIR/tizen/emulator $EMULATOR_X86_DIR/emulator
 
-		# profile skins
-		MOBILE_SKIN_RESOURCE_DIR=$SRCDIR/package/mobile-$VER-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-$VER/mobile/emulator-resources/skins
-		WEARABLE_SKIN_RESOURCE_DIR=$SRCDIR/package/wearable-$VER-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-$VER/wearable/emulator-resources/skins
-		# Tizen 2.3.2 does not have the tv profile
-		if [ "$VER" != "2.3.2" ] ; then
-			TV_SKIN_RESOURCE_DIR=$SRCDIR/package/tv-$VER-emulator-qemu-skins.package.${TARGET_OS}/data/platforms/tizen-$VER/tv/emulator-resources/skins
-		fi
-
-		mkdir -p $MOBILE_SKIN_RESOURCE_DIR
-		mkdir -p $WEARABLE_SKIN_RESOURCE_DIR
-		if [ "$VER" != "2.3.2" ] ; then
-			mkdir -p $TV_SKIN_RESOURCE_DIR
-		fi
-
-		cp -pPR $SRCDIR/tizen/src/ui/resource/skins/mobile/* $MOBILE_SKIN_RESOURCE_DIR
-		cp -pPR $SRCDIR/tizen/src/ui/resource/skins/wearable/* $WEARABLE_SKIN_RESOURCE_DIR
-		if [ "$VER" != "2.3.2" ] ; then
-			cp -pPR $SRCDIR/tizen/src/ui/resource/skins/tv/* $TV_SKIN_RESOURCE_DIR
-		fi
-
 		# make install/remove script, depending on the version
 		ORIGIN_INSTALL_FILE=$SRCDIR/package/emulator-qemu-x86.install.$TARGET_OS_CATEGORY
 		ORIGIN_REMOVE_FILE=$SRCDIR/package/emulator-qemu-x86.remove.$TARGET_OS_CATEGORY

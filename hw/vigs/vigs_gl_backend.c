@@ -1605,6 +1605,36 @@ out:
     gl_backend->BindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
+static void vigs_gl_surface_convert(struct vigs_surface *dst,
+                                    uint32_t dst_format,
+                                    struct vigs_surface *src,
+                                    uint32_t src_format,
+                                    int y_invert)
+{
+    uint32_t width = dst->ws_sfc->width;
+    uint32_t height = dst->ws_sfc->height;
+
+    struct vigsp_copy entry = {
+        .from = { 0, 0 },
+        .to = { 0, 0 },
+        .size = { width, height }
+    };
+
+    struct vigs_gl_surface *gl_dst = (struct vigs_gl_surface *)dst;
+
+    if (y_invert) {
+        vigs_gl_create_ortho(0.0f, width, height, 0.0f,
+                             -1.0f, 1.0f, gl_dst->ortho);
+    }
+
+    vigs_gl_surface_copy(dst, src, &entry, 1);
+
+    if (y_invert) {
+        vigs_gl_create_ortho(0.0f, width, 0.0f, height,
+                             -1.0f, 1.0f, gl_dst->ortho);
+    }
+}
+
 static void vigs_gl_surface_destroy(struct vigs_surface *sfc)
 {
     struct vigs_gl_backend *gl_backend = (struct vigs_gl_backend*)sfc->backend;
@@ -1696,6 +1726,7 @@ static struct vigs_surface *vigs_gl_backend_create_surface(struct vigs_backend *
     gl_sfc->base.copy = &vigs_gl_surface_copy;
     gl_sfc->base.solid_fill = &vigs_gl_surface_solid_fill;
     gl_sfc->base.ga_copy = &vigs_gl_surface_ga_copy;
+    gl_sfc->base.convert = &vigs_gl_surface_convert;
     gl_sfc->base.destroy = &vigs_gl_surface_destroy;
 
     return &gl_sfc->base;
