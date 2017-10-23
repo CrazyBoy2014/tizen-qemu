@@ -235,7 +235,7 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
  --cc=clang \
  --cxx=clang++ \
  --enable-werror \
- --extra-cflags=-mmacosx-version-min=10.9 \
+ --extra-cflags=-mmacosx-version-min=10.11 \
  --extra-cflags=-Wno-error=deprecated-declarations \
  --extra-cflags=-Wno-error=address-of-packed-member \
  --extra-cflags=-Wno-error=constant-conversion \
@@ -246,6 +246,7 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
  --disable-cocoa \
  --disable-sdl \
  --extra-ldflags=-Wl,-rpath,'@executable_path' \
+ --extra-ldflags=-Wl,-no_weak_imports \
  $CONFIGURE_APPEND \
 ;;
 esac
