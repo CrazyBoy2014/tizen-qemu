@@ -1,3 +1,6 @@
+* 2.8.0.14
+- fix run time error on macos 10.11
+== minkee Lee <minkee.lee@samsung.com> 2017-10-23
 * 2.8.0.12
 - support vfat sdcard since tizen 3.0
 == Jinhyung Choi <jinh0.choi@samsung.com> 2017-09-21
