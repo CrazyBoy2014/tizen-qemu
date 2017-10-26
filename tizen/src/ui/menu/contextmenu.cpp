@@ -1065,9 +1065,9 @@ void ContextMenu::slotControlPanel()
     if (QFileInfo(ecpCommand).exists()) {
 #if defined(CONFIG_DARWIN)
         // In mac os x, launch .app using "open" command
-        // ex : open emulator-control-panel.app --args vm_name=... platform_version=...
+        // ex : open -n  emulator-control-panel.app --args vm_name=... platform_version=...
         command = "open";
-        arguments << ecpCommand << "--args";
+        arguments << "-n" << ecpCommand << "--args";
 #else
         command = ecpCommand;
 #endif
