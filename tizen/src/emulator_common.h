@@ -66,7 +66,7 @@
 /* Must start the Java window on the first thread on Mac */
 #define JAVA_EXEOPTION "-XstartOnFirstThread -jar"
 #else
-#define JAVA_EXEOPTION "-jar"
+#define JAVA_EXEOPTION "--add-modules ALL-SYSTEM -XX:IgnoreUnrecognizedVMOptions -jar"
 #endif
 #define JAVA_SIMPLEMODE_OPTION "simple.msg"
 
