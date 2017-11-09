@@ -62,11 +62,15 @@
 #define JAR_SKINFILE "emulator-skin.jar"
 #define JAVA_LIBRARY_PATH "-Djava.library.path"
 
+/* (W/A) for java 9,
+ *   '--add-modules' should be added for JAXB.
+ *   '-XX:+IgnoreUnrecognizedVMOptions' is for jre under version 9
+ */
 #ifdef CONFIG_DARWIN
 /* Must start the Java window on the first thread on Mac */
-#define JAVA_EXEOPTION "-XstartOnFirstThread -jar"
+#define JAVA_EXEOPTION "--add-modules=java.xml.bind -XX:+IgnoreUnrecognizedVMOptions -XstartOnFirstThread -jar"
 #else
-#define JAVA_EXEOPTION "-jar"
+#define JAVA_EXEOPTION "--add-modules=java.xml.bind -XX:+IgnoreUnrecognizedVMOptions -jar"
 #endif
 #define JAVA_SIMPLEMODE_OPTION "simple.msg"
 
