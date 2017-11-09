@@ -1897,35 +1897,51 @@ public class EmulatorSkin {
 				// FIXME: appropriate running binary setting is necessary.
 				if (SwtUtil.isWindowsPlatform()) {
 					if (proxyAddr != null && proxyPort != null) {
-						procEcp.command("java.exe", "-Dhttp.proxyHost="
+						procEcp.command("java.exe",
+								"--add-modules java.xml.bind",
+								"-XX:-IgnoreUnrecognizedVMOptions",
+								"-Dhttp.proxyHost="
 								+ proxyAddr, "-Dhttp.proxyPort=" + proxyPort,
 								"-jar", ecpPath, "vmname=" + emulName,
 								"base.port=" + basePort);
 					} else {
-						procEcp.command("java.exe", "-jar", ecpPath, "vmname="
+						procEcp.command("C:\\Program Files\\Java\\jdk-9.0.1\\bin\\java.exe",
+								"--add-modules=ALL-SYSTEM",
+								"-XX:-IgnoreUnrecognizedVMOptions",
+								"-jar", ecpPath, "vmname="
 								+ emulName, "base.port=" + basePort);
 					}
 				} else if (SwtUtil.isMacPlatform()) {
 					if (proxyAddr != null && proxyPort != null) {
 						procEcp.command("java",
+								"--add-modules java.xml.bind",
+								"-XX:-IgnoreUnrecognizedVMOptions",
 								"-Dhttp.proxyHost=" + proxyAddr,
 								"-Dhttp.proxyPort=" + proxyPort, "-jar",
 								"-XstartOnFirstThread", ecpPath, "vmname="
 										+ emulName, "base.port=" + basePort);
 					} else {
-						procEcp.command("java", "-jar", "-XstartOnFirstThread",
+						procEcp.command("java",
+								"--add-modules java.xml.bind",
+								"-XX:-IgnoreUnrecognizedVMOptions",
+								"-jar", "-XstartOnFirstThread",
 								ecpPath, "vmname=" + emulName, "base.port="
 										+ basePort);
 					}
 				} else { /* Linux */
 					if (proxyAddr != null && proxyPort != null) {
 						procEcp.command("java",
+								"--add-modules java.xml.bind",
+								"-XX:-IgnoreUnrecognizedVMOptions",
 								"-Dhttp.proxyHost=" + proxyAddr,
 								"-Dhttp.proxyPort=" + proxyPort, "-jar",
 								ecpPath, "vmname=" + emulName, "base.port="
 										+ basePort);
 					} else {
-						procEcp.command("java", "-jar", ecpPath, "vmname="
+						procEcp.command("java",
+								"--add-modules java.xml.bind",
+								"-XX:-IgnoreUnrecognizedVMOptions",
+								"-jar", ecpPath, "vmname="
 								+ emulName, "base.port=" + basePort);
 					}
 				}
