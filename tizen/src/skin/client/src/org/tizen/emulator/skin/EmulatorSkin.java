@@ -1895,40 +1895,27 @@ public class EmulatorSkin {
 				ProcessBuilder procEcp = new ProcessBuilder();
 				procEcp.redirectErrorStream(true);
 				// FIXME: appropriate running binary setting is necessary.
+				String javaPath = System.getProperty("java.home");
+				List<String> command = new ArrayList<String>();
 				if (SwtUtil.isWindowsPlatform()) {
-					if (proxyAddr != null && proxyPort != null) {
-						procEcp.command("java.exe", "-Dhttp.proxyHost="
-								+ proxyAddr, "-Dhttp.proxyPort=" + proxyPort,
-								"-jar", ecpPath, "vmname=" + emulName,
-								"base.port=" + basePort);
-					} else {
-						procEcp.command("java.exe", "-jar", ecpPath, "vmname="
-								+ emulName, "base.port=" + basePort);
-					}
-				} else if (SwtUtil.isMacPlatform()) {
-					if (proxyAddr != null && proxyPort != null) {
-						procEcp.command("java",
-								"-Dhttp.proxyHost=" + proxyAddr,
-								"-Dhttp.proxyPort=" + proxyPort, "-jar",
-								"-XstartOnFirstThread", ecpPath, "vmname="
-										+ emulName, "base.port=" + basePort);
-					} else {
-						procEcp.command("java", "-jar", "-XstartOnFirstThread",
-								ecpPath, "vmname=" + emulName, "base.port="
-										+ basePort);
-					}
-				} else { /* Linux */
-					if (proxyAddr != null && proxyPort != null) {
-						procEcp.command("java",
-								"-Dhttp.proxyHost=" + proxyAddr,
-								"-Dhttp.proxyPort=" + proxyPort, "-jar",
-								ecpPath, "vmname=" + emulName, "base.port="
-										+ basePort);
-					} else {
-						procEcp.command("java", "-jar", ecpPath, "vmname="
-								+ emulName, "base.port=" + basePort);
-					}
+					command.add(javaPath + "\\bin\\java.exe");
+				} else {
+					command.add(javaPath + "/bin/java");
 				}
+				command.add("--add-modules=java.xml.bind");
+				command.add("-XX:+IgnoreUnrecognizedVMOptions");
+				if (proxyAddr != null && proxyPort != null) {
+					command.add("-Dhttp.proxyHost=" + proxyAddr);
+					command.add("-Dhttp.proxyPort=" + proxyPort);
+				}
+				command.add("-jar");
+				if (SwtUtil.isMacPlatform()) {
+					command.add("-XstartOnFirstThread");
+				}
+				command.add(ecpPath);
+				command.add("vmname=" + emulName);
+				command.add("base.port=" + basePort);
+				procEcp.command(command);
 
 				logger.info(procEcp.command().toString());
 
