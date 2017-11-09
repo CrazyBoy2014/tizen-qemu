@@ -1895,37 +1895,65 @@ public class EmulatorSkin {
 				ProcessBuilder procEcp = new ProcessBuilder();
 				procEcp.redirectErrorStream(true);
 				// FIXME: appropriate running binary setting is necessary.
+				String javaPath = System.getProperty("java.home");
+				if (SwtUtil.isWindowsPlatform()) {
+					javaPath += "\\bin\\java.exe";
+				} else {
+					javaPath += "/bin/java";
+				}
 				if (SwtUtil.isWindowsPlatform()) {
 					if (proxyAddr != null && proxyPort != null) {
-						procEcp.command("java.exe", "-Dhttp.proxyHost="
+						procEcp.command(javaPath,
+								"--add-modules",
+								"java.xml.bind",
+								"-XX:+IgnoreUnrecognizedVMOptions",
+								"-Dhttp.proxyHost="
 								+ proxyAddr, "-Dhttp.proxyPort=" + proxyPort,
 								"-jar", ecpPath, "vmname=" + emulName,
 								"base.port=" + basePort);
 					} else {
-						procEcp.command("java.exe", "-jar", ecpPath, "vmname="
+						procEcp.command(javaPath,
+								"--add-modules",
+								"java.xml.bind",
+								"-XX:+IgnoreUnrecognizedVMOptions",
+								"-jar", ecpPath, "vmname="
 								+ emulName, "base.port=" + basePort);
 					}
 				} else if (SwtUtil.isMacPlatform()) {
 					if (proxyAddr != null && proxyPort != null) {
-						procEcp.command("java",
+						procEcp.command(javaPath,
+								"--add-modules",
+								"java.xml.bind",
+								"-XX:+IgnoreUnrecognizedVMOptions",
 								"-Dhttp.proxyHost=" + proxyAddr,
 								"-Dhttp.proxyPort=" + proxyPort, "-jar",
 								"-XstartOnFirstThread", ecpPath, "vmname="
 										+ emulName, "base.port=" + basePort);
 					} else {
-						procEcp.command("java", "-jar", "-XstartOnFirstThread",
+						procEcp.command(javaPath,
+								"--add-modules",
+								"java.xml.bind",
+								"-XX:+IgnoreUnrecognizedVMOptions",
+								"-jar", "-XstartOnFirstThread",
 								ecpPath, "vmname=" + emulName, "base.port="
 										+ basePort);
 					}
 				} else { /* Linux */
 					if (proxyAddr != null && proxyPort != null) {
-						procEcp.command("java",
+						procEcp.command(javaPath,
+								"--add-modules",
+								"java.xml.bind",
+								"-XX:+IgnoreUnrecognizedVMOptions",
 								"-Dhttp.proxyHost=" + proxyAddr,
 								"-Dhttp.proxyPort=" + proxyPort, "-jar",
 								ecpPath, "vmname=" + emulName, "base.port="
 										+ basePort);
 					} else {
-						procEcp.command("java", "-jar", ecpPath, "vmname="
+						procEcp.command(javaPath,
+								"--add-modules",
+								"java.xml.bind",
+								"-XX:+IgnoreUnrecognizedVMOptions",
+								"-jar", ecpPath, "vmname="
 								+ emulName, "base.port=" + basePort);
 					}
 				}
