@@ -117,6 +117,7 @@ struct yagl_gles_driver *yagl_gles_ogl_create(struct yagl_dyn_lib *dyn_lib,
     YAGL_GLES_OGL_GET_PROC(driver, GetProgramInfoLog, glGetProgramInfoLog);
     YAGL_GLES_OGL_GET_PROC(driver, GetShaderiv, glGetShaderiv);
     YAGL_GLES_OGL_GET_PROC(driver, GetShaderInfoLog, glGetShaderInfoLog);
+    YAGL_GLES_OGL_GET_PROC(driver, GetShaderSource, glGetShaderSource);
     YAGL_GLES_OGL_GET_PROC(driver, GetUniformfv, glGetUniformfv);
     YAGL_GLES_OGL_GET_PROC(driver, GetUniformiv, glGetUniformiv);
     YAGL_GLES_OGL_GET_PROC(driver, GetUniformLocation, glGetUniformLocation);
