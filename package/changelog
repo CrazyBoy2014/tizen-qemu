@@ -1,3 +1,6 @@
+* 2.8.0.17
+- YaGL: hot fix web app broken issue on macOS.
+== Jinhyung Jo <jinhyung.jo@samsung.com> 2017-12-08
 * 2.8.0.16
 - VIGS: Add support of hardware YUV420 conversion
 == Jinhyung Jo <jinhyung.jo@samsung.com> 2017-11-28
