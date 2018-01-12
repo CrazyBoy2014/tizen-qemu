@@ -211,6 +211,8 @@ static int hax_get_capability(struct hax_state *hax)
     if ((cap->winfo & HAX_CAP_UG))
         ug_support = 1;
 
+    hax->supports_64bit_ramblock = !!(cap->winfo & HAX_CAP_64BIT_RAMBLOCK);
+
     if (cap->wstatus & HAX_CAP_MEMQUOTA)
     {
         if (cap->mem_quota < hax->mem_quota)
@@ -409,6 +411,7 @@ static void hax_set_phys_mem(MemoryRegionSection *section)
     unsigned int delta;
     void *host_ptr;
     int flags;
+    uint32_t max_mapping_size;
 
     /* We only care about RAM and ROM */
     if (!memory_region_is_ram(mr)) {
@@ -433,7 +436,24 @@ static void hax_set_phys_mem(MemoryRegionSection *section)
     host_ptr = memory_region_get_ram_ptr(mr) + section->offset_within_region
                + delta;
     flags = memory_region_is_rom(mr) ? 1 : 0;
-    hax_slot_register(start_pa, size, (uintptr_t) host_ptr, flags);
+
+    /*
+     * The kernel module interface uses 32-bit sizes:
+     * https://github.com/intel/haxm/blob/master/API.md#hax_vm_ioctl_set_ram
+     *
+     * If the mapping size is longer than 32 bits, we can't process it in one
+     * call into the kernel. Instead, we split the mapping into smaller ones,
+     * and call hax_slot_register() on each.
+     */
+    max_mapping_size = UINT32_MAX & qemu_real_host_page_mask;
+    while (size > max_mapping_size) {
+        hax_slot_register(start_pa, max_mapping_size, (uintptr_t) host_ptr, flags);
+        start_pa += max_mapping_size;
+        size -= max_mapping_size;
+        host_ptr += max_mapping_size;
+    }
+    /* Now size <= max_mapping_size */
+    hax_slot_register(start_pa, (uint32_t)size, (uintptr_t) host_ptr, flags);
 }
 
 static void

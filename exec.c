@@ -1657,9 +1657,13 @@ static void ram_block_add(RAMBlock *new_block, Error **errp)
         qemu_madvise(new_block->host, new_block->max_length, QEMU_MADV_DONTFORK);
 #ifdef CONFIG_HAX
         /*
-         * In Hax, the qemu allocate the virtual address, and HAX kernel
-         * populate the memory with physical memory. Currently we have no
-         * paging, so user should make sure enough free memory in advance
+         * We must register each RAM block with the HAXM kernel module, or
+         * hax_set_ram() will fail for any mapping into the RAM block:
+         * https://github.com/intel/haxm/blob/master/API.md#hax_vm_ioctl_alloc_ram
+         *
+         * Old versions of the HAXM kernel module (< 6.2.0) used to preallocate all
+         * host physical pages for the RAM block as part of this registration
+         * process, hence the name hax_populate_ram().
          */
         if (hax_enabled()) {
             int ret = hax_populate_ram((uint64_t)(uintptr_t)new_block->host,
