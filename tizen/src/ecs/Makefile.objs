@@ -6,3 +6,8 @@ obj-y += ecs_sensor.o
 obj-$(CONFIG_VIRTFS) += ecs_hds.o
 obj-y += ecs_nfc.o
 obj-y += ecs_sdcard.o
+
+ifdef CONFIG_LIBAV
+ecs_msg_device.o-cflags := $(LIBAV_CFLAGS)
+ecs_msg_device.o-libs := $(LIBAV_LIBS)
+endif
