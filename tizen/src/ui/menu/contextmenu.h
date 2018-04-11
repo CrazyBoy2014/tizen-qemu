@@ -48,7 +48,7 @@ extern "C" {
 #include "emul_state.h"
 }
 
-#define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */
+#define CLOSE_POWER_KEY_INTERVAL 3000 /* milli-seconds */
 #define HARDWARE_REBOOT_INTERVAL 1000 /* milli-seconds */
 
 class ContextMenu : public QMenu
