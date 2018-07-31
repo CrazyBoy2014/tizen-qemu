@@ -212,6 +212,12 @@ struct vigs_gl_backend
     GLint yuv420_prog_utex_loc;
     GLint yuv420_prog_vtex_loc;
 
+    GLuint xbgr_prog_fs_id;
+    GLuint xbgr_prog_id;
+    GLint xbgr_prog_proj_loc;
+    GLint xbgr_prog_vertCoord_loc;
+    GLint xbgr_prog_texCoord_loc;
+
     GLuint vbo;
     uint32_t vbo_size;
 
