@@ -1,3 +1,6 @@
+* 2.8.0.22
+- Merge with Develop
+== Gaurang Khanwalkar <g.khanwalkar@samsung.com> 2018-08-16
 * 2.8.0.21
 - VIGS: add h/w conversion from ARGB to XBGR
 - Merge with tizen branch
