@@ -367,7 +367,7 @@ static void *setup(AVCodecContext *ctx, int width, int height)
 
     int num_profiles = _vaMaxNumProfiles(va_ctx->display);
     VAProfile *profiles_list = g_malloc0_n(num_profiles, sizeof(VAProfile));
-    bool is_supported_profile;
+    bool is_supported_profile = false;
     int i;
 
     if (!profiles_list) {
@@ -408,7 +408,6 @@ static void *setup(AVCodecContext *ctx, int width, int height)
 
 error:
     cleanup(va_ctx);
-    g_free(va_ctx);
     return NULL;
 }
 

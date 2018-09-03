@@ -318,7 +318,7 @@ static void send_tuner_info(struct tune_info *info)
     char cmd[10] = "TUNER_DTV";
 
     if (strlen(info->map_table_path) < MAX_PATH_LEN) {
-        sprintf(data, "%d:%d:%d:%d:%d:%d:%s", info->is_streaming, info->frequency, info->modulation,
+        snprintf(data, sizeof(data), "%d:%d:%d:%d:%d:%d:%s", info->is_streaming, info->frequency, info->modulation,
                 info->system, info->country, info->playmode, info->map_table_path);
     }
 
@@ -364,8 +364,13 @@ static bool msgproc_device_req_tuner(ECS_Client* ccli, ECS__DeviceReq* msg, char
     } else if (action == TUNER_CHANGE_CONF) {
         //call change file function
         char *path = data;
-        marutuner_set_table_file(path);
-        LOG_TRACE("tuner : change configuration file : %s \n", data);
+        if (path != NULL) {
+            marutuner_set_table_file(path);
+            LOG_TRACE("tuner : change configuration file : %s \n", data);
+        } else {
+            LOG_TRACE("tuner : path is NULL");
+        }
+
     } else {
         char token[] = ":";
         char *section = strtok(data, token);
@@ -406,7 +411,11 @@ bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg)
 {
     char cmd[10];
     memset(cmd, 0, 10);
-    strcpy(cmd, msg->category);
+
+    if(strlen(msg->category) > 10) {
+        return false;
+    }
+    strncpy(cmd, msg->category, sizeof(cmd));
 
     LOG_TRACE(">> device_req: header = cmd = %s, length = %d, action=%d, group=%d\n",
             cmd, msg->length, msg->action, msg->group);

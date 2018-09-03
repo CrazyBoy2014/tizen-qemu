@@ -51,6 +51,9 @@ MouseHelper::MouseHelper(void *parent, QSize resolution)
     this->prevY = 0;
     this->mouseStatus = MOUSE_LEAVE;
     this->lastMouseTime.tv_sec = 0;
+
+    this->tv.tv_sec = 0;
+    this->tv.tv_usec = 0;
 }
 
 void *MouseHelper::getParent()

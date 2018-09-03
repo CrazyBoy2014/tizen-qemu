@@ -197,7 +197,7 @@ const char *get_log_redirect_file(void)
     // should we compare stdout(fd/1) and stderr(fd/2) ??
 #if defined(CONFIG_LINUX)
     result = readlink("/proc/self/fd/1", log_filename, PATH_MAX);
-    if (result >= 0) {
+    if (result >= 0 && result < PATH_MAX) {
         log_filename[result] = '\0';
     }
 #elif defined(CONFIG_DARWIN)

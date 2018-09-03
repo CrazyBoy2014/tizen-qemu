@@ -134,7 +134,7 @@ bool send_to_nfc(unsigned char id, unsigned char type, const char *data,
     _msg->info.client_type = type;
 
     qemu_mutex_lock(&recv_buf_mutex);
-    strcpy(nfc_data, data);
+    strncpy(nfc_data, data, sizeof(nfc_data));
     QTAILQ_INSERT_TAIL(&nfc_recv_msg_queue, _msg, next);
 
     qemu_mutex_unlock(&recv_buf_mutex);
