@@ -97,7 +97,7 @@ static void send_to_emuld(char *addon, char *pkgs)
     char data[MAX_PKG_LIST + MAX_PATH_PKG_LIST];
 
     memset(data, 0, sizeof(data));
-    sprintf(data, "%s, %s", addon, pkgs);
+    snprintf(data, sizeof(data), "%s, %s", addon, pkgs);
 
     data_len = strlen(data) + 1;
     int sndlen = 14 + data_len;
@@ -115,9 +115,7 @@ static void send_to_emuld(char *addon, char *pkgs)
     LOG_TRACE("sndbuf data: %s\n", sndbuf + 14);
 
     ret = send_to_evdi(route_ij, sndbuf, sndlen);
-    if (ret < 0) {
-        LOG_SEVERE("Failed to send emuld message\n");
-    }
+    LOG_TRACE("send_to_evdi return value: %d\n", ret);
 }
 
 #ifdef CONFIG_WIN32
@@ -190,12 +188,12 @@ void epi_init(void)
             memset(addon, 0, sizeof(addon));
             memset(pkgs, 0, sizeof(pkgs));
 
-            strcpy(addon, dir_entry->d_name);
+            strncpy(addon, dir_entry->d_name, sizeof(addon));
 
 #ifndef CONFIG_WIN32
-            sprintf(sub_addon_path, "%s/%s", addon_path, dir_entry->d_name);
+            snprintf(sub_addon_path, sizeof(sub_addon_path), "%s/%s", addon_path, dir_entry->d_name);
 #else
-            sprintf(sub_addon_path, "%s\\%s", addon_path, dir_entry->d_name);
+            snprintf(sub_addon_path, sizeof(sub_addon_path), "%s\\%s", addon_path, dir_entry->d_name);
 #endif
             sub_dir = opendir(sub_addon_path);
             if (!sub_dir) {

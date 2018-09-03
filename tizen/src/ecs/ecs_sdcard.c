@@ -118,7 +118,7 @@ static void send_sdcard_status(void)
                     image_info->actual_size);
         }
         get_human_readable_size(size_buf, sizeof(size_buf), image_info->virtual_size);
-        length += sprintf(data + length,
+        length += snprintf(data + length, (sizeof(data) - length),
                 "\nimage: %s\n"
                 "file format: %s\n"
                 "virtual size: %s (%" PRId64 " bytes)\n"

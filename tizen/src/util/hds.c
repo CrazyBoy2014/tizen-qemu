@@ -257,7 +257,7 @@ char *get_hds_lists(void)
     {
         LOG_INFO("list id: %s\n", list->id);
         if (list->attached) {
-            hds_size = sprintf(hds, "%s,%s,%s,%d,\n", list->id, list->host, list->guest, list->level);
+            hds_size = snprintf(hds, sizeof(hds), "%s,%s,%s,%d,\n", list->id, list->host, list->guest, list->level);
             if (strlen(list_hds) + hds_size > list_len) {
                 list_len *= 2;
                 list_hds = g_realloc(list_hds, list_len);

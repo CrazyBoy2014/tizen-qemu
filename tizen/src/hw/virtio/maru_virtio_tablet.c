@@ -149,6 +149,9 @@ static void maru_tablet_bh(void *opaque)
 
     /* Get a queue buffer which is written by guest side. */
     elem = virtqueue_pop(vt->vq, sizeof(VirtQueueElement));
+    if (!elem) {
+        return;
+    }
 
     qemu_mutex_lock(&vt->mutex);
     while (!QTAILQ_EMPTY(&events_queue)) {

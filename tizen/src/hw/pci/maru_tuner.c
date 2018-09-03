@@ -802,7 +802,7 @@ int marutuner_get_tuned_info(struct tune_info *info)
     info->system = g_current_tune.system;
     info->country = g_current_tune.country;
     info->playmode = g_current_tune.playmode;
-    strcpy(info->map_table_path, ts_mapping_table_path);
+    strncpy(info->map_table_path, ts_mapping_table_path, sizeof(info->map_table_path));
 
     return info->is_tuned? 0 : -1;
 }
@@ -1438,10 +1438,10 @@ static void marutuner_deliver_tuned_info(void *opaque)
     char data[TUNER_DATA_SIZE];
     char cmd[10] = {0};
 
-    strcpy(cmd, "TUNER_DTV");
+    strncpy(cmd, "TUNER_DTV", sizeof(cmd));
 
     if (strlen(g_current_tune.map_table_path) < MAX_PATH_LEN) {
-        sprintf(data, "%d:%d:%d:%d:%d:%d:%s",
+        snprintf(data, sizeof(data), "%d:%d:%d:%d:%d:%d:%s",
                 g_current_tune.is_streaming, g_current_tune.frequency,
                 g_current_tune.modulation, g_current_tune.system,
                 g_current_tune.country, g_current_tune. playmode,
