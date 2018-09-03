@@ -34,6 +34,8 @@ MenuItem::MenuItem(int type, const QString &name)
     this->type = type;
     this->name = name;
     this->action = NULL;
+
+    slot = NULL;
 }
 
 int MenuItem::getType()

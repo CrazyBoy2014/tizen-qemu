@@ -31,7 +31,7 @@
 
 ControllerForm::ControllerForm(const QString &name) : LayoutForm(name)
 {
-    /* do nothing */
+    rowCount = -1;
 }
 
 void ControllerForm::setCenteralRect(const QRect &rect)

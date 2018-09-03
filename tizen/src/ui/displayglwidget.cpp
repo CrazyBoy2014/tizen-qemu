@@ -220,6 +220,11 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent,
 
     /* to be enable to drop events */
     setAcceptDrops(true);
+
+
+    mFuncs = NULL;
+    mVAO = NULL;
+    mVBO = NULL;
 }
 
 void DisplayGLWidget::changedTexture(struct dpy_item *item)

@@ -253,7 +253,7 @@ static void send_to_sdb_client(SDB_Client* client, int state)
     serial_len = strlen(client->serial);
 
     // send message "[4 digit message length]host:sync:emulator-26101:[0|1]"
-    sprintf(buf, "%04xhost:sync:%s:%01d", (serial_len + 12), client->serial, state);
+    snprintf(buf, sizeof(buf), "%04xhost:sync:%s:%01d", (serial_len + 12), client->serial, state);
 
     LOG_INFO("send %s to client %s\n", buf, inet_ntoa(client->addr.sin_addr));
 
@@ -314,7 +314,7 @@ static void add_sdb_client(struct sockaddr_in* addr, int port, const char* seria
 
     memcpy(&client->addr, addr, sizeof(struct sockaddr_in));
     client->port = port;
-    strcpy(client->serial, serial);
+    strncpy(client->serial, serial, sizeof(client->serial));
 
     qemu_mutex_lock(&mutex_clients);
 
@@ -421,6 +421,7 @@ static void *get_user_home_path(void *args)
     qemu_mutex_lock(&mutex_request);
 
     if (get_platform_default_home()) {
+        qemu_mutex_unlock(&mutex_request);
         return NULL;
     }
 #ifndef CONFIG_WIN32
@@ -454,9 +455,12 @@ static void *get_user_home_path(void *args)
         if (fp == NULL) {
             LOG_WARNING("Failed to run command\n");
             g_free(cmd_root_off);
+            cmd_root_off = NULL;
             break;
         }
-        g_free(cmd_root_off);
+        if (cmd_root_off != NULL) {
+            g_free(cmd_root_off);
+        }
         pclose(fp);
 
         fp = popen(cmd_get_home, "r");
@@ -665,6 +669,8 @@ static void start_sdb_noti_server(int server_port)
     if (ret < 0) {
         LOG_INFO("failed to create UDP server\n");
         close_server();
+        g_free(server);
+        server = NULL;
         return;
     }
 

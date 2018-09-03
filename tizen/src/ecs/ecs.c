@@ -712,7 +712,9 @@ static void epoll_init(ECS_State *cs)
 
     if (epoll_ctl(cs->epoll_fd, EPOLL_CTL_ADD, cs->listen_fd, &events) < 0) {
         close(cs->listen_fd);
-        close(cs->epoll_fd);
+        if (cs->epoll_fd >= 0) {
+            close(cs->epoll_fd);
+        }
     }
 }
 #endif

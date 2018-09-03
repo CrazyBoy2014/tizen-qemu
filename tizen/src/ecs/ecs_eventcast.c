@@ -127,11 +127,15 @@ static void send_eventcast_connection_info(void)
 
         if (!ip) {
             LOG_SEVERE("invalid connected ip\n");
+            g_free(msg);
+            msg = NULL;
             return;
         }
 
         if (!port) {
             LOG_SEVERE("invalid connected port\n");
+            g_free(msg);
+            msg = NULL;
             return;
         }
         g_snprintf(data, sizeof(data) - 1, "%s:%d", ip, port);

@@ -95,7 +95,9 @@ static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
     }
 
     // There is no data to copy into guest.
-    virtqueue_push(vesm->vq, elem, 0);
+    if(elem != NULL) {
+        virtqueue_push(vesm->vq, elem, 0);
+    }
     virtio_notify(&vesm->vdev, vesm->vq);
 }
 

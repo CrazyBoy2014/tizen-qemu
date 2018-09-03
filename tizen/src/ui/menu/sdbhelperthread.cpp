@@ -41,6 +41,9 @@ SdbHelperThread::SdbHelperThread(SdbHelper *parent)
 {
     this->parent = parent;
     connect(this, SIGNAL(errorOccured(QString, int)), this, SLOT(handleErrorOccured(QString, int)));
+
+    process = NULL;
+    command = -1;
 }
 
 void SdbHelperThread::setArguments(int command, QString &program, QList<QStringList> &args)
