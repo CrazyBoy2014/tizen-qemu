@@ -37,6 +37,8 @@ UiInformation::UiInformation() :
     this->resolution = QSize(0, 0);
     this->vmDataPath = "./";
     this->skinPath = "./";
+
+    mainView = NULL;
 }
 
 void UiInformation::setVmName(QString name) { vmName = name; }

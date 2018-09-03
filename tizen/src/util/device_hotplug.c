@@ -117,7 +117,9 @@ static bool do_sdcard_attach(const char * const file)
             , file);
     opts = qemu_opts_parse_noisily(&qemu_drive_opts, cmdline, false);
     g_free(cmdline);
-
+    if (!opts) {
+        goto fail_attach;
+    }
     qdict = qemu_opts_to_qdict(opts, NULL);
     qemu_opts_del(opts);
 

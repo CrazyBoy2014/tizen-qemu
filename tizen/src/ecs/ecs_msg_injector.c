@@ -269,20 +269,20 @@ static bool injector_req_sensor(ECS_Client *ccli, ECS__InjectorReq *msg, char *c
     if (group == MSG_GROUP_STATUS) {
         switch (action) {
         case MSG_ACT_BATTERY_LEVEL:
-            sprintf(data, "%d", get_power_capacity());
+            snprintf(data, sizeof(data), "%d", get_power_capacity());
             break;
         case MSG_ACT_BATTERY_CHARGER:
-            sprintf(data, "%d", get_jack_charger());
+            snprintf(data, sizeof(data), "%d", get_jack_charger());
             break;
         case MSG_ACT_USB:
-            sprintf(data, "%d", get_jack_usb());
+            snprintf(data, sizeof(data), "%d", get_jack_usb());
             break;
         case MSG_ACT_EARJACK:
-            sprintf(data, "%d", get_jack_earjack());
+            snprintf(data, sizeof(data), "%d", get_jack_earjack());
             break;
         case MSG_ACT_LOCATION:
             qemu_mutex_lock(&mutex_location_data);
-            sprintf(data, "%s", location_data);
+            snprintf(data, sizeof(data), "%s", location_data);
             qemu_mutex_unlock(&mutex_location_data);
             break;
         default:
@@ -409,9 +409,9 @@ static bool push_package(const char *data)
 
     char *addon = strtok((char *)data, token);
 #ifndef CONFIG_WIN32
-        ret = sprintf(cmd, "\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" %s%s 2>&1",
+        ret = snprintf(cmd, sizeof(cmd), "\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" %s%s 2>&1",
 #else
-        ret = sprintf(cmd, "cmd /S /C \"\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" %s%s 2>&1\"",
+        ret = snprintf(cmd, sizeof(cmd), "cmd /S /C \"\"%s%s\" -s emulator-%d push \"%s%s%s%s%s\" %s%s 2>&1\"",
 #endif
             bin_dir, sdb_path, get_vm_device_serial_number(),
             bin_dir, platform_path, get_profile_name(), addon_path, addon,
@@ -473,9 +473,13 @@ static void show_error_popup(char *data)
     char *addon = strtok(data, token);
 
     memset(fail_msg, 0, sizeof(fail_msg));
-    strcpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1);
-    strcat(fail_msg, addon);
-    strcat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2);
+    strncpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1, sizeof(fail_msg));
+    if ((strlen(addon)+strlen(fail_msg)) < MAX_PKGS_LIST) {
+        strncat(fail_msg, addon, strlen(addon));
+    }
+    if ((strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2)+strlen(fail_msg)) < MAX_PKGS_LIST) {
+        strncat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2, strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2));
+    }
 
     error_report("%s", fail_msg);
 }
@@ -493,9 +497,9 @@ static void set_read_write_mode(void)
 
     memset(cmd, 0, sizeof(cmd));
 #ifndef CONFIG_WIN32
-    ret = sprintf(cmd, "\"%s%s\" -s emulator-%d  root on",
+    ret = snprintf(cmd, sizeof(cmd), "\"%s%s\" -s emulator-%d  root on",
 #else
-    ret = sprintf(cmd, "cmd /S /C \"\"%s%s\" -s emulator-%d  root on\"",
+    ret = snprintf(cmd, sizeof(cmd), "cmd /S /C \"\"%s%s\" -s emulator-%d  root on\"",
 #endif
            bin_dir, sdb_path, get_vm_device_serial_number());
     if (ret < 0) {
@@ -509,9 +513,9 @@ static void set_read_write_mode(void)
 
     memset(cmd, 0, sizeof(cmd));
 #ifndef CONFIG_WIN32
-    ret = sprintf(cmd, "\"%s%s\" -s emulator-%d  shell \"mount -o remount,rw /\"",
+    ret = snprintf(cmd, sizeof(cmd), "\"%s%s\" -s emulator-%d  shell \"mount -o remount,rw /\"",
 #else
-    ret = sprintf(cmd, "cmd /S /C \"\"%s%s\" -s emulator-%d  shell \"mount -o remount,rw /\"\"",
+    ret = snprintf(cmd, sizeof(cmd), "cmd /S /C \"\"%s%s\" -s emulator-%d  shell \"mount -o remount,rw /\"\"",
 #endif
            bin_dir, sdb_path, get_vm_device_serial_number());
     if (ret < 0) {
@@ -537,9 +541,9 @@ static void *set_read_mode(void *args)
 
     memset(cmd, 0, sizeof(cmd));
 #ifndef CONFIG_WIN32
-    ret = sprintf(cmd, "\"%s%s\" -s emulator-%d  shell \"mount -o remount,ro /\"",
+    ret = snprintf(cmd, sizeof(cmd), "\"%s%s\" -s emulator-%d  shell \"mount -o remount,ro /\"",
 #else
-    ret = sprintf(cmd, "cmd /S /C \"\"%s%s\" -s emulator-%d  shell \"mount -o remount,ro /\"\"",
+    ret = snprintf(cmd, sizeof(cmd), "cmd /S /C \"\"%s%s\" -s emulator-%d  shell \"mount -o remount,ro /\"\"",
 #endif
             bin_dir, sdb_path, get_vm_device_serial_number());
     if (ret < 0) {
@@ -552,9 +556,9 @@ static void *set_read_mode(void *args)
     }
     memset(cmd, 0, sizeof(cmd));
 #ifndef CONFIG_WIN32
-    ret = sprintf(cmd, "\"%s%s\"  -s emulator-%d  root off",
+    ret = snprintf(cmd, sizeof(cmd), "\"%s%s\"  -s emulator-%d  root off",
 #else
-    ret = sprintf(cmd, "cmd /S /C \"\"%s%s\"  -s emulator-%d  root off\"",
+    ret = snprintf(cmd, sizeof(cmd), "cmd /S /C \"\"%s%s\"  -s emulator-%d  root off\"",
 #endif
            bin_dir, sdb_path, get_vm_device_serial_number());
     if (ret < 0) {

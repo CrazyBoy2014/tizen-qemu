@@ -202,7 +202,7 @@ static void __set_sensor_data(enum sensor_types type, char *data, int len)
     switch (type) {
     case sensor_type_accel:
         qemu_mutex_lock(&accel_mutex);
-        strcpy(accel_xyz, data);
+        strncpy(accel_xyz, data, sizeof(accel_xyz));
         qemu_mutex_unlock(&accel_mutex);
         break;
     case sensor_type_accel_enable:
@@ -283,7 +283,7 @@ static void __set_sensor_data(enum sensor_types type, char *data, int len)
         break;
     case sensor_type_rotation_vector:
         qemu_mutex_lock(&rot_mutex);
-        strcpy(rot_quad, data);
+        strncpy(rot_quad, data, sizeof(rot_quad));
         qemu_mutex_unlock(&rot_mutex);
         break;
     case sensor_type_rotation_vector_enable:
@@ -298,12 +298,12 @@ static void __set_sensor_data(enum sensor_types type, char *data, int len)
         break;
     case sensor_type_mag:
         qemu_mutex_lock(&geo_mutex);
-        strcpy(geo_tesla, data);
+        strncpy(geo_tesla, data, sizeof(geo_tesla));
         qemu_mutex_unlock(&geo_mutex);
         break;
     case sensor_type_tilt:
         qemu_mutex_lock(&geo_mutex);
-        strcpy(geo_raw, data);
+        strncpy(geo_raw, data, sizeof(geo_raw));
         qemu_mutex_unlock(&geo_mutex);
         break;
     case sensor_type_geo_enable:
@@ -318,7 +318,7 @@ static void __set_sensor_data(enum sensor_types type, char *data, int len)
         break;
     case sensor_type_pressure:
         qemu_mutex_lock(&pressure_mutex);
-        strcpy(pressure_data, data);
+        strncpy(pressure_data, data, sizeof(pressure_data));
         qemu_mutex_unlock(&pressure_mutex);
         break;
     case sensor_type_pressure_enable:
@@ -405,7 +405,7 @@ static void __get_sensor_data(enum sensor_types type, char *msg_info)
         break;
     case sensor_type_accel:
         qemu_mutex_lock(&accel_mutex);
-        strcpy(msg_info, accel_xyz);
+        strncpy(msg_info, accel_xyz, sizeof(accel_xyz));
         qemu_mutex_unlock(&accel_mutex);
         break;
     case sensor_type_accel_enable:

@@ -168,7 +168,7 @@ static void _req_set_sensor_accel(int len, const char *data)
 
     memset(tmp, 0, sizeof(tmp));
 
-    sprintf(tmp, "%d,%d,%d", x, y, z);
+    snprintf(tmp, sizeof(tmp), "%d,%d,%d", x, y, z);
 
     set_sensor_accel(tmp, strlen(tmp));
 }
@@ -224,7 +224,7 @@ static void _req_set_sensor_pressure(int len, const char *data)
 
     memset(tmp, 0, sizeof(tmp));
 
-    sprintf(tmp, "%d, %d", pressure, temperature);
+    snprintf(tmp, sizeof(tmp), "%d, %d", pressure, temperature);
 
     set_sensor_pressure(tmp, strlen(tmp));
 }
@@ -269,13 +269,13 @@ static void _req_set_sensor_hrm(int len, const char *data)
     memset(tmp, 0, sizeof(tmp));
 
     if (index == 0) {
-        sprintf(tmp, "%d, %d", hrm, rri);
+        snprintf(tmp, sizeof(tmp), "%d, %d", hrm, rri);
         set_sensor_hrm(tmp, strlen(tmp));
     } else if (index == 1) {
-        sprintf(tmp, "%d", hrm);
+        snprintf(tmp, sizeof(tmp), "%d", hrm);
         set_sensor_hrm_heart(tmp, strlen(tmp));
     } else if (index == 2) {
-        sprintf(tmp, "%d", rri);
+        snprintf(tmp, sizeof(tmp), "%d", rri);
         set_sensor_hrm_rri(tmp, strlen(tmp));
     } else {
         LOG_SEVERE("unknown index with data '%s' & index '%d'\n", data, index);
@@ -304,7 +304,7 @@ static void _req_set_sensor_gyro(int len, const char *data)
 
     memset(tmp, 0, sizeof(tmp));
 
-    sprintf(tmp, "%d %d %d", x, y, z);
+    snprintf(tmp, sizeof(tmp), "%d %d %d", x, y, z);
 
     set_sensor_gyro(tmp, strlen(tmp));
 }
@@ -334,7 +334,7 @@ static void _req_set_sensor_geo(int len, const char *data)
 
     memset(tmp, 0, sizeof(tmp));
 
-    sprintf(tmp, "%d %d %d %d", x, y, z, accuracy);
+    snprintf(tmp, sizeof(tmp), "%d %d %d %d", x, y, z, accuracy);
 
     set_sensor_tilt(tmp, strlen(tmp));
 
@@ -379,7 +379,7 @@ static void _req_set_sensor_tilt(int len, const char *data)
 
     memset(tmp, 0, sizeof(tmp));
 
-    sprintf(tmp, "%d %d %d %d", x, y, z, accuracy);
+    snprintf(tmp, sizeof(tmp), "%d %d %d %d", x, y, z, accuracy);
 
     set_sensor_tilt(tmp, strlen(tmp));
 }
@@ -406,7 +406,7 @@ static void _req_set_sensor_mag(int len, const char *data)
 
     memset(tmp, 0, sizeof(tmp));
 
-    sprintf(tmp, "%d %d %d", x, y, z);
+    snprintf(tmp, sizeof(tmp), "%d %d %d", x, y, z);
 
     set_sensor_mag(tmp, strlen(tmp));
 }
