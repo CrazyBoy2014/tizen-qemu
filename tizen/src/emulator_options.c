@@ -80,8 +80,11 @@ void set_variable(const char * const arg1, const char * const arg2,
 
     QTAILQ_FOREACH(var, &variables, entry) {
         if (!g_strcmp0(name, var->name)) {
-            if(!override)
+            if(!override) {
+                g_free(value);
+                value = NULL;
                 return;
+            }
 
             g_free(name);
             g_free(var->value);
@@ -223,6 +226,7 @@ bool load_conf(const char * const conf)
     if(!g_file_test(filename, G_FILE_TEST_IS_REGULAR)) {
         fprintf(stderr,
             "Profile configuration file [%s] is invalid.\n", filename);
+        g_free(filename);
         return false;
     }
     file = g_fopen(filename, "r");

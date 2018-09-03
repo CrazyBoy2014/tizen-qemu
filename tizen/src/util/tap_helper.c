@@ -87,8 +87,9 @@ void tap_create(char *ifname)
     struct ifreq ifr;
     char dname[128];
     int cause;
-
-    ifname[0] = '\0';
+    if (ifname != NULL) {
+        ifname[0] = '\0';
+    }
 
     memset(&ifr, 0, sizeof(ifr));
     ifr.ifr_flags = IFF_TAP | IFF_NO_PI;

@@ -105,9 +105,7 @@ static void ecs_monitor_flush(ECS_Client *clii, Monitor *mon)
         ret = send_monitor_ntf((char *)mon->outbuf, mon->outbuf_index);
         memset(mon->outbuf, 0, sizeof(mon->outbuf));
         mon->outbuf_index = 0;
-        if (ret < -1) {
-            ecs_client_close(clii);
-        }
+        TRACE("ecs_monitor_flush return value of send_monitor_ntf : %d, \n", ret);
     }
 }
 

@@ -59,6 +59,9 @@ SdbHelper::SdbHelper(MainWindow *parent, DisplayBase *displaybase)
     this->progressing = false;
 
     connect(this, SIGNAL(geometryChanged(QRect)), this, SLOT(handleGeometryChanged(QRect)));
+
+    progressBar = NULL;
+    process = NULL;
 }
 
 bool SdbHelper::isSdbReady()

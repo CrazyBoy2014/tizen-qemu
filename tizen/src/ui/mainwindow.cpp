@@ -273,7 +273,9 @@ void MainWindow::openController(int index, int dockPos)
 
         getFloatingCon()->show();
     } else {
-        getDockingCon()->show(); /* updateGeometry */
+        if (getDockingCon() != NULL) {
+            getDockingCon()->show(); /* updateGeometry */
+        }
     }
 
     /* Some part of QGLWidget's surface might be lost on Windows when view changing.
