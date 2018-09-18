@@ -89,7 +89,7 @@ static void set_power_data (enum power_types type, char* data, int len)
     }
 }
 
-static void get_power_data(enum power_types type, char* msg_info)
+static void get_power_data(enum power_types type, char* msg_info, size_t size)
 {
     if (msg_info == NULL) {
         return;
@@ -97,13 +97,13 @@ static void get_power_data(enum power_types type, char* msg_info)
 
     switch (type) {
         case power_type_capacity:
-            sprintf(msg_info, "%d", capacity);
+            snprintf(msg_info, size, "%d", capacity);
             break;
         case power_type_charge_full:
-            sprintf(msg_info, "%d", charge_full);
+            snprintf(msg_info, size, "%d", charge_full);
             break;
         case power_type_charge_now:
-            sprintf(msg_info, "%d", charge_now);
+            snprintf(msg_info, size, "%d", charge_now);
             break;
         default:
             return;
@@ -144,7 +144,7 @@ static void answer_power_data_request(int type, char* data, VirtQueueElement *el
 
     msginfo->req = request_answer;
     msginfo->type = type;
-    get_power_data(type, msginfo->buf);
+    get_power_data(type, msginfo->buf, (size_t)_MAX_BUF);
 
     TRACE("sending message: %s, type: %d, req: %d\n", msginfo->buf, msginfo->type, msginfo->req);
 
