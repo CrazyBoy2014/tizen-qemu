@@ -128,11 +128,11 @@ static void send_sdcard_status(void)
                 dsize_buf);
 
         if (image_info->has_encrypted && image_info->encrypted) {
-            length += sprintf(data + length, "encrypted: yes\n");
+            length += snprintf(data + length, (sizeof(data) - length), "encrypted: yes\n");
         }
 
         if (image_info->has_cluster_size) {
-            length += sprintf(data + length, "cluster_size: %" PRId64 "", image_info->cluster_size);
+            length += snprintf(data + length, (sizeof(data) - length), "cluster_size: %" PRId64 "", image_info->cluster_size);
         }
     }
 
