@@ -315,6 +315,7 @@ static void add_sdb_client(struct sockaddr_in* addr, int port, const char* seria
     memcpy(&client->addr, addr, sizeof(struct sockaddr_in));
     client->port = port;
     strncpy(client->serial, serial, sizeof(client->serial));
+    client->serial[sizeof(client->serial) - 1] = 0;
 
     qemu_mutex_lock(&mutex_clients);
 
@@ -460,6 +461,7 @@ static void *get_user_home_path(void *args)
         }
         if (cmd_root_off != NULL) {
             g_free(cmd_root_off);
+            cmd_root_off = NULL;
         }
         pclose(fp);
 

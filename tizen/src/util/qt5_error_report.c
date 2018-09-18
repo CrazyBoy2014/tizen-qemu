@@ -56,8 +56,8 @@ char *get_app_path(void)
     int app_len = strlen(app_name);
     int app_path_len = bin_len + app_len + 3;
     char *tmp_path = (char *)g_malloc0(app_path_len);
-    strcpy(tmp_path, bin_dir);
-    strcat(tmp_path, app_name);
+    strncpy(tmp_path, bin_dir, (size_t)app_path_len);
+    strncat(tmp_path, app_name, (size_t)app_path_len);
     tmp_path[app_path_len - 1] = '\0';
 
     INFO("qt5_msgbox path : %s\n", tmp_path);

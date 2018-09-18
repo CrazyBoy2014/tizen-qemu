@@ -128,7 +128,7 @@ static void set_jack_data(enum jack_types type, char *data, int len)
     }
 }
 
-static void get_jack_data(enum jack_types type, char *msg_info)
+static void get_jack_data(enum jack_types type, char *msg_info, size_t size)
 {
     if (msg_info == NULL) {
         return;
@@ -136,22 +136,22 @@ static void get_jack_data(enum jack_types type, char *msg_info)
 
     switch (type) {
     case jack_type_list:
-        sprintf(msg_info, "%d", jack_capability);
+        snprintf(msg_info, size, "%d", jack_capability);
         break;
     case jack_type_charger:
-        sprintf(msg_info, "%d", charger_online);
+        snprintf(msg_info, size, "%d", charger_online);
         break;
     case jack_type_earjack:
-        sprintf(msg_info, "%d", earjack_online);
+        snprintf(msg_info, size, "%d", earjack_online);
         break;
     case jack_type_earkey:
-        sprintf(msg_info, "%d", earkey_online);
+        snprintf(msg_info, size, "%d", earkey_online);
         break;
     case jack_type_hdmi:
-        sprintf(msg_info, "%d", hdmi_online);
+        snprintf(msg_info, size, "%d", hdmi_online);
         break;
     case jack_type_usb:
-        sprintf(msg_info, "%d", usb_online);
+        snprintf(msg_info, size, "%d", usb_online);
         break;
     default:
         return;
@@ -168,7 +168,7 @@ static void answer_jack_data_request(int type, char *data, VirtQueueElement *ele
 
     msginfo->req = request_answer;
     msginfo->type = type;
-    get_jack_data(type, msginfo->buf);
+    get_jack_data(type, msginfo->buf, (size_t)_MAX_BUF);
 
     TRACE("sending message: %s, type: %d, req: %d\n", msginfo->buf, msginfo->type, msginfo->req);
 

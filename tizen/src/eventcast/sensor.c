@@ -176,7 +176,7 @@ static void set_sensor_data(Eventcast__SensorData *data)
     {
         char tmp[255] = {0};
 
-        sprintf(tmp, "%d\n%d\n%lf\n%lf\n%lf\n",
+        snprintf(tmp, sizeof(tmp), "%d\n%d\n%lf\n%lf\n%lf\n",
                 level_gyro, 3, (atof(data->x) / GYRO_ADJUST),
                 (atof(data->y) / GYRO_ADJUST), (atof(data->z) / GYRO_ADJUST));
         send_eventcast_sensor_data(tmp, strlen(tmp));
@@ -190,7 +190,7 @@ static void set_sensor_data(Eventcast__SensorData *data)
         char tmp[255] = {0};
         double x = (double)(atoi(data->x));
 
-        sprintf(tmp, "%d\n%d\n%.1f\n", level_proxi, 1, x);
+        snprintf(tmp, sizeof(tmp), "%d\n%d\n%.1f\n", level_proxi, 1, x);
         send_eventcast_sensor_data(tmp, strlen(tmp));
 
         LOG_TRACE("sensor_proxi x: %.1f, %s\n", x, tmp);
@@ -200,7 +200,7 @@ static void set_sensor_data(Eventcast__SensorData *data)
     {
         char tmp[255] = {0};
 
-        sprintf(tmp, "%d\n%d\n%s%s\n", level_light, 2, data->x, data->y);
+        snprintf(tmp, sizeof(tmp), "%d\n%d\n%s%s\n", level_light, 2, data->x, data->y);
         send_eventcast_sensor_data(tmp, strlen(tmp));
 
         LOG_TRACE("sensor_light x: %s\n", data->x);

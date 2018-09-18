@@ -68,7 +68,7 @@ static char *get_addon_path(void)
         return NULL;
     }
 
-    ret = sprintf(extra_path, "%s%s%s%s%s%s%s",
+    ret = snprintf(extra_path, (size_t)MAX_PKG_LIST, "%s%s%s%s%s%s%s",
             get_bin_path(), parent, profile_name, separator,
             IMAGE_DIRECTORY, separator, ADDON_DIRECTORY);
     if (ret < 0) {
@@ -80,12 +80,12 @@ static char *get_addon_path(void)
     return extra_path;
 }
 
-static void add_addon_pkgs_name(char *pkgs, char *name)
+static void add_addon_pkgs_name(char *pkgs, char *name, size_t size)
 {
     if (strlen(pkgs) == 0) {
-        strcpy(pkgs, name);
+        strncpy(pkgs, name, size);
     } else {
-        sprintf(pkgs, "%s, %s", pkgs, name);
+        snprintf(pkgs, size, "%s, %s", pkgs, name);
     }
 }
 
@@ -225,8 +225,8 @@ void epi_init(void)
                     }
 
                     pkg_count++;
-                    add_addon_pkgs_name(pkgs, sub_dir_entry->d_name);
-                    add_addon_pkgs_name(pkg_list, sub_dir_entry->d_name);
+                    add_addon_pkgs_name(pkgs, sub_dir_entry->d_name, sizeof(pkgs));
+                    add_addon_pkgs_name(pkg_list, sub_dir_entry->d_name, sizeof(pkg_list));
                     LOG_TRACE("reading addon sub directory: %s\n", sub_dir_entry->d_name);
                 }
             }

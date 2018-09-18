@@ -352,7 +352,7 @@ static void _req_set_sensor_geo(int len, const char *data)
 
     memset(tmp, 0, sizeof(tmp));
 
-    sprintf(tmp, "%d %d %d", t_north, t_east, t_vertical);
+    snprintf(tmp, sizeof(tmp), "%d %d %d", t_north, t_east, t_vertical);
 
     set_sensor_mag(tmp, strlen(tmp));
 }
