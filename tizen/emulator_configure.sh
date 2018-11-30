@@ -239,6 +239,8 @@ echo "##### QEMU configure append:" $CONFIGURE_APPEND
  --extra-cflags=-Wno-error=deprecated-declarations \
  --extra-cflags=-Wno-error=address-of-packed-member \
  --extra-cflags=-Wno-error=constant-conversion \
+ --extra-cflags=-Wno-error=logical-not-parentheses \
+ --extra-cflags=-Wno-error=strict-prototypes \
  --audio-drv-list=coreaudio \
  --enable-shm \
  --enable-hax \
