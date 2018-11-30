@@ -197,6 +197,8 @@ CONFIGURE_APPEND="
  --extra-cflags=-mmacosx-version-min=10.11
  --extra-cflags=-Wno-error=deprecated-declarations
  --extra-cflags=-Wno-error=address-of-packed-member
+ --extra-cflags=-Wno-error=logical-not-parentheses
+ --extra-cflags=-Wno-error=strict-prototypes 
  --extra-ldflags=-Wl,-rpath,'@executable_path'
  --extra-ldflags=-Wl,-no_weak_imports
  --audio-drv-list=coreaudio
