@@ -81,11 +81,6 @@ ifeq ($(CONFIG_LINUX)$(CONFIG_TIZENUSB),yy)
 	cp -pP ../supplements/SDK/45-tizen-usb.rules $(EMUL_DIR)/etc
 endif
 
-# give a title name for sdb terminal.
-ifdef CONFIG_DARWIN
-	cp -pP scripts/sdbscript $(EMUL_DIR)/bin
-endif
-
 # for bridged network
 ifdef CONFIG_LINUX
 	cp -pP scripts/emulator-ifup-linux.sh $(EMUL_DIR)/etc/emulator-ifup.sh
