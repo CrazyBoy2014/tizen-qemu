@@ -37,6 +37,7 @@
 #include "yagl_process.h"
 #include "yagl_tls.h"
 #include "yagl_thread.h"
+#include "vigs_log.h"
 
 #define LIBGL_IMAGE_NAME \
 "/System/Library/Frameworks/OpenGL.framework/Libraries/libGL.dylib"
@@ -383,6 +384,10 @@ static EGLSurface yagl_egl_cgl_pbuffer_surface_create(struct yagl_egl_driver *dr
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_pbuffer_surface_create,
                         "dpy = %p, width = %d, height = %d",
+                        dpy,
+                        width,
+                        height);
+    VIGS_LOG_INFO("dpy = %p, width = %d, height = %d",
                         dpy,
                         width,
                         height);
