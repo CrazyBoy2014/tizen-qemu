@@ -386,9 +386,15 @@ static EGLSurface yagl_egl_cgl_pbuffer_surface_create(struct yagl_egl_driver *dr
                         dpy,
                         width,
                         height);
+    YAGL_LOG_INFO("dpy = %p, width = %d, height = %d",
+                        dpy,
+                        width,
+                        height);
 
-    error = CGLCreatePBuffer(width, height, GL_TEXTURE_2D, GL_RGBA,
-                             0, &pbuffer);
+   // error = CGLCreatePBuffer(width, height, GL_TEXTURE_2D, GL_RGB,
+   //                          0, &pbuffer);
+   error = CGLCreatePBuffer(2, 2, GL_TEXTURE_2D, GL_RGB,
+                          0, &pbuffer);
 
     if (error) {
         YAGL_LOG_ERROR("CGLCreatePBuffer failed: %s", CGLErrorString(error));
