@@ -140,7 +140,9 @@ static bool yagl_egl_cgl_get_gl_version(struct yagl_egl_cgl *egl_cgl,
                                         const char *gl_version,
                                         yagl_gl_version *version)
 {
-    CGLError error;
+      bool res = false;
+      YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_get_gl_version, NULL);
+ /*   CGLError error;
     bool res = false;
     CGLPixelFormatObj pixel_format;
     int n;
@@ -199,6 +201,9 @@ static bool yagl_egl_cgl_get_gl_version(struct yagl_egl_cgl *egl_cgl,
 
     YAGL_LOG_INFO("Using OpenGL 3.2");
     *version = yagl_gl_3_2;
+    res = true;
+    */
+    *version = yagl_gl_2;
     res = true;
 
 out:
@@ -597,6 +602,7 @@ struct yagl_egl_driver *yagl_egl_driver_create(void *display,
         goto fail;
     }
 
+    YAGL_LOG_INFO("egl_cgl->base.gl_version=%s", egl_cgl->base.gl_version); 
     error = CGLChoosePixelFormat(prefered_pixel_format_legacy_attrs,
                                  &egl_cgl->pixel_format_legacy_ms,
                                  &n);
