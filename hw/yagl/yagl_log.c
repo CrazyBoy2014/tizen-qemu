@@ -194,7 +194,7 @@ static bool yagl_log_match(const char *str, const char *expr)
 void yagl_log_init(void)
 {
     char *level_str = getenv("YAGL_DEBUG");
-    int level = level_str ? atoi(level_str) : yagl_log_level_info;
+    int level = level_str ? atoi(level_str) : yagl_log_level_trace;
     char *facilities;
     char *func_trace;
 
