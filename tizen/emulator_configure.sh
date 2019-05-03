@@ -204,6 +204,8 @@ CONFIGURE_APPEND="
  --audio-drv-list=coreaudio
  --enable-cocoa
  --enable-hax
+ --extra-ldflags=-static-libgcc
+ --extra-ldflags=-static-libstdc++
  $CONFIGURE_APPEND
 "
 #--extra-ldflags=-rdynamic
