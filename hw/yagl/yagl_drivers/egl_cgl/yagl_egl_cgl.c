@@ -597,6 +597,7 @@ struct yagl_egl_driver *yagl_egl_driver_create(void *display,
         goto fail;
     }
 
+    YAGL_LOG_INFO("egl_cgl->base.gl_version=%s", egl_cgl->base.gl_version); 
     error = CGLChoosePixelFormat(prefered_pixel_format_legacy_attrs,
                                  &egl_cgl->pixel_format_legacy_ms,
                                  &n);
@@ -613,7 +614,7 @@ struct yagl_egl_driver *yagl_egl_driver_create(void *display,
         goto fail;
     }
 
-    if (egl_cgl->base.gl_version >= yagl_gl_3_2) {
+   /* if (egl_cgl->base.gl_version >= yagl_gl_3_2) {
         error = CGLChoosePixelFormat(prefered_pixel_format_3_2_core_attrs,
                                      &egl_cgl->pixel_format_3_2_core_ms,
                                      &n);
@@ -629,7 +630,7 @@ struct yagl_egl_driver *yagl_egl_driver_create(void *display,
             YAGL_LOG_ERROR("CGLChoosePixelFormat failed to find formats for 3_2_core attrs");
             goto fail;
         }
-    }
+    }*/
 
     egl_cgl->base.display_open = &yagl_egl_cgl_display_open;
     egl_cgl->base.display_close = &yagl_egl_cgl_display_close;
