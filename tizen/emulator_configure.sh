@@ -123,7 +123,6 @@ CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
  --enable-werror
  --enable-maru
- --enable-yagl
  --enable-vigs
  --enable-qt
  --enable-libav
