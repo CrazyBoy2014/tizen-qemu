@@ -198,7 +198,8 @@ static bool yagl_egl_cgl_get_gl_version(struct yagl_egl_cgl *egl_cgl,
     }
 
     YAGL_LOG_INFO("Using OpenGL 3.2");
-    *version = yagl_gl_3_2;
+    //*version = yagl_gl_3_2;
+     *version = yagl_gl_3_1;
     res = true;
 
 out:
