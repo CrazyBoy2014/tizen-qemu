@@ -1,0 +1,8 @@
+Code-Review+1: Dinesh Dwivedi <dinesh.d@samsung.com>
+Code-Review+2: Changseok Oh <seok.oh@samsung.com>
+Verified+1: Changseok Oh <seok.oh@samsung.com>
+Submitted-by: Changseok Oh <seok.oh@samsung.com>
+Submitted-at: Tue, 07 May 2019 09:36:36 +0000
+Reviewed-on: https://review.tizen.org/gerrit/205536
+Project: sdk/emulator/qemu
+Branch: refs/heads/tizen_studio_3.5_p5.0
