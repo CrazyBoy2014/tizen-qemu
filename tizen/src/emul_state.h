@@ -135,6 +135,7 @@ extern char log_path[];
 char const *get_remote_bin_path(void);
 char const *get_bin_path(void);
 char const *get_log_path(void);
+const char *get_tizen_studio_path(void);
 
 /* setter */
 void set_emul_skin_enable(bool enable);
