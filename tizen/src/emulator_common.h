@@ -68,9 +68,9 @@
  */
 #ifdef CONFIG_DARWIN
 /* Must start the Java window on the first thread on Mac */
-#define JAVA_EXEOPTION "--add-modules=java.xml.bind -XX:+IgnoreUnrecognizedVMOptions -XstartOnFirstThread -jar"
+#define JAVA_EXEOPTION "--add-modules=ALL-MODULE-PATH -XX:+IgnoreUnrecognizedVMOptions -XstartOnFirstThread -jar"
 #else
-#define JAVA_EXEOPTION "--add-modules=java.xml.bind -XX:+IgnoreUnrecognizedVMOptions -jar"
+#define JAVA_EXEOPTION "--add-modules=ALL-MODULE-PATH -XX:+IgnoreUnrecognizedVMOptions -jar"
 #endif
 #define JAVA_SIMPLEMODE_OPTION "simple.msg"
 
