@@ -95,6 +95,12 @@ const char *get_log_path(void)
     return log_path;
 }
 
+const char *get_tizen_studio_path(void)
+{
+    const char *studio_path = get_variable("studio_path");
+    return studio_path;
+}
+
 
 /* start_skin_client or not ? */
 void set_emul_skin_enable(bool enable)
