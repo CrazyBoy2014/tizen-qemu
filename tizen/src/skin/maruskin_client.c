@@ -153,8 +153,9 @@ static void *run_skin_client(void *arg)
     }
 
     /* calculate buffer length */
+    const char *studio_path = get_tizen_studio_path();
     int cmd_len = strlen(java_exec_path) + SPACE_LEN +
-        strlen(JAVA_EXEOPTION) + SPACE_LEN +
+        strlen(JAVA_EXEOPTION) + SPACE_LEN + strlen(studio_path) + strlen("--module-path=") + strlen("\\library\\jaxb-ri\\ ") +
         strlen(JAVA_LIBRARY_PATH) + EQUAL_LEN +
 #ifdef CONFIG_WIN32
             QUOTATION_LEN + strlen((char*)bin_dir_win) + SPACE_LEN +
@@ -192,7 +193,7 @@ static void *run_skin_client(void *arg)
         len = JAVA_MAX_COMMAND_LENGTH;
     }*/
 
-    snprintf(cmd, cmd_len, "%s %s %s=\"%s\" \
+    snprintf(cmd, cmd_len, "%s %s%s%s%s %s=\"%s\" \
 \"%s%s\" \
 %s=%d \
 %s=%d \
@@ -204,7 +205,13 @@ static void *run_skin_client(void *arg)
 %s=%s \
 %s=%s \
 %s",
-        java_exec_path, JAVA_EXEOPTION, JAVA_LIBRARY_PATH,
+           java_exec_path, "--module-path=",studio_path,
+#ifdef CONFIG_WIN32
+           "\library\jaxb-ri\ "
+#else
+            "/library/jaxb-ri/ "
+#endif
+            ,JAVA_EXEOPTION, JAVA_LIBRARY_PATH,
 #ifdef CONFIG_WIN32
         bin_dir_win, bin_dir, JAR_SKINFILE,
 #else
@@ -368,7 +375,8 @@ int start_simple_client(char* msg)
     INFO("bin directory : %s\n", bin_dir);
 
     /* calculate buffer length */
-    int cmd_len = strlen(java_exec_path) + SPACE_LEN +
+    const char *studio_path = get_tizen_studio_path();
+    int cmd_len = strlen(java_exec_path) + SPACE_LEN + strlen(studio_path) + strlen("--module-path=") + strlen("\\library\\jaxb-ri\\ ") +
         strlen(JAVA_EXEOPTION) + SPACE_LEN +
         strlen(JAVA_LIBRARY_PATH) + EQUAL_LEN +
 #ifdef CONFIG_WIN32
@@ -385,11 +393,11 @@ int start_simple_client(char* msg)
     INFO("skin command length : %d\n", cmd_len);
     cmd = g_malloc0(cmd_len);
 
-    snprintf(cmd, cmd_len, "%s %s %s=\"%s\" \"%s%s\" %s=\"%s\"",
+    snprintf(cmd, cmd_len, "%s %s%s%s%s %s=\"%s\" \"%s%s\" %s=\"%s\"",
 #ifdef CONFIG_WIN32
-        java_exec_path, JAVA_EXEOPTION, JAVA_LIBRARY_PATH, bin_dir_win,
+        java_exec_path,  "--module-path=",studio_path,"\library\jaxb-ri\ ", JAVA_EXEOPTION, JAVA_LIBRARY_PATH, bin_dir_win,
 #else
-        java_exec_path, JAVA_EXEOPTION, JAVA_LIBRARY_PATH, bin_dir,
+        java_exec_path,  "--module-path=",studio_path,"/library/jaxb-ri/ ", JAVA_EXEOPTION, JAVA_LIBRARY_PATH, bin_dir,
 #endif
         bin_dir, JAR_SKINFILE, JAVA_SIMPLEMODE_OPTION, msg);
 
