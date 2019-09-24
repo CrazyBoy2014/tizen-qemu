@@ -1,3 +1,6 @@
+* 2.1.40
+- Corrected select all module option
+== Rahul Dadhich <r.dadhich@samsung.com> 2019-09-24
 * 2.1.39
 - Fix Emulator Launch failure in MAC
 == Karthik Bhat <kv.bhat@samsung.com> 2019-05-08
