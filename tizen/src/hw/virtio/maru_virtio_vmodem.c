@@ -149,7 +149,9 @@ static void flush_vmodem_recv_queue(void)
 
 static void virtio_vmodem_recv(VirtIODevice *vdev, VirtQueue *vq)
 {
+
     flush_vmodem_recv_queue();
+
 }
 
 static void virtio_vmodem_send(VirtIODevice *vdev, VirtQueue *vq)
@@ -178,7 +180,7 @@ static void virtio_vmodem_send(VirtIODevice *vdev, VirtQueue *vq)
                             , len, sizeof(_msg));
         }
 
-        LOG_TRACE("vmodem send to ecp.\n");
+        LOG_SEVERE("vmodem send to ecp.\n");
         send_injector_ntf(_msg.buf, _msg.use);
         virtqueue_push(vq, elem, 0);
         virtio_notify(&vio_vmodem->vdev, vq);
@@ -197,7 +199,9 @@ static uint64_t virtio_vmodem_get_features(VirtIODevice *vdev,
 
 static void maru_vmodem_bh(void *opaque)
 {
-    flush_vmodem_recv_queue();
+
+   flush_vmodem_recv_queue();
+
 }
 
 static void virtio_vmodem_realize(DeviceState *dev, Error **errp)
