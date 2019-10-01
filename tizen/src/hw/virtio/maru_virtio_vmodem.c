@@ -149,7 +149,9 @@ static void flush_vmodem_recv_queue(void)
 
 static void virtio_vmodem_recv(VirtIODevice *vdev, VirtQueue *vq)
 {
+     LOG_SEVERE("Recvd msg\n");
     flush_vmodem_recv_queue();
+    LOG_SEVERE("Recvd msg end\n");
 }
 
 static void virtio_vmodem_send(VirtIODevice *vdev, VirtQueue *vq)
@@ -197,7 +199,9 @@ static uint64_t virtio_vmodem_get_features(VirtIODevice *vdev,
 
 static void maru_vmodem_bh(void *opaque)
 {
-    flush_vmodem_recv_queue();
+    LOG_SEVERE("Recvd msg bh\n");
+   flush_vmodem_recv_queue();
+   LOG_SEVERE("Recvd msg end bh\n");
 }
 
 static void virtio_vmodem_realize(DeviceState *dev, Error **errp)
