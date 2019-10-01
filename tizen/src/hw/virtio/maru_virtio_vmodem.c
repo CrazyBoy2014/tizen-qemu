@@ -149,7 +149,9 @@ static void flush_vmodem_recv_queue(void)
 
 static void virtio_vmodem_recv(VirtIODevice *vdev, VirtQueue *vq)
 {
+     LOG_SEVERE("Recvd msg\n");
     flush_vmodem_recv_queue();
+    LOG_SEVERE("Recvd msg end\n");
 }
 
 static void virtio_vmodem_send(VirtIODevice *vdev, VirtQueue *vq)
