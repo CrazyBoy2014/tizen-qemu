@@ -132,7 +132,7 @@ static void *run_skin_client(void *arg)
     sprintf(buf_proxy_addr, "%s", get_emul_http_proxy_addr());
     sprintf(buf_proxy_port, "%s", get_emul_http_proxy_port());
 
-    get_java_path(&java_exec_path);
+    get_java_execution_path(&java_exec_path);
 #ifdef CONFIG_WIN32
     char const* bin_dir = get_bin_path();
     int bin_len = strlen(bin_dir);
@@ -362,7 +362,7 @@ int start_simple_client(char* msg)
 
     INFO("run simple client\n");
 
-    get_java_path(&java_exec_path);
+    get_java_execution_path(&java_exec_path);
 #ifdef CONFIG_WIN32
     char const* bin_dir = get_bin_path();
     int bin_dir_len = strlen(bin_dir);
