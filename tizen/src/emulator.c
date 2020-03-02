@@ -327,6 +327,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
         static struct option long_options[] = {
             {"conf",        required_argument,  0,  'c' },
             {"additional",  required_argument,  0,  'a' },
+            {"java_path",  required_argument,  0,  'j' },
             {0,             0,                  0,  0   }
         };
 
@@ -365,6 +366,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     _qemu_argv[_qemu_argc++] = g_strdup(argv[0]);
 
     set_bin_path(_qemu_argv[0]);
+    set_java_path(argv[1]);
 
     make_vm_lock_os(g_path_get_dirname(conf));
     if (!load_conf(conf)) {
