@@ -1,3 +1,6 @@
+* 2.1.41
+- Using embedded jdk at launch 
+== Rahul Dadhich <r.dadhich@samsung.com> 2020-03-02
 * 2.1.40
 - Corrected select all module option
 == Rahul Dadhich <r.dadhich@samsung.com> 2019-09-24
