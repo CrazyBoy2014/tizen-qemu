@@ -72,6 +72,7 @@ int _skin_argc;
 char **_skin_argv;
 int _qemu_argc;
 char **_qemu_argv;
+char *java_execution_path;
 
 void emulator_add_exit_notifier(Notifier *notify)
 {
@@ -313,6 +314,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
 #endif
 
     gchar *conf = NULL;
+    gchar *javapath = NULL;
 
     int c = 0;
 
@@ -327,10 +329,11 @@ static int emulator_main(int argc, char *argv[], char **envp)
         static struct option long_options[] = {
             {"conf",        required_argument,  0,  'c' },
             {"additional",  required_argument,  0,  'a' },
+            {"javapath",  required_argument,  0,  'a' },
             {0,             0,                  0,  0   }
         };
 
-        c = getopt_long(argc, argv, "c:p:a:", long_options, NULL);
+        c = getopt_long(argc, argv, "c:p:a:j:", long_options, NULL);
 
         if (c == -1)
             break;
@@ -348,6 +351,12 @@ static int emulator_main(int argc, char *argv[], char **envp)
             set_variable("additional", optarg, true);
             c = -1;
             break;
+        case 'j':
+            // TODO: additional options should be accepted
+            set_variable("javapath", optarg, true);
+            javapath = g_strdup(optarg);
+            c = -1;
+            break;
         default:
             break;
         }
@@ -358,6 +367,11 @@ static int emulator_main(int argc, char *argv[], char **envp)
                         basename(argv[0]));
 
         return -1;
+    }
+
+    if (javapath) {
+        java_execution_path = g_strdup(javapath);
+        g_free(javapath);
     }
 
     // load configurations

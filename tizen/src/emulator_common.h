@@ -78,13 +78,10 @@
 void get_java_path_win32(const char **java_path);
 #endif
 
+extern char *java_execution_path;
 static inline void get_java_path(const char **java_path)
 {
-#ifdef CONFIG_WIN32
-    get_java_path_win32(java_path);
-#else
-    *java_path = "java";
-#endif
+    *java_path = java_execution_path;
 }
 
 #endif /* __EMULATOR_COMMON_H__ */
