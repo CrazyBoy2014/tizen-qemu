@@ -50,4 +50,6 @@ void start_skin(void);
 
 void emulator_add_exit_notifier(Notifier *notify);
 
+void get_java_execution_path(char  **path);
+
 #endif /* __EMULATOR_H__ */
