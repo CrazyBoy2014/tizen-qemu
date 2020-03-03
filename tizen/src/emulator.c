@@ -319,7 +319,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
 #endif
 
     gchar *conf = NULL;
-    gchar *javapath = NULL;
+    gchar *java_path = NULL;
 
     int c = 0;
 
@@ -334,7 +334,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
         static struct option long_options[] = {
             {"conf",        required_argument,  0,  'c' },
             {"additional",  required_argument,  0,  'a' },
-            {"javapath",  required_argument,  0,  'a' },
+            {"javapath",  required_argument,  0,  'j' },
             {0,             0,                  0,  0   }
         };
 
@@ -359,7 +359,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
         case 'j':
             // TODO: additional options should be accepted
             set_variable("javapath", optarg, true);
-            javapath = g_strdup(optarg);
+            java_path = g_strdup(optarg);
             c = -1;
             break;
         default:
@@ -374,9 +374,9 @@ static int emulator_main(int argc, char *argv[], char **envp)
         return -1;
     }
 
-    if (javapath) {
-        java_execution_path = g_strdup(javapath);
-        g_free(javapath);
+    if (java_path) {
+        java_execution_path = g_strdup(java_path);
+        g_free(java_path);
     }
 
     // load configurations
