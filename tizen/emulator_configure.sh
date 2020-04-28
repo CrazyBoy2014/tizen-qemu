@@ -121,7 +121,7 @@ fi
 # append common options
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
- --enable-werror
+ --disable-werror
  --enable-maru
  --enable-yagl
  --enable-vigs
