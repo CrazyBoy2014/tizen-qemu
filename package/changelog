@@ -1,3 +1,6 @@
+* 2.8.0.29
+- Removed c-prequisite of libpng12
+== Aditya Aswani <a.aswani@samsung.com> 2020-05-01
 * 2.8.0.28
 - YAGL: Fix emulator launch fail on MAC
 == Karthik Bhat <kv.bhat@samsung.com> 2019-05-07
