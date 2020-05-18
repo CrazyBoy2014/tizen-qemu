@@ -1,3 +1,6 @@
+* 2.8.0.32
+- Remove tuntaposx dependency from qemu
+== Karthik Bhat <kv.bhat@samsung.com> 2020-05-18
 * 2.8.0.31
 - Version Up
 == Aditya Aswani <a.aswani@samsung.com> 2020-05-07

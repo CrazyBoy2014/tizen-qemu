@@ -1,4 +1,4 @@
-Version: 2.8.0.31
+Version: 2.8.0.32
 Maintainer: SeokYeon Hwang <syeon.hwang@samsung.com>
 Source: emulator
 
@@ -57,6 +57,6 @@ Package: 5.5-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 5.5-emulator-lib-dev [ macos-64 ], 5.5-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 5.5-emulator-kernel-x86 [ macos-64 ], 5.5-libav [ macos-64 ], tuntaposx [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 5.5-emulator-kernel-x86 [ macos-64 ], 5.5-libav [ macos-64 ]
 Description: Tizen x86 Emulator
 
