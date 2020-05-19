@@ -1,3 +1,9 @@
+* 2.8.0.31
+- Version up above tizen_studio_4.0 for dibs build.
+== Karthik Bhat <kv.bhat@samsung.com> 2020-05-19
+* 2.8.0.30
+- Remove tuntaposx dependency from qemu
+== Karthik Bhat <kv.bhat@samsung.com> 2020-05-19
 * 2.8.0.29
 - Removed c-prequisite of libpng12
 == Aditya Aswani <a.aswani@samsung.com> 2020-05-01
