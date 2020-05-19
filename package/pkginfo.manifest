@@ -1,4 +1,4 @@
-Version: 2.8.0.24
+Version: 2.8.0.25
 Maintainer: SeokYeon Hwang <syeon.hwang@samsung.com>
 Source: emulator
 
@@ -57,7 +57,7 @@ Package: 5.0-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 5.0-emulator-lib-dev [ macos-64 ], 5.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 5.0-emulator-kernel-x86 [ macos-64 ], 5.0-libav [ macos-64 ], tuntaposx [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 5.0-emulator-kernel-x86 [ macos-64 ], 5.0-libav [ macos-64 ]
 Description: Tizen x86 Emulator
 
 # For tizen 4.0
@@ -115,7 +115,7 @@ Package: 4.0-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 5.0-emulator-lib-dev [ macos-64 ], 5.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 4.0-emulator-kernel-x86 [ macos-64 ], 4.0-libav [ macos-64 ], tuntaposx [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 4.0-emulator-kernel-x86 [ macos-64 ], 4.0-libav [ macos-64 ]
 Description: Tizen x86 Emulator
 
 # For tizen 3.0
@@ -173,7 +173,7 @@ Package: 3.0-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 5.0-emulator-lib-dev [ macos-64 ], 5.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 3.0-emulator-kernel-x86 [ macos-64 ], 3.0-libav [ macos-64 ], tuntaposx [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 3.0-emulator-kernel-x86 [ macos-64 ], 3.0-libav [ macos-64 ]
 Description: Tizen x86 Emulator
 
 # For tizen 2.4
@@ -231,7 +231,7 @@ Package: 2.4-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 5.0-emulator-lib-dev [ macos-64 ], 5.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 2.4-emulator-kernel-x86 [ macos-64 ], 2.4-libav [ macos-64 ], tuntaposx [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 2.4-emulator-kernel-x86 [ macos-64 ], 2.4-libav [ macos-64 ]
 Description: Tizen x86 Emulator
 
 # For tizen 2.3.2
@@ -289,6 +289,6 @@ Package: 2.3.2-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 5.0-emulator-lib-dev [ macos-64 ], 5.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 2.3.2-emulator-kernel-x86 [ macos-64 ], 2.3.2-libav [ macos-64 ], tuntaposx [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 2.3.2-emulator-kernel-x86 [ macos-64 ], 2.3.2-libav [ macos-64 ]
 Description: Tizen x86 Emulator
 
