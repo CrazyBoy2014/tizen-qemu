@@ -1,4 +1,4 @@
-Version: 2.8.0.20
+Version: 2.8.0.22
 Maintainer: SeokYeon Hwang <syeon.hwang@samsung.com>
 Source: emulator
 
@@ -56,6 +56,6 @@ Package: 3.0-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 3.0-emulator-lib-dev [ macos-64 ], 3.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 3.0-emulator-kernel-x86 [ macos-64 ], 3.0-libav [ macos-64 ], tuntaposx [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 3.0-emulator-kernel-x86 [ macos-64 ], 3.0-libav [ macos-64 ]
 Description: Tizen x86 Emulator
 
