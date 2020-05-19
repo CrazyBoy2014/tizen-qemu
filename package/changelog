@@ -1,3 +1,9 @@
+* 2.8.0.32
+- Version Up above 4.0 branch for DIBS build
+== Karthik Bhat <kv.bhat@samsung.com> 2020-05-19
+* 2.8.0.31
+- Remove tuntaposx dependency from qemu
+== Karthik Bhat <kv.bhat@samsung.com> 2020-05-19
 * 2.8.0.30
 - Removed c-prequisite of libpng12
 == Aditya Aswani <a.aswani@samsung.com> 2020-05-01
