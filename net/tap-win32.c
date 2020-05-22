@@ -307,10 +307,13 @@ static int get_device_guid(
         0,
         KEY_READ,
         &control_net_key);
-
+    fprintf(stderr,"Tap Start");
     if (status != ERROR_SUCCESS) {
+	int error=GetLastError();
+        fprintf(stderr,"Tap mismatch %d",error);	
         return -1;
     }
+    fprintf(stderr,"Tap End");
 
     while (!stop)
     {
