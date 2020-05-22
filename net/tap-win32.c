@@ -59,7 +59,7 @@
 // Registry keys
 //=================
 
-#define ADAPTER_KEY "SYSTEM\\CurrentControlSet\\Control\\Class\\{4D36E972-E325-11CE-BFC1-08002BE10318}"
+#define ADAPTER_KEY "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e972-e325-11ce-bfc1-08002be10318}"
 
 #define NETWORK_CONNECTIONS_KEY "SYSTEM\\CurrentControlSet\\Control\\Network\\{4D36E972-E325-11CE-BFC1-08002BE10318}"
 
@@ -208,9 +208,13 @@ static int is_tap_win32_dev(const char *guid)
         KEY_READ,
         &netcard_key);
 
+    fprintf(stderr,"TAPStart");
+
     if (status != ERROR_SUCCESS) {
+	fprintf("stderr","TAPError");
         return FALSE;
     }
+    fprintf(stderr,"TAPEnd");
 
     for (;;) {
         char enum_name[256];
@@ -308,9 +312,14 @@ static int get_device_guid(
         KEY_READ,
         &control_net_key);
 
+    fprintf(stderr,"TAP_Getdevice_Start");
+
     if (status != ERROR_SUCCESS) {
+	fprintf(stderr,"TAP_Getdevice_Error");
         return -1;
     }
+    fprintf(stderr,"TAP_GetDevice_End");
+
 
     while (!stop)
     {
