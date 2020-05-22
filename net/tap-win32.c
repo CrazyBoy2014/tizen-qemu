@@ -211,7 +211,7 @@ static int is_tap_win32_dev(const char *guid)
     fprintf(stderr,"TAPStart");
 
     if (status != ERROR_SUCCESS) {
-	    fprintf("stderr","TAPError");
+	fprintf("stderr","TAPError");
         return FALSE;
     }
     fprintf(stderr,"TAPEnd");
