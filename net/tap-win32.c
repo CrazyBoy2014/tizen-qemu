@@ -59,7 +59,7 @@
 // Registry keys
 //=================
 
-#define ADAPTER_KEY "SYSTEM\\CurrentControlSet\\Control\\Class\\{4D36E972-E325-11CE-BFC1-08002BE10318}"
+#define ADAPTER_KEY "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e972-e325-11ce-bfc1-08002be10318}"
 
 #define NETWORK_CONNECTIONS_KEY "SYSTEM\\CurrentControlSet\\Control\\Network\\{4D36E972-E325-11CE-BFC1-08002BE10318}"
 
@@ -165,6 +165,7 @@ static tun_buffer_t* get_buffer_from_output_queue(tap_win32_overlapped_t* const 
         // Semaphore was nonsignaled, so a time-out occurred.
         case WAIT_TIMEOUT:
             // Cannot open another window.
+	    fprintf(stderr,"TAP_getbuffer_timeout\n");
             break;
     }
 
@@ -208,9 +209,13 @@ static int is_tap_win32_dev(const char *guid)
         KEY_READ,
         &netcard_key);
 
+    fprintf(stderr,"TAPStart\n");
+
     if (status != ERROR_SUCCESS) {
+	fprintf(stderr,"TAPError\n");
         return FALSE;
     }
+    fprintf(stderr,"TAPEnd\n");
 
     for (;;) {
         char enum_name[256];
@@ -236,6 +241,7 @@ static int is_tap_win32_dev(const char *guid)
         if (status == ERROR_NO_MORE_ITEMS)
             break;
         else if (status != ERROR_SUCCESS) {
+	    fprintf(stderr,"TAP_is_tap_error_1\n");
             return FALSE;
         }
 
@@ -250,6 +256,7 @@ static int is_tap_win32_dev(const char *guid)
             &unit_key);
 
         if (status != ERROR_SUCCESS) {
+	    fprintf(stderr,"TAP_is_tap_error_2\n");
             return FALSE;
         } else {
             len = sizeof (component_id);
@@ -271,14 +278,18 @@ static int is_tap_win32_dev(const char *guid)
                     (LPBYTE)net_cfg_instance_id,
                     &len);
 
+		fprintf(stderr,"TAP_is_tap_error_3\n");
+
                 if (status == ERROR_SUCCESS && data_type == REG_SZ) {
                     if (/* !strcmp (component_id, TAP_COMPONENT_ID) &&*/
                         !strcmp (net_cfg_instance_id, guid)) {
                         RegCloseKey (unit_key);
                         RegCloseKey (netcard_key);
+			fprintf(stderr,"TAP_is_tap_error_okay\n");
                         return TRUE;
                     }
                 }
+		fprintf(stderr,"TAP_is_tap_error_4\n");
             }
             RegCloseKey (unit_key);
         }
@@ -308,9 +319,14 @@ static int get_device_guid(
         KEY_READ,
         &control_net_key);
 
+    fprintf(stderr,"TAP_Getdevice_Start");
+
     if (status != ERROR_SUCCESS) {
+	fprintf(stderr,"TAP_Getdevice_Error");
         return -1;
     }
+    fprintf(stderr,"TAP_GetDevice_End");
+
 
     while (!stop)
     {
@@ -335,6 +351,7 @@ static int get_device_guid(
         if (status == ERROR_NO_MORE_ITEMS)
             break;
         else if (status != ERROR_SUCCESS) {
+            fprintf(stderr,"TAP_GetDevice_Error_1");		
             return -1;
         }
 
@@ -376,6 +393,8 @@ static int get_device_guid(
                             }
                         }
                         else {
+			    fprintf(stderr,"TAP_actual_name %s, name_data %s, enum_name %s\n",actual_name, name_data,enum_name);
+			    fprintf(stderr,"TAP_connection_string %s\n",connection_string);
                             snprintf(actual_name, actual_name_size, "%s", name_data);
                         }
                     }
@@ -390,8 +409,10 @@ static int get_device_guid(
 
     RegCloseKey (control_net_key);
 
-    if (stop == 0)
+    if (stop == 0){
+	fprintf(stderr,"TAP_Get_Device_stop\n");
         return -1;
+    }
 
     return 0;
 }
@@ -497,6 +518,7 @@ static int tap_win32_write(tap_win32_overlapped_t *overlapped,
 #endif
 
     if (!result) {
+        fprintf(stderr,"TAP_win32_write_1\n");
 #ifdef DEBUG_TAP_WIN32
         LPTSTR msgbuf;
         error = GetLastError();
@@ -522,18 +544,29 @@ static DWORD WINAPI tap_win32_thread_entry(LPVOID param)
 
 
     for (;;) {
+	fprintf(stderr,"TAP_entry_start\n");    
         result = ReadFile(overlapped->handle,
                           buffer->buffer,
                           sizeof(buffer->buffer),
                           &read_size,
                           &overlapped->read_overlapped);
+	fprintf(stderr,"TAP_entry_end\n");
         if (!result) {
+	    fprintf(stderr,"TAP_entry_1\n");
             dwError = GetLastError();
+	    fprintf(stderr,"TAP_entry_2\n");
             if (dwError == ERROR_IO_PENDING) {
-                WaitForSingleObject(overlapped->read_event, INFINITE);
+		fprintf(stderr,"TAP_entry_3\n");
+		return 0;
+/*
+//                WaitForSingleObject(overlapped->read_event, INFINITE);
+		WaitForSingleObject(overlapped->read_event, 1000);
+		fprintf(stderr,"TAP_entry_4\n");
                 result = GetOverlappedResult( overlapped->handle, &overlapped->read_overlapped,
                                               &read_size, FALSE);
+		fprintf(stderr,"TAP_entry_5\n");
                 if (!result) {
+	            fprintf(stderr,"TAP_win32_thread_error\n");
 #ifdef DEBUG_TAP_WIN32
                     LPVOID lpBuffer;
                     dwError = GetLastError();
@@ -544,7 +577,9 @@ static DWORD WINAPI tap_win32_thread_entry(LPVOID param)
                     LocalFree( lpBuffer );
 #endif
                 }
+*/
             } else {
+	        fprintf(stderr,"TAP_win32_thread_error1\n");
 #ifdef DEBUG_TAP_WIN32
                 LPVOID lpBuffer;
                 FormatMessage( FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM,
@@ -557,13 +592,15 @@ static DWORD WINAPI tap_win32_thread_entry(LPVOID param)
         }
 
         if(read_size > 0) {
+	    fprintf(stderr,"TAP_Thread Start\n");
             buffer->read_size = read_size;
             put_buffer_on_output_queue(overlapped, buffer);
-            ReleaseSemaphore(overlapped->tap_semaphore, 1, NULL);
+	    //ReleaseSemaphore(overlapped->tap_semaphore, 1, NULL);
             buffer = get_buffer_from_free_list(overlapped);
+	    fprintf(stderr,"TAP_Thread END\n");
         }
     }
-
+    fprintf(stderr,"TAP_Thread_Last\n");
     return 0;
 }
 
@@ -614,8 +651,10 @@ static int tap_win32_open(tap_win32_overlapped_t **phandle,
     }
 
     rc = get_device_guid(device_guid, sizeof(device_guid), name_buffer, sizeof(name_buffer));
-    if (rc)
+    if (rc){
+	fprintf(stderr,"TAP_open_error\n");
         return -1;
+    }
 
     snprintf (device_path, sizeof(device_path), "%s%s%s",
               USERMODEDEVICEDIR,
@@ -642,6 +681,7 @@ static int tap_win32_open(tap_win32_overlapped_t **phandle,
 
 #endif
     if (handle == INVALID_HANDLE_VALUE) {
+	fprintf(stderr,"TAP_open_error_2\n");     
         return -1;
     }
 
@@ -651,10 +691,13 @@ static int tap_win32_open(tap_win32_overlapped_t **phandle,
 
     if (bret == FALSE) {
         CloseHandle(handle);
+	fprintf(stderr,"TAP_open_error_3\n");
         return -1;
     }
 
-    if (!tap_win32_set_status(handle, TRUE)) {
+    if (!tap_win32_set_status(handle, TRUE)) 
+    {
+	fprintf(stderr,"TAP_open_error_4\n");    
         return -1;
     }
 
@@ -664,6 +707,7 @@ static int tap_win32_open(tap_win32_overlapped_t **phandle,
 
     CreateThread(NULL, 0, tap_win32_thread_entry,
                  (LPVOID)&tap_overlapped, 0, &idThread);
+    fprintf(stderr,"TAP_OPEN_COMPLETE\n");
     return 0;
 }
 
@@ -781,6 +825,7 @@ static int tap_win32_init(NetClientState *peer, const char *model,
 
     if (tap_win32_open(&handle, ifname) < 0) {
         printf("tap: Could not open '%s'\n", ifname);
+	fprintf(stderr,"TAP_Init_error\n");
         return -1;
     }
 
@@ -809,10 +854,12 @@ int net_init_tap(const Netdev *netdev, const char *name,
 
     if (!tap->has_ifname) {
         error_report("tap: no interface name");
+	fprintf(stderr,"TAP_net_init_error_1\n");
         return -1;
     }
 
     if (tap_win32_init(peer, "tap", name, tap->ifname) == -1) {
+	fprintf(stderr,"TAP_net_init_error_2\n");
         return -1;
     }
 
