@@ -1,3 +1,6 @@
+* 2.8.0.32
+- [SPTSDKUX-5571] changing screenshot save logic
+== Rahul Dadhich <r.dadhich@samsung.com> 2020-07-06
 * 2.8.0.31
 - Version up above tizen_studio_4.0 for dibs build.
 == Karthik Bhat <kv.bhat@samsung.com> 2020-05-19
