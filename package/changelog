@@ -1,3 +1,6 @@
+* 2.8.0.34
+- [SPTSDKUX-5571] changing screenshot save logic
+== Rahul Dadhich <r.dadhich@samsung.com> 2020-07-06
 * 2.8.0.33
 - Version Up above 4.0 branch for DIBS Build
 == Karthik Bhat <kv.bhat@samsung.com> 2020-05-19
