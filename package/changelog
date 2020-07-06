@@ -1,3 +1,6 @@
+* 2.8.0.26
+- [SPTSDKUX-5571] changing screenshot save logic
+== Rahul Dadhich <r.dadhich@samsung.com> 2020-07-06
 * 2.8.0.25
 - Remove tuntaposx dependency
 == Karthik Bhat <kv.bhat@samsung.com> 2019-05-19
