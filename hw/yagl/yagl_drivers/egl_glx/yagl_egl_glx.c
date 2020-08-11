@@ -38,6 +38,7 @@
 #include <GL/glx.h>
 
 #define YAGL_EGL_GLX_ENTER(func, format, ...) \
+    YAGL_LOG_NO_TS; \
     YAGL_LOG_FUNC_ENTER(func, format,##__VA_ARGS__)
 
 #define YAGL_EGL_GLX_GET_PROC(proc_type, proc_name) \
@@ -722,6 +723,7 @@ static bool yagl_egl_glx_make_current(struct yagl_egl_driver *driver,
 static void yagl_egl_glx_destroy(struct yagl_egl_driver *driver)
 {
     struct yagl_egl_glx *egl_glx = (struct yagl_egl_glx*)driver;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_glx_destroy, NULL);
 
@@ -738,6 +740,7 @@ struct yagl_egl_driver *yagl_egl_driver_create(void *display,
     struct yagl_egl_driver *egl_driver;
     struct yagl_egl_glx *egl_glx;
     Display *x_display = display;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_glx_create, NULL);
 

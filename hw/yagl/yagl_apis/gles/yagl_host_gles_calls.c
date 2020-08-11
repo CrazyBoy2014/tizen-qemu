@@ -41,6 +41,7 @@
 #include "yagl_object_map.h"
 #include "yagl_transport.h"
 
+// TODO remove and pass via argument
 static YAGL_DEFINE_TLS(struct yagl_gles_api_ts*, gles_api_ts);
 
 struct yagl_gles_object
@@ -61,7 +62,8 @@ typedef enum
     yagl_gles1_array_texcoord,
 } yagl_gles1_array_type;
 
-static GLuint yagl_gles_bind_array(uint32_t indx,
+static GLuint yagl_gles_bind_array(struct yagl_thread_state *cur_ts,
+                                   uint32_t indx,
                                    GLint first,
                                    GLsizei stride,
                                    const GLvoid *data,
@@ -141,7 +143,8 @@ static GLuint yagl_gles_bind_array(uint32_t indx,
     return current_vbo;
 }
 
-static GLuint yagl_gles_bind_ebo(const GLvoid *data, int32_t size)
+static GLuint yagl_gles_bind_ebo(struct yagl_thread_state *cur_ts,
+                                 const GLvoid *data, int32_t size)
 {
     GLuint current_ebo;
     void *ptr;
@@ -195,7 +198,8 @@ static GLuint yagl_gles_bind_ebo(const GLvoid *data, int32_t size)
     return current_ebo;
 }
 
-static bool yagl_gles_program_get_uniform_type(GLuint program,
+static bool yagl_gles_program_get_uniform_type(struct yagl_thread_state *cur_ts,
+                                               GLuint program,
                                                GLint location,
                                                GLenum *type)
 {
@@ -317,7 +321,8 @@ static bool yagl_gles_get_array_param_count(GLenum pname, int *count)
     return true;
 }
 
-static void yagl_gles_object_add(GLuint local_name,
+static void yagl_gles_object_add(struct yagl_process_state *ps,
+                                 GLuint local_name,
                                  GLuint global_name,
                                  uint32_t ctx_id,
                                  void (*destroy_func)(struct yagl_object */*obj*/))
@@ -327,11 +332,12 @@ static void yagl_gles_object_add(GLuint local_name,
     obj = g_malloc(sizeof(*obj));
 
     obj->base.global_name = global_name;
+    obj->base.ps = ps;
     obj->base.destroy = destroy_func;
     obj->driver = gles_api_ts->driver;
     obj->ctx_id = ctx_id;
 
-    yagl_object_map_add(cur_ts->ps->object_map,
+    yagl_object_map_add(ps->object_map,
                         local_name,
                         &obj->base);
 }
@@ -339,12 +345,13 @@ static void yagl_gles_object_add(GLuint local_name,
 static void yagl_gles_buffer_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_buffer_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(obj->ps, 0);
     gles_obj->driver->DeleteBuffers(1, &obj->global_name);
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(obj->ps, 0);
 
     g_free(gles_obj);
 
@@ -354,12 +361,13 @@ static void yagl_gles_buffer_destroy(struct yagl_object *obj)
 static void yagl_gles_texture_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_texture_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(obj->ps, 0);
     gles_obj->driver->DeleteTextures(1, &obj->global_name);
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(obj->ps, 0);
 
     g_free(gles_obj);
 
@@ -369,12 +377,13 @@ static void yagl_gles_texture_destroy(struct yagl_object *obj)
 static void yagl_gles_framebuffer_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_framebuffer_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(gles_obj->ctx_id);
+    yagl_ensure_ctx(obj->ps, gles_obj->ctx_id);
     gles_obj->driver->DeleteFramebuffers(1, &obj->global_name);
-    yagl_unensure_ctx(gles_obj->ctx_id);
+    yagl_unensure_ctx(obj->ps, gles_obj->ctx_id);
 
     g_free(gles_obj);
 
@@ -384,12 +393,13 @@ static void yagl_gles_framebuffer_destroy(struct yagl_object *obj)
 static void yagl_gles_renderbuffer_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_renderbuffer_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(obj->ps, 0);
     gles_obj->driver->DeleteRenderbuffers(1, &obj->global_name);
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(obj->ps, 0);
 
     g_free(gles_obj);
 
@@ -399,12 +409,13 @@ static void yagl_gles_renderbuffer_destroy(struct yagl_object *obj)
 static void yagl_gles_program_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_program_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(obj->ps, 0);
     gles_obj->driver->DeleteProgram(obj->global_name);
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(obj->ps, 0);
 
     g_free(gles_obj);
 
@@ -414,12 +425,13 @@ static void yagl_gles_program_destroy(struct yagl_object *obj)
 static void yagl_gles_shader_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_shader_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(obj->ps, 0);
     gles_obj->driver->DeleteShader(obj->global_name);
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(obj->ps, 0);
 
     g_free(gles_obj);
 
@@ -429,12 +441,13 @@ static void yagl_gles_shader_destroy(struct yagl_object *obj)
 static void yagl_gles_vertex_array_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_vertex_array_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(gles_obj->ctx_id);
+    yagl_ensure_ctx(obj->ps, gles_obj->ctx_id);
     gles_obj->driver->DeleteVertexArrays(1, &obj->global_name);
-    yagl_unensure_ctx(gles_obj->ctx_id);
+    yagl_unensure_ctx(obj->ps, gles_obj->ctx_id);
 
     g_free(gles_obj);
 
@@ -444,12 +457,13 @@ static void yagl_gles_vertex_array_destroy(struct yagl_object *obj)
 static void yagl_gles_transform_feedback_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_transform_feedback_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(gles_obj->ctx_id);
+    yagl_ensure_ctx(obj->ps, gles_obj->ctx_id);
     gles_obj->driver->DeleteTransformFeedbacks(1, &obj->global_name);
-    yagl_unensure_ctx(gles_obj->ctx_id);
+    yagl_unensure_ctx(obj->ps, gles_obj->ctx_id);
 
     g_free(gles_obj);
 
@@ -459,12 +473,13 @@ static void yagl_gles_transform_feedback_destroy(struct yagl_object *obj)
 static void yagl_gles_query_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_query_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(gles_obj->ctx_id);
+    yagl_ensure_ctx(obj->ps, gles_obj->ctx_id);
     gles_obj->driver->DeleteQueries(1, &obj->global_name);
-    yagl_unensure_ctx(gles_obj->ctx_id);
+    yagl_unensure_ctx(obj->ps, gles_obj->ctx_id);
 
     g_free(gles_obj);
 
@@ -474,19 +489,21 @@ static void yagl_gles_query_destroy(struct yagl_object *obj)
 static void yagl_gles_sampler_destroy(struct yagl_object *obj)
 {
     struct yagl_gles_object *gles_obj = (struct yagl_gles_object*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_sampler_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(obj->ps, 0);
     gles_obj->driver->DeleteSamplers(1, &obj->global_name);
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(obj->ps, 0);
 
     g_free(gles_obj);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static __inline GLuint yagl_gles_object_get(GLuint local_name)
+static __inline GLuint yagl_gles_object_get(struct yagl_thread_state *cur_ts,
+                                            GLuint local_name)
 {
     return (local_name > 0) ? yagl_object_map_get(cur_ts->ps->object_map, local_name) : 0;
 }
@@ -501,7 +518,8 @@ static yagl_api_func yagl_host_gles_get_func(struct yagl_api_ps *api_ps,
     }
 }
 
-static void yagl_host_gles_thread_init(struct yagl_api_ps *api_ps)
+static void yagl_host_gles_thread_init(struct yagl_thread_state *cur_ts,
+                                       struct yagl_api_ps *api_ps)
 {
     struct yagl_gles_api_ps *gles_api_ps = (struct yagl_gles_api_ps*)api_ps;
 
@@ -509,29 +527,32 @@ static void yagl_host_gles_thread_init(struct yagl_api_ps *api_ps)
 
     gles_api_ts = g_malloc0(sizeof(*gles_api_ts));
 
-    yagl_gles_api_ts_init(gles_api_ts, gles_api_ps->driver, gles_api_ps);
+    yagl_gles_api_ts_init(cur_ts, gles_api_ts, gles_api_ps->driver, gles_api_ps);
 
     cur_ts->gles_api_ts = gles_api_ts;
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static void yagl_host_gles_batch_start(struct yagl_api_ps *api_ps)
+static void yagl_host_gles_batch_start(struct yagl_thread_state *cur_ts,
+                                       struct yagl_api_ps *api_ps)
 {
     gles_api_ts = cur_ts->gles_api_ts;
 }
 
-static void yagl_host_gles_batch_end(struct yagl_api_ps *api_ps)
+static void yagl_host_gles_batch_end(struct yagl_thread_state *cur_ts,
+                                     struct yagl_api_ps *api_ps)
 {
 }
 
-static void yagl_host_gles_thread_fini(struct yagl_api_ps *api_ps)
+static void yagl_host_gles_thread_fini(struct yagl_thread_state *cur_ts,
+                                       struct yagl_api_ps *api_ps)
 {
     YAGL_LOG_FUNC_ENTER(yagl_host_gles_thread_fini, NULL);
 
     gles_api_ts = cur_ts->gles_api_ts;
 
-    yagl_gles_api_ts_cleanup(gles_api_ts);
+    yagl_gles_api_ts_cleanup(cur_ts, gles_api_ts);
 
     g_free(gles_api_ts);
 
@@ -540,7 +561,8 @@ static void yagl_host_gles_thread_fini(struct yagl_api_ps *api_ps)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static void yagl_host_gles_process_destroy(struct yagl_api_ps *api_ps)
+static void yagl_host_gles_process_destroy(struct yagl_thread_state *cur_ts,
+                                           struct yagl_api_ps *api_ps)
 {
     struct yagl_gles_api_ps *gles_api_ps = (struct yagl_gles_api_ps*)api_ps;
 
@@ -554,10 +576,12 @@ static void yagl_host_gles_process_destroy(struct yagl_api_ps *api_ps)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-struct yagl_api_ps *yagl_host_gles_process_init(struct yagl_api *api)
+struct yagl_api_ps *yagl_host_gles_process_init(struct yagl_process_state *ps,
+                                                struct yagl_api *api)
 {
     struct yagl_gles_api *gles_api = (struct yagl_gles_api*)api;
     struct yagl_gles_api_ps *gles_api_ps;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_host_gles_process_init, NULL);
 
@@ -579,20 +603,22 @@ struct yagl_api_ps *yagl_host_gles_process_init(struct yagl_api *api)
     return &gles_api_ps->base;
 }
 
-void yagl_host_glDrawArrays(GLenum mode,
+void yagl_host_glDrawArrays(struct yagl_thread_state *cur_ts,
+    GLenum mode,
     GLint first,
     GLsizei count)
 {
     gles_api_ts->driver->DrawArrays(mode, first, count);
 }
 
-void yagl_host_glDrawElements(GLenum mode,
+void yagl_host_glDrawElements(struct yagl_thread_state *cur_ts,
+    GLenum mode,
     GLsizei count,
     GLenum type,
     const GLvoid *indices, int32_t indices_count)
 {
     if (indices) {
-        GLuint current_ebo = yagl_gles_bind_ebo(indices, indices_count);
+        GLuint current_ebo = yagl_gles_bind_ebo(cur_ts, indices, indices_count);
 
         gles_api_ts->driver->DrawElements(mode, count, type, NULL);
 
@@ -603,7 +629,8 @@ void yagl_host_glDrawElements(GLenum mode,
     }
 }
 
-void yagl_host_glReadPixelsData(GLint x,
+void yagl_host_glReadPixelsData(struct yagl_thread_state *cur_ts,
+    GLint x,
     GLint y,
     GLsizei width,
     GLsizei height,
@@ -622,7 +649,8 @@ void yagl_host_glReadPixelsData(GLint x,
     *pixels_count = pixels_maxcount;
 }
 
-void yagl_host_glReadPixelsOffset(GLint x,
+void yagl_host_glReadPixelsOffset(struct yagl_thread_state *cur_ts,
+    GLint x,
     GLint y,
     GLsizei width,
     GLsizei height,
@@ -639,7 +667,8 @@ void yagl_host_glReadPixelsOffset(GLint x,
                                     (GLvoid*)pixels);
 }
 
-void yagl_host_glDrawArraysInstanced(GLenum mode,
+void yagl_host_glDrawArraysInstanced(struct yagl_thread_state *cur_ts,
+    GLenum mode,
     GLint start,
     GLsizei count,
     GLsizei primcount)
@@ -647,14 +676,15 @@ void yagl_host_glDrawArraysInstanced(GLenum mode,
     gles_api_ts->driver->DrawArraysInstanced(mode, start, count, primcount);
 }
 
-void yagl_host_glDrawElementsInstanced(GLenum mode,
+void yagl_host_glDrawElementsInstanced(struct yagl_thread_state *cur_ts,
+    GLenum mode,
     GLsizei count,
     GLenum type,
     const void *indices, int32_t indices_count,
     GLsizei primcount)
 {
     if (indices) {
-        GLuint current_ebo = yagl_gles_bind_ebo(indices, indices_count);
+        GLuint current_ebo = yagl_gles_bind_ebo(cur_ts, indices, indices_count);
 
         gles_api_ts->driver->DrawElementsInstanced(mode, count, type, NULL, primcount);
 
@@ -668,7 +698,8 @@ void yagl_host_glDrawElementsInstanced(GLenum mode,
     }
 }
 
-void yagl_host_glDrawRangeElements(GLenum mode,
+void yagl_host_glDrawRangeElements(struct yagl_thread_state *cur_ts,
+    GLenum mode,
     GLuint start,
     GLuint end,
     GLsizei count,
@@ -676,7 +707,7 @@ void yagl_host_glDrawRangeElements(GLenum mode,
     const GLvoid *indices, int32_t indices_count)
 {
     if (indices) {
-        GLuint current_ebo = yagl_gles_bind_ebo(indices, indices_count);
+        GLuint current_ebo = yagl_gles_bind_ebo(cur_ts, indices, indices_count);
 
         gles_api_ts->driver->DrawRangeElements(mode, start, end, count, type, NULL);
 
@@ -687,7 +718,8 @@ void yagl_host_glDrawRangeElements(GLenum mode,
     }
 }
 
-void yagl_host_glGenVertexArrays(const GLuint *arrays, int32_t arrays_count)
+void yagl_host_glGenVertexArrays(struct yagl_thread_state *cur_ts,
+    const GLuint *arrays, int32_t arrays_count)
 {
     int i;
 
@@ -696,29 +728,34 @@ void yagl_host_glGenVertexArrays(const GLuint *arrays, int32_t arrays_count)
 
         gles_api_ts->driver->GenVertexArrays(1, &global_name);
 
-        yagl_gles_object_add(arrays[i],
+        yagl_gles_object_add(cur_ts->ps,
+                             arrays[i],
                              global_name,
-                             yagl_get_ctx_id(),
+                             yagl_get_ctx_id(cur_ts->ps),
                              &yagl_gles_vertex_array_destroy);
     }
 }
 
-void yagl_host_glBindVertexArray(GLuint array)
+void yagl_host_glBindVertexArray(struct yagl_thread_state *cur_ts,
+    GLuint array)
 {
-    gles_api_ts->driver->BindVertexArray(yagl_gles_object_get(array));
+    gles_api_ts->driver->BindVertexArray(yagl_gles_object_get(cur_ts, array));
 }
 
-void yagl_host_glDisableVertexAttribArray(GLuint index)
+void yagl_host_glDisableVertexAttribArray(struct yagl_thread_state *cur_ts,
+    GLuint index)
 {
     gles_api_ts->driver->DisableVertexAttribArray(index);
 }
 
-void yagl_host_glEnableVertexAttribArray(GLuint index)
+void yagl_host_glEnableVertexAttribArray(struct yagl_thread_state *cur_ts,
+    GLuint index)
 {
     gles_api_ts->driver->EnableVertexAttribArray(index);
 }
 
-void yagl_host_glVertexAttribPointerData(GLuint indx,
+void yagl_host_glVertexAttribPointerData(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     GLint size,
     GLenum type,
     GLboolean normalized,
@@ -726,7 +763,7 @@ void yagl_host_glVertexAttribPointerData(GLuint indx,
     GLint first,
     const GLvoid *data, int32_t data_count)
 {
-    GLuint current_vbo = yagl_gles_bind_array(indx, first, stride,
+    GLuint current_vbo = yagl_gles_bind_array(cur_ts, indx, first, stride,
                                               data, data_count);
 
     gles_api_ts->driver->VertexAttribPointer(indx, size, type, normalized,
@@ -736,7 +773,8 @@ void yagl_host_glVertexAttribPointerData(GLuint indx,
     gles_api_ts->driver->BindBuffer(GL_ARRAY_BUFFER, current_vbo);
 }
 
-void yagl_host_glVertexAttribPointerOffset(GLuint indx,
+void yagl_host_glVertexAttribPointerOffset(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     GLint size,
     GLenum type,
     GLboolean normalized,
@@ -748,13 +786,14 @@ void yagl_host_glVertexAttribPointerOffset(GLuint indx,
                                              (const GLvoid*)offset);
 }
 
-void yagl_host_glVertexPointerData(GLint size,
+void yagl_host_glVertexPointerData(struct yagl_thread_state *cur_ts,
+    GLint size,
     GLenum type,
     GLsizei stride,
     GLint first,
     const GLvoid *data, int32_t data_count)
 {
-    GLuint current_vbo = yagl_gles_bind_array(yagl_gles1_array_vertex,
+    GLuint current_vbo = yagl_gles_bind_array(cur_ts, yagl_gles1_array_vertex,
                                               first, stride,
                                               data, data_count);
 
@@ -763,7 +802,8 @@ void yagl_host_glVertexPointerData(GLint size,
     gles_api_ts->driver->BindBuffer(GL_ARRAY_BUFFER, current_vbo);
 }
 
-void yagl_host_glVertexPointerOffset(GLint size,
+void yagl_host_glVertexPointerOffset(struct yagl_thread_state *cur_ts,
+    GLint size,
     GLenum type,
     GLsizei stride,
     uintptr_t offset)
@@ -771,12 +811,13 @@ void yagl_host_glVertexPointerOffset(GLint size,
     gles_api_ts->driver->VertexPointer(size, type, stride, (const GLvoid*)offset);
 }
 
-void yagl_host_glNormalPointerData(GLenum type,
+void yagl_host_glNormalPointerData(struct yagl_thread_state *cur_ts,
+    GLenum type,
     GLsizei stride,
     GLint first,
     const GLvoid *data, int32_t data_count)
 {
-    GLuint current_vbo = yagl_gles_bind_array(yagl_gles1_array_normal,
+    GLuint current_vbo = yagl_gles_bind_array(cur_ts, yagl_gles1_array_normal,
                                               first, stride,
                                               data, data_count);
 
@@ -785,20 +826,22 @@ void yagl_host_glNormalPointerData(GLenum type,
     gles_api_ts->driver->BindBuffer(GL_ARRAY_BUFFER, current_vbo);
 }
 
-void yagl_host_glNormalPointerOffset(GLenum type,
+void yagl_host_glNormalPointerOffset(struct yagl_thread_state *cur_ts,
+    GLenum type,
     GLsizei stride,
     uintptr_t offset)
 {
     gles_api_ts->driver->NormalPointer(type, stride, (const GLvoid*)offset);
 }
 
-void yagl_host_glColorPointerData(GLint size,
+void yagl_host_glColorPointerData(struct yagl_thread_state *cur_ts,
+    GLint size,
     GLenum type,
     GLsizei stride,
     GLint first,
     const GLvoid *data, int32_t data_count)
 {
-    GLuint current_vbo = yagl_gles_bind_array(yagl_gles1_array_color,
+    GLuint current_vbo = yagl_gles_bind_array(cur_ts, yagl_gles1_array_color,
                                               first, stride,
                                               data, data_count);
 
@@ -807,7 +850,8 @@ void yagl_host_glColorPointerData(GLint size,
     gles_api_ts->driver->BindBuffer(GL_ARRAY_BUFFER, current_vbo);
 }
 
-void yagl_host_glColorPointerOffset(GLint size,
+void yagl_host_glColorPointerOffset(struct yagl_thread_state *cur_ts,
+    GLint size,
     GLenum type,
     GLsizei stride,
     uintptr_t offset)
@@ -815,14 +859,15 @@ void yagl_host_glColorPointerOffset(GLint size,
     gles_api_ts->driver->ColorPointer(size, type, stride, (const GLvoid*)offset);
 }
 
-void yagl_host_glTexCoordPointerData(GLint tex_id,
+void yagl_host_glTexCoordPointerData(struct yagl_thread_state *cur_ts,
+    GLint tex_id,
     GLint size,
     GLenum type,
     GLsizei stride,
     GLint first,
     const GLvoid *data, int32_t data_count)
 {
-    GLuint current_vbo = yagl_gles_bind_array(yagl_gles1_array_texcoord + tex_id,
+    GLuint current_vbo = yagl_gles_bind_array(cur_ts, yagl_gles1_array_texcoord + tex_id,
                                               first, stride,
                                               data, data_count);
 
@@ -831,7 +876,8 @@ void yagl_host_glTexCoordPointerData(GLint tex_id,
     gles_api_ts->driver->BindBuffer(GL_ARRAY_BUFFER, current_vbo);
 }
 
-void yagl_host_glTexCoordPointerOffset(GLint size,
+void yagl_host_glTexCoordPointerOffset(struct yagl_thread_state *cur_ts,
+    GLint size,
     GLenum type,
     GLsizei stride,
     uintptr_t offset)
@@ -839,30 +885,34 @@ void yagl_host_glTexCoordPointerOffset(GLint size,
     gles_api_ts->driver->TexCoordPointer(size, type, stride, (const GLvoid*)offset);
 }
 
-void yagl_host_glDisableClientState(GLenum array)
+void yagl_host_glDisableClientState(struct yagl_thread_state *cur_ts,
+    GLenum array)
 {
     gles_api_ts->driver->DisableClientState(array);
 }
 
-void yagl_host_glEnableClientState(GLenum array)
+void yagl_host_glEnableClientState(struct yagl_thread_state *cur_ts,
+    GLenum array)
 {
     gles_api_ts->driver->EnableClientState(array);
 }
 
-void yagl_host_glVertexAttribDivisor(GLuint index,
+void yagl_host_glVertexAttribDivisor(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLuint divisor)
 {
     gles_api_ts->driver->VertexAttribDivisor(index, divisor);
 }
 
-void yagl_host_glVertexAttribIPointerData(GLuint index,
+void yagl_host_glVertexAttribIPointerData(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLint size,
     GLenum type,
     GLsizei stride,
     GLint first,
     const GLvoid *data, int32_t data_count)
 {
-    GLuint current_vbo = yagl_gles_bind_array(index, first, stride,
+    GLuint current_vbo = yagl_gles_bind_array(cur_ts, index, first, stride,
                                               data, data_count);
 
     gles_api_ts->driver->VertexAttribIPointer(index, size, type, stride, NULL);
@@ -870,7 +920,8 @@ void yagl_host_glVertexAttribIPointerData(GLuint index,
     gles_api_ts->driver->BindBuffer(GL_ARRAY_BUFFER, current_vbo);
 }
 
-void yagl_host_glVertexAttribIPointerOffset(GLuint index,
+void yagl_host_glVertexAttribIPointerOffset(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLint size,
     GLenum type,
     GLsizei stride,
@@ -881,7 +932,8 @@ void yagl_host_glVertexAttribIPointerOffset(GLuint index,
                                               (const GLvoid*)offset);
 }
 
-void yagl_host_glGenBuffers(const GLuint *buffers, int32_t buffers_count)
+void yagl_host_glGenBuffers(struct yagl_thread_state *cur_ts,
+    const GLuint *buffers, int32_t buffers_count)
 {
     int i;
 
@@ -890,27 +942,31 @@ void yagl_host_glGenBuffers(const GLuint *buffers, int32_t buffers_count)
 
         gles_api_ts->driver->GenBuffers(1, &global_name);
 
-        yagl_gles_object_add(buffers[i],
+        yagl_gles_object_add(cur_ts->ps,
+                             buffers[i],
                              global_name,
                              0,
                              &yagl_gles_buffer_destroy);
     }
 }
 
-void yagl_host_glBindBuffer(GLenum target,
+void yagl_host_glBindBuffer(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint buffer)
 {
-    gles_api_ts->driver->BindBuffer(target, yagl_gles_object_get(buffer));
+    gles_api_ts->driver->BindBuffer(target, yagl_gles_object_get(cur_ts, buffer));
 }
 
-void yagl_host_glBufferData(GLenum target,
+void yagl_host_glBufferData(struct yagl_thread_state *cur_ts,
+    GLenum target,
     const GLvoid *data, int32_t data_count,
     GLenum usage)
 {
     gles_api_ts->driver->BufferData(target, data_count, data, usage);
 }
 
-void yagl_host_glBufferSubData(GLenum target,
+void yagl_host_glBufferSubData(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLsizei offset,
     const GLvoid *data, int32_t data_count)
 {
@@ -954,26 +1010,29 @@ void yagl_host_glBufferSubData(GLenum target,
     }
 }
 
-void yagl_host_glBindBufferBase(GLenum target,
+void yagl_host_glBindBufferBase(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint index,
     GLuint buffer)
 {
     gles_api_ts->driver->BindBufferBase(target, index,
-                                        yagl_gles_object_get(buffer));
+                                        yagl_gles_object_get(cur_ts, buffer));
 }
 
-void yagl_host_glBindBufferRange(GLenum target,
+void yagl_host_glBindBufferRange(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint index,
     GLuint buffer,
     GLint offset,
     GLsizei size)
 {
     gles_api_ts->driver->BindBufferRange(target, index,
-                                         yagl_gles_object_get(buffer),
+                                         yagl_gles_object_get(cur_ts, buffer),
                                          offset, size);
 }
 
-void yagl_host_glMapBuffer(GLuint buffer,
+void yagl_host_glMapBuffer(struct yagl_thread_state *cur_ts,
+    GLuint buffer,
     const GLuint *ranges, int32_t ranges_count,
     GLvoid *data, int32_t data_maxcount, int32_t *data_count)
 {
@@ -986,7 +1045,7 @@ void yagl_host_glMapBuffer(GLuint buffer,
     gles_api_ts->driver->GetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING_ARB,
                                      (GLint*)&current_pbo);
 
-    gles_api_ts->driver->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, yagl_gles_object_get(buffer));
+    gles_api_ts->driver->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, yagl_gles_object_get(cur_ts, buffer));
 
     map_ptr = gles_api_ts->driver->MapBuffer(GL_PIXEL_PACK_BUFFER_ARB, GL_READ_ONLY);
 
@@ -1023,7 +1082,8 @@ out1:
     gles_api_ts->driver->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB, current_pbo);
 }
 
-void yagl_host_glCopyBufferSubData(GLenum readTarget,
+void yagl_host_glCopyBufferSubData(struct yagl_thread_state *cur_ts,
+    GLenum readTarget,
     GLenum writeTarget,
     GLintptr readOffset,
     GLintptr writeOffset,
@@ -1033,7 +1093,8 @@ void yagl_host_glCopyBufferSubData(GLenum readTarget,
                                            readOffset, writeOffset, size);
 }
 
-void yagl_host_glGenTextures(const GLuint *textures, int32_t textures_count)
+void yagl_host_glGenTextures(struct yagl_thread_state *cur_ts,
+    const GLuint *textures, int32_t textures_count)
 {
     int i;
 
@@ -1045,29 +1106,33 @@ void yagl_host_glGenTextures(const GLuint *textures, int32_t textures_count)
          * might be called without an active context, but
          * which needs to create a texture.
          */
-        yagl_ensure_ctx(0);
+        yagl_ensure_ctx(cur_ts->ps, 0);
         gles_api_ts->driver->GenTextures(1, &global_name);
-        yagl_unensure_ctx(0);
+        yagl_unensure_ctx(cur_ts->ps, 0);
 
-        yagl_gles_object_add(textures[i],
+        yagl_gles_object_add(cur_ts->ps,
+                             textures[i],
                              global_name,
                              0,
                              &yagl_gles_texture_destroy);
     }
 }
 
-void yagl_host_glBindTexture(GLenum target,
+void yagl_host_glBindTexture(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint texture)
 {
-    gles_api_ts->driver->BindTexture(target, yagl_gles_object_get(texture));
+    gles_api_ts->driver->BindTexture(target, yagl_gles_object_get(cur_ts, texture));
 }
 
-void yagl_host_glActiveTexture(GLenum texture)
+void yagl_host_glActiveTexture(struct yagl_thread_state *cur_ts,
+    GLenum texture)
 {
     gles_api_ts->driver->ActiveTexture(texture);
 }
 
-void yagl_host_glCopyTexImage2D(GLenum target,
+void yagl_host_glCopyTexImage2D(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLenum internalformat,
     GLint x,
@@ -1086,7 +1151,8 @@ void yagl_host_glCopyTexImage2D(GLenum target,
                                         border);
 }
 
-void yagl_host_glCopyTexSubImage2D(GLenum target,
+void yagl_host_glCopyTexSubImage2D(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint xoffset,
     GLint yoffset,
@@ -1105,7 +1171,8 @@ void yagl_host_glCopyTexSubImage2D(GLenum target,
                                            height);
 }
 
-void yagl_host_glGetTexParameterfv(GLenum target,
+void yagl_host_glGetTexParameterfv(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     GLfloat *param)
 {
@@ -1120,7 +1187,8 @@ void yagl_host_glGetTexParameterfv(GLenum target,
     }
 }
 
-void yagl_host_glGetTexParameteriv(GLenum target,
+void yagl_host_glGetTexParameteriv(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     GLint *param)
 {
@@ -1135,7 +1203,8 @@ void yagl_host_glGetTexParameteriv(GLenum target,
     }
 }
 
-void yagl_host_glTexImage2DData(GLenum target,
+void yagl_host_glTexImage2DData(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint internalformat,
     GLsizei width,
@@ -1156,7 +1225,8 @@ void yagl_host_glTexImage2DData(GLenum target,
                                     pixels);
 }
 
-void yagl_host_glTexImage2DOffset(GLenum target,
+void yagl_host_glTexImage2DOffset(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint internalformat,
     GLsizei width,
@@ -1177,14 +1247,16 @@ void yagl_host_glTexImage2DOffset(GLenum target,
                                     (const GLvoid*)pixels);
 }
 
-void yagl_host_glTexParameterf(GLenum target,
+void yagl_host_glTexParameterf(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     GLfloat param)
 {
     gles_api_ts->driver->TexParameterf(target, pname, param);
 }
 
-void yagl_host_glTexParameterfv(GLenum target,
+void yagl_host_glTexParameterfv(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     const GLfloat *params, int32_t params_count)
 {
@@ -1201,14 +1273,16 @@ void yagl_host_glTexParameterfv(GLenum target,
                                         (params ? tmp : NULL));
 }
 
-void yagl_host_glTexParameteri(GLenum target,
+void yagl_host_glTexParameteri(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     GLint param)
 {
     gles_api_ts->driver->TexParameteri(target, pname, param);
 }
 
-void yagl_host_glTexParameteriv(GLenum target,
+void yagl_host_glTexParameteriv(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     const GLint *params, int32_t params_count)
 {
@@ -1225,7 +1299,8 @@ void yagl_host_glTexParameteriv(GLenum target,
                                         (params ? tmp : NULL));
 }
 
-void yagl_host_glTexSubImage2DData(GLenum target,
+void yagl_host_glTexSubImage2DData(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint xoffset,
     GLint yoffset,
@@ -1271,7 +1346,8 @@ void yagl_host_glTexSubImage2DData(GLenum target,
     }
 }
 
-void yagl_host_glTexSubImage2DOffset(GLenum target,
+void yagl_host_glTexSubImage2DOffset(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint xoffset,
     GLint yoffset,
@@ -1317,26 +1393,30 @@ void yagl_host_glTexSubImage2DOffset(GLenum target,
     }
 }
 
-void yagl_host_glClientActiveTexture(GLenum texture)
+void yagl_host_glClientActiveTexture(struct yagl_thread_state *cur_ts,
+    GLenum texture)
 {
     gles_api_ts->driver->ClientActiveTexture(texture);
 }
 
-void yagl_host_glTexEnvi(GLenum target,
+void yagl_host_glTexEnvi(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     GLint param)
 {
     gles_api_ts->driver->TexEnvi(target, pname, param);
 }
 
-void yagl_host_glTexEnvf(GLenum target,
+void yagl_host_glTexEnvf(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     GLfloat param)
 {
     gles_api_ts->driver->TexEnvf(target, pname, param);
 }
 
-void yagl_host_glMultiTexCoord4f(GLenum target,
+void yagl_host_glMultiTexCoord4f(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLfloat s,
     GLfloat tt,
     GLfloat r,
@@ -1345,21 +1425,24 @@ void yagl_host_glMultiTexCoord4f(GLenum target,
     gles_api_ts->driver->MultiTexCoord4f(target, s, tt, r, q);
 }
 
-void yagl_host_glTexEnviv(GLenum target,
+void yagl_host_glTexEnviv(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     const GLint *params, int32_t params_count)
 {
     gles_api_ts->driver->TexEnviv(target, pname, params);
 }
 
-void yagl_host_glTexEnvfv(GLenum target,
+void yagl_host_glTexEnvfv(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     const GLfloat *params, int32_t params_count)
 {
     gles_api_ts->driver->TexEnvfv(target, pname, params);
 }
 
-void yagl_host_glGetTexEnviv(GLenum env,
+void yagl_host_glGetTexEnviv(struct yagl_thread_state *cur_ts,
+    GLenum env,
     GLenum pname,
     GLint *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -1367,7 +1450,8 @@ void yagl_host_glGetTexEnviv(GLenum env,
     *params_count = params_maxcount;
 }
 
-void yagl_host_glGetTexEnvfv(GLenum env,
+void yagl_host_glGetTexEnvfv(struct yagl_thread_state *cur_ts,
+    GLenum env,
     GLenum pname,
     GLfloat *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -1375,7 +1459,8 @@ void yagl_host_glGetTexEnvfv(GLenum env,
     *params_count = params_maxcount;
 }
 
-void yagl_host_glTexImage3DData(GLenum target,
+void yagl_host_glTexImage3DData(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint internalformat,
     GLsizei width,
@@ -1398,7 +1483,8 @@ void yagl_host_glTexImage3DData(GLenum target,
                                     pixels);
 }
 
-void yagl_host_glTexImage3DOffset(GLenum target,
+void yagl_host_glTexImage3DOffset(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint internalformat,
     GLsizei width,
@@ -1421,7 +1507,8 @@ void yagl_host_glTexImage3DOffset(GLenum target,
                                     (const void*)pixels);
 }
 
-void yagl_host_glTexSubImage3DData(GLenum target,
+void yagl_host_glTexSubImage3DData(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint xoffset,
     GLint yoffset,
@@ -1446,7 +1533,8 @@ void yagl_host_glTexSubImage3DData(GLenum target,
                                        pixels);
 }
 
-void yagl_host_glTexSubImage3DOffset(GLenum target,
+void yagl_host_glTexSubImage3DOffset(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint xoffset,
     GLint yoffset,
@@ -1471,7 +1559,8 @@ void yagl_host_glTexSubImage3DOffset(GLenum target,
                                        (const void*)pixels);
 }
 
-void yagl_host_glCopyTexSubImage3D(GLenum target,
+void yagl_host_glCopyTexSubImage3D(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLint level,
     GLint xoffset,
     GLint yoffset,
@@ -1492,7 +1581,8 @@ void yagl_host_glCopyTexSubImage3D(GLenum target,
                                            height);
 }
 
-void yagl_host_glGenFramebuffers(const GLuint *framebuffers, int32_t framebuffers_count)
+void yagl_host_glGenFramebuffers(struct yagl_thread_state *cur_ts,
+    const GLuint *framebuffers, int32_t framebuffers_count)
 {
     int i;
 
@@ -1501,21 +1591,24 @@ void yagl_host_glGenFramebuffers(const GLuint *framebuffers, int32_t framebuffer
 
         gles_api_ts->driver->GenFramebuffers(1, &global_name);
 
-        yagl_gles_object_add(framebuffers[i],
+        yagl_gles_object_add(cur_ts->ps,
+                             framebuffers[i],
                              global_name,
-                             yagl_get_ctx_id(),
+                             yagl_get_ctx_id(cur_ts->ps),
                              &yagl_gles_framebuffer_destroy);
     }
 }
 
-void yagl_host_glBindFramebuffer(GLenum target,
+void yagl_host_glBindFramebuffer(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint framebuffer)
 {
     gles_api_ts->driver->BindFramebuffer(target,
-                                         yagl_gles_object_get(framebuffer));
+                                         yagl_gles_object_get(cur_ts, framebuffer));
 }
 
-void yagl_host_glFramebufferTexture2D(GLenum target,
+void yagl_host_glFramebufferTexture2D(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum attachment,
     GLenum textarget,
     GLuint texture,
@@ -1523,11 +1616,12 @@ void yagl_host_glFramebufferTexture2D(GLenum target,
 {
     gles_api_ts->driver->FramebufferTexture2D(target, attachment,
                                               textarget,
-                                              yagl_gles_object_get(texture),
+                                              yagl_gles_object_get(cur_ts, texture),
                                               level);
 }
 
-void yagl_host_glFramebufferRenderbuffer(GLenum target,
+void yagl_host_glFramebufferRenderbuffer(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum attachment,
     GLenum renderbuffertarget,
     GLuint renderbuffer)
@@ -1535,10 +1629,11 @@ void yagl_host_glFramebufferRenderbuffer(GLenum target,
     gles_api_ts->driver->FramebufferRenderbuffer(target,
                                                  attachment,
                                                  renderbuffertarget,
-                                                 yagl_gles_object_get(renderbuffer));
+                                                 yagl_gles_object_get(cur_ts, renderbuffer));
 }
 
-void yagl_host_glBlitFramebuffer(GLint srcX0,
+void yagl_host_glBlitFramebuffer(struct yagl_thread_state *cur_ts,
+    GLint srcX0,
     GLint srcY0,
     GLint srcX1,
     GLint srcY1,
@@ -1554,17 +1649,20 @@ void yagl_host_glBlitFramebuffer(GLint srcX0,
                                          mask, filter);
 }
 
-void yagl_host_glDrawBuffers(const GLenum *bufs, int32_t bufs_count)
+void yagl_host_glDrawBuffers(struct yagl_thread_state *cur_ts,
+    const GLenum *bufs, int32_t bufs_count)
 {
     gles_api_ts->driver->DrawBuffers(bufs_count, bufs);
 }
 
-void yagl_host_glReadBuffer(GLenum mode)
+void yagl_host_glReadBuffer(struct yagl_thread_state *cur_ts,
+    GLenum mode)
 {
     gles_api_ts->driver->ReadBuffer(mode);
 }
 
-void yagl_host_glFramebufferTexture3D(GLenum target,
+void yagl_host_glFramebufferTexture3D(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum attachment,
     GLenum textarget,
     GLuint texture,
@@ -1573,36 +1671,40 @@ void yagl_host_glFramebufferTexture3D(GLenum target,
 {
     gles_api_ts->driver->FramebufferTexture3D(target, attachment,
                                               textarget,
-                                              yagl_gles_object_get(texture),
+                                              yagl_gles_object_get(cur_ts, texture),
                                               level, zoffset);
 }
 
-void yagl_host_glFramebufferTextureLayer(GLenum target,
+void yagl_host_glFramebufferTextureLayer(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum attachment,
     GLuint texture,
     GLint level,
     GLint layer)
 {
     gles_api_ts->driver->FramebufferTextureLayer(target, attachment,
-                                                 yagl_gles_object_get(texture),
+                                                 yagl_gles_object_get(cur_ts, texture),
                                                  level, layer);
 }
 
-void yagl_host_glClearBufferiv(GLenum buffer,
+void yagl_host_glClearBufferiv(struct yagl_thread_state *cur_ts,
+    GLenum buffer,
     GLint drawbuffer,
     const GLint *value, int32_t value_count)
 {
     gles_api_ts->driver->ClearBufferiv(buffer, drawbuffer, value);
 }
 
-void yagl_host_glClearBufferuiv(GLenum buffer,
+void yagl_host_glClearBufferuiv(struct yagl_thread_state *cur_ts,
+    GLenum buffer,
     GLint drawbuffer,
     const GLuint *value, int32_t value_count)
 {
     gles_api_ts->driver->ClearBufferuiv(buffer, drawbuffer, value);
 }
 
-void yagl_host_glClearBufferfi(GLenum buffer,
+void yagl_host_glClearBufferfi(struct yagl_thread_state *cur_ts,
+    GLenum buffer,
     GLint drawbuffer,
     GLfloat depth,
     GLint stencil)
@@ -1610,14 +1712,16 @@ void yagl_host_glClearBufferfi(GLenum buffer,
     gles_api_ts->driver->ClearBufferfi(buffer, drawbuffer, depth, stencil);
 }
 
-void yagl_host_glClearBufferfv(GLenum buffer,
+void yagl_host_glClearBufferfv(struct yagl_thread_state *cur_ts,
+    GLenum buffer,
     GLint drawbuffer,
     const GLfloat *value, int32_t value_count)
 {
     gles_api_ts->driver->ClearBufferfv(buffer, drawbuffer, value);
 }
 
-void yagl_host_glGenRenderbuffers(const GLuint *renderbuffers, int32_t renderbuffers_count)
+void yagl_host_glGenRenderbuffers(struct yagl_thread_state *cur_ts,
+    const GLuint *renderbuffers, int32_t renderbuffers_count)
 {
     int i;
 
@@ -1626,21 +1730,24 @@ void yagl_host_glGenRenderbuffers(const GLuint *renderbuffers, int32_t renderbuf
 
         gles_api_ts->driver->GenRenderbuffers(1, &global_name);
 
-        yagl_gles_object_add(renderbuffers[i],
+        yagl_gles_object_add(cur_ts->ps,
+                             renderbuffers[i],
                              global_name,
                              0,
                              &yagl_gles_renderbuffer_destroy);
     }
 }
 
-void yagl_host_glBindRenderbuffer(GLenum target,
+void yagl_host_glBindRenderbuffer(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint renderbuffer)
 {
     gles_api_ts->driver->BindRenderbuffer(target,
-                                          yagl_gles_object_get(renderbuffer));
+                                          yagl_gles_object_get(cur_ts, renderbuffer));
 }
 
-void yagl_host_glRenderbufferStorage(GLenum target,
+void yagl_host_glRenderbufferStorage(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum internalformat,
     GLsizei width,
     GLsizei height)
@@ -1648,7 +1755,8 @@ void yagl_host_glRenderbufferStorage(GLenum target,
     gles_api_ts->driver->RenderbufferStorage(target, internalformat, width, height);
 }
 
-void yagl_host_glGetRenderbufferParameteriv(GLenum target,
+void yagl_host_glGetRenderbufferParameteriv(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum pname,
     GLint *param)
 {
@@ -1663,7 +1771,8 @@ void yagl_host_glGetRenderbufferParameteriv(GLenum target,
     }
 }
 
-void yagl_host_glRenderbufferStorageMultisample(GLenum target,
+void yagl_host_glRenderbufferStorageMultisample(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLsizei samples,
     GLenum internalformat,
     GLsizei width,
@@ -1672,28 +1781,33 @@ void yagl_host_glRenderbufferStorageMultisample(GLenum target,
     gles_api_ts->driver->RenderbufferStorageMultisample(target, samples, internalformat, width, height);
 }
 
-void yagl_host_glCreateProgram(GLuint program)
+void yagl_host_glCreateProgram(struct yagl_thread_state *cur_ts,
+    GLuint program)
 {
     GLuint global_name = gles_api_ts->driver->CreateProgram();
 
-    yagl_gles_object_add(program,
+    yagl_gles_object_add(cur_ts->ps,
+                         program,
                          global_name,
                          0,
                          &yagl_gles_program_destroy);
 }
 
-void yagl_host_glCreateShader(GLuint shader,
+void yagl_host_glCreateShader(struct yagl_thread_state *cur_ts,
+    GLuint shader,
     GLenum type)
 {
     GLuint global_name = gles_api_ts->driver->CreateShader(type);
 
-    yagl_gles_object_add(shader,
+    yagl_gles_object_add(cur_ts->ps,
+                         shader,
                          global_name,
                          0,
                          &yagl_gles_shader_destroy);
 }
 
-void yagl_host_glShaderSource(GLuint shader,
+void yagl_host_glShaderSource(struct yagl_thread_state *cur_ts,
+    GLuint shader,
     const GLchar *string, int32_t string_count)
 {
     const GLchar *strings[1];
@@ -1702,38 +1816,41 @@ void yagl_host_glShaderSource(GLuint shader,
     strings[0] = string;
     lenghts[0] = string_count - 1;
 
-    gles_api_ts->driver->ShaderSource(yagl_gles_object_get(shader),
+    gles_api_ts->driver->ShaderSource(yagl_gles_object_get(cur_ts, shader),
                                       1,
                                       strings,
                                       lenghts);
 }
 
-void yagl_host_glAttachShader(GLuint program,
+void yagl_host_glAttachShader(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLuint shader)
 {
-    gles_api_ts->driver->AttachShader(yagl_gles_object_get(program),
-                                      yagl_gles_object_get(shader));
+    gles_api_ts->driver->AttachShader(yagl_gles_object_get(cur_ts, program),
+                                      yagl_gles_object_get(cur_ts, shader));
 }
 
-void yagl_host_glDetachShader(GLuint program,
+void yagl_host_glDetachShader(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLuint shader)
 {
-    gles_api_ts->driver->DetachShader(yagl_gles_object_get(program),
-                                      yagl_gles_object_get(shader));
+    gles_api_ts->driver->DetachShader(yagl_gles_object_get(cur_ts, program),
+                                      yagl_gles_object_get(cur_ts, shader));
 }
 
-void yagl_host_glCompileShader(GLuint shader)
+void yagl_host_glCompileShader(struct yagl_thread_state *cur_ts,
+    GLuint shader)
 {
 #ifndef CONFIG_DARWIN
-    gles_api_ts->driver->CompileShader(yagl_gles_object_get(shader));
+    gles_api_ts->driver->CompileShader(yagl_gles_object_get(cur_ts, shader));
 #else
     GLint tmp = 0;
 
     YAGL_LOG_FUNC_SET(glCompileShader);
 
-    gles_api_ts->driver->CompileShader(yagl_gles_object_get(shader));
+    gles_api_ts->driver->CompileShader(yagl_gles_object_get(cur_ts, shader));
 
-    gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(shader), GL_COMPILE_STATUS, &tmp);
+    gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(cur_ts, shader), GL_COMPILE_STATUS, &tmp);
     if (tmp == GL_FALSE) {
         char *buff;
         char *substring;
@@ -1741,9 +1858,9 @@ void yagl_host_glCompileShader(GLuint shader)
         const char texture_lookup_define[] = "#define TextureLookup texture2D";
 
         tmp = 0;
-        gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(shader), GL_INFO_LOG_LENGTH, &tmp);
+        gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(cur_ts, shader), GL_INFO_LOG_LENGTH, &tmp);
         buff = g_malloc0(tmp);
-        gles_api_ts->driver->GetShaderInfoLog(yagl_gles_object_get(shader), tmp, NULL, buff);
+        gles_api_ts->driver->GetShaderInfoLog(yagl_gles_object_get(cur_ts, shader), tmp, NULL, buff);
         if (gles_api_ts->driver->gl_version < yagl_gl_3_2 ||
             strstr(buff, textue2d_err) == NULL) {
             YAGL_LOG_ERROR("Unable to compile shader %s", buff);
@@ -1754,9 +1871,9 @@ void yagl_host_glCompileShader(GLuint shader)
         g_free(buff);
 
         tmp = 0;
-        gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(shader), GL_SHADER_SOURCE_LENGTH, &tmp);
+        gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(cur_ts, shader), GL_SHADER_SOURCE_LENGTH, &tmp);
         buff = g_malloc0(tmp);
-        gles_api_ts->driver->GetShaderSource(yagl_gles_object_get(shader), tmp, NULL, buff);
+        gles_api_ts->driver->GetShaderSource(yagl_gles_object_get(cur_ts, shader), tmp, NULL, buff);
         YAGL_LOG_DEBUG("Shader Source: \n%s", buff);
 
         substring = strstr(buff, texture_lookup_define);
@@ -1771,20 +1888,20 @@ void yagl_host_glCompileShader(GLuint shader)
             strings[0] = buff;
             lenghts[0] = tmp - 1;
 
-            gles_api_ts->driver->ShaderSource(yagl_gles_object_get(shader),
+            gles_api_ts->driver->ShaderSource(yagl_gles_object_get(cur_ts, shader),
                                               1,
                                               strings,
                                               lenghts);
-            gles_api_ts->driver->CompileShader(yagl_gles_object_get(shader));
-            gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(shader), GL_COMPILE_STATUS, &tmp);
+            gles_api_ts->driver->CompileShader(yagl_gles_object_get(cur_ts, shader));
+            gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(cur_ts, shader), GL_COMPILE_STATUS, &tmp);
             if (!tmp) {
                 YAGL_LOG_ERROR("Unable to compile the patched shader source: \n%s", buff);
                 g_free(buff);
 
                 tmp = 0;
-                gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(shader), GL_INFO_LOG_LENGTH, &tmp);
+                gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(cur_ts, shader), GL_INFO_LOG_LENGTH, &tmp);
                 buff = g_malloc0(tmp);
-                gles_api_ts->driver->GetShaderInfoLog(yagl_gles_object_get(shader), tmp, NULL, buff);
+                gles_api_ts->driver->GetShaderInfoLog(yagl_gles_object_get(cur_ts, shader), tmp, NULL, buff);
                 YAGL_LOG_ERROR("Cause of compilation failure: %s", buff);
             }
         }
@@ -1793,16 +1910,18 @@ void yagl_host_glCompileShader(GLuint shader)
 #endif
 }
 
-void yagl_host_glBindAttribLocation(GLuint program,
+void yagl_host_glBindAttribLocation(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLuint index,
     const GLchar *name, int32_t name_count)
 {
-    gles_api_ts->driver->BindAttribLocation(yagl_gles_object_get(program),
+    gles_api_ts->driver->BindAttribLocation(yagl_gles_object_get(cur_ts, program),
                                             index,
                                             name);
 }
 
-void yagl_host_glGetActiveAttrib(GLuint program,
+void yagl_host_glGetActiveAttrib(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLuint index,
     GLint *size,
     GLenum *type,
@@ -1810,7 +1929,7 @@ void yagl_host_glGetActiveAttrib(GLuint program,
 {
     GLsizei tmp = -1;
 
-    gles_api_ts->driver->GetActiveAttrib(yagl_gles_object_get(program),
+    gles_api_ts->driver->GetActiveAttrib(yagl_gles_object_get(cur_ts, program),
                                          index,
                                          name_maxcount,
                                          &tmp,
@@ -1823,7 +1942,8 @@ void yagl_host_glGetActiveAttrib(GLuint program,
     }
 }
 
-void yagl_host_glGetActiveUniform(GLuint program,
+void yagl_host_glGetActiveUniform(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLuint index,
     GLint *size,
     GLenum *type,
@@ -1831,7 +1951,7 @@ void yagl_host_glGetActiveUniform(GLuint program,
 {
     GLsizei tmp = -1;
 
-    gles_api_ts->driver->GetActiveUniform(yagl_gles_object_get(program),
+    gles_api_ts->driver->GetActiveUniform(yagl_gles_object_get(cur_ts, program),
                                           index,
                                           name_maxcount,
                                           &tmp,
@@ -1844,28 +1964,31 @@ void yagl_host_glGetActiveUniform(GLuint program,
     }
 }
 
-int yagl_host_glGetAttribLocation(GLuint program,
+int yagl_host_glGetAttribLocation(struct yagl_thread_state *cur_ts,
+    GLuint program,
     const GLchar *name, int32_t name_count)
 {
-    return gles_api_ts->driver->GetAttribLocation(yagl_gles_object_get(program),
+    return gles_api_ts->driver->GetAttribLocation(yagl_gles_object_get(cur_ts, program),
                                                   name);
 }
 
-void yagl_host_glGetProgramiv(GLuint program,
+void yagl_host_glGetProgramiv(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLenum pname,
     GLint *param)
 {
-    gles_api_ts->driver->GetProgramiv(yagl_gles_object_get(program),
+    gles_api_ts->driver->GetProgramiv(yagl_gles_object_get(cur_ts, program),
                                       pname,
                                       param);
 }
 
-GLboolean yagl_host_glGetProgramInfoLog(GLuint program,
+GLboolean yagl_host_glGetProgramInfoLog(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLchar *infolog, int32_t infolog_maxcount, int32_t *infolog_count)
 {
     GLsizei tmp = -1;
 
-    gles_api_ts->driver->GetProgramInfoLog(yagl_gles_object_get(program),
+    gles_api_ts->driver->GetProgramInfoLog(yagl_gles_object_get(cur_ts, program),
                                            infolog_maxcount,
                                            &tmp,
                                            infolog);
@@ -1878,21 +2001,23 @@ GLboolean yagl_host_glGetProgramInfoLog(GLuint program,
     }
 }
 
-void yagl_host_glGetShaderiv(GLuint shader,
+void yagl_host_glGetShaderiv(struct yagl_thread_state *cur_ts,
+    GLuint shader,
     GLenum pname,
     GLint *param)
 {
-    gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(shader),
+    gles_api_ts->driver->GetShaderiv(yagl_gles_object_get(cur_ts, shader),
                                      pname,
                                      param);
 }
 
-GLboolean yagl_host_glGetShaderInfoLog(GLuint shader,
+GLboolean yagl_host_glGetShaderInfoLog(struct yagl_thread_state *cur_ts,
+    GLuint shader,
     GLchar *infolog, int32_t infolog_maxcount, int32_t *infolog_count)
 {
     GLsizei tmp = -1;
 
-    gles_api_ts->driver->GetShaderInfoLog(yagl_gles_object_get(shader),
+    gles_api_ts->driver->GetShaderInfoLog(yagl_gles_object_get(cur_ts, shader),
                                           infolog_maxcount,
                                           &tmp,
                                           infolog);
@@ -1905,18 +2030,20 @@ GLboolean yagl_host_glGetShaderInfoLog(GLuint shader,
     }
 }
 
-void yagl_host_glGetUniformfv(GLboolean tl,
+void yagl_host_glGetUniformfv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     GLuint program,
     uint32_t location,
     GLfloat *params, int32_t params_maxcount, int32_t *params_count)
 {
     GLenum type;
-    GLuint global_name = yagl_gles_object_get(program);
+    GLuint global_name = yagl_gles_object_get(cur_ts, program);
     GLint actual_location = yagl_gles_api_ps_translate_location(gles_api_ts->ps,
                                                                 tl,
                                                                 location);
 
-    if (!yagl_gles_program_get_uniform_type(global_name,
+    if (!yagl_gles_program_get_uniform_type(cur_ts,
+                                            global_name,
                                             actual_location,
                                             &type)) {
         return;
@@ -1931,18 +2058,20 @@ void yagl_host_glGetUniformfv(GLboolean tl,
                                       params);
 }
 
-void yagl_host_glGetUniformiv(GLboolean tl,
+void yagl_host_glGetUniformiv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     GLuint program,
     uint32_t location,
     GLint *params, int32_t params_maxcount, int32_t *params_count)
 {
     GLenum type;
-    GLuint global_name = yagl_gles_object_get(program);
+    GLuint global_name = yagl_gles_object_get(cur_ts, program);
     GLint actual_location = yagl_gles_api_ps_translate_location(gles_api_ts->ps,
                                                                 tl,
                                                                 location);
 
-    if (!yagl_gles_program_get_uniform_type(global_name,
+    if (!yagl_gles_program_get_uniform_type(cur_ts,
+                                            global_name,
                                             actual_location,
                                             &type)) {
         return;
@@ -1957,14 +2086,16 @@ void yagl_host_glGetUniformiv(GLboolean tl,
                                       params);
 }
 
-int yagl_host_glGetUniformLocation(GLuint program,
+int yagl_host_glGetUniformLocation(struct yagl_thread_state *cur_ts,
+    GLuint program,
     const GLchar *name, int32_t name_count)
 {
-    return gles_api_ts->driver->GetUniformLocation(yagl_gles_object_get(program),
+    return gles_api_ts->driver->GetUniformLocation(yagl_gles_object_get(cur_ts, program),
                                                    name);
 }
 
-void yagl_host_glGetVertexAttribfv(GLuint index,
+void yagl_host_glGetVertexAttribfv(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLenum pname,
     GLfloat *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -1975,7 +2106,8 @@ void yagl_host_glGetVertexAttribfv(GLuint index,
     gles_api_ts->driver->GetVertexAttribfv(index, pname, params);
 }
 
-void yagl_host_glGetVertexAttribiv(GLuint index,
+void yagl_host_glGetVertexAttribiv(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLenum pname,
     GLint *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -1986,10 +2118,11 @@ void yagl_host_glGetVertexAttribiv(GLuint index,
     gles_api_ts->driver->GetVertexAttribiv(index, pname, params);
 }
 
-void yagl_host_glLinkProgram(GLuint program,
+void yagl_host_glLinkProgram(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLint *params, int32_t params_maxcount, int32_t *params_count)
 {
-    GLuint obj = yagl_gles_object_get(program);
+    GLuint obj = yagl_gles_object_get(cur_ts, program);
 
     gles_api_ts->driver->LinkProgram(obj);
 
@@ -2014,7 +2147,8 @@ void yagl_host_glLinkProgram(GLuint program,
     }
 }
 
-void yagl_host_glUniform1f(GLboolean tl,
+void yagl_host_glUniform1f(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLfloat x)
 {
@@ -2022,7 +2156,8 @@ void yagl_host_glUniform1f(GLboolean tl,
         yagl_gles_api_ps_translate_location(gles_api_ts->ps, tl, location), x);
 }
 
-void yagl_host_glUniform1fv(GLboolean tl,
+void yagl_host_glUniform1fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLfloat *v, int32_t v_count)
 {
@@ -2031,7 +2166,8 @@ void yagl_host_glUniform1fv(GLboolean tl,
         v_count, v);
 }
 
-void yagl_host_glUniform1i(GLboolean tl,
+void yagl_host_glUniform1i(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLint x)
 {
@@ -2040,7 +2176,8 @@ void yagl_host_glUniform1i(GLboolean tl,
         x);
 }
 
-void yagl_host_glUniform1iv(GLboolean tl,
+void yagl_host_glUniform1iv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLint *v, int32_t v_count)
 {
@@ -2049,7 +2186,8 @@ void yagl_host_glUniform1iv(GLboolean tl,
         v_count, v);
 }
 
-void yagl_host_glUniform2f(GLboolean tl,
+void yagl_host_glUniform2f(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLfloat x,
     GLfloat y)
@@ -2059,7 +2197,8 @@ void yagl_host_glUniform2f(GLboolean tl,
         x, y);
 }
 
-void yagl_host_glUniform2fv(GLboolean tl,
+void yagl_host_glUniform2fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLfloat *v, int32_t v_count)
 {
@@ -2068,7 +2207,8 @@ void yagl_host_glUniform2fv(GLboolean tl,
         (v_count / 2), v);
 }
 
-void yagl_host_glUniform2i(GLboolean tl,
+void yagl_host_glUniform2i(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLint x,
     GLint y)
@@ -2078,7 +2218,8 @@ void yagl_host_glUniform2i(GLboolean tl,
         x, y);
 }
 
-void yagl_host_glUniform2iv(GLboolean tl,
+void yagl_host_glUniform2iv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLint *v, int32_t v_count)
 {
@@ -2087,7 +2228,8 @@ void yagl_host_glUniform2iv(GLboolean tl,
         (v_count / 2), v);
 }
 
-void yagl_host_glUniform3f(GLboolean tl,
+void yagl_host_glUniform3f(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLfloat x,
     GLfloat y,
@@ -2098,7 +2240,8 @@ void yagl_host_glUniform3f(GLboolean tl,
         x, y, z);
 }
 
-void yagl_host_glUniform3fv(GLboolean tl,
+void yagl_host_glUniform3fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLfloat *v, int32_t v_count)
 {
@@ -2107,7 +2250,8 @@ void yagl_host_glUniform3fv(GLboolean tl,
         (v_count / 3), v);
 }
 
-void yagl_host_glUniform3i(GLboolean tl,
+void yagl_host_glUniform3i(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLint x,
     GLint y,
@@ -2118,7 +2262,8 @@ void yagl_host_glUniform3i(GLboolean tl,
         x, y, z);
 }
 
-void yagl_host_glUniform3iv(GLboolean tl,
+void yagl_host_glUniform3iv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLint *v, int32_t v_count)
 {
@@ -2127,7 +2272,8 @@ void yagl_host_glUniform3iv(GLboolean tl,
         (v_count / 3), v);
 }
 
-void yagl_host_glUniform4f(GLboolean tl,
+void yagl_host_glUniform4f(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLfloat x,
     GLfloat y,
@@ -2139,7 +2285,8 @@ void yagl_host_glUniform4f(GLboolean tl,
         x, y, z, w);
 }
 
-void yagl_host_glUniform4fv(GLboolean tl,
+void yagl_host_glUniform4fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLfloat *v, int32_t v_count)
 {
@@ -2148,7 +2295,8 @@ void yagl_host_glUniform4fv(GLboolean tl,
         (v_count / 4), v);
 }
 
-void yagl_host_glUniform4i(GLboolean tl,
+void yagl_host_glUniform4i(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLint x,
     GLint y,
@@ -2160,7 +2308,8 @@ void yagl_host_glUniform4i(GLboolean tl,
         x, y, z, w);
 }
 
-void yagl_host_glUniform4iv(GLboolean tl,
+void yagl_host_glUniform4iv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLint *v, int32_t v_count)
 {
@@ -2169,7 +2318,8 @@ void yagl_host_glUniform4iv(GLboolean tl,
         (v_count / 4), v);
 }
 
-void yagl_host_glUniformMatrix2fv(GLboolean tl,
+void yagl_host_glUniformMatrix2fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2179,7 +2329,8 @@ void yagl_host_glUniformMatrix2fv(GLboolean tl,
         value_count / (2 * 2), transpose, value);
 }
 
-void yagl_host_glUniformMatrix3fv(GLboolean tl,
+void yagl_host_glUniformMatrix3fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2189,7 +2340,8 @@ void yagl_host_glUniformMatrix3fv(GLboolean tl,
         value_count / (3 * 3), transpose, value);
 }
 
-void yagl_host_glUniformMatrix4fv(GLboolean tl,
+void yagl_host_glUniformMatrix4fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2199,42 +2351,49 @@ void yagl_host_glUniformMatrix4fv(GLboolean tl,
         value_count / (4 * 4), transpose, value);
 }
 
-void yagl_host_glUseProgram(GLuint program)
+void yagl_host_glUseProgram(struct yagl_thread_state *cur_ts,
+    GLuint program)
 {
-    gles_api_ts->driver->UseProgram(yagl_gles_object_get(program));
+    gles_api_ts->driver->UseProgram(yagl_gles_object_get(cur_ts, program));
 }
 
-void yagl_host_glValidateProgram(GLuint program)
+void yagl_host_glValidateProgram(struct yagl_thread_state *cur_ts,
+    GLuint program)
 {
-    gles_api_ts->driver->ValidateProgram(yagl_gles_object_get(program));
+    gles_api_ts->driver->ValidateProgram(yagl_gles_object_get(cur_ts, program));
 }
 
-void yagl_host_glVertexAttrib1f(GLuint indx,
+void yagl_host_glVertexAttrib1f(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     GLfloat x)
 {
     gles_api_ts->driver->VertexAttrib1f(indx, x);
 }
 
-void yagl_host_glVertexAttrib1fv(GLuint indx,
+void yagl_host_glVertexAttrib1fv(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     const GLfloat *values, int32_t values_count)
 {
     gles_api_ts->driver->VertexAttrib1fv(indx, values);
 }
 
-void yagl_host_glVertexAttrib2f(GLuint indx,
+void yagl_host_glVertexAttrib2f(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     GLfloat x,
     GLfloat y)
 {
     gles_api_ts->driver->VertexAttrib2f(indx, x, y);
 }
 
-void yagl_host_glVertexAttrib2fv(GLuint indx,
+void yagl_host_glVertexAttrib2fv(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     const GLfloat *values, int32_t values_count)
 {
     gles_api_ts->driver->VertexAttrib2fv(indx, values);
 }
 
-void yagl_host_glVertexAttrib3f(GLuint indx,
+void yagl_host_glVertexAttrib3f(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     GLfloat x,
     GLfloat y,
     GLfloat z)
@@ -2242,13 +2401,15 @@ void yagl_host_glVertexAttrib3f(GLuint indx,
     gles_api_ts->driver->VertexAttrib3f(indx, x, y, z);
 }
 
-void yagl_host_glVertexAttrib3fv(GLuint indx,
+void yagl_host_glVertexAttrib3fv(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     const GLfloat *values, int32_t values_count)
 {
     gles_api_ts->driver->VertexAttrib3fv(indx, values);
 }
 
-void yagl_host_glVertexAttrib4f(GLuint indx,
+void yagl_host_glVertexAttrib4f(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     GLfloat x,
     GLfloat y,
     GLfloat z,
@@ -2257,13 +2418,15 @@ void yagl_host_glVertexAttrib4f(GLuint indx,
     gles_api_ts->driver->VertexAttrib4f(indx, x, y, z, w);
 }
 
-void yagl_host_glVertexAttrib4fv(GLuint indx,
+void yagl_host_glVertexAttrib4fv(struct yagl_thread_state *cur_ts,
+    GLuint indx,
     const GLfloat *values, int32_t values_count)
 {
     gles_api_ts->driver->VertexAttrib4fv(indx, values);
 }
 
-void yagl_host_glGetActiveUniformsiv(GLuint program,
+void yagl_host_glGetActiveUniformsiv(struct yagl_thread_state *cur_ts,
+    GLuint program,
     const GLuint *uniformIndices, int32_t uniformIndices_count,
     GLint *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -2278,7 +2441,7 @@ void yagl_host_glGetActiveUniformsiv(GLuint program,
         GL_UNIFORM_MATRIX_STRIDE,
         GL_UNIFORM_IS_ROW_MAJOR
     };
-    GLuint obj = yagl_gles_object_get(program);
+    GLuint obj = yagl_gles_object_get(cur_ts, program);
     int i, num_pnames = sizeof(pnames)/sizeof(pnames[0]);
 
     if (params_maxcount != (uniformIndices_count * num_pnames)) {
@@ -2297,7 +2460,8 @@ void yagl_host_glGetActiveUniformsiv(GLuint program,
     *params_count = uniformIndices_count * num_pnames;
 }
 
-void yagl_host_glGetUniformIndices(GLuint program,
+void yagl_host_glGetUniformIndices(struct yagl_thread_state *cur_ts,
+    GLuint program,
     const GLchar *uniformNames, int32_t uniformNames_count,
     GLuint *uniformIndices, int32_t uniformIndices_maxcount, int32_t *uniformIndices_count)
 {
@@ -2309,7 +2473,7 @@ void yagl_host_glGetUniformIndices(GLuint program,
 
     YAGL_LOG_FUNC_SET(glGetUniformIndices);
 
-    obj = yagl_gles_object_get(program);
+    obj = yagl_gles_object_get(cur_ts, program);
 
     gles_api_ts->driver->GetProgramiv(obj,
                                       GL_ACTIVE_UNIFORM_MAX_LENGTH,
@@ -2424,29 +2588,32 @@ void yagl_host_glGetUniformIndices(GLuint program,
     g_free(uniform_name);
 }
 
-GLuint yagl_host_glGetUniformBlockIndex(GLuint program,
+GLuint yagl_host_glGetUniformBlockIndex(struct yagl_thread_state *cur_ts,
+    GLuint program,
     const GLchar *uniformBlockName, int32_t uniformBlockName_count)
 {
-    return gles_api_ts->driver->GetUniformBlockIndex(yagl_gles_object_get(program),
+    return gles_api_ts->driver->GetUniformBlockIndex(yagl_gles_object_get(cur_ts, program),
                                                      uniformBlockName);
 }
 
-void yagl_host_glUniformBlockBinding(GLuint program,
+void yagl_host_glUniformBlockBinding(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLuint uniformBlockIndex,
     GLuint uniformBlockBinding)
 {
-    gles_api_ts->driver->UniformBlockBinding(yagl_gles_object_get(program),
+    gles_api_ts->driver->UniformBlockBinding(yagl_gles_object_get(cur_ts, program),
                                              uniformBlockIndex,
                                              uniformBlockBinding);
 }
 
-void yagl_host_glGetActiveUniformBlockName(GLuint program,
+void yagl_host_glGetActiveUniformBlockName(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLuint uniformBlockIndex,
     GLchar *uniformBlockName, int32_t uniformBlockName_maxcount, int32_t *uniformBlockName_count)
 {
     GLsizei tmp = -1;
 
-    gles_api_ts->driver->GetActiveUniformBlockName(yagl_gles_object_get(program),
+    gles_api_ts->driver->GetActiveUniformBlockName(yagl_gles_object_get(cur_ts, program),
                                                    uniformBlockIndex,
                                                    uniformBlockName_maxcount,
                                                    &tmp,
@@ -2457,7 +2624,8 @@ void yagl_host_glGetActiveUniformBlockName(GLuint program,
     }
 }
 
-void yagl_host_glGetActiveUniformBlockiv(GLuint program,
+void yagl_host_glGetActiveUniformBlockiv(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLuint uniformBlockIndex,
     GLenum pname,
     GLint *params, int32_t params_maxcount, int32_t *params_count)
@@ -2477,7 +2645,7 @@ void yagl_host_glGetActiveUniformBlockiv(GLuint program,
         return;
     }
 
-    obj = yagl_gles_object_get(program);
+    obj = yagl_gles_object_get(cur_ts, program);
 
     switch (pname) {
     case 0:
@@ -2516,7 +2684,8 @@ void yagl_host_glGetActiveUniformBlockiv(GLuint program,
     }
 }
 
-void yagl_host_glGetVertexAttribIiv(GLuint index,
+void yagl_host_glGetVertexAttribIiv(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLenum pname,
     GLint *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -2527,7 +2696,8 @@ void yagl_host_glGetVertexAttribIiv(GLuint index,
     gles_api_ts->driver->GetVertexAttribIiv(index, pname, params);
 }
 
-void yagl_host_glGetVertexAttribIuiv(GLuint index,
+void yagl_host_glGetVertexAttribIuiv(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLenum pname,
     GLuint *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -2538,7 +2708,8 @@ void yagl_host_glGetVertexAttribIuiv(GLuint index,
     gles_api_ts->driver->GetVertexAttribIuiv(index, pname, params);
 }
 
-void yagl_host_glVertexAttribI4i(GLuint index,
+void yagl_host_glVertexAttribI4i(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLint x,
     GLint y,
     GLint z,
@@ -2547,7 +2718,8 @@ void yagl_host_glVertexAttribI4i(GLuint index,
     gles_api_ts->driver->VertexAttribI4i(index, x, y, z, w);
 }
 
-void yagl_host_glVertexAttribI4ui(GLuint index,
+void yagl_host_glVertexAttribI4ui(struct yagl_thread_state *cur_ts,
+    GLuint index,
     GLuint x,
     GLuint y,
     GLuint z,
@@ -2556,30 +2728,34 @@ void yagl_host_glVertexAttribI4ui(GLuint index,
     gles_api_ts->driver->VertexAttribI4ui(index, x, y, z, w);
 }
 
-void yagl_host_glVertexAttribI4iv(GLuint index,
+void yagl_host_glVertexAttribI4iv(struct yagl_thread_state *cur_ts,
+    GLuint index,
     const GLint *v, int32_t v_count)
 {
     gles_api_ts->driver->VertexAttribI4iv(index, v);
 }
 
-void yagl_host_glVertexAttribI4uiv(GLuint index,
+void yagl_host_glVertexAttribI4uiv(struct yagl_thread_state *cur_ts,
+    GLuint index,
     const GLuint *v, int32_t v_count)
 {
     gles_api_ts->driver->VertexAttribI4uiv(index, v);
 }
 
-void yagl_host_glGetUniformuiv(GLboolean tl,
+void yagl_host_glGetUniformuiv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     GLuint program,
     uint32_t location,
     GLuint *params, int32_t params_maxcount, int32_t *params_count)
 {
     GLenum type;
-    GLuint global_name = yagl_gles_object_get(program);
+    GLuint global_name = yagl_gles_object_get(cur_ts, program);
     GLint actual_location = yagl_gles_api_ps_translate_location(gles_api_ts->ps,
                                                                 tl,
                                                                 location);
 
-    if (!yagl_gles_program_get_uniform_type(global_name,
+    if (!yagl_gles_program_get_uniform_type(cur_ts,
+                                            global_name,
                                             actual_location,
                                             &type)) {
         return;
@@ -2594,7 +2770,8 @@ void yagl_host_glGetUniformuiv(GLboolean tl,
                                        params);
 }
 
-void yagl_host_glUniform1ui(GLboolean tl,
+void yagl_host_glUniform1ui(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLuint v0)
 {
@@ -2603,7 +2780,8 @@ void yagl_host_glUniform1ui(GLboolean tl,
         v0);
 }
 
-void yagl_host_glUniform2ui(GLboolean tl,
+void yagl_host_glUniform2ui(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLuint v0,
     GLuint v1)
@@ -2613,7 +2791,8 @@ void yagl_host_glUniform2ui(GLboolean tl,
         v0, v1);
 }
 
-void yagl_host_glUniform3ui(GLboolean tl,
+void yagl_host_glUniform3ui(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLuint v0,
     GLuint v1,
@@ -2624,7 +2803,8 @@ void yagl_host_glUniform3ui(GLboolean tl,
         v0, v1, v2);
 }
 
-void yagl_host_glUniform4ui(GLboolean tl,
+void yagl_host_glUniform4ui(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLuint v0,
     GLuint v1,
@@ -2636,7 +2816,8 @@ void yagl_host_glUniform4ui(GLboolean tl,
         v0, v1, v2, v3);
 }
 
-void yagl_host_glUniform1uiv(GLboolean tl,
+void yagl_host_glUniform1uiv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLuint *v, int32_t v_count)
 {
@@ -2645,7 +2826,8 @@ void yagl_host_glUniform1uiv(GLboolean tl,
         v_count, v);
 }
 
-void yagl_host_glUniform2uiv(GLboolean tl,
+void yagl_host_glUniform2uiv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLuint *v, int32_t v_count)
 {
@@ -2654,7 +2836,8 @@ void yagl_host_glUniform2uiv(GLboolean tl,
         (v_count / 2), v);
 }
 
-void yagl_host_glUniform3uiv(GLboolean tl,
+void yagl_host_glUniform3uiv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLuint *v, int32_t v_count)
 {
@@ -2663,7 +2846,8 @@ void yagl_host_glUniform3uiv(GLboolean tl,
         (v_count / 3), v);
 }
 
-void yagl_host_glUniform4uiv(GLboolean tl,
+void yagl_host_glUniform4uiv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     const GLuint *v, int32_t v_count)
 {
@@ -2672,7 +2856,8 @@ void yagl_host_glUniform4uiv(GLboolean tl,
         (v_count / 4), v);
 }
 
-void yagl_host_glUniformMatrix2x3fv(GLboolean tl,
+void yagl_host_glUniformMatrix2x3fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2682,7 +2867,8 @@ void yagl_host_glUniformMatrix2x3fv(GLboolean tl,
         value_count / (2 * 3), transpose, value);
 }
 
-void yagl_host_glUniformMatrix2x4fv(GLboolean tl,
+void yagl_host_glUniformMatrix2x4fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2692,7 +2878,8 @@ void yagl_host_glUniformMatrix2x4fv(GLboolean tl,
         value_count / (2 * 4), transpose, value);
 }
 
-void yagl_host_glUniformMatrix3x2fv(GLboolean tl,
+void yagl_host_glUniformMatrix3x2fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2702,7 +2889,8 @@ void yagl_host_glUniformMatrix3x2fv(GLboolean tl,
         value_count / (3 * 2), transpose, value);
 }
 
-void yagl_host_glUniformMatrix3x4fv(GLboolean tl,
+void yagl_host_glUniformMatrix3x4fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2712,7 +2900,8 @@ void yagl_host_glUniformMatrix3x4fv(GLboolean tl,
         value_count / (3 * 4), transpose, value);
 }
 
-void yagl_host_glUniformMatrix4x2fv(GLboolean tl,
+void yagl_host_glUniformMatrix4x2fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2722,7 +2911,8 @@ void yagl_host_glUniformMatrix4x2fv(GLboolean tl,
         value_count / (4 * 2), transpose, value);
 }
 
-void yagl_host_glUniformMatrix4x3fv(GLboolean tl,
+void yagl_host_glUniformMatrix4x3fv(struct yagl_thread_state *cur_ts,
+    GLboolean tl,
     uint32_t location,
     GLboolean transpose,
     const GLfloat *value, int32_t value_count)
@@ -2732,14 +2922,16 @@ void yagl_host_glUniformMatrix4x3fv(GLboolean tl,
         value_count / (4 * 3), transpose, value);
 }
 
-int yagl_host_glGetFragDataLocation(GLuint program,
+int yagl_host_glGetFragDataLocation(struct yagl_thread_state *cur_ts,
+    GLuint program,
     const GLchar *name, int32_t name_count)
 {
-    return gles_api_ts->driver->GetFragDataLocation(yagl_gles_object_get(program),
+    return gles_api_ts->driver->GetFragDataLocation(yagl_gles_object_get(cur_ts, program),
                                                     name);
 }
 
-void yagl_host_glGetIntegerv(GLenum pname,
+void yagl_host_glGetIntegerv(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     GLint *params, int32_t params_maxcount, int32_t *params_count)
 {
     gles_api_ts->driver->GetIntegerv(pname, params);
@@ -2747,7 +2939,8 @@ void yagl_host_glGetIntegerv(GLenum pname,
     *params_count = params_maxcount;
 }
 
-void yagl_host_glGetFloatv(GLenum pname,
+void yagl_host_glGetFloatv(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     GLfloat *params, int32_t params_maxcount, int32_t *params_count)
 {
     gles_api_ts->driver->GetFloatv(pname, params);
@@ -2755,7 +2948,8 @@ void yagl_host_glGetFloatv(GLenum pname,
     *params_count = params_maxcount;
 }
 
-void yagl_host_glGetString(GLenum name,
+void yagl_host_glGetString(struct yagl_thread_state *cur_ts,
+    GLenum name,
     GLchar *str, int32_t str_maxcount, int32_t *str_count)
 {
     const char *tmp;
@@ -2812,12 +3006,14 @@ void yagl_host_glGetString(GLenum name,
     }
 }
 
-GLboolean yagl_host_glIsEnabled(GLenum cap)
+GLboolean yagl_host_glIsEnabled(struct yagl_thread_state *cur_ts,
+    GLenum cap)
 {
     return gles_api_ts->driver->IsEnabled(cap);
 }
 
-void yagl_host_glGenTransformFeedbacks(const GLuint *ids, int32_t ids_count)
+void yagl_host_glGenTransformFeedbacks(struct yagl_thread_state *cur_ts,
+    const GLuint *ids, int32_t ids_count)
 {
     int i;
 
@@ -2826,52 +3022,57 @@ void yagl_host_glGenTransformFeedbacks(const GLuint *ids, int32_t ids_count)
 
         gles_api_ts->driver->GenTransformFeedbacks(1, &global_name);
 
-        yagl_gles_object_add(ids[i],
+        yagl_gles_object_add(cur_ts->ps,
+                             ids[i],
                              global_name,
-                             yagl_get_ctx_id(),
+                             yagl_get_ctx_id(cur_ts->ps),
                              &yagl_gles_transform_feedback_destroy);
     }
 }
 
-void yagl_host_glBindTransformFeedback(GLenum target,
+void yagl_host_glBindTransformFeedback(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint id)
 {
     gles_api_ts->driver->BindTransformFeedback(target,
-                                               yagl_gles_object_get(id));
+                                               yagl_gles_object_get(cur_ts, id));
 }
 
-void yagl_host_glBeginTransformFeedback(GLenum primitiveMode)
+void yagl_host_glBeginTransformFeedback(struct yagl_thread_state *cur_ts,
+    GLenum primitiveMode)
 {
     gles_api_ts->driver->BeginTransformFeedback(primitiveMode);
 }
 
-void yagl_host_glEndTransformFeedback(void)
+void yagl_host_glEndTransformFeedback(struct yagl_thread_state *cur_ts)
 {
     gles_api_ts->driver->EndTransformFeedback();
 }
 
-void yagl_host_glPauseTransformFeedback(void)
+void yagl_host_glPauseTransformFeedback(struct yagl_thread_state *cur_ts)
 {
     gles_api_ts->driver->PauseTransformFeedback();
 }
 
-void yagl_host_glResumeTransformFeedback(void)
+void yagl_host_glResumeTransformFeedback(struct yagl_thread_state *cur_ts)
 {
     gles_api_ts->driver->ResumeTransformFeedback();
 }
 
-void yagl_host_glTransformFeedbackVaryings(GLuint program,
+void yagl_host_glTransformFeedbackVaryings(struct yagl_thread_state *cur_ts,
+    struct yagl_transport *t,
+    GLuint program,
     const GLchar *varyings, int32_t varyings_count,
     GLenum bufferMode)
 {
     const char **strings;
     int32_t num_strings = 0;
 
-    strings = yagl_transport_get_out_string_array(varyings,
+    strings = yagl_transport_get_out_string_array(t, varyings,
                                                   varyings_count,
                                                   &num_strings);
 
-    gles_api_ts->driver->TransformFeedbackVaryings(yagl_gles_object_get(program),
+    gles_api_ts->driver->TransformFeedbackVaryings(yagl_gles_object_get(cur_ts, program),
                                                    num_strings,
                                                    strings,
                                                    bufferMode);
@@ -2879,11 +3080,12 @@ void yagl_host_glTransformFeedbackVaryings(GLuint program,
     g_free(strings);
 }
 
-void yagl_host_glGetTransformFeedbackVaryings(GLuint program,
+void yagl_host_glGetTransformFeedbackVaryings(struct yagl_thread_state *cur_ts,
+    GLuint program,
     GLsizei *sizes, int32_t sizes_maxcount, int32_t *sizes_count,
     GLenum *types, int32_t types_maxcount, int32_t *types_count)
 {
-    GLuint obj = yagl_gles_object_get(program);
+    GLuint obj = yagl_gles_object_get(cur_ts, program);
     int32_t i;
 
     if (sizes_maxcount != types_maxcount) {
@@ -2908,7 +3110,8 @@ void yagl_host_glGetTransformFeedbackVaryings(GLuint program,
     *sizes_count = *types_count = sizes_maxcount;
 }
 
-void yagl_host_glGenQueries(const GLuint *ids, int32_t ids_count)
+void yagl_host_glGenQueries(struct yagl_thread_state *cur_ts,
+    const GLuint *ids, int32_t ids_count)
 {
     int i;
 
@@ -2917,28 +3120,32 @@ void yagl_host_glGenQueries(const GLuint *ids, int32_t ids_count)
 
         gles_api_ts->driver->GenQueries(1, &global_name);
 
-        yagl_gles_object_add(ids[i],
+        yagl_gles_object_add(cur_ts->ps,
+                             ids[i],
                              global_name,
-                             yagl_get_ctx_id(),
+                             yagl_get_ctx_id(cur_ts->ps),
                              &yagl_gles_query_destroy);
     }
 }
 
-void yagl_host_glBeginQuery(GLenum target,
+void yagl_host_glBeginQuery(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint id)
 {
-    gles_api_ts->driver->BeginQuery(target, yagl_gles_object_get(id));
+    gles_api_ts->driver->BeginQuery(target, yagl_gles_object_get(cur_ts, id));
 }
 
-void yagl_host_glEndQuery(GLenum target)
+void yagl_host_glEndQuery(struct yagl_thread_state *cur_ts,
+    GLenum target)
 {
     gles_api_ts->driver->EndQuery(target);
 }
 
-GLboolean yagl_host_glGetQueryObjectuiv(GLuint id,
+GLboolean yagl_host_glGetQueryObjectuiv(struct yagl_thread_state *cur_ts,
+    GLuint id,
     GLenum pname, GLuint *result)
 {
-    GLuint obj = yagl_gles_object_get(id);
+    GLuint obj = yagl_gles_object_get(cur_ts, id);
     GLuint tmp = 0;
 
     if (pname == GL_QUERY_RESULT_AVAILABLE) {
@@ -2954,7 +3161,8 @@ GLboolean yagl_host_glGetQueryObjectuiv(GLuint id,
     return tmp;
 }
 
-void yagl_host_glGenSamplers(const GLuint *samplers, int32_t samplers_count)
+void yagl_host_glGenSamplers(struct yagl_thread_state *cur_ts,
+    const GLuint *samplers, int32_t samplers_count)
 {
     int i;
 
@@ -2963,48 +3171,55 @@ void yagl_host_glGenSamplers(const GLuint *samplers, int32_t samplers_count)
 
         gles_api_ts->driver->GenSamplers(1, &global_name);
 
-        yagl_gles_object_add(samplers[i],
+        yagl_gles_object_add(cur_ts->ps,
+                             samplers[i],
                              global_name,
                              0,
                              &yagl_gles_sampler_destroy);
     }
 }
 
-void yagl_host_glBindSampler(GLuint unit,
+void yagl_host_glBindSampler(struct yagl_thread_state *cur_ts,
+    GLuint unit,
     GLuint sampler)
 {
-    gles_api_ts->driver->BindSampler(unit, yagl_gles_object_get(sampler));
+    gles_api_ts->driver->BindSampler(unit, yagl_gles_object_get(cur_ts, sampler));
 }
 
-void yagl_host_glSamplerParameteri(GLuint sampler,
+void yagl_host_glSamplerParameteri(struct yagl_thread_state *cur_ts,
+    GLuint sampler,
     GLenum pname,
     GLint param)
 {
-    gles_api_ts->driver->SamplerParameteri(yagl_gles_object_get(sampler), pname, param);
+    gles_api_ts->driver->SamplerParameteri(yagl_gles_object_get(cur_ts, sampler), pname, param);
 }
 
-void yagl_host_glSamplerParameteriv(GLuint sampler,
+void yagl_host_glSamplerParameteriv(struct yagl_thread_state *cur_ts,
+    GLuint sampler,
     GLenum pname,
     const GLint *param, int32_t param_count)
 {
-    gles_api_ts->driver->SamplerParameteriv(yagl_gles_object_get(sampler), pname, param);
+    gles_api_ts->driver->SamplerParameteriv(yagl_gles_object_get(cur_ts, sampler), pname, param);
 }
 
-void yagl_host_glSamplerParameterf(GLuint sampler,
+void yagl_host_glSamplerParameterf(struct yagl_thread_state *cur_ts,
+    GLuint sampler,
     GLenum pname,
     GLfloat param)
 {
-    gles_api_ts->driver->SamplerParameterf(yagl_gles_object_get(sampler), pname, param);
+    gles_api_ts->driver->SamplerParameterf(yagl_gles_object_get(cur_ts, sampler), pname, param);
 }
 
-void yagl_host_glSamplerParameterfv(GLuint sampler,
+void yagl_host_glSamplerParameterfv(struct yagl_thread_state *cur_ts,
+    GLuint sampler,
     GLenum pname,
     const GLfloat *param, int32_t param_count)
 {
-    gles_api_ts->driver->SamplerParameterfv(yagl_gles_object_get(sampler), pname, param);
+    gles_api_ts->driver->SamplerParameterfv(yagl_gles_object_get(cur_ts, sampler), pname, param);
 }
 
-void yagl_host_glDeleteObjects(const GLuint *objects, int32_t objects_count)
+void yagl_host_glDeleteObjects(struct yagl_thread_state *cur_ts,
+    const GLuint *objects, int32_t objects_count)
 {
     int i;
 
@@ -3013,24 +3228,28 @@ void yagl_host_glDeleteObjects(const GLuint *objects, int32_t objects_count)
     }
 }
 
-void yagl_host_glBlendEquation(GLenum mode)
+void yagl_host_glBlendEquation(struct yagl_thread_state *cur_ts,
+    GLenum mode)
 {
     gles_api_ts->driver->BlendEquation(mode);
 }
 
-void yagl_host_glBlendEquationSeparate(GLenum modeRGB,
+void yagl_host_glBlendEquationSeparate(struct yagl_thread_state *cur_ts,
+    GLenum modeRGB,
     GLenum modeAlpha)
 {
     gles_api_ts->driver->BlendEquationSeparate(modeRGB, modeAlpha);
 }
 
-void yagl_host_glBlendFunc(GLenum sfactor,
+void yagl_host_glBlendFunc(struct yagl_thread_state *cur_ts,
+    GLenum sfactor,
     GLenum dfactor)
 {
     gles_api_ts->driver->BlendFunc(sfactor, dfactor);
 }
 
-void yagl_host_glBlendFuncSeparate(GLenum srcRGB,
+void yagl_host_glBlendFuncSeparate(struct yagl_thread_state *cur_ts,
+    GLenum srcRGB,
     GLenum dstRGB,
     GLenum srcAlpha,
     GLenum dstAlpha)
@@ -3041,7 +3260,8 @@ void yagl_host_glBlendFuncSeparate(GLenum srcRGB,
                                            dstAlpha);
 }
 
-void yagl_host_glBlendColor(GLclampf red,
+void yagl_host_glBlendColor(struct yagl_thread_state *cur_ts,
+    GLclampf red,
     GLclampf green,
     GLclampf blue,
     GLclampf alpha)
@@ -3049,12 +3269,14 @@ void yagl_host_glBlendColor(GLclampf red,
     gles_api_ts->driver->BlendColor(red, green, blue, alpha);
 }
 
-void yagl_host_glClear(GLbitfield mask)
+void yagl_host_glClear(struct yagl_thread_state *cur_ts,
+    GLbitfield mask)
 {
     gles_api_ts->driver->Clear(mask);
 }
 
-void yagl_host_glClearColor(GLclampf red,
+void yagl_host_glClearColor(struct yagl_thread_state *cur_ts,
+    GLclampf red,
     GLclampf green,
     GLclampf blue,
     GLclampf alpha)
@@ -3062,17 +3284,20 @@ void yagl_host_glClearColor(GLclampf red,
     gles_api_ts->driver->ClearColor(red, green, blue, alpha);
 }
 
-void yagl_host_glClearDepthf(GLclampf depth)
+void yagl_host_glClearDepthf(struct yagl_thread_state *cur_ts,
+    GLclampf depth)
 {
     gles_api_ts->driver->ClearDepth(depth);
 }
 
-void yagl_host_glClearStencil(GLint s)
+void yagl_host_glClearStencil(struct yagl_thread_state *cur_ts,
+    GLint s)
 {
     gles_api_ts->driver->ClearStencil(s);
 }
 
-void yagl_host_glColorMask(GLboolean red,
+void yagl_host_glColorMask(struct yagl_thread_state *cur_ts,
+    GLboolean red,
     GLboolean green,
     GLboolean blue,
     GLboolean alpha)
@@ -3080,76 +3305,89 @@ void yagl_host_glColorMask(GLboolean red,
     gles_api_ts->driver->ColorMask(red, green, blue, alpha);
 }
 
-void yagl_host_glCullFace(GLenum mode)
+void yagl_host_glCullFace(struct yagl_thread_state *cur_ts,
+    GLenum mode)
 {
     gles_api_ts->driver->CullFace(mode);
 }
 
-void yagl_host_glDepthFunc(GLenum func)
+void yagl_host_glDepthFunc(struct yagl_thread_state *cur_ts,
+    GLenum func)
 {
     gles_api_ts->driver->DepthFunc(func);
 }
 
-void yagl_host_glDepthMask(GLboolean flag)
+void yagl_host_glDepthMask(struct yagl_thread_state *cur_ts,
+    GLboolean flag)
 {
     gles_api_ts->driver->DepthMask(flag);
 }
 
-void yagl_host_glDepthRangef(GLclampf zNear,
+void yagl_host_glDepthRangef(struct yagl_thread_state *cur_ts,
+    GLclampf zNear,
     GLclampf zFar)
 {
     gles_api_ts->driver->DepthRange(zNear, zFar);
 }
 
-void yagl_host_glEnable(GLenum cap)
+void yagl_host_glEnable(struct yagl_thread_state *cur_ts,
+    GLenum cap)
 {
     gles_api_ts->driver->Enable(cap);
 }
 
-void yagl_host_glDisable(GLenum cap)
+void yagl_host_glDisable(struct yagl_thread_state *cur_ts,
+    GLenum cap)
 {
     gles_api_ts->driver->Disable(cap);
 }
 
-void yagl_host_glFlush(void)
+void yagl_host_glFlush(struct yagl_thread_state *cur_ts)
 {
     gles_api_ts->driver->Flush();
 }
 
-void yagl_host_glFrontFace(GLenum mode)
+void yagl_host_glFrontFace(struct yagl_thread_state *cur_ts,
+    GLenum mode)
 {
     gles_api_ts->driver->FrontFace(mode);
 }
 
-void yagl_host_glGenerateMipmap(GLenum target)
+void yagl_host_glGenerateMipmap(struct yagl_thread_state *cur_ts,
+    GLenum target)
 {
     gles_api_ts->driver->GenerateMipmap(target);
 }
 
-void yagl_host_glHint(GLenum target,
+void yagl_host_glHint(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLenum mode)
 {
     gles_api_ts->driver->Hint(target, mode);
 }
 
-void yagl_host_glLineWidth(GLfloat width)
+void yagl_host_glLineWidth(struct yagl_thread_state *cur_ts,
+    GLfloat width)
 {
     gles_api_ts->driver->LineWidth(width);
 }
 
-void yagl_host_glPixelStorei(GLenum pname,
+void yagl_host_glPixelStorei(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     GLint param)
 {
     gles_api_ts->driver->PixelStorei(pname, param);
 }
 
-void yagl_host_glPolygonOffset(GLfloat factor,
+void yagl_host_glPolygonOffset(struct yagl_thread_state *cur_ts,
+    GLfloat factor,
     GLfloat units)
 {
     gles_api_ts->driver->PolygonOffset(factor, units);
 }
 
-void yagl_host_glScissor(GLint x,
+void yagl_host_glScissor(struct yagl_thread_state *cur_ts,
+    GLint x,
     GLint y,
     GLsizei width,
     GLsizei height)
@@ -3157,32 +3395,37 @@ void yagl_host_glScissor(GLint x,
     gles_api_ts->driver->Scissor(x, y, width, height);
 }
 
-void yagl_host_glStencilFunc(GLenum func,
+void yagl_host_glStencilFunc(struct yagl_thread_state *cur_ts,
+    GLenum func,
     GLint ref,
     GLuint mask)
 {
     gles_api_ts->driver->StencilFunc(func, ref, mask);
 }
 
-void yagl_host_glStencilMask(GLuint mask)
+void yagl_host_glStencilMask(struct yagl_thread_state *cur_ts,
+    GLuint mask)
 {
     gles_api_ts->driver->StencilMask(mask);
 }
 
-void yagl_host_glStencilOp(GLenum fail,
+void yagl_host_glStencilOp(struct yagl_thread_state *cur_ts,
+    GLenum fail,
     GLenum zfail,
     GLenum zpass)
 {
     gles_api_ts->driver->StencilOp(fail, zfail, zpass);
 }
 
-void yagl_host_glSampleCoverage(GLclampf value,
+void yagl_host_glSampleCoverage(struct yagl_thread_state *cur_ts,
+    GLclampf value,
     GLboolean invert)
 {
     gles_api_ts->driver->SampleCoverage(value, invert);
 }
 
-void yagl_host_glViewport(GLint x,
+void yagl_host_glViewport(struct yagl_thread_state *cur_ts,
+    GLint x,
     GLint y,
     GLsizei width,
     GLsizei height)
@@ -3190,7 +3433,8 @@ void yagl_host_glViewport(GLint x,
     gles_api_ts->driver->Viewport(x, y, width, height);
 }
 
-void yagl_host_glStencilFuncSeparate(GLenum face,
+void yagl_host_glStencilFuncSeparate(struct yagl_thread_state *cur_ts,
+    GLenum face,
     GLenum func,
     GLint ref,
     GLuint mask)
@@ -3198,13 +3442,15 @@ void yagl_host_glStencilFuncSeparate(GLenum face,
     gles_api_ts->driver->StencilFuncSeparate(face, func, ref, mask);
 }
 
-void yagl_host_glStencilMaskSeparate(GLenum face,
+void yagl_host_glStencilMaskSeparate(struct yagl_thread_state *cur_ts,
+    GLenum face,
     GLuint mask)
 {
     gles_api_ts->driver->StencilMaskSeparate(face, mask);
 }
 
-void yagl_host_glStencilOpSeparate(GLenum face,
+void yagl_host_glStencilOpSeparate(struct yagl_thread_state *cur_ts,
+    GLenum face,
     GLenum fail,
     GLenum zfail,
     GLenum zpass)
@@ -3212,38 +3458,42 @@ void yagl_host_glStencilOpSeparate(GLenum face,
     gles_api_ts->driver->StencilOpSeparate(face, fail, zfail, zpass);
 }
 
-void yagl_host_glPointSize(GLfloat size)
+void yagl_host_glPointSize(struct yagl_thread_state *cur_ts,
+    GLfloat size)
 {
     gles_api_ts->driver->PointSize(size);
 }
 
-void yagl_host_glAlphaFunc(GLenum func,
+void yagl_host_glAlphaFunc(struct yagl_thread_state *cur_ts,
+    GLenum func,
     GLclampf ref)
 {
     gles_api_ts->driver->AlphaFunc(func, ref);
 }
 
-void yagl_host_glMatrixMode(GLenum mode)
+void yagl_host_glMatrixMode(struct yagl_thread_state *cur_ts,
+    GLenum mode)
 {
     gles_api_ts->driver->MatrixMode(mode);
 }
 
-void yagl_host_glLoadIdentity(void)
+void yagl_host_glLoadIdentity(struct yagl_thread_state *cur_ts)
 {
     gles_api_ts->driver->LoadIdentity();
 }
 
-void yagl_host_glPopMatrix(void)
+void yagl_host_glPopMatrix(struct yagl_thread_state *cur_ts)
 {
     gles_api_ts->driver->PopMatrix();
 }
 
-void yagl_host_glPushMatrix(void)
+void yagl_host_glPushMatrix(struct yagl_thread_state *cur_ts)
 {
     gles_api_ts->driver->PushMatrix();
 }
 
-void yagl_host_glRotatef(GLfloat angle,
+void yagl_host_glRotatef(struct yagl_thread_state *cur_ts,
+    GLfloat angle,
     GLfloat x,
     GLfloat y,
     GLfloat z)
@@ -3251,21 +3501,24 @@ void yagl_host_glRotatef(GLfloat angle,
     gles_api_ts->driver->Rotatef(angle, x, y, z);
 }
 
-void yagl_host_glTranslatef(GLfloat x,
+void yagl_host_glTranslatef(struct yagl_thread_state *cur_ts,
+    GLfloat x,
     GLfloat y,
     GLfloat z)
 {
     gles_api_ts->driver->Translatef(x, y, z);
 }
 
-void yagl_host_glScalef(GLfloat x,
+void yagl_host_glScalef(struct yagl_thread_state *cur_ts,
+    GLfloat x,
     GLfloat y,
     GLfloat z)
 {
     gles_api_ts->driver->Scalef(x, y, z);
 }
 
-void yagl_host_glOrthof(GLfloat left,
+void yagl_host_glOrthof(struct yagl_thread_state *cur_ts,
+    GLfloat left,
     GLfloat right,
     GLfloat bottom,
     GLfloat top,
@@ -3275,7 +3528,8 @@ void yagl_host_glOrthof(GLfloat left,
     gles_api_ts->driver->Ortho(left, right, bottom, top, zNear, zFar);
 }
 
-void yagl_host_glColor4f(GLfloat red,
+void yagl_host_glColor4f(struct yagl_thread_state *cur_ts,
+    GLfloat red,
     GLfloat green,
     GLfloat blue,
     GLfloat alpha)
@@ -3283,7 +3537,8 @@ void yagl_host_glColor4f(GLfloat red,
     gles_api_ts->driver->Color4f(red, green, blue, alpha);
 }
 
-void yagl_host_glColor4ub(GLubyte red,
+void yagl_host_glColor4ub(struct yagl_thread_state *cur_ts,
+    GLubyte red,
     GLubyte green,
     GLubyte blue,
     GLubyte alpha)
@@ -3291,38 +3546,44 @@ void yagl_host_glColor4ub(GLubyte red,
     gles_api_ts->driver->Color4ub(red, green, blue, alpha);
 }
 
-void yagl_host_glNormal3f(GLfloat nx,
+void yagl_host_glNormal3f(struct yagl_thread_state *cur_ts,
+    GLfloat nx,
     GLfloat ny,
     GLfloat nz)
 {
     gles_api_ts->driver->Normal3f(nx, ny, nz);
 }
 
-void yagl_host_glPointParameterf(GLenum pname,
+void yagl_host_glPointParameterf(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     GLfloat param)
 {
     gles_api_ts->driver->PointParameterf(pname, param);
 }
 
-void yagl_host_glPointParameterfv(GLenum pname,
+void yagl_host_glPointParameterfv(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     const GLfloat *params, int32_t params_count)
 {
     gles_api_ts->driver->PointParameterfv(pname, params);
 }
 
-void yagl_host_glFogf(GLenum pname,
+void yagl_host_glFogf(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     GLfloat param)
 {
     gles_api_ts->driver->Fogf(pname, param);
 }
 
-void yagl_host_glFogfv(GLenum pname,
+void yagl_host_glFogfv(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     const GLfloat *params, int32_t params_count)
 {
     gles_api_ts->driver->Fogfv(pname, params);
 }
 
-void yagl_host_glFrustumf(GLfloat left,
+void yagl_host_glFrustumf(struct yagl_thread_state *cur_ts,
+    GLfloat left,
     GLfloat right,
     GLfloat bottom,
     GLfloat top,
@@ -3332,21 +3593,24 @@ void yagl_host_glFrustumf(GLfloat left,
     gles_api_ts->driver->Frustum(left, right, bottom, top, zNear, zFar);
 }
 
-void yagl_host_glLightf(GLenum light,
+void yagl_host_glLightf(struct yagl_thread_state *cur_ts,
+    GLenum light,
     GLenum pname,
     GLfloat param)
 {
     gles_api_ts->driver->Lightf(light, pname, param);
 }
 
-void yagl_host_glLightfv(GLenum light,
+void yagl_host_glLightfv(struct yagl_thread_state *cur_ts,
+    GLenum light,
     GLenum pname,
     const GLfloat *params, int32_t params_count)
 {
     gles_api_ts->driver->Lightfv(light, pname, params);
 }
 
-void yagl_host_glGetLightfv(GLenum light,
+void yagl_host_glGetLightfv(struct yagl_thread_state *cur_ts,
+    GLenum light,
     GLenum pname,
     GLfloat *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -3354,33 +3618,38 @@ void yagl_host_glGetLightfv(GLenum light,
     *params_count = params_maxcount;
 }
 
-void yagl_host_glLightModelf(GLenum pname,
+void yagl_host_glLightModelf(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     GLfloat param)
 {
     gles_api_ts->driver->LightModelf(pname, param);
 }
 
-void yagl_host_glLightModelfv(GLenum pname,
+void yagl_host_glLightModelfv(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     const GLfloat *params, int32_t params_count)
 {
     gles_api_ts->driver->LightModelfv(pname, params);
 }
 
-void yagl_host_glMaterialf(GLenum face,
+void yagl_host_glMaterialf(struct yagl_thread_state *cur_ts,
+    GLenum face,
     GLenum pname,
     GLfloat param)
 {
     gles_api_ts->driver->Materialf(face, pname, param);
 }
 
-void yagl_host_glMaterialfv(GLenum face,
+void yagl_host_glMaterialfv(struct yagl_thread_state *cur_ts,
+    GLenum face,
     GLenum pname,
     const GLfloat *params, int32_t params_count)
 {
     gles_api_ts->driver->Materialfv(face, pname, params);
 }
 
-void yagl_host_glGetMaterialfv(GLenum face,
+void yagl_host_glGetMaterialfv(struct yagl_thread_state *cur_ts,
+    GLenum face,
     GLenum pname,
     GLfloat *params, int32_t params_maxcount, int32_t *params_count)
 {
@@ -3388,27 +3657,32 @@ void yagl_host_glGetMaterialfv(GLenum face,
     *params_count = params_maxcount;
 }
 
-void yagl_host_glShadeModel(GLenum mode)
+void yagl_host_glShadeModel(struct yagl_thread_state *cur_ts,
+    GLenum mode)
 {
     gles_api_ts->driver->ShadeModel(mode);
 }
 
-void yagl_host_glLogicOp(GLenum opcode)
+void yagl_host_glLogicOp(struct yagl_thread_state *cur_ts,
+    GLenum opcode)
 {
     gles_api_ts->driver->LogicOp(opcode);
 }
 
-void yagl_host_glMultMatrixf(const GLfloat *m, int32_t m_count)
+void yagl_host_glMultMatrixf(struct yagl_thread_state *cur_ts,
+    const GLfloat *m, int32_t m_count)
 {
     gles_api_ts->driver->MultMatrixf(m);
 }
 
-void yagl_host_glLoadMatrixf(const GLfloat *m, int32_t m_count)
+void yagl_host_glLoadMatrixf(struct yagl_thread_state *cur_ts,
+    const GLfloat *m, int32_t m_count)
 {
     gles_api_ts->driver->LoadMatrixf(m);
 }
 
-void yagl_host_glClipPlanef(GLenum plane,
+void yagl_host_glClipPlanef(struct yagl_thread_state *cur_ts,
+    GLenum plane,
     const GLfloat *equation, int32_t equation_count)
 {
     yagl_GLdouble equationd[4];
@@ -3424,7 +3698,8 @@ void yagl_host_glClipPlanef(GLenum plane,
     }
 }
 
-void yagl_host_glGetClipPlanef(GLenum pname,
+void yagl_host_glGetClipPlanef(struct yagl_thread_state *cur_ts,
+    GLenum pname,
     GLfloat *eqn, int32_t eqn_maxcount, int32_t *eqn_count)
 {
     yagl_GLdouble eqnd[4];
@@ -3440,7 +3715,8 @@ void yagl_host_glGetClipPlanef(GLenum pname,
     }
 }
 
-void yagl_host_glUpdateOffscreenImageYAGL(GLuint texture,
+void yagl_host_glUpdateOffscreenImageYAGL(struct yagl_thread_state *cur_ts,
+    GLuint texture,
     uint32_t width,
     uint32_t height,
     uint32_t bpp,
@@ -3476,7 +3752,7 @@ void yagl_host_glUpdateOffscreenImageYAGL(GLuint texture,
     gles_api_ts->driver->PixelStorei(GL_UNPACK_IMAGE_HEIGHT, 0);
 
     gles_api_ts->driver->BindTexture(GL_TEXTURE_2D,
-                                     yagl_gles_object_get(texture));
+                                     yagl_gles_object_get(cur_ts, texture));
 
     gles_api_ts->driver->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     gles_api_ts->driver->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -3498,16 +3774,18 @@ void yagl_host_glUpdateOffscreenImageYAGL(GLuint texture,
     gles_api_ts->driver->BindTexture(GL_TEXTURE_2D, cur_tex);
 }
 
-void yagl_host_glGenUniformLocationYAGL(uint32_t location,
+void yagl_host_glGenUniformLocationYAGL(struct yagl_thread_state *cur_ts,
+    uint32_t location,
     GLuint program,
     const GLchar *name, int32_t name_count)
 {
     yagl_gles_api_ps_add_location(gles_api_ts->ps,
         location,
-        gles_api_ts->driver->GetUniformLocation(yagl_gles_object_get(program), name));
+        gles_api_ts->driver->GetUniformLocation(yagl_gles_object_get(cur_ts, program), name));
 }
 
-void yagl_host_glDeleteUniformLocationsYAGL(const uint32_t *locations, int32_t locations_count)
+void yagl_host_glDeleteUniformLocationsYAGL(struct yagl_thread_state *cur_ts,
+    const uint32_t *locations, int32_t locations_count)
 {
     int i;
 

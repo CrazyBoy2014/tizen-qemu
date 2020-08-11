@@ -51,7 +51,8 @@ static void yagl_egl_context_destroy(struct yagl_ref *ref)
 }
 
 struct yagl_egl_context
-    *yagl_egl_context_create(struct yagl_egl_display *dpy,
+    *yagl_egl_context_create(struct yagl_thread_state *cur_ts,
+                             struct yagl_egl_display *dpy,
                              struct yagl_egl_config *cfg,
                              struct yagl_eglb_context *backend_share_ctx,
                              int version)
@@ -59,7 +60,8 @@ struct yagl_egl_context
     struct yagl_eglb_context *backend_ctx;
     struct yagl_egl_context *ctx;
 
-    backend_ctx = dpy->backend_dpy->create_context(dpy->backend_dpy,
+    backend_ctx = dpy->backend_dpy->create_context(cur_ts,
+                                                   dpy->backend_dpy,
                                                    &cfg->native,
                                                    backend_share_ctx,
                                                    version);

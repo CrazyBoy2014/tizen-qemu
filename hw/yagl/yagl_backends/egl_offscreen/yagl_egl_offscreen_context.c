@@ -46,13 +46,14 @@ static void yagl_egl_offscreen_context_destroy(struct yagl_eglb_context *ctx)
         (struct yagl_egl_offscreen_display*)ctx->dpy;
     struct yagl_egl_offscreen *egl_offscreen =
         (struct yagl_egl_offscreen*)ctx->dpy->backend;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_context_destroy, NULL);
 
     if (egl_offscreen_ctx->rp_pbo) {
-        yagl_ensure_ctx(0);
+        yagl_ensure_ctx(ctx->ps, 0);
         egl_offscreen->gles_driver->DeleteBuffers(1, &egl_offscreen_ctx->rp_pbo);
-        yagl_unensure_ctx(0);
+        yagl_unensure_ctx(ctx->ps, 0);
     }
 
     egl_offscreen->egl_driver->context_destroy(egl_offscreen->egl_driver,
@@ -67,7 +68,8 @@ static void yagl_egl_offscreen_context_destroy(struct yagl_eglb_context *ctx)
 }
 
 struct yagl_egl_offscreen_context
-    *yagl_egl_offscreen_context_create(struct yagl_egl_offscreen_display *dpy,
+    *yagl_egl_offscreen_context_create(struct yagl_thread_state *cur_ts,
+                                       struct yagl_egl_offscreen_display *dpy,
                                        const struct yagl_egl_native_config *cfg,
                                        struct yagl_egl_offscreen_context *share_context,
                                        int version)
@@ -100,6 +102,7 @@ struct yagl_egl_offscreen_context
     yagl_eglb_context_init(&ctx->base, &dpy->base);
 
     ctx->base.destroy = &yagl_egl_offscreen_context_destroy;
+    ctx->base.ps = cur_ts->ps;
 
     ctx->native_ctx = native_ctx;
 
@@ -108,7 +111,8 @@ struct yagl_egl_offscreen_context
     return ctx;
 }
 
-bool yagl_egl_offscreen_context_read_pixels(struct yagl_egl_offscreen_context *ctx,
+bool yagl_egl_offscreen_context_read_pixels(struct yagl_thread_state *cur_ts,
+                                            struct yagl_egl_offscreen_context *ctx,
                                             uint32_t width,
                                             uint32_t height,
                                             uint32_t bpp,

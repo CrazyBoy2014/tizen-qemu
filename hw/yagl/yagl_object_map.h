@@ -36,6 +36,7 @@
 struct yagl_object
 {
     yagl_object_name global_name;
+    struct yagl_process_state *ps;
 
     void (*destroy)(struct yagl_object */*obj*/);
 };
@@ -43,6 +44,7 @@ struct yagl_object
 struct yagl_object_map
 {
     GHashTable *entries;
+    // TODO object map is per process, might be touched by multiple threads - add mutex
 };
 
 struct yagl_object_map *yagl_object_map_create(void);

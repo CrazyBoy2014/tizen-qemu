@@ -49,12 +49,14 @@ struct yagl_egl_offscreen_context
 };
 
 struct yagl_egl_offscreen_context
-    *yagl_egl_offscreen_context_create(struct yagl_egl_offscreen_display *dpy,
+    *yagl_egl_offscreen_context_create(struct yagl_thread_state *cur_ts,
+                                       struct yagl_egl_offscreen_display *dpy,
                                        const struct yagl_egl_native_config *cfg,
                                        struct yagl_egl_offscreen_context *share_context,
                                        int version);
 
-bool yagl_egl_offscreen_context_read_pixels(struct yagl_egl_offscreen_context *ctx,
+bool yagl_egl_offscreen_context_read_pixels(struct yagl_thread_state *cur_ts,
+                                            struct yagl_egl_offscreen_context *ctx,
                                             uint32_t width,
                                             uint32_t height,
                                             uint32_t bpp,

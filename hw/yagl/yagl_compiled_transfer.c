@@ -52,7 +52,8 @@ static hwaddr yagl_pa(target_ulong va)
 }
 
 struct yagl_compiled_transfer
-    *yagl_compiled_transfer_create(target_ulong va,
+    *yagl_compiled_transfer_create(struct yagl_thread_state *cur_ts,
+                                   target_ulong va,
                                    uint32_t len,
                                    bool is_write)
 {
@@ -67,6 +68,7 @@ struct yagl_compiled_transfer
     QLIST_INSERT_HEAD(&cur_ts->t->compiled_transfers, ct, entry);
 
     ct->in_list = true;
+    ct->ts = cur_ts;
 
     return ct;
 }
@@ -95,7 +97,8 @@ void yagl_compiled_transfer_destroy(struct yagl_compiled_transfer *ct)
     g_free(ct);
 }
 
-void yagl_compiled_transfer_prepare(struct yagl_compiled_transfer *ct)
+void yagl_compiled_transfer_prepare(struct yagl_thread_state *cur_ts,
+                                    struct yagl_compiled_transfer *ct)
 {
     struct yagl_vector v;
     target_ulong last_page_va = YAGL_TARGET_PAGE_VA(ct->va + ct->len - 1);

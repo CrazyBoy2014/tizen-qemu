@@ -38,9 +38,11 @@
 #include "yagl_thread.h"
 #include "yagl_gles_driver.h"
 
+// TODO remove and pass via argument
 YAGL_DEFINE_TLS(struct yagl_egl_offscreen_ts*, egl_offscreen_ts);
 
-static void yagl_egl_offscreen_thread_init(struct yagl_egl_backend *backend)
+static void yagl_egl_offscreen_thread_init(struct yagl_thread_state *cur_ts,
+                                           struct yagl_egl_backend *backend)
 {
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_thread_init, NULL);
 
@@ -51,7 +53,8 @@ static void yagl_egl_offscreen_thread_init(struct yagl_egl_backend *backend)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static void yagl_egl_offscreen_batch_start(struct yagl_egl_backend *backend)
+static void yagl_egl_offscreen_batch_start(struct yagl_thread_state *cur_ts,
+                                           struct yagl_egl_backend *backend)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
 
@@ -68,7 +71,8 @@ static void yagl_egl_offscreen_batch_start(struct yagl_egl_backend *backend)
                                             egl_offscreen_ts->ctx->native_ctx);
 }
 
-static void yagl_egl_offscreen_batch_end(struct yagl_egl_backend *backend)
+static void yagl_egl_offscreen_batch_end(struct yagl_thread_state *cur_ts,
+                                         struct yagl_egl_backend *backend)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
 
@@ -92,7 +96,8 @@ static struct yagl_eglb_display *yagl_egl_offscreen_create_display(struct yagl_e
     return dpy ? &dpy->base : NULL;
 }
 
-static bool yagl_egl_offscreen_make_current(struct yagl_egl_backend *backend,
+static bool yagl_egl_offscreen_make_current(struct yagl_thread_state *cur_ts,
+                                            struct yagl_egl_backend *backend,
                                             struct yagl_eglb_display *dpy,
                                             struct yagl_eglb_context *ctx,
                                             struct yagl_eglb_surface *draw,
@@ -137,7 +142,9 @@ static bool yagl_egl_offscreen_make_current(struct yagl_egl_backend *backend,
     return res;
 }
 
-static bool yagl_egl_offscreen_release_current(struct yagl_egl_backend *backend, bool force)
+static bool yagl_egl_offscreen_release_current(struct yagl_thread_state *cur_ts,
+                                               struct yagl_egl_backend *backend,
+                                               bool force)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
     bool res;
@@ -170,7 +177,8 @@ static bool yagl_egl_offscreen_release_current(struct yagl_egl_backend *backend,
     return res || force;
 }
 
-static void yagl_egl_offscreen_thread_fini(struct yagl_egl_backend *backend)
+static void yagl_egl_offscreen_thread_fini(struct yagl_thread_state *cur_ts,
+                                           struct yagl_egl_backend *backend)
 {
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_thread_fini, NULL);
 
@@ -213,6 +221,7 @@ static void yagl_egl_offscreen_unensure_current(struct yagl_egl_backend *backend
 static void yagl_egl_offscreen_destroy(struct yagl_egl_backend *backend)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_destroy, NULL);
 
@@ -253,6 +262,7 @@ struct yagl_egl_backend *yagl_egl_offscreen_create(struct yagl_egl_driver *egl_d
     EGLSurface sfc = EGL_NO_SURFACE;
     EGLContext ctx = EGL_NO_CONTEXT;
     EGLContext global_ctx = EGL_NO_CONTEXT;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_create, NULL);
 

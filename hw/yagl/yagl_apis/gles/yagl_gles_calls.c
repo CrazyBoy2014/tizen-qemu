@@ -42,6 +42,7 @@
  */
 static void yagl_func_glDrawArrays(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     GLint first;
     GLsizei count;
@@ -49,7 +50,7 @@ static void yagl_func_glDrawArrays(struct yagl_transport *t)
     first = yagl_transport_get_out_GLint(t);
     count = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glDrawArrays, GLenum, GLint, GLsizei, mode, first, count);
-    (void)yagl_host_glDrawArrays(mode, first, count);
+    (void)yagl_host_glDrawArrays(cur_ts, mode, first, count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -58,6 +59,7 @@ static void yagl_func_glDrawArrays(struct yagl_transport *t)
  */
 static void yagl_func_glDrawElements(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     GLsizei count;
     GLenum type;
@@ -68,7 +70,7 @@ static void yagl_func_glDrawElements(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, 1, (const void**)&indices, &indices_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glDrawElements, GLenum, GLsizei, GLenum, void*, mode, count, type, indices);
-    (void)yagl_host_glDrawElements(mode, count, type, indices, indices_count);
+    (void)yagl_host_glDrawElements(cur_ts, mode, count, type, indices, indices_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -77,6 +79,7 @@ static void yagl_func_glDrawElements(struct yagl_transport *t)
  */
 static void yagl_func_glReadPixelsData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint x;
     GLint y;
     GLsizei width;
@@ -95,7 +98,7 @@ static void yagl_func_glReadPixelsData(struct yagl_transport *t)
     yagl_transport_get_in_array(t, 1, (void**)&pixels, &pixels_maxcount, &pixels_count);
     YAGL_LOG_FUNC_ENTER_SPLIT7(glReadPixelsData, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, void*, x, y, width, height, format, type, pixels);
     *pixels_count = 0;
-    (void)yagl_host_glReadPixelsData(x, y, width, height, format, type, pixels, pixels_maxcount, pixels_count);
+    (void)yagl_host_glReadPixelsData(cur_ts, x, y, width, height, format, type, pixels, pixels_maxcount, pixels_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -104,6 +107,7 @@ static void yagl_func_glReadPixelsData(struct yagl_transport *t)
  */
 static void yagl_func_glReadPixelsOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint x;
     GLint y;
     GLsizei width;
@@ -119,7 +123,7 @@ static void yagl_func_glReadPixelsOffset(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     pixels = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT7(glReadPixelsOffset, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, uintptr_t, x, y, width, height, format, type, pixels);
-    (void)yagl_host_glReadPixelsOffset(x, y, width, height, format, type, pixels);
+    (void)yagl_host_glReadPixelsOffset(cur_ts, x, y, width, height, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -128,6 +132,7 @@ static void yagl_func_glReadPixelsOffset(struct yagl_transport *t)
  */
 static void yagl_func_glDrawArraysInstanced(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     GLint start;
     GLsizei count;
@@ -137,7 +142,7 @@ static void yagl_func_glDrawArraysInstanced(struct yagl_transport *t)
     count = yagl_transport_get_out_GLsizei(t);
     primcount = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glDrawArraysInstanced, GLenum, GLint, GLsizei, GLsizei, mode, start, count, primcount);
-    (void)yagl_host_glDrawArraysInstanced(mode, start, count, primcount);
+    (void)yagl_host_glDrawArraysInstanced(cur_ts, mode, start, count, primcount);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -146,6 +151,7 @@ static void yagl_func_glDrawArraysInstanced(struct yagl_transport *t)
  */
 static void yagl_func_glDrawElementsInstanced(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     GLsizei count;
     GLenum type;
@@ -158,7 +164,7 @@ static void yagl_func_glDrawElementsInstanced(struct yagl_transport *t)
     yagl_transport_get_out_array(t, 1, (const void**)&indices, &indices_count);
     primcount = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glDrawElementsInstanced, GLenum, GLsizei, GLenum, void*, GLsizei, mode, count, type, indices, primcount);
-    (void)yagl_host_glDrawElementsInstanced(mode, count, type, indices, indices_count, primcount);
+    (void)yagl_host_glDrawElementsInstanced(cur_ts, mode, count, type, indices, indices_count, primcount);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -167,6 +173,7 @@ static void yagl_func_glDrawElementsInstanced(struct yagl_transport *t)
  */
 static void yagl_func_glDrawRangeElements(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     GLuint start;
     GLuint end;
@@ -181,7 +188,7 @@ static void yagl_func_glDrawRangeElements(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, 1, (const void**)&indices, &indices_count);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glDrawRangeElements, GLenum, GLuint, GLuint, GLsizei, GLenum, void*, mode, start, end, count, type, indices);
-    (void)yagl_host_glDrawRangeElements(mode, start, end, count, type, indices, indices_count);
+    (void)yagl_host_glDrawRangeElements(cur_ts, mode, start, end, count, type, indices, indices_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -190,11 +197,12 @@ static void yagl_func_glDrawRangeElements(struct yagl_transport *t)
  */
 static void yagl_func_glGenVertexArrays(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *arrays;
     int32_t arrays_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&arrays, &arrays_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenVertexArrays, void*, arrays);
-    (void)yagl_host_glGenVertexArrays(arrays, arrays_count);
+    (void)yagl_host_glGenVertexArrays(cur_ts, arrays, arrays_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -203,10 +211,11 @@ static void yagl_func_glGenVertexArrays(struct yagl_transport *t)
  */
 static void yagl_func_glBindVertexArray(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint array;
     array = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glBindVertexArray, GLuint, array);
-    (void)yagl_host_glBindVertexArray(array);
+    (void)yagl_host_glBindVertexArray(cur_ts, array);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -215,10 +224,11 @@ static void yagl_func_glBindVertexArray(struct yagl_transport *t)
  */
 static void yagl_func_glDisableVertexAttribArray(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     index = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glDisableVertexAttribArray, GLuint, index);
-    (void)yagl_host_glDisableVertexAttribArray(index);
+    (void)yagl_host_glDisableVertexAttribArray(cur_ts, index);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -227,10 +237,11 @@ static void yagl_func_glDisableVertexAttribArray(struct yagl_transport *t)
  */
 static void yagl_func_glEnableVertexAttribArray(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     index = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glEnableVertexAttribArray, GLuint, index);
-    (void)yagl_host_glEnableVertexAttribArray(index);
+    (void)yagl_host_glEnableVertexAttribArray(cur_ts, index);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -239,6 +250,7 @@ static void yagl_func_glEnableVertexAttribArray(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribPointerData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     GLint size;
     GLenum type;
@@ -255,7 +267,7 @@ static void yagl_func_glVertexAttribPointerData(struct yagl_transport *t)
     first = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, 1, (const void**)&data, &data_count);
     YAGL_LOG_FUNC_ENTER_SPLIT7(glVertexAttribPointerData, GLuint, GLint, GLenum, GLboolean, GLsizei, GLint, void*, indx, size, type, normalized, stride, first, data);
-    (void)yagl_host_glVertexAttribPointerData(indx, size, type, normalized, stride, first, data, data_count);
+    (void)yagl_host_glVertexAttribPointerData(cur_ts, indx, size, type, normalized, stride, first, data, data_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -264,6 +276,7 @@ static void yagl_func_glVertexAttribPointerData(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribPointerOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     GLint size;
     GLenum type;
@@ -277,7 +290,7 @@ static void yagl_func_glVertexAttribPointerOffset(struct yagl_transport *t)
     stride = yagl_transport_get_out_GLsizei(t);
     offset = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glVertexAttribPointerOffset, GLuint, GLint, GLenum, GLboolean, GLsizei, uintptr_t, indx, size, type, normalized, stride, offset);
-    (void)yagl_host_glVertexAttribPointerOffset(indx, size, type, normalized, stride, offset);
+    (void)yagl_host_glVertexAttribPointerOffset(cur_ts, indx, size, type, normalized, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -286,6 +299,7 @@ static void yagl_func_glVertexAttribPointerOffset(struct yagl_transport *t)
  */
 static void yagl_func_glVertexPointerData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint size;
     GLenum type;
     GLsizei stride;
@@ -298,7 +312,7 @@ static void yagl_func_glVertexPointerData(struct yagl_transport *t)
     first = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, 1, (const void**)&data, &data_count);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glVertexPointerData, GLint, GLenum, GLsizei, GLint, void*, size, type, stride, first, data);
-    (void)yagl_host_glVertexPointerData(size, type, stride, first, data, data_count);
+    (void)yagl_host_glVertexPointerData(cur_ts, size, type, stride, first, data, data_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -307,6 +321,7 @@ static void yagl_func_glVertexPointerData(struct yagl_transport *t)
  */
 static void yagl_func_glVertexPointerOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint size;
     GLenum type;
     GLsizei stride;
@@ -316,7 +331,7 @@ static void yagl_func_glVertexPointerOffset(struct yagl_transport *t)
     stride = yagl_transport_get_out_GLsizei(t);
     offset = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glVertexPointerOffset, GLint, GLenum, GLsizei, uintptr_t, size, type, stride, offset);
-    (void)yagl_host_glVertexPointerOffset(size, type, stride, offset);
+    (void)yagl_host_glVertexPointerOffset(cur_ts, size, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -325,6 +340,7 @@ static void yagl_func_glVertexPointerOffset(struct yagl_transport *t)
  */
 static void yagl_func_glNormalPointerData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum type;
     GLsizei stride;
     GLint first;
@@ -335,7 +351,7 @@ static void yagl_func_glNormalPointerData(struct yagl_transport *t)
     first = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, 1, (const void**)&data, &data_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glNormalPointerData, GLenum, GLsizei, GLint, void*, type, stride, first, data);
-    (void)yagl_host_glNormalPointerData(type, stride, first, data, data_count);
+    (void)yagl_host_glNormalPointerData(cur_ts, type, stride, first, data, data_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -344,6 +360,7 @@ static void yagl_func_glNormalPointerData(struct yagl_transport *t)
  */
 static void yagl_func_glNormalPointerOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum type;
     GLsizei stride;
     uintptr_t offset;
@@ -351,7 +368,7 @@ static void yagl_func_glNormalPointerOffset(struct yagl_transport *t)
     stride = yagl_transport_get_out_GLsizei(t);
     offset = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glNormalPointerOffset, GLenum, GLsizei, uintptr_t, type, stride, offset);
-    (void)yagl_host_glNormalPointerOffset(type, stride, offset);
+    (void)yagl_host_glNormalPointerOffset(cur_ts, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -360,6 +377,7 @@ static void yagl_func_glNormalPointerOffset(struct yagl_transport *t)
  */
 static void yagl_func_glColorPointerData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint size;
     GLenum type;
     GLsizei stride;
@@ -372,7 +390,7 @@ static void yagl_func_glColorPointerData(struct yagl_transport *t)
     first = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, 1, (const void**)&data, &data_count);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glColorPointerData, GLint, GLenum, GLsizei, GLint, void*, size, type, stride, first, data);
-    (void)yagl_host_glColorPointerData(size, type, stride, first, data, data_count);
+    (void)yagl_host_glColorPointerData(cur_ts, size, type, stride, first, data, data_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -381,6 +399,7 @@ static void yagl_func_glColorPointerData(struct yagl_transport *t)
  */
 static void yagl_func_glColorPointerOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint size;
     GLenum type;
     GLsizei stride;
@@ -390,7 +409,7 @@ static void yagl_func_glColorPointerOffset(struct yagl_transport *t)
     stride = yagl_transport_get_out_GLsizei(t);
     offset = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glColorPointerOffset, GLint, GLenum, GLsizei, uintptr_t, size, type, stride, offset);
-    (void)yagl_host_glColorPointerOffset(size, type, stride, offset);
+    (void)yagl_host_glColorPointerOffset(cur_ts, size, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -399,6 +418,7 @@ static void yagl_func_glColorPointerOffset(struct yagl_transport *t)
  */
 static void yagl_func_glTexCoordPointerData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint tex_id;
     GLint size;
     GLenum type;
@@ -413,7 +433,7 @@ static void yagl_func_glTexCoordPointerData(struct yagl_transport *t)
     first = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, 1, (const void**)&data, &data_count);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glTexCoordPointerData, GLint, GLint, GLenum, GLsizei, GLint, void*, tex_id, size, type, stride, first, data);
-    (void)yagl_host_glTexCoordPointerData(tex_id, size, type, stride, first, data, data_count);
+    (void)yagl_host_glTexCoordPointerData(cur_ts, tex_id, size, type, stride, first, data, data_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -422,6 +442,7 @@ static void yagl_func_glTexCoordPointerData(struct yagl_transport *t)
  */
 static void yagl_func_glTexCoordPointerOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint size;
     GLenum type;
     GLsizei stride;
@@ -431,7 +452,7 @@ static void yagl_func_glTexCoordPointerOffset(struct yagl_transport *t)
     stride = yagl_transport_get_out_GLsizei(t);
     offset = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glTexCoordPointerOffset, GLint, GLenum, GLsizei, uintptr_t, size, type, stride, offset);
-    (void)yagl_host_glTexCoordPointerOffset(size, type, stride, offset);
+    (void)yagl_host_glTexCoordPointerOffset(cur_ts, size, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -440,10 +461,11 @@ static void yagl_func_glTexCoordPointerOffset(struct yagl_transport *t)
  */
 static void yagl_func_glDisableClientState(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum array;
     array = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glDisableClientState, GLenum, array);
-    (void)yagl_host_glDisableClientState(array);
+    (void)yagl_host_glDisableClientState(cur_ts, array);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -452,10 +474,11 @@ static void yagl_func_glDisableClientState(struct yagl_transport *t)
  */
 static void yagl_func_glEnableClientState(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum array;
     array = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glEnableClientState, GLenum, array);
-    (void)yagl_host_glEnableClientState(array);
+    (void)yagl_host_glEnableClientState(cur_ts, array);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -464,12 +487,13 @@ static void yagl_func_glEnableClientState(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribDivisor(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLuint divisor;
     index = yagl_transport_get_out_GLuint(t);
     divisor = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glVertexAttribDivisor, GLuint, GLuint, index, divisor);
-    (void)yagl_host_glVertexAttribDivisor(index, divisor);
+    (void)yagl_host_glVertexAttribDivisor(cur_ts, index, divisor);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -478,6 +502,7 @@ static void yagl_func_glVertexAttribDivisor(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribIPointerData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLint size;
     GLenum type;
@@ -492,7 +517,7 @@ static void yagl_func_glVertexAttribIPointerData(struct yagl_transport *t)
     first = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, 1, (const void**)&data, &data_count);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glVertexAttribIPointerData, GLuint, GLint, GLenum, GLsizei, GLint, void*, index, size, type, stride, first, data);
-    (void)yagl_host_glVertexAttribIPointerData(index, size, type, stride, first, data, data_count);
+    (void)yagl_host_glVertexAttribIPointerData(cur_ts, index, size, type, stride, first, data, data_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -501,6 +526,7 @@ static void yagl_func_glVertexAttribIPointerData(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribIPointerOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLint size;
     GLenum type;
@@ -512,7 +538,7 @@ static void yagl_func_glVertexAttribIPointerOffset(struct yagl_transport *t)
     stride = yagl_transport_get_out_GLsizei(t);
     offset = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glVertexAttribIPointerOffset, GLuint, GLint, GLenum, GLsizei, uintptr_t, index, size, type, stride, offset);
-    (void)yagl_host_glVertexAttribIPointerOffset(index, size, type, stride, offset);
+    (void)yagl_host_glVertexAttribIPointerOffset(cur_ts, index, size, type, stride, offset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -521,11 +547,12 @@ static void yagl_func_glVertexAttribIPointerOffset(struct yagl_transport *t)
  */
 static void yagl_func_glGenBuffers(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *buffers;
     int32_t buffers_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&buffers, &buffers_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenBuffers, void*, buffers);
-    (void)yagl_host_glGenBuffers(buffers, buffers_count);
+    (void)yagl_host_glGenBuffers(cur_ts, buffers, buffers_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -534,12 +561,13 @@ static void yagl_func_glGenBuffers(struct yagl_transport *t)
  */
 static void yagl_func_glBindBuffer(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLuint buffer;
     target = yagl_transport_get_out_GLenum(t);
     buffer = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBindBuffer, GLenum, GLuint, target, buffer);
-    (void)yagl_host_glBindBuffer(target, buffer);
+    (void)yagl_host_glBindBuffer(cur_ts, target, buffer);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -548,6 +576,7 @@ static void yagl_func_glBindBuffer(struct yagl_transport *t)
  */
 static void yagl_func_glBufferData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     const GLvoid *data;
     int32_t data_count;
@@ -556,7 +585,7 @@ static void yagl_func_glBufferData(struct yagl_transport *t)
     yagl_transport_get_out_array(t, 1, (const void**)&data, &data_count);
     usage = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glBufferData, GLenum, void*, GLenum, target, data, usage);
-    (void)yagl_host_glBufferData(target, data, data_count, usage);
+    (void)yagl_host_glBufferData(cur_ts, target, data, data_count, usage);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -565,6 +594,7 @@ static void yagl_func_glBufferData(struct yagl_transport *t)
  */
 static void yagl_func_glBufferSubData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLsizei offset;
     const GLvoid *data;
@@ -573,7 +603,7 @@ static void yagl_func_glBufferSubData(struct yagl_transport *t)
     offset = yagl_transport_get_out_GLsizei(t);
     yagl_transport_get_out_array(t, 1, (const void**)&data, &data_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glBufferSubData, GLenum, GLsizei, void*, target, offset, data);
-    (void)yagl_host_glBufferSubData(target, offset, data, data_count);
+    (void)yagl_host_glBufferSubData(cur_ts, target, offset, data, data_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -582,6 +612,7 @@ static void yagl_func_glBufferSubData(struct yagl_transport *t)
  */
 static void yagl_func_glBindBufferBase(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLuint index;
     GLuint buffer;
@@ -589,7 +620,7 @@ static void yagl_func_glBindBufferBase(struct yagl_transport *t)
     index = yagl_transport_get_out_GLuint(t);
     buffer = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glBindBufferBase, GLenum, GLuint, GLuint, target, index, buffer);
-    (void)yagl_host_glBindBufferBase(target, index, buffer);
+    (void)yagl_host_glBindBufferBase(cur_ts, target, index, buffer);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -598,6 +629,7 @@ static void yagl_func_glBindBufferBase(struct yagl_transport *t)
  */
 static void yagl_func_glBindBufferRange(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLuint index;
     GLuint buffer;
@@ -609,7 +641,7 @@ static void yagl_func_glBindBufferRange(struct yagl_transport *t)
     offset = yagl_transport_get_out_GLint(t);
     size = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glBindBufferRange, GLenum, GLuint, GLuint, GLint, GLsizei, target, index, buffer, offset, size);
-    (void)yagl_host_glBindBufferRange(target, index, buffer, offset, size);
+    (void)yagl_host_glBindBufferRange(cur_ts, target, index, buffer, offset, size);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -618,6 +650,7 @@ static void yagl_func_glBindBufferRange(struct yagl_transport *t)
  */
 static void yagl_func_glMapBuffer(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint buffer;
     const GLuint *ranges;
     int32_t ranges_count;
@@ -629,7 +662,7 @@ static void yagl_func_glMapBuffer(struct yagl_transport *t)
     yagl_transport_get_in_array(t, 1, (void**)&data, &data_maxcount, &data_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glMapBuffer, GLuint, void*, void*, buffer, ranges, data);
     *data_count = 0;
-    (void)yagl_host_glMapBuffer(buffer, ranges, ranges_count, data, data_maxcount, data_count);
+    (void)yagl_host_glMapBuffer(cur_ts, buffer, ranges, ranges_count, data, data_maxcount, data_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -638,6 +671,7 @@ static void yagl_func_glMapBuffer(struct yagl_transport *t)
  */
 static void yagl_func_glCopyBufferSubData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum readTarget;
     GLenum writeTarget;
     GLintptr readOffset;
@@ -649,7 +683,7 @@ static void yagl_func_glCopyBufferSubData(struct yagl_transport *t)
     writeOffset = yagl_transport_get_out_GLintptr(t);
     size = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glCopyBufferSubData, GLenum, GLenum, GLintptr, GLintptr, GLsizei, readTarget, writeTarget, readOffset, writeOffset, size);
-    (void)yagl_host_glCopyBufferSubData(readTarget, writeTarget, readOffset, writeOffset, size);
+    (void)yagl_host_glCopyBufferSubData(cur_ts, readTarget, writeTarget, readOffset, writeOffset, size);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -658,11 +692,12 @@ static void yagl_func_glCopyBufferSubData(struct yagl_transport *t)
  */
 static void yagl_func_glGenTextures(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *textures;
     int32_t textures_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&textures, &textures_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenTextures, void*, textures);
-    (void)yagl_host_glGenTextures(textures, textures_count);
+    (void)yagl_host_glGenTextures(cur_ts, textures, textures_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -671,12 +706,13 @@ static void yagl_func_glGenTextures(struct yagl_transport *t)
  */
 static void yagl_func_glBindTexture(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLuint texture;
     target = yagl_transport_get_out_GLenum(t);
     texture = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBindTexture, GLenum, GLuint, target, texture);
-    (void)yagl_host_glBindTexture(target, texture);
+    (void)yagl_host_glBindTexture(cur_ts, target, texture);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -685,10 +721,11 @@ static void yagl_func_glBindTexture(struct yagl_transport *t)
  */
 static void yagl_func_glActiveTexture(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum texture;
     texture = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glActiveTexture, GLenum, texture);
-    (void)yagl_host_glActiveTexture(texture);
+    (void)yagl_host_glActiveTexture(cur_ts, texture);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -697,6 +734,7 @@ static void yagl_func_glActiveTexture(struct yagl_transport *t)
  */
 static void yagl_func_glCopyTexImage2D(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLenum internalformat;
@@ -714,7 +752,7 @@ static void yagl_func_glCopyTexImage2D(struct yagl_transport *t)
     height = yagl_transport_get_out_GLsizei(t);
     border = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT8(glCopyTexImage2D, GLenum, GLint, GLenum, GLint, GLint, GLsizei, GLsizei, GLint, target, level, internalformat, x, y, width, height, border);
-    (void)yagl_host_glCopyTexImage2D(target, level, internalformat, x, y, width, height, border);
+    (void)yagl_host_glCopyTexImage2D(cur_ts, target, level, internalformat, x, y, width, height, border);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -723,6 +761,7 @@ static void yagl_func_glCopyTexImage2D(struct yagl_transport *t)
  */
 static void yagl_func_glCopyTexSubImage2D(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint xoffset;
@@ -740,7 +779,7 @@ static void yagl_func_glCopyTexSubImage2D(struct yagl_transport *t)
     width = yagl_transport_get_out_GLsizei(t);
     height = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT8(glCopyTexSubImage2D, GLenum, GLint, GLint, GLint, GLint, GLint, GLsizei, GLsizei, target, level, xoffset, yoffset, x, y, width, height);
-    (void)yagl_host_glCopyTexSubImage2D(target, level, xoffset, yoffset, x, y, width, height);
+    (void)yagl_host_glCopyTexSubImage2D(cur_ts, target, level, xoffset, yoffset, x, y, width, height);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -749,6 +788,7 @@ static void yagl_func_glCopyTexSubImage2D(struct yagl_transport *t)
  */
 static void yagl_func_glGetTexParameterfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     GLfloat *param;
@@ -756,7 +796,7 @@ static void yagl_func_glGetTexParameterfv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_in_arg(t, (void**)&param);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetTexParameterfv, GLenum, GLenum, void*, target, pname, param);
-    (void)yagl_host_glGetTexParameterfv(target, pname, param);
+    (void)yagl_host_glGetTexParameterfv(cur_ts, target, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -765,6 +805,7 @@ static void yagl_func_glGetTexParameterfv(struct yagl_transport *t)
  */
 static void yagl_func_glGetTexParameteriv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     GLint *param;
@@ -772,7 +813,7 @@ static void yagl_func_glGetTexParameteriv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_in_arg(t, (void**)&param);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetTexParameteriv, GLenum, GLenum, void*, target, pname, param);
-    (void)yagl_host_glGetTexParameteriv(target, pname, param);
+    (void)yagl_host_glGetTexParameteriv(cur_ts, target, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -781,6 +822,7 @@ static void yagl_func_glGetTexParameteriv(struct yagl_transport *t)
  */
 static void yagl_func_glTexImage2DData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint internalformat;
@@ -801,7 +843,7 @@ static void yagl_func_glTexImage2DData(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, 1, (const void**)&pixels, &pixels_count);
     YAGL_LOG_FUNC_ENTER_SPLIT9(glTexImage2DData, GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, void*, target, level, internalformat, width, height, border, format, type, pixels);
-    (void)yagl_host_glTexImage2DData(target, level, internalformat, width, height, border, format, type, pixels, pixels_count);
+    (void)yagl_host_glTexImage2DData(cur_ts, target, level, internalformat, width, height, border, format, type, pixels, pixels_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -810,6 +852,7 @@ static void yagl_func_glTexImage2DData(struct yagl_transport *t)
  */
 static void yagl_func_glTexImage2DOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint internalformat;
@@ -829,7 +872,7 @@ static void yagl_func_glTexImage2DOffset(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     pixels = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT9(glTexImage2DOffset, GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, uintptr_t, target, level, internalformat, width, height, border, format, type, pixels);
-    (void)yagl_host_glTexImage2DOffset(target, level, internalformat, width, height, border, format, type, pixels);
+    (void)yagl_host_glTexImage2DOffset(cur_ts, target, level, internalformat, width, height, border, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -838,6 +881,7 @@ static void yagl_func_glTexImage2DOffset(struct yagl_transport *t)
  */
 static void yagl_func_glTexParameterf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     GLfloat param;
@@ -845,7 +889,7 @@ static void yagl_func_glTexParameterf(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTexParameterf, GLenum, GLenum, GLfloat, target, pname, param);
-    (void)yagl_host_glTexParameterf(target, pname, param);
+    (void)yagl_host_glTexParameterf(cur_ts, target, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -854,6 +898,7 @@ static void yagl_func_glTexParameterf(struct yagl_transport *t)
  */
 static void yagl_func_glTexParameterfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     const GLfloat *params;
@@ -862,7 +907,7 @@ static void yagl_func_glTexParameterfv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTexParameterfv, GLenum, GLenum, void*, target, pname, params);
-    (void)yagl_host_glTexParameterfv(target, pname, params, params_count);
+    (void)yagl_host_glTexParameterfv(cur_ts, target, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -871,6 +916,7 @@ static void yagl_func_glTexParameterfv(struct yagl_transport *t)
  */
 static void yagl_func_glTexParameteri(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     GLint param;
@@ -878,7 +924,7 @@ static void yagl_func_glTexParameteri(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTexParameteri, GLenum, GLenum, GLint, target, pname, param);
-    (void)yagl_host_glTexParameteri(target, pname, param);
+    (void)yagl_host_glTexParameteri(cur_ts, target, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -887,6 +933,7 @@ static void yagl_func_glTexParameteri(struct yagl_transport *t)
  */
 static void yagl_func_glTexParameteriv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     const GLint *params;
@@ -895,7 +942,7 @@ static void yagl_func_glTexParameteriv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTexParameteriv, GLenum, GLenum, void*, target, pname, params);
-    (void)yagl_host_glTexParameteriv(target, pname, params, params_count);
+    (void)yagl_host_glTexParameteriv(cur_ts, target, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -904,6 +951,7 @@ static void yagl_func_glTexParameteriv(struct yagl_transport *t)
  */
 static void yagl_func_glTexSubImage2DData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint xoffset;
@@ -924,7 +972,7 @@ static void yagl_func_glTexSubImage2DData(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, 1, (const void**)&pixels, &pixels_count);
     YAGL_LOG_FUNC_ENTER_SPLIT9(glTexSubImage2DData, GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, void*, target, level, xoffset, yoffset, width, height, format, type, pixels);
-    (void)yagl_host_glTexSubImage2DData(target, level, xoffset, yoffset, width, height, format, type, pixels, pixels_count);
+    (void)yagl_host_glTexSubImage2DData(cur_ts, target, level, xoffset, yoffset, width, height, format, type, pixels, pixels_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -933,6 +981,7 @@ static void yagl_func_glTexSubImage2DData(struct yagl_transport *t)
  */
 static void yagl_func_glTexSubImage2DOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint xoffset;
@@ -952,7 +1001,7 @@ static void yagl_func_glTexSubImage2DOffset(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     pixels = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT9(glTexSubImage2DOffset, GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, uintptr_t, target, level, xoffset, yoffset, width, height, format, type, pixels);
-    (void)yagl_host_glTexSubImage2DOffset(target, level, xoffset, yoffset, width, height, format, type, pixels);
+    (void)yagl_host_glTexSubImage2DOffset(cur_ts, target, level, xoffset, yoffset, width, height, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -961,10 +1010,11 @@ static void yagl_func_glTexSubImage2DOffset(struct yagl_transport *t)
  */
 static void yagl_func_glClientActiveTexture(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum texture;
     texture = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glClientActiveTexture, GLenum, texture);
-    (void)yagl_host_glClientActiveTexture(texture);
+    (void)yagl_host_glClientActiveTexture(cur_ts, texture);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -973,6 +1023,7 @@ static void yagl_func_glClientActiveTexture(struct yagl_transport *t)
  */
 static void yagl_func_glTexEnvi(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     GLint param;
@@ -980,7 +1031,7 @@ static void yagl_func_glTexEnvi(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTexEnvi, GLenum, GLenum, GLint, target, pname, param);
-    (void)yagl_host_glTexEnvi(target, pname, param);
+    (void)yagl_host_glTexEnvi(cur_ts, target, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -989,6 +1040,7 @@ static void yagl_func_glTexEnvi(struct yagl_transport *t)
  */
 static void yagl_func_glTexEnvf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     GLfloat param;
@@ -996,7 +1048,7 @@ static void yagl_func_glTexEnvf(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTexEnvf, GLenum, GLenum, GLfloat, target, pname, param);
-    (void)yagl_host_glTexEnvf(target, pname, param);
+    (void)yagl_host_glTexEnvf(cur_ts, target, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1005,6 +1057,7 @@ static void yagl_func_glTexEnvf(struct yagl_transport *t)
  */
 static void yagl_func_glMultiTexCoord4f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLfloat s;
     GLfloat tt;
@@ -1016,7 +1069,7 @@ static void yagl_func_glMultiTexCoord4f(struct yagl_transport *t)
     r = yagl_transport_get_out_GLfloat(t);
     q = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glMultiTexCoord4f, GLenum, GLfloat, GLfloat, GLfloat, GLfloat, target, s, tt, r, q);
-    (void)yagl_host_glMultiTexCoord4f(target, s, tt, r, q);
+    (void)yagl_host_glMultiTexCoord4f(cur_ts, target, s, tt, r, q);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1025,6 +1078,7 @@ static void yagl_func_glMultiTexCoord4f(struct yagl_transport *t)
  */
 static void yagl_func_glTexEnviv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     const GLint *params;
@@ -1033,7 +1087,7 @@ static void yagl_func_glTexEnviv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTexEnviv, GLenum, GLenum, void*, target, pname, params);
-    (void)yagl_host_glTexEnviv(target, pname, params, params_count);
+    (void)yagl_host_glTexEnviv(cur_ts, target, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1042,6 +1096,7 @@ static void yagl_func_glTexEnviv(struct yagl_transport *t)
  */
 static void yagl_func_glTexEnvfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     const GLfloat *params;
@@ -1050,7 +1105,7 @@ static void yagl_func_glTexEnvfv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTexEnvfv, GLenum, GLenum, void*, target, pname, params);
-    (void)yagl_host_glTexEnvfv(target, pname, params, params_count);
+    (void)yagl_host_glTexEnvfv(cur_ts, target, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1059,6 +1114,7 @@ static void yagl_func_glTexEnvfv(struct yagl_transport *t)
  */
 static void yagl_func_glGetTexEnviv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum env;
     GLenum pname;
     GLint *params;
@@ -1069,7 +1125,7 @@ static void yagl_func_glGetTexEnviv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetTexEnviv, GLenum, GLenum, void*, env, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetTexEnviv(env, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetTexEnviv(cur_ts, env, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1078,6 +1134,7 @@ static void yagl_func_glGetTexEnviv(struct yagl_transport *t)
  */
 static void yagl_func_glGetTexEnvfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum env;
     GLenum pname;
     GLfloat *params;
@@ -1088,7 +1145,7 @@ static void yagl_func_glGetTexEnvfv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLfloat), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetTexEnvfv, GLenum, GLenum, void*, env, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetTexEnvfv(env, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetTexEnvfv(cur_ts, env, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1097,6 +1154,7 @@ static void yagl_func_glGetTexEnvfv(struct yagl_transport *t)
  */
 static void yagl_func_glTexImage3DData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint internalformat;
@@ -1119,7 +1177,7 @@ static void yagl_func_glTexImage3DData(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, 1, (const void**)&pixels, &pixels_count);
     YAGL_LOG_FUNC_ENTER_SPLIT10(glTexImage3DData, GLenum, GLint, GLint, GLsizei, GLsizei, GLsizei, GLint, GLenum, GLenum, void*, target, level, internalformat, width, height, depth, border, format, type, pixels);
-    (void)yagl_host_glTexImage3DData(target, level, internalformat, width, height, depth, border, format, type, pixels, pixels_count);
+    (void)yagl_host_glTexImage3DData(cur_ts, target, level, internalformat, width, height, depth, border, format, type, pixels, pixels_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1128,6 +1186,7 @@ static void yagl_func_glTexImage3DData(struct yagl_transport *t)
  */
 static void yagl_func_glTexImage3DOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint internalformat;
@@ -1149,7 +1208,7 @@ static void yagl_func_glTexImage3DOffset(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     pixels = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT10(glTexImage3DOffset, GLenum, GLint, GLint, GLsizei, GLsizei, GLsizei, GLint, GLenum, GLenum, uintptr_t, target, level, internalformat, width, height, depth, border, format, type, pixels);
-    (void)yagl_host_glTexImage3DOffset(target, level, internalformat, width, height, depth, border, format, type, pixels);
+    (void)yagl_host_glTexImage3DOffset(cur_ts, target, level, internalformat, width, height, depth, border, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1158,6 +1217,7 @@ static void yagl_func_glTexImage3DOffset(struct yagl_transport *t)
  */
 static void yagl_func_glTexSubImage3DData(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint xoffset;
@@ -1182,7 +1242,7 @@ static void yagl_func_glTexSubImage3DData(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, 1, (const void**)&pixels, &pixels_count);
     YAGL_LOG_FUNC_ENTER_SPLIT11(glTexSubImage3DData, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei, GLenum, GLenum, void*, target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
-    (void)yagl_host_glTexSubImage3DData(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels, pixels_count);
+    (void)yagl_host_glTexSubImage3DData(cur_ts, target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels, pixels_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1191,6 +1251,7 @@ static void yagl_func_glTexSubImage3DData(struct yagl_transport *t)
  */
 static void yagl_func_glTexSubImage3DOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint xoffset;
@@ -1214,7 +1275,7 @@ static void yagl_func_glTexSubImage3DOffset(struct yagl_transport *t)
     type = yagl_transport_get_out_GLenum(t);
     pixels = yagl_transport_get_out_uintptr_t(t);
     YAGL_LOG_FUNC_ENTER_SPLIT11(glTexSubImage3DOffset, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei, GLenum, GLenum, uintptr_t, target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
-    (void)yagl_host_glTexSubImage3DOffset(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
+    (void)yagl_host_glTexSubImage3DOffset(cur_ts, target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1223,6 +1284,7 @@ static void yagl_func_glTexSubImage3DOffset(struct yagl_transport *t)
  */
 static void yagl_func_glCopyTexSubImage3D(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLint level;
     GLint xoffset;
@@ -1242,7 +1304,7 @@ static void yagl_func_glCopyTexSubImage3D(struct yagl_transport *t)
     width = yagl_transport_get_out_GLsizei(t);
     height = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT9(glCopyTexSubImage3D, GLenum, GLint, GLint, GLint, GLint, GLint, GLint, GLsizei, GLsizei, target, level, xoffset, yoffset, zoffset, x, y, width, height);
-    (void)yagl_host_glCopyTexSubImage3D(target, level, xoffset, yoffset, zoffset, x, y, width, height);
+    (void)yagl_host_glCopyTexSubImage3D(cur_ts, target, level, xoffset, yoffset, zoffset, x, y, width, height);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1251,11 +1313,12 @@ static void yagl_func_glCopyTexSubImage3D(struct yagl_transport *t)
  */
 static void yagl_func_glGenFramebuffers(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *framebuffers;
     int32_t framebuffers_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&framebuffers, &framebuffers_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenFramebuffers, void*, framebuffers);
-    (void)yagl_host_glGenFramebuffers(framebuffers, framebuffers_count);
+    (void)yagl_host_glGenFramebuffers(cur_ts, framebuffers, framebuffers_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1264,12 +1327,13 @@ static void yagl_func_glGenFramebuffers(struct yagl_transport *t)
  */
 static void yagl_func_glBindFramebuffer(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLuint framebuffer;
     target = yagl_transport_get_out_GLenum(t);
     framebuffer = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBindFramebuffer, GLenum, GLuint, target, framebuffer);
-    (void)yagl_host_glBindFramebuffer(target, framebuffer);
+    (void)yagl_host_glBindFramebuffer(cur_ts, target, framebuffer);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1278,6 +1342,7 @@ static void yagl_func_glBindFramebuffer(struct yagl_transport *t)
  */
 static void yagl_func_glFramebufferTexture2D(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum attachment;
     GLenum textarget;
@@ -1289,7 +1354,7 @@ static void yagl_func_glFramebufferTexture2D(struct yagl_transport *t)
     texture = yagl_transport_get_out_GLuint(t);
     level = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glFramebufferTexture2D, GLenum, GLenum, GLenum, GLuint, GLint, target, attachment, textarget, texture, level);
-    (void)yagl_host_glFramebufferTexture2D(target, attachment, textarget, texture, level);
+    (void)yagl_host_glFramebufferTexture2D(cur_ts, target, attachment, textarget, texture, level);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1298,6 +1363,7 @@ static void yagl_func_glFramebufferTexture2D(struct yagl_transport *t)
  */
 static void yagl_func_glFramebufferRenderbuffer(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum attachment;
     GLenum renderbuffertarget;
@@ -1307,7 +1373,7 @@ static void yagl_func_glFramebufferRenderbuffer(struct yagl_transport *t)
     renderbuffertarget = yagl_transport_get_out_GLenum(t);
     renderbuffer = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glFramebufferRenderbuffer, GLenum, GLenum, GLenum, GLuint, target, attachment, renderbuffertarget, renderbuffer);
-    (void)yagl_host_glFramebufferRenderbuffer(target, attachment, renderbuffertarget, renderbuffer);
+    (void)yagl_host_glFramebufferRenderbuffer(cur_ts, target, attachment, renderbuffertarget, renderbuffer);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1316,6 +1382,7 @@ static void yagl_func_glFramebufferRenderbuffer(struct yagl_transport *t)
  */
 static void yagl_func_glBlitFramebuffer(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint srcX0;
     GLint srcY0;
     GLint srcX1;
@@ -1337,7 +1404,7 @@ static void yagl_func_glBlitFramebuffer(struct yagl_transport *t)
     mask = yagl_transport_get_out_GLbitfield(t);
     filter = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT10(glBlitFramebuffer, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum, srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
-    (void)yagl_host_glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+    (void)yagl_host_glBlitFramebuffer(cur_ts, srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1346,11 +1413,12 @@ static void yagl_func_glBlitFramebuffer(struct yagl_transport *t)
  */
 static void yagl_func_glDrawBuffers(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLenum *bufs;
     int32_t bufs_count;
     yagl_transport_get_out_array(t, sizeof(GLenum), (const void**)&bufs, &bufs_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glDrawBuffers, void*, bufs);
-    (void)yagl_host_glDrawBuffers(bufs, bufs_count);
+    (void)yagl_host_glDrawBuffers(cur_ts, bufs, bufs_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1359,10 +1427,11 @@ static void yagl_func_glDrawBuffers(struct yagl_transport *t)
  */
 static void yagl_func_glReadBuffer(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     mode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glReadBuffer, GLenum, mode);
-    (void)yagl_host_glReadBuffer(mode);
+    (void)yagl_host_glReadBuffer(cur_ts, mode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1371,6 +1440,7 @@ static void yagl_func_glReadBuffer(struct yagl_transport *t)
  */
 static void yagl_func_glFramebufferTexture3D(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum attachment;
     GLenum textarget;
@@ -1384,7 +1454,7 @@ static void yagl_func_glFramebufferTexture3D(struct yagl_transport *t)
     level = yagl_transport_get_out_GLint(t);
     zoffset = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glFramebufferTexture3D, GLenum, GLenum, GLenum, GLuint, GLint, GLint, target, attachment, textarget, texture, level, zoffset);
-    (void)yagl_host_glFramebufferTexture3D(target, attachment, textarget, texture, level, zoffset);
+    (void)yagl_host_glFramebufferTexture3D(cur_ts, target, attachment, textarget, texture, level, zoffset);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1393,6 +1463,7 @@ static void yagl_func_glFramebufferTexture3D(struct yagl_transport *t)
  */
 static void yagl_func_glFramebufferTextureLayer(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum attachment;
     GLuint texture;
@@ -1404,7 +1475,7 @@ static void yagl_func_glFramebufferTextureLayer(struct yagl_transport *t)
     level = yagl_transport_get_out_GLint(t);
     layer = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glFramebufferTextureLayer, GLenum, GLenum, GLuint, GLint, GLint, target, attachment, texture, level, layer);
-    (void)yagl_host_glFramebufferTextureLayer(target, attachment, texture, level, layer);
+    (void)yagl_host_glFramebufferTextureLayer(cur_ts, target, attachment, texture, level, layer);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1413,6 +1484,7 @@ static void yagl_func_glFramebufferTextureLayer(struct yagl_transport *t)
  */
 static void yagl_func_glClearBufferiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum buffer;
     GLint drawbuffer;
     const GLint *value;
@@ -1421,7 +1493,7 @@ static void yagl_func_glClearBufferiv(struct yagl_transport *t)
     drawbuffer = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glClearBufferiv, GLenum, GLint, void*, buffer, drawbuffer, value);
-    (void)yagl_host_glClearBufferiv(buffer, drawbuffer, value, value_count);
+    (void)yagl_host_glClearBufferiv(cur_ts, buffer, drawbuffer, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1430,6 +1502,7 @@ static void yagl_func_glClearBufferiv(struct yagl_transport *t)
  */
 static void yagl_func_glClearBufferuiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum buffer;
     GLint drawbuffer;
     const GLuint *value;
@@ -1438,7 +1511,7 @@ static void yagl_func_glClearBufferuiv(struct yagl_transport *t)
     drawbuffer = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glClearBufferuiv, GLenum, GLint, void*, buffer, drawbuffer, value);
-    (void)yagl_host_glClearBufferuiv(buffer, drawbuffer, value, value_count);
+    (void)yagl_host_glClearBufferuiv(cur_ts, buffer, drawbuffer, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1447,6 +1520,7 @@ static void yagl_func_glClearBufferuiv(struct yagl_transport *t)
  */
 static void yagl_func_glClearBufferfi(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum buffer;
     GLint drawbuffer;
     GLfloat depth;
@@ -1456,7 +1530,7 @@ static void yagl_func_glClearBufferfi(struct yagl_transport *t)
     depth = yagl_transport_get_out_GLfloat(t);
     stencil = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glClearBufferfi, GLenum, GLint, GLfloat, GLint, buffer, drawbuffer, depth, stencil);
-    (void)yagl_host_glClearBufferfi(buffer, drawbuffer, depth, stencil);
+    (void)yagl_host_glClearBufferfi(cur_ts, buffer, drawbuffer, depth, stencil);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1465,6 +1539,7 @@ static void yagl_func_glClearBufferfi(struct yagl_transport *t)
  */
 static void yagl_func_glClearBufferfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum buffer;
     GLint drawbuffer;
     const GLfloat *value;
@@ -1473,7 +1548,7 @@ static void yagl_func_glClearBufferfv(struct yagl_transport *t)
     drawbuffer = yagl_transport_get_out_GLint(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glClearBufferfv, GLenum, GLint, void*, buffer, drawbuffer, value);
-    (void)yagl_host_glClearBufferfv(buffer, drawbuffer, value, value_count);
+    (void)yagl_host_glClearBufferfv(cur_ts, buffer, drawbuffer, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1482,11 +1557,12 @@ static void yagl_func_glClearBufferfv(struct yagl_transport *t)
  */
 static void yagl_func_glGenRenderbuffers(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *renderbuffers;
     int32_t renderbuffers_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&renderbuffers, &renderbuffers_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenRenderbuffers, void*, renderbuffers);
-    (void)yagl_host_glGenRenderbuffers(renderbuffers, renderbuffers_count);
+    (void)yagl_host_glGenRenderbuffers(cur_ts, renderbuffers, renderbuffers_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1495,12 +1571,13 @@ static void yagl_func_glGenRenderbuffers(struct yagl_transport *t)
  */
 static void yagl_func_glBindRenderbuffer(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLuint renderbuffer;
     target = yagl_transport_get_out_GLenum(t);
     renderbuffer = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBindRenderbuffer, GLenum, GLuint, target, renderbuffer);
-    (void)yagl_host_glBindRenderbuffer(target, renderbuffer);
+    (void)yagl_host_glBindRenderbuffer(cur_ts, target, renderbuffer);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1509,6 +1586,7 @@ static void yagl_func_glBindRenderbuffer(struct yagl_transport *t)
  */
 static void yagl_func_glRenderbufferStorage(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum internalformat;
     GLsizei width;
@@ -1518,7 +1596,7 @@ static void yagl_func_glRenderbufferStorage(struct yagl_transport *t)
     width = yagl_transport_get_out_GLsizei(t);
     height = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glRenderbufferStorage, GLenum, GLenum, GLsizei, GLsizei, target, internalformat, width, height);
-    (void)yagl_host_glRenderbufferStorage(target, internalformat, width, height);
+    (void)yagl_host_glRenderbufferStorage(cur_ts, target, internalformat, width, height);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1527,6 +1605,7 @@ static void yagl_func_glRenderbufferStorage(struct yagl_transport *t)
  */
 static void yagl_func_glGetRenderbufferParameteriv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum pname;
     GLint *param;
@@ -1534,7 +1613,7 @@ static void yagl_func_glGetRenderbufferParameteriv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_in_arg(t, (void**)&param);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetRenderbufferParameteriv, GLenum, GLenum, void*, target, pname, param);
-    (void)yagl_host_glGetRenderbufferParameteriv(target, pname, param);
+    (void)yagl_host_glGetRenderbufferParameteriv(cur_ts, target, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1543,6 +1622,7 @@ static void yagl_func_glGetRenderbufferParameteriv(struct yagl_transport *t)
  */
 static void yagl_func_glRenderbufferStorageMultisample(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLsizei samples;
     GLenum internalformat;
@@ -1554,7 +1634,7 @@ static void yagl_func_glRenderbufferStorageMultisample(struct yagl_transport *t)
     width = yagl_transport_get_out_GLsizei(t);
     height = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glRenderbufferStorageMultisample, GLenum, GLsizei, GLenum, GLsizei, GLsizei, target, samples, internalformat, width, height);
-    (void)yagl_host_glRenderbufferStorageMultisample(target, samples, internalformat, width, height);
+    (void)yagl_host_glRenderbufferStorageMultisample(cur_ts, target, samples, internalformat, width, height);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1563,10 +1643,11 @@ static void yagl_func_glRenderbufferStorageMultisample(struct yagl_transport *t)
  */
 static void yagl_func_glCreateProgram(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     program = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glCreateProgram, GLuint, program);
-    (void)yagl_host_glCreateProgram(program);
+    (void)yagl_host_glCreateProgram(cur_ts, program);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1575,12 +1656,13 @@ static void yagl_func_glCreateProgram(struct yagl_transport *t)
  */
 static void yagl_func_glCreateShader(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint shader;
     GLenum type;
     shader = yagl_transport_get_out_GLuint(t);
     type = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glCreateShader, GLuint, GLenum, shader, type);
-    (void)yagl_host_glCreateShader(shader, type);
+    (void)yagl_host_glCreateShader(cur_ts, shader, type);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1589,13 +1671,14 @@ static void yagl_func_glCreateShader(struct yagl_transport *t)
  */
 static void yagl_func_glShaderSource(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint shader;
     const GLchar *string;
     int32_t string_count;
     shader = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLchar), (const void**)&string, &string_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glShaderSource, GLuint, void*, shader, string);
-    (void)yagl_host_glShaderSource(shader, string, string_count);
+    (void)yagl_host_glShaderSource(cur_ts, shader, string, string_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1604,12 +1687,13 @@ static void yagl_func_glShaderSource(struct yagl_transport *t)
  */
 static void yagl_func_glAttachShader(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLuint shader;
     program = yagl_transport_get_out_GLuint(t);
     shader = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glAttachShader, GLuint, GLuint, program, shader);
-    (void)yagl_host_glAttachShader(program, shader);
+    (void)yagl_host_glAttachShader(cur_ts, program, shader);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1618,12 +1702,13 @@ static void yagl_func_glAttachShader(struct yagl_transport *t)
  */
 static void yagl_func_glDetachShader(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLuint shader;
     program = yagl_transport_get_out_GLuint(t);
     shader = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glDetachShader, GLuint, GLuint, program, shader);
-    (void)yagl_host_glDetachShader(program, shader);
+    (void)yagl_host_glDetachShader(cur_ts, program, shader);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1632,10 +1717,11 @@ static void yagl_func_glDetachShader(struct yagl_transport *t)
  */
 static void yagl_func_glCompileShader(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint shader;
     shader = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glCompileShader, GLuint, shader);
-    (void)yagl_host_glCompileShader(shader);
+    (void)yagl_host_glCompileShader(cur_ts, shader);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1644,6 +1730,7 @@ static void yagl_func_glCompileShader(struct yagl_transport *t)
  */
 static void yagl_func_glBindAttribLocation(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLuint index;
     const GLchar *name;
@@ -1652,7 +1739,7 @@ static void yagl_func_glBindAttribLocation(struct yagl_transport *t)
     index = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLchar), (const void**)&name, &name_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glBindAttribLocation, GLuint, GLuint, void*, program, index, name);
-    (void)yagl_host_glBindAttribLocation(program, index, name, name_count);
+    (void)yagl_host_glBindAttribLocation(cur_ts, program, index, name, name_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1661,6 +1748,7 @@ static void yagl_func_glBindAttribLocation(struct yagl_transport *t)
  */
 static void yagl_func_glGetActiveAttrib(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLuint index;
     GLint *size;
@@ -1675,7 +1763,7 @@ static void yagl_func_glGetActiveAttrib(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLchar), (void**)&name, &name_maxcount, &name_count);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glGetActiveAttrib, GLuint, GLuint, void*, void*, void*, program, index, size, type, name);
     *name_count = 0;
-    (void)yagl_host_glGetActiveAttrib(program, index, size, type, name, name_maxcount, name_count);
+    (void)yagl_host_glGetActiveAttrib(cur_ts, program, index, size, type, name, name_maxcount, name_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1684,6 +1772,7 @@ static void yagl_func_glGetActiveAttrib(struct yagl_transport *t)
  */
 static void yagl_func_glGetActiveUniform(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLuint index;
     GLint *size;
@@ -1698,7 +1787,7 @@ static void yagl_func_glGetActiveUniform(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLchar), (void**)&name, &name_maxcount, &name_count);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glGetActiveUniform, GLuint, GLuint, void*, void*, void*, program, index, size, type, name);
     *name_count = 0;
-    (void)yagl_host_glGetActiveUniform(program, index, size, type, name, name_maxcount, name_count);
+    (void)yagl_host_glGetActiveUniform(cur_ts, program, index, size, type, name, name_maxcount, name_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1707,6 +1796,7 @@ static void yagl_func_glGetActiveUniform(struct yagl_transport *t)
  */
 static void yagl_func_glGetAttribLocation(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     const GLchar *name;
     int32_t name_count;
@@ -1715,7 +1805,7 @@ static void yagl_func_glGetAttribLocation(struct yagl_transport *t)
     yagl_transport_get_out_array(t, sizeof(GLchar), (const void**)&name, &name_count);
     yagl_transport_get_in_arg(t, (void**)&retval);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetAttribLocation, GLuint, void*, program, name);
-    *retval = yagl_host_glGetAttribLocation(program, name, name_count);
+    *retval = yagl_host_glGetAttribLocation(cur_ts, program, name, name_count);
     YAGL_LOG_FUNC_EXIT_SPLIT(int, *retval);
 }
 
@@ -1724,6 +1814,7 @@ static void yagl_func_glGetAttribLocation(struct yagl_transport *t)
  */
 static void yagl_func_glGetProgramiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLenum pname;
     GLint *param;
@@ -1731,7 +1822,7 @@ static void yagl_func_glGetProgramiv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_in_arg(t, (void**)&param);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetProgramiv, GLuint, GLenum, void*, program, pname, param);
-    (void)yagl_host_glGetProgramiv(program, pname, param);
+    (void)yagl_host_glGetProgramiv(cur_ts, program, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1740,6 +1831,7 @@ static void yagl_func_glGetProgramiv(struct yagl_transport *t)
  */
 static void yagl_func_glGetProgramInfoLog(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLchar *infolog;
     int32_t infolog_maxcount;
@@ -1750,7 +1842,7 @@ static void yagl_func_glGetProgramInfoLog(struct yagl_transport *t)
     yagl_transport_get_in_arg(t, (void**)&retval);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetProgramInfoLog, GLuint, void*, program, infolog);
     *infolog_count = 0;
-    *retval = yagl_host_glGetProgramInfoLog(program, infolog, infolog_maxcount, infolog_count);
+    *retval = yagl_host_glGetProgramInfoLog(cur_ts, program, infolog, infolog_maxcount, infolog_count);
     YAGL_LOG_FUNC_EXIT_SPLIT(GLboolean, *retval);
 }
 
@@ -1759,6 +1851,7 @@ static void yagl_func_glGetProgramInfoLog(struct yagl_transport *t)
  */
 static void yagl_func_glGetShaderiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint shader;
     GLenum pname;
     GLint *param;
@@ -1766,7 +1859,7 @@ static void yagl_func_glGetShaderiv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_in_arg(t, (void**)&param);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetShaderiv, GLuint, GLenum, void*, shader, pname, param);
-    (void)yagl_host_glGetShaderiv(shader, pname, param);
+    (void)yagl_host_glGetShaderiv(cur_ts, shader, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1775,6 +1868,7 @@ static void yagl_func_glGetShaderiv(struct yagl_transport *t)
  */
 static void yagl_func_glGetShaderInfoLog(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint shader;
     GLchar *infolog;
     int32_t infolog_maxcount;
@@ -1785,7 +1879,7 @@ static void yagl_func_glGetShaderInfoLog(struct yagl_transport *t)
     yagl_transport_get_in_arg(t, (void**)&retval);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetShaderInfoLog, GLuint, void*, shader, infolog);
     *infolog_count = 0;
-    *retval = yagl_host_glGetShaderInfoLog(shader, infolog, infolog_maxcount, infolog_count);
+    *retval = yagl_host_glGetShaderInfoLog(cur_ts, shader, infolog, infolog_maxcount, infolog_count);
     YAGL_LOG_FUNC_EXIT_SPLIT(GLboolean, *retval);
 }
 
@@ -1794,6 +1888,7 @@ static void yagl_func_glGetShaderInfoLog(struct yagl_transport *t)
  */
 static void yagl_func_glGetUniformfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     GLuint program;
     uint32_t location;
@@ -1806,7 +1901,7 @@ static void yagl_func_glGetUniformfv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLfloat), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glGetUniformfv, GLboolean, GLuint, uint32_t, void*, tl, program, location, params);
     *params_count = 0;
-    (void)yagl_host_glGetUniformfv(tl, program, location, params, params_maxcount, params_count);
+    (void)yagl_host_glGetUniformfv(cur_ts, tl, program, location, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1815,6 +1910,7 @@ static void yagl_func_glGetUniformfv(struct yagl_transport *t)
  */
 static void yagl_func_glGetUniformiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     GLuint program;
     uint32_t location;
@@ -1827,7 +1923,7 @@ static void yagl_func_glGetUniformiv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glGetUniformiv, GLboolean, GLuint, uint32_t, void*, tl, program, location, params);
     *params_count = 0;
-    (void)yagl_host_glGetUniformiv(tl, program, location, params, params_maxcount, params_count);
+    (void)yagl_host_glGetUniformiv(cur_ts, tl, program, location, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1836,6 +1932,7 @@ static void yagl_func_glGetUniformiv(struct yagl_transport *t)
  */
 static void yagl_func_glGetUniformLocation(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     const GLchar *name;
     int32_t name_count;
@@ -1844,7 +1941,7 @@ static void yagl_func_glGetUniformLocation(struct yagl_transport *t)
     yagl_transport_get_out_array(t, sizeof(GLchar), (const void**)&name, &name_count);
     yagl_transport_get_in_arg(t, (void**)&retval);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetUniformLocation, GLuint, void*, program, name);
-    *retval = yagl_host_glGetUniformLocation(program, name, name_count);
+    *retval = yagl_host_glGetUniformLocation(cur_ts, program, name, name_count);
     YAGL_LOG_FUNC_EXIT_SPLIT(int, *retval);
 }
 
@@ -1853,6 +1950,7 @@ static void yagl_func_glGetUniformLocation(struct yagl_transport *t)
  */
 static void yagl_func_glGetVertexAttribfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLenum pname;
     GLfloat *params;
@@ -1863,7 +1961,7 @@ static void yagl_func_glGetVertexAttribfv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLfloat), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetVertexAttribfv, GLuint, GLenum, void*, index, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetVertexAttribfv(index, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetVertexAttribfv(cur_ts, index, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1872,6 +1970,7 @@ static void yagl_func_glGetVertexAttribfv(struct yagl_transport *t)
  */
 static void yagl_func_glGetVertexAttribiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLenum pname;
     GLint *params;
@@ -1882,7 +1981,7 @@ static void yagl_func_glGetVertexAttribiv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetVertexAttribiv, GLuint, GLenum, void*, index, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetVertexAttribiv(index, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetVertexAttribiv(cur_ts, index, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1891,6 +1990,7 @@ static void yagl_func_glGetVertexAttribiv(struct yagl_transport *t)
  */
 static void yagl_func_glLinkProgram(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLint *params;
     int32_t params_maxcount;
@@ -1899,7 +1999,7 @@ static void yagl_func_glLinkProgram(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glLinkProgram, GLuint, void*, program, params);
     *params_count = 0;
-    (void)yagl_host_glLinkProgram(program, params, params_maxcount, params_count);
+    (void)yagl_host_glLinkProgram(cur_ts, program, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1908,6 +2008,7 @@ static void yagl_func_glLinkProgram(struct yagl_transport *t)
  */
 static void yagl_func_glUniform1f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLfloat x;
@@ -1915,7 +2016,7 @@ static void yagl_func_glUniform1f(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     x = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform1f, GLboolean, uint32_t, GLfloat, tl, location, x);
-    (void)yagl_host_glUniform1f(tl, location, x);
+    (void)yagl_host_glUniform1f(cur_ts, tl, location, x);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1924,6 +2025,7 @@ static void yagl_func_glUniform1f(struct yagl_transport *t)
  */
 static void yagl_func_glUniform1fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLfloat *v;
@@ -1932,7 +2034,7 @@ static void yagl_func_glUniform1fv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform1fv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform1fv(tl, location, v, v_count);
+    (void)yagl_host_glUniform1fv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1941,6 +2043,7 @@ static void yagl_func_glUniform1fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform1i(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLint x;
@@ -1948,7 +2051,7 @@ static void yagl_func_glUniform1i(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     x = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform1i, GLboolean, uint32_t, GLint, tl, location, x);
-    (void)yagl_host_glUniform1i(tl, location, x);
+    (void)yagl_host_glUniform1i(cur_ts, tl, location, x);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1957,6 +2060,7 @@ static void yagl_func_glUniform1i(struct yagl_transport *t)
  */
 static void yagl_func_glUniform1iv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLint *v;
@@ -1965,7 +2069,7 @@ static void yagl_func_glUniform1iv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform1iv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform1iv(tl, location, v, v_count);
+    (void)yagl_host_glUniform1iv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1974,6 +2078,7 @@ static void yagl_func_glUniform1iv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform2f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLfloat x;
@@ -1983,7 +2088,7 @@ static void yagl_func_glUniform2f(struct yagl_transport *t)
     x = yagl_transport_get_out_GLfloat(t);
     y = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniform2f, GLboolean, uint32_t, GLfloat, GLfloat, tl, location, x, y);
-    (void)yagl_host_glUniform2f(tl, location, x, y);
+    (void)yagl_host_glUniform2f(cur_ts, tl, location, x, y);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -1992,6 +2097,7 @@ static void yagl_func_glUniform2f(struct yagl_transport *t)
  */
 static void yagl_func_glUniform2fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLfloat *v;
@@ -2000,7 +2106,7 @@ static void yagl_func_glUniform2fv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform2fv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform2fv(tl, location, v, v_count);
+    (void)yagl_host_glUniform2fv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2009,6 +2115,7 @@ static void yagl_func_glUniform2fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform2i(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLint x;
@@ -2018,7 +2125,7 @@ static void yagl_func_glUniform2i(struct yagl_transport *t)
     x = yagl_transport_get_out_GLint(t);
     y = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniform2i, GLboolean, uint32_t, GLint, GLint, tl, location, x, y);
-    (void)yagl_host_glUniform2i(tl, location, x, y);
+    (void)yagl_host_glUniform2i(cur_ts, tl, location, x, y);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2027,6 +2134,7 @@ static void yagl_func_glUniform2i(struct yagl_transport *t)
  */
 static void yagl_func_glUniform2iv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLint *v;
@@ -2035,7 +2143,7 @@ static void yagl_func_glUniform2iv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform2iv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform2iv(tl, location, v, v_count);
+    (void)yagl_host_glUniform2iv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2044,6 +2152,7 @@ static void yagl_func_glUniform2iv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform3f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLfloat x;
@@ -2055,7 +2164,7 @@ static void yagl_func_glUniform3f(struct yagl_transport *t)
     y = yagl_transport_get_out_GLfloat(t);
     z = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glUniform3f, GLboolean, uint32_t, GLfloat, GLfloat, GLfloat, tl, location, x, y, z);
-    (void)yagl_host_glUniform3f(tl, location, x, y, z);
+    (void)yagl_host_glUniform3f(cur_ts, tl, location, x, y, z);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2064,6 +2173,7 @@ static void yagl_func_glUniform3f(struct yagl_transport *t)
  */
 static void yagl_func_glUniform3fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLfloat *v;
@@ -2072,7 +2182,7 @@ static void yagl_func_glUniform3fv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform3fv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform3fv(tl, location, v, v_count);
+    (void)yagl_host_glUniform3fv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2081,6 +2191,7 @@ static void yagl_func_glUniform3fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform3i(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLint x;
@@ -2092,7 +2203,7 @@ static void yagl_func_glUniform3i(struct yagl_transport *t)
     y = yagl_transport_get_out_GLint(t);
     z = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glUniform3i, GLboolean, uint32_t, GLint, GLint, GLint, tl, location, x, y, z);
-    (void)yagl_host_glUniform3i(tl, location, x, y, z);
+    (void)yagl_host_glUniform3i(cur_ts, tl, location, x, y, z);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2101,6 +2212,7 @@ static void yagl_func_glUniform3i(struct yagl_transport *t)
  */
 static void yagl_func_glUniform3iv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLint *v;
@@ -2109,7 +2221,7 @@ static void yagl_func_glUniform3iv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform3iv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform3iv(tl, location, v, v_count);
+    (void)yagl_host_glUniform3iv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2118,6 +2230,7 @@ static void yagl_func_glUniform3iv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform4f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLfloat x;
@@ -2131,7 +2244,7 @@ static void yagl_func_glUniform4f(struct yagl_transport *t)
     z = yagl_transport_get_out_GLfloat(t);
     w = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glUniform4f, GLboolean, uint32_t, GLfloat, GLfloat, GLfloat, GLfloat, tl, location, x, y, z, w);
-    (void)yagl_host_glUniform4f(tl, location, x, y, z, w);
+    (void)yagl_host_glUniform4f(cur_ts, tl, location, x, y, z, w);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2140,6 +2253,7 @@ static void yagl_func_glUniform4f(struct yagl_transport *t)
  */
 static void yagl_func_glUniform4fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLfloat *v;
@@ -2148,7 +2262,7 @@ static void yagl_func_glUniform4fv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform4fv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform4fv(tl, location, v, v_count);
+    (void)yagl_host_glUniform4fv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2157,6 +2271,7 @@ static void yagl_func_glUniform4fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform4i(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLint x;
@@ -2170,7 +2285,7 @@ static void yagl_func_glUniform4i(struct yagl_transport *t)
     z = yagl_transport_get_out_GLint(t);
     w = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glUniform4i, GLboolean, uint32_t, GLint, GLint, GLint, GLint, tl, location, x, y, z, w);
-    (void)yagl_host_glUniform4i(tl, location, x, y, z, w);
+    (void)yagl_host_glUniform4i(cur_ts, tl, location, x, y, z, w);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2179,6 +2294,7 @@ static void yagl_func_glUniform4i(struct yagl_transport *t)
  */
 static void yagl_func_glUniform4iv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLint *v;
@@ -2187,7 +2303,7 @@ static void yagl_func_glUniform4iv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform4iv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform4iv(tl, location, v, v_count);
+    (void)yagl_host_glUniform4iv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2196,6 +2312,7 @@ static void yagl_func_glUniform4iv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix2fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2206,7 +2323,7 @@ static void yagl_func_glUniformMatrix2fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix2fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix2fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix2fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2215,6 +2332,7 @@ static void yagl_func_glUniformMatrix2fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix3fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2225,7 +2343,7 @@ static void yagl_func_glUniformMatrix3fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix3fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix3fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix3fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2234,6 +2352,7 @@ static void yagl_func_glUniformMatrix3fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix4fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2244,7 +2363,7 @@ static void yagl_func_glUniformMatrix4fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix4fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix4fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix4fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2253,10 +2372,11 @@ static void yagl_func_glUniformMatrix4fv(struct yagl_transport *t)
  */
 static void yagl_func_glUseProgram(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     program = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glUseProgram, GLuint, program);
-    (void)yagl_host_glUseProgram(program);
+    (void)yagl_host_glUseProgram(cur_ts, program);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2265,10 +2385,11 @@ static void yagl_func_glUseProgram(struct yagl_transport *t)
  */
 static void yagl_func_glValidateProgram(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     program = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glValidateProgram, GLuint, program);
-    (void)yagl_host_glValidateProgram(program);
+    (void)yagl_host_glValidateProgram(cur_ts, program);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2277,12 +2398,13 @@ static void yagl_func_glValidateProgram(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttrib1f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     GLfloat x;
     indx = yagl_transport_get_out_GLuint(t);
     x = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glVertexAttrib1f, GLuint, GLfloat, indx, x);
-    (void)yagl_host_glVertexAttrib1f(indx, x);
+    (void)yagl_host_glVertexAttrib1f(cur_ts, indx, x);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2291,13 +2413,14 @@ static void yagl_func_glVertexAttrib1f(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttrib1fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     const GLfloat *values;
     int32_t values_count;
     indx = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&values, &values_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glVertexAttrib1fv, GLuint, void*, indx, values);
-    (void)yagl_host_glVertexAttrib1fv(indx, values, values_count);
+    (void)yagl_host_glVertexAttrib1fv(cur_ts, indx, values, values_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2306,6 +2429,7 @@ static void yagl_func_glVertexAttrib1fv(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttrib2f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     GLfloat x;
     GLfloat y;
@@ -2313,7 +2437,7 @@ static void yagl_func_glVertexAttrib2f(struct yagl_transport *t)
     x = yagl_transport_get_out_GLfloat(t);
     y = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glVertexAttrib2f, GLuint, GLfloat, GLfloat, indx, x, y);
-    (void)yagl_host_glVertexAttrib2f(indx, x, y);
+    (void)yagl_host_glVertexAttrib2f(cur_ts, indx, x, y);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2322,13 +2446,14 @@ static void yagl_func_glVertexAttrib2f(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttrib2fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     const GLfloat *values;
     int32_t values_count;
     indx = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&values, &values_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glVertexAttrib2fv, GLuint, void*, indx, values);
-    (void)yagl_host_glVertexAttrib2fv(indx, values, values_count);
+    (void)yagl_host_glVertexAttrib2fv(cur_ts, indx, values, values_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2337,6 +2462,7 @@ static void yagl_func_glVertexAttrib2fv(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttrib3f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     GLfloat x;
     GLfloat y;
@@ -2346,7 +2472,7 @@ static void yagl_func_glVertexAttrib3f(struct yagl_transport *t)
     y = yagl_transport_get_out_GLfloat(t);
     z = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glVertexAttrib3f, GLuint, GLfloat, GLfloat, GLfloat, indx, x, y, z);
-    (void)yagl_host_glVertexAttrib3f(indx, x, y, z);
+    (void)yagl_host_glVertexAttrib3f(cur_ts, indx, x, y, z);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2355,13 +2481,14 @@ static void yagl_func_glVertexAttrib3f(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttrib3fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     const GLfloat *values;
     int32_t values_count;
     indx = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&values, &values_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glVertexAttrib3fv, GLuint, void*, indx, values);
-    (void)yagl_host_glVertexAttrib3fv(indx, values, values_count);
+    (void)yagl_host_glVertexAttrib3fv(cur_ts, indx, values, values_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2370,6 +2497,7 @@ static void yagl_func_glVertexAttrib3fv(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttrib4f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     GLfloat x;
     GLfloat y;
@@ -2381,7 +2509,7 @@ static void yagl_func_glVertexAttrib4f(struct yagl_transport *t)
     z = yagl_transport_get_out_GLfloat(t);
     w = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glVertexAttrib4f, GLuint, GLfloat, GLfloat, GLfloat, GLfloat, indx, x, y, z, w);
-    (void)yagl_host_glVertexAttrib4f(indx, x, y, z, w);
+    (void)yagl_host_glVertexAttrib4f(cur_ts, indx, x, y, z, w);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2390,13 +2518,14 @@ static void yagl_func_glVertexAttrib4f(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttrib4fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint indx;
     const GLfloat *values;
     int32_t values_count;
     indx = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&values, &values_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glVertexAttrib4fv, GLuint, void*, indx, values);
-    (void)yagl_host_glVertexAttrib4fv(indx, values, values_count);
+    (void)yagl_host_glVertexAttrib4fv(cur_ts, indx, values, values_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2405,6 +2534,7 @@ static void yagl_func_glVertexAttrib4fv(struct yagl_transport *t)
  */
 static void yagl_func_glGetActiveUniformsiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     const GLuint *uniformIndices;
     int32_t uniformIndices_count;
@@ -2416,7 +2546,7 @@ static void yagl_func_glGetActiveUniformsiv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetActiveUniformsiv, GLuint, void*, void*, program, uniformIndices, params);
     *params_count = 0;
-    (void)yagl_host_glGetActiveUniformsiv(program, uniformIndices, uniformIndices_count, params, params_maxcount, params_count);
+    (void)yagl_host_glGetActiveUniformsiv(cur_ts, program, uniformIndices, uniformIndices_count, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2425,6 +2555,7 @@ static void yagl_func_glGetActiveUniformsiv(struct yagl_transport *t)
  */
 static void yagl_func_glGetUniformIndices(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     const GLchar *uniformNames;
     int32_t uniformNames_count;
@@ -2436,7 +2567,7 @@ static void yagl_func_glGetUniformIndices(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLuint), (void**)&uniformIndices, &uniformIndices_maxcount, &uniformIndices_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetUniformIndices, GLuint, void*, void*, program, uniformNames, uniformIndices);
     *uniformIndices_count = 0;
-    (void)yagl_host_glGetUniformIndices(program, uniformNames, uniformNames_count, uniformIndices, uniformIndices_maxcount, uniformIndices_count);
+    (void)yagl_host_glGetUniformIndices(cur_ts, program, uniformNames, uniformNames_count, uniformIndices, uniformIndices_maxcount, uniformIndices_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2445,6 +2576,7 @@ static void yagl_func_glGetUniformIndices(struct yagl_transport *t)
  */
 static void yagl_func_glGetUniformBlockIndex(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     const GLchar *uniformBlockName;
     int32_t uniformBlockName_count;
@@ -2453,7 +2585,7 @@ static void yagl_func_glGetUniformBlockIndex(struct yagl_transport *t)
     yagl_transport_get_out_array(t, sizeof(GLchar), (const void**)&uniformBlockName, &uniformBlockName_count);
     yagl_transport_get_in_arg(t, (void**)&retval);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetUniformBlockIndex, GLuint, void*, program, uniformBlockName);
-    *retval = yagl_host_glGetUniformBlockIndex(program, uniformBlockName, uniformBlockName_count);
+    *retval = yagl_host_glGetUniformBlockIndex(cur_ts, program, uniformBlockName, uniformBlockName_count);
     YAGL_LOG_FUNC_EXIT_SPLIT(GLuint, *retval);
 }
 
@@ -2462,6 +2594,7 @@ static void yagl_func_glGetUniformBlockIndex(struct yagl_transport *t)
  */
 static void yagl_func_glUniformBlockBinding(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLuint uniformBlockIndex;
     GLuint uniformBlockBinding;
@@ -2469,7 +2602,7 @@ static void yagl_func_glUniformBlockBinding(struct yagl_transport *t)
     uniformBlockIndex = yagl_transport_get_out_GLuint(t);
     uniformBlockBinding = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniformBlockBinding, GLuint, GLuint, GLuint, program, uniformBlockIndex, uniformBlockBinding);
-    (void)yagl_host_glUniformBlockBinding(program, uniformBlockIndex, uniformBlockBinding);
+    (void)yagl_host_glUniformBlockBinding(cur_ts, program, uniformBlockIndex, uniformBlockBinding);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2478,6 +2611,7 @@ static void yagl_func_glUniformBlockBinding(struct yagl_transport *t)
  */
 static void yagl_func_glGetActiveUniformBlockName(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLuint uniformBlockIndex;
     GLchar *uniformBlockName;
@@ -2488,7 +2622,7 @@ static void yagl_func_glGetActiveUniformBlockName(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLchar), (void**)&uniformBlockName, &uniformBlockName_maxcount, &uniformBlockName_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetActiveUniformBlockName, GLuint, GLuint, void*, program, uniformBlockIndex, uniformBlockName);
     *uniformBlockName_count = 0;
-    (void)yagl_host_glGetActiveUniformBlockName(program, uniformBlockIndex, uniformBlockName, uniformBlockName_maxcount, uniformBlockName_count);
+    (void)yagl_host_glGetActiveUniformBlockName(cur_ts, program, uniformBlockIndex, uniformBlockName, uniformBlockName_maxcount, uniformBlockName_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2497,6 +2631,7 @@ static void yagl_func_glGetActiveUniformBlockName(struct yagl_transport *t)
  */
 static void yagl_func_glGetActiveUniformBlockiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLuint uniformBlockIndex;
     GLenum pname;
@@ -2509,7 +2644,7 @@ static void yagl_func_glGetActiveUniformBlockiv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glGetActiveUniformBlockiv, GLuint, GLuint, GLenum, void*, program, uniformBlockIndex, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetActiveUniformBlockiv(program, uniformBlockIndex, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetActiveUniformBlockiv(cur_ts, program, uniformBlockIndex, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2518,6 +2653,7 @@ static void yagl_func_glGetActiveUniformBlockiv(struct yagl_transport *t)
  */
 static void yagl_func_glGetVertexAttribIiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLenum pname;
     GLint *params;
@@ -2528,7 +2664,7 @@ static void yagl_func_glGetVertexAttribIiv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetVertexAttribIiv, GLuint, GLenum, void*, index, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetVertexAttribIiv(index, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetVertexAttribIiv(cur_ts, index, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2537,6 +2673,7 @@ static void yagl_func_glGetVertexAttribIiv(struct yagl_transport *t)
  */
 static void yagl_func_glGetVertexAttribIuiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLenum pname;
     GLuint *params;
@@ -2547,7 +2684,7 @@ static void yagl_func_glGetVertexAttribIuiv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLuint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetVertexAttribIuiv, GLuint, GLenum, void*, index, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetVertexAttribIuiv(index, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetVertexAttribIuiv(cur_ts, index, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2556,6 +2693,7 @@ static void yagl_func_glGetVertexAttribIuiv(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribI4i(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLint x;
     GLint y;
@@ -2567,7 +2705,7 @@ static void yagl_func_glVertexAttribI4i(struct yagl_transport *t)
     z = yagl_transport_get_out_GLint(t);
     w = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glVertexAttribI4i, GLuint, GLint, GLint, GLint, GLint, index, x, y, z, w);
-    (void)yagl_host_glVertexAttribI4i(index, x, y, z, w);
+    (void)yagl_host_glVertexAttribI4i(cur_ts, index, x, y, z, w);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2576,6 +2714,7 @@ static void yagl_func_glVertexAttribI4i(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribI4ui(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     GLuint x;
     GLuint y;
@@ -2587,7 +2726,7 @@ static void yagl_func_glVertexAttribI4ui(struct yagl_transport *t)
     z = yagl_transport_get_out_GLuint(t);
     w = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glVertexAttribI4ui, GLuint, GLuint, GLuint, GLuint, GLuint, index, x, y, z, w);
-    (void)yagl_host_glVertexAttribI4ui(index, x, y, z, w);
+    (void)yagl_host_glVertexAttribI4ui(cur_ts, index, x, y, z, w);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2596,13 +2735,14 @@ static void yagl_func_glVertexAttribI4ui(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribI4iv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     const GLint *v;
     int32_t v_count;
     index = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glVertexAttribI4iv, GLuint, void*, index, v);
-    (void)yagl_host_glVertexAttribI4iv(index, v, v_count);
+    (void)yagl_host_glVertexAttribI4iv(cur_ts, index, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2611,13 +2751,14 @@ static void yagl_func_glVertexAttribI4iv(struct yagl_transport *t)
  */
 static void yagl_func_glVertexAttribI4uiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint index;
     const GLuint *v;
     int32_t v_count;
     index = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glVertexAttribI4uiv, GLuint, void*, index, v);
-    (void)yagl_host_glVertexAttribI4uiv(index, v, v_count);
+    (void)yagl_host_glVertexAttribI4uiv(cur_ts, index, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2626,6 +2767,7 @@ static void yagl_func_glVertexAttribI4uiv(struct yagl_transport *t)
  */
 static void yagl_func_glGetUniformuiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     GLuint program;
     uint32_t location;
@@ -2638,7 +2780,7 @@ static void yagl_func_glGetUniformuiv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLuint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glGetUniformuiv, GLboolean, GLuint, uint32_t, void*, tl, program, location, params);
     *params_count = 0;
-    (void)yagl_host_glGetUniformuiv(tl, program, location, params, params_maxcount, params_count);
+    (void)yagl_host_glGetUniformuiv(cur_ts, tl, program, location, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2647,6 +2789,7 @@ static void yagl_func_glGetUniformuiv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform1ui(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLuint v0;
@@ -2654,7 +2797,7 @@ static void yagl_func_glUniform1ui(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     v0 = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform1ui, GLboolean, uint32_t, GLuint, tl, location, v0);
-    (void)yagl_host_glUniform1ui(tl, location, v0);
+    (void)yagl_host_glUniform1ui(cur_ts, tl, location, v0);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2663,6 +2806,7 @@ static void yagl_func_glUniform1ui(struct yagl_transport *t)
  */
 static void yagl_func_glUniform2ui(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLuint v0;
@@ -2672,7 +2816,7 @@ static void yagl_func_glUniform2ui(struct yagl_transport *t)
     v0 = yagl_transport_get_out_GLuint(t);
     v1 = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniform2ui, GLboolean, uint32_t, GLuint, GLuint, tl, location, v0, v1);
-    (void)yagl_host_glUniform2ui(tl, location, v0, v1);
+    (void)yagl_host_glUniform2ui(cur_ts, tl, location, v0, v1);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2681,6 +2825,7 @@ static void yagl_func_glUniform2ui(struct yagl_transport *t)
  */
 static void yagl_func_glUniform3ui(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLuint v0;
@@ -2692,7 +2837,7 @@ static void yagl_func_glUniform3ui(struct yagl_transport *t)
     v1 = yagl_transport_get_out_GLuint(t);
     v2 = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glUniform3ui, GLboolean, uint32_t, GLuint, GLuint, GLuint, tl, location, v0, v1, v2);
-    (void)yagl_host_glUniform3ui(tl, location, v0, v1, v2);
+    (void)yagl_host_glUniform3ui(cur_ts, tl, location, v0, v1, v2);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2701,6 +2846,7 @@ static void yagl_func_glUniform3ui(struct yagl_transport *t)
  */
 static void yagl_func_glUniform4ui(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLuint v0;
@@ -2714,7 +2860,7 @@ static void yagl_func_glUniform4ui(struct yagl_transport *t)
     v2 = yagl_transport_get_out_GLuint(t);
     v3 = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glUniform4ui, GLboolean, uint32_t, GLuint, GLuint, GLuint, GLuint, tl, location, v0, v1, v2, v3);
-    (void)yagl_host_glUniform4ui(tl, location, v0, v1, v2, v3);
+    (void)yagl_host_glUniform4ui(cur_ts, tl, location, v0, v1, v2, v3);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2723,6 +2869,7 @@ static void yagl_func_glUniform4ui(struct yagl_transport *t)
  */
 static void yagl_func_glUniform1uiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLuint *v;
@@ -2731,7 +2878,7 @@ static void yagl_func_glUniform1uiv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform1uiv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform1uiv(tl, location, v, v_count);
+    (void)yagl_host_glUniform1uiv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2740,6 +2887,7 @@ static void yagl_func_glUniform1uiv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform2uiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLuint *v;
@@ -2748,7 +2896,7 @@ static void yagl_func_glUniform2uiv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform2uiv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform2uiv(tl, location, v, v_count);
+    (void)yagl_host_glUniform2uiv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2757,6 +2905,7 @@ static void yagl_func_glUniform2uiv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform3uiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLuint *v;
@@ -2765,7 +2914,7 @@ static void yagl_func_glUniform3uiv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform3uiv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform3uiv(tl, location, v, v_count);
+    (void)yagl_host_glUniform3uiv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2774,6 +2923,7 @@ static void yagl_func_glUniform3uiv(struct yagl_transport *t)
  */
 static void yagl_func_glUniform4uiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     const GLuint *v;
@@ -2782,7 +2932,7 @@ static void yagl_func_glUniform4uiv(struct yagl_transport *t)
     location = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&v, &v_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glUniform4uiv, GLboolean, uint32_t, void*, tl, location, v);
-    (void)yagl_host_glUniform4uiv(tl, location, v, v_count);
+    (void)yagl_host_glUniform4uiv(cur_ts, tl, location, v, v_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2791,6 +2941,7 @@ static void yagl_func_glUniform4uiv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix2x3fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2801,7 +2952,7 @@ static void yagl_func_glUniformMatrix2x3fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix2x3fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix2x3fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix2x3fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2810,6 +2961,7 @@ static void yagl_func_glUniformMatrix2x3fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix2x4fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2820,7 +2972,7 @@ static void yagl_func_glUniformMatrix2x4fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix2x4fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix2x4fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix2x4fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2829,6 +2981,7 @@ static void yagl_func_glUniformMatrix2x4fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix3x2fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2839,7 +2992,7 @@ static void yagl_func_glUniformMatrix3x2fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix3x2fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix3x2fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix3x2fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2848,6 +3001,7 @@ static void yagl_func_glUniformMatrix3x2fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix3x4fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2858,7 +3012,7 @@ static void yagl_func_glUniformMatrix3x4fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix3x4fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix3x4fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix3x4fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2867,6 +3021,7 @@ static void yagl_func_glUniformMatrix3x4fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix4x2fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2877,7 +3032,7 @@ static void yagl_func_glUniformMatrix4x2fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix4x2fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix4x2fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix4x2fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2886,6 +3041,7 @@ static void yagl_func_glUniformMatrix4x2fv(struct yagl_transport *t)
  */
 static void yagl_func_glUniformMatrix4x3fv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean tl;
     uint32_t location;
     GLboolean transpose;
@@ -2896,7 +3052,7 @@ static void yagl_func_glUniformMatrix4x3fv(struct yagl_transport *t)
     transpose = yagl_transport_get_out_GLboolean(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&value, &value_count);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glUniformMatrix4x3fv, GLboolean, uint32_t, GLboolean, void*, tl, location, transpose, value);
-    (void)yagl_host_glUniformMatrix4x3fv(tl, location, transpose, value, value_count);
+    (void)yagl_host_glUniformMatrix4x3fv(cur_ts, tl, location, transpose, value, value_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2905,6 +3061,7 @@ static void yagl_func_glUniformMatrix4x3fv(struct yagl_transport *t)
  */
 static void yagl_func_glGetFragDataLocation(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     const GLchar *name;
     int32_t name_count;
@@ -2913,7 +3070,7 @@ static void yagl_func_glGetFragDataLocation(struct yagl_transport *t)
     yagl_transport_get_out_array(t, sizeof(GLchar), (const void**)&name, &name_count);
     yagl_transport_get_in_arg(t, (void**)&retval);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetFragDataLocation, GLuint, void*, program, name);
-    *retval = yagl_host_glGetFragDataLocation(program, name, name_count);
+    *retval = yagl_host_glGetFragDataLocation(cur_ts, program, name, name_count);
     YAGL_LOG_FUNC_EXIT_SPLIT(int, *retval);
 }
 
@@ -2922,6 +3079,7 @@ static void yagl_func_glGetFragDataLocation(struct yagl_transport *t)
  */
 static void yagl_func_glGetIntegerv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     GLint *params;
     int32_t params_maxcount;
@@ -2930,7 +3088,7 @@ static void yagl_func_glGetIntegerv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetIntegerv, GLenum, void*, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetIntegerv(pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetIntegerv(cur_ts, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2939,6 +3097,7 @@ static void yagl_func_glGetIntegerv(struct yagl_transport *t)
  */
 static void yagl_func_glGetFloatv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     GLfloat *params;
     int32_t params_maxcount;
@@ -2947,7 +3106,7 @@ static void yagl_func_glGetFloatv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLfloat), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetFloatv, GLenum, void*, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetFloatv(pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetFloatv(cur_ts, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2956,6 +3115,7 @@ static void yagl_func_glGetFloatv(struct yagl_transport *t)
  */
 static void yagl_func_glGetString(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum name;
     GLchar *str;
     int32_t str_maxcount;
@@ -2964,7 +3124,7 @@ static void yagl_func_glGetString(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLchar), (void**)&str, &str_maxcount, &str_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetString, GLenum, void*, name, str);
     *str_count = 0;
-    (void)yagl_host_glGetString(name, str, str_maxcount, str_count);
+    (void)yagl_host_glGetString(cur_ts, name, str, str_maxcount, str_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -2973,12 +3133,13 @@ static void yagl_func_glGetString(struct yagl_transport *t)
  */
 static void yagl_func_glIsEnabled(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum cap;
     GLboolean *retval;
     cap = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_in_arg(t, (void**)&retval);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glIsEnabled, GLenum, cap);
-    *retval = yagl_host_glIsEnabled(cap);
+    *retval = yagl_host_glIsEnabled(cur_ts, cap);
     YAGL_LOG_FUNC_EXIT_SPLIT(GLboolean, *retval);
 }
 
@@ -2987,11 +3148,12 @@ static void yagl_func_glIsEnabled(struct yagl_transport *t)
  */
 static void yagl_func_glGenTransformFeedbacks(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *ids;
     int32_t ids_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&ids, &ids_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenTransformFeedbacks, void*, ids);
-    (void)yagl_host_glGenTransformFeedbacks(ids, ids_count);
+    (void)yagl_host_glGenTransformFeedbacks(cur_ts, ids, ids_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3000,12 +3162,13 @@ static void yagl_func_glGenTransformFeedbacks(struct yagl_transport *t)
  */
 static void yagl_func_glBindTransformFeedback(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLuint id;
     target = yagl_transport_get_out_GLenum(t);
     id = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBindTransformFeedback, GLenum, GLuint, target, id);
-    (void)yagl_host_glBindTransformFeedback(target, id);
+    (void)yagl_host_glBindTransformFeedback(cur_ts, target, id);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3014,10 +3177,11 @@ static void yagl_func_glBindTransformFeedback(struct yagl_transport *t)
  */
 static void yagl_func_glBeginTransformFeedback(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum primitiveMode;
     primitiveMode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glBeginTransformFeedback, GLenum, primitiveMode);
-    (void)yagl_host_glBeginTransformFeedback(primitiveMode);
+    (void)yagl_host_glBeginTransformFeedback(cur_ts, primitiveMode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3026,8 +3190,9 @@ static void yagl_func_glBeginTransformFeedback(struct yagl_transport *t)
  */
 static void yagl_func_glEndTransformFeedback(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     YAGL_LOG_FUNC_ENTER_SPLIT0(glEndTransformFeedback);
-    (void)yagl_host_glEndTransformFeedback();
+    (void)yagl_host_glEndTransformFeedback(cur_ts);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3036,8 +3201,9 @@ static void yagl_func_glEndTransformFeedback(struct yagl_transport *t)
  */
 static void yagl_func_glPauseTransformFeedback(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     YAGL_LOG_FUNC_ENTER_SPLIT0(glPauseTransformFeedback);
-    (void)yagl_host_glPauseTransformFeedback();
+    (void)yagl_host_glPauseTransformFeedback(cur_ts);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3046,8 +3212,9 @@ static void yagl_func_glPauseTransformFeedback(struct yagl_transport *t)
  */
 static void yagl_func_glResumeTransformFeedback(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     YAGL_LOG_FUNC_ENTER_SPLIT0(glResumeTransformFeedback);
-    (void)yagl_host_glResumeTransformFeedback();
+    (void)yagl_host_glResumeTransformFeedback(cur_ts);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3056,6 +3223,7 @@ static void yagl_func_glResumeTransformFeedback(struct yagl_transport *t)
  */
 static void yagl_func_glTransformFeedbackVaryings(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     const GLchar *varyings;
     int32_t varyings_count;
@@ -3064,15 +3232,17 @@ static void yagl_func_glTransformFeedbackVaryings(struct yagl_transport *t)
     yagl_transport_get_out_array(t, sizeof(GLchar), (const void**)&varyings, &varyings_count);
     bufferMode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTransformFeedbackVaryings, GLuint, void*, GLenum, program, varyings, bufferMode);
-    (void)yagl_host_glTransformFeedbackVaryings(program, varyings, varyings_count, bufferMode);
+    (void)yagl_host_glTransformFeedbackVaryings(cur_ts, t, program, varyings, varyings_count, bufferMode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
+
 
 /*
  * glGetTransformFeedbackVaryings dispatcher. id = 169
  */
 static void yagl_func_glGetTransformFeedbackVaryings(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint program;
     GLsizei *sizes;
     int32_t sizes_maxcount;
@@ -3086,7 +3256,7 @@ static void yagl_func_glGetTransformFeedbackVaryings(struct yagl_transport *t)
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetTransformFeedbackVaryings, GLuint, void*, void*, program, sizes, types);
     *sizes_count = 0;
     *types_count = 0;
-    (void)yagl_host_glGetTransformFeedbackVaryings(program, sizes, sizes_maxcount, sizes_count, types, types_maxcount, types_count);
+    (void)yagl_host_glGetTransformFeedbackVaryings(cur_ts, program, sizes, sizes_maxcount, sizes_count, types, types_maxcount, types_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3095,11 +3265,12 @@ static void yagl_func_glGetTransformFeedbackVaryings(struct yagl_transport *t)
  */
 static void yagl_func_glGenQueries(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *ids;
     int32_t ids_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&ids, &ids_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenQueries, void*, ids);
-    (void)yagl_host_glGenQueries(ids, ids_count);
+    (void)yagl_host_glGenQueries(cur_ts, ids, ids_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3108,12 +3279,13 @@ static void yagl_func_glGenQueries(struct yagl_transport *t)
  */
 static void yagl_func_glBeginQuery(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLuint id;
     target = yagl_transport_get_out_GLenum(t);
     id = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBeginQuery, GLenum, GLuint, target, id);
-    (void)yagl_host_glBeginQuery(target, id);
+    (void)yagl_host_glBeginQuery(cur_ts, target, id);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3122,10 +3294,11 @@ static void yagl_func_glBeginQuery(struct yagl_transport *t)
  */
 static void yagl_func_glEndQuery(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     target = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glEndQuery, GLenum, target);
-    (void)yagl_host_glEndQuery(target);
+    (void)yagl_host_glEndQuery(cur_ts, target);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3134,6 +3307,7 @@ static void yagl_func_glEndQuery(struct yagl_transport *t)
  */
 static void yagl_func_glGetQueryObjectuiv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint id;
     GLenum pname;
     GLuint *result;
@@ -3143,7 +3317,7 @@ static void yagl_func_glGetQueryObjectuiv(struct yagl_transport *t)
     yagl_transport_get_in_arg(t, (void**)&result);
     yagl_transport_get_in_arg(t, (void**)&retval);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetQueryObjectuiv, GLuint, GLenum, void*, id, pname, result);
-    *retval = yagl_host_glGetQueryObjectuiv(id, pname, result);
+    *retval = yagl_host_glGetQueryObjectuiv(cur_ts, id, pname, result);
     YAGL_LOG_FUNC_EXIT_SPLIT(GLboolean, *retval);
 }
 
@@ -3152,11 +3326,12 @@ static void yagl_func_glGetQueryObjectuiv(struct yagl_transport *t)
  */
 static void yagl_func_glGenSamplers(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *samplers;
     int32_t samplers_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&samplers, &samplers_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenSamplers, void*, samplers);
-    (void)yagl_host_glGenSamplers(samplers, samplers_count);
+    (void)yagl_host_glGenSamplers(cur_ts, samplers, samplers_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3165,12 +3340,13 @@ static void yagl_func_glGenSamplers(struct yagl_transport *t)
  */
 static void yagl_func_glBindSampler(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint unit;
     GLuint sampler;
     unit = yagl_transport_get_out_GLuint(t);
     sampler = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBindSampler, GLuint, GLuint, unit, sampler);
-    (void)yagl_host_glBindSampler(unit, sampler);
+    (void)yagl_host_glBindSampler(cur_ts, unit, sampler);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3179,6 +3355,7 @@ static void yagl_func_glBindSampler(struct yagl_transport *t)
  */
 static void yagl_func_glSamplerParameteri(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint sampler;
     GLenum pname;
     GLint param;
@@ -3186,7 +3363,7 @@ static void yagl_func_glSamplerParameteri(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glSamplerParameteri, GLuint, GLenum, GLint, sampler, pname, param);
-    (void)yagl_host_glSamplerParameteri(sampler, pname, param);
+    (void)yagl_host_glSamplerParameteri(cur_ts, sampler, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3195,6 +3372,7 @@ static void yagl_func_glSamplerParameteri(struct yagl_transport *t)
  */
 static void yagl_func_glSamplerParameteriv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint sampler;
     GLenum pname;
     const GLint *param;
@@ -3203,7 +3381,7 @@ static void yagl_func_glSamplerParameteriv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLint), (const void**)&param, &param_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glSamplerParameteriv, GLuint, GLenum, void*, sampler, pname, param);
-    (void)yagl_host_glSamplerParameteriv(sampler, pname, param, param_count);
+    (void)yagl_host_glSamplerParameteriv(cur_ts, sampler, pname, param, param_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3212,6 +3390,7 @@ static void yagl_func_glSamplerParameteriv(struct yagl_transport *t)
  */
 static void yagl_func_glSamplerParameterf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint sampler;
     GLenum pname;
     GLfloat param;
@@ -3219,7 +3398,7 @@ static void yagl_func_glSamplerParameterf(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glSamplerParameterf, GLuint, GLenum, GLfloat, sampler, pname, param);
-    (void)yagl_host_glSamplerParameterf(sampler, pname, param);
+    (void)yagl_host_glSamplerParameterf(cur_ts, sampler, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3228,6 +3407,7 @@ static void yagl_func_glSamplerParameterf(struct yagl_transport *t)
  */
 static void yagl_func_glSamplerParameterfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint sampler;
     GLenum pname;
     const GLfloat *param;
@@ -3236,7 +3416,7 @@ static void yagl_func_glSamplerParameterfv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&param, &param_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glSamplerParameterfv, GLuint, GLenum, void*, sampler, pname, param);
-    (void)yagl_host_glSamplerParameterfv(sampler, pname, param, param_count);
+    (void)yagl_host_glSamplerParameterfv(cur_ts, sampler, pname, param, param_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3245,11 +3425,12 @@ static void yagl_func_glSamplerParameterfv(struct yagl_transport *t)
  */
 static void yagl_func_glDeleteObjects(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLuint *objects;
     int32_t objects_count;
     yagl_transport_get_out_array(t, sizeof(GLuint), (const void**)&objects, &objects_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glDeleteObjects, void*, objects);
-    (void)yagl_host_glDeleteObjects(objects, objects_count);
+    (void)yagl_host_glDeleteObjects(cur_ts, objects, objects_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3258,10 +3439,11 @@ static void yagl_func_glDeleteObjects(struct yagl_transport *t)
  */
 static void yagl_func_glBlendEquation(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     mode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glBlendEquation, GLenum, mode);
-    (void)yagl_host_glBlendEquation(mode);
+    (void)yagl_host_glBlendEquation(cur_ts, mode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3270,12 +3452,13 @@ static void yagl_func_glBlendEquation(struct yagl_transport *t)
  */
 static void yagl_func_glBlendEquationSeparate(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum modeRGB;
     GLenum modeAlpha;
     modeRGB = yagl_transport_get_out_GLenum(t);
     modeAlpha = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBlendEquationSeparate, GLenum, GLenum, modeRGB, modeAlpha);
-    (void)yagl_host_glBlendEquationSeparate(modeRGB, modeAlpha);
+    (void)yagl_host_glBlendEquationSeparate(cur_ts, modeRGB, modeAlpha);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3284,12 +3467,13 @@ static void yagl_func_glBlendEquationSeparate(struct yagl_transport *t)
  */
 static void yagl_func_glBlendFunc(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum sfactor;
     GLenum dfactor;
     sfactor = yagl_transport_get_out_GLenum(t);
     dfactor = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glBlendFunc, GLenum, GLenum, sfactor, dfactor);
-    (void)yagl_host_glBlendFunc(sfactor, dfactor);
+    (void)yagl_host_glBlendFunc(cur_ts, sfactor, dfactor);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3298,6 +3482,7 @@ static void yagl_func_glBlendFunc(struct yagl_transport *t)
  */
 static void yagl_func_glBlendFuncSeparate(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum srcRGB;
     GLenum dstRGB;
     GLenum srcAlpha;
@@ -3307,7 +3492,7 @@ static void yagl_func_glBlendFuncSeparate(struct yagl_transport *t)
     srcAlpha = yagl_transport_get_out_GLenum(t);
     dstAlpha = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glBlendFuncSeparate, GLenum, GLenum, GLenum, GLenum, srcRGB, dstRGB, srcAlpha, dstAlpha);
-    (void)yagl_host_glBlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
+    (void)yagl_host_glBlendFuncSeparate(cur_ts, srcRGB, dstRGB, srcAlpha, dstAlpha);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3316,6 +3501,7 @@ static void yagl_func_glBlendFuncSeparate(struct yagl_transport *t)
  */
 static void yagl_func_glBlendColor(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLclampf red;
     GLclampf green;
     GLclampf blue;
@@ -3325,7 +3511,7 @@ static void yagl_func_glBlendColor(struct yagl_transport *t)
     blue = yagl_transport_get_out_GLclampf(t);
     alpha = yagl_transport_get_out_GLclampf(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glBlendColor, GLclampf, GLclampf, GLclampf, GLclampf, red, green, blue, alpha);
-    (void)yagl_host_glBlendColor(red, green, blue, alpha);
+    (void)yagl_host_glBlendColor(cur_ts, red, green, blue, alpha);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3334,10 +3520,11 @@ static void yagl_func_glBlendColor(struct yagl_transport *t)
  */
 static void yagl_func_glClear(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLbitfield mask;
     mask = yagl_transport_get_out_GLbitfield(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glClear, GLbitfield, mask);
-    (void)yagl_host_glClear(mask);
+    (void)yagl_host_glClear(cur_ts, mask);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3346,6 +3533,7 @@ static void yagl_func_glClear(struct yagl_transport *t)
  */
 static void yagl_func_glClearColor(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLclampf red;
     GLclampf green;
     GLclampf blue;
@@ -3355,7 +3543,7 @@ static void yagl_func_glClearColor(struct yagl_transport *t)
     blue = yagl_transport_get_out_GLclampf(t);
     alpha = yagl_transport_get_out_GLclampf(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glClearColor, GLclampf, GLclampf, GLclampf, GLclampf, red, green, blue, alpha);
-    (void)yagl_host_glClearColor(red, green, blue, alpha);
+    (void)yagl_host_glClearColor(cur_ts, red, green, blue, alpha);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3364,10 +3552,11 @@ static void yagl_func_glClearColor(struct yagl_transport *t)
  */
 static void yagl_func_glClearDepthf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLclampf depth;
     depth = yagl_transport_get_out_GLclampf(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glClearDepthf, GLclampf, depth);
-    (void)yagl_host_glClearDepthf(depth);
+    (void)yagl_host_glClearDepthf(cur_ts, depth);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3376,10 +3565,11 @@ static void yagl_func_glClearDepthf(struct yagl_transport *t)
  */
 static void yagl_func_glClearStencil(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint s;
     s = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glClearStencil, GLint, s);
-    (void)yagl_host_glClearStencil(s);
+    (void)yagl_host_glClearStencil(cur_ts, s);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3388,6 +3578,7 @@ static void yagl_func_glClearStencil(struct yagl_transport *t)
  */
 static void yagl_func_glColorMask(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean red;
     GLboolean green;
     GLboolean blue;
@@ -3397,7 +3588,7 @@ static void yagl_func_glColorMask(struct yagl_transport *t)
     blue = yagl_transport_get_out_GLboolean(t);
     alpha = yagl_transport_get_out_GLboolean(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glColorMask, GLboolean, GLboolean, GLboolean, GLboolean, red, green, blue, alpha);
-    (void)yagl_host_glColorMask(red, green, blue, alpha);
+    (void)yagl_host_glColorMask(cur_ts, red, green, blue, alpha);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3406,10 +3597,11 @@ static void yagl_func_glColorMask(struct yagl_transport *t)
  */
 static void yagl_func_glCullFace(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     mode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glCullFace, GLenum, mode);
-    (void)yagl_host_glCullFace(mode);
+    (void)yagl_host_glCullFace(cur_ts, mode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3418,10 +3610,11 @@ static void yagl_func_glCullFace(struct yagl_transport *t)
  */
 static void yagl_func_glDepthFunc(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum func;
     func = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glDepthFunc, GLenum, func);
-    (void)yagl_host_glDepthFunc(func);
+    (void)yagl_host_glDepthFunc(cur_ts, func);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3430,10 +3623,11 @@ static void yagl_func_glDepthFunc(struct yagl_transport *t)
  */
 static void yagl_func_glDepthMask(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLboolean flag;
     flag = yagl_transport_get_out_GLboolean(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glDepthMask, GLboolean, flag);
-    (void)yagl_host_glDepthMask(flag);
+    (void)yagl_host_glDepthMask(cur_ts, flag);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3442,12 +3636,13 @@ static void yagl_func_glDepthMask(struct yagl_transport *t)
  */
 static void yagl_func_glDepthRangef(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLclampf zNear;
     GLclampf zFar;
     zNear = yagl_transport_get_out_GLclampf(t);
     zFar = yagl_transport_get_out_GLclampf(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glDepthRangef, GLclampf, GLclampf, zNear, zFar);
-    (void)yagl_host_glDepthRangef(zNear, zFar);
+    (void)yagl_host_glDepthRangef(cur_ts, zNear, zFar);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3456,10 +3651,11 @@ static void yagl_func_glDepthRangef(struct yagl_transport *t)
  */
 static void yagl_func_glEnable(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum cap;
     cap = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glEnable, GLenum, cap);
-    (void)yagl_host_glEnable(cap);
+    (void)yagl_host_glEnable(cur_ts, cap);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3468,10 +3664,11 @@ static void yagl_func_glEnable(struct yagl_transport *t)
  */
 static void yagl_func_glDisable(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum cap;
     cap = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glDisable, GLenum, cap);
-    (void)yagl_host_glDisable(cap);
+    (void)yagl_host_glDisable(cur_ts, cap);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3480,8 +3677,9 @@ static void yagl_func_glDisable(struct yagl_transport *t)
  */
 static void yagl_func_glFlush(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     YAGL_LOG_FUNC_ENTER_SPLIT0(glFlush);
-    (void)yagl_host_glFlush();
+    (void)yagl_host_glFlush(cur_ts);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3490,10 +3688,11 @@ static void yagl_func_glFlush(struct yagl_transport *t)
  */
 static void yagl_func_glFrontFace(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     mode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glFrontFace, GLenum, mode);
-    (void)yagl_host_glFrontFace(mode);
+    (void)yagl_host_glFrontFace(cur_ts, mode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3502,10 +3701,11 @@ static void yagl_func_glFrontFace(struct yagl_transport *t)
  */
 static void yagl_func_glGenerateMipmap(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     target = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glGenerateMipmap, GLenum, target);
-    (void)yagl_host_glGenerateMipmap(target);
+    (void)yagl_host_glGenerateMipmap(cur_ts, target);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3514,12 +3714,13 @@ static void yagl_func_glGenerateMipmap(struct yagl_transport *t)
  */
 static void yagl_func_glHint(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum target;
     GLenum mode;
     target = yagl_transport_get_out_GLenum(t);
     mode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glHint, GLenum, GLenum, target, mode);
-    (void)yagl_host_glHint(target, mode);
+    (void)yagl_host_glHint(cur_ts, target, mode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3528,10 +3729,11 @@ static void yagl_func_glHint(struct yagl_transport *t)
  */
 static void yagl_func_glLineWidth(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat width;
     width = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glLineWidth, GLfloat, width);
-    (void)yagl_host_glLineWidth(width);
+    (void)yagl_host_glLineWidth(cur_ts, width);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3540,12 +3742,13 @@ static void yagl_func_glLineWidth(struct yagl_transport *t)
  */
 static void yagl_func_glPixelStorei(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     GLint param;
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glPixelStorei, GLenum, GLint, pname, param);
-    (void)yagl_host_glPixelStorei(pname, param);
+    (void)yagl_host_glPixelStorei(cur_ts, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3554,12 +3757,13 @@ static void yagl_func_glPixelStorei(struct yagl_transport *t)
  */
 static void yagl_func_glPolygonOffset(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat factor;
     GLfloat units;
     factor = yagl_transport_get_out_GLfloat(t);
     units = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glPolygonOffset, GLfloat, GLfloat, factor, units);
-    (void)yagl_host_glPolygonOffset(factor, units);
+    (void)yagl_host_glPolygonOffset(cur_ts, factor, units);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3568,6 +3772,7 @@ static void yagl_func_glPolygonOffset(struct yagl_transport *t)
  */
 static void yagl_func_glScissor(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint x;
     GLint y;
     GLsizei width;
@@ -3577,7 +3782,7 @@ static void yagl_func_glScissor(struct yagl_transport *t)
     width = yagl_transport_get_out_GLsizei(t);
     height = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glScissor, GLint, GLint, GLsizei, GLsizei, x, y, width, height);
-    (void)yagl_host_glScissor(x, y, width, height);
+    (void)yagl_host_glScissor(cur_ts, x, y, width, height);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3586,6 +3791,7 @@ static void yagl_func_glScissor(struct yagl_transport *t)
  */
 static void yagl_func_glStencilFunc(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum func;
     GLint ref;
     GLuint mask;
@@ -3593,7 +3799,7 @@ static void yagl_func_glStencilFunc(struct yagl_transport *t)
     ref = yagl_transport_get_out_GLint(t);
     mask = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glStencilFunc, GLenum, GLint, GLuint, func, ref, mask);
-    (void)yagl_host_glStencilFunc(func, ref, mask);
+    (void)yagl_host_glStencilFunc(cur_ts, func, ref, mask);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3602,10 +3808,11 @@ static void yagl_func_glStencilFunc(struct yagl_transport *t)
  */
 static void yagl_func_glStencilMask(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint mask;
     mask = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glStencilMask, GLuint, mask);
-    (void)yagl_host_glStencilMask(mask);
+    (void)yagl_host_glStencilMask(cur_ts, mask);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3614,6 +3821,7 @@ static void yagl_func_glStencilMask(struct yagl_transport *t)
  */
 static void yagl_func_glStencilOp(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum fail;
     GLenum zfail;
     GLenum zpass;
@@ -3621,7 +3829,7 @@ static void yagl_func_glStencilOp(struct yagl_transport *t)
     zfail = yagl_transport_get_out_GLenum(t);
     zpass = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glStencilOp, GLenum, GLenum, GLenum, fail, zfail, zpass);
-    (void)yagl_host_glStencilOp(fail, zfail, zpass);
+    (void)yagl_host_glStencilOp(cur_ts, fail, zfail, zpass);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3630,12 +3838,13 @@ static void yagl_func_glStencilOp(struct yagl_transport *t)
  */
 static void yagl_func_glSampleCoverage(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLclampf value;
     GLboolean invert;
     value = yagl_transport_get_out_GLclampf(t);
     invert = yagl_transport_get_out_GLboolean(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glSampleCoverage, GLclampf, GLboolean, value, invert);
-    (void)yagl_host_glSampleCoverage(value, invert);
+    (void)yagl_host_glSampleCoverage(cur_ts, value, invert);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3644,6 +3853,7 @@ static void yagl_func_glSampleCoverage(struct yagl_transport *t)
  */
 static void yagl_func_glViewport(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLint x;
     GLint y;
     GLsizei width;
@@ -3653,7 +3863,7 @@ static void yagl_func_glViewport(struct yagl_transport *t)
     width = yagl_transport_get_out_GLsizei(t);
     height = yagl_transport_get_out_GLsizei(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glViewport, GLint, GLint, GLsizei, GLsizei, x, y, width, height);
-    (void)yagl_host_glViewport(x, y, width, height);
+    (void)yagl_host_glViewport(cur_ts, x, y, width, height);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3662,6 +3872,7 @@ static void yagl_func_glViewport(struct yagl_transport *t)
  */
 static void yagl_func_glStencilFuncSeparate(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum face;
     GLenum func;
     GLint ref;
@@ -3671,7 +3882,7 @@ static void yagl_func_glStencilFuncSeparate(struct yagl_transport *t)
     ref = yagl_transport_get_out_GLint(t);
     mask = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glStencilFuncSeparate, GLenum, GLenum, GLint, GLuint, face, func, ref, mask);
-    (void)yagl_host_glStencilFuncSeparate(face, func, ref, mask);
+    (void)yagl_host_glStencilFuncSeparate(cur_ts, face, func, ref, mask);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3680,12 +3891,13 @@ static void yagl_func_glStencilFuncSeparate(struct yagl_transport *t)
  */
 static void yagl_func_glStencilMaskSeparate(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum face;
     GLuint mask;
     face = yagl_transport_get_out_GLenum(t);
     mask = yagl_transport_get_out_GLuint(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glStencilMaskSeparate, GLenum, GLuint, face, mask);
-    (void)yagl_host_glStencilMaskSeparate(face, mask);
+    (void)yagl_host_glStencilMaskSeparate(cur_ts, face, mask);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3694,6 +3906,7 @@ static void yagl_func_glStencilMaskSeparate(struct yagl_transport *t)
  */
 static void yagl_func_glStencilOpSeparate(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum face;
     GLenum fail;
     GLenum zfail;
@@ -3703,7 +3916,7 @@ static void yagl_func_glStencilOpSeparate(struct yagl_transport *t)
     zfail = yagl_transport_get_out_GLenum(t);
     zpass = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glStencilOpSeparate, GLenum, GLenum, GLenum, GLenum, face, fail, zfail, zpass);
-    (void)yagl_host_glStencilOpSeparate(face, fail, zfail, zpass);
+    (void)yagl_host_glStencilOpSeparate(cur_ts, face, fail, zfail, zpass);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3712,10 +3925,11 @@ static void yagl_func_glStencilOpSeparate(struct yagl_transport *t)
  */
 static void yagl_func_glPointSize(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat size;
     size = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glPointSize, GLfloat, size);
-    (void)yagl_host_glPointSize(size);
+    (void)yagl_host_glPointSize(cur_ts, size);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3724,12 +3938,13 @@ static void yagl_func_glPointSize(struct yagl_transport *t)
  */
 static void yagl_func_glAlphaFunc(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum func;
     GLclampf ref;
     func = yagl_transport_get_out_GLenum(t);
     ref = yagl_transport_get_out_GLclampf(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glAlphaFunc, GLenum, GLclampf, func, ref);
-    (void)yagl_host_glAlphaFunc(func, ref);
+    (void)yagl_host_glAlphaFunc(cur_ts, func, ref);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3738,10 +3953,11 @@ static void yagl_func_glAlphaFunc(struct yagl_transport *t)
  */
 static void yagl_func_glMatrixMode(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     mode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glMatrixMode, GLenum, mode);
-    (void)yagl_host_glMatrixMode(mode);
+    (void)yagl_host_glMatrixMode(cur_ts, mode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3750,8 +3966,9 @@ static void yagl_func_glMatrixMode(struct yagl_transport *t)
  */
 static void yagl_func_glLoadIdentity(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     YAGL_LOG_FUNC_ENTER_SPLIT0(glLoadIdentity);
-    (void)yagl_host_glLoadIdentity();
+    (void)yagl_host_glLoadIdentity(cur_ts);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3760,8 +3977,9 @@ static void yagl_func_glLoadIdentity(struct yagl_transport *t)
  */
 static void yagl_func_glPopMatrix(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     YAGL_LOG_FUNC_ENTER_SPLIT0(glPopMatrix);
-    (void)yagl_host_glPopMatrix();
+    (void)yagl_host_glPopMatrix(cur_ts);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3770,8 +3988,9 @@ static void yagl_func_glPopMatrix(struct yagl_transport *t)
  */
 static void yagl_func_glPushMatrix(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     YAGL_LOG_FUNC_ENTER_SPLIT0(glPushMatrix);
-    (void)yagl_host_glPushMatrix();
+    (void)yagl_host_glPushMatrix(cur_ts);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3780,6 +3999,7 @@ static void yagl_func_glPushMatrix(struct yagl_transport *t)
  */
 static void yagl_func_glRotatef(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat angle;
     GLfloat x;
     GLfloat y;
@@ -3789,7 +4009,7 @@ static void yagl_func_glRotatef(struct yagl_transport *t)
     y = yagl_transport_get_out_GLfloat(t);
     z = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glRotatef, GLfloat, GLfloat, GLfloat, GLfloat, angle, x, y, z);
-    (void)yagl_host_glRotatef(angle, x, y, z);
+    (void)yagl_host_glRotatef(cur_ts, angle, x, y, z);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3798,6 +4018,7 @@ static void yagl_func_glRotatef(struct yagl_transport *t)
  */
 static void yagl_func_glTranslatef(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat x;
     GLfloat y;
     GLfloat z;
@@ -3805,7 +4026,7 @@ static void yagl_func_glTranslatef(struct yagl_transport *t)
     y = yagl_transport_get_out_GLfloat(t);
     z = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glTranslatef, GLfloat, GLfloat, GLfloat, x, y, z);
-    (void)yagl_host_glTranslatef(x, y, z);
+    (void)yagl_host_glTranslatef(cur_ts, x, y, z);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3814,6 +4035,7 @@ static void yagl_func_glTranslatef(struct yagl_transport *t)
  */
 static void yagl_func_glScalef(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat x;
     GLfloat y;
     GLfloat z;
@@ -3821,7 +4043,7 @@ static void yagl_func_glScalef(struct yagl_transport *t)
     y = yagl_transport_get_out_GLfloat(t);
     z = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glScalef, GLfloat, GLfloat, GLfloat, x, y, z);
-    (void)yagl_host_glScalef(x, y, z);
+    (void)yagl_host_glScalef(cur_ts, x, y, z);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3830,6 +4052,7 @@ static void yagl_func_glScalef(struct yagl_transport *t)
  */
 static void yagl_func_glOrthof(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat left;
     GLfloat right;
     GLfloat bottom;
@@ -3843,7 +4066,7 @@ static void yagl_func_glOrthof(struct yagl_transport *t)
     zNear = yagl_transport_get_out_GLfloat(t);
     zFar = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glOrthof, GLfloat, GLfloat, GLfloat, GLfloat, GLfloat, GLfloat, left, right, bottom, top, zNear, zFar);
-    (void)yagl_host_glOrthof(left, right, bottom, top, zNear, zFar);
+    (void)yagl_host_glOrthof(cur_ts, left, right, bottom, top, zNear, zFar);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3852,6 +4075,7 @@ static void yagl_func_glOrthof(struct yagl_transport *t)
  */
 static void yagl_func_glColor4f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat red;
     GLfloat green;
     GLfloat blue;
@@ -3861,7 +4085,7 @@ static void yagl_func_glColor4f(struct yagl_transport *t)
     blue = yagl_transport_get_out_GLfloat(t);
     alpha = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glColor4f, GLfloat, GLfloat, GLfloat, GLfloat, red, green, blue, alpha);
-    (void)yagl_host_glColor4f(red, green, blue, alpha);
+    (void)yagl_host_glColor4f(cur_ts, red, green, blue, alpha);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3870,6 +4094,7 @@ static void yagl_func_glColor4f(struct yagl_transport *t)
  */
 static void yagl_func_glColor4ub(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLubyte red;
     GLubyte green;
     GLubyte blue;
@@ -3879,7 +4104,7 @@ static void yagl_func_glColor4ub(struct yagl_transport *t)
     blue = yagl_transport_get_out_GLubyte(t);
     alpha = yagl_transport_get_out_GLubyte(t);
     YAGL_LOG_FUNC_ENTER_SPLIT4(glColor4ub, GLubyte, GLubyte, GLubyte, GLubyte, red, green, blue, alpha);
-    (void)yagl_host_glColor4ub(red, green, blue, alpha);
+    (void)yagl_host_glColor4ub(cur_ts, red, green, blue, alpha);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3888,6 +4113,7 @@ static void yagl_func_glColor4ub(struct yagl_transport *t)
  */
 static void yagl_func_glNormal3f(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat nx;
     GLfloat ny;
     GLfloat nz;
@@ -3895,7 +4121,7 @@ static void yagl_func_glNormal3f(struct yagl_transport *t)
     ny = yagl_transport_get_out_GLfloat(t);
     nz = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glNormal3f, GLfloat, GLfloat, GLfloat, nx, ny, nz);
-    (void)yagl_host_glNormal3f(nx, ny, nz);
+    (void)yagl_host_glNormal3f(cur_ts, nx, ny, nz);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3904,12 +4130,13 @@ static void yagl_func_glNormal3f(struct yagl_transport *t)
  */
 static void yagl_func_glPointParameterf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     GLfloat param;
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glPointParameterf, GLenum, GLfloat, pname, param);
-    (void)yagl_host_glPointParameterf(pname, param);
+    (void)yagl_host_glPointParameterf(cur_ts, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3918,13 +4145,14 @@ static void yagl_func_glPointParameterf(struct yagl_transport *t)
  */
 static void yagl_func_glPointParameterfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     const GLfloat *params;
     int32_t params_count;
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glPointParameterfv, GLenum, void*, pname, params);
-    (void)yagl_host_glPointParameterfv(pname, params, params_count);
+    (void)yagl_host_glPointParameterfv(cur_ts, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3933,12 +4161,13 @@ static void yagl_func_glPointParameterfv(struct yagl_transport *t)
  */
 static void yagl_func_glFogf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     GLfloat param;
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glFogf, GLenum, GLfloat, pname, param);
-    (void)yagl_host_glFogf(pname, param);
+    (void)yagl_host_glFogf(cur_ts, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3947,13 +4176,14 @@ static void yagl_func_glFogf(struct yagl_transport *t)
  */
 static void yagl_func_glFogfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     const GLfloat *params;
     int32_t params_count;
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glFogfv, GLenum, void*, pname, params);
-    (void)yagl_host_glFogfv(pname, params, params_count);
+    (void)yagl_host_glFogfv(cur_ts, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3962,6 +4192,7 @@ static void yagl_func_glFogfv(struct yagl_transport *t)
  */
 static void yagl_func_glFrustumf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLfloat left;
     GLfloat right;
     GLfloat bottom;
@@ -3975,7 +4206,7 @@ static void yagl_func_glFrustumf(struct yagl_transport *t)
     zNear = yagl_transport_get_out_GLfloat(t);
     zFar = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT6(glFrustumf, GLfloat, GLfloat, GLfloat, GLfloat, GLfloat, GLfloat, left, right, bottom, top, zNear, zFar);
-    (void)yagl_host_glFrustumf(left, right, bottom, top, zNear, zFar);
+    (void)yagl_host_glFrustumf(cur_ts, left, right, bottom, top, zNear, zFar);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -3984,6 +4215,7 @@ static void yagl_func_glFrustumf(struct yagl_transport *t)
  */
 static void yagl_func_glLightf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum light;
     GLenum pname;
     GLfloat param;
@@ -3991,7 +4223,7 @@ static void yagl_func_glLightf(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glLightf, GLenum, GLenum, GLfloat, light, pname, param);
-    (void)yagl_host_glLightf(light, pname, param);
+    (void)yagl_host_glLightf(cur_ts, light, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4000,6 +4232,7 @@ static void yagl_func_glLightf(struct yagl_transport *t)
  */
 static void yagl_func_glLightfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum light;
     GLenum pname;
     const GLfloat *params;
@@ -4008,7 +4241,7 @@ static void yagl_func_glLightfv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glLightfv, GLenum, GLenum, void*, light, pname, params);
-    (void)yagl_host_glLightfv(light, pname, params, params_count);
+    (void)yagl_host_glLightfv(cur_ts, light, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4017,6 +4250,7 @@ static void yagl_func_glLightfv(struct yagl_transport *t)
  */
 static void yagl_func_glGetLightfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum light;
     GLenum pname;
     GLfloat *params;
@@ -4027,7 +4261,7 @@ static void yagl_func_glGetLightfv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLfloat), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetLightfv, GLenum, GLenum, void*, light, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetLightfv(light, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetLightfv(cur_ts, light, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4036,12 +4270,13 @@ static void yagl_func_glGetLightfv(struct yagl_transport *t)
  */
 static void yagl_func_glLightModelf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     GLfloat param;
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glLightModelf, GLenum, GLfloat, pname, param);
-    (void)yagl_host_glLightModelf(pname, param);
+    (void)yagl_host_glLightModelf(cur_ts, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4050,13 +4285,14 @@ static void yagl_func_glLightModelf(struct yagl_transport *t)
  */
 static void yagl_func_glLightModelfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     const GLfloat *params;
     int32_t params_count;
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glLightModelfv, GLenum, void*, pname, params);
-    (void)yagl_host_glLightModelfv(pname, params, params_count);
+    (void)yagl_host_glLightModelfv(cur_ts, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4065,6 +4301,7 @@ static void yagl_func_glLightModelfv(struct yagl_transport *t)
  */
 static void yagl_func_glMaterialf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum face;
     GLenum pname;
     GLfloat param;
@@ -4072,7 +4309,7 @@ static void yagl_func_glMaterialf(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     param = yagl_transport_get_out_GLfloat(t);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glMaterialf, GLenum, GLenum, GLfloat, face, pname, param);
-    (void)yagl_host_glMaterialf(face, pname, param);
+    (void)yagl_host_glMaterialf(cur_ts, face, pname, param);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4081,6 +4318,7 @@ static void yagl_func_glMaterialf(struct yagl_transport *t)
  */
 static void yagl_func_glMaterialfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum face;
     GLenum pname;
     const GLfloat *params;
@@ -4089,7 +4327,7 @@ static void yagl_func_glMaterialfv(struct yagl_transport *t)
     pname = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&params, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glMaterialfv, GLenum, GLenum, void*, face, pname, params);
-    (void)yagl_host_glMaterialfv(face, pname, params, params_count);
+    (void)yagl_host_glMaterialfv(cur_ts, face, pname, params, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4098,6 +4336,7 @@ static void yagl_func_glMaterialfv(struct yagl_transport *t)
  */
 static void yagl_func_glGetMaterialfv(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum face;
     GLenum pname;
     GLfloat *params;
@@ -4108,7 +4347,7 @@ static void yagl_func_glGetMaterialfv(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLfloat), (void**)&params, &params_maxcount, &params_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGetMaterialfv, GLenum, GLenum, void*, face, pname, params);
     *params_count = 0;
-    (void)yagl_host_glGetMaterialfv(face, pname, params, params_maxcount, params_count);
+    (void)yagl_host_glGetMaterialfv(cur_ts, face, pname, params, params_maxcount, params_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4117,10 +4356,11 @@ static void yagl_func_glGetMaterialfv(struct yagl_transport *t)
  */
 static void yagl_func_glShadeModel(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum mode;
     mode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glShadeModel, GLenum, mode);
-    (void)yagl_host_glShadeModel(mode);
+    (void)yagl_host_glShadeModel(cur_ts, mode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4129,10 +4369,11 @@ static void yagl_func_glShadeModel(struct yagl_transport *t)
  */
 static void yagl_func_glLogicOp(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum opcode;
     opcode = yagl_transport_get_out_GLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glLogicOp, GLenum, opcode);
-    (void)yagl_host_glLogicOp(opcode);
+    (void)yagl_host_glLogicOp(cur_ts, opcode);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4141,11 +4382,12 @@ static void yagl_func_glLogicOp(struct yagl_transport *t)
  */
 static void yagl_func_glMultMatrixf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLfloat *m;
     int32_t m_count;
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&m, &m_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glMultMatrixf, void*, m);
-    (void)yagl_host_glMultMatrixf(m, m_count);
+    (void)yagl_host_glMultMatrixf(cur_ts, m, m_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4154,11 +4396,12 @@ static void yagl_func_glMultMatrixf(struct yagl_transport *t)
  */
 static void yagl_func_glLoadMatrixf(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const GLfloat *m;
     int32_t m_count;
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&m, &m_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glLoadMatrixf, void*, m);
-    (void)yagl_host_glLoadMatrixf(m, m_count);
+    (void)yagl_host_glLoadMatrixf(cur_ts, m, m_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4167,13 +4410,14 @@ static void yagl_func_glLoadMatrixf(struct yagl_transport *t)
  */
 static void yagl_func_glClipPlanef(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum plane;
     const GLfloat *equation;
     int32_t equation_count;
     plane = yagl_transport_get_out_GLenum(t);
     yagl_transport_get_out_array(t, sizeof(GLfloat), (const void**)&equation, &equation_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glClipPlanef, GLenum, void*, plane, equation);
-    (void)yagl_host_glClipPlanef(plane, equation, equation_count);
+    (void)yagl_host_glClipPlanef(cur_ts, plane, equation, equation_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4182,6 +4426,7 @@ static void yagl_func_glClipPlanef(struct yagl_transport *t)
  */
 static void yagl_func_glGetClipPlanef(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLenum pname;
     GLfloat *eqn;
     int32_t eqn_maxcount;
@@ -4190,7 +4435,7 @@ static void yagl_func_glGetClipPlanef(struct yagl_transport *t)
     yagl_transport_get_in_array(t, sizeof(GLfloat), (void**)&eqn, &eqn_maxcount, &eqn_count);
     YAGL_LOG_FUNC_ENTER_SPLIT2(glGetClipPlanef, GLenum, void*, pname, eqn);
     *eqn_count = 0;
-    (void)yagl_host_glGetClipPlanef(pname, eqn, eqn_maxcount, eqn_count);
+    (void)yagl_host_glGetClipPlanef(cur_ts, pname, eqn, eqn_maxcount, eqn_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4199,6 +4444,7 @@ static void yagl_func_glGetClipPlanef(struct yagl_transport *t)
  */
 static void yagl_func_glUpdateOffscreenImageYAGL(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     GLuint texture;
     uint32_t width;
     uint32_t height;
@@ -4211,7 +4457,7 @@ static void yagl_func_glUpdateOffscreenImageYAGL(struct yagl_transport *t)
     bpp = yagl_transport_get_out_uint32_t(t);
     yagl_transport_get_out_array(t, 1, (const void**)&pixels, &pixels_count);
     YAGL_LOG_FUNC_ENTER_SPLIT5(glUpdateOffscreenImageYAGL, GLuint, uint32_t, uint32_t, uint32_t, void*, texture, width, height, bpp, pixels);
-    (void)yagl_host_glUpdateOffscreenImageYAGL(texture, width, height, bpp, pixels, pixels_count);
+    (void)yagl_host_glUpdateOffscreenImageYAGL(cur_ts, texture, width, height, bpp, pixels, pixels_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4220,6 +4466,7 @@ static void yagl_func_glUpdateOffscreenImageYAGL(struct yagl_transport *t)
  */
 static void yagl_func_glGenUniformLocationYAGL(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     uint32_t location;
     GLuint program;
     const GLchar *name;
@@ -4228,7 +4475,7 @@ static void yagl_func_glGenUniformLocationYAGL(struct yagl_transport *t)
     program = yagl_transport_get_out_GLuint(t);
     yagl_transport_get_out_array(t, sizeof(GLchar), (const void**)&name, &name_count);
     YAGL_LOG_FUNC_ENTER_SPLIT3(glGenUniformLocationYAGL, uint32_t, GLuint, void*, location, program, name);
-    (void)yagl_host_glGenUniformLocationYAGL(location, program, name, name_count);
+    (void)yagl_host_glGenUniformLocationYAGL(cur_ts, location, program, name, name_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
@@ -4237,11 +4484,12 @@ static void yagl_func_glGenUniformLocationYAGL(struct yagl_transport *t)
  */
 static void yagl_func_glDeleteUniformLocationsYAGL(struct yagl_transport *t)
 {
+    struct yagl_thread_state *cur_ts = t->ts;
     const uint32_t *locations;
     int32_t locations_count;
     yagl_transport_get_out_array(t, sizeof(uint32_t), (const void**)&locations, &locations_count);
     YAGL_LOG_FUNC_ENTER_SPLIT1(glDeleteUniformLocationsYAGL, void*, locations);
-    (void)yagl_host_glDeleteUniformLocationsYAGL(locations, locations_count);
+    (void)yagl_host_glDeleteUniformLocationsYAGL(cur_ts, locations, locations_count);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 

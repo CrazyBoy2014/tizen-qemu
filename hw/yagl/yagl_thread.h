@@ -65,8 +65,6 @@ struct yagl_thread_state
      */
 };
 
-YAGL_DECLARE_TLS(struct yagl_thread_state*, cur_ts);
-
 struct yagl_thread_state
     *yagl_thread_state_create(struct yagl_process_state *ps,
                               yagl_tid id,

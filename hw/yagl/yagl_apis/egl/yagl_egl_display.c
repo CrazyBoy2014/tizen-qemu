@@ -39,7 +39,8 @@
 #include "yagl_handle_gen.h"
 
 struct yagl_egl_display
-    *yagl_egl_display_create(struct yagl_egl_backend *backend,
+    *yagl_egl_display_create(struct yagl_thread_state *cur_ts,
+                             struct yagl_egl_backend *backend,
                              uint32_t display_id)
 {
     struct yagl_eglb_display *backend_dpy;
@@ -80,7 +81,7 @@ void yagl_egl_display_destroy(struct yagl_egl_display *dpy)
     g_free(dpy);
 }
 
-void yagl_egl_display_initialize(struct yagl_egl_display *dpy)
+void yagl_egl_display_initialize(struct yagl_thread_state *cur_ts, struct yagl_egl_display *dpy)
 {
     struct yagl_egl_config **cfgs;
     int i, num_configs = 0;
