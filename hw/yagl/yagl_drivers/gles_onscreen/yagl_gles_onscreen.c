@@ -44,6 +44,7 @@ struct yagl_gles_onscreen
     struct yagl_gles_driver *orig_driver;
 };
 
+// TODO remove and pass via argument
 YAGL_DECLARE_TLS(struct yagl_egl_onscreen_ts*, egl_onscreen_ts);
 
 static void YAGL_GLES_APIENTRY yagl_gles_onscreen_BindFramebuffer(GLenum target,
@@ -65,6 +66,7 @@ static void YAGL_GLES_APIENTRY yagl_gles_onscreen_BindFramebuffer(GLenum target,
 static void yagl_gles_onscreen_destroy(struct yagl_gles_driver *driver)
 {
     struct yagl_gles_onscreen *gles_onscreen = (struct yagl_gles_onscreen*)driver;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_onscreen_destroy, NULL);
 
@@ -81,6 +83,7 @@ struct yagl_gles_driver
     *yagl_gles_onscreen_create(struct yagl_gles_driver *orig_driver)
 {
     struct yagl_gles_onscreen *driver = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_onscreen_create, NULL);
 

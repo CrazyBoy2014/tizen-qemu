@@ -42,6 +42,8 @@ typedef uint32_t yagl_object_name;
 typedef uint32_t yagl_winsys_id;
 
 struct yagl_transport;
+struct yagl_thread_state;
+struct yagl_process_state;
 
 /*
  * YaGL supported render types.

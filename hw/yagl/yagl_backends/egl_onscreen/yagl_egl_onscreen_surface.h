@@ -61,22 +61,25 @@ struct yagl_egl_onscreen_surface
 };
 
 struct yagl_egl_onscreen_surface
-    *yagl_egl_onscreen_surface_create_window(struct yagl_egl_onscreen_display *dpy,
+    *yagl_egl_onscreen_surface_create_window(struct yagl_thread_state *cur_ts,
+                                             struct yagl_egl_onscreen_display *dpy,
                                              const struct yagl_egl_native_config *cfg,
                                              const struct yagl_egl_window_attribs *attribs,
                                              yagl_winsys_id id);
 
 struct yagl_egl_onscreen_surface
-    *yagl_egl_onscreen_surface_create_pixmap(struct yagl_egl_onscreen_display *dpy,
+    *yagl_egl_onscreen_surface_create_pixmap(struct yagl_thread_state *cur_ts,
+                                             struct yagl_egl_onscreen_display *dpy,
                                              const struct yagl_egl_native_config *cfg,
                                              const struct yagl_egl_pixmap_attribs *attribs,
                                              yagl_winsys_id id);
 
 struct yagl_egl_onscreen_surface
-    *yagl_egl_onscreen_surface_create_pbuffer(struct yagl_egl_onscreen_display *dpy,
-                                             const struct yagl_egl_native_config *cfg,
-                                             const struct yagl_egl_pbuffer_attribs *attribs,
-                                             yagl_winsys_id id);
+    *yagl_egl_onscreen_surface_create_pbuffer(struct yagl_thread_state *cur_ts,
+                                              struct yagl_egl_onscreen_display *dpy,
+                                              const struct yagl_egl_native_config *cfg,
+                                              const struct yagl_egl_pbuffer_attribs *attribs,
+                                              yagl_winsys_id id);
 
 void yagl_egl_onscreen_surface_setup(struct yagl_egl_onscreen_surface *sfc);
 

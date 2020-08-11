@@ -47,24 +47,26 @@ struct yagl_egl_backend
 
     yagl_gl_version gl_version;
 
-    void (*thread_init)(struct yagl_egl_backend */*backend*/);
+    void (*thread_init)(struct yagl_thread_state */*cur_ts*/, struct yagl_egl_backend */*backend*/);
 
-    void (*batch_start)(struct yagl_egl_backend */*backend*/);
+    void (*batch_start)(struct yagl_thread_state */*cur_ts*/, struct yagl_egl_backend */*backend*/);
 
     struct yagl_eglb_display *(*create_display)(struct yagl_egl_backend */*backend*/);
 
-    bool (*make_current)(struct yagl_egl_backend */*backend*/,
+    bool (*make_current)(struct yagl_thread_state */*cur_ts*/,
+                         struct yagl_egl_backend */*backend*/,
                          struct yagl_eglb_display */*dpy*/,
                          struct yagl_eglb_context */*ctx*/,
                          struct yagl_eglb_surface */*draw*/,
                          struct yagl_eglb_surface */*read*/);
 
-    bool (*release_current)(struct yagl_egl_backend */*backend*/,
+    bool (*release_current)(struct yagl_thread_state */*cur_ts*/,
+                            struct yagl_egl_backend */*backend*/,
                             bool /*force*/);
 
-    void (*batch_end)(struct yagl_egl_backend */*backend*/);
+    void (*batch_end)(struct yagl_thread_state */*cur_ts*/, struct yagl_egl_backend */*backend*/);
 
-    void (*thread_fini)(struct yagl_egl_backend */*backend*/);
+    void (*thread_fini)(struct yagl_thread_state */*cur_ts*/, struct yagl_egl_backend */*backend*/);
 
     /*
      * Make sure that some GL context is currently active. Can

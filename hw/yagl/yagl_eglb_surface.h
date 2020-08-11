@@ -40,6 +40,8 @@ struct yagl_eglb_surface
 {
     struct yagl_eglb_display *dpy;
 
+    struct yagl_process_state *ps;
+
     EGLenum type;
 
     union
@@ -53,7 +55,8 @@ struct yagl_eglb_surface
      * Surface has been invalidated on target, update it
      * from 'id'.
      */
-    void (*invalidate)(struct yagl_eglb_surface */*sfc*/,
+    void (*invalidate)(struct yagl_thread_state */*cur_ts*/,
+                       struct yagl_eglb_surface */*sfc*/,
                        yagl_winsys_id /*id*/);
 
     /*
@@ -61,21 +64,26 @@ struct yagl_eglb_surface
      * 'sfc' and 'with' must be of same type, but can have
      * different formats.
      */
-    void (*replace)(struct yagl_eglb_surface */*sfc*/,
+    void (*replace)(struct yagl_thread_state */*cur_ts*/,
+                    struct yagl_eglb_surface */*sfc*/,
                     struct yagl_eglb_surface */*with*/);
 
     /*
      * Can be called for surfaces that were reset.
      */
-    bool (*query)(struct yagl_eglb_surface */*sfc*/,
+    bool (*query)(struct yagl_thread_state */*cur_ts*/,
+                  struct yagl_eglb_surface */*sfc*/,
                   EGLint /*attribute*/,
                   EGLint */*value*/);
 
-    void (*swap_buffers)(struct yagl_eglb_surface */*sfc*/);
+    void (*swap_buffers)(struct yagl_thread_state */*cur_ts*/,
+                         struct yagl_eglb_surface */*sfc*/);
 
-    void (*copy_buffers)(struct yagl_eglb_surface */*sfc*/);
+    void (*copy_buffers)(struct yagl_thread_state */*cur_ts*/,
+                         struct yagl_eglb_surface */*sfc*/);
 
-    void (*wait_gl)(struct yagl_eglb_surface */*sfc*/);
+    void (*wait_gl)(struct yagl_thread_state */*cur_ts*/,
+                    struct yagl_eglb_surface */*sfc*/);
 
     void (*destroy)(struct yagl_eglb_surface */*sfc*/);
 };

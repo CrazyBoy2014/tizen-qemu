@@ -57,7 +57,8 @@ void yagl_egl_api_ps_cleanup(struct yagl_egl_api_ps *egl_api_ps);
 struct yagl_egl_display *yagl_egl_api_ps_display_get(struct yagl_egl_api_ps *egl_api_ps,
                                                      yagl_host_handle handle);
 
-struct yagl_egl_display *yagl_egl_api_ps_display_add(struct yagl_egl_api_ps *egl_api_ps,
+struct yagl_egl_display *yagl_egl_api_ps_display_add(struct yagl_thread_state *cur_ts,
+                                                     struct yagl_egl_api_ps *egl_api_ps,
                                                      uint32_t display_id);
 
 #endif

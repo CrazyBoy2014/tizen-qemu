@@ -50,12 +50,13 @@ struct yagl_egl_offscreen_image
 static void yagl_egl_offscreen_image_destroy(struct yagl_object *obj)
 {
     struct yagl_egl_offscreen_image *image = (struct yagl_egl_offscreen_image*)obj;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_image_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(obj->ps, 0);
     image->driver->DeleteTextures(1, &obj->global_name);
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(obj->ps, 0);
 
     g_free(image);
 
@@ -71,6 +72,7 @@ static struct yagl_egl_native_config
     struct yagl_egl_offscreen *egl_offscreen =
         (struct yagl_egl_offscreen*)dpy->backend;
     struct yagl_egl_native_config *native_configs;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_display_config_enum,
                         "dpy = %p", dpy);
@@ -92,6 +94,7 @@ static void yagl_egl_offscreen_display_config_cleanup(struct yagl_eglb_display *
         (struct yagl_egl_offscreen_display*)dpy;
     struct yagl_egl_offscreen *egl_offscreen =
         (struct yagl_egl_offscreen*)dpy->backend;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_display_config_cleanup,
                         "dpy = %p, cfg = %d",
@@ -106,7 +109,8 @@ static void yagl_egl_offscreen_display_config_cleanup(struct yagl_eglb_display *
 }
 
 static struct yagl_eglb_context
-    *yagl_egl_offscreen_display_create_context(struct yagl_eglb_display *dpy,
+    *yagl_egl_offscreen_display_create_context(struct yagl_thread_state *cur_ts,
+                                               struct yagl_eglb_display *dpy,
                                                const struct yagl_egl_native_config *cfg,
                                                struct yagl_eglb_context *share_context,
                                                int version)
@@ -114,7 +118,8 @@ static struct yagl_eglb_context
     struct yagl_egl_offscreen_display *egl_offscreen_dpy =
         (struct yagl_egl_offscreen_display*)dpy;
     struct yagl_egl_offscreen_context *ctx =
-        yagl_egl_offscreen_context_create(egl_offscreen_dpy,
+        yagl_egl_offscreen_context_create(cur_ts,
+                                          egl_offscreen_dpy,
                                           cfg,
                                           (struct yagl_egl_offscreen_context*)share_context,
                                           version);
@@ -123,7 +128,8 @@ static struct yagl_eglb_context
 }
 
 static struct yagl_eglb_surface
-    *yagl_egl_offscreen_display_create_surface(struct yagl_eglb_display *dpy,
+    *yagl_egl_offscreen_display_create_surface(struct yagl_thread_state *cur_ts,
+                                               struct yagl_eglb_display *dpy,
                                                const struct yagl_egl_native_config *cfg,
                                                EGLenum type,
                                                const void *attribs,
@@ -135,7 +141,8 @@ static struct yagl_eglb_surface
     struct yagl_egl_offscreen_display *egl_offscreen_dpy =
         (struct yagl_egl_offscreen_display*)dpy;
     struct yagl_egl_offscreen_surface *sfc =
-        yagl_egl_offscreen_surface_create(egl_offscreen_dpy,
+        yagl_egl_offscreen_surface_create(cur_ts,
+                                          egl_offscreen_dpy,
                                           cfg,
                                           type,
                                           attribs,
@@ -147,7 +154,8 @@ static struct yagl_eglb_surface
     return sfc ? &sfc->base : NULL;
 }
 
-static struct yagl_object *yagl_egl_offscreen_display_create_image(struct yagl_eglb_display *dpy,
+static struct yagl_object *yagl_egl_offscreen_display_create_image(struct yagl_thread_state *cur_ts,
+                                                                   struct yagl_eglb_display *dpy,
                                                                    yagl_winsys_id buffer)
 {
     struct yagl_egl_offscreen *egl_offscreen =
@@ -156,10 +164,11 @@ static struct yagl_object *yagl_egl_offscreen_display_create_image(struct yagl_e
 
     image = g_malloc(sizeof(*image));
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(cur_ts->ps, 0);
     egl_offscreen->gles_driver->GenTextures(1, &image->base.global_name);
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(cur_ts->ps, 0);
     image->base.destroy = &yagl_egl_offscreen_image_destroy;
+    image->base.ps = cur_ts->ps;
     image->driver = egl_offscreen->gles_driver;
 
     return &image->base;
@@ -171,6 +180,7 @@ static void yagl_egl_offscreen_display_destroy(struct yagl_eglb_display *dpy)
         (struct yagl_egl_offscreen_display*)dpy;
     struct yagl_egl_offscreen *egl_offscreen =
         (struct yagl_egl_offscreen*)dpy->backend;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_display_destroy,
                         "dpy = %p", dpy);
@@ -190,6 +200,7 @@ struct yagl_egl_offscreen_display
 {
     struct yagl_egl_offscreen_display *dpy;
     EGLNativeDisplayType native_dpy;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_display_create, NULL);
 

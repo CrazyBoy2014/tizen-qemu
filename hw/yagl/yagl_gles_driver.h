@@ -409,9 +409,9 @@ void yagl_gles_driver_cleanup(struct yagl_gles_driver *driver);
  * @{
  */
 
-uint32_t yagl_get_ctx_id(void);
-void yagl_ensure_ctx(uint32_t ctx_id);
-void yagl_unensure_ctx(uint32_t ctx_id);
+uint32_t yagl_get_ctx_id(struct yagl_process_state *ps);
+void yagl_ensure_ctx(struct yagl_process_state *ps, uint32_t ctx_id);
+void yagl_unensure_ctx(struct yagl_process_state *ps, uint32_t ctx_id);
 
 /*
  * @}

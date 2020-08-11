@@ -70,7 +70,8 @@ struct yagl_process_state
 
 void yagl_process_state_destroy(struct yagl_process_state *ps)
 {
-    struct yagl_thread_state *ts, *next;
+    struct yagl_thread_state *ts = NULL, *next = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_process_state_destroy, NULL);
 
@@ -95,6 +96,8 @@ void yagl_process_state_destroy(struct yagl_process_state *ps)
 void yagl_process_register_egl_interface(struct yagl_process_state *ps,
                                          struct yagl_egl_interface *egl_iface)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_process_register_egl_interface, NULL);
 
     assert(egl_iface);
@@ -115,6 +118,8 @@ void yagl_process_register_egl_interface(struct yagl_process_state *ps,
 
 void yagl_process_unregister_egl_interface(struct yagl_process_state *ps)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_process_unregister_egl_interface, NULL);
 
     assert(ps->egl_iface);

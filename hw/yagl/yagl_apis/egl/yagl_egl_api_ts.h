@@ -54,10 +54,12 @@ struct yagl_egl_api_ts
     struct yagl_egl_context *context;
 };
 
-void yagl_egl_api_ts_init(struct yagl_egl_api_ts *egl_api_ts,
+void yagl_egl_api_ts_init(struct yagl_thread_state *cur_ts,
+                          struct yagl_egl_api_ts *egl_api_ts,
                           struct yagl_egl_api_ps *api_ps);
 
-void yagl_egl_api_ts_cleanup(struct yagl_egl_api_ts *egl_api_ts);
+void yagl_egl_api_ts_cleanup(struct yagl_thread_state *cur_ts,
+                             struct yagl_egl_api_ts *egl_api_ts);
 
 void yagl_egl_api_ts_update_context(struct yagl_egl_api_ts *egl_api_ts,
                                     struct yagl_egl_context *ctx);

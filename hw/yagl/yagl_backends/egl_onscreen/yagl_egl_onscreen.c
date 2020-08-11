@@ -40,6 +40,7 @@
 #include "yagl_gles_driver.h"
 #include "hw/vigs/winsys_gl.h"
 
+// TODO remove and pass via argument
 YAGL_DEFINE_TLS(struct yagl_egl_onscreen_ts*, egl_onscreen_ts);
 
 static void yagl_egl_onscreen_setup_framebuffer_zero(struct yagl_egl_onscreen *egl_onscreen)
@@ -69,7 +70,8 @@ static void yagl_egl_onscreen_setup_framebuffer_zero(struct yagl_egl_onscreen *e
                                                cur_fb);
 }
 
-static void yagl_egl_onscreen_thread_init(struct yagl_egl_backend *backend)
+static void yagl_egl_onscreen_thread_init(struct yagl_thread_state *cur_ts,
+                                          struct yagl_egl_backend *backend)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
 
@@ -82,7 +84,8 @@ static void yagl_egl_onscreen_thread_init(struct yagl_egl_backend *backend)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static void yagl_egl_onscreen_batch_start(struct yagl_egl_backend *backend)
+static void yagl_egl_onscreen_batch_start(struct yagl_thread_state *cur_ts,
+                                          struct yagl_egl_backend *backend)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
 
@@ -107,7 +110,8 @@ static void yagl_egl_onscreen_batch_start(struct yagl_egl_backend *backend)
     }
 }
 
-static void yagl_egl_onscreen_batch_end(struct yagl_egl_backend *backend)
+static void yagl_egl_onscreen_batch_end(struct yagl_thread_state *cur_ts,
+                                        struct yagl_egl_backend *backend)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
 
@@ -131,7 +135,8 @@ static struct yagl_eglb_display *yagl_egl_onscreen_create_display(struct yagl_eg
     return dpy ? &dpy->base : NULL;
 }
 
-static bool yagl_egl_onscreen_make_current(struct yagl_egl_backend *backend,
+static bool yagl_egl_onscreen_make_current(struct yagl_thread_state *cur_ts,
+                                           struct yagl_egl_backend *backend,
                                            struct yagl_eglb_display *dpy,
                                            struct yagl_eglb_context *ctx,
                                            struct yagl_eglb_surface *draw,
@@ -219,7 +224,9 @@ static bool yagl_egl_onscreen_make_current(struct yagl_egl_backend *backend,
     return res;
 }
 
-static bool yagl_egl_onscreen_release_current(struct yagl_egl_backend *backend, bool force)
+static bool yagl_egl_onscreen_release_current(struct yagl_thread_state *cur_ts,
+                                              struct yagl_egl_backend *backend,
+                                              bool force)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
     bool res;
@@ -252,7 +259,8 @@ static bool yagl_egl_onscreen_release_current(struct yagl_egl_backend *backend, 
     return res || force;
 }
 
-static void yagl_egl_onscreen_thread_fini(struct yagl_egl_backend *backend)
+static void yagl_egl_onscreen_thread_fini(struct yagl_thread_state *cur_ts,
+                                          struct yagl_egl_backend *backend)
 {
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_thread_fini, NULL);
 
@@ -303,6 +311,7 @@ static void yagl_egl_onscreen_unensure_current(struct yagl_egl_backend *backend)
 static void yagl_egl_onscreen_destroy(struct yagl_egl_backend *backend)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_destroy, NULL);
 
@@ -345,6 +354,7 @@ struct yagl_egl_backend *yagl_egl_onscreen_create(struct winsys_interface *wsi,
     EGLContext ctx = EGL_NO_CONTEXT;
     EGLContext global_ctx = EGL_NO_CONTEXT;
     struct winsys_gl_info *ws_info = (struct winsys_gl_info*)wsi->ws_info;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_create, NULL);
 

@@ -36,7 +36,8 @@
 #include "yagl_thread.h"
 #include "yagl_log.h"
 
-static GLuint yagl_gles_api_ts_create_shader(struct yagl_gles_driver *driver,
+static GLuint yagl_gles_api_ts_create_shader(struct yagl_thread_state *cur_ts,
+                                             struct yagl_gles_driver *driver,
                                              const char *source,
                                              GLenum type)
 {
@@ -102,7 +103,8 @@ static GLuint yagl_gles_api_ts_create_shader(struct yagl_gles_driver *driver,
  * To (partially) work around the problem we must patch
  * index lookups by UB name.
  */
-static bool yagl_gles_api_ts_broken_ubo_test(struct yagl_gles_driver *driver)
+static bool yagl_gles_api_ts_broken_ubo_test(struct yagl_thread_state *cur_ts,
+                                             struct yagl_gles_driver *driver)
 {
     static const char *vs_source_es3 =
         "#version 300 es\n\n"
@@ -155,7 +157,7 @@ static bool yagl_gles_api_ts_broken_ubo_test(struct yagl_gles_driver *driver)
 
     YAGL_LOG_FUNC_SET(yagl_gles_api_ts_broken_ubo_test);
 
-    vs = yagl_gles_api_ts_create_shader(driver,
+    vs = yagl_gles_api_ts_create_shader(cur_ts, driver,
         ((driver->gl_version == yagl_gl_3_1_es3) ? vs_source_es3 : vs_source_3_2),
         GL_VERTEX_SHADER);
 
@@ -163,7 +165,7 @@ static bool yagl_gles_api_ts_broken_ubo_test(struct yagl_gles_driver *driver)
         goto out1;
     }
 
-    fs = yagl_gles_api_ts_create_shader(driver,
+    fs = yagl_gles_api_ts_create_shader(cur_ts, driver,
         ((driver->gl_version == yagl_gl_3_1_es3) ? fs_source_es3 : fs_source_3_2),
         GL_FRAGMENT_SHADER);
 
@@ -228,7 +230,8 @@ out1:
     return res;
 }
 
-void yagl_gles_api_ts_init(struct yagl_gles_api_ts *gles_api_ts,
+void yagl_gles_api_ts_init(struct yagl_thread_state *cur_ts,
+                           struct yagl_gles_api_ts *gles_api_ts,
                            struct yagl_gles_driver *driver,
                            struct yagl_gles_api_ps *ps)
 {
@@ -242,7 +245,7 @@ void yagl_gles_api_ts_init(struct yagl_gles_api_ts *gles_api_ts,
         return;
     }
 
-    yagl_ensure_ctx(0);
+    yagl_ensure_ctx(cur_ts->ps, 0);
 
     if (driver->gl_version > yagl_gl_2) {
         gles_api_ts->api->use_map_buffer_range = true;
@@ -258,22 +261,23 @@ void yagl_gles_api_ts_init(struct yagl_gles_api_ts *gles_api_ts,
     }
 
     if (driver->gl_version >= yagl_gl_3_1_es3) {
-        gles_api_ts->api->broken_ubo = yagl_gles_api_ts_broken_ubo_test(driver);
+        gles_api_ts->api->broken_ubo = yagl_gles_api_ts_broken_ubo_test(cur_ts, driver);
     } else {
         gles_api_ts->api->broken_ubo = false;
     }
 
-    yagl_unensure_ctx(0);
+    yagl_unensure_ctx(cur_ts->ps, 0);
 
     gles_api_ts->api->checked = true;
 }
 
-void yagl_gles_api_ts_cleanup(struct yagl_gles_api_ts *gles_api_ts)
+void yagl_gles_api_ts_cleanup(struct yagl_thread_state *cur_ts,
+                              struct yagl_gles_api_ts *gles_api_ts)
 {
     if (gles_api_ts->num_arrays > 0) {
         uint32_t i;
 
-        yagl_ensure_ctx(0);
+        yagl_ensure_ctx(cur_ts->ps, 0);
 
         if (gles_api_ts->ebo) {
             gles_api_ts->driver->DeleteBuffers(1, &gles_api_ts->ebo);
@@ -284,7 +288,7 @@ void yagl_gles_api_ts_cleanup(struct yagl_gles_api_ts *gles_api_ts)
                                                &gles_api_ts->arrays[i].vbo);
         }
 
-        yagl_unensure_ctx(0);
+        yagl_unensure_ctx(cur_ts->ps, 0);
     }
 
     g_free(gles_api_ts->arrays);

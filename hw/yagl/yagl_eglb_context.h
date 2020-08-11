@@ -37,6 +37,7 @@ struct yagl_eglb_display;
 struct yagl_eglb_context
 {
     struct yagl_eglb_display *dpy;
+    struct yagl_process_state *ps;
 
     void (*destroy)(struct yagl_eglb_context */*ctx*/);
 };
