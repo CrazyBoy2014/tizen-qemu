@@ -32,7 +32,6 @@
 
 #include "yagl_types.h"
 #include "yagl_event.h"
-#include "yagl_tls.h"
 #include "hw/vigs/work_queue.h"
 #include "qemu/queue.h"
 #include "qemu/thread.h"
@@ -56,16 +55,14 @@ struct yagl_thread_state
      * Fake TLS.
      * @{
      */
-    void *egl_api_ts;
-    void *gles_api_ts;
-    void *egl_offscreen_ts;
-    void *egl_onscreen_ts;
+    struct yagl_egl_api_ts *egl_api_ts;
+    struct yagl_gles_api_ts *gles_api_ts;
+    struct yagl_egl_offscreen_ts *egl_offscreen_ts;
+    struct yagl_egl_onscreen_ts *egl_onscreen_ts;
     /*
      * @}
      */
 };
-
-YAGL_DECLARE_TLS(struct yagl_thread_state*, cur_ts);
 
 struct yagl_thread_state
     *yagl_thread_state_create(struct yagl_process_state *ps,

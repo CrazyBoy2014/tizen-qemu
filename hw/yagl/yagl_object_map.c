@@ -29,29 +29,34 @@
 
 #include "yagl_object_map.h"
 
-static void yagl_object_map_entry_destroy_func(gpointer data)
+static gboolean yagl_object_map_entry_remove_all_func(gpointer key,
+                                                      gpointer value,
+                                                      gpointer user_data)
 {
-    struct yagl_object *item = data;
+    struct yagl_object *item = value;
+    struct yagl_thread_state *cur_ts = user_data;
 
-    item->destroy(item);
+    item->destroy(cur_ts, item);
+    return TRUE;
 }
 
 struct yagl_object_map *yagl_object_map_create(void)
 {
     struct yagl_object_map *object_map = g_malloc0(sizeof(struct yagl_object_map));
 
-    object_map->entries = g_hash_table_new_full(g_direct_hash,
-                                                g_direct_equal,
-                                                NULL,
-                                                &yagl_object_map_entry_destroy_func);
+    object_map->entries = g_hash_table_new(g_direct_hash,
+                                           g_direct_equal);
 
     assert(object_map->entries);
 
     return object_map;
 }
 
-void yagl_object_map_destroy(struct yagl_object_map *object_map)
+void yagl_object_map_destroy(struct yagl_thread_state *cur_ts,
+                             struct yagl_object_map *object_map)
 {
+    yagl_object_map_remove_all(cur_ts, object_map);
+
     g_hash_table_destroy(object_map->entries);
 
     object_map->entries = NULL;
@@ -72,19 +77,31 @@ void yagl_object_map_add(struct yagl_object_map *object_map,
     assert(g_hash_table_size(object_map->entries) > size);
 }
 
-void yagl_object_map_remove(struct yagl_object_map *object_map,
+void yagl_object_map_remove(struct yagl_thread_state *cur_ts,
+                            struct yagl_object_map *object_map,
                             yagl_object_name local_name)
 {
     guint size = g_hash_table_size(object_map->entries);
+
+    // TODO g_hash_table_steal_extended is introduced in fairly new glib 2.58
+    //      and would be better suitable here. For now - lookup the value,
+    //      call the destructor and remove it from the hash table.
+    struct yagl_object *item = g_hash_table_lookup(object_map->entries,
+                                                   GUINT_TO_POINTER(local_name));
+
+    item->destroy(cur_ts, item);
 
     g_hash_table_remove(object_map->entries, GUINT_TO_POINTER(local_name));
 
     assert(g_hash_table_size(object_map->entries) < size);
 }
 
-void yagl_object_map_remove_all(struct yagl_object_map *object_map)
+void yagl_object_map_remove_all(struct yagl_thread_state *cur_ts,
+                                struct yagl_object_map *object_map)
 {
-    g_hash_table_remove_all(object_map->entries);
+    g_hash_table_foreach_remove(object_map->entries,
+                                &yagl_object_map_entry_remove_all_func,
+                                (gpointer)cur_ts);
 }
 
 yagl_object_name yagl_object_map_get(struct yagl_object_map *object_map,

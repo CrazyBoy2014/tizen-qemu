@@ -61,6 +61,7 @@ struct yagl_transport
      */
 
     uint8_t **pages;
+    struct yagl_thread_state *ts;
 
     /*
      * @}
@@ -136,7 +137,8 @@ void yagl_transport_get_in_array(struct yagl_transport *t,
                                  int32_t *maxcount,
                                  int32_t **count);
 
-const char **yagl_transport_get_out_string_array(const char *data,
+const char **yagl_transport_get_out_string_array(struct yagl_transport *t,
+                                                 const char *data,
                                                  int32_t data_count,
                                                  int32_t *array_count);
 

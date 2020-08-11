@@ -33,7 +33,7 @@
 #include "yagl_log.h"
 #include "exec/cpu-all.h"
 
-bool yagl_mem_put(target_ulong va, const void* data, uint32_t len)
+bool yagl_mem_put(struct yagl_thread_state* cur_ts, target_ulong va, const void* data, uint32_t len)
 {
     int ret;
 
@@ -50,7 +50,7 @@ bool yagl_mem_put(target_ulong va, const void* data, uint32_t len)
     return ret != -1;
 }
 
-bool yagl_mem_get(target_ulong va, uint32_t len, void* data)
+bool yagl_mem_get(struct yagl_thread_state* cur_ts, target_ulong va, uint32_t len, void* data)
 {
     int ret;
 

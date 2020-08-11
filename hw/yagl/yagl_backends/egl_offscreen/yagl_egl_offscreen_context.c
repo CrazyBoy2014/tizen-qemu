@@ -34,11 +34,11 @@
 #include "yagl_egl_native_config.h"
 #include "yagl_gles_driver.h"
 #include "yagl_log.h"
-#include "yagl_tls.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 
-static void yagl_egl_offscreen_context_destroy(struct yagl_eglb_context *ctx)
+static void yagl_egl_offscreen_context_destroy(struct yagl_thread_state *cur_ts,
+                                               struct yagl_eglb_context *ctx)
 {
     struct yagl_egl_offscreen_context *egl_offscreen_ctx =
         (struct yagl_egl_offscreen_context*)ctx;
@@ -50,9 +50,9 @@ static void yagl_egl_offscreen_context_destroy(struct yagl_eglb_context *ctx)
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_context_destroy, NULL);
 
     if (egl_offscreen_ctx->rp_pbo) {
-        yagl_ensure_ctx(0);
+        yagl_ensure_ctx(cur_ts, 0);
         egl_offscreen->gles_driver->DeleteBuffers(1, &egl_offscreen_ctx->rp_pbo);
-        yagl_unensure_ctx(0);
+        yagl_unensure_ctx(cur_ts, 0);
     }
 
     egl_offscreen->egl_driver->context_destroy(egl_offscreen->egl_driver,
@@ -67,7 +67,8 @@ static void yagl_egl_offscreen_context_destroy(struct yagl_eglb_context *ctx)
 }
 
 struct yagl_egl_offscreen_context
-    *yagl_egl_offscreen_context_create(struct yagl_egl_offscreen_display *dpy,
+    *yagl_egl_offscreen_context_create(struct yagl_thread_state *cur_ts,
+                                       struct yagl_egl_offscreen_display *dpy,
                                        const struct yagl_egl_native_config *cfg,
                                        struct yagl_egl_offscreen_context *share_context,
                                        int version)
@@ -100,6 +101,7 @@ struct yagl_egl_offscreen_context
     yagl_eglb_context_init(&ctx->base, &dpy->base);
 
     ctx->base.destroy = &yagl_egl_offscreen_context_destroy;
+    ctx->base.ps = cur_ts->ps;
 
     ctx->native_ctx = native_ctx;
 
@@ -108,7 +110,8 @@ struct yagl_egl_offscreen_context
     return ctx;
 }
 
-bool yagl_egl_offscreen_context_read_pixels(struct yagl_egl_offscreen_context *ctx,
+bool yagl_egl_offscreen_context_read_pixels(struct yagl_thread_state *cur_ts,
+                                            struct yagl_egl_offscreen_context *ctx,
                                             uint32_t width,
                                             uint32_t height,
                                             uint32_t bpp,
@@ -132,7 +135,7 @@ bool yagl_egl_offscreen_context_read_pixels(struct yagl_egl_offscreen_context *c
     gles_driver->GetIntegerv(GL_READ_FRAMEBUFFER_BINDING,
                              (GLint*)&current_fb);
 
-    gles_driver->BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    gles_driver->BindFramebufferYAGL(cur_ts, GL_READ_FRAMEBUFFER, 0);
 
     gles_driver->GetIntegerv(GL_PACK_ALIGNMENT, &current_pack[0]);
     gles_driver->GetIntegerv(GL_PACK_ROW_LENGTH, &current_pack[1]);
@@ -226,7 +229,7 @@ out:
     gles_driver->PixelStorei(GL_PACK_IMAGE_HEIGHT, current_pack[2]);
     gles_driver->BindBuffer(GL_PIXEL_PACK_BUFFER_ARB,
                             current_pbo);
-    gles_driver->BindFramebuffer(GL_READ_FRAMEBUFFER, current_fb);
+    gles_driver->BindFramebufferYAGL(cur_ts, GL_READ_FRAMEBUFFER, current_fb);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 

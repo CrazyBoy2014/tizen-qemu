@@ -41,18 +41,18 @@ struct yagl_api_ps
 {
     struct yagl_api *api;
 
-    void (*thread_init)(struct yagl_api_ps */*api_ps*/);
+    void (*thread_init)(struct yagl_thread_state */*ts*/, struct yagl_api_ps */*api_ps*/);
 
-    void (*batch_start)(struct yagl_api_ps */*api_ps*/);
+    void (*batch_start)(struct yagl_thread_state */*ts*/, struct yagl_api_ps */*api_ps*/);
 
     yagl_api_func (*get_func)(struct yagl_api_ps */*api_ps*/,
                               uint32_t /*func_id*/);
 
-    void (*batch_end)(struct yagl_api_ps */*api_ps*/);
+    void (*batch_end)(struct yagl_thread_state */*ts*/, struct yagl_api_ps */*api_ps*/);
 
-    void (*thread_fini)(struct yagl_api_ps */*api_ps*/);
+    void (*thread_fini)(struct yagl_thread_state */*ts*/, struct yagl_api_ps */*api_ps*/);
 
-    void (*destroy)(struct yagl_api_ps */*api_ps*/);
+    void (*destroy)(struct yagl_thread_state */*ts*/, struct yagl_api_ps */*api_ps*/);
 };
 
 void yagl_api_ps_init(struct yagl_api_ps *api_ps,
@@ -70,7 +70,7 @@ void yagl_api_ps_cleanup(struct yagl_api_ps *api_ps);
 
 struct yagl_api
 {
-    struct yagl_api_ps *(*process_init)(struct yagl_api */*api*/);
+    struct yagl_api_ps *(*process_init)(struct yagl_process_state *ps, struct yagl_api */*api*/);
 
     void (*destroy)(struct yagl_api */*api*/);
 };
