@@ -69,7 +69,8 @@ struct yagl_egl_offscreen_surface
 };
 
 struct yagl_egl_offscreen_surface
-    *yagl_egl_offscreen_surface_create(struct yagl_egl_offscreen_display *dpy,
+    *yagl_egl_offscreen_surface_create(struct yagl_thread_state *cur_ts,
+                                       struct yagl_egl_offscreen_display *dpy,
                                        const struct yagl_egl_native_config *cfg,
                                        EGLenum type,
                                        const void *attribs,

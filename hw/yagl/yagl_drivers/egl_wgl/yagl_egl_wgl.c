@@ -38,7 +38,6 @@
 #include "yagl_egl_native_config.h"
 #include "yagl_egl_surface_attribs.h"
 #include "yagl_process.h"
-#include "yagl_tls.h"
 #include "yagl_thread.h"
 
 #define YAGL_EGL_WGL_WIN_CLASS                "YaGLwinClass"
@@ -190,6 +189,7 @@ static bool yagl_egl_wgl_get_gl_version(YaglEglWglDriver *egl_wgl,
     GLint i, num_extensions = 0;
     unsigned int j;
     bool skip_compatibility_check = 1;
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_get_gl_version, NULL);
 
@@ -419,6 +419,7 @@ static EGLNativeDisplayType
 yagl_egl_wgl_display_open(struct yagl_egl_driver *driver)
 {
     YaglEglWglDpy *dpy;
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_display_open, NULL);
 
@@ -446,6 +447,7 @@ static void yagl_egl_wgl_display_close(struct yagl_egl_driver *driver,
                                        EGLNativeDisplayType egl_dpy)
 {
     YaglEglWglDpy *dpy = (YaglEglWglDpy *)egl_dpy;
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_display_close, "%p", dpy);
 
@@ -608,6 +610,7 @@ static struct yagl_egl_native_config
         WGL_PIXEL_TYPE_ARB, WGL_TYPE_RGBA_ARB,
         0,
     };
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_config_enum, "display %p", dpy);
 
@@ -696,6 +699,8 @@ static void yagl_egl_wgl_config_cleanup(struct yagl_egl_driver *driver,
                                         EGLNativeDisplayType dpy,
                                         const struct yagl_egl_native_config *cfg)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_config_cleanup,
                        "dpy = %p, cfg = %d",
                        dpy, cfg->config_id);
@@ -778,6 +783,7 @@ static EGLContext yagl_egl_wgl_context_create(struct yagl_egl_driver *driver,
     };
     HGLRC egl_wgl_ctx;
     HDC dc;
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_context_create,
                        "dpy = %p, share_context = %p, cfgid=%d",
@@ -834,6 +840,7 @@ static bool yagl_egl_wgl_make_current(struct yagl_egl_driver *driver,
     YaglEglWglSurface *egl_read_sfc = egl_read_surf;
     HGLRC glc = NULL;
     BOOL res;
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_make_current,
                        "dpy = %p, draw = %p, read = %p, ctx = %p",
@@ -875,6 +882,7 @@ static void yagl_egl_wgl_context_destroy(struct yagl_egl_driver *driver,
                                          EGLContext egl_glc)
 {
     YaglEglWglDriver *egl_wgl = (YaglEglWglDriver *)(driver);
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_context_destroy,
                        "dpy = %p, ctx = %p",
@@ -904,6 +912,7 @@ static EGLSurface yagl_egl_wgl_pbuffer_surface_create(struct yagl_egl_driver *dr
         WGL_TEXTURE_FORMAT_ARB, WGL_NO_TEXTURE_ARB,
         0
     };
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_pbuffer_surface_create,
                        "dpy = %p, width = %d, height = %d, cfgid=%d",
@@ -973,6 +982,7 @@ static void yagl_egl_wgl_pbuffer_surface_destroy(struct yagl_egl_driver *driver,
 {
     YaglEglWglDriver *egl_wgl = (YaglEglWglDriver *)(driver);
     YaglEglWglSurface *egl_sfc = surf;
+    YAGL_LOG_NO_TS;
 
     YAGL_EGL_WGL_ENTER(yagl_egl_wgl_pbuffer_surface_destroy,
                        "dpy = %p, sfc = %p",
@@ -991,6 +1001,7 @@ static void yagl_egl_wgl_pbuffer_surface_destroy(struct yagl_egl_driver *driver,
 static void yagl_egl_wgl_destroy(struct yagl_egl_driver *driver)
 {
     YaglEglWglDriver *egl_wgl = (YaglEglWglDriver *)driver;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_wgl_destroy, NULL);
 
@@ -1054,6 +1065,7 @@ static bool yagl_egl_wgl_init_ext(YaglEglWglDriver *egl_wgl)
     HGLRC glc = NULL;
     const char *ext_str = NULL;
     bool ext_initialized = false;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_wgl_init_ext, NULL);
 
@@ -1141,6 +1153,7 @@ struct yagl_egl_driver *yagl_egl_driver_create(void *display,
     YaglEglWglDriver *egl_wgl;
     struct yagl_egl_driver *egl_driver;
     WNDCLASSEXA yagl_win_class;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_wgl_create, NULL);
 

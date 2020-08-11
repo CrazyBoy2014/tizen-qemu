@@ -34,7 +34,7 @@
 
 struct yagl_ref;
 
-typedef void (*yagl_ref_destroy_func)(struct yagl_ref */*ref*/);
+typedef void (*yagl_ref_destroy_func)(struct yagl_thread_state */*cur_ts*/, struct yagl_ref */*ref*/);
 
 struct yagl_ref
 {
@@ -58,6 +58,6 @@ void yagl_ref_acquire(struct yagl_ref *ref);
 /*
  * Decrements ref count and releases when 0.
  */
-void yagl_ref_release(struct yagl_ref *ref);
+void yagl_ref_release(struct yagl_thread_state *cur_ts, struct yagl_ref *ref);
 
 #endif

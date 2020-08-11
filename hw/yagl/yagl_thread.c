@@ -39,8 +39,6 @@
 #include "sysemu/kvm.h"
 #include "sysemu/hax.h"
 
-YAGL_DEFINE_TLS(struct yagl_thread_state*, cur_ts);
-
 struct yagl_thread_work_item
 {
     struct work_queue_item base;
@@ -73,20 +71,19 @@ static __inline void yagl_cpu_synchronize_state(struct yagl_process_state *ps)
 static void yagl_thread_work(struct work_queue_item *wq_item)
 {
     struct yagl_thread_work_item *item = (struct yagl_thread_work_item*)wq_item;
+    struct yagl_thread_state *ts = item->ts;
     int i;
     uint32_t num_calls = 0;
-    struct yagl_transport *t = item->ts->t;
-    struct winsys_interface *wsi = item->ts->ps->ss->wsi;
+    struct yagl_transport *t = ts->t;
+    struct winsys_interface *wsi = ts->ps->ss->wsi;
 
-    cur_ts = item->ts;
-
-    YAGL_LOG_FUNC_SET(yagl_thread_work);
+    YAGL_LOG_FUNC_SET_TS(yagl_thread_work, ts);
 
     YAGL_LOG_TRACE("batch started");
 
     for (i = 0; i < YAGL_NUM_APIS; ++i) {
-        if (cur_ts->ps->api_states[i]) {
-            cur_ts->ps->api_states[i]->batch_start(cur_ts->ps->api_states[i]);
+        if (ts->ps->api_states[i]) {
+            ts->ps->api_states[i]->batch_start(ts, ts->ps->api_states[i]);
         }
     }
 
@@ -111,7 +108,7 @@ static void yagl_thread_work(struct work_queue_item *wq_item)
             break;
         }
 
-        api_ps = cur_ts->ps->api_states[api_id - 1];
+        api_ps = ts->ps->api_states[api_id - 1];
 
         if (!api_ps) {
             YAGL_LOG_CRITICAL("uninitialized api - %u. host logic error", api_id);
@@ -136,14 +133,12 @@ static void yagl_thread_work(struct work_queue_item *wq_item)
     YAGL_LOG_TRACE("batch ended: %u calls", num_calls);
 
     for (i = 0; i < YAGL_NUM_APIS; ++i) {
-        if (cur_ts->ps->api_states[i]) {
-            cur_ts->ps->api_states[i]->batch_end(cur_ts->ps->api_states[i]);
+        if (ts->ps->api_states[i]) {
+            ts->ps->api_states[i]->batch_end(ts, ts->ps->api_states[i]);
         }
     }
 
-    cur_ts = NULL;
-
-    --item->ts->num_in_progress;
+    --ts->num_in_progress;
 
     if (wsi && item->fence_seq) {
         wsi->fence_ack(wsi, item->fence_seq);
@@ -165,8 +160,7 @@ struct yagl_thread_state
     ts->ps = ps;
     ts->id = id;
     ts->t = yagl_transport_create();
-
-    cur_ts = ts;
+    ts->t->ts = ts;
 
     if (is_first) {
         /*
@@ -174,9 +168,9 @@ struct yagl_thread_state
          */
 
         for (i = 0; i < YAGL_NUM_APIS; ++i) {
-            if (ts->ps->ss->apis[i]) {
-                ts->ps->api_states[i] = ts->ps->ss->apis[i]->process_init(ts->ps->ss->apis[i]);
-                assert(ts->ps->api_states[i]);
+            if (ps->ss->apis[i]) {
+                ps->api_states[i] = ps->ss->apis[i]->process_init(ps, ps->ss->apis[i]);
+                assert(ps->api_states[i]);
             }
         }
     }
@@ -186,8 +180,8 @@ struct yagl_thread_state
      */
 
     for (i = 0; i < YAGL_NUM_APIS; ++i) {
-        if (ts->ps->api_states[i]) {
-            ts->ps->api_states[i]->thread_init(ts->ps->api_states[i]);
+        if (ps->api_states[i]) {
+            ps->api_states[i]->thread_init(ts, ps->api_states[i]);
         }
     }
 
@@ -199,15 +193,13 @@ void yagl_thread_state_destroy(struct yagl_thread_state *ts,
 {
     int i;
 
-    cur_ts = ts;
-
     /*
      * Fini APIs (thread).
      */
 
     for (i = 0; i < YAGL_NUM_APIS; ++i) {
         if (ts->ps->api_states[i]) {
-            ts->ps->api_states[i]->thread_fini(ts->ps->api_states[i]);
+            ts->ps->api_states[i]->thread_fini(ts, ts->ps->api_states[i]);
         }
     }
 
@@ -216,7 +208,7 @@ void yagl_thread_state_destroy(struct yagl_thread_state *ts,
          * First, remove all objects.
          */
 
-        yagl_object_map_remove_all(ts->ps->object_map);
+        yagl_object_map_remove_all(ts, ts->ps->object_map);
 
         /*
          * Destroy APIs (process).
@@ -224,13 +216,11 @@ void yagl_thread_state_destroy(struct yagl_thread_state *ts,
 
         for (i = 0; i < YAGL_NUM_APIS; ++i) {
             if (ts->ps->api_states[i]) {
-                ts->ps->api_states[i]->destroy(ts->ps->api_states[i]);
+                ts->ps->api_states[i]->destroy(ts, ts->ps->api_states[i]);
                 ts->ps->api_states[i] = NULL;
             }
         }
     }
-
-    cur_ts = NULL;
 
     yagl_thread_set_buffer(ts, NULL);
 

@@ -39,9 +39,8 @@
 #include "yagl_gles_driver.h"
 #include "hw/vigs/winsys_gl.h"
 
-YAGL_DECLARE_TLS(struct yagl_egl_onscreen_ts*, egl_onscreen_ts);
-
-static void yagl_egl_onscreen_surface_invalidate(struct yagl_eglb_surface *sfc,
+static void yagl_egl_onscreen_surface_invalidate(struct yagl_thread_state *cur_ts,
+                                                 struct yagl_eglb_surface *sfc,
                                                  yagl_winsys_id id)
 {
     struct yagl_egl_onscreen_surface *osfc =
@@ -69,16 +68,16 @@ static void yagl_egl_onscreen_surface_invalidate(struct yagl_eglb_surface *sfc,
     if (((osfc->ws_sfc->base.width != ws_sfc->base.width) ||
          (osfc->ws_sfc->base.height != ws_sfc->base.height)) &&
          osfc->rb) {
-        yagl_ensure_ctx(0);
+        yagl_ensure_ctx(cur_ts, 0);
         egl_onscreen->gles_driver->DeleteRenderbuffers(1, &osfc->rb);
-        yagl_unensure_ctx(0);
+        yagl_unensure_ctx(cur_ts, 0);
         osfc->rb = 0;
     }
 
     osfc->ws_sfc->base.release(&osfc->ws_sfc->base);
     osfc->ws_sfc = ws_sfc;
 
-    if (egl_onscreen_ts->sfc_draw == osfc) {
+    if (cur_ts->egl_onscreen_ts->sfc_draw == osfc) {
         GLuint cur_fb = 0;
 
         yagl_egl_onscreen_surface_setup(osfc);
@@ -86,22 +85,36 @@ static void yagl_egl_onscreen_surface_invalidate(struct yagl_eglb_surface *sfc,
         egl_onscreen->gles_driver->GetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,
                                                (GLint*)&cur_fb);
 
-        egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
-                                                   egl_onscreen_ts->ctx->fb);
+        if (egl_onscreen->gles_driver->BindFramebufferYAGL) {
+            egl_onscreen->gles_driver->BindFramebufferYAGL(cur_ts,
+                                                           GL_DRAW_FRAMEBUFFER,
+                                                           cur_ts->egl_onscreen_ts->ctx->fb);
 
-        yagl_egl_onscreen_surface_attach_to_framebuffer(osfc,
-                                                        GL_DRAW_FRAMEBUFFER);
+            yagl_egl_onscreen_surface_attach_to_framebuffer(osfc,
+                                                            GL_DRAW_FRAMEBUFFER);
 
-        egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
-                                                   cur_fb);
+            egl_onscreen->gles_driver->BindFramebufferYAGL(cur_ts,
+                                                           GL_DRAW_FRAMEBUFFER,
+                                                           cur_fb);
+        } else {
+            egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
+                                                       cur_ts->egl_onscreen_ts->ctx->fb);
+
+            yagl_egl_onscreen_surface_attach_to_framebuffer(osfc,
+                                                            GL_DRAW_FRAMEBUFFER);
+
+            egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
+                                                       cur_fb);
+        }
     }
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static bool yagl_egl_onscreen_surface_query(struct yagl_eglb_surface *sfc,
-                                             EGLint attribute,
-                                             EGLint *value)
+static bool yagl_egl_onscreen_surface_query(struct yagl_thread_state *cur_ts,
+                                            struct yagl_eglb_surface *sfc,
+                                            EGLint attribute,
+                                            EGLint *value)
 {
     struct yagl_egl_onscreen_surface *osfc =
         (struct yagl_egl_onscreen_surface*)sfc;
@@ -120,7 +133,8 @@ static bool yagl_egl_onscreen_surface_query(struct yagl_eglb_surface *sfc,
     return true;
 }
 
-static void yagl_egl_onscreen_surface_swap_buffers(struct yagl_eglb_surface *sfc)
+static void yagl_egl_onscreen_surface_swap_buffers(struct yagl_thread_state *cur_ts,
+                                                   struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_onscreen_surface *osfc =
         (struct yagl_egl_onscreen_surface*)sfc;
@@ -132,7 +146,8 @@ static void yagl_egl_onscreen_surface_swap_buffers(struct yagl_eglb_surface *sfc
     osfc->ws_sfc->base.set_dirty(&osfc->ws_sfc->base);
 }
 
-static void yagl_egl_onscreen_surface_copy_buffers(struct yagl_eglb_surface *sfc)
+static void yagl_egl_onscreen_surface_copy_buffers(struct yagl_thread_state *cur_ts,
+                                                   struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_onscreen_surface *osfc =
         (struct yagl_egl_onscreen_surface*)sfc;
@@ -144,7 +159,8 @@ static void yagl_egl_onscreen_surface_copy_buffers(struct yagl_eglb_surface *sfc
     osfc->ws_sfc->base.set_dirty(&osfc->ws_sfc->base);
 }
 
-static void yagl_egl_onscreen_surface_wait_gl(struct yagl_eglb_surface *sfc)
+static void yagl_egl_onscreen_surface_wait_gl(struct yagl_thread_state *cur_ts,
+                                              struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_onscreen_surface *osfc =
         (struct yagl_egl_onscreen_surface*)sfc;
@@ -156,7 +172,8 @@ static void yagl_egl_onscreen_surface_wait_gl(struct yagl_eglb_surface *sfc)
     osfc->ws_sfc->base.set_dirty(&osfc->ws_sfc->base);
 }
 
-static void yagl_egl_onscreen_surface_destroy(struct yagl_eglb_surface *sfc)
+static void yagl_egl_onscreen_surface_destroy(struct yagl_thread_state *cur_ts,
+                                              struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_onscreen_surface *osfc =
         (struct yagl_egl_onscreen_surface*)sfc;
@@ -177,9 +194,9 @@ static void yagl_egl_onscreen_surface_destroy(struct yagl_eglb_surface *sfc)
     }
 
     if (osfc->rb) {
-        yagl_ensure_ctx(0);
+        yagl_ensure_ctx(cur_ts, 0);
         egl_onscreen->gles_driver->DeleteRenderbuffers(1, &osfc->rb);
-        yagl_unensure_ctx(0);
+        yagl_unensure_ctx(cur_ts, 0);
     }
 
     yagl_eglb_surface_cleanup(sfc);
@@ -190,7 +207,8 @@ static void yagl_egl_onscreen_surface_destroy(struct yagl_eglb_surface *sfc)
 }
 
 struct yagl_egl_onscreen_surface
-    *yagl_egl_onscreen_surface_create_window(struct yagl_egl_onscreen_display *dpy,
+    *yagl_egl_onscreen_surface_create_window(struct yagl_thread_state *cur_ts,
+                                             struct yagl_egl_onscreen_display *dpy,
                                              const struct yagl_egl_native_config *cfg,
                                              const struct yagl_egl_window_attribs *attribs,
                                              yagl_winsys_id id)
@@ -256,7 +274,8 @@ fail:
 }
 
 struct yagl_egl_onscreen_surface
-    *yagl_egl_onscreen_surface_create_pixmap(struct yagl_egl_onscreen_display *dpy,
+    *yagl_egl_onscreen_surface_create_pixmap(struct yagl_thread_state *cur_ts,
+                                             struct yagl_egl_onscreen_display *dpy,
                                              const struct yagl_egl_native_config *cfg,
                                              const struct yagl_egl_pixmap_attribs *attribs,
                                              yagl_winsys_id id)
@@ -322,10 +341,11 @@ fail:
 }
 
 struct yagl_egl_onscreen_surface
-    *yagl_egl_onscreen_surface_create_pbuffer(struct yagl_egl_onscreen_display *dpy,
-                                             const struct yagl_egl_native_config *cfg,
-                                             const struct yagl_egl_pbuffer_attribs *attribs,
-                                             yagl_winsys_id id)
+    *yagl_egl_onscreen_surface_create_pbuffer(struct yagl_thread_state *cur_ts,
+                                              struct yagl_egl_onscreen_display *dpy,
+                                              const struct yagl_egl_native_config *cfg,
+                                              const struct yagl_egl_pbuffer_attribs *attribs,
+                                              yagl_winsys_id id)
 {
     struct yagl_egl_onscreen *egl_onscreen =
         (struct yagl_egl_onscreen*)dpy->base.backend;

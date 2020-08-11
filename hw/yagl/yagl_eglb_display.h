@@ -52,7 +52,8 @@ struct yagl_eglb_display
     void (*config_cleanup)(struct yagl_eglb_display */*dpy*/,
                            const struct yagl_egl_native_config */*cfg*/);
 
-    struct yagl_eglb_context *(*create_context)(struct yagl_eglb_display */*dpy*/,
+    struct yagl_eglb_context *(*create_context)(struct yagl_thread_state */*cur_ts*/,
+                                                struct yagl_eglb_display */*dpy*/,
                                                 const struct yagl_egl_native_config */*cfg*/,
                                                 struct yagl_eglb_context */*share_context*/,
                                                 int /*version*/);
@@ -60,7 +61,8 @@ struct yagl_eglb_display
     /*
      * 'pixels' are locked in target's memory, no page fault possible.
      */
-    struct yagl_eglb_surface *(*create_offscreen_surface)(struct yagl_eglb_display */*dpy*/,
+    struct yagl_eglb_surface *(*create_offscreen_surface)(struct yagl_thread_state */*cur_ts*/,
+                                                          struct yagl_eglb_display */*dpy*/,
                                                           const struct yagl_egl_native_config */*cfg*/,
                                                           EGLenum /*type*/,
                                                           const void */*attribs*/,
@@ -69,22 +71,26 @@ struct yagl_eglb_display
                                                           uint32_t /*bpp*/,
                                                           target_ulong /*pixels*/);
 
-    struct yagl_eglb_surface *(*create_onscreen_window_surface)(struct yagl_eglb_display */*dpy*/,
+    struct yagl_eglb_surface *(*create_onscreen_window_surface)(struct yagl_thread_state */*cur_ts*/,
+                                                                struct yagl_eglb_display */*dpy*/,
                                                                 const struct yagl_egl_native_config */*cfg*/,
                                                                 const struct yagl_egl_window_attribs */*attribs*/,
                                                                 yagl_winsys_id /*id*/);
 
-    struct yagl_eglb_surface *(*create_onscreen_pixmap_surface)(struct yagl_eglb_display */*dpy*/,
+    struct yagl_eglb_surface *(*create_onscreen_pixmap_surface)(struct yagl_thread_state */*cur_ts*/,
+                                                                struct yagl_eglb_display */*dpy*/,
                                                                 const struct yagl_egl_native_config */*cfg*/,
                                                                 const struct yagl_egl_pixmap_attribs */*attribs*/,
                                                                 yagl_winsys_id /*id*/);
 
-    struct yagl_eglb_surface *(*create_onscreen_pbuffer_surface)(struct yagl_eglb_display */*dpy*/,
+    struct yagl_eglb_surface *(*create_onscreen_pbuffer_surface)(struct yagl_thread_state */*cur_ts*/,
+                                                                 struct yagl_eglb_display */*dpy*/,
                                                                  const struct yagl_egl_native_config */*cfg*/,
                                                                  const struct yagl_egl_pbuffer_attribs */*attribs*/,
                                                                  yagl_winsys_id /*id*/);
 
-    struct yagl_object *(*create_image)(struct yagl_eglb_display */*dpy*/,
+    struct yagl_object *(*create_image)(struct yagl_thread_state */*cur_ts*/,
+                                        struct yagl_eglb_display */*dpy*/,
                                         yagl_winsys_id /*buffer*/);
 
     void (*destroy)(struct yagl_eglb_display */*dpy*/);

@@ -34,7 +34,6 @@
 #include "yagl_egl_onscreen.h"
 #include "yagl_egl_native_config.h"
 #include "yagl_log.h"
-#include "yagl_tls.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 #include "yagl_object_map.h"
@@ -47,7 +46,8 @@ struct yagl_egl_onscreen_image
     struct winsys_gl_surface *ws_sfc;
 };
 
-static void yagl_egl_onscreen_image_destroy(struct yagl_object *obj)
+static void yagl_egl_onscreen_image_destroy(struct yagl_thread_state *cur_ts,
+                                            struct yagl_object *obj)
 {
     struct yagl_egl_onscreen_image *image = (struct yagl_egl_onscreen_image*)obj;
 
@@ -69,6 +69,7 @@ static struct yagl_egl_native_config
     struct yagl_egl_onscreen *egl_onscreen =
         (struct yagl_egl_onscreen*)dpy->backend;
     struct yagl_egl_native_config *native_configs;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_display_config_enum,
                         "dpy = %p", dpy);
@@ -90,6 +91,7 @@ static void yagl_egl_onscreen_display_config_cleanup(struct yagl_eglb_display *d
         (struct yagl_egl_onscreen_display*)dpy;
     struct yagl_egl_onscreen *egl_onscreen =
         (struct yagl_egl_onscreen*)dpy->backend;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_display_config_cleanup,
                         "dpy = %p, cfg = %d",
@@ -104,7 +106,8 @@ static void yagl_egl_onscreen_display_config_cleanup(struct yagl_eglb_display *d
 }
 
 static struct yagl_eglb_context
-    *yagl_egl_onscreen_display_create_context(struct yagl_eglb_display *dpy,
+    *yagl_egl_onscreen_display_create_context(struct yagl_thread_state *cur_ts,
+                                              struct yagl_eglb_display *dpy,
                                               const struct yagl_egl_native_config *cfg,
                                               struct yagl_eglb_context *share_context,
                                               int version)
@@ -112,7 +115,8 @@ static struct yagl_eglb_context
     struct yagl_egl_onscreen_display *egl_onscreen_dpy =
         (struct yagl_egl_onscreen_display*)dpy;
     struct yagl_egl_onscreen_context *ctx =
-        yagl_egl_onscreen_context_create(egl_onscreen_dpy,
+        yagl_egl_onscreen_context_create(cur_ts,
+                                         egl_onscreen_dpy,
                                          cfg,
                                          (struct yagl_egl_onscreen_context*)share_context,
                                          version);
@@ -121,7 +125,8 @@ static struct yagl_eglb_context
 }
 
 static struct yagl_eglb_surface
-    *yagl_egl_onscreen_display_create_window_surface(struct yagl_eglb_display *dpy,
+    *yagl_egl_onscreen_display_create_window_surface(struct yagl_thread_state *cur_ts,
+                                                     struct yagl_eglb_display *dpy,
                                                      const struct yagl_egl_native_config *cfg,
                                                      const struct yagl_egl_window_attribs *attribs,
                                                      yagl_winsys_id id)
@@ -129,7 +134,8 @@ static struct yagl_eglb_surface
     struct yagl_egl_onscreen_display *egl_onscreen_dpy =
         (struct yagl_egl_onscreen_display*)dpy;
     struct yagl_egl_onscreen_surface *sfc =
-        yagl_egl_onscreen_surface_create_window(egl_onscreen_dpy,
+        yagl_egl_onscreen_surface_create_window(cur_ts,
+                                                egl_onscreen_dpy,
                                                 cfg,
                                                 attribs,
                                                 id);
@@ -138,7 +144,8 @@ static struct yagl_eglb_surface
 }
 
 static struct yagl_eglb_surface
-    *yagl_egl_onscreen_display_create_pixmap_surface(struct yagl_eglb_display *dpy,
+    *yagl_egl_onscreen_display_create_pixmap_surface(struct yagl_thread_state *cur_ts,
+                                                     struct yagl_eglb_display *dpy,
                                                      const struct yagl_egl_native_config *cfg,
                                                      const struct yagl_egl_pixmap_attribs *attribs,
                                                      yagl_winsys_id id)
@@ -146,7 +153,8 @@ static struct yagl_eglb_surface
     struct yagl_egl_onscreen_display *egl_onscreen_dpy =
         (struct yagl_egl_onscreen_display*)dpy;
     struct yagl_egl_onscreen_surface *sfc =
-        yagl_egl_onscreen_surface_create_pixmap(egl_onscreen_dpy,
+        yagl_egl_onscreen_surface_create_pixmap(cur_ts,
+                                                egl_onscreen_dpy,
                                                 cfg,
                                                 attribs,
                                                 id);
@@ -155,7 +163,8 @@ static struct yagl_eglb_surface
 }
 
 static struct yagl_eglb_surface
-    *yagl_egl_onscreen_display_create_pbuffer_surface(struct yagl_eglb_display *dpy,
+    *yagl_egl_onscreen_display_create_pbuffer_surface(struct yagl_thread_state *cur_ts,
+                                                     struct yagl_eglb_display *dpy,
                                                       const struct yagl_egl_native_config *cfg,
                                                       const struct yagl_egl_pbuffer_attribs *attribs,
                                                       yagl_winsys_id id)
@@ -163,7 +172,8 @@ static struct yagl_eglb_surface
     struct yagl_egl_onscreen_display *egl_onscreen_dpy =
         (struct yagl_egl_onscreen_display*)dpy;
     struct yagl_egl_onscreen_surface *sfc =
-        yagl_egl_onscreen_surface_create_pbuffer(egl_onscreen_dpy,
+        yagl_egl_onscreen_surface_create_pbuffer(cur_ts,
+                                                 egl_onscreen_dpy,
                                                  cfg,
                                                  attribs,
                                                  id);
@@ -171,7 +181,8 @@ static struct yagl_eglb_surface
     return sfc ? &sfc->base : NULL;
 }
 
-static struct yagl_object *yagl_egl_onscreen_display_create_image(struct yagl_eglb_display *dpy,
+static struct yagl_object *yagl_egl_onscreen_display_create_image(struct yagl_thread_state *cur_ts,
+                                                                  struct yagl_eglb_display *dpy,
                                                                   yagl_winsys_id buffer)
 {
     struct yagl_egl_onscreen *egl_onscreen =
@@ -200,6 +211,7 @@ static void yagl_egl_onscreen_display_destroy(struct yagl_eglb_display *dpy)
         (struct yagl_egl_onscreen_display*)dpy;
     struct yagl_egl_onscreen *egl_onscreen =
         (struct yagl_egl_onscreen*)dpy->backend;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_display_destroy,
                         "dpy = %p", dpy);
@@ -219,6 +231,7 @@ struct yagl_egl_onscreen_display
 {
     struct yagl_egl_onscreen_display *dpy;
     EGLNativeDisplayType native_dpy;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_display_create, NULL);
 

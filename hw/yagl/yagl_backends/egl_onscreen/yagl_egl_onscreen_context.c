@@ -34,11 +34,10 @@
 #include "yagl_egl_surface_attribs.h"
 #include "yagl_gles_driver.h"
 #include "yagl_log.h"
-#include "yagl_tls.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 
-static void yagl_egl_onscreen_context_destroy(struct yagl_eglb_context *ctx)
+static void yagl_egl_onscreen_context_destroy(struct yagl_thread_state *cur_ts, struct yagl_eglb_context *ctx)
 {
     struct yagl_egl_onscreen_context *egl_onscreen_ctx =
         (struct yagl_egl_onscreen_context*)ctx;
@@ -50,9 +49,9 @@ static void yagl_egl_onscreen_context_destroy(struct yagl_eglb_context *ctx)
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_context_destroy, NULL);
 
     if (egl_onscreen_ctx->fb) {
-        yagl_ensure_ctx(egl_onscreen_ctx->fb_ctx_id);
+        yagl_ensure_ctx(cur_ts, egl_onscreen_ctx->fb_ctx_id);
         egl_onscreen->gles_driver->DeleteFramebuffers(1, &egl_onscreen_ctx->fb);
-        yagl_unensure_ctx(egl_onscreen_ctx->fb_ctx_id);
+        yagl_unensure_ctx(cur_ts, egl_onscreen_ctx->fb_ctx_id);
     }
 
     if (egl_onscreen_ctx->null_sfc != EGL_NO_SURFACE) {
@@ -75,7 +74,8 @@ static void yagl_egl_onscreen_context_destroy(struct yagl_eglb_context *ctx)
 }
 
 struct yagl_egl_onscreen_context
-    *yagl_egl_onscreen_context_create(struct yagl_egl_onscreen_display *dpy,
+    *yagl_egl_onscreen_context_create(struct yagl_thread_state *cur_ts,
+                                      struct yagl_egl_onscreen_display *dpy,
                                       const struct yagl_egl_native_config *cfg,
                                       struct yagl_egl_onscreen_context *share_context,
                                       int version)
@@ -108,6 +108,7 @@ struct yagl_egl_onscreen_context
     yagl_eglb_context_init(&ctx->base, &dpy->base);
 
     ctx->base.destroy = &yagl_egl_onscreen_context_destroy;
+    ctx->base.ps = cur_ts->ps;
 
     ctx->native_ctx = native_ctx;
 
@@ -120,7 +121,8 @@ struct yagl_egl_onscreen_context
     return ctx;
 }
 
-void yagl_egl_onscreen_context_setup(struct yagl_egl_onscreen_context *ctx)
+void yagl_egl_onscreen_context_setup(struct yagl_thread_state *cur_ts,
+                                     struct yagl_egl_onscreen_context *ctx)
 {
     struct yagl_egl_onscreen *egl_onscreen =
         (struct yagl_egl_onscreen*)ctx->base.dpy->backend;
@@ -130,7 +132,7 @@ void yagl_egl_onscreen_context_setup(struct yagl_egl_onscreen_context *ctx)
     }
 
     egl_onscreen->gles_driver->GenFramebuffers(1, &ctx->fb);
-    ctx->fb_ctx_id = yagl_get_ctx_id();
+    ctx->fb_ctx_id = yagl_get_ctx_id(cur_ts);
 }
 
 bool yagl_egl_onscreen_context_setup_surfaceless(struct yagl_egl_onscreen_context *ctx)

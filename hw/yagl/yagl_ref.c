@@ -59,7 +59,7 @@ void yagl_ref_acquire(struct yagl_ref *ref)
     ++ref->count;
 }
 
-void yagl_ref_release(struct yagl_ref *ref)
+void yagl_ref_release(struct yagl_thread_state *cur_ts, struct yagl_ref *ref)
 {
     assert(ref);
     assert(ref->count > 0);
@@ -67,6 +67,6 @@ void yagl_ref_release(struct yagl_ref *ref)
     if (--ref->count == 0)
     {
         assert(ref->destroy);
-        ref->destroy(ref);
+        ref->destroy(cur_ts, ref);
     }
 }

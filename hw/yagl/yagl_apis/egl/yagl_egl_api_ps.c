@@ -40,23 +40,20 @@ void yagl_egl_api_ps_init(struct yagl_egl_api_ps *egl_api_ps,
     egl_api_ps->backend = backend;
     egl_api_ps->egl_iface = egl_iface;
 
-    yagl_process_register_egl_interface(cur_ts->ps, egl_api_ps->egl_iface);
-
     QLIST_INIT(&egl_api_ps->displays);
 }
 
-void yagl_egl_api_ps_cleanup(struct yagl_egl_api_ps *egl_api_ps)
+void yagl_egl_api_ps_cleanup(struct yagl_thread_state *cur_ts,
+                             struct yagl_egl_api_ps *egl_api_ps)
 {
     struct yagl_egl_display *dpy, *next;
 
     QLIST_FOREACH_SAFE(dpy, &egl_api_ps->displays, entry, next) {
         QLIST_REMOVE(dpy, entry);
-        yagl_egl_display_destroy(dpy);
+        yagl_egl_display_destroy(cur_ts, dpy);
     }
 
     assert(QLIST_EMPTY(&egl_api_ps->displays));
-
-    yagl_process_unregister_egl_interface(cur_ts->ps);
 }
 
 struct yagl_egl_display *yagl_egl_api_ps_display_get(struct yagl_egl_api_ps *egl_api_ps,
@@ -73,7 +70,8 @@ struct yagl_egl_display *yagl_egl_api_ps_display_get(struct yagl_egl_api_ps *egl
     return NULL;
 }
 
-struct yagl_egl_display *yagl_egl_api_ps_display_add(struct yagl_egl_api_ps *egl_api_ps,
+struct yagl_egl_display *yagl_egl_api_ps_display_add(struct yagl_thread_state *cur_ts,
+                                                     struct yagl_egl_api_ps *egl_api_ps,
                                                      uint32_t display_id)
 {
     struct yagl_egl_display *dpy;
@@ -84,7 +82,7 @@ struct yagl_egl_display *yagl_egl_api_ps_display_add(struct yagl_egl_api_ps *egl
         }
     }
 
-    dpy = yagl_egl_display_create(egl_api_ps->backend, display_id);
+    dpy = yagl_egl_display_create(cur_ts, egl_api_ps->backend, display_id);
 
     if (!dpy) {
         return NULL;
