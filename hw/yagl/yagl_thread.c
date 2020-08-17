@@ -208,7 +208,7 @@ void yagl_thread_state_destroy(struct yagl_thread_state *ts,
          * First, remove all objects.
          */
 
-        yagl_object_map_remove_all(ts->ps->object_map);
+        yagl_object_map_remove_all(ts, ts->ps->object_map);
 
         /*
          * Destroy APIs (process).

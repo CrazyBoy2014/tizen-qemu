@@ -69,7 +69,7 @@ EGLBoolean yagl_host_eglQuerySurface(struct yagl_thread_state *cur_ts,
     EGLint attribute,
     EGLint *value,
     EGLint *error);
-void yagl_host_eglBindAPI(EGLenum api);
+void yagl_host_eglBindAPI(struct yagl_thread_state *cur_ts, EGLenum api);
 void yagl_host_eglWaitClient(struct yagl_thread_state *cur_ts);
 EGLBoolean yagl_host_eglReleaseThread(struct yagl_thread_state *cur_ts, EGLint *error);
 EGLBoolean yagl_host_eglSurfaceAttrib(struct yagl_thread_state *cur_ts,

@@ -50,9 +50,9 @@ void yagl_resource_acquire(struct yagl_resource *res)
     }
 }
 
-void yagl_resource_release(struct yagl_resource *res)
+void yagl_resource_release(struct yagl_thread_state *cur_ts, struct yagl_resource *res)
 {
     if (res) {
-        yagl_ref_release(&res->ref);
+        yagl_ref_release(cur_ts, &res->ref);
     }
 }

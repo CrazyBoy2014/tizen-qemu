@@ -39,9 +39,6 @@
 #include "yagl_gles_driver.h"
 #include "hw/vigs/winsys_gl.h"
 
-// TODO remove and pass via argument
-YAGL_DECLARE_TLS(struct yagl_egl_onscreen_ts*, egl_onscreen_ts);
-
 static void yagl_egl_onscreen_surface_invalidate(struct yagl_thread_state *cur_ts,
                                                  struct yagl_eglb_surface *sfc,
                                                  yagl_winsys_id id)
@@ -71,16 +68,16 @@ static void yagl_egl_onscreen_surface_invalidate(struct yagl_thread_state *cur_t
     if (((osfc->ws_sfc->base.width != ws_sfc->base.width) ||
          (osfc->ws_sfc->base.height != ws_sfc->base.height)) &&
          osfc->rb) {
-        yagl_ensure_ctx(cur_ts->ps, 0);
+        yagl_ensure_ctx(cur_ts, 0);
         egl_onscreen->gles_driver->DeleteRenderbuffers(1, &osfc->rb);
-        yagl_unensure_ctx(cur_ts->ps, 0);
+        yagl_unensure_ctx(cur_ts, 0);
         osfc->rb = 0;
     }
 
     osfc->ws_sfc->base.release(&osfc->ws_sfc->base);
     osfc->ws_sfc = ws_sfc;
 
-    if (egl_onscreen_ts->sfc_draw == osfc) {
+    if (cur_ts->egl_onscreen_ts->sfc_draw == osfc) {
         GLuint cur_fb = 0;
 
         yagl_egl_onscreen_surface_setup(osfc);
@@ -88,14 +85,27 @@ static void yagl_egl_onscreen_surface_invalidate(struct yagl_thread_state *cur_t
         egl_onscreen->gles_driver->GetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,
                                                (GLint*)&cur_fb);
 
-        egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
-                                                   egl_onscreen_ts->ctx->fb);
+        if (egl_onscreen->gles_driver->BindFramebufferYAGL) {
+            egl_onscreen->gles_driver->BindFramebufferYAGL(cur_ts,
+                                                           GL_DRAW_FRAMEBUFFER,
+                                                           cur_ts->egl_onscreen_ts->ctx->fb);
 
-        yagl_egl_onscreen_surface_attach_to_framebuffer(osfc,
-                                                        GL_DRAW_FRAMEBUFFER);
+            yagl_egl_onscreen_surface_attach_to_framebuffer(osfc,
+                                                            GL_DRAW_FRAMEBUFFER);
 
-        egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
-                                                   cur_fb);
+            egl_onscreen->gles_driver->BindFramebufferYAGL(cur_ts,
+                                                           GL_DRAW_FRAMEBUFFER,
+                                                           cur_fb);
+        } else {
+            egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
+                                                       cur_ts->egl_onscreen_ts->ctx->fb);
+
+            yagl_egl_onscreen_surface_attach_to_framebuffer(osfc,
+                                                            GL_DRAW_FRAMEBUFFER);
+
+            egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
+                                                       cur_fb);
+        }
     }
 
     YAGL_LOG_FUNC_EXIT(NULL);
@@ -162,13 +172,13 @@ static void yagl_egl_onscreen_surface_wait_gl(struct yagl_thread_state *cur_ts,
     osfc->ws_sfc->base.set_dirty(&osfc->ws_sfc->base);
 }
 
-static void yagl_egl_onscreen_surface_destroy(struct yagl_eglb_surface *sfc)
+static void yagl_egl_onscreen_surface_destroy(struct yagl_thread_state *cur_ts,
+                                              struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_onscreen_surface *osfc =
         (struct yagl_egl_onscreen_surface*)sfc;
     struct yagl_egl_onscreen *egl_onscreen =
         (struct yagl_egl_onscreen*)sfc->dpy->backend;
-    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_surface_destroy, NULL);
 
@@ -184,9 +194,9 @@ static void yagl_egl_onscreen_surface_destroy(struct yagl_eglb_surface *sfc)
     }
 
     if (osfc->rb) {
-        yagl_ensure_ctx(sfc->ps, 0);
+        yagl_ensure_ctx(cur_ts, 0);
         egl_onscreen->gles_driver->DeleteRenderbuffers(1, &osfc->rb);
-        yagl_unensure_ctx(sfc->ps, 0);
+        yagl_unensure_ctx(cur_ts, 0);
     }
 
     yagl_eglb_surface_cleanup(sfc);
@@ -248,7 +258,6 @@ struct yagl_egl_onscreen_surface
     sfc->base.copy_buffers = &yagl_egl_onscreen_surface_copy_buffers;
     sfc->base.wait_gl = &yagl_egl_onscreen_surface_wait_gl;
     sfc->base.destroy = &yagl_egl_onscreen_surface_destroy;
-    sfc->base.ps = cur_ts->ps;
 
     YAGL_LOG_FUNC_EXIT(NULL);
 
@@ -316,7 +325,6 @@ struct yagl_egl_onscreen_surface
     sfc->base.copy_buffers = &yagl_egl_onscreen_surface_copy_buffers;
     sfc->base.wait_gl = &yagl_egl_onscreen_surface_wait_gl;
     sfc->base.destroy = &yagl_egl_onscreen_surface_destroy;
-    sfc->base.ps = cur_ts->ps;
 
     YAGL_LOG_FUNC_EXIT(NULL);
 
@@ -384,7 +392,6 @@ struct yagl_egl_onscreen_surface
     sfc->base.copy_buffers = &yagl_egl_onscreen_surface_copy_buffers;
     sfc->base.wait_gl = &yagl_egl_onscreen_surface_wait_gl;
     sfc->base.destroy = &yagl_egl_onscreen_surface_destroy;
-    sfc->base.ps = cur_ts->ps;
 
     YAGL_LOG_FUNC_EXIT(NULL);
 

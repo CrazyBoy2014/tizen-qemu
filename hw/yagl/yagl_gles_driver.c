@@ -43,20 +43,18 @@ void yagl_gles_driver_cleanup(struct yagl_gles_driver *driver)
 {
 }
 
-uint32_t yagl_get_ctx_id(struct yagl_process_state *ps)
+uint32_t yagl_get_ctx_id(struct yagl_thread_state *cur_ts)
 {
-    assert(ps);
-    return ps->egl_iface->get_ctx_id(ps->egl_iface);
+    assert(cur_ts);
+    return cur_ts->ps->egl_iface->get_ctx_id(cur_ts, cur_ts->ps->egl_iface);
 }
 
-void yagl_ensure_ctx(struct yagl_process_state *ps, uint32_t ctx_id)
+void yagl_ensure_ctx(struct yagl_thread_state *cur_ts, uint32_t ctx_id)
 {
-    assert(ps);
-    ps->egl_iface->ensure_ctx(ps->egl_iface, ctx_id);
+    cur_ts->ps->egl_iface->ensure_ctx(cur_ts, cur_ts->ps->egl_iface, ctx_id);
 }
 
-void yagl_unensure_ctx(struct yagl_process_state *ps, uint32_t ctx_id)
+void yagl_unensure_ctx(struct yagl_thread_state *cur_ts, uint32_t ctx_id)
 {
-    assert(ps);
-    ps->egl_iface->unensure_ctx(ps->egl_iface, ctx_id);
+    cur_ts->ps->egl_iface->unensure_ctx(cur_ts, cur_ts->ps->egl_iface, ctx_id);
 }

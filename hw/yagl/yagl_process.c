@@ -84,7 +84,7 @@ void yagl_process_state_destroy(struct yagl_process_state *ps)
 
     assert(QLIST_EMPTY(&ps->threads));
 
-    yagl_object_map_destroy(ps->object_map);
+    yagl_object_map_destroy(NULL, ps->object_map);
 
     g_free(ps);
 

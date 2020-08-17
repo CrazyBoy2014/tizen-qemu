@@ -213,7 +213,7 @@ static void yagl_func_eglBindAPI(struct yagl_transport *t)
     EGLenum api;
     api = yagl_transport_get_out_EGLenum(t);
     YAGL_LOG_FUNC_ENTER_SPLIT1(eglBindAPI, EGLenum, api);
-    (void)yagl_host_eglBindAPI(api);
+    (void)yagl_host_eglBindAPI(cur_ts, api);
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 

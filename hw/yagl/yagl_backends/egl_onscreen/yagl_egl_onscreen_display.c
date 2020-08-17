@@ -34,7 +34,6 @@
 #include "yagl_egl_onscreen.h"
 #include "yagl_egl_native_config.h"
 #include "yagl_log.h"
-#include "yagl_tls.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 #include "yagl_object_map.h"
@@ -47,10 +46,10 @@ struct yagl_egl_onscreen_image
     struct winsys_gl_surface *ws_sfc;
 };
 
-static void yagl_egl_onscreen_image_destroy(struct yagl_object *obj)
+static void yagl_egl_onscreen_image_destroy(struct yagl_thread_state *cur_ts,
+                                            struct yagl_object *obj)
 {
     struct yagl_egl_onscreen_image *image = (struct yagl_egl_onscreen_image*)obj;
-    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_image_destroy, "%u", obj->global_name);
 

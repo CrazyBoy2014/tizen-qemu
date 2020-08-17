@@ -55,7 +55,7 @@ void yagl_resource_list_init(struct yagl_resource_list *list);
  * Release all resources in the list and empty the list. The
  * list should be initialized again in order to be used after this.
  */
-void yagl_resource_list_cleanup(struct yagl_resource_list *list);
+void yagl_resource_list_cleanup(struct yagl_thread_state *cur_ts, struct yagl_resource_list *list);
 
 int yagl_resource_list_get_count(struct yagl_resource_list *list);
 
@@ -88,7 +88,8 @@ struct yagl_resource
  * Removes a resource from the end of the list, this also releases
  * the resource.
  */
-bool yagl_resource_list_remove(struct yagl_resource_list *list,
+bool yagl_resource_list_remove(struct yagl_thread_state *cur_ts,
+                               struct yagl_resource_list *list,
                                yagl_host_handle handle);
 
 #endif

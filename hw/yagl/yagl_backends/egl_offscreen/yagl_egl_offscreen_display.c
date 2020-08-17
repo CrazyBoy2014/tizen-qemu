@@ -34,7 +34,6 @@
 #include "yagl_egl_offscreen.h"
 #include "yagl_egl_native_config.h"
 #include "yagl_log.h"
-#include "yagl_tls.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 #include "yagl_object_map.h"
@@ -47,16 +46,16 @@ struct yagl_egl_offscreen_image
     struct yagl_gles_driver *driver;
 };
 
-static void yagl_egl_offscreen_image_destroy(struct yagl_object *obj)
+static void yagl_egl_offscreen_image_destroy(struct yagl_thread_state *cur_ts,
+                                             struct yagl_object *obj)
 {
     struct yagl_egl_offscreen_image *image = (struct yagl_egl_offscreen_image*)obj;
-    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_image_destroy, "%u", obj->global_name);
 
-    yagl_ensure_ctx(obj->ps, 0);
+    yagl_ensure_ctx(cur_ts, 0);
     image->driver->DeleteTextures(1, &obj->global_name);
-    yagl_unensure_ctx(obj->ps, 0);
+    yagl_unensure_ctx(cur_ts, 0);
 
     g_free(image);
 
@@ -164,11 +163,10 @@ static struct yagl_object *yagl_egl_offscreen_display_create_image(struct yagl_t
 
     image = g_malloc(sizeof(*image));
 
-    yagl_ensure_ctx(cur_ts->ps, 0);
+    yagl_ensure_ctx(cur_ts, 0);
     egl_offscreen->gles_driver->GenTextures(1, &image->base.global_name);
-    yagl_unensure_ctx(cur_ts->ps, 0);
+    yagl_unensure_ctx(cur_ts, 0);
     image->base.destroy = &yagl_egl_offscreen_image_destroy;
-    image->base.ps = cur_ts->ps;
     image->driver = egl_offscreen->gles_driver;
 
     return &image->base;

@@ -35,6 +35,7 @@
 #include "yagl_thread.h"
 #include "yagl_egl_driver.h"
 #include "yagl_drivers/gles_ogl/yagl_gles_ogl.h"
+#include "yagl_drivers/gles_offscreen/yagl_gles_offscreen.h"
 #include "yagl_drivers/gles_onscreen/yagl_gles_onscreen.h"
 #include "yagl_backends/egl_offscreen/yagl_egl_offscreen.h"
 #include "yagl_backends/egl_onscreen/yagl_egl_onscreen.h"
@@ -325,6 +326,7 @@ static int yagl_device_init(PCIDevice *dev)
         gles_driver = yagl_gles_onscreen_create(gles_driver);
     } else {
         egl_backend = yagl_egl_offscreen_create(egl_driver, gles_driver);
+        gles_driver = yagl_gles_offscreen_create(gles_driver);
     }
 
     if (!egl_backend) {

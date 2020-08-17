@@ -36,7 +36,7 @@
 #include "yagl_thread.h"
 #include <EGL/eglext.h>
 
-static void yagl_egl_config_destroy(struct yagl_ref *ref)
+static void yagl_egl_config_destroy(struct yagl_thread_state *cur_ts, struct yagl_ref *ref)
 {
     struct yagl_egl_config *cfg = (struct yagl_egl_config*)ref;
 
@@ -437,9 +437,9 @@ void yagl_egl_config_acquire(struct yagl_egl_config *cfg)
     }
 }
 
-void yagl_egl_config_release(struct yagl_egl_config *cfg)
+void yagl_egl_config_release(struct yagl_thread_state *cur_ts, struct yagl_egl_config *cfg)
 {
     if (cfg) {
-        yagl_resource_release(&cfg->res);
+        yagl_resource_release(cur_ts, &cfg->res);
     }
 }
