@@ -34,16 +34,16 @@
 #include "yagl_eglb_context.h"
 #include "yagl_eglb_display.h"
 
-static void yagl_egl_context_destroy(struct yagl_ref *ref)
+static void yagl_egl_context_destroy(struct yagl_thread_state *cur_ts, struct yagl_ref *ref)
 {
     struct yagl_egl_context *ctx = (struct yagl_egl_context*)ref;
 
     assert(!ctx->draw);
     assert(!ctx->read);
 
-    ctx->backend_ctx->destroy(ctx->backend_ctx);
+    ctx->backend_ctx->destroy(cur_ts, ctx->backend_ctx);
 
-    yagl_egl_config_release(ctx->cfg);
+    yagl_egl_config_release(cur_ts, ctx->cfg);
 
     yagl_resource_cleanup(&ctx->res);
 
@@ -84,7 +84,8 @@ struct yagl_egl_context
     return ctx;
 }
 
-void yagl_egl_context_update_surfaces(struct yagl_egl_context *ctx,
+void yagl_egl_context_update_surfaces(struct yagl_thread_state *cur_ts,
+                                      struct yagl_egl_context *ctx,
                                       struct yagl_egl_surface *draw,
                                       struct yagl_egl_surface *read)
 {
@@ -99,8 +100,8 @@ void yagl_egl_context_update_surfaces(struct yagl_egl_context *ctx,
     ctx->draw = draw;
     ctx->read = read;
 
-    yagl_egl_surface_release(tmp_draw);
-    yagl_egl_surface_release(tmp_read);
+    yagl_egl_surface_release(cur_ts, tmp_draw);
+    yagl_egl_surface_release(cur_ts, tmp_read);
 }
 
 void yagl_egl_context_acquire(struct yagl_egl_context *ctx)
@@ -110,9 +111,9 @@ void yagl_egl_context_acquire(struct yagl_egl_context *ctx)
     }
 }
 
-void yagl_egl_context_release(struct yagl_egl_context *ctx)
+void yagl_egl_context_release(struct yagl_thread_state *cur_ts, struct yagl_egl_context *ctx)
 {
     if (ctx) {
-        yagl_resource_release(&ctx->res);
+        yagl_resource_release(cur_ts, &ctx->res);
     }
 }

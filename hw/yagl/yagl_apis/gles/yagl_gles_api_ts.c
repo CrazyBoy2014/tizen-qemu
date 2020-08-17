@@ -245,7 +245,7 @@ void yagl_gles_api_ts_init(struct yagl_thread_state *cur_ts,
         return;
     }
 
-    yagl_ensure_ctx(cur_ts->ps, 0);
+    yagl_ensure_ctx(cur_ts, 0);
 
     if (driver->gl_version > yagl_gl_2) {
         gles_api_ts->api->use_map_buffer_range = true;
@@ -266,7 +266,7 @@ void yagl_gles_api_ts_init(struct yagl_thread_state *cur_ts,
         gles_api_ts->api->broken_ubo = false;
     }
 
-    yagl_unensure_ctx(cur_ts->ps, 0);
+    yagl_unensure_ctx(cur_ts, 0);
 
     gles_api_ts->api->checked = true;
 }
@@ -277,7 +277,7 @@ void yagl_gles_api_ts_cleanup(struct yagl_thread_state *cur_ts,
     if (gles_api_ts->num_arrays > 0) {
         uint32_t i;
 
-        yagl_ensure_ctx(cur_ts->ps, 0);
+        yagl_ensure_ctx(cur_ts, 0);
 
         if (gles_api_ts->ebo) {
             gles_api_ts->driver->DeleteBuffers(1, &gles_api_ts->ebo);
@@ -288,7 +288,7 @@ void yagl_gles_api_ts_cleanup(struct yagl_thread_state *cur_ts,
                                                &gles_api_ts->arrays[i].vbo);
         }
 
-        yagl_unensure_ctx(cur_ts->ps, 0);
+        yagl_unensure_ctx(cur_ts, 0);
     }
 
     g_free(gles_api_ts->arrays);

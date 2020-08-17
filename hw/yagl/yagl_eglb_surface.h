@@ -40,8 +40,6 @@ struct yagl_eglb_surface
 {
     struct yagl_eglb_display *dpy;
 
-    struct yagl_process_state *ps;
-
     EGLenum type;
 
     union
@@ -85,7 +83,8 @@ struct yagl_eglb_surface
     void (*wait_gl)(struct yagl_thread_state */*cur_ts*/,
                     struct yagl_eglb_surface */*sfc*/);
 
-    void (*destroy)(struct yagl_eglb_surface */*sfc*/);
+    void (*destroy)(struct yagl_thread_state */*cur_ts*/,
+                    struct yagl_eglb_surface */*sfc*/);
 };
 
 void yagl_eglb_surface_init(struct yagl_eglb_surface *sfc,

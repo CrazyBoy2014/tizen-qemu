@@ -43,13 +43,14 @@ void yagl_egl_api_ps_init(struct yagl_egl_api_ps *egl_api_ps,
     QLIST_INIT(&egl_api_ps->displays);
 }
 
-void yagl_egl_api_ps_cleanup(struct yagl_egl_api_ps *egl_api_ps)
+void yagl_egl_api_ps_cleanup(struct yagl_thread_state *cur_ts,
+                             struct yagl_egl_api_ps *egl_api_ps)
 {
     struct yagl_egl_display *dpy, *next;
 
     QLIST_FOREACH_SAFE(dpy, &egl_api_ps->displays, entry, next) {
         QLIST_REMOVE(dpy, entry);
-        yagl_egl_display_destroy(dpy);
+        yagl_egl_display_destroy(cur_ts, dpy);
     }
 
     assert(QLIST_EMPTY(&egl_api_ps->displays));

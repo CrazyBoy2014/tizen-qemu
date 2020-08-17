@@ -63,7 +63,8 @@ struct yagl_egl_context
                              struct yagl_eglb_context *backend_share_ctx,
                              int version);
 
-void yagl_egl_context_update_surfaces(struct yagl_egl_context *ctx,
+void yagl_egl_context_update_surfaces(struct yagl_thread_state *cur_ts,
+                                      struct yagl_egl_context *ctx,
                                       struct yagl_egl_surface *draw,
                                       struct yagl_egl_surface *read);
 
@@ -80,7 +81,7 @@ void yagl_egl_context_acquire(struct yagl_egl_context *ctx);
 /*
  * Passing NULL won't hurt, this is for convenience.
  */
-void yagl_egl_context_release(struct yagl_egl_context *ctx);
+void yagl_egl_context_release(struct yagl_thread_state *cur_ts, struct yagl_egl_context *ctx);
 
 /*
  * @}

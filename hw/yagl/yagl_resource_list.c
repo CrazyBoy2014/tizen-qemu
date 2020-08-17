@@ -36,13 +36,13 @@ void yagl_resource_list_init(struct yagl_resource_list *list)
     list->count = 0;
 }
 
-void yagl_resource_list_cleanup(struct yagl_resource_list *list)
+void yagl_resource_list_cleanup(struct yagl_thread_state *cur_ts, struct yagl_resource_list *list)
 {
     struct yagl_resource *res, *next;
 
     QTAILQ_FOREACH_SAFE(res, &list->resources, entry, next) {
         QTAILQ_REMOVE(&list->resources, res, entry);
-        yagl_resource_release(res);
+        yagl_resource_release(cur_ts, res);
     }
 
     assert(QTAILQ_EMPTY(&list->resources));
@@ -93,7 +93,8 @@ struct yagl_resource
     return NULL;
 }
 
-bool yagl_resource_list_remove(struct yagl_resource_list *list,
+bool yagl_resource_list_remove(struct yagl_thread_state *cur_ts,
+                               struct yagl_resource_list *list,
                                yagl_host_handle handle)
 {
     struct yagl_resource *res;
@@ -101,7 +102,7 @@ bool yagl_resource_list_remove(struct yagl_resource_list *list,
     QTAILQ_FOREACH(res, &list->resources, entry) {
         if (res->handle == handle) {
             QTAILQ_REMOVE(&list->resources, res, entry);
-            yagl_resource_release(res);
+            yagl_resource_release(cur_ts, res);
             return true;
         }
     }

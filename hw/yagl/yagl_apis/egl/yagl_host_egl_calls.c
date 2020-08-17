@@ -43,7 +43,6 @@
 #include "yagl_eglb_context.h"
 #include "yagl_eglb_surface.h"
 #include "yagl_log.h"
-#include "yagl_tls.h"
 #include "yagl_thread.h"
 #include "yagl_process.h"
 #include "yagl_object_map.h"
@@ -69,35 +68,36 @@ struct yagl_egl_interface_impl
     struct yagl_egl_backend *backend;
 };
 
-// TODO remove and pass via argument
-static YAGL_DEFINE_TLS(struct yagl_egl_api_ts*, egl_api_ts);
-
-static uint32_t yagl_egl_get_ctx_id(struct yagl_egl_interface *iface)
+static uint32_t yagl_egl_get_ctx_id(struct yagl_thread_state *cur_ts, struct yagl_egl_interface *iface)
 {
-    if (egl_api_ts) {
-        return egl_api_ts->context ? egl_api_ts->context->res.handle : 0;
+    if (cur_ts->egl_api_ts) {
+        return cur_ts->egl_api_ts->context ? cur_ts->egl_api_ts->context->res.handle : 0;
     } else {
         return 0;
     }
 }
 
-static void yagl_egl_ensure_ctx(struct yagl_egl_interface *iface, uint32_t ctx_id)
+static void yagl_egl_ensure_ctx(struct yagl_thread_state *cur_ts,
+                                struct yagl_egl_interface *iface,
+                                uint32_t ctx_id)
 {
     struct yagl_egl_interface_impl *egl_iface = (struct yagl_egl_interface_impl*)iface;
-    uint32_t current_ctx_id = yagl_egl_get_ctx_id(iface);
+    uint32_t current_ctx_id = yagl_egl_get_ctx_id(cur_ts, iface);
 
     if (!current_ctx_id || (ctx_id && (current_ctx_id != ctx_id))) {
-        egl_iface->backend->ensure_current(egl_iface->backend);
+        egl_iface->backend->ensure_current(cur_ts, egl_iface->backend);
     }
 }
 
-static void yagl_egl_unensure_ctx(struct yagl_egl_interface *iface, uint32_t ctx_id)
+static void yagl_egl_unensure_ctx(struct yagl_thread_state *cur_ts,
+                                  struct yagl_egl_interface *iface,
+                                  uint32_t ctx_id)
 {
     struct yagl_egl_interface_impl *egl_iface = (struct yagl_egl_interface_impl*)iface;
-    uint32_t current_ctx_id = yagl_egl_get_ctx_id(iface);
+    uint32_t current_ctx_id = yagl_egl_get_ctx_id(cur_ts, iface);
 
     if (!current_ctx_id || (ctx_id && (current_ctx_id != ctx_id))) {
-        egl_iface->backend->unensure_current(egl_iface->backend);
+        egl_iface->backend->unensure_current(cur_ts, egl_iface->backend);
     }
 }
 
@@ -108,7 +108,7 @@ static __inline bool yagl_validate_display(struct yagl_thread_state *cur_ts,
 {
     YAGL_LOG_FUNC_SET(yagl_validate_display);
 
-    *dpy = yagl_egl_api_ps_display_get(egl_api_ts->api_ps, dpy_);
+    *dpy = yagl_egl_api_ps_display_get(cur_ts->egl_api_ts->api_ps, dpy_);
 
     if (!*dpy) {
         YAGL_SET_ERR(EGL_BAD_DISPLAY);
@@ -179,6 +179,8 @@ static __inline bool yagl_validate_context(struct yagl_thread_state *cur_ts,
 
 static bool yagl_egl_release_current_context(struct yagl_thread_state *cur_ts, struct yagl_egl_display *dpy)
 {
+    struct yagl_egl_api_ts *egl_api_ts = (cur_ts ? cur_ts->egl_api_ts : NULL);
+
     if (!egl_api_ts->context) {
         return true;
     }
@@ -187,9 +189,9 @@ static bool yagl_egl_release_current_context(struct yagl_thread_state *cur_ts, s
         return false;
     }
 
-    yagl_egl_context_update_surfaces(egl_api_ts->context, NULL, NULL);
+    yagl_egl_context_update_surfaces(cur_ts, egl_api_ts->context, NULL, NULL);
 
-    yagl_egl_api_ts_update_context(egl_api_ts, NULL);
+    yagl_egl_api_ts_update_context(cur_ts, egl_api_ts, NULL);
 
     return true;
 }
@@ -212,11 +214,9 @@ static void yagl_host_egl_thread_init(struct yagl_thread_state *cur_ts, struct y
 
     egl_api_ps->backend->thread_init(cur_ts, egl_api_ps->backend);
 
-    egl_api_ts = g_malloc0(sizeof(*egl_api_ts));
+    cur_ts->egl_api_ts = g_malloc0(sizeof(struct yagl_egl_api_ts));
 
-    yagl_egl_api_ts_init(cur_ts, egl_api_ts, egl_api_ps);
-
-    cur_ts->egl_api_ts = egl_api_ts;
+    yagl_egl_api_ts_init(cur_ts, cur_ts->egl_api_ts, egl_api_ps);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -224,9 +224,6 @@ static void yagl_host_egl_thread_init(struct yagl_thread_state *cur_ts, struct y
 static void yagl_host_egl_batch_start(struct yagl_thread_state *cur_ts, struct yagl_api_ps *api_ps)
 {
     struct yagl_egl_api_ps *egl_api_ps = (struct yagl_egl_api_ps*)api_ps;
-
-    // TODO also remove
-    egl_api_ts = cur_ts->egl_api_ts;
 
     egl_api_ps->backend->batch_start(cur_ts, egl_api_ps->backend);
 }
@@ -244,16 +241,13 @@ static void yagl_host_egl_thread_fini(struct yagl_thread_state *cur_ts, struct y
 
     YAGL_LOG_FUNC_ENTER(yagl_host_egl_thread_fini, NULL);
 
-    // TODO also remove
-    egl_api_ts = cur_ts->egl_api_ts;
-
     egl_api_ps->backend->batch_start(cur_ts, egl_api_ps->backend);
 
-    yagl_egl_api_ts_cleanup(cur_ts, egl_api_ts);
+    yagl_egl_api_ts_cleanup(cur_ts, cur_ts->egl_api_ts);
 
-    g_free(egl_api_ts);
+    g_free(cur_ts->egl_api_ts);
 
-    egl_api_ts = cur_ts->egl_api_ts = NULL;
+    cur_ts->egl_api_ts = NULL;
 
     egl_api_ps->backend->batch_end(cur_ts, egl_api_ps->backend);
     egl_api_ps->backend->thread_fini(cur_ts, egl_api_ps->backend);
@@ -267,7 +261,7 @@ static void yagl_host_egl_process_destroy(struct yagl_thread_state *cur_ts, stru
 
     YAGL_LOG_FUNC_ENTER(yagl_host_egl_process_destroy, NULL);
 
-    yagl_egl_api_ps_cleanup(egl_api_ps);
+    yagl_egl_api_ps_cleanup(cur_ts, egl_api_ps);
 
     yagl_process_unregister_egl_interface(cur_ts->ps);
 
@@ -330,7 +324,7 @@ yagl_host_handle yagl_host_eglGetDisplay(struct yagl_thread_state *cur_ts,
 {
     struct yagl_egl_display *dpy;
 
-    dpy = yagl_egl_api_ps_display_add(cur_ts, egl_api_ts->api_ps, display_id);
+    dpy = yagl_egl_api_ps_display_add(cur_ts, cur_ts->egl_api_ts->api_ps, display_id);
 
     return (dpy ? dpy->handle : 0);
 }
@@ -345,7 +339,7 @@ EGLBoolean yagl_host_eglInitialize(struct yagl_thread_state *cur_ts,
 
     YAGL_LOG_FUNC_SET(eglInitialize);
 
-    dpy = yagl_egl_api_ps_display_get(egl_api_ts->api_ps, dpy_);
+    dpy = yagl_egl_api_ps_display_get(cur_ts->egl_api_ts->api_ps, dpy_);
 
     if (!dpy) {
         YAGL_SET_ERR(EGL_BAD_DISPLAY);
@@ -375,7 +369,7 @@ EGLBoolean yagl_host_eglTerminate(struct yagl_thread_state *cur_ts,
         return EGL_FALSE;
     }
 
-    yagl_egl_display_terminate(dpy);
+    yagl_egl_display_terminate(cur_ts, dpy);
 
     return EGL_TRUE;
 }
@@ -639,7 +633,7 @@ EGLBoolean yagl_host_eglChooseConfig(struct yagl_thread_state *cur_ts, yagl_host
 
             if (cfg) {
                 handle = cfg->res.handle;
-                yagl_egl_config_release(cfg);
+                yagl_egl_config_release(cur_ts, cfg);
             }
 
             YAGL_LOG_DEBUG("requesting config with id = %d", config_id);
@@ -705,7 +699,7 @@ EGLBoolean yagl_host_eglGetConfigAttrib(struct yagl_thread_state *cur_ts,
     res = EGL_TRUE;
 
 out:
-    yagl_egl_config_release(config);
+    yagl_egl_config_release(cur_ts, config);
 
     return res;
 }
@@ -729,7 +723,7 @@ EGLBoolean yagl_host_eglDestroySurface(struct yagl_thread_state *cur_ts,
         goto out;
     }
 
-    if (!yagl_egl_display_remove_surface(dpy, surface->res.handle)) {
+    if (!yagl_egl_display_remove_surface(cur_ts, dpy, surface->res.handle)) {
         YAGL_SET_ERR(EGL_BAD_SURFACE);
         goto out;
     }
@@ -737,7 +731,7 @@ EGLBoolean yagl_host_eglDestroySurface(struct yagl_thread_state *cur_ts,
     res = EGL_TRUE;
 
 out:
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     return res;
 }
@@ -846,25 +840,25 @@ EGLBoolean yagl_host_eglQuerySurface(struct yagl_thread_state *cur_ts,
     res = EGL_TRUE;
 
 out:
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     return res;
 }
 
-void yagl_host_eglBindAPI(EGLenum api)
+void yagl_host_eglBindAPI(struct yagl_thread_state *cur_ts, EGLenum api)
 {
-    egl_api_ts->api = api;
+    cur_ts->egl_api_ts->api = api;
 }
 
 void yagl_host_eglWaitClient(struct yagl_thread_state *cur_ts)
 {
     struct yagl_egl_surface *sfc = NULL;
 
-    if (!egl_api_ts->context) {
+    if (!cur_ts->egl_api_ts->context) {
         return;
     }
 
-    sfc = egl_api_ts->context->draw;
+    sfc = cur_ts->egl_api_ts->context->draw;
 
     if (!sfc) {
         return;
@@ -880,14 +874,14 @@ EGLBoolean yagl_host_eglReleaseThread(struct yagl_thread_state *cur_ts, EGLint *
 
     YAGL_LOG_FUNC_SET(eglReleaseThread);
 
-    if (egl_api_ts->context) {
-        if (!yagl_egl_release_current_context(cur_ts, egl_api_ts->context->dpy)) {
+    if (cur_ts->egl_api_ts->context) {
+        if (!yagl_egl_release_current_context(cur_ts, cur_ts->egl_api_ts->context->dpy)) {
             YAGL_SET_ERR(EGL_BAD_ACCESS);
             goto out;
         }
     }
 
-    yagl_egl_api_ts_reset(egl_api_ts);
+    yagl_egl_api_ts_reset(cur_ts->egl_api_ts);
 
     res = EGL_TRUE;
 
@@ -921,7 +915,7 @@ EGLBoolean yagl_host_eglSurfaceAttrib(struct yagl_thread_state *cur_ts,
     res = EGL_TRUE;
 
 out:
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     return res;
 }
@@ -950,7 +944,7 @@ yagl_host_handle yagl_host_eglCreateContext(struct yagl_thread_state *cur_ts,
         goto out;
     }
 
-    if (egl_api_ts->api == EGL_OPENGL_ES_API) {
+    if (cur_ts->egl_api_ts->api == EGL_OPENGL_ES_API) {
         if (!yagl_egl_is_attrib_list_empty(attrib_list)) {
             while (attrib_list[i] != EGL_NONE) {
                 switch (attrib_list[i]) {
@@ -985,13 +979,13 @@ yagl_host_handle yagl_host_eglCreateContext(struct yagl_thread_state *cur_ts,
     }
 
     yagl_egl_display_add_context(dpy, ctx);
-    yagl_egl_context_release(ctx);
+    yagl_egl_context_release(cur_ts, ctx);
 
     res = ctx->res.handle;
 
 out:
-    yagl_egl_context_release(share_context);
-    yagl_egl_config_release(config);
+    yagl_egl_context_release(cur_ts, share_context);
+    yagl_egl_config_release(cur_ts, config);
 
     return res;
 }
@@ -1015,14 +1009,14 @@ EGLBoolean yagl_host_eglDestroyContext(struct yagl_thread_state *cur_ts,
         goto out;
     }
 
-    if (yagl_egl_display_remove_context(dpy, ctx->res.handle)) {
+    if (yagl_egl_display_remove_context(cur_ts, dpy, ctx->res.handle)) {
         res = EGL_TRUE;
     } else {
         YAGL_SET_ERR(EGL_BAD_CONTEXT);
     }
 
 out:
-    yagl_egl_context_release(ctx);
+    yagl_egl_context_release(cur_ts, ctx);
 
     return res;
 }
@@ -1040,6 +1034,7 @@ void yagl_host_eglMakeCurrent(struct yagl_thread_state *cur_ts,
     struct yagl_egl_context *ctx = NULL;
     struct yagl_egl_surface *draw = NULL;
     struct yagl_egl_surface *read = NULL;
+    struct yagl_egl_api_ts *egl_api_ts = cur_ts->egl_api_ts;
 
     YAGL_LOG_FUNC_SET(eglMakeCurrent);
 
@@ -1086,13 +1081,13 @@ void yagl_host_eglMakeCurrent(struct yagl_thread_state *cur_ts,
             goto out;
         }
 
-        yagl_egl_context_update_surfaces(ctx, draw, read);
+        yagl_egl_context_update_surfaces(cur_ts, ctx, draw, read);
 
-        yagl_egl_api_ts_update_context(egl_api_ts, ctx);
+        yagl_egl_api_ts_update_context(cur_ts, egl_api_ts, ctx);
     }
 
     if (release_context && prev_ctx) {
-        yagl_egl_context_update_surfaces(prev_ctx, NULL, NULL);
+        yagl_egl_context_update_surfaces(cur_ts, prev_ctx, NULL, NULL);
     }
 
     YAGL_LOG_TRACE("Context switched (%u, %u, %u, %u)",
@@ -1102,10 +1097,10 @@ void yagl_host_eglMakeCurrent(struct yagl_thread_state *cur_ts,
                    ctx_);
 
 out:
-    yagl_egl_surface_release(read);
-    yagl_egl_surface_release(draw);
-    yagl_egl_context_release(ctx);
-    yagl_egl_context_release(prev_ctx);
+    yagl_egl_surface_release(cur_ts, read);
+    yagl_egl_surface_release(cur_ts, draw);
+    yagl_egl_context_release(cur_ts, ctx);
+    yagl_egl_context_release(cur_ts, prev_ctx);
 }
 
 EGLBoolean yagl_host_eglQueryContext(struct yagl_thread_state *cur_ts,
@@ -1167,7 +1162,7 @@ EGLBoolean yagl_host_eglQueryContext(struct yagl_thread_state *cur_ts,
     res = EGL_TRUE;
 
 out:
-    yagl_egl_context_release(ctx);
+    yagl_egl_context_release(cur_ts, ctx);
 
     return res;
 }
@@ -1191,7 +1186,7 @@ void yagl_host_eglSwapBuffers(struct yagl_thread_state *cur_ts,
     surface->backend_sfc->swap_buffers(cur_ts, surface->backend_sfc);
 
 out:
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 }
 
 void yagl_host_eglCopyBuffers(struct yagl_thread_state *cur_ts,
@@ -1213,7 +1208,7 @@ void yagl_host_eglCopyBuffers(struct yagl_thread_state *cur_ts,
     surface->backend_sfc->copy_buffers(cur_ts, surface->backend_sfc);
 
 out:
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 }
 
 yagl_host_handle yagl_host_eglCreateWindowSurfaceOffscreenYAGL(struct yagl_thread_state *cur_ts,
@@ -1294,14 +1289,14 @@ yagl_host_handle yagl_host_eglCreateWindowSurfaceOffscreenYAGL(struct yagl_threa
     backend_sfc = NULL;
 
     yagl_egl_display_add_surface(dpy, surface);
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     res = surface->res.handle;
 
 out:
-    yagl_egl_config_release(config);
+    yagl_egl_config_release(cur_ts, config);
     if (backend_sfc) {
-        backend_sfc->destroy(backend_sfc);
+        backend_sfc->destroy(cur_ts, backend_sfc);
     }
 
     return res;
@@ -1415,14 +1410,14 @@ yagl_host_handle yagl_host_eglCreatePbufferSurfaceOffscreenYAGL(struct yagl_thre
     backend_sfc = NULL;
 
     yagl_egl_display_add_surface(dpy, surface);
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     res = surface->res.handle;
 
 out:
-    yagl_egl_config_release(config);
+    yagl_egl_config_release(cur_ts, config);
     if (backend_sfc) {
-        backend_sfc->destroy(backend_sfc);
+        backend_sfc->destroy(cur_ts, backend_sfc);
     }
 
     return res;
@@ -1496,14 +1491,14 @@ yagl_host_handle yagl_host_eglCreatePixmapSurfaceOffscreenYAGL(struct yagl_threa
     backend_sfc = NULL;
 
     yagl_egl_display_add_surface(dpy, surface);
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     res = surface->res.handle;
 
 out:
-    yagl_egl_config_release(config);
+    yagl_egl_config_release(cur_ts, config);
     if (backend_sfc) {
-        backend_sfc->destroy(backend_sfc);
+        backend_sfc->destroy(cur_ts, backend_sfc);
     }
 
     return res;
@@ -1524,6 +1519,7 @@ EGLBoolean yagl_host_eglResizeOffscreenSurfaceYAGL(struct yagl_thread_state *cur
     struct yagl_eglb_surface *backend_sfc = NULL;
     struct yagl_eglb_surface *draw_sfc = NULL;
     struct yagl_eglb_surface *read_sfc = NULL;
+    struct yagl_egl_api_ts *egl_api_ts = cur_ts->egl_api_ts;
 
     YAGL_LOG_FUNC_SET(eglResizeOffscreenSurfaceYAGL);
 
@@ -1591,9 +1587,9 @@ EGLBoolean yagl_host_eglResizeOffscreenSurfaceYAGL(struct yagl_thread_state *cur
 
 out:
     if (backend_sfc) {
-        backend_sfc->destroy(backend_sfc);
+        backend_sfc->destroy(cur_ts, backend_sfc);
     }
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     return res;
 }
@@ -1670,14 +1666,14 @@ yagl_host_handle yagl_host_eglCreateWindowSurfaceOnscreenYAGL(struct yagl_thread
     backend_sfc = NULL;
 
     yagl_egl_display_add_surface(dpy, surface);
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     res = surface->res.handle;
 
 out:
-    yagl_egl_config_release(config);
+    yagl_egl_config_release(cur_ts, config);
     if (backend_sfc) {
-        backend_sfc->destroy(backend_sfc);
+        backend_sfc->destroy(cur_ts, backend_sfc);
     }
 
     return res;
@@ -1784,14 +1780,14 @@ yagl_host_handle yagl_host_eglCreatePbufferSurfaceOnscreenYAGL(struct yagl_threa
     backend_sfc = NULL;
 
     yagl_egl_display_add_surface(dpy, surface);
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     res = surface->res.handle;
 
 out:
-    yagl_egl_config_release(config);
+    yagl_egl_config_release(cur_ts, config);
     if (backend_sfc) {
-        backend_sfc->destroy(backend_sfc);
+        backend_sfc->destroy(cur_ts, backend_sfc);
     }
 
     return res;
@@ -1859,14 +1855,14 @@ yagl_host_handle yagl_host_eglCreatePixmapSurfaceOnscreenYAGL(struct yagl_thread
     backend_sfc = NULL;
 
     yagl_egl_display_add_surface(dpy, surface);
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 
     res = surface->res.handle;
 
 out:
-    yagl_egl_config_release(config);
+    yagl_egl_config_release(cur_ts, config);
     if (backend_sfc) {
-        backend_sfc->destroy(backend_sfc);
+        backend_sfc->destroy(cur_ts, backend_sfc);
     }
 
     return res;
@@ -1892,7 +1888,7 @@ void yagl_host_eglInvalidateOnscreenSurfaceYAGL(struct yagl_thread_state *cur_ts
     surface->backend_sfc->invalidate(cur_ts, surface->backend_sfc, buffer);
 
 out:
-    yagl_egl_surface_release(surface);
+    yagl_egl_surface_release(cur_ts, surface);
 }
 
 EGLBoolean yagl_host_eglCreateImageYAGL(struct yagl_thread_state *cur_ts,

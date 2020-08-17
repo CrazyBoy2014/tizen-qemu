@@ -30,7 +30,6 @@
 #include "yagl_egl_driver.h"
 #include "yagl_dyn_lib.h"
 #include "yagl_log.h"
-#include "yagl_tls.h"
 #include "yagl_thread.h"
 #include "yagl_process.h"
 #include "yagl_egl_native_config.h"

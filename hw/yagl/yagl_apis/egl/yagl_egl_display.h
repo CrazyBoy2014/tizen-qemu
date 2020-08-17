@@ -68,14 +68,15 @@ struct yagl_egl_display
                              struct yagl_egl_backend *backend,
                              uint32_t display_id);
 
-void yagl_egl_display_destroy(struct yagl_egl_display *dpy);
+void yagl_egl_display_destroy(struct yagl_thread_state *cur_ts,
+                              struct yagl_egl_display *dpy);
 
 void yagl_egl_display_initialize(struct yagl_thread_state *cur_ts,
                                  struct yagl_egl_display *dpy);
 
 bool yagl_egl_display_is_initialized(struct yagl_egl_display *dpy);
 
-void yagl_egl_display_terminate(struct yagl_egl_display *dpy);
+void yagl_egl_display_terminate(struct yagl_thread_state *cur_ts, struct yagl_egl_display *dpy);
 
 /*
  * Configs.
@@ -136,7 +137,8 @@ struct yagl_egl_context
     *yagl_egl_display_acquire_context(struct yagl_egl_display *dpy,
                                       yagl_host_handle handle);
 
-bool yagl_egl_display_remove_context(struct yagl_egl_display *dpy,
+bool yagl_egl_display_remove_context(struct yagl_thread_state *cur_ts,
+                                     struct yagl_egl_display *dpy,
                                      yagl_host_handle handle);
 
 /*
@@ -160,7 +162,8 @@ struct yagl_egl_surface
     *yagl_egl_display_acquire_surface(struct yagl_egl_display *dpy,
                                       yagl_host_handle handle);
 
-bool yagl_egl_display_remove_surface(struct yagl_egl_display *dpy,
+bool yagl_egl_display_remove_surface(struct yagl_thread_state *cur_ts,
+                                     struct yagl_egl_display *dpy,
                                      yagl_host_handle handle);
 
 /*

@@ -34,11 +34,16 @@
 
 struct yagl_egl_interface
 {
-    uint32_t (*get_ctx_id)(struct yagl_egl_interface */*iface*/);
+    uint32_t (*get_ctx_id)(struct yagl_thread_state */*cur_ts*/,
+                           struct yagl_egl_interface */*iface*/);
 
-    void (*ensure_ctx)(struct yagl_egl_interface */*iface*/, uint32_t /*ctx_id*/);
+    void (*ensure_ctx)(struct yagl_thread_state */*cur_ts*/,
+                       struct yagl_egl_interface */*iface*/,
+                       uint32_t /*ctx_id*/);
 
-    void (*unensure_ctx)(struct yagl_egl_interface */*iface*/, uint32_t /*ctx_id*/);
+    void (*unensure_ctx)(struct yagl_thread_state */*cur_ts*/,
+                         struct yagl_egl_interface */*iface*/,
+                         uint32_t /*ctx_id*/);
 };
 
 #endif

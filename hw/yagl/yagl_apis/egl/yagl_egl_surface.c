@@ -32,13 +32,13 @@
 #include "yagl_egl_config.h"
 #include "yagl_eglb_surface.h"
 
-static void yagl_egl_surface_destroy(struct yagl_ref *ref)
+static void yagl_egl_surface_destroy(struct yagl_thread_state *cur_ts, struct yagl_ref *ref)
 {
     struct yagl_egl_surface *sfc = (struct yagl_egl_surface*)ref;
 
-    sfc->backend_sfc->destroy(sfc->backend_sfc);
+    sfc->backend_sfc->destroy(cur_ts, sfc->backend_sfc);
 
-    yagl_egl_config_release(sfc->cfg);
+    yagl_egl_config_release(cur_ts, sfc->cfg);
 
     yagl_resource_cleanup(&sfc->res);
 
@@ -69,9 +69,9 @@ void yagl_egl_surface_acquire(struct yagl_egl_surface *sfc)
     }
 }
 
-void yagl_egl_surface_release(struct yagl_egl_surface *sfc)
+void yagl_egl_surface_release(struct yagl_thread_state *cur_ts, struct yagl_egl_surface *sfc)
 {
     if (sfc) {
-        yagl_resource_release(&sfc->res);
+        yagl_resource_release(cur_ts, &sfc->res);
     }
 }

@@ -33,23 +33,21 @@
 #include "yagl_egl_onscreen_display.h"
 #include "yagl_egl_onscreen_context.h"
 #include "yagl_egl_onscreen_surface.h"
-#include "yagl_tls.h"
 #include "yagl_log.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 #include "yagl_gles_driver.h"
 #include "hw/vigs/winsys_gl.h"
 
-// TODO remove and pass via argument
-YAGL_DEFINE_TLS(struct yagl_egl_onscreen_ts*, egl_onscreen_ts);
-
-static void yagl_egl_onscreen_setup_framebuffer_zero(struct yagl_egl_onscreen *egl_onscreen)
+static void yagl_egl_onscreen_setup_framebuffer_zero(struct yagl_thread_state *cur_ts,
+                                                     struct yagl_egl_onscreen *egl_onscreen)
 {
     GLuint cur_fb = 0;
+    struct yagl_egl_onscreen_ts *egl_onscreen_ts = cur_ts->egl_onscreen_ts;
 
     assert(egl_onscreen_ts->dpy);
 
-    yagl_egl_onscreen_context_setup(egl_onscreen_ts->ctx);
+    yagl_egl_onscreen_context_setup(cur_ts, egl_onscreen_ts->ctx);
 
     if (!egl_onscreen_ts->sfc_draw) {
         return;
@@ -60,14 +58,31 @@ static void yagl_egl_onscreen_setup_framebuffer_zero(struct yagl_egl_onscreen *e
     egl_onscreen->gles_driver->GetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,
                                            (GLint*)&cur_fb);
 
-    egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
-                                               egl_onscreen_ts->ctx->fb);
+    // this might be called when BindFramebufferYAGL was not yet setup
+    if (egl_onscreen->gles_driver->BindFramebufferYAGL)
+    {
+        egl_onscreen->gles_driver->BindFramebufferYAGL(cur_ts,
+                                                       GL_DRAW_FRAMEBUFFER,
+                                                       egl_onscreen_ts->ctx->fb);
 
-    yagl_egl_onscreen_surface_attach_to_framebuffer(egl_onscreen_ts->sfc_draw,
-                                                    GL_DRAW_FRAMEBUFFER);
+        yagl_egl_onscreen_surface_attach_to_framebuffer(egl_onscreen_ts->sfc_draw,
+                                                        GL_DRAW_FRAMEBUFFER);
 
-    egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
-                                               cur_fb);
+        egl_onscreen->gles_driver->BindFramebufferYAGL(cur_ts,
+                                                       GL_DRAW_FRAMEBUFFER,
+                                                       cur_fb);
+    }
+    else
+    {
+        egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
+                                                   egl_onscreen_ts->ctx->fb);
+
+        yagl_egl_onscreen_surface_attach_to_framebuffer(egl_onscreen_ts->sfc_draw,
+                                                        GL_DRAW_FRAMEBUFFER);
+
+        egl_onscreen->gles_driver->BindFramebuffer(GL_DRAW_FRAMEBUFFER,
+                                                   cur_fb);
+    }
 }
 
 static void yagl_egl_onscreen_thread_init(struct yagl_thread_state *cur_ts,
@@ -77,9 +92,7 @@ static void yagl_egl_onscreen_thread_init(struct yagl_thread_state *cur_ts,
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_thread_init, NULL);
 
-    egl_onscreen_ts = yagl_egl_onscreen_ts_create(egl_onscreen->gles_driver);
-
-    cur_ts->egl_onscreen_ts = egl_onscreen_ts;
+    cur_ts->egl_onscreen_ts = yagl_egl_onscreen_ts_create(egl_onscreen->gles_driver);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -88,8 +101,7 @@ static void yagl_egl_onscreen_batch_start(struct yagl_thread_state *cur_ts,
                                           struct yagl_egl_backend *backend)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
-
-    egl_onscreen_ts = cur_ts->egl_onscreen_ts;
+    struct yagl_egl_onscreen_ts *egl_onscreen_ts = cur_ts->egl_onscreen_ts;
 
     if (!egl_onscreen_ts->dpy) {
         return;
@@ -114,6 +126,7 @@ static void yagl_egl_onscreen_batch_end(struct yagl_thread_state *cur_ts,
                                         struct yagl_egl_backend *backend)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
+    struct yagl_egl_onscreen_ts *egl_onscreen_ts = cur_ts->egl_onscreen_ts;
 
     if (!egl_onscreen_ts->dpy) {
         return;
@@ -143,6 +156,7 @@ static bool yagl_egl_onscreen_make_current(struct yagl_thread_state *cur_ts,
                                            struct yagl_eglb_surface *read)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
+    struct yagl_egl_onscreen_ts *egl_onscreen_ts = cur_ts->egl_onscreen_ts;
     struct yagl_egl_onscreen_display *egl_onscreen_dpy = (struct yagl_egl_onscreen_display*)dpy;
     struct yagl_egl_onscreen_context *egl_onscreen_ctx = (struct yagl_egl_onscreen_context*)ctx;
     struct yagl_egl_onscreen_surface *egl_onscreen_draw = (struct yagl_egl_onscreen_surface*)draw;
@@ -181,7 +195,7 @@ static bool yagl_egl_onscreen_make_current(struct yagl_thread_state *cur_ts,
         egl_onscreen_ts->sfc_draw = egl_onscreen_draw;
         egl_onscreen_ts->sfc_read = egl_onscreen_read;
 
-        yagl_egl_onscreen_setup_framebuffer_zero(egl_onscreen);
+        yagl_egl_onscreen_setup_framebuffer_zero(cur_ts, egl_onscreen);
 
         egl_onscreen->gles_driver->GetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,
                                                (GLint*)&cur_fb);
@@ -191,8 +205,14 @@ static bool yagl_egl_onscreen_make_current(struct yagl_thread_state *cur_ts,
              * No framebuffer, then bind our framebuffer zero.
              */
 
-            egl_onscreen->gles_driver->BindFramebuffer(GL_FRAMEBUFFER,
-                                                       egl_onscreen_ctx->fb);
+            if (egl_onscreen->gles_driver->BindFramebufferYAGL) {
+                egl_onscreen->gles_driver->BindFramebufferYAGL(cur_ts,
+                                                               GL_FRAMEBUFFER,
+                                                               egl_onscreen_ctx->fb);
+            } else {
+                egl_onscreen->gles_driver->BindFramebuffer(GL_FRAMEBUFFER,
+                                                           egl_onscreen_ctx->fb);
+            }
 
             /*
              * Setup default viewport and scissor.
@@ -229,6 +249,7 @@ static bool yagl_egl_onscreen_release_current(struct yagl_thread_state *cur_ts,
                                               bool force)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
+    struct yagl_egl_onscreen_ts *egl_onscreen_ts = cur_ts->egl_onscreen_ts;
     bool res;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_release_current, NULL);
@@ -264,13 +285,14 @@ static void yagl_egl_onscreen_thread_fini(struct yagl_thread_state *cur_ts,
 {
     YAGL_LOG_FUNC_ENTER(yagl_egl_onscreen_thread_fini, NULL);
 
-    yagl_egl_onscreen_ts_destroy(egl_onscreen_ts);
-    egl_onscreen_ts = cur_ts->egl_onscreen_ts = NULL;
+    yagl_egl_onscreen_ts_destroy(cur_ts->egl_onscreen_ts);
+    cur_ts->egl_onscreen_ts = NULL;
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static void yagl_egl_onscreen_ensure_current(struct yagl_egl_backend *backend)
+static void yagl_egl_onscreen_ensure_current(struct yagl_thread_state *cur_ts,
+                                             struct yagl_egl_backend *backend)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
 
@@ -281,9 +303,11 @@ static void yagl_egl_onscreen_ensure_current(struct yagl_egl_backend *backend)
                                            egl_onscreen->ensure_ctx);
 }
 
-static void yagl_egl_onscreen_unensure_current(struct yagl_egl_backend *backend)
+static void yagl_egl_onscreen_unensure_current(struct yagl_thread_state *cur_ts,
+                                               struct yagl_egl_backend *backend)
 {
     struct yagl_egl_onscreen *egl_onscreen = (struct yagl_egl_onscreen*)backend;
+    struct yagl_egl_onscreen_ts *egl_onscreen_ts = (cur_ts ? cur_ts->egl_onscreen_ts : NULL);
 
     if (egl_onscreen_ts && egl_onscreen_ts->dpy) {
         if (egl_onscreen_ts->sfc_draw && egl_onscreen_ts->sfc_read) {

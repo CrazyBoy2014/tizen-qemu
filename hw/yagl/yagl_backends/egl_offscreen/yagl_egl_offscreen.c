@@ -38,17 +38,14 @@
 #include "yagl_thread.h"
 #include "yagl_gles_driver.h"
 
-// TODO remove and pass via argument
-YAGL_DEFINE_TLS(struct yagl_egl_offscreen_ts*, egl_offscreen_ts);
-
 static void yagl_egl_offscreen_thread_init(struct yagl_thread_state *cur_ts,
                                            struct yagl_egl_backend *backend)
 {
+    struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
+
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_thread_init, NULL);
 
-    egl_offscreen_ts = yagl_egl_offscreen_ts_create();
-
-    cur_ts->egl_offscreen_ts = egl_offscreen_ts;
+    cur_ts->egl_offscreen_ts = yagl_egl_offscreen_ts_create(egl_offscreen->gles_driver);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
@@ -57,8 +54,7 @@ static void yagl_egl_offscreen_batch_start(struct yagl_thread_state *cur_ts,
                                            struct yagl_egl_backend *backend)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
-
-    egl_offscreen_ts = cur_ts->egl_offscreen_ts;
+    struct yagl_egl_offscreen_ts *egl_offscreen_ts = cur_ts->egl_offscreen_ts;
 
     if (!egl_offscreen_ts->dpy) {
         return;
@@ -75,6 +71,7 @@ static void yagl_egl_offscreen_batch_end(struct yagl_thread_state *cur_ts,
                                          struct yagl_egl_backend *backend)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
+    struct yagl_egl_offscreen_ts *egl_offscreen_ts = cur_ts->egl_offscreen_ts;
 
     if (!egl_offscreen_ts->dpy) {
         return;
@@ -104,6 +101,7 @@ static bool yagl_egl_offscreen_make_current(struct yagl_thread_state *cur_ts,
                                             struct yagl_eglb_surface *read)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
+    struct yagl_egl_offscreen_ts *egl_offscreen_ts = cur_ts->egl_offscreen_ts;
     struct yagl_egl_offscreen_display *egl_offscreen_dpy = (struct yagl_egl_offscreen_display*)dpy;
     struct yagl_egl_offscreen_context *egl_offscreen_ctx = (struct yagl_egl_offscreen_context*)ctx;
     struct yagl_egl_offscreen_surface *egl_offscreen_draw = (struct yagl_egl_offscreen_surface*)draw;
@@ -147,6 +145,7 @@ static bool yagl_egl_offscreen_release_current(struct yagl_thread_state *cur_ts,
                                                bool force)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
+    struct yagl_egl_offscreen_ts *egl_offscreen_ts = cur_ts->egl_offscreen_ts;
     bool res;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_release_current, NULL);
@@ -182,13 +181,14 @@ static void yagl_egl_offscreen_thread_fini(struct yagl_thread_state *cur_ts,
 {
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_thread_fini, NULL);
 
-    yagl_egl_offscreen_ts_destroy(egl_offscreen_ts);
-    egl_offscreen_ts = cur_ts->egl_offscreen_ts = NULL;
+    yagl_egl_offscreen_ts_destroy(cur_ts->egl_offscreen_ts);
+    cur_ts->egl_offscreen_ts = NULL;
 
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static void yagl_egl_offscreen_ensure_current(struct yagl_egl_backend *backend)
+static void yagl_egl_offscreen_ensure_current(struct yagl_thread_state *cur_ts,
+                                              struct yagl_egl_backend *backend)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
 
@@ -199,9 +199,12 @@ static void yagl_egl_offscreen_ensure_current(struct yagl_egl_backend *backend)
                                             egl_offscreen->ensure_ctx);
 }
 
-static void yagl_egl_offscreen_unensure_current(struct yagl_egl_backend *backend)
+static void yagl_egl_offscreen_unensure_current(struct yagl_thread_state *cur_ts,
+                                                struct yagl_egl_backend *backend)
 {
     struct yagl_egl_offscreen *egl_offscreen = (struct yagl_egl_offscreen*)backend;
+    // cur_ts may be NULL here if called from main thread
+    struct yagl_egl_offscreen_ts *egl_offscreen_ts = (cur_ts ? cur_ts->egl_offscreen_ts : NULL);
 
     if (egl_offscreen_ts && egl_offscreen_ts->dpy) {
         egl_offscreen->egl_driver->make_current(egl_offscreen->egl_driver,

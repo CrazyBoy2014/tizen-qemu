@@ -78,7 +78,8 @@ struct yagl_egl_onscreen_context
                                       struct yagl_egl_onscreen_context *share_context,
                                       int version);
 
-void yagl_egl_onscreen_context_setup(struct yagl_egl_onscreen_context *ctx);
+void yagl_egl_onscreen_context_setup(struct yagl_thread_state *cur_ts,
+                                     struct yagl_egl_onscreen_context *ctx);
 
 bool yagl_egl_onscreen_context_setup_surfaceless(struct yagl_egl_onscreen_context *ctx);
 

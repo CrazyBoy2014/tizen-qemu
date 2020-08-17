@@ -1,12 +1,13 @@
 /*
  * yagl
  *
- * Copyright (c) 2000 - 2013 Samsung Electronics Co., Ltd. All rights reserved.
+ * Copyright (c) 2000 - 2020 Samsung Electronics Co., Ltd. All rights reserved.
  *
  * Contact:
  * Stanislav Vorobiov <s.vorobiov@samsung.com>
  * Jinhyung Jo <jinhyung.jo@samsung.com>
  * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
+ * Lukasz Kostyra <l.kostyra@samsung.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -27,12 +28,17 @@
  *
  */
 
-#ifndef _QEMU_YAGL_TLS_H
-#define _QEMU_YAGL_TLS_H
+#ifndef _QEMU_YAGL_GLES_OFFSCREEN_H
+#define _QEMU_YAGL_GLES_OFFSCREEN_H
 
 #include "yagl_types.h"
 
-#define YAGL_DEFINE_TLS(type, x) type x
-#define YAGL_DECLARE_TLS(type, x) extern YAGL_DEFINE_TLS(type, x)
+struct yagl_gles_driver;
+
+/*
+ * Takes ownership of 'orig_driver'.
+ */
+struct yagl_gles_driver
+    *yagl_gles_offscreen_create(struct yagl_gles_driver *orig_driver);
 
 #endif

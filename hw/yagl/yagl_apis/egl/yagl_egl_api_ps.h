@@ -52,7 +52,8 @@ void yagl_egl_api_ps_init(struct yagl_egl_api_ps *egl_api_ps,
                           struct yagl_egl_backend *backend,
                           struct yagl_egl_interface *egl_iface);
 
-void yagl_egl_api_ps_cleanup(struct yagl_egl_api_ps *egl_api_ps);
+void yagl_egl_api_ps_cleanup(struct yagl_thread_state *cur_ts,
+                             struct yagl_egl_api_ps *egl_api_ps);
 
 struct yagl_egl_display *yagl_egl_api_ps_display_get(struct yagl_egl_api_ps *egl_api_ps,
                                                      yagl_host_handle handle);

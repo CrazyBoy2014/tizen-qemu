@@ -34,14 +34,10 @@
 #include "yagl_egl_offscreen_ts.h"
 #include "yagl_egl_offscreen.h"
 #include "yagl_egl_native_config.h"
-#include "yagl_tls.h"
 #include "yagl_log.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 #include "yagl_compiled_transfer.h"
-
-// TODO remove and pass via argument
-YAGL_DECLARE_TLS(struct yagl_egl_offscreen_ts*, egl_offscreen_ts);
 
 static void yagl_egl_offscreen_surface_cleanup(struct yagl_egl_offscreen_surface *sfc)
 {
@@ -126,7 +122,7 @@ static void yagl_egl_offscreen_surface_swap_buffers(struct yagl_thread_state *cu
 {
     struct yagl_egl_offscreen_surface *osfc =
         (struct yagl_egl_offscreen_surface*)sfc;
-    struct yagl_egl_offscreen_context *octx = egl_offscreen_ts->ctx; // TODO get from cur_ts
+    struct yagl_egl_offscreen_context *octx = cur_ts->egl_offscreen_ts->ctx; // TODO get from cur_ts
 
     YAGL_LOG_FUNC_SET(yagl_egl_offscreen_surface_swap_buffers);
 
@@ -152,7 +148,7 @@ static void yagl_egl_offscreen_surface_copy_buffers(struct yagl_thread_state *cu
 {
     struct yagl_egl_offscreen_surface *osfc =
         (struct yagl_egl_offscreen_surface*)sfc;
-    struct yagl_egl_offscreen_context *octx = egl_offscreen_ts->ctx; // TODO get from cur_ts
+    struct yagl_egl_offscreen_context *octx = cur_ts->egl_offscreen_ts->ctx; // TODO get from cur_ts
 
     YAGL_LOG_FUNC_SET(yagl_egl_offscreen_surface_copy_buffers);
 
@@ -178,11 +174,11 @@ static void yagl_egl_offscreen_surface_wait_gl(struct yagl_thread_state *cur_ts,
 {
 }
 
-static void yagl_egl_offscreen_surface_destroy(struct yagl_eglb_surface *sfc)
+static void yagl_egl_offscreen_surface_destroy(struct yagl_thread_state *cur_ts,
+                                               struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_offscreen_surface *egl_offscreen_sfc =
         (struct yagl_egl_offscreen_surface*)sfc;
-    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_surface_destroy, NULL);
 
@@ -278,7 +274,6 @@ struct yagl_egl_offscreen_surface
     sfc->base.copy_buffers = &yagl_egl_offscreen_surface_copy_buffers;
     sfc->base.wait_gl = &yagl_egl_offscreen_surface_wait_gl;
     sfc->base.destroy = &yagl_egl_offscreen_surface_destroy;
-    sfc->base.ps = cur_ts->ps;
 
     YAGL_LOG_FUNC_EXIT(NULL);
 

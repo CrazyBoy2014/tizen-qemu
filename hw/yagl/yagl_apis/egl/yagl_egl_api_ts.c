@@ -53,18 +53,19 @@ void yagl_egl_api_ts_cleanup(struct yagl_thread_state *cur_ts,
          */
         egl_api_ts->backend->release_current(cur_ts, egl_api_ts->backend, true);
 
-        yagl_egl_context_update_surfaces(egl_api_ts->context, NULL, NULL);
+        yagl_egl_context_update_surfaces(cur_ts, egl_api_ts->context, NULL, NULL);
     }
 
-    yagl_egl_api_ts_update_context(egl_api_ts, NULL);
+    yagl_egl_api_ts_update_context(cur_ts, egl_api_ts, NULL);
 }
 
-void yagl_egl_api_ts_update_context(struct yagl_egl_api_ts *egl_api_ts,
+void yagl_egl_api_ts_update_context(struct yagl_thread_state *cur_ts,
+                                    struct yagl_egl_api_ts *egl_api_ts,
                                     struct yagl_egl_context *ctx)
 {
     yagl_egl_context_acquire(ctx);
 
-    yagl_egl_context_release(egl_api_ts->context);
+    yagl_egl_context_release(cur_ts, egl_api_ts->context);
 
     egl_api_ts->context = ctx;
 }

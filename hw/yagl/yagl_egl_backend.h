@@ -74,9 +74,11 @@ struct yagl_egl_backend
      * @{
      */
 
-    void (*ensure_current)(struct yagl_egl_backend */*backend*/);
+    void (*ensure_current)(struct yagl_thread_state */*cur_ts*/,
+                           struct yagl_egl_backend */*backend*/);
 
-    void (*unensure_current)(struct yagl_egl_backend */*backend*/);
+    void (*unensure_current)(struct yagl_thread_state */*cur_ts*/,
+                             struct yagl_egl_backend */*backend*/);
 
     /*
      * @}

@@ -35,6 +35,7 @@
 #include "yagl_dyn_lib.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
+#include "yagl_server.h"
 
 static void yagl_gles_ogl_destroy(struct yagl_gles_driver *driver)
 {
