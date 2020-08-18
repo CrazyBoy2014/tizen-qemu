@@ -35,6 +35,7 @@
 #endif
 
 #include "yagl_types.h"
+#include "yagl_util.h"
 
 //#define YAGL_LOG_DISABLE
 
@@ -130,8 +131,8 @@ bool yagl_log_is_enabled_for_func_tracing(void);
 
 #define YAGL_LOG_FUNC_SET_TS(__func, __ts) \
     const char* _yagl_log_current_func = #__func; \
-    yagl_pid _yagl_log_current_pid = (__ts ? __ts->ps->id : 0); \
-    yagl_tid _yagl_log_current_tid = (__ts ? __ts->id : 0)
+    yagl_pid _yagl_log_current_pid = (__ts ? __ts->ps->id : yagl_get_pid()); \
+    yagl_tid _yagl_log_current_tid = (__ts ? __ts->id : yagl_get_tid())
 
 #define YAGL_LOG_FUNC_SET(__func) YAGL_LOG_FUNC_SET_TS(__func, cur_ts)
 

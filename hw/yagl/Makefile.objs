@@ -1,5 +1,6 @@
 obj-y += yagl_device.o
 obj-y += yagl_log.o
+obj-y += yagl_util.o
 obj-y += yagl_process.o
 obj-y += yagl_thread.o
 obj-y += yagl_server.o
