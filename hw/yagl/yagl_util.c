@@ -31,7 +31,7 @@
 #include "yagl_util.h"
 
 #ifdef CONFIG_WIN32
-#include <Windows.h>
+#include <windows.h>
 #else
 #include <unistd.h>
 #include <sys/syscall.h>

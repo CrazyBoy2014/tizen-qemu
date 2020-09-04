@@ -1247,6 +1247,7 @@ static void *yagl_egl_wgl_extaddr_get(struct yagl_dyn_lib *dyn_lib,
     HWND win = NULL;
     HDC dc = NULL;
     HGLRC glc;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_wgl_extaddr_get, "%s", sym);
 
@@ -1340,6 +1341,7 @@ void *yagl_dyn_lib_get_ogl_procaddr(struct yagl_dyn_lib *dyn_lib,
                                     const char *sym)
 {
     void *proc = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_wgl_get_procaddr,
                         "Retrieving %s address", sym);
