@@ -1,3 +1,7 @@
+* 2.8.0.32
+- Fix issues and crashes when running multithreaded guest app
+- Restore PID/TID display in YaGL logs
+== Lukasz Kostyra <l.kostyra@samsung.com> 2020-09-11
 * 2.8.0.31
 Fix segmentation falut about pid/tid when multithreaded app are working
 == Chanwoo Choi <cw00.choi@samsung.com> 2020-07-29
