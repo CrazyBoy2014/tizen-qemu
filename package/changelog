@@ -1,3 +1,6 @@
+* 2.8.0.33
+- Changing screenshot save logic
+== Rahul Dadhich <r.dadhich@samsung.com> 2020-09-22
 * 2.8.0.32
 - Fix issues and crashes when running multithreaded guest app
 - Restore PID/TID display in YaGL logs
