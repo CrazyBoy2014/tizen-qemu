@@ -179,7 +179,13 @@ static __inline bool yagl_validate_context(struct yagl_thread_state *cur_ts,
 
 static bool yagl_egl_release_current_context(struct yagl_thread_state *cur_ts, struct yagl_egl_display *dpy)
 {
-    struct yagl_egl_api_ts *egl_api_ts = (cur_ts ? cur_ts->egl_api_ts : NULL);
+    struct yagl_egl_api_ts *egl_api_ts;
+
+    if (!cur_ts) {
+        return false;
+    }
+
+    egl_api_ts = cur_ts->egl_api_ts;
 
     if (!egl_api_ts->context) {
         return true;
