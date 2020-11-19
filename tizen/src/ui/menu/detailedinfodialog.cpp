@@ -77,8 +77,6 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
         /* VM information table */
         vmInfoTable = createVmInfoTable();
         tabWidget->addTab(vmInfoTable, tr(DETAILED_INFO_VMTAB_TITLE));
-// FIXME: temporarily remove shortcut dialog in DARWIN
-#ifndef CONFIG_DARWIN
         /* shortcut information table */
 
         QTabWidget *shortcutTab = new QTabWidget(tabWidget);
@@ -89,7 +87,6 @@ DetailedInfoDialog::DetailedInfoDialog(QWidget *parent) :
         shortcutTab->addTab(keyShortcutTable, "HW Key");
 
         tabWidget->addTab(shortcutTab, DETAILED_INFO_SHORTCUTTAB_TITLE);
-#endif
 
     }
     upsideLayout->addWidget(tabWidget);
@@ -327,10 +324,7 @@ void DetailedInfoDialog::insertHwKeyShortcutInfo(
 /* override */
 void DetailedInfoDialog::showEvent(QShowEvent *event)
 {
-// FIXME: temporarily remove shortcut dialog in DARWIN
-#ifndef CONFIG_DARWIN
     updateShortcutTableItems();
-#endif
 
     if ((windowState() & Qt::WindowMaximized) == 0) {
         tabWidget->setCurrentIndex(0);
