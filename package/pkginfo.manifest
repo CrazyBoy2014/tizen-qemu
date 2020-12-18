@@ -2,61 +2,60 @@ Version: 2.8.0.34
 Maintainer: SeokYeon Hwang <syeon.hwang@samsung.com>
 Source: emulator
 
-# For tizen 6.0
-Package: 6.0-emulator-qemu-common
+# For tizen 6.5
+Package: 6.5-emulator-qemu-common
 OS: ubuntu-32
 Build-host-os: ubuntu-32
 Description: Common binaries for Tizen Emulator
 
-Package: 6.0-emulator-qemu-common
+Package: 6.5-emulator-qemu-common
 OS: ubuntu-64
 Build-host-os: ubuntu-64
 Description: Common binaries for Tizen Emulator
 
-Package: 6.0-emulator-qemu-common
+Package: 6.5-emulator-qemu-common
 OS: windows-32, windows-64
 Build-host-os: ubuntu-64
 Description: Common binaries for Tizen Emulator
 
-Package: 6.0-emulator-qemu-common
+Package: 6.5-emulator-qemu-common
 OS: macos-64
 Build-host-os: macos-64
 Description: Common binaries for Tizen Emulator
 
-Package: 6.0-emulator-qemu-x86
+Package: 6.5-emulator-qemu-x86
 OS: ubuntu-32
 Build-host-os: ubuntu-32
-Build-dependency: 6.0-emulator-lib-dev [ ubuntu-32 ], 6.0-libav-dev [ ubuntu-32 ]
-Install-dependency: 6.0-emulator-kernel-x86 [ ubuntu-32 ], 6.0-libav [ ubuntu-32 ]
+Build-dependency: 6.5-emulator-lib-dev [ ubuntu-32 ], 6.5-libav-dev [ ubuntu-32 ]
+Install-dependency: 6.5-emulator-kernel-x86 [ ubuntu-32 ], 6.5-libav [ ubuntu-32 ]
 C-Prerequisites: acl, bridge-utils, openvpn, libfontconfig1, libglib2.0-0, libjpeg-turbo8, libpixman-1-0, libsdl1.2debian, libsm6, libv4l-0, libx11-xcb1, libxcb-icccm4, libxcb-image0, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xfixes0, libxi6
 Description: Tizen x86 Emulator
 
-Package: 6.0-emulator-qemu-x86
+Package: 6.5-emulator-qemu-x86
 OS: ubuntu-64
 Build-host-os: ubuntu-64
-Build-dependency: 6.0-emulator-lib-dev [ ubuntu-64 ], 6.0-libav-dev [ ubuntu-64]
-Install-dependency: 6.0-emulator-kernel-x86 [ ubuntu-64 ], 6.0-libav [ ubuntu-64 ]
+Build-dependency: 6.5-emulator-lib-dev [ ubuntu-64 ], 6.5-libav-dev [ ubuntu-64]
+Install-dependency: 6.5-emulator-kernel-x86 [ ubuntu-64 ], 6.5-libav [ ubuntu-64 ]
 C-Prerequisites: acl, bridge-utils, openvpn, libfontconfig1, libglib2.0-0, libjpeg-turbo8, libpixman-1-0, libsdl1.2debian, libsm6, libv4l-0, libx11-xcb1, libxcb-icccm4, libxcb-image0, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xfixes0, libxi6
 Description: Tizen x86 Emulator
 
-Package: 6.0-emulator-qemu-x86
+Package: 6.5-emulator-qemu-x86
 OS: windows-32
 Build-host-os: ubuntu-64
-Build-dependency: 6.0-emulator-lib-dev [ windows-32 ], 6.0-libav-dev [ windows-32 ]
-Install-dependency: 6.0-emulator-kernel-x86, 6.0-libav
+Build-dependency: 6.5-emulator-lib-dev [ windows-32 ], 6.5-libav-dev [ windows-32 ]
+Install-dependency: 6.5-emulator-kernel-x86, 6.5-libav
 Description: Tizen x86 Emulator
 
-Package: 6.0-emulator-qemu-x86
+Package: 6.5-emulator-qemu-x86
 OS: windows-64
 Build-host-os: ubuntu-64
-Build-dependency: 6.0-emulator-lib-dev [ windows-64 ], 6.0-libav-dev [ windows-64 ]
-Install-dependency: 6.0-emulator-kernel-x86, 6.0-libav
+Build-dependency: 6.5-emulator-lib-dev [ windows-64 ], 6.5-libav-dev [ windows-64 ]
+Install-dependency: 6.5-emulator-kernel-x86, 6.5-libav
 Description: Tizen x86 Emulator
 
-Package: 6.0-emulator-qemu-x86
+Package: 6.5-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
-Build-dependency: 6.0-emulator-lib-dev [ macos-64 ], 6.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 6.0-emulator-kernel-x86 [ macos-64 ], 6.0-libav [ macos-64 ], tuntaposx [ macos-64 ]
+Build-dependency: 6.5-emulator-lib-dev [ macos-64 ], 6.5-libav-dev [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 6.5-emulator-kernel-x86 [ macos-64 ], 6.5-libav [ macos-64 ], tuntaposx [ macos-64 ]
 Description: Tizen x86 Emulator
-
