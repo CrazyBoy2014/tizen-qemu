@@ -1909,6 +1909,8 @@ EGLBoolean yagl_host_eglCreateImageYAGL(struct yagl_thread_state *cur_ts,
 
     YAGL_LOG_FUNC_SET(eglCreateImageYAGL);
 
+    YAGL_LOG_ERROR("(SBC) %s: invoked", __func__);
+
     if (!yagl_validate_display(cur_ts, dpy_, &dpy, error)) {
         goto out;
     }
