@@ -288,9 +288,7 @@ void yagl_log_init(void)
         }
     }
 
-    func_trace = getenv("YAGL_DEBUG_FUNC_TRACE");
-
-    g_log_func_trace = func_trace ? (atoi(func_trace) > 0) : false;
+    g_log_func_trace = true;
 }
 
 void yagl_log_cleanup(void)
