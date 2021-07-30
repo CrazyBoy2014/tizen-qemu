@@ -80,12 +80,12 @@ static char *get_addon_path(void)
     return extra_path;
 }
 
-static void add_addon_pkgs_name(char *pkgs, char *name, size_t size)
+static void add_addon_pkgs_name(char *pkgs, char *name)
 {
     if (strlen(pkgs) == 0) {
-        strncpy(pkgs, name, size);
+        sprintf(pkgs, name);
     } else {
-        snprintf(pkgs, size, "%s, %s", pkgs, name);
+        sprintf(pkgs, "%s, %s", pkgs, name);
     }
 }
 
@@ -225,8 +225,8 @@ void epi_init(void)
                     }
 
                     pkg_count++;
-                    add_addon_pkgs_name(pkgs, sub_dir_entry->d_name, sizeof(pkgs));
-                    add_addon_pkgs_name(pkg_list, sub_dir_entry->d_name, sizeof(pkg_list));
+                    add_addon_pkgs_name(pkgs, sub_dir_entry->d_name);
+                    add_addon_pkgs_name(pkg_list, sub_dir_entry->d_name);
                     LOG_TRACE("reading addon sub directory: %s\n", sub_dir_entry->d_name);
                 }
             }
