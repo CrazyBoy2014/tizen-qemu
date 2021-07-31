@@ -1,3 +1,6 @@
+* 2.8.0.35
+- Fix on-demand install failure
+== Karthik Bhat <kv.bhat@samsung.com> 2021-07-30
 * 2.8.0.34
 - Updating version to 6.5
 == Manish Rathod <manish.r@samsung.com> 2020-11-27
