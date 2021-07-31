@@ -1,3 +1,9 @@
+* 2.8.0.35
+- Version Up for DIBS build
+== Karthik Bhat <kv.bhat@samsung.com> 2021-07-31
+* 2.8.0.34
+- Fix on-demand installation failure
+== Karthik Bhat <kv.bhat@samsung.com> 2021-07-31
 * 2.8.0.33
 - Changing screenshot save logic
 == Rahul Dadhich <r.dadhich@samsung.com> 2020-09-22
