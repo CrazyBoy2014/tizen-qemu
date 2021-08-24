@@ -1993,8 +1993,11 @@ static void vigs_gl_surface_destroy(struct vigs_surface *sfc)
                              sfc->ws_sfc->height,
                              sfc->format);
     }
-
-    gl_backend->DeleteTextures(3, &gl_sfc->yuv_textures[0]);
+    if (gl_backend != NULL) {
+        if (&gl_sfc->yuv_textures[0] != NULL) { 
+            gl_backend->DeleteTextures(3, &gl_sfc->yuv_textures[0]);
+        }
+    }
 
     vigs_surface_cleanup(&gl_sfc->base);
 
