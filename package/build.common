@@ -12,6 +12,7 @@ prepare_common()
 
 build_common()
 {
+	echo "--------------------------Java Home = $JAVA_HOME ----------------------------"
 	prepare_common
 	prepare
 
