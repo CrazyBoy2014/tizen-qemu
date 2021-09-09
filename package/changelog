@@ -1,3 +1,6 @@
+* 2.8.0.36
+- Fix dibs build error on macos
+== Karthik Bhat <kv.bhat@samsung.com> 2021-09-09
 * 2.8.0.35
 - Fix on-demand install failure
 == Karthik Bhat <kv.bhat@samsung.com> 2021-07-30
