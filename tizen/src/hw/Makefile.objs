@@ -1,0 +1,7 @@
+obj-y += maru_board.o maru_pm.o
+
+obj-y += pci/
+obj-y += virtio/
+
+#obj-y += usb/
+#obj-y += arm/

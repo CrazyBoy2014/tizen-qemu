@@ -1,0 +1,69 @@
+From 8138877d5d447471e763ed748df779346e9e0ca5 Mon Sep 17 00:00:00 2001
+From: "varinder.p" <varinder.p@samsung.com>
+Date: Wed, 2 Feb 2022 16:11:35 +0530
+Subject: [PATCH] [Tizen] Test Bridge Network issue logs for debuging.
+
+Signed-off-by: varinder.p <varinder.p@samsung.com>
+---
+ hw/net/virtio-net.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/hw/net/virtio-net.c b/hw/net/virtio-net.c
+index 5009533cfa..e5bbafeb02 100644
+--- a/hw/net/virtio-net.c
++++ b/hw/net/virtio-net.c
+@@ -25,6 +25,7 @@
+ #include "qapi/qmp/qjson.h"
+ #include "qapi-event.h"
+ #include "hw/virtio/virtio-access.h"
++#include "qemu/log.h"
+ 
+ #define VIRTIO_NET_VM_VERSION    11
+ 
+@@ -528,15 +529,22 @@ static void virtio_net_set_multiqueue(VirtIONet *n, int multiqueue);
+ static uint64_t virtio_net_get_features(VirtIODevice *vdev, uint64_t features,
+                                         Error **errp)
+ {
++    qemu_log("--Entered virtio_net_get_features func--");
+     VirtIONet *n = VIRTIO_NET(vdev);
++
++    qemu_log("virtio_net_get_features: getting qemu queue..");
+     NetClientState *nc = qemu_get_queue(n->nic);
+ 
++    qemu_log("virtio_net_get_features: getting qemu host features..");
+     /* Firstly sync all virtio-net possible supported features */
+     features |= n->host_features;
+ 
++    qemu_log("virtio_net_get_features: adding virtio features VIRTIO_NET_F_MAC..");
+     virtio_add_feature(&features, VIRTIO_NET_F_MAC);
+ 
++    qemu_log("virtio_net_get_features: checking peer_has_vnet_hdr..")
+     if (!peer_has_vnet_hdr(n)) {
++        qemu_log("virtio_net_get_features: clearing  virtio NET features..")
+         virtio_clear_feature(&features, VIRTIO_NET_F_CSUM);
+         virtio_clear_feature(&features, VIRTIO_NET_F_HOST_TSO4);
+         virtio_clear_feature(&features, VIRTIO_NET_F_HOST_TSO6);
+@@ -548,14 +556,20 @@ static uint64_t virtio_net_get_features(VirtIODevice *vdev, uint64_t features,
+         virtio_clear_feature(&features, VIRTIO_NET_F_GUEST_ECN);
+     }
+ 
++    qemu_log("virtio_net_get_features: checking peer UFO..")
+     if (!peer_has_vnet_hdr(n) || !peer_has_ufo(n)) {
++        qemu_log("virtio_net_get_features: clearing  virtio UFO features..")
+         virtio_clear_feature(&features, VIRTIO_NET_F_GUEST_UFO);
+         virtio_clear_feature(&features, VIRTIO_NET_F_HOST_UFO);
+     }
+ 
++    qemu_log("virtio_net_get_features: calling get_vhost_net..")
+     if (!get_vhost_net(nc->peer)) {
++        qemu_log("virtio_net_get_features: got  vhost features and EXITING..");
+         return features;
+     }
++
++    qemu_log("virtio_net_get_features: calling vhost_net_get_features and EXITING..");
+     return vhost_net_get_features(get_vhost_net(nc->peer), features);
+ }
+ 
+-- 
+2.25.1
+

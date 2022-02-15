@@ -1,0 +1,41 @@
+/*
+ * Maru power management emulator
+ * Based on qemu/hw/acpi_piix4.h
+ *
+ * Copyright (C) 2011 - 2013 Samsung Electronics Co., Ltd. All rights reserved.
+ *
+ * Contact:
+ * Seokyeon Hwang <syeon.hwang@samsung.com>
+ * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ *
+ * Contributors:
+ * - S-Core Co., Ltd
+ *
+ */
+
+#ifndef MARU_PM_H_
+#define MARU_PM_H_
+
+#include "qemu/osdep.h"
+#include "qemu-common.h"
+#include "hw/acpi/acpi.h"
+
+void acpi_maru_pm_init(ACPIREGS *ar, acpi_update_sci_fn update_sci);
+
+void resume(void);
+
+#endif /* MARU_PM_H_ */

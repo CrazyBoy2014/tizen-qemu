@@ -1,0 +1,1 @@
+SUBSYSTEM=="usb", ACTION=="add", ENV{DEVTYPE}=="usb_device", RUN+="/usr/share/tizen/tizen-usb %E{BUSNUM} %E{DEVNUM}"

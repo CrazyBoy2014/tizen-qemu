@@ -1,0 +1,7 @@
+#include "../../config-host.h"
+
+#ifdef CONFIG_MARU
+ID_ICON ICON "../src/ui/resource/icons/emulator_icon.ico"
+#else
+ID_ICON ICON "../../pc-bios/qemu-nsis.ico"
+#endif

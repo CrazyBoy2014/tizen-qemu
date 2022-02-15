@@ -1,0 +1,11 @@
+obj-$(CONFIG_QT) += dockingcontroller.o moc_dockingcontroller.o
+obj-$(CONFIG_QT) += dockingconview.o
+obj-$(CONFIG_QT) += floatingcontroller.o moc_floatingcontroller.o
+obj-$(CONFIG_QT) += floatingconview.o
+obj-$(CONFIG_QT) += generalpurposecon.o
+obj-$(CONFIG_QT) += hwkeybutton.o
+
+$(obj)/moc_dockingcontroller.cpp: $(obj)/dockingcontroller.h
+	moc $< -o $@
+$(obj)/moc_floatingcontroller.cpp: $(obj)/floatingcontroller.h
+	moc $< -o $@

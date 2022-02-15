@@ -1,0 +1,3 @@
+# GLES offscreen driver
+obj-y += yagl_gles_offscreen.o
+
