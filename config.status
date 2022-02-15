@@ -3,4 +3,27 @@
 # Run this file to recreate the current configuration.
 # Compiler output produced by configure, useful for debugging
 # configure, is in config.log if it exists.
-exec './configure' '--enable-debug' "$@"
+unset AR
+unset AS
+unset CC
+unset CPP
+unset CXX
+unset INSTALL
+unset LD
+unset LD_LIBRARY_PATH
+unset LIBTOOL
+unset MAKE
+unset NM
+unset OBJCOPY
+PATH='/home/varinder.p/temp/default/bin:/home/varinder.p/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/usr/local/go/bin:/home/varinder.p/.dotnet:/home/varinder.p/jdk-8u301-linux-x64/jdk1.8.0_301/bin:/home/varinder.p/git/dibs_3.0.26/data/dibs/plugins/org.tizen.cli-tools'
+export PATH
+unset PKG_CONFIG
+unset PKG_CONFIG_LIBDIR
+PKG_CONFIG_PATH='/home/varinder.p/temp/default/lib/pkgconfig'
+export PKG_CONFIG_PATH
+unset PYTHON
+unset SDL2_CONFIG
+unset SMBD
+unset STRIP
+unset WINDRES
+exec './configure' '--extra-ldflags=-rdynamic' '--extra-ldflags=-Wl,-rpath,3816906ORIGIN' '--audio-drv-list=alsa' '--enable-sdl' '--enable-kvm' '--target-list=x86_64-softmmu' '--enable-werror' '--enable-virtfs' '--disable-bzip2' '--disable-curl' '--disable-lzo' '--disable-snappy' '--disable-gnutls' '--disable-gcrypt' '--disable-nettle' '--disable-gtk' '--disable-vte' '--disable-vnc' '--disable-spice' '--disable-curses' '--disable-xen' "$@"

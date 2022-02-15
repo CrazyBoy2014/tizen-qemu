@@ -12,50 +12,43 @@
  *  Xin Xiaohui<xiaohui.xin@intel.com>
  *  Zhang Xiantao<xiantao.zhang@intel.com>
  *
+ * Copyright 2016 Google, Inc.
+ *
  * This work is licensed under the terms of the GNU GPL, version 2 or later.
+ * See the COPYING file in the top-level directory.
  *
  */
 
-/* header to be included in non-HAX-specific code */
-#ifndef _HAX_H
-#define _HAX_H
+#ifndef QEMU_HAX_H
+#define QEMU_HAX_H
 
-#include "qemu/osdep.h"
-#include "qemu-common.h"
 
-extern bool hax_allowed;
-
-int hax_ug_platform(void);
-int hax_accel_init(uint64_t ram_size);
 int hax_sync_vcpus(void);
+int hax_init_vcpu(CPUState *cpu);
+int hax_smp_cpu_exec(CPUState *cpu);
+int hax_populate_ram(uint64_t va, uint64_t size);
 
-// called after hax_init
-#define hax_enabled()           hax_allowed
+void hax_cpu_synchronize_state(CPUState *cpu);
+void hax_cpu_synchronize_post_reset(CPUState *cpu);
+void hax_cpu_synchronize_post_init(CPUState *cpu);
+void hax_cpu_synchronize_pre_loadvm(CPUState *cpu);
 
 #ifdef CONFIG_HAX
 
-#define dprint printf
+int hax_enabled(void);
 
-#include "hw/hw.h"
 #include "qemu/bitops.h"
 #include "exec/memory.h"
-int hax_init_vcpu(CPUState *cpu);
-int hax_vcpu_exec(CPUState *cpu);
-int hax_smp_cpu_exec(CPUState *cpu);
-void hax_cpu_synchronize_post_reset(CPUState *cpu);
-void hax_cpu_synchronize_post_init(CPUState *cpu);
-void hax_cpu_synchronize_state(CPUState *cpu);
-int hax_populate_ram(uint64_t va, uint32_t size);
-int hax_set_ram(uint64_t start_pa, uint32_t size, uint64_t host_va, int flags);
-int hax_vcpu_emulation_mode(CPUState *cpu);
-int hax_stop_emulation(CPUState *cpu);
-int hax_stop_translate(CPUState *cpu);
 int hax_vcpu_destroy(CPUState *cpu);
 void hax_raise_event(CPUState *cpu);
 void hax_reset_vcpu_state(void *opaque);
-#include "target-i386/hax-interface.h"
-#include "target-i386/hax-i386.h"
+#include "target/i386/hax-interface.h"
+#include "target/i386/hax-i386.h"
 
-#endif
+#else /* CONFIG_HAX */
 
-#endif // _HAX_H
+#define hax_enabled() (0)
+
+#endif /* CONFIG_HAX */
+
+#endif /* QEMU_HAX_H */

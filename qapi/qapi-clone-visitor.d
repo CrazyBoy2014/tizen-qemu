@@ -1,9 +1,9 @@
 qapi/qapi-clone-visitor.o: qapi/qapi-clone-visitor.c \
- /home/varinder.p/git/qemu/include/qemu/osdep.h config-host.h \
- /home/varinder.p/git/qemu/include/exec/poison.h \
- /home/varinder.p/git/qemu/include/qemu/compiler.h \
- /home/varinder.p/git/qemu/include/sysemu/os-posix.h \
- /home/varinder.p/git/qemu/include/glib-compat.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h config-host.h \
+ /home/varinder.p/git/qemu-master/qemu/include/exec/poison.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h \
+ /home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h \
+ /home/varinder.p/git/qemu-master/qemu/include/glib-compat.h \
  /usr/include/glib-2.0/glib.h /usr/include/glib-2.0/glib/galloca.h \
  /usr/include/glib-2.0/glib/gtypes.h \
  /usr/lib/x86_64-linux-gnu/glib-2.0/include/glibconfig.h \
@@ -72,25 +72,28 @@ qapi/qapi-clone-visitor.o: qapi/qapi-clone-visitor.c \
  /usr/include/glib-2.0/glib/deprecated/grel.h \
  /usr/include/glib-2.0/glib/deprecated/gthread.h \
  /usr/include/glib-2.0/glib/glib-autocleanups.h \
- /home/varinder.p/git/qemu/include/qemu/typedefs.h \
- /home/varinder.p/git/qemu/include/qapi/clone-visitor.h \
- /home/varinder.p/git/qemu/include/qapi/visitor.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qobject.h qapi-types.h \
- qapi-visit.h /home/varinder.p/git/qemu/include/qapi/qmp/qerror.h \
- qapi-types.h /home/varinder.p/git/qemu/include/qapi/visitor-impl.h \
- /home/varinder.p/git/qemu/include/qapi/error.h
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/clone-visitor.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/visitor.h \
+ qapi/qapi-builtin-types.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/util.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/visitor-impl.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/error.h \
+ qapi/qapi-types-error.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qnull.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qobject.h
 
-/home/varinder.p/git/qemu/include/qemu/osdep.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h:
 
 config-host.h:
 
-/home/varinder.p/git/qemu/include/exec/poison.h:
+/home/varinder.p/git/qemu-master/qemu/include/exec/poison.h:
 
-/home/varinder.p/git/qemu/include/qemu/compiler.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h:
 
-/home/varinder.p/git/qemu/include/sysemu/os-posix.h:
+/home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h:
 
-/home/varinder.p/git/qemu/include/glib-compat.h:
+/home/varinder.p/git/qemu-master/qemu/include/glib-compat.h:
 
 /usr/include/glib-2.0/glib.h:
 
@@ -258,22 +261,22 @@ config-host.h:
 
 /usr/include/glib-2.0/glib/glib-autocleanups.h:
 
-/home/varinder.p/git/qemu/include/qemu/typedefs.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h:
 
-/home/varinder.p/git/qemu/include/qapi/clone-visitor.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/clone-visitor.h:
 
-/home/varinder.p/git/qemu/include/qapi/visitor.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/visitor.h:
 
-/home/varinder.p/git/qemu/include/qapi/qmp/qobject.h:
+qapi/qapi-builtin-types.h:
 
-qapi-types.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/util.h:
 
-qapi-visit.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/visitor-impl.h:
 
-/home/varinder.p/git/qemu/include/qapi/qmp/qerror.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/error.h:
 
-qapi-types.h:
+qapi/qapi-types-error.h:
 
-/home/varinder.p/git/qemu/include/qapi/visitor-impl.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qnull.h:
 
-/home/varinder.p/git/qemu/include/qapi/error.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qobject.h:

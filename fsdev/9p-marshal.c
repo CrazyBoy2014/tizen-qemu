@@ -16,10 +16,6 @@
 #include <dirent.h>
 #include <utime.h>
 
-#if !defined(CONFIG_MARU) || !defined(CONFIG_WIN32)
-#include <sys/uio.h>
-#endif
-
 #include "9p-marshal.h"
 
 void v9fs_string_free(V9fsString *str)

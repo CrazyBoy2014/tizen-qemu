@@ -1,319 +1,116 @@
 /* AUTOMATICALLY GENERATED, DO NOT MODIFY */
 
 /*
- * schema-defined QAPI types
+ * Schema-defined QAPI types
  *
  * Copyright IBM, Corp. 2011
- *
- * Authors:
- *  Anthony Liguori   <aliguori@us.ibm.com>
+ * Copyright (c) 2013-2018 Red Hat Inc.
  *
  * This work is licensed under the terms of the GNU LGPL, version 2.1 or later.
  * See the COPYING.LIB file in the top-level directory.
- *
  */
 
 #ifndef TEST_QAPI_TYPES_H
 #define TEST_QAPI_TYPES_H
 
+#include "qapi/qapi-builtin-types.h"
 
-#ifndef QAPI_TYPES_BUILTIN
-#define QAPI_TYPES_BUILTIN
+typedef struct TestStruct TestStruct;
 
+typedef struct NestedEnumsOne NestedEnumsOne;
 
-typedef enum QType {
-    QTYPE_NONE = 0,
-    QTYPE_QNULL = 1,
-    QTYPE_QINT = 2,
-    QTYPE_QSTRING = 3,
-    QTYPE_QDICT = 4,
-    QTYPE_QLIST = 5,
-    QTYPE_QFLOAT = 6,
-    QTYPE_QBOOL = 7,
-    QTYPE__MAX = 8,
-} QType;
+typedef enum MyEnum {
+    MY_ENUM__MAX,
+} MyEnum;
 
-extern const char *const QType_lookup[];
+#define MyEnum_str(val) \
+    qapi_enum_lookup(&MyEnum_lookup, (val))
 
-typedef struct anyList anyList;
-
-struct anyList {
-    anyList *next;
-    QObject *value;
-};
-
-void qapi_free_anyList(anyList *obj);
-
-typedef struct boolList boolList;
-
-struct boolList {
-    boolList *next;
-    bool value;
-};
-
-void qapi_free_boolList(boolList *obj);
-
-typedef struct int16List int16List;
-
-struct int16List {
-    int16List *next;
-    int16_t value;
-};
-
-void qapi_free_int16List(int16List *obj);
-
-typedef struct int32List int32List;
-
-struct int32List {
-    int32List *next;
-    int32_t value;
-};
-
-void qapi_free_int32List(int32List *obj);
-
-typedef struct int64List int64List;
-
-struct int64List {
-    int64List *next;
-    int64_t value;
-};
-
-void qapi_free_int64List(int64List *obj);
-
-typedef struct int8List int8List;
-
-struct int8List {
-    int8List *next;
-    int8_t value;
-};
-
-void qapi_free_int8List(int8List *obj);
-
-typedef struct intList intList;
-
-struct intList {
-    intList *next;
-    int64_t value;
-};
-
-void qapi_free_intList(intList *obj);
-
-typedef struct numberList numberList;
-
-struct numberList {
-    numberList *next;
-    double value;
-};
-
-void qapi_free_numberList(numberList *obj);
-
-typedef struct sizeList sizeList;
-
-struct sizeList {
-    sizeList *next;
-    uint64_t value;
-};
-
-void qapi_free_sizeList(sizeList *obj);
-
-typedef struct strList strList;
-
-struct strList {
-    strList *next;
-    char *value;
-};
-
-void qapi_free_strList(strList *obj);
-
-typedef struct uint16List uint16List;
-
-struct uint16List {
-    uint16List *next;
-    uint16_t value;
-};
-
-void qapi_free_uint16List(uint16List *obj);
-
-typedef struct uint32List uint32List;
-
-struct uint32List {
-    uint32List *next;
-    uint32_t value;
-};
-
-void qapi_free_uint32List(uint32List *obj);
-
-typedef struct uint64List uint64List;
-
-struct uint64List {
-    uint64List *next;
-    uint64_t value;
-};
-
-void qapi_free_uint64List(uint64List *obj);
-
-typedef struct uint8List uint8List;
-
-struct uint8List {
-    uint8List *next;
-    uint8_t value;
-};
-
-void qapi_free_uint8List(uint8List *obj);
-
-#endif /* QAPI_TYPES_BUILTIN */
-
-
-typedef struct AltIntNum AltIntNum;
-
-typedef struct AltNumInt AltNumInt;
-
-typedef struct AltNumStr AltNumStr;
-
-typedef struct AltStrBool AltStrBool;
-
-typedef struct AltStrInt AltStrInt;
-
-typedef struct AltStrNum AltStrNum;
+extern const QEnumLookup MyEnum_lookup;
 
 typedef struct Empty1 Empty1;
 
 typedef struct Empty2 Empty2;
 
-typedef enum EnumOne {
-    ENUM_ONE_VALUE1 = 0,
-    ENUM_ONE_VALUE2 = 1,
-    ENUM_ONE_VALUE3 = 2,
-    ENUM_ONE__MAX = 3,
-} EnumOne;
+typedef struct q_obj_Union_base q_obj_Union_base;
 
-extern const char *const EnumOne_lookup[];
-
-typedef struct EventStructOne EventStructOne;
-
-typedef struct ForceArrays ForceArrays;
-
-typedef enum MyEnum {
-    MY_ENUM__MAX = 0,
-} MyEnum;
-
-extern const char *const MyEnum_lookup[];
-
-typedef struct NestedEnumsOne NestedEnumsOne;
+typedef struct Union Union;
 
 typedef enum QEnumTwo {
-    QENUM_TWO_VALUE1 = 0,
-    QENUM_TWO_VALUE2 = 1,
-    QENUM_TWO__MAX = 2,
+    QENUM_TWO_VALUE1,
+    QENUM_TWO_VALUE2,
+    QENUM_TWO__MAX,
 } QEnumTwo;
 
-extern const char *const QEnumTwo_lookup[];
+#define QEnumTwo_str(val) \
+    qapi_enum_lookup(&QEnumTwo_lookup, (val))
 
-typedef struct TestStruct TestStruct;
-
-typedef struct TestStructList TestStructList;
-
-typedef struct UserDefA UserDefA;
-
-typedef struct UserDefAlternate UserDefAlternate;
-
-typedef struct UserDefB UserDefB;
-
-typedef struct UserDefC UserDefC;
-
-typedef struct UserDefFlatUnion UserDefFlatUnion;
-
-typedef struct UserDefFlatUnion2 UserDefFlatUnion2;
-
-typedef struct UserDefNativeListUnion UserDefNativeListUnion;
-
-typedef enum UserDefNativeListUnionKind {
-    USER_DEF_NATIVE_LIST_UNION_KIND_INTEGER = 0,
-    USER_DEF_NATIVE_LIST_UNION_KIND_S8 = 1,
-    USER_DEF_NATIVE_LIST_UNION_KIND_S16 = 2,
-    USER_DEF_NATIVE_LIST_UNION_KIND_S32 = 3,
-    USER_DEF_NATIVE_LIST_UNION_KIND_S64 = 4,
-    USER_DEF_NATIVE_LIST_UNION_KIND_U8 = 5,
-    USER_DEF_NATIVE_LIST_UNION_KIND_U16 = 6,
-    USER_DEF_NATIVE_LIST_UNION_KIND_U32 = 7,
-    USER_DEF_NATIVE_LIST_UNION_KIND_U64 = 8,
-    USER_DEF_NATIVE_LIST_UNION_KIND_NUMBER = 9,
-    USER_DEF_NATIVE_LIST_UNION_KIND_BOOLEAN = 10,
-    USER_DEF_NATIVE_LIST_UNION_KIND_STRING = 11,
-    USER_DEF_NATIVE_LIST_UNION_KIND_SIZES = 12,
-    USER_DEF_NATIVE_LIST_UNION_KIND_ANY = 13,
-    USER_DEF_NATIVE_LIST_UNION_KIND__MAX = 14,
-} UserDefNativeListUnionKind;
-
-extern const char *const UserDefNativeListUnionKind_lookup[];
+extern const QEnumLookup QEnumTwo_lookup;
 
 typedef struct UserDefOne UserDefOne;
 
-typedef struct UserDefOneList UserDefOneList;
+typedef enum EnumOne {
+    ENUM_ONE_VALUE1,
+    ENUM_ONE_VALUE2,
+    ENUM_ONE_VALUE3,
+    ENUM_ONE_VALUE4,
+    ENUM_ONE__MAX,
+} EnumOne;
 
-typedef struct UserDefOptions UserDefOptions;
+#define EnumOne_str(val) \
+    qapi_enum_lookup(&EnumOne_lookup, (val))
 
-typedef struct UserDefTwo UserDefTwo;
-
-typedef struct UserDefTwoDict UserDefTwoDict;
-
-typedef struct UserDefTwoDictDict UserDefTwoDictDict;
-
-typedef struct UserDefTwoList UserDefTwoList;
-
-typedef struct UserDefUnionBase UserDefUnionBase;
+extern const QEnumLookup EnumOne_lookup;
 
 typedef struct UserDefZero UserDefZero;
 
-typedef struct WrapAlternate WrapAlternate;
+typedef struct UserDefTwoDictDict UserDefTwoDictDict;
 
-typedef struct __org_qemu_x_Alt __org_qemu_x_Alt;
+typedef struct UserDefTwoDict UserDefTwoDict;
 
-typedef struct __org_qemu_x_Base __org_qemu_x_Base;
+typedef struct UserDefTwo UserDefTwo;
 
-typedef enum __org_qemu_x_Enum {
-    ORG_QEMU_X_ENUM___ORG_QEMU_X_VALUE = 0,
-    ORG_QEMU_X_ENUM__MAX = 1,
-} __org_qemu_x_Enum;
+typedef struct UserDefThree UserDefThree;
 
-extern const char *const __org_qemu_x_Enum_lookup[];
+typedef struct UserDefOneList UserDefOneList;
 
-typedef struct __org_qemu_x_EnumList __org_qemu_x_EnumList;
+typedef struct UserDefTwoList UserDefTwoList;
 
-typedef struct __org_qemu_x_Struct __org_qemu_x_Struct;
+typedef struct TestStructList TestStructList;
 
-typedef struct __org_qemu_x_Struct2 __org_qemu_x_Struct2;
+typedef struct ForceArrays ForceArrays;
 
-typedef struct __org_qemu_x_StructList __org_qemu_x_StructList;
+typedef struct UserDefA UserDefA;
 
-typedef struct __org_qemu_x_Union1 __org_qemu_x_Union1;
+typedef struct UserDefB UserDefB;
 
-typedef enum __org_qemu_x_Union1Kind {
-    ORG_QEMU_X_UNION1_KIND___ORG_QEMU_X_BRANCH = 0,
-    ORG_QEMU_X_UNION1_KIND__MAX = 1,
-} __org_qemu_x_Union1Kind;
+typedef struct UserDefFlatUnion UserDefFlatUnion;
 
-extern const char *const __org_qemu_x_Union1Kind_lookup[];
-
-typedef struct __org_qemu_x_Union1List __org_qemu_x_Union1List;
-
-typedef struct __org_qemu_x_Union2 __org_qemu_x_Union2;
-
-typedef struct q_obj_EVENT_C_arg q_obj_EVENT_C_arg;
-
-typedef struct q_obj_EVENT_D_arg q_obj_EVENT_D_arg;
+typedef struct UserDefUnionBase UserDefUnionBase;
 
 typedef struct q_obj_UserDefFlatUnion2_base q_obj_UserDefFlatUnion2_base;
 
-typedef struct q_obj___org_qemu_x_command_arg q_obj___org_qemu_x_command_arg;
+typedef struct UserDefFlatUnion2 UserDefFlatUnion2;
 
-typedef struct q_obj_anyList_wrapper q_obj_anyList_wrapper;
+typedef struct WrapAlternate WrapAlternate;
 
-typedef struct q_obj_boolList_wrapper q_obj_boolList_wrapper;
+typedef struct UserDefAlternate UserDefAlternate;
 
-typedef struct q_obj_guest_get_time_arg q_obj_guest_get_time_arg;
+typedef struct UserDefC UserDefC;
 
-typedef struct q_obj_guest_sync_arg q_obj_guest_sync_arg;
+typedef struct AltEnumBool AltEnumBool;
+
+typedef struct AltEnumNum AltEnumNum;
+
+typedef struct AltNumEnum AltNumEnum;
+
+typedef struct AltEnumInt AltEnumInt;
+
+typedef struct AltStrObj AltStrObj;
+
+typedef struct q_obj_intList_wrapper q_obj_intList_wrapper;
+
+typedef struct q_obj_int8List_wrapper q_obj_int8List_wrapper;
 
 typedef struct q_obj_int16List_wrapper q_obj_int16List_wrapper;
 
@@ -321,17 +118,7 @@ typedef struct q_obj_int32List_wrapper q_obj_int32List_wrapper;
 
 typedef struct q_obj_int64List_wrapper q_obj_int64List_wrapper;
 
-typedef struct q_obj_int8List_wrapper q_obj_int8List_wrapper;
-
-typedef struct q_obj_intList_wrapper q_obj_intList_wrapper;
-
-typedef struct q_obj_numberList_wrapper q_obj_numberList_wrapper;
-
-typedef struct q_obj_sizeList_wrapper q_obj_sizeList_wrapper;
-
-typedef struct q_obj_str_wrapper q_obj_str_wrapper;
-
-typedef struct q_obj_strList_wrapper q_obj_strList_wrapper;
+typedef struct q_obj_uint8List_wrapper q_obj_uint8List_wrapper;
 
 typedef struct q_obj_uint16List_wrapper q_obj_uint16List_wrapper;
 
@@ -339,71 +126,225 @@ typedef struct q_obj_uint32List_wrapper q_obj_uint32List_wrapper;
 
 typedef struct q_obj_uint64List_wrapper q_obj_uint64List_wrapper;
 
-typedef struct q_obj_uint8List_wrapper q_obj_uint8List_wrapper;
+typedef struct q_obj_numberList_wrapper q_obj_numberList_wrapper;
+
+typedef struct q_obj_boolList_wrapper q_obj_boolList_wrapper;
+
+typedef struct q_obj_strList_wrapper q_obj_strList_wrapper;
+
+typedef struct q_obj_sizeList_wrapper q_obj_sizeList_wrapper;
+
+typedef struct q_obj_anyList_wrapper q_obj_anyList_wrapper;
+
+typedef struct q_obj_StatusList_wrapper q_obj_StatusList_wrapper;
+
+typedef enum UserDefListUnionKind {
+    USER_DEF_LIST_UNION_KIND_INTEGER,
+    USER_DEF_LIST_UNION_KIND_S8,
+    USER_DEF_LIST_UNION_KIND_S16,
+    USER_DEF_LIST_UNION_KIND_S32,
+    USER_DEF_LIST_UNION_KIND_S64,
+    USER_DEF_LIST_UNION_KIND_U8,
+    USER_DEF_LIST_UNION_KIND_U16,
+    USER_DEF_LIST_UNION_KIND_U32,
+    USER_DEF_LIST_UNION_KIND_U64,
+    USER_DEF_LIST_UNION_KIND_NUMBER,
+    USER_DEF_LIST_UNION_KIND_BOOLEAN,
+    USER_DEF_LIST_UNION_KIND_STRING,
+    USER_DEF_LIST_UNION_KIND_SIZES,
+    USER_DEF_LIST_UNION_KIND_ANY,
+    USER_DEF_LIST_UNION_KIND_USER,
+    USER_DEF_LIST_UNION_KIND__MAX,
+} UserDefListUnionKind;
+
+#define UserDefListUnionKind_str(val) \
+    qapi_enum_lookup(&UserDefListUnionKind_lookup, (val))
+
+extern const QEnumLookup UserDefListUnionKind_lookup;
+
+typedef struct UserDefListUnion UserDefListUnion;
+#include "include/test-qapi-types-sub-module.h"
 
 typedef struct q_obj_user_def_cmd1_arg q_obj_user_def_cmd1_arg;
 
 typedef struct q_obj_user_def_cmd2_arg q_obj_user_def_cmd2_arg;
 
-struct AltIntNum {
-    QType type;
-    union { /* union tag is @type */
-        int64_t i;
-        double n;
-    } u;
+typedef struct q_obj_guest_get_time_arg q_obj_guest_get_time_arg;
+
+typedef struct q_obj_guest_sync_arg q_obj_guest_sync_arg;
+
+typedef struct UserDefOptions UserDefOptions;
+
+typedef struct EventStructOne EventStructOne;
+
+typedef struct q_obj_EVENT_C_arg q_obj_EVENT_C_arg;
+
+typedef struct q_obj_EVENT_D_arg q_obj_EVENT_D_arg;
+
+typedef enum __org_qemu_x_Enum {
+    ORG_QEMU_X_ENUM___ORG_QEMU_X_VALUE,
+    ORG_QEMU_X_ENUM__MAX,
+} __org_qemu_x_Enum;
+
+#define __org_qemu_x_Enum_str(val) \
+    qapi_enum_lookup(&__org_qemu_x_Enum_lookup, (val))
+
+extern const QEnumLookup __org_qemu_x_Enum_lookup;
+
+typedef struct __org_qemu_x_Base __org_qemu_x_Base;
+
+typedef struct __org_qemu_x_Struct __org_qemu_x_Struct;
+
+typedef struct q_obj_str_wrapper q_obj_str_wrapper;
+
+typedef enum __org_qemu_x_Union1Kind {
+    ORG_QEMU_X_UNION1_KIND___ORG_QEMU_X_BRANCH,
+    ORG_QEMU_X_UNION1_KIND__MAX,
+} __org_qemu_x_Union1Kind;
+
+#define __org_qemu_x_Union1Kind_str(val) \
+    qapi_enum_lookup(&__org_qemu_x_Union1Kind_lookup, (val))
+
+extern const QEnumLookup __org_qemu_x_Union1Kind_lookup;
+
+typedef struct __org_qemu_x_Union1 __org_qemu_x_Union1;
+
+typedef struct __org_qemu_x_Alt1 __org_qemu_x_Alt1;
+
+typedef struct __org_qemu_x_Union1List __org_qemu_x_Union1List;
+
+typedef struct __org_qemu_x_Struct2 __org_qemu_x_Struct2;
+
+typedef struct __org_qemu_x_Union2 __org_qemu_x_Union2;
+
+typedef struct __org_qemu_x_Alt __org_qemu_x_Alt;
+
+typedef struct __org_qemu_x_EnumList __org_qemu_x_EnumList;
+
+typedef struct __org_qemu_x_StructList __org_qemu_x_StructList;
+
+typedef struct q_obj___org_qemu_x_command_arg q_obj___org_qemu_x_command_arg;
+
+#if defined(TEST_IF_STRUCT)
+typedef struct TestIfStruct TestIfStruct;
+#endif /* defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_ENUM)
+typedef enum TestIfEnum {
+    TEST_IF_ENUM_FOO,
+#if defined(TEST_IF_ENUM_BAR)
+    TEST_IF_ENUM_BAR,
+#endif /* defined(TEST_IF_ENUM_BAR) */
+    TEST_IF_ENUM__MAX,
+} TestIfEnum;
+
+#define TestIfEnum_str(val) \
+    qapi_enum_lookup(&TestIfEnum_lookup, (val))
+
+extern const QEnumLookup TestIfEnum_lookup;
+#endif /* defined(TEST_IF_ENUM) */
+
+typedef struct q_obj_TestStruct_wrapper q_obj_TestStruct_wrapper;
+
+#if defined(TEST_IF_UNION) && defined(TEST_IF_STRUCT)
+typedef enum TestIfUnionKind {
+    TEST_IF_UNION_KIND_FOO,
+#if defined(TEST_IF_UNION_BAR)
+    TEST_IF_UNION_KIND_UNION_BAR,
+#endif /* defined(TEST_IF_UNION_BAR) */
+    TEST_IF_UNION_KIND__MAX,
+} TestIfUnionKind;
+
+#define TestIfUnionKind_str(val) \
+    qapi_enum_lookup(&TestIfUnionKind_lookup, (val))
+
+extern const QEnumLookup TestIfUnionKind_lookup;
+#endif /* defined(TEST_IF_UNION) && defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_UNION) && defined(TEST_IF_STRUCT)
+typedef struct TestIfUnion TestIfUnion;
+#endif /* defined(TEST_IF_UNION) && defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_UNION)
+typedef struct q_obj_TestIfUnionCmd_arg q_obj_TestIfUnionCmd_arg;
+#endif /* defined(TEST_IF_UNION) */
+
+#if defined(TEST_IF_ALT) && defined(TEST_IF_STRUCT)
+typedef struct TestIfAlternate TestIfAlternate;
+#endif /* defined(TEST_IF_ALT) && defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_ALT)
+typedef struct q_obj_TestIfAlternateCmd_arg q_obj_TestIfAlternateCmd_arg;
+#endif /* defined(TEST_IF_ALT) */
+
+#if defined(TEST_IF_CMD)
+#if defined(TEST_IF_STRUCT)
+typedef struct q_obj_TestIfCmd_arg q_obj_TestIfCmd_arg;
+#endif /* defined(TEST_IF_STRUCT) */
+#endif /* defined(TEST_IF_CMD) */
+
+#if defined(TEST_IF_ENUM)
+typedef struct TestIfEnumList TestIfEnumList;
+#endif /* defined(TEST_IF_ENUM) */
+
+#if defined(TEST_IF_EVT) && defined(TEST_IF_STRUCT)
+typedef struct q_obj_TestIfEvent_arg q_obj_TestIfEvent_arg;
+#endif /* defined(TEST_IF_EVT) && defined(TEST_IF_STRUCT) */
+
+typedef struct FeatureStruct0 FeatureStruct0;
+
+typedef struct FeatureStruct1 FeatureStruct1;
+
+typedef struct FeatureStruct2 FeatureStruct2;
+
+typedef struct FeatureStruct3 FeatureStruct3;
+
+typedef struct FeatureStruct4 FeatureStruct4;
+
+typedef struct CondFeatureStruct1 CondFeatureStruct1;
+
+typedef struct CondFeatureStruct2 CondFeatureStruct2;
+
+typedef struct CondFeatureStruct3 CondFeatureStruct3;
+
+typedef enum FeatureEnum1 {
+    FEATURE_ENUM1_EINS,
+    FEATURE_ENUM1_ZWEI,
+    FEATURE_ENUM1_DREI,
+    FEATURE_ENUM1__MAX,
+} FeatureEnum1;
+
+#define FeatureEnum1_str(val) \
+    qapi_enum_lookup(&FeatureEnum1_lookup, (val))
+
+extern const QEnumLookup FeatureEnum1_lookup;
+
+typedef struct q_obj_FeatureUnion1_base q_obj_FeatureUnion1_base;
+
+typedef struct FeatureUnion1 FeatureUnion1;
+
+typedef struct FeatureAlternate1 FeatureAlternate1;
+
+typedef struct q_obj_test_features0_arg q_obj_test_features0_arg;
+
+struct TestStruct {
+    int64_t integer;
+    bool boolean;
+    char *string;
 };
 
-void qapi_free_AltIntNum(AltIntNum *obj);
+void qapi_free_TestStruct(TestStruct *obj);
 
-struct AltNumInt {
-    QType type;
-    union { /* union tag is @type */
-        double n;
-        int64_t i;
-    } u;
+struct NestedEnumsOne {
+    EnumOne enum1;
+    bool has_enum2;
+    EnumOne enum2;
+    EnumOne enum3;
+    bool has_enum4;
+    EnumOne enum4;
 };
 
-void qapi_free_AltNumInt(AltNumInt *obj);
-
-struct AltNumStr {
-    QType type;
-    union { /* union tag is @type */
-        double n;
-        char *s;
-    } u;
-};
-
-void qapi_free_AltNumStr(AltNumStr *obj);
-
-struct AltStrBool {
-    QType type;
-    union { /* union tag is @type */
-        char *s;
-        bool b;
-    } u;
-};
-
-void qapi_free_AltStrBool(AltStrBool *obj);
-
-struct AltStrInt {
-    QType type;
-    union { /* union tag is @type */
-        char *s;
-        int64_t i;
-    } u;
-};
-
-void qapi_free_AltStrInt(AltStrInt *obj);
-
-struct AltStrNum {
-    QType type;
-    union { /* union tag is @type */
-        char *s;
-        double n;
-    } u;
-};
-
-void qapi_free_AltStrNum(AltStrNum *obj);
+void qapi_free_NestedEnumsOne(NestedEnumsOne *obj);
 
 struct Empty1 {
     char qapi_dummy_for_empty_struct;
@@ -424,14 +365,89 @@ static inline Empty1 *qapi_Empty2_base(const Empty2 *obj)
 
 void qapi_free_Empty2(Empty2 *obj);
 
-struct EventStructOne {
-    UserDefOne *struct1;
-    char *string;
-    bool has_enum2;
-    EnumOne enum2;
+struct q_obj_Union_base {
+    EnumOne type;
 };
 
-void qapi_free_EventStructOne(EventStructOne *obj);
+struct Union {
+    EnumOne type;
+    union { /* union tag is @type */
+    } u;
+};
+
+void qapi_free_Union(Union *obj);
+
+struct UserDefOne {
+    /* Members inherited from UserDefZero: */
+    int64_t integer;
+    /* Own members: */
+    char *string;
+    bool has_enum1;
+    EnumOne enum1;
+};
+
+static inline UserDefZero *qapi_UserDefOne_base(const UserDefOne *obj)
+{
+    return (UserDefZero *)obj;
+}
+
+void qapi_free_UserDefOne(UserDefOne *obj);
+
+struct UserDefZero {
+    int64_t integer;
+};
+
+void qapi_free_UserDefZero(UserDefZero *obj);
+
+struct UserDefTwoDictDict {
+    UserDefOne *userdef;
+    char *string;
+};
+
+void qapi_free_UserDefTwoDictDict(UserDefTwoDictDict *obj);
+
+struct UserDefTwoDict {
+    char *string1;
+    UserDefTwoDictDict *dict2;
+    bool has_dict3;
+    UserDefTwoDictDict *dict3;
+};
+
+void qapi_free_UserDefTwoDict(UserDefTwoDict *obj);
+
+struct UserDefTwo {
+    char *string0;
+    UserDefTwoDict *dict1;
+};
+
+void qapi_free_UserDefTwo(UserDefTwo *obj);
+
+struct UserDefThree {
+    char *string0;
+};
+
+void qapi_free_UserDefThree(UserDefThree *obj);
+
+struct UserDefOneList {
+    UserDefOneList *next;
+    UserDefOne *value;
+};
+
+void qapi_free_UserDefOneList(UserDefOneList *obj);
+
+struct UserDefTwoList {
+    UserDefTwoList *next;
+    UserDefTwo *value;
+};
+
+void qapi_free_UserDefTwoList(UserDefTwoList *obj);
+
+struct TestStructList {
+    TestStructList *next;
+    TestStruct *value;
+};
+
+void qapi_free_TestStructList(TestStructList *obj);
 
 struct ForceArrays {
     UserDefOneList *unused1;
@@ -440,32 +456,6 @@ struct ForceArrays {
 };
 
 void qapi_free_ForceArrays(ForceArrays *obj);
-
-struct NestedEnumsOne {
-    EnumOne enum1;
-    bool has_enum2;
-    EnumOne enum2;
-    EnumOne enum3;
-    bool has_enum4;
-    EnumOne enum4;
-};
-
-void qapi_free_NestedEnumsOne(NestedEnumsOne *obj);
-
-struct TestStruct {
-    int64_t integer;
-    bool boolean;
-    char *string;
-};
-
-void qapi_free_TestStruct(TestStruct *obj);
-
-struct TestStructList {
-    TestStructList *next;
-    TestStruct *value;
-};
-
-void qapi_free_TestStructList(TestStructList *obj);
 
 struct UserDefA {
     bool boolean;
@@ -481,6 +471,8 @@ struct UserDefB {
     bool a_b;
 };
 
+void qapi_free_UserDefB(UserDefB *obj);
+
 struct UserDefFlatUnion {
     /* Members inherited from UserDefUnionBase: */
     int64_t integer;
@@ -494,32 +486,39 @@ struct UserDefFlatUnion {
     } u;
 };
 
-struct UserDefAlternate {
-    QType type;
-    union { /* union tag is @type */
-        UserDefFlatUnion udfu;
-        char *s;
-        int64_t i;
-    } u;
-};
-
-void qapi_free_UserDefAlternate(UserDefAlternate *obj);
-
-void qapi_free_UserDefB(UserDefB *obj);
-
-struct UserDefC {
-    char *string1;
-    char *string2;
-};
-
-void qapi_free_UserDefC(UserDefC *obj);
-
 static inline UserDefUnionBase *qapi_UserDefFlatUnion_base(const UserDefFlatUnion *obj)
 {
     return (UserDefUnionBase *)obj;
 }
 
 void qapi_free_UserDefFlatUnion(UserDefFlatUnion *obj);
+
+struct UserDefUnionBase {
+    /* Members inherited from UserDefZero: */
+    int64_t integer;
+    /* Own members: */
+    char *string;
+    EnumOne enum1;
+};
+
+static inline UserDefZero *qapi_UserDefUnionBase_base(const UserDefUnionBase *obj)
+{
+    return (UserDefZero *)obj;
+}
+
+void qapi_free_UserDefUnionBase(UserDefUnionBase *obj);
+
+struct q_obj_UserDefFlatUnion2_base {
+    bool has_integer;
+    int64_t integer;
+    char *string;
+    QEnumTwo enum1;
+};
+
+struct UserDefC {
+    char *string1;
+    char *string2;
+};
 
 struct UserDefFlatUnion2 {
     bool has_integer;
@@ -533,6 +532,76 @@ struct UserDefFlatUnion2 {
 };
 
 void qapi_free_UserDefFlatUnion2(UserDefFlatUnion2 *obj);
+
+struct WrapAlternate {
+    UserDefAlternate *alt;
+};
+
+void qapi_free_WrapAlternate(WrapAlternate *obj);
+
+struct UserDefAlternate {
+    QType type;
+    union { /* union tag is @type */
+        UserDefFlatUnion udfu;
+        EnumOne e;
+        int64_t i;
+        QNull *n;
+    } u;
+};
+
+void qapi_free_UserDefAlternate(UserDefAlternate *obj);
+
+void qapi_free_UserDefC(UserDefC *obj);
+
+struct AltEnumBool {
+    QType type;
+    union { /* union tag is @type */
+        EnumOne e;
+        bool b;
+    } u;
+};
+
+void qapi_free_AltEnumBool(AltEnumBool *obj);
+
+struct AltEnumNum {
+    QType type;
+    union { /* union tag is @type */
+        EnumOne e;
+        double n;
+    } u;
+};
+
+void qapi_free_AltEnumNum(AltEnumNum *obj);
+
+struct AltNumEnum {
+    QType type;
+    union { /* union tag is @type */
+        double n;
+        EnumOne e;
+    } u;
+};
+
+void qapi_free_AltNumEnum(AltNumEnum *obj);
+
+struct AltEnumInt {
+    QType type;
+    union { /* union tag is @type */
+        EnumOne e;
+        int64_t i;
+    } u;
+};
+
+void qapi_free_AltEnumInt(AltEnumInt *obj);
+
+struct AltStrObj {
+    QType type;
+    union { /* union tag is @type */
+        char *s;
+        TestStruct o;
+    } u;
+};
+
+void qapi_free_AltStrObj(AltStrObj *obj);
 
 struct q_obj_intList_wrapper {
     intList *data;
@@ -590,8 +659,12 @@ struct q_obj_anyList_wrapper {
     anyList *data;
 };
 
-struct UserDefNativeListUnion {
-    UserDefNativeListUnionKind type;
+struct q_obj_StatusList_wrapper {
+    StatusList *data;
+};
+
+struct UserDefListUnion {
+    UserDefListUnionKind type;
     union { /* union tag is @type */
         q_obj_intList_wrapper integer;
         q_obj_int8List_wrapper s8;
@@ -607,33 +680,31 @@ struct UserDefNativeListUnion {
         q_obj_strList_wrapper string;
         q_obj_sizeList_wrapper sizes;
         q_obj_anyList_wrapper any;
+        q_obj_StatusList_wrapper user;
     } u;
 };
 
-void qapi_free_UserDefNativeListUnion(UserDefNativeListUnion *obj);
+void qapi_free_UserDefListUnion(UserDefListUnion *obj);
 
-struct UserDefOne {
-    /* Members inherited from UserDefZero: */
-    int64_t integer;
-    /* Own members: */
-    char *string;
-    bool has_enum1;
-    EnumOne enum1;
+struct q_obj_user_def_cmd1_arg {
+    UserDefOne *ud1a;
 };
 
-static inline UserDefZero *qapi_UserDefOne_base(const UserDefOne *obj)
-{
-    return (UserDefZero *)obj;
-}
-
-void qapi_free_UserDefOne(UserDefOne *obj);
-
-struct UserDefOneList {
-    UserDefOneList *next;
-    UserDefOne *value;
+struct q_obj_user_def_cmd2_arg {
+    UserDefOne *ud1a;
+    bool has_ud1b;
+    UserDefOne *ud1b;
 };
 
-void qapi_free_UserDefOneList(UserDefOneList *obj);
+struct q_obj_guest_get_time_arg {
+    int64_t a;
+    bool has_b;
+    int64_t b;
+};
+
+struct q_obj_guest_sync_arg {
+    QObject *arg;
+};
 
 struct UserDefOptions {
     bool has_i64;
@@ -650,150 +721,14 @@ struct UserDefOptions {
 
 void qapi_free_UserDefOptions(UserDefOptions *obj);
 
-struct UserDefTwo {
-    char *string0;
-    UserDefTwoDict *dict1;
-};
-
-void qapi_free_UserDefTwo(UserDefTwo *obj);
-
-struct UserDefTwoDict {
-    char *string1;
-    UserDefTwoDictDict *dict2;
-    bool has_dict3;
-    UserDefTwoDictDict *dict3;
-};
-
-void qapi_free_UserDefTwoDict(UserDefTwoDict *obj);
-
-struct UserDefTwoDictDict {
-    UserDefOne *userdef;
+struct EventStructOne {
+    UserDefOne *struct1;
     char *string;
+    bool has_enum2;
+    EnumOne enum2;
 };
 
-void qapi_free_UserDefTwoDictDict(UserDefTwoDictDict *obj);
-
-struct UserDefTwoList {
-    UserDefTwoList *next;
-    UserDefTwo *value;
-};
-
-void qapi_free_UserDefTwoList(UserDefTwoList *obj);
-
-struct UserDefUnionBase {
-    /* Members inherited from UserDefZero: */
-    int64_t integer;
-    /* Own members: */
-    char *string;
-    EnumOne enum1;
-};
-
-static inline UserDefZero *qapi_UserDefUnionBase_base(const UserDefUnionBase *obj)
-{
-    return (UserDefZero *)obj;
-}
-
-void qapi_free_UserDefUnionBase(UserDefUnionBase *obj);
-
-struct UserDefZero {
-    int64_t integer;
-};
-
-void qapi_free_UserDefZero(UserDefZero *obj);
-
-struct WrapAlternate {
-    UserDefAlternate *alt;
-};
-
-void qapi_free_WrapAlternate(WrapAlternate *obj);
-
-struct __org_qemu_x_Base {
-    __org_qemu_x_Enum __org_qemu_x_member1;
-};
-
-struct __org_qemu_x_Alt {
-    QType type;
-    union { /* union tag is @type */
-        char *__org_qemu_x_branch;
-        __org_qemu_x_Base b;
-    } u;
-};
-
-void qapi_free___org_qemu_x_Alt(__org_qemu_x_Alt *obj);
-
-void qapi_free___org_qemu_x_Base(__org_qemu_x_Base *obj);
-
-struct __org_qemu_x_EnumList {
-    __org_qemu_x_EnumList *next;
-    __org_qemu_x_Enum value;
-};
-
-void qapi_free___org_qemu_x_EnumList(__org_qemu_x_EnumList *obj);
-
-struct __org_qemu_x_Struct {
-    /* Members inherited from __org_qemu_x_Base: */
-    __org_qemu_x_Enum __org_qemu_x_member1;
-    /* Own members: */
-    char *__org_qemu_x_member2;
-    bool has_q_wchar_t;
-    int64_t q_wchar_t;
-};
-
-static inline __org_qemu_x_Base *qapi___org_qemu_x_Struct_base(const __org_qemu_x_Struct *obj)
-{
-    return (__org_qemu_x_Base *)obj;
-}
-
-void qapi_free___org_qemu_x_Struct(__org_qemu_x_Struct *obj);
-
-struct __org_qemu_x_Struct2 {
-    __org_qemu_x_Union1List *array;
-};
-
-void qapi_free___org_qemu_x_Struct2(__org_qemu_x_Struct2 *obj);
-
-struct __org_qemu_x_StructList {
-    __org_qemu_x_StructList *next;
-    __org_qemu_x_Struct *value;
-};
-
-void qapi_free___org_qemu_x_StructList(__org_qemu_x_StructList *obj);
-
-struct q_obj_str_wrapper {
-    char *data;
-};
-
-struct __org_qemu_x_Union1 {
-    __org_qemu_x_Union1Kind type;
-    union { /* union tag is @type */
-        q_obj_str_wrapper __org_qemu_x_branch;
-    } u;
-};
-
-void qapi_free___org_qemu_x_Union1(__org_qemu_x_Union1 *obj);
-
-struct __org_qemu_x_Union1List {
-    __org_qemu_x_Union1List *next;
-    __org_qemu_x_Union1 *value;
-};
-
-void qapi_free___org_qemu_x_Union1List(__org_qemu_x_Union1List *obj);
-
-struct __org_qemu_x_Union2 {
-    /* Members inherited from __org_qemu_x_Base: */
-    __org_qemu_x_Enum __org_qemu_x_member1;
-    /* Own members: */
-    union { /* union tag is @__org_qemu_x_member1 */
-        __org_qemu_x_Struct2 __org_qemu_x_value;
-    } u;
-};
-
-static inline __org_qemu_x_Base *qapi___org_qemu_x_Union2_base(const __org_qemu_x_Union2 *obj)
-{
-    return (__org_qemu_x_Base *)obj;
-}
-
-void qapi_free___org_qemu_x_Union2(__org_qemu_x_Union2 *obj);
+void qapi_free_EventStructOne(EventStructOne *obj);
 
 struct q_obj_EVENT_C_arg {
     bool has_a;
@@ -812,12 +747,101 @@ struct q_obj_EVENT_D_arg {
     EnumOne enum3;
 };
 
-struct q_obj_UserDefFlatUnion2_base {
-    bool has_integer;
-    int64_t integer;
-    char *string;
-    QEnumTwo enum1;
+struct __org_qemu_x_Base {
+    __org_qemu_x_Enum __org_qemu_x_member1;
 };
+
+void qapi_free___org_qemu_x_Base(__org_qemu_x_Base *obj);
+
+struct __org_qemu_x_Struct {
+    /* Members inherited from __org_qemu_x_Base: */
+    __org_qemu_x_Enum __org_qemu_x_member1;
+    /* Own members: */
+    char *__org_qemu_x_member2;
+    bool has_q_wchar_t;
+    int64_t q_wchar_t;
+};
+
+static inline __org_qemu_x_Base *qapi___org_qemu_x_Struct_base(const __org_qemu_x_Struct *obj)
+{
+    return (__org_qemu_x_Base *)obj;
+}
+
+void qapi_free___org_qemu_x_Struct(__org_qemu_x_Struct *obj);
+
+struct q_obj_str_wrapper {
+    char *data;
+};
+
+struct __org_qemu_x_Union1 {
+    __org_qemu_x_Union1Kind type;
+    union { /* union tag is @type */
+        q_obj_str_wrapper __org_qemu_x_branch;
+    } u;
+};
+
+void qapi_free___org_qemu_x_Union1(__org_qemu_x_Union1 *obj);
+
+struct __org_qemu_x_Alt1 {
+    QType type;
+    union { /* union tag is @type */
+        char *__org_qemu_x_branch;
+    } u;
+};
+
+void qapi_free___org_qemu_x_Alt1(__org_qemu_x_Alt1 *obj);
+
+struct __org_qemu_x_Union1List {
+    __org_qemu_x_Union1List *next;
+    __org_qemu_x_Union1 *value;
+};
+
+void qapi_free___org_qemu_x_Union1List(__org_qemu_x_Union1List *obj);
+
+struct __org_qemu_x_Struct2 {
+    __org_qemu_x_Union1List *array;
+};
+
+void qapi_free___org_qemu_x_Struct2(__org_qemu_x_Struct2 *obj);
+
+struct __org_qemu_x_Union2 {
+    /* Members inherited from __org_qemu_x_Base: */
+    __org_qemu_x_Enum __org_qemu_x_member1;
+    /* Own members: */
+    union { /* union tag is @__org_qemu_x_member1 */
+        __org_qemu_x_Struct2 __org_qemu_x_value;
+    } u;
+};
+
+static inline __org_qemu_x_Base *qapi___org_qemu_x_Union2_base(const __org_qemu_x_Union2 *obj)
+{
+    return (__org_qemu_x_Base *)obj;
+}
+
+void qapi_free___org_qemu_x_Union2(__org_qemu_x_Union2 *obj);
+
+struct __org_qemu_x_Alt {
+    QType type;
+    union { /* union tag is @type */
+        __org_qemu_x_Base __org_qemu_x_branch;
+    } u;
+};
+
+void qapi_free___org_qemu_x_Alt(__org_qemu_x_Alt *obj);
+
+struct __org_qemu_x_EnumList {
+    __org_qemu_x_EnumList *next;
+    __org_qemu_x_Enum value;
+};
+
+void qapi_free___org_qemu_x_EnumList(__org_qemu_x_EnumList *obj);
+
+struct __org_qemu_x_StructList {
+    __org_qemu_x_StructList *next;
+    __org_qemu_x_Struct *value;
+};
+
+void qapi_free___org_qemu_x_StructList(__org_qemu_x_StructList *obj);
 
 struct q_obj___org_qemu_x_command_arg {
     __org_qemu_x_EnumList *a;
@@ -826,24 +850,175 @@ struct q_obj___org_qemu_x_command_arg {
     __org_qemu_x_Alt *d;
 };
 
-struct q_obj_guest_get_time_arg {
-    int64_t a;
-    bool has_b;
-    int64_t b;
+#if defined(TEST_IF_STRUCT)
+struct TestIfStruct {
+    int64_t foo;
+#if defined(TEST_IF_STRUCT_BAR)
+    int64_t bar;
+#endif /* defined(TEST_IF_STRUCT_BAR) */
+};
+#endif /* defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_STRUCT)
+void qapi_free_TestIfStruct(TestIfStruct *obj);
+#endif /* defined(TEST_IF_STRUCT) */
+
+struct q_obj_TestStruct_wrapper {
+    TestStruct *data;
 };
 
-struct q_obj_guest_sync_arg {
-    QObject *arg;
+#if defined(TEST_IF_UNION) && defined(TEST_IF_STRUCT)
+struct TestIfUnion {
+    TestIfUnionKind type;
+    union { /* union tag is @type */
+        q_obj_TestStruct_wrapper foo;
+#if defined(TEST_IF_UNION_BAR)
+        q_obj_str_wrapper union_bar;
+#endif /* defined(TEST_IF_UNION_BAR) */
+    } u;
+};
+#endif /* defined(TEST_IF_UNION) && defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_UNION) && defined(TEST_IF_STRUCT)
+void qapi_free_TestIfUnion(TestIfUnion *obj);
+#endif /* defined(TEST_IF_UNION) && defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_UNION)
+struct q_obj_TestIfUnionCmd_arg {
+    TestIfUnion *union_cmd_arg;
+};
+#endif /* defined(TEST_IF_UNION) */
+
+#if defined(TEST_IF_ALT) && defined(TEST_IF_STRUCT)
+struct TestIfAlternate {
+    QType type;
+    union { /* union tag is @type */
+        int64_t foo;
+#if defined(TEST_IF_ALT_BAR)
+        TestStruct bar;
+#endif /* defined(TEST_IF_ALT_BAR) */
+    } u;
+};
+#endif /* defined(TEST_IF_ALT) && defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_ALT) && defined(TEST_IF_STRUCT)
+void qapi_free_TestIfAlternate(TestIfAlternate *obj);
+#endif /* defined(TEST_IF_ALT) && defined(TEST_IF_STRUCT) */
+
+#if defined(TEST_IF_ALT)
+struct q_obj_TestIfAlternateCmd_arg {
+    TestIfAlternate *alt_cmd_arg;
+};
+#endif /* defined(TEST_IF_ALT) */
+
+#if defined(TEST_IF_CMD)
+#if defined(TEST_IF_STRUCT)
+struct q_obj_TestIfCmd_arg {
+    TestIfStruct *foo;
+#if defined(TEST_IF_CMD_BAR)
+    TestIfEnum bar;
+#endif /* defined(TEST_IF_CMD_BAR) */
+};
+#endif /* defined(TEST_IF_STRUCT) */
+#endif /* defined(TEST_IF_CMD) */
+
+#if defined(TEST_IF_ENUM)
+struct TestIfEnumList {
+    TestIfEnumList *next;
+    TestIfEnum value;
 };
 
-struct q_obj_user_def_cmd1_arg {
-    UserDefOne *ud1a;
+void qapi_free_TestIfEnumList(TestIfEnumList *obj);
+#endif /* defined(TEST_IF_ENUM) */
+
+#if defined(TEST_IF_EVT) && defined(TEST_IF_STRUCT)
+struct q_obj_TestIfEvent_arg {
+    TestIfStruct *foo;
+#if defined(TEST_IF_EVT_BAR)
+    TestIfEnumList *bar;
+#endif /* defined(TEST_IF_EVT_BAR) */
+};
+#endif /* defined(TEST_IF_EVT) && defined(TEST_IF_STRUCT) */
+
+struct FeatureStruct0 {
+    int64_t foo;
 };
 
-struct q_obj_user_def_cmd2_arg {
-    UserDefOne *ud1a;
-    bool has_ud1b;
-    UserDefOne *ud1b;
+void qapi_free_FeatureStruct0(FeatureStruct0 *obj);
+
+struct FeatureStruct1 {
+    int64_t foo;
 };
 
-#endif
+void qapi_free_FeatureStruct1(FeatureStruct1 *obj);
+
+struct FeatureStruct2 {
+    int64_t foo;
+};
+
+void qapi_free_FeatureStruct2(FeatureStruct2 *obj);
+
+struct FeatureStruct3 {
+    int64_t foo;
+};
+
+void qapi_free_FeatureStruct3(FeatureStruct3 *obj);
+
+struct FeatureStruct4 {
+    int64_t namespace_test;
+};
+
+void qapi_free_FeatureStruct4(FeatureStruct4 *obj);
+
+struct CondFeatureStruct1 {
+    int64_t foo;
+};
+
+void qapi_free_CondFeatureStruct1(CondFeatureStruct1 *obj);
+
+struct CondFeatureStruct2 {
+    int64_t foo;
+};
+
+void qapi_free_CondFeatureStruct2(CondFeatureStruct2 *obj);
+
+struct CondFeatureStruct3 {
+    int64_t foo;
+};
+
+void qapi_free_CondFeatureStruct3(CondFeatureStruct3 *obj);
+
+struct q_obj_FeatureUnion1_base {
+    FeatureEnum1 tag;
+};
+
+struct FeatureUnion1 {
+    FeatureEnum1 tag;
+    union { /* union tag is @tag */
+        FeatureStruct1 eins;
+    } u;
+};
+
+void qapi_free_FeatureUnion1(FeatureUnion1 *obj);
+
+struct FeatureAlternate1 {
+    QType type;
+    union { /* union tag is @type */
+        FeatureStruct1 eins;
+    } u;
+};
+
+void qapi_free_FeatureAlternate1(FeatureAlternate1 *obj);
+
+struct q_obj_test_features0_arg {
+    FeatureStruct0 *fs0;
+    FeatureStruct1 *fs1;
+    FeatureStruct2 *fs2;
+    FeatureStruct3 *fs3;
+    FeatureStruct4 *fs4;
+    CondFeatureStruct1 *cfs1;
+    CondFeatureStruct2 *cfs2;
+    CondFeatureStruct3 *cfs3;
+};
+
+#endif /* TEST_QAPI_TYPES_H */

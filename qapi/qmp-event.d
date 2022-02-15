@@ -1,9 +1,9 @@
 qapi/qmp-event.o: qapi/qmp-event.c \
- /home/varinder.p/git/qemu/include/qemu/osdep.h config-host.h \
- /home/varinder.p/git/qemu/include/exec/poison.h \
- /home/varinder.p/git/qemu/include/qemu/compiler.h \
- /home/varinder.p/git/qemu/include/sysemu/os-posix.h \
- /home/varinder.p/git/qemu/include/glib-compat.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h config-host.h \
+ /home/varinder.p/git/qemu-master/qemu/include/exec/poison.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h \
+ /home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h \
+ /home/varinder.p/git/qemu-master/qemu/include/glib-compat.h \
  /usr/include/glib-2.0/glib.h /usr/include/glib-2.0/glib/galloca.h \
  /usr/include/glib-2.0/glib/gtypes.h \
  /usr/lib/x86_64-linux-gnu/glib-2.0/include/glibconfig.h \
@@ -72,31 +72,27 @@ qapi/qmp-event.o: qapi/qmp-event.c \
  /usr/include/glib-2.0/glib/deprecated/grel.h \
  /usr/include/glib-2.0/glib/deprecated/gthread.h \
  /usr/include/glib-2.0/glib/glib-autocleanups.h \
- /home/varinder.p/git/qemu/include/qemu/typedefs.h \
- /home/varinder.p/git/qemu/include/qemu-common.h \
- /home/varinder.p/git/qemu/include/qemu/fprintf-fn.h \
- /home/varinder.p/git/qemu/include/qemu/option.h \
- /home/varinder.p/git/qemu/include/qemu/queue.h \
- /home/varinder.p/git/qemu/include/qemu/atomic.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qdict.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qobject.h qapi-types.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qlist.h \
- /home/varinder.p/git/qemu/include/qemu/module.h \
- /home/varinder.p/git/qemu/include/qapi/qmp-event.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qstring.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qjson.h
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp-event.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qstring.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qobject.h \
+ qapi/qapi-builtin-types.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/util.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qdict.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/queue.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qjson.h
 
-/home/varinder.p/git/qemu/include/qemu/osdep.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h:
 
 config-host.h:
 
-/home/varinder.p/git/qemu/include/exec/poison.h:
+/home/varinder.p/git/qemu-master/qemu/include/exec/poison.h:
 
-/home/varinder.p/git/qemu/include/qemu/compiler.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h:
 
-/home/varinder.p/git/qemu/include/sysemu/os-posix.h:
+/home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h:
 
-/home/varinder.p/git/qemu/include/glib-compat.h:
+/home/varinder.p/git/qemu-master/qemu/include/glib-compat.h:
 
 /usr/include/glib-2.0/glib.h:
 
@@ -264,30 +260,20 @@ config-host.h:
 
 /usr/include/glib-2.0/glib/glib-autocleanups.h:
 
-/home/varinder.p/git/qemu/include/qemu/typedefs.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h:
 
-/home/varinder.p/git/qemu/include/qemu-common.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp-event.h:
 
-/home/varinder.p/git/qemu/include/qemu/fprintf-fn.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qstring.h:
 
-/home/varinder.p/git/qemu/include/qemu/option.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qobject.h:
 
-/home/varinder.p/git/qemu/include/qemu/queue.h:
+qapi/qapi-builtin-types.h:
 
-/home/varinder.p/git/qemu/include/qemu/atomic.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/util.h:
 
-/home/varinder.p/git/qemu/include/qapi/qmp/qdict.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qdict.h:
 
-/home/varinder.p/git/qemu/include/qapi/qmp/qobject.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/queue.h:
 
-qapi-types.h:
-
-/home/varinder.p/git/qemu/include/qapi/qmp/qlist.h:
-
-/home/varinder.p/git/qemu/include/qemu/module.h:
-
-/home/varinder.p/git/qemu/include/qapi/qmp-event.h:
-
-/home/varinder.p/git/qemu/include/qapi/qmp/qstring.h:
-
-/home/varinder.p/git/qemu/include/qapi/qmp/qjson.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qjson.h:

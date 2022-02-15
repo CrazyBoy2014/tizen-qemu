@@ -13,12 +13,8 @@ FILESUBTYPE VFT2_UNKNOWN
   {
     BLOCK "040904E4"
     {
-      VALUE "CompanyName", "http://www.qemu-project.org"
-#ifdef CONFIG_MARU
-      VALUE "FileDescription", "Tizen Emulator"
-#else
+      VALUE "CompanyName", "https://www.qemu.org"
       VALUE "FileDescription", "QEMU machine emulators and tools"
-#endif
       VALUE "FileVersion", QEMU_VERSION
       VALUE "LegalCopyright", "Copyright various authors. Released under the GNU General Public License."
       VALUE "LegalTrademarks", "QEMU is a trademark of Fabrice Bellard."
@@ -31,8 +27,4 @@ FILESUBTYPE VFT2_UNKNOWN
   }
 }
 
-#ifdef CONFIG_MARU
-IDI_ICON1 ICON "tizen/src/ui/resource/icons/emulator_icon.ico"
-#else
 IDI_ICON1 ICON "pc-bios/qemu-nsis.ico"
-#endif

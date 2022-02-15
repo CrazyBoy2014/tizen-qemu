@@ -1,7 +1,0 @@
-obj-$(CONFIG_LINUX) += egl_glx/
-obj-$(CONFIG_WIN32) += egl_wgl/
-obj-$(CONFIG_DARWIN) += egl_cgl/
-obj-y += gles_ogl/
-obj-y += gles_onscreen/
-obj-y += gles_offscreen/
-

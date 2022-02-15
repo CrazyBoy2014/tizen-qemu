@@ -1,168 +1,25 @@
 /* AUTOMATICALLY GENERATED, DO NOT MODIFY */
 
 /*
- * schema-defined QAPI types
+ * Schema-defined QAPI types
  *
  * Copyright IBM, Corp. 2011
- *
- * Authors:
- *  Anthony Liguori   <aliguori@us.ibm.com>
+ * Copyright (c) 2013-2018 Red Hat Inc.
  *
  * This work is licensed under the terms of the GNU LGPL, version 2.1 or later.
  * See the COPYING.LIB file in the top-level directory.
- *
  */
 
 #ifndef QGA_QAPI_TYPES_H
 #define QGA_QAPI_TYPES_H
 
+#include "qapi/qapi-builtin-types.h"
 
-#ifndef QAPI_TYPES_BUILTIN
-#define QAPI_TYPES_BUILTIN
+typedef struct q_obj_guest_sync_delimited_arg q_obj_guest_sync_delimited_arg;
 
+typedef struct q_obj_guest_sync_arg q_obj_guest_sync_arg;
 
-typedef enum QType {
-    QTYPE_NONE = 0,
-    QTYPE_QNULL = 1,
-    QTYPE_QINT = 2,
-    QTYPE_QSTRING = 3,
-    QTYPE_QDICT = 4,
-    QTYPE_QLIST = 5,
-    QTYPE_QFLOAT = 6,
-    QTYPE_QBOOL = 7,
-    QTYPE__MAX = 8,
-} QType;
-
-extern const char *const QType_lookup[];
-
-typedef struct anyList anyList;
-
-struct anyList {
-    anyList *next;
-    QObject *value;
-};
-
-void qapi_free_anyList(anyList *obj);
-
-typedef struct boolList boolList;
-
-struct boolList {
-    boolList *next;
-    bool value;
-};
-
-void qapi_free_boolList(boolList *obj);
-
-typedef struct int16List int16List;
-
-struct int16List {
-    int16List *next;
-    int16_t value;
-};
-
-void qapi_free_int16List(int16List *obj);
-
-typedef struct int32List int32List;
-
-struct int32List {
-    int32List *next;
-    int32_t value;
-};
-
-void qapi_free_int32List(int32List *obj);
-
-typedef struct int64List int64List;
-
-struct int64List {
-    int64List *next;
-    int64_t value;
-};
-
-void qapi_free_int64List(int64List *obj);
-
-typedef struct int8List int8List;
-
-struct int8List {
-    int8List *next;
-    int8_t value;
-};
-
-void qapi_free_int8List(int8List *obj);
-
-typedef struct intList intList;
-
-struct intList {
-    intList *next;
-    int64_t value;
-};
-
-void qapi_free_intList(intList *obj);
-
-typedef struct numberList numberList;
-
-struct numberList {
-    numberList *next;
-    double value;
-};
-
-void qapi_free_numberList(numberList *obj);
-
-typedef struct sizeList sizeList;
-
-struct sizeList {
-    sizeList *next;
-    uint64_t value;
-};
-
-void qapi_free_sizeList(sizeList *obj);
-
-typedef struct strList strList;
-
-struct strList {
-    strList *next;
-    char *value;
-};
-
-void qapi_free_strList(strList *obj);
-
-typedef struct uint16List uint16List;
-
-struct uint16List {
-    uint16List *next;
-    uint16_t value;
-};
-
-void qapi_free_uint16List(uint16List *obj);
-
-typedef struct uint32List uint32List;
-
-struct uint32List {
-    uint32List *next;
-    uint32_t value;
-};
-
-void qapi_free_uint32List(uint32List *obj);
-
-typedef struct uint64List uint64List;
-
-struct uint64List {
-    uint64List *next;
-    uint64_t value;
-};
-
-void qapi_free_uint64List(uint64List *obj);
-
-typedef struct uint8List uint8List;
-
-struct uint8List {
-    uint8List *next;
-    uint8_t value;
-};
-
-void qapi_free_uint8List(uint8List *obj);
-
-#endif /* QAPI_TYPES_BUILTIN */
-
+typedef struct q_obj_guest_set_time_arg q_obj_guest_set_time_arg;
 
 typedef struct GuestAgentCommandInfo GuestAgentCommandInfo;
 
@@ -170,149 +27,183 @@ typedef struct GuestAgentCommandInfoList GuestAgentCommandInfoList;
 
 typedef struct GuestAgentInfo GuestAgentInfo;
 
-typedef struct GuestDiskAddress GuestDiskAddress;
+typedef struct q_obj_guest_shutdown_arg q_obj_guest_shutdown_arg;
 
-typedef struct GuestDiskAddressList GuestDiskAddressList;
+typedef struct q_obj_guest_file_open_arg q_obj_guest_file_open_arg;
 
-typedef enum GuestDiskBusType {
-    GUEST_DISK_BUS_TYPE_IDE = 0,
-    GUEST_DISK_BUS_TYPE_FDC = 1,
-    GUEST_DISK_BUS_TYPE_SCSI = 2,
-    GUEST_DISK_BUS_TYPE_VIRTIO = 3,
-    GUEST_DISK_BUS_TYPE_XEN = 4,
-    GUEST_DISK_BUS_TYPE_USB = 5,
-    GUEST_DISK_BUS_TYPE_UML = 6,
-    GUEST_DISK_BUS_TYPE_SATA = 7,
-    GUEST_DISK_BUS_TYPE_SD = 8,
-    GUEST_DISK_BUS_TYPE_UNKNOWN = 9,
-    GUEST_DISK_BUS_TYPE_IEEE1394 = 10,
-    GUEST_DISK_BUS_TYPE_SSA = 11,
-    GUEST_DISK_BUS_TYPE_FIBRE = 12,
-    GUEST_DISK_BUS_TYPE_RAID = 13,
-    GUEST_DISK_BUS_TYPE_ISCSI = 14,
-    GUEST_DISK_BUS_TYPE_SAS = 15,
-    GUEST_DISK_BUS_TYPE_MMC = 16,
-    GUEST_DISK_BUS_TYPE_VIRTUAL = 17,
-    GUEST_DISK_BUS_TYPE_FILE_BACKED_VIRTUAL = 18,
-    GUEST_DISK_BUS_TYPE__MAX = 19,
-} GuestDiskBusType;
-
-extern const char *const GuestDiskBusType_lookup[];
-
-typedef struct GuestExec GuestExec;
-
-typedef struct GuestExecStatus GuestExecStatus;
+typedef struct q_obj_guest_file_close_arg q_obj_guest_file_close_arg;
 
 typedef struct GuestFileRead GuestFileRead;
 
-typedef struct GuestFileSeek GuestFileSeek;
-
-typedef struct GuestFileWhence GuestFileWhence;
+typedef struct q_obj_guest_file_read_arg q_obj_guest_file_read_arg;
 
 typedef struct GuestFileWrite GuestFileWrite;
 
-typedef struct GuestFilesystemInfo GuestFilesystemInfo;
+typedef struct q_obj_guest_file_write_arg q_obj_guest_file_write_arg;
 
-typedef struct GuestFilesystemInfoList GuestFilesystemInfoList;
+typedef struct GuestFileSeek GuestFileSeek;
 
-typedef struct GuestFilesystemTrimResponse GuestFilesystemTrimResponse;
+typedef enum QGASeek {
+    QGA_SEEK_SET,
+    QGA_SEEK_CUR,
+    QGA_SEEK_END,
+    QGA_SEEK__MAX,
+} QGASeek;
+
+#define QGASeek_str(val) \
+    qapi_enum_lookup(&QGASeek_lookup, (val))
+
+extern const QEnumLookup QGASeek_lookup;
+
+typedef struct GuestFileWhence GuestFileWhence;
+
+typedef struct q_obj_guest_file_seek_arg q_obj_guest_file_seek_arg;
+
+typedef struct q_obj_guest_file_flush_arg q_obj_guest_file_flush_arg;
+
+typedef enum GuestFsfreezeStatus {
+    GUEST_FSFREEZE_STATUS_THAWED,
+    GUEST_FSFREEZE_STATUS_FROZEN,
+    GUEST_FSFREEZE_STATUS__MAX,
+} GuestFsfreezeStatus;
+
+#define GuestFsfreezeStatus_str(val) \
+    qapi_enum_lookup(&GuestFsfreezeStatus_lookup, (val))
+
+extern const QEnumLookup GuestFsfreezeStatus_lookup;
+
+typedef struct q_obj_guest_fsfreeze_freeze_list_arg q_obj_guest_fsfreeze_freeze_list_arg;
 
 typedef struct GuestFilesystemTrimResult GuestFilesystemTrimResult;
 
 typedef struct GuestFilesystemTrimResultList GuestFilesystemTrimResultList;
 
-typedef enum GuestFsfreezeStatus {
-    GUEST_FSFREEZE_STATUS_THAWED = 0,
-    GUEST_FSFREEZE_STATUS_FROZEN = 1,
-    GUEST_FSFREEZE_STATUS__MAX = 2,
-} GuestFsfreezeStatus;
+typedef struct GuestFilesystemTrimResponse GuestFilesystemTrimResponse;
 
-extern const char *const GuestFsfreezeStatus_lookup[];
+typedef struct q_obj_guest_fstrim_arg q_obj_guest_fstrim_arg;
+
+typedef enum GuestIpAddressType {
+    GUEST_IP_ADDRESS_TYPE_IPV4,
+    GUEST_IP_ADDRESS_TYPE_IPV6,
+    GUEST_IP_ADDRESS_TYPE__MAX,
+} GuestIpAddressType;
+
+#define GuestIpAddressType_str(val) \
+    qapi_enum_lookup(&GuestIpAddressType_lookup, (val))
+
+extern const QEnumLookup GuestIpAddressType_lookup;
 
 typedef struct GuestIpAddress GuestIpAddress;
 
+typedef struct GuestNetworkInterfaceStat GuestNetworkInterfaceStat;
+
 typedef struct GuestIpAddressList GuestIpAddressList;
-
-typedef enum GuestIpAddressType {
-    GUEST_IP_ADDRESS_TYPE_IPV4 = 0,
-    GUEST_IP_ADDRESS_TYPE_IPV6 = 1,
-    GUEST_IP_ADDRESS_TYPE__MAX = 2,
-} GuestIpAddressType;
-
-extern const char *const GuestIpAddressType_lookup[];
-
-typedef struct GuestLogicalProcessor GuestLogicalProcessor;
-
-typedef struct GuestLogicalProcessorList GuestLogicalProcessorList;
-
-typedef struct GuestMemoryBlock GuestMemoryBlock;
-
-typedef struct GuestMemoryBlockInfo GuestMemoryBlockInfo;
-
-typedef struct GuestMemoryBlockList GuestMemoryBlockList;
-
-typedef struct GuestMemoryBlockResponse GuestMemoryBlockResponse;
-
-typedef struct GuestMemoryBlockResponseList GuestMemoryBlockResponseList;
-
-typedef enum GuestMemoryBlockResponseType {
-    GUEST_MEMORY_BLOCK_RESPONSE_TYPE_SUCCESS = 0,
-    GUEST_MEMORY_BLOCK_RESPONSE_TYPE_NOT_FOUND = 1,
-    GUEST_MEMORY_BLOCK_RESPONSE_TYPE_OPERATION_NOT_SUPPORTED = 2,
-    GUEST_MEMORY_BLOCK_RESPONSE_TYPE_OPERATION_FAILED = 3,
-    GUEST_MEMORY_BLOCK_RESPONSE_TYPE__MAX = 4,
-} GuestMemoryBlockResponseType;
-
-extern const char *const GuestMemoryBlockResponseType_lookup[];
 
 typedef struct GuestNetworkInterface GuestNetworkInterface;
 
 typedef struct GuestNetworkInterfaceList GuestNetworkInterfaceList;
 
-typedef struct GuestPCIAddress GuestPCIAddress;
+typedef struct GuestLogicalProcessor GuestLogicalProcessor;
 
-typedef enum QGASeek {
-    QGA_SEEK_SET = 0,
-    QGA_SEEK_CUR = 1,
-    QGA_SEEK_END = 2,
-    QGA_SEEK__MAX = 3,
-} QGASeek;
-
-extern const char *const QGASeek_lookup[];
-
-typedef struct q_obj_guest_exec_arg q_obj_guest_exec_arg;
-
-typedef struct q_obj_guest_exec_status_arg q_obj_guest_exec_status_arg;
-
-typedef struct q_obj_guest_file_close_arg q_obj_guest_file_close_arg;
-
-typedef struct q_obj_guest_file_flush_arg q_obj_guest_file_flush_arg;
-
-typedef struct q_obj_guest_file_open_arg q_obj_guest_file_open_arg;
-
-typedef struct q_obj_guest_file_read_arg q_obj_guest_file_read_arg;
-
-typedef struct q_obj_guest_file_seek_arg q_obj_guest_file_seek_arg;
-
-typedef struct q_obj_guest_file_write_arg q_obj_guest_file_write_arg;
-
-typedef struct q_obj_guest_fsfreeze_freeze_list_arg q_obj_guest_fsfreeze_freeze_list_arg;
-
-typedef struct q_obj_guest_fstrim_arg q_obj_guest_fstrim_arg;
-
-typedef struct q_obj_guest_set_memory_blocks_arg q_obj_guest_set_memory_blocks_arg;
-
-typedef struct q_obj_guest_set_time_arg q_obj_guest_set_time_arg;
-
-typedef struct q_obj_guest_set_user_password_arg q_obj_guest_set_user_password_arg;
+typedef struct GuestLogicalProcessorList GuestLogicalProcessorList;
 
 typedef struct q_obj_guest_set_vcpus_arg q_obj_guest_set_vcpus_arg;
 
-typedef struct q_obj_guest_shutdown_arg q_obj_guest_shutdown_arg;
+typedef enum GuestDiskBusType {
+    GUEST_DISK_BUS_TYPE_IDE,
+    GUEST_DISK_BUS_TYPE_FDC,
+    GUEST_DISK_BUS_TYPE_SCSI,
+    GUEST_DISK_BUS_TYPE_VIRTIO,
+    GUEST_DISK_BUS_TYPE_XEN,
+    GUEST_DISK_BUS_TYPE_USB,
+    GUEST_DISK_BUS_TYPE_UML,
+    GUEST_DISK_BUS_TYPE_SATA,
+    GUEST_DISK_BUS_TYPE_SD,
+    GUEST_DISK_BUS_TYPE_UNKNOWN,
+    GUEST_DISK_BUS_TYPE_IEEE1394,
+    GUEST_DISK_BUS_TYPE_SSA,
+    GUEST_DISK_BUS_TYPE_FIBRE,
+    GUEST_DISK_BUS_TYPE_RAID,
+    GUEST_DISK_BUS_TYPE_ISCSI,
+    GUEST_DISK_BUS_TYPE_SAS,
+    GUEST_DISK_BUS_TYPE_MMC,
+    GUEST_DISK_BUS_TYPE_VIRTUAL,
+    GUEST_DISK_BUS_TYPE_FILE_BACKED_VIRTUAL,
+    GUEST_DISK_BUS_TYPE__MAX,
+} GuestDiskBusType;
 
-typedef struct q_obj_guest_sync_arg q_obj_guest_sync_arg;
+#define GuestDiskBusType_str(val) \
+    qapi_enum_lookup(&GuestDiskBusType_lookup, (val))
 
-typedef struct q_obj_guest_sync_delimited_arg q_obj_guest_sync_delimited_arg;
+extern const QEnumLookup GuestDiskBusType_lookup;
+
+typedef struct GuestPCIAddress GuestPCIAddress;
+
+typedef struct GuestDiskAddress GuestDiskAddress;
+
+typedef struct GuestDiskAddressList GuestDiskAddressList;
+
+typedef struct GuestFilesystemInfo GuestFilesystemInfo;
+
+typedef struct GuestFilesystemInfoList GuestFilesystemInfoList;
+
+typedef struct q_obj_guest_set_user_password_arg q_obj_guest_set_user_password_arg;
+
+typedef struct GuestMemoryBlock GuestMemoryBlock;
+
+typedef struct GuestMemoryBlockList GuestMemoryBlockList;
+
+typedef enum GuestMemoryBlockResponseType {
+    GUEST_MEMORY_BLOCK_RESPONSE_TYPE_SUCCESS,
+    GUEST_MEMORY_BLOCK_RESPONSE_TYPE_NOT_FOUND,
+    GUEST_MEMORY_BLOCK_RESPONSE_TYPE_OPERATION_NOT_SUPPORTED,
+    GUEST_MEMORY_BLOCK_RESPONSE_TYPE_OPERATION_FAILED,
+    GUEST_MEMORY_BLOCK_RESPONSE_TYPE__MAX,
+} GuestMemoryBlockResponseType;
+
+#define GuestMemoryBlockResponseType_str(val) \
+    qapi_enum_lookup(&GuestMemoryBlockResponseType_lookup, (val))
+
+extern const QEnumLookup GuestMemoryBlockResponseType_lookup;
+
+typedef struct GuestMemoryBlockResponse GuestMemoryBlockResponse;
+
+typedef struct q_obj_guest_set_memory_blocks_arg q_obj_guest_set_memory_blocks_arg;
+
+typedef struct GuestMemoryBlockResponseList GuestMemoryBlockResponseList;
+
+typedef struct GuestMemoryBlockInfo GuestMemoryBlockInfo;
+
+typedef struct GuestExecStatus GuestExecStatus;
+
+typedef struct q_obj_guest_exec_status_arg q_obj_guest_exec_status_arg;
+
+typedef struct GuestExec GuestExec;
+
+typedef struct q_obj_guest_exec_arg q_obj_guest_exec_arg;
+
+typedef struct GuestHostName GuestHostName;
+
+typedef struct GuestUser GuestUser;
+
+typedef struct GuestUserList GuestUserList;
+
+typedef struct GuestTimezone GuestTimezone;
+
+typedef struct GuestOSInfo GuestOSInfo;
+
+struct q_obj_guest_sync_delimited_arg {
+    int64_t id;
+};
+
+struct q_obj_guest_sync_arg {
+    int64_t id;
+};
+
+struct q_obj_guest_set_time_arg {
+    bool has_time;
+    int64_t time;
+};
 
 struct GuestAgentCommandInfo {
     char *name;
@@ -336,46 +227,20 @@ struct GuestAgentInfo {
 
 void qapi_free_GuestAgentInfo(GuestAgentInfo *obj);
 
-struct GuestDiskAddress {
-    GuestPCIAddress *pci_controller;
-    GuestDiskBusType bus_type;
-    int64_t bus;
-    int64_t target;
-    int64_t unit;
+struct q_obj_guest_shutdown_arg {
+    bool has_mode;
+    char *mode;
 };
 
-void qapi_free_GuestDiskAddress(GuestDiskAddress *obj);
-
-struct GuestDiskAddressList {
-    GuestDiskAddressList *next;
-    GuestDiskAddress *value;
+struct q_obj_guest_file_open_arg {
+    char *path;
+    bool has_mode;
+    char *mode;
 };
 
-void qapi_free_GuestDiskAddressList(GuestDiskAddressList *obj);
-
-struct GuestExec {
-    int64_t pid;
+struct q_obj_guest_file_close_arg {
+    int64_t handle;
 };
-
-void qapi_free_GuestExec(GuestExec *obj);
-
-struct GuestExecStatus {
-    bool exited;
-    bool has_exitcode;
-    int64_t exitcode;
-    bool has_signal;
-    int64_t signal;
-    bool has_out_data;
-    char *out_data;
-    bool has_err_data;
-    char *err_data;
-    bool has_out_truncated;
-    bool out_truncated;
-    bool has_err_truncated;
-    bool err_truncated;
-};
-
-void qapi_free_GuestExecStatus(GuestExecStatus *obj);
 
 struct GuestFileRead {
     int64_t count;
@@ -384,6 +249,26 @@ struct GuestFileRead {
 };
 
 void qapi_free_GuestFileRead(GuestFileRead *obj);
+
+struct q_obj_guest_file_read_arg {
+    int64_t handle;
+    bool has_count;
+    int64_t count;
+};
+
+struct GuestFileWrite {
+    int64_t count;
+    bool eof;
+};
+
+void qapi_free_GuestFileWrite(GuestFileWrite *obj);
+
+struct q_obj_guest_file_write_arg {
+    int64_t handle;
+    char *buf_b64;
+    bool has_count;
+    int64_t count;
+};
 
 struct GuestFileSeek {
     int64_t position;
@@ -402,34 +287,20 @@ struct GuestFileWhence {
 
 void qapi_free_GuestFileWhence(GuestFileWhence *obj);
 
-struct GuestFileWrite {
-    int64_t count;
-    bool eof;
+struct q_obj_guest_file_seek_arg {
+    int64_t handle;
+    int64_t offset;
+    GuestFileWhence *whence;
 };
 
-void qapi_free_GuestFileWrite(GuestFileWrite *obj);
-
-struct GuestFilesystemInfo {
-    char *name;
-    char *mountpoint;
-    char *type;
-    GuestDiskAddressList *disk;
+struct q_obj_guest_file_flush_arg {
+    int64_t handle;
 };
 
-void qapi_free_GuestFilesystemInfo(GuestFilesystemInfo *obj);
-
-struct GuestFilesystemInfoList {
-    GuestFilesystemInfoList *next;
-    GuestFilesystemInfo *value;
+struct q_obj_guest_fsfreeze_freeze_list_arg {
+    bool has_mountpoints;
+    strList *mountpoints;
 };
-
-void qapi_free_GuestFilesystemInfoList(GuestFilesystemInfoList *obj);
-
-struct GuestFilesystemTrimResponse {
-    GuestFilesystemTrimResultList *paths;
-};
-
-void qapi_free_GuestFilesystemTrimResponse(GuestFilesystemTrimResponse *obj);
 
 struct GuestFilesystemTrimResult {
     char *path;
@@ -450,6 +321,17 @@ struct GuestFilesystemTrimResultList {
 
 void qapi_free_GuestFilesystemTrimResultList(GuestFilesystemTrimResultList *obj);
 
+struct GuestFilesystemTrimResponse {
+    GuestFilesystemTrimResultList *paths;
+};
+
+void qapi_free_GuestFilesystemTrimResponse(GuestFilesystemTrimResponse *obj);
+
+struct q_obj_guest_fstrim_arg {
+    bool has_minimum;
+    int64_t minimum;
+};
+
 struct GuestIpAddress {
     char *ip_address;
     GuestIpAddressType ip_address_type;
@@ -458,12 +340,44 @@ struct GuestIpAddress {
 
 void qapi_free_GuestIpAddress(GuestIpAddress *obj);
 
+struct GuestNetworkInterfaceStat {
+    uint64_t rx_bytes;
+    uint64_t rx_packets;
+    uint64_t rx_errs;
+    uint64_t rx_dropped;
+    uint64_t tx_bytes;
+    uint64_t tx_packets;
+    uint64_t tx_errs;
+    uint64_t tx_dropped;
+};
+
+void qapi_free_GuestNetworkInterfaceStat(GuestNetworkInterfaceStat *obj);
+
 struct GuestIpAddressList {
     GuestIpAddressList *next;
     GuestIpAddress *value;
 };
 
 void qapi_free_GuestIpAddressList(GuestIpAddressList *obj);
+
+struct GuestNetworkInterface {
+    char *name;
+    bool has_hardware_address;
+    char *hardware_address;
+    bool has_ip_addresses;
+    GuestIpAddressList *ip_addresses;
+    bool has_statistics;
+    GuestNetworkInterfaceStat *statistics;
+};
+
+void qapi_free_GuestNetworkInterface(GuestNetworkInterface *obj);
+
+struct GuestNetworkInterfaceList {
+    GuestNetworkInterfaceList *next;
+    GuestNetworkInterface *value;
+};
+
+void qapi_free_GuestNetworkInterfaceList(GuestNetworkInterfaceList *obj);
 
 struct GuestLogicalProcessor {
     int64_t logical_id;
@@ -481,6 +395,66 @@ struct GuestLogicalProcessorList {
 
 void qapi_free_GuestLogicalProcessorList(GuestLogicalProcessorList *obj);
 
+struct q_obj_guest_set_vcpus_arg {
+    GuestLogicalProcessorList *vcpus;
+};
+
+struct GuestPCIAddress {
+    int64_t domain;
+    int64_t bus;
+    int64_t slot;
+    int64_t function;
+};
+
+void qapi_free_GuestPCIAddress(GuestPCIAddress *obj);
+
+struct GuestDiskAddress {
+    GuestPCIAddress *pci_controller;
+    GuestDiskBusType bus_type;
+    int64_t bus;
+    int64_t target;
+    int64_t unit;
+    bool has_serial;
+    char *serial;
+    bool has_dev;
+    char *dev;
+};
+
+void qapi_free_GuestDiskAddress(GuestDiskAddress *obj);
+
+struct GuestDiskAddressList {
+    GuestDiskAddressList *next;
+    GuestDiskAddress *value;
+};
+
+void qapi_free_GuestDiskAddressList(GuestDiskAddressList *obj);
+
+struct GuestFilesystemInfo {
+    char *name;
+    char *mountpoint;
+    char *type;
+    bool has_used_bytes;
+    uint64_t used_bytes;
+    bool has_total_bytes;
+    uint64_t total_bytes;
+    GuestDiskAddressList *disk;
+};
+
+void qapi_free_GuestFilesystemInfo(GuestFilesystemInfo *obj);
+
+struct GuestFilesystemInfoList {
+    GuestFilesystemInfoList *next;
+    GuestFilesystemInfo *value;
+};
+
+void qapi_free_GuestFilesystemInfoList(GuestFilesystemInfoList *obj);
+
+struct q_obj_guest_set_user_password_arg {
+    char *username;
+    char *password;
+    bool crypted;
+};
+
 struct GuestMemoryBlock {
     uint64_t phys_index;
     bool online;
@@ -489,12 +463,6 @@ struct GuestMemoryBlock {
 };
 
 void qapi_free_GuestMemoryBlock(GuestMemoryBlock *obj);
-
-struct GuestMemoryBlockInfo {
-    uint64_t size;
-};
-
-void qapi_free_GuestMemoryBlockInfo(GuestMemoryBlockInfo *obj);
 
 struct GuestMemoryBlockList {
     GuestMemoryBlockList *next;
@@ -512,6 +480,10 @@ struct GuestMemoryBlockResponse {
 
 void qapi_free_GuestMemoryBlockResponse(GuestMemoryBlockResponse *obj);
 
+struct q_obj_guest_set_memory_blocks_arg {
+    GuestMemoryBlockList *mem_blks;
+};
+
 struct GuestMemoryBlockResponseList {
     GuestMemoryBlockResponseList *next;
     GuestMemoryBlockResponse *value;
@@ -519,31 +491,39 @@ struct GuestMemoryBlockResponseList {
 
 void qapi_free_GuestMemoryBlockResponseList(GuestMemoryBlockResponseList *obj);
 
-struct GuestNetworkInterface {
-    char *name;
-    bool has_hardware_address;
-    char *hardware_address;
-    bool has_ip_addresses;
-    GuestIpAddressList *ip_addresses;
+struct GuestMemoryBlockInfo {
+    uint64_t size;
 };
 
-void qapi_free_GuestNetworkInterface(GuestNetworkInterface *obj);
+void qapi_free_GuestMemoryBlockInfo(GuestMemoryBlockInfo *obj);
 
-struct GuestNetworkInterfaceList {
-    GuestNetworkInterfaceList *next;
-    GuestNetworkInterface *value;
+struct GuestExecStatus {
+    bool exited;
+    bool has_exitcode;
+    int64_t exitcode;
+    bool has_signal;
+    int64_t signal;
+    bool has_out_data;
+    char *out_data;
+    bool has_err_data;
+    char *err_data;
+    bool has_out_truncated;
+    bool out_truncated;
+    bool has_err_truncated;
+    bool err_truncated;
 };
 
-void qapi_free_GuestNetworkInterfaceList(GuestNetworkInterfaceList *obj);
+void qapi_free_GuestExecStatus(GuestExecStatus *obj);
 
-struct GuestPCIAddress {
-    int64_t domain;
-    int64_t bus;
-    int64_t slot;
-    int64_t function;
+struct q_obj_guest_exec_status_arg {
+    int64_t pid;
 };
 
-void qapi_free_GuestPCIAddress(GuestPCIAddress *obj);
+struct GuestExec {
+    int64_t pid;
+};
+
+void qapi_free_GuestExec(GuestExec *obj);
 
 struct q_obj_guest_exec_arg {
     char *path;
@@ -557,83 +537,59 @@ struct q_obj_guest_exec_arg {
     bool capture_output;
 };
 
-struct q_obj_guest_exec_status_arg {
-    int64_t pid;
+struct GuestHostName {
+    char *host_name;
 };
 
-struct q_obj_guest_file_close_arg {
-    int64_t handle;
+void qapi_free_GuestHostName(GuestHostName *obj);
+
+struct GuestUser {
+    char *user;
+    double login_time;
+    bool has_domain;
+    char *domain;
 };
 
-struct q_obj_guest_file_flush_arg {
-    int64_t handle;
+void qapi_free_GuestUser(GuestUser *obj);
+
+struct GuestUserList {
+    GuestUserList *next;
+    GuestUser *value;
 };
 
-struct q_obj_guest_file_open_arg {
-    char *path;
-    bool has_mode;
-    char *mode;
-};
+void qapi_free_GuestUserList(GuestUserList *obj);
 
-struct q_obj_guest_file_read_arg {
-    int64_t handle;
-    bool has_count;
-    int64_t count;
-};
-
-struct q_obj_guest_file_seek_arg {
-    int64_t handle;
+struct GuestTimezone {
+    bool has_zone;
+    char *zone;
     int64_t offset;
-    GuestFileWhence *whence;
 };
 
-struct q_obj_guest_file_write_arg {
-    int64_t handle;
-    char *buf_b64;
-    bool has_count;
-    int64_t count;
+void qapi_free_GuestTimezone(GuestTimezone *obj);
+
+struct GuestOSInfo {
+    bool has_kernel_release;
+    char *kernel_release;
+    bool has_kernel_version;
+    char *kernel_version;
+    bool has_machine;
+    char *machine;
+    bool has_id;
+    char *id;
+    bool has_name;
+    char *name;
+    bool has_pretty_name;
+    char *pretty_name;
+    bool has_version;
+    char *version;
+    bool has_version_id;
+    char *version_id;
+    bool has_variant;
+    char *variant;
+    bool has_variant_id;
+    char *variant_id;
 };
 
-struct q_obj_guest_fsfreeze_freeze_list_arg {
-    bool has_mountpoints;
-    strList *mountpoints;
-};
+void qapi_free_GuestOSInfo(GuestOSInfo *obj);
 
-struct q_obj_guest_fstrim_arg {
-    bool has_minimum;
-    int64_t minimum;
-};
-
-struct q_obj_guest_set_memory_blocks_arg {
-    GuestMemoryBlockList *mem_blks;
-};
-
-struct q_obj_guest_set_time_arg {
-    bool has_time;
-    int64_t time;
-};
-
-struct q_obj_guest_set_user_password_arg {
-    char *username;
-    char *password;
-    bool crypted;
-};
-
-struct q_obj_guest_set_vcpus_arg {
-    GuestLogicalProcessorList *vcpus;
-};
-
-struct q_obj_guest_shutdown_arg {
-    bool has_mode;
-    char *mode;
-};
-
-struct q_obj_guest_sync_arg {
-    int64_t id;
-};
-
-struct q_obj_guest_sync_delimited_arg {
-    int64_t id;
-};
-
-#endif
+#endif /* QGA_QAPI_TYPES_H */

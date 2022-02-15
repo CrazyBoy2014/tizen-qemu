@@ -15,10 +15,6 @@
 #include <glib/gprintf.h>
 #include <utime.h>
 
-#if !defined(CONFIG_MARU) || !defined(CONFIG_WIN32)
-#include <sys/uio.h>
-#endif
-
 #include "9p-iov-marshal.h"
 #include "qemu/bswap.h"
 
@@ -172,7 +168,7 @@ ssize_t v9fs_iov_vunmarshal(struct iovec *out_sg, int out_num, size_t offset,
             break;
         }
         default:
-            break;
+            g_assert_not_reached();
         }
         if (copied < 0) {
             return copied;
@@ -285,7 +281,7 @@ ssize_t v9fs_iov_vmarshal(struct iovec *in_sg, int in_num, size_t offset,
             break;
         }
         default:
-            break;
+            g_assert_not_reached();
         }
         if (copied < 0) {
             return copied;

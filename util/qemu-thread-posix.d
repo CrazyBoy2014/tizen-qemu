@@ -1,9 +1,9 @@
 util/qemu-thread-posix.o: util/qemu-thread-posix.c \
- /home/varinder.p/git/qemu/include/qemu/osdep.h config-host.h \
- /home/varinder.p/git/qemu/include/exec/poison.h \
- /home/varinder.p/git/qemu/include/qemu/compiler.h \
- /home/varinder.p/git/qemu/include/sysemu/os-posix.h \
- /home/varinder.p/git/qemu/include/glib-compat.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h config-host.h \
+ /home/varinder.p/git/qemu-master/qemu/include/exec/poison.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h \
+ /home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h \
+ /home/varinder.p/git/qemu-master/qemu/include/glib-compat.h \
  /usr/include/glib-2.0/glib.h /usr/include/glib-2.0/glib/galloca.h \
  /usr/include/glib-2.0/glib/gtypes.h \
  /usr/lib/x86_64-linux-gnu/glib-2.0/include/glibconfig.h \
@@ -72,25 +72,30 @@ util/qemu-thread-posix.o: util/qemu-thread-posix.c \
  /usr/include/glib-2.0/glib/deprecated/grel.h \
  /usr/include/glib-2.0/glib/deprecated/gthread.h \
  /usr/include/glib-2.0/glib/glib-autocleanups.h \
- /home/varinder.p/git/qemu/include/qemu/typedefs.h \
- /home/varinder.p/git/qemu/include/qemu/thread.h \
- /home/varinder.p/git/qemu/include/qemu/processor.h \
- /home/varinder.p/git/qemu/include/qemu/atomic.h \
- /home/varinder.p/git/qemu/include/qemu/thread-posix.h \
- /home/varinder.p/git/qemu/include/qemu/notify.h \
- /home/varinder.p/git/qemu/include/qemu/queue.h
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/thread.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/processor.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/atomic.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/thread-posix.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/qsp.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/notify.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/queue.h \
+ util/qemu-thread-common.h util/trace.h trace/control.h \
+ trace/event-internal.h trace/control-internal.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/log-for-trace.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/futex.h
 
-/home/varinder.p/git/qemu/include/qemu/osdep.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h:
 
 config-host.h:
 
-/home/varinder.p/git/qemu/include/exec/poison.h:
+/home/varinder.p/git/qemu-master/qemu/include/exec/poison.h:
 
-/home/varinder.p/git/qemu/include/qemu/compiler.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h:
 
-/home/varinder.p/git/qemu/include/sysemu/os-posix.h:
+/home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h:
 
-/home/varinder.p/git/qemu/include/glib-compat.h:
+/home/varinder.p/git/qemu-master/qemu/include/glib-compat.h:
 
 /usr/include/glib-2.0/glib.h:
 
@@ -258,16 +263,32 @@ config-host.h:
 
 /usr/include/glib-2.0/glib/glib-autocleanups.h:
 
-/home/varinder.p/git/qemu/include/qemu/typedefs.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h:
 
-/home/varinder.p/git/qemu/include/qemu/thread.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/thread.h:
 
-/home/varinder.p/git/qemu/include/qemu/processor.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/processor.h:
 
-/home/varinder.p/git/qemu/include/qemu/atomic.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/atomic.h:
 
-/home/varinder.p/git/qemu/include/qemu/thread-posix.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/thread-posix.h:
 
-/home/varinder.p/git/qemu/include/qemu/notify.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/qsp.h:
 
-/home/varinder.p/git/qemu/include/qemu/queue.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/notify.h:
+
+/home/varinder.p/git/qemu-master/qemu/include/qemu/queue.h:
+
+util/qemu-thread-common.h:
+
+util/trace.h:
+
+trace/control.h:
+
+trace/event-internal.h:
+
+trace/control-internal.h:
+
+/home/varinder.p/git/qemu-master/qemu/include/qemu/log-for-trace.h:
+
+/home/varinder.p/git/qemu-master/qemu/include/qemu/futex.h:

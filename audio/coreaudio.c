@@ -22,21 +22,11 @@
  * THE SOFTWARE.
  */
 
-/*
- * Implemented audio-in
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- * Contact:
- * SeokYeon Hwang <syeon.hwang@samsung.com>
- */
-
 #include "qemu/osdep.h"
 #include <CoreAudio/CoreAudio.h>
 #include <pthread.h>            /* pthread_X */
 
-#include "qemu-common.h"
+#include "qemu/module.h"
 #include "audio.h"
 
 #define AUDIO_CAP "coreaudio"
@@ -46,40 +36,23 @@
 #define MAC_OS_X_VERSION_10_6 1060
 #endif
 
-typedef struct {
-    int buffer_frames;
-    int nbuffers;
-} CoreaudioConf;
-
-typedef struct coreaudioVoice {
-    pthread_mutex_t mutex;
-    AudioDeviceID deviceID;
-    UInt32 audioDevicePropertyBufferFrameSize;
-    AudioStreamBasicDescription description;
-    AudioDeviceIOProcID ioprocid;
-    int live;
-    int decr;
-    int pos;
-} coreaudioVoice;
-
 typedef struct coreaudioVoiceOut {
     HWVoiceOut hw;
-    coreaudioVoice core[1];
+    pthread_mutex_t mutex;
+    AudioDeviceID outputDeviceID;
+    UInt32 audioDevicePropertyBufferFrameSize;
+    AudioStreamBasicDescription outputStreamBasicDescription;
+    AudioDeviceIOProcID ioprocid;
 } coreaudioVoiceOut;
-
-typedef struct coreaudioVoiceIn {
-    HWVoiceIn hw;
-    coreaudioVoice core[1];
-} coreaudioVoiceIn;
 
 #if MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_6
 /* The APIs used here only become available from 10.6 */
 
-static OSStatus coreaudio_get_voice(AudioDeviceID *id, bool isInput)
+static OSStatus coreaudio_get_voice(AudioDeviceID *id)
 {
     UInt32 size = sizeof(*id);
     AudioObjectPropertyAddress addr = {
-        isInput ? kAudioHardwarePropertyDefaultInputDevice : kAudioHardwarePropertyDefaultOutputDevice,
+        kAudioHardwarePropertyDefaultOutputDevice,
         kAudioObjectPropertyScopeGlobal,
         kAudioObjectPropertyElementMaster
     };
@@ -93,12 +66,12 @@ static OSStatus coreaudio_get_voice(AudioDeviceID *id, bool isInput)
 }
 
 static OSStatus coreaudio_get_framesizerange(AudioDeviceID id,
-                                             AudioValueRange *framerange, bool isInput)
+                                             AudioValueRange *framerange)
 {
     UInt32 size = sizeof(*framerange);
     AudioObjectPropertyAddress addr = {
         kAudioDevicePropertyBufferFrameSizeRange,
-        isInput ? kAudioDevicePropertyScopeInput : kAudioDevicePropertyScopeOutput,
+        kAudioDevicePropertyScopeOutput,
         kAudioObjectPropertyElementMaster
     };
 
@@ -110,12 +83,12 @@ static OSStatus coreaudio_get_framesizerange(AudioDeviceID id,
                                       framerange);
 }
 
-static OSStatus coreaudio_get_framesize(AudioDeviceID id, UInt32 *framesize, bool isInput)
+static OSStatus coreaudio_get_framesize(AudioDeviceID id, UInt32 *framesize)
 {
     UInt32 size = sizeof(*framesize);
     AudioObjectPropertyAddress addr = {
         kAudioDevicePropertyBufferFrameSize,
-        isInput ? kAudioDevicePropertyScopeInput : kAudioDevicePropertyScopeOutput,
+        kAudioDevicePropertyScopeOutput,
         kAudioObjectPropertyElementMaster
     };
 
@@ -127,12 +100,12 @@ static OSStatus coreaudio_get_framesize(AudioDeviceID id, UInt32 *framesize, boo
                                       framesize);
 }
 
-static OSStatus coreaudio_set_framesize(AudioDeviceID id, UInt32 *framesize, bool isInput)
+static OSStatus coreaudio_set_framesize(AudioDeviceID id, UInt32 *framesize)
 {
     UInt32 size = sizeof(*framesize);
     AudioObjectPropertyAddress addr = {
         kAudioDevicePropertyBufferFrameSize,
-        isInput ? kAudioDevicePropertyScopeInput : kAudioDevicePropertyScopeOutput,
+        kAudioDevicePropertyScopeOutput,
         kAudioObjectPropertyElementMaster
     };
 
@@ -145,12 +118,12 @@ static OSStatus coreaudio_set_framesize(AudioDeviceID id, UInt32 *framesize, boo
 }
 
 static OSStatus coreaudio_get_streamformat(AudioDeviceID id,
-                                           AudioStreamBasicDescription *d, bool isInput)
+                                           AudioStreamBasicDescription *d)
 {
     UInt32 size = sizeof(*d);
     AudioObjectPropertyAddress addr = {
         kAudioDevicePropertyStreamFormat,
-        isInput ? kAudioDevicePropertyScopeInput : kAudioDevicePropertyScopeOutput,
+        kAudioDevicePropertyScopeOutput,
         kAudioObjectPropertyElementMaster
     };
 
@@ -163,12 +136,12 @@ static OSStatus coreaudio_get_streamformat(AudioDeviceID id,
 }
 
 static OSStatus coreaudio_set_streamformat(AudioDeviceID id,
-                                           AudioStreamBasicDescription *d, bool isInput)
+                                           AudioStreamBasicDescription *d)
 {
     UInt32 size = sizeof(*d);
     AudioObjectPropertyAddress addr = {
         kAudioDevicePropertyStreamFormat,
-        isInput ? kAudioDevicePropertyScopeInput : kAudioDevicePropertyScopeOutput,
+        kAudioDevicePropertyScopeOutput,
         kAudioObjectPropertyElementMaster
     };
 
@@ -199,44 +172,44 @@ static OSStatus coreaudio_get_isrunning(AudioDeviceID id, UInt32 *result)
 #else
 /* Legacy versions of functions using deprecated APIs */
 
-static OSStatus coreaudio_get_voice(AudioDeviceID *id, bool isInput)
+static OSStatus coreaudio_get_voice(AudioDeviceID *id)
 {
     UInt32 size = sizeof(*id);
 
     return AudioHardwareGetProperty(
-        isInput ? kAudioHardwarePropertyDefaultInputDevice : kAudioHardwarePropertyDefaultOutputDevice,
+        kAudioHardwarePropertyDefaultOutputDevice,
         &size,
         id);
 }
 
 static OSStatus coreaudio_get_framesizerange(AudioDeviceID id,
-                                             AudioValueRange *framerange, bool isInput)
+                                             AudioValueRange *framerange)
 {
     UInt32 size = sizeof(*framerange);
 
     return AudioDeviceGetProperty(
         id,
         0,
-        isInput,
+        0,
         kAudioDevicePropertyBufferFrameSizeRange,
         &size,
         framerange);
 }
 
-static OSStatus coreaudio_get_framesize(AudioDeviceID id, UInt32 *framesize, bool isInput)
+static OSStatus coreaudio_get_framesize(AudioDeviceID id, UInt32 *framesize)
 {
     UInt32 size = sizeof(*framesize);
 
     return AudioDeviceGetProperty(
         id,
         0,
-        isInput,
+        false,
         kAudioDevicePropertyBufferFrameSize,
         &size,
         framesize);
 }
 
-static OSStatus coreaudio_set_framesize(AudioDeviceID id, UInt32 *framesize, bool isInput)
+static OSStatus coreaudio_set_framesize(AudioDeviceID id, UInt32 *framesize)
 {
     UInt32 size = sizeof(*framesize);
 
@@ -244,28 +217,28 @@ static OSStatus coreaudio_set_framesize(AudioDeviceID id, UInt32 *framesize, boo
         id,
         NULL,
         0,
-        isInput,
+        false,
         kAudioDevicePropertyBufferFrameSize,
         size,
         framesize);
 }
 
 static OSStatus coreaudio_get_streamformat(AudioDeviceID id,
-                                           AudioStreamBasicDescription *d, bool isInput)
+                                           AudioStreamBasicDescription *d)
 {
     UInt32 size = sizeof(*d);
 
     return AudioDeviceGetProperty(
         id,
         0,
-        isInput,
+        false,
         kAudioDevicePropertyStreamFormat,
         &size,
         d);
 }
 
 static OSStatus coreaudio_set_streamformat(AudioDeviceID id,
-                                           AudioStreamBasicDescription *d, bool isInput)
+                                           AudioStreamBasicDescription *d)
 {
     UInt32 size = sizeof(*d);
 
@@ -273,7 +246,7 @@ static OSStatus coreaudio_set_streamformat(AudioDeviceID id,
         id,
         0,
         0,
-        isInput,
+        0,
         kAudioDevicePropertyStreamFormat,
         size,
         d);
@@ -383,11 +356,11 @@ static void GCC_FMT_ATTR (3, 4) coreaudio_logerr2 (
     coreaudio_logstatus (status);
 }
 
-static inline UInt32 isPlaying (AudioDeviceID deviceID)
+static inline UInt32 isPlaying (AudioDeviceID outputDeviceID)
 {
     OSStatus status;
     UInt32 result = 0;
-    status = coreaudio_get_isrunning(deviceID, &result);
+    status = coreaudio_get_isrunning(outputDeviceID, &result);
     if (status != kAudioHardwareNoError) {
         coreaudio_logerr(status,
                          "Could not determine whether Device is playing\n");
@@ -395,7 +368,7 @@ static inline UInt32 isPlaying (AudioDeviceID deviceID)
     return result;
 }
 
-static int coreaudio_lock (coreaudioVoice *core, const char *fn_name)
+static int coreaudio_lock (coreaudioVoiceOut *core, const char *fn_name)
 {
     int err;
 
@@ -408,7 +381,7 @@ static int coreaudio_lock (coreaudioVoice *core, const char *fn_name)
     return 0;
 }
 
-static int coreaudio_unlock (coreaudioVoice *core, const char *fn_name)
+static int coreaudio_unlock (coreaudioVoiceOut *core, const char *fn_name)
 {
     int err;
 
@@ -421,13 +394,95 @@ static int coreaudio_unlock (coreaudioVoice *core, const char *fn_name)
     return 0;
 }
 
-static int coreaudio_init_voice (coreaudioVoice *core, void *hw, struct audsettings *as,
-                              CoreaudioConf *conf, AudioDeviceIOProc inProc, bool isInput)
+#define COREAUDIO_WRAPPER_FUNC(name, ret_type, args_decl, args) \
+    static ret_type glue(coreaudio_, name)args_decl             \
+    {                                                           \
+        coreaudioVoiceOut *core = (coreaudioVoiceOut *) hw;     \
+        ret_type ret;                                           \
+                                                                \
+        if (coreaudio_lock(core, "coreaudio_" #name)) {         \
+            return 0;                                           \
+        }                                                       \
+                                                                \
+        ret = glue(audio_generic_, name)args;                   \
+                                                                \
+        coreaudio_unlock(core, "coreaudio_" #name);             \
+        return ret;                                             \
+    }
+COREAUDIO_WRAPPER_FUNC(get_buffer_out, void *, (HWVoiceOut *hw, size_t *size),
+                       (hw, size))
+COREAUDIO_WRAPPER_FUNC(put_buffer_out, size_t,
+                       (HWVoiceOut *hw, void *buf, size_t size),
+                       (hw, buf, size))
+COREAUDIO_WRAPPER_FUNC(write, size_t, (HWVoiceOut *hw, void *buf, size_t size),
+                       (hw, buf, size))
+#undef COREAUDIO_WRAPPER_FUNC
+
+/* callback to feed audiooutput buffer */
+static OSStatus audioDeviceIOProc(
+    AudioDeviceID inDevice,
+    const AudioTimeStamp* inNow,
+    const AudioBufferList* inInputData,
+    const AudioTimeStamp* inInputTime,
+    AudioBufferList* outOutputData,
+    const AudioTimeStamp* inOutputTime,
+    void* hwptr)
+{
+    UInt32 frameCount, pending_frames;
+    void *out = outOutputData->mBuffers[0].mData;
+    HWVoiceOut *hw = hwptr;
+    coreaudioVoiceOut *core = (coreaudioVoiceOut *) hwptr;
+    size_t len;
+
+    if (coreaudio_lock (core, "audioDeviceIOProc")) {
+        inInputTime = 0;
+        return 0;
+    }
+
+    frameCount = core->audioDevicePropertyBufferFrameSize;
+    pending_frames = hw->pending_emul / hw->info.bytes_per_frame;
+
+    /* if there are not enough samples, set signal and return */
+    if (pending_frames < frameCount) {
+        inInputTime = 0;
+        coreaudio_unlock (core, "audioDeviceIOProc(empty)");
+        return 0;
+    }
+
+    len = frameCount * hw->info.bytes_per_frame;
+    while (len) {
+        size_t write_len;
+        ssize_t start = ((ssize_t) hw->pos_emul) - hw->pending_emul;
+        if (start < 0) {
+            start += hw->size_emul;
+        }
+        assert(start >= 0 && start < hw->size_emul);
+
+        write_len = MIN(MIN(hw->pending_emul, len),
+                        hw->size_emul - start);
+
+        memcpy(out, hw->buf_emul + start, write_len);
+        hw->pending_emul -= write_len;
+        len -= write_len;
+        out += write_len;
+    }
+
+    coreaudio_unlock (core, "audioDeviceIOProc");
+    return 0;
+}
+
+static int coreaudio_init_out(HWVoiceOut *hw, struct audsettings *as,
+                              void *drv_opaque)
 {
     OSStatus status;
+    coreaudioVoiceOut *core = (coreaudioVoiceOut *) hw;
     int err;
-    const char *typ = isInput ? "capture" : "playback";
+    const char *typ = "playback";
     AudioValueRange frameRange;
+    Audiodev *dev = drv_opaque;
+    AudiodevCoreaudioPerDirectionOptions *cpdo = dev->u.coreaudio.out;
+    int frames;
+    struct audsettings fake_as;
 
     /* create mutex */
     err = pthread_mutex_init(&core->mutex, NULL);
@@ -436,41 +491,47 @@ static int coreaudio_init_voice (coreaudioVoice *core, void *hw, struct audsetti
         return -1;
     }
 
-    status = coreaudio_get_voice(&core->deviceID, isInput);
+    fake_as = *as;
+    as = &fake_as;
+    as->fmt = AUDIO_FORMAT_F32;
+    audio_pcm_init_info (&hw->info, as);
+
+    status = coreaudio_get_voice(&core->outputDeviceID);
     if (status != kAudioHardwareNoError) {
         coreaudio_logerr2 (status, typ,
-                           "Could not get default device\n");
+                           "Could not get default output Device\n");
         return -1;
     }
-    if (core->deviceID == kAudioDeviceUnknown) {
+    if (core->outputDeviceID == kAudioDeviceUnknown) {
         dolog ("Could not initialize %s - Unknown Audiodevice\n", typ);
         return -1;
     }
 
     /* get minimum and maximum buffer frame sizes */
-    status = coreaudio_get_framesizerange(core->deviceID,
-                                          &frameRange, isInput);
+    status = coreaudio_get_framesizerange(core->outputDeviceID,
+                                          &frameRange);
     if (status != kAudioHardwareNoError) {
         coreaudio_logerr2 (status, typ,
                            "Could not get device buffer frame range\n");
         return -1;
     }
 
-    if (frameRange.mMinimum > conf->buffer_frames) {
+    frames = audio_buffer_frames(
+        qapi_AudiodevCoreaudioPerDirectionOptions_base(cpdo), as, 11610);
+    if (frameRange.mMinimum > frames) {
         core->audioDevicePropertyBufferFrameSize = (UInt32) frameRange.mMinimum;
         dolog ("warning: Upsizing Buffer Frames to %f\n", frameRange.mMinimum);
-    }
-    else if (frameRange.mMaximum < conf->buffer_frames) {
+    } else if (frameRange.mMaximum < frames) {
         core->audioDevicePropertyBufferFrameSize = (UInt32) frameRange.mMaximum;
         dolog ("warning: Downsizing Buffer Frames to %f\n", frameRange.mMaximum);
     }
     else {
-        core->audioDevicePropertyBufferFrameSize = conf->buffer_frames;
+        core->audioDevicePropertyBufferFrameSize = frames;
     }
 
     /* set Buffer Frame Size */
-    status = coreaudio_set_framesize(core->deviceID,
-                                     &core->audioDevicePropertyBufferFrameSize, isInput);
+    status = coreaudio_set_framesize(core->outputDeviceID,
+                                     &core->audioDevicePropertyBufferFrameSize);
     if (status != kAudioHardwareNoError) {
         coreaudio_logerr2 (status, typ,
                            "Could not set device buffer frame size %" PRIu32 "\n",
@@ -479,54 +540,57 @@ static int coreaudio_init_voice (coreaudioVoice *core, void *hw, struct audsetti
     }
 
     /* get Buffer Frame Size */
-    status = coreaudio_get_framesize(core->deviceID,
-                                     &core->audioDevicePropertyBufferFrameSize, isInput);
+    status = coreaudio_get_framesize(core->outputDeviceID,
+                                     &core->audioDevicePropertyBufferFrameSize);
     if (status != kAudioHardwareNoError) {
         coreaudio_logerr2 (status, typ,
                            "Could not get device buffer frame size\n");
         return -1;
     }
+    hw->samples = (cpdo->has_buffer_count ? cpdo->buffer_count : 4) *
+        core->audioDevicePropertyBufferFrameSize;
 
     /* get StreamFormat */
-    status = coreaudio_get_streamformat(core->deviceID,
-                                        &core->description, isInput);
+    status = coreaudio_get_streamformat(core->outputDeviceID,
+                                        &core->outputStreamBasicDescription);
     if (status != kAudioHardwareNoError) {
         coreaudio_logerr2 (status, typ,
                            "Could not get Device Stream properties\n");
-        core->deviceID = kAudioDeviceUnknown;
+        core->outputDeviceID = kAudioDeviceUnknown;
         return -1;
     }
 
     /* set Samplerate */
-    core->description.mSampleRate = (Float64) as->freq;
-    status = coreaudio_set_streamformat(core->deviceID,
-                                        &core->description, isInput);
+    core->outputStreamBasicDescription.mSampleRate = (Float64) as->freq;
+
+    status = coreaudio_set_streamformat(core->outputDeviceID,
+                                        &core->outputStreamBasicDescription);
     if (status != kAudioHardwareNoError) {
         coreaudio_logerr2 (status, typ, "Could not set samplerate %d\n",
                            as->freq);
-        core->deviceID = kAudioDeviceUnknown;
+        core->outputDeviceID = kAudioDeviceUnknown;
         return -1;
     }
 
     /* set Callback */
     core->ioprocid = NULL;
-    status = AudioDeviceCreateIOProcID(core->deviceID,
-                                       inProc,
+    status = AudioDeviceCreateIOProcID(core->outputDeviceID,
+                                       audioDeviceIOProc,
                                        hw,
                                        &core->ioprocid);
     if (status != kAudioHardwareNoError || core->ioprocid == NULL) {
         coreaudio_logerr2 (status, typ, "Could not set IOProc\n");
-        core->deviceID = kAudioDeviceUnknown;
+        core->outputDeviceID = kAudioDeviceUnknown;
         return -1;
     }
 
-    /* start Playback/Capture */
-    if (!isPlaying(core->deviceID)) {
-        status = AudioDeviceStart(core->deviceID, core->ioprocid);
+    /* start Playback */
+    if (!isPlaying(core->outputDeviceID)) {
+        status = AudioDeviceStart(core->outputDeviceID, core->ioprocid);
         if (status != kAudioHardwareNoError) {
-            coreaudio_logerr2 (status, typ, "Could not start %s\n", typ);
-            AudioDeviceDestroyIOProcID(core->deviceID, core->ioprocid);
-            core->deviceID = kAudioDeviceUnknown;
+            coreaudio_logerr2 (status, typ, "Could not start playback\n");
+            AudioDeviceDestroyIOProcID(core->outputDeviceID, core->ioprocid);
+            core->outputDeviceID = kAudioDeviceUnknown;
             return -1;
         }
     }
@@ -534,29 +598,29 @@ static int coreaudio_init_voice (coreaudioVoice *core, void *hw, struct audsetti
     return 0;
 }
 
-static void coreaudio_fini_voice (coreaudioVoice *core, bool isInput)
+static void coreaudio_fini_out (HWVoiceOut *hw)
 {
     OSStatus status;
-    const char *typ = isInput ? "capture" : "playback";
     int err;
+    coreaudioVoiceOut *core = (coreaudioVoiceOut *) hw;
 
     if (!audio_is_cleaning_up()) {
-        /* stop playback/capture */
-        if (isPlaying(core->deviceID)) {
-            status = AudioDeviceStop(core->deviceID, core->ioprocid);
+        /* stop playback */
+        if (isPlaying(core->outputDeviceID)) {
+            status = AudioDeviceStop(core->outputDeviceID, core->ioprocid);
             if (status != kAudioHardwareNoError) {
-                coreaudio_logerr (status, "Could not stop %s\n", typ);
+                coreaudio_logerr (status, "Could not stop playback\n");
             }
         }
 
-        /* remove callback/capture */
-        status = AudioDeviceDestroyIOProcID(core->deviceID,
+        /* remove callback */
+        status = AudioDeviceDestroyIOProcID(core->outputDeviceID,
                                             core->ioprocid);
         if (status != kAudioHardwareNoError) {
             coreaudio_logerr (status, "Could not remove IOProc\n");
         }
     }
-    core->deviceID = kAudioDeviceUnknown;
+    core->outputDeviceID = kAudioDeviceUnknown;
 
     /* destroy mutex */
     err = pthread_mutex_destroy(&core->mutex);
@@ -565,342 +629,69 @@ static void coreaudio_fini_voice (coreaudioVoice *core, bool isInput)
     }
 }
 
-static int coreaudio_ctl_voice (coreaudioVoice *core, int cmd, bool isInput)
+static void coreaudio_enable_out(HWVoiceOut *hw, bool enable)
 {
     OSStatus status;
-    const char *typ = isInput ? "capture" : "playback";
+    coreaudioVoiceOut *core = (coreaudioVoiceOut *) hw;
 
-    switch (cmd) {
-    case VOICE_ENABLE:
-        /* start playback/capture */
-        if (!isPlaying(core->deviceID)) {
-            status = AudioDeviceStart(core->deviceID, core->ioprocid);
+    if (enable) {
+        /* start playback */
+        if (!isPlaying(core->outputDeviceID)) {
+            status = AudioDeviceStart(core->outputDeviceID, core->ioprocid);
             if (status != kAudioHardwareNoError) {
-                coreaudio_logerr (status, "Could not resume %s\n", typ);
+                coreaudio_logerr (status, "Could not resume playback\n");
             }
         }
-        break;
-
-    case VOICE_DISABLE:
-        /* stop playback/capture */
+    } else {
+        /* stop playback */
         if (!audio_is_cleaning_up()) {
-            if (isPlaying(core->deviceID)) {
-                status = AudioDeviceStop(core->deviceID,
+            if (isPlaying(core->outputDeviceID)) {
+                status = AudioDeviceStop(core->outputDeviceID,
                                          core->ioprocid);
                 if (status != kAudioHardwareNoError) {
-                    coreaudio_logerr (status, "Could not pause %s\n", typ);
+                    coreaudio_logerr (status, "Could not pause playback\n");
                 }
             }
         }
-        break;
     }
-    return 0;
 }
 
-static int coreaudio_run_out (HWVoiceOut *hw, int live)
+static void *coreaudio_audio_init(Audiodev *dev)
 {
-    int decr;
-    coreaudioVoice *core = ((coreaudioVoiceOut *) hw)->core;
-
-    if (coreaudio_lock (core, "coreaudio_run_out")) {
-        return 0;
-    }
-
-    if (core->decr > live) {
-        ldebug ("core->decr %d live %d core->live %d\n",
-                core->decr,
-                live,
-                core->live);
-    }
-
-    decr = audio_MIN (core->decr, live);
-    core->decr -= decr;
-
-    core->live = live - decr;
-    hw->rpos = core->pos;
-
-    coreaudio_unlock (core, "coreaudio_run_out");
-    return decr;
-}
-
-/* callback to feed audiooutput buffer */
-static OSStatus audioOutDeviceIOProc(
-    AudioDeviceID inDevice,
-    const AudioTimeStamp* inNow,
-    const AudioBufferList* inInputData,
-    const AudioTimeStamp* inInputTime,
-    AudioBufferList* outOutputData,
-    const AudioTimeStamp* inOutputTime,
-    void* hwptr)
-{
-    UInt32 frame, frameCount;
-    float *out = outOutputData->mBuffers[0].mData;
-    HWVoiceOut *hw = hwptr;
-    coreaudioVoice *core = ((coreaudioVoiceOut *) hw)->core;
-    int rpos, live;
-    struct st_sample *src;
-#ifndef FLOAT_MIXENG
-#ifdef RECIPROCAL
-    const float scale = 1.f / UINT_MAX;
-#else
-    const float scale = UINT_MAX;
-#endif
-#endif
-
-    if (coreaudio_lock (core, "audioDeviceIOProc")) {
-        inInputTime = 0;
-        return 0;
-    }
-
-    frameCount = core->audioDevicePropertyBufferFrameSize;
-    live = core->live;
-
-    /* if there are not enough samples, set signal and return */
-    if (live < frameCount) {
-        inInputTime = 0;
-        coreaudio_unlock (core, "audioDeviceIOProc(empty)");
-        return 0;
-    }
-
-    rpos = core->pos;
-    src = hw->mix_buf + rpos;
-
-    /* fill buffer */
-    for (frame = 0; frame < frameCount; frame++) {
-#ifdef FLOAT_MIXENG
-        *out++ = src[frame].l; /* left channel */
-        *out++ = src[frame].r; /* right channel */
-#else
-#ifdef RECIPROCAL
-        *out++ = src[frame].l * scale; /* left channel */
-        *out++ = src[frame].r * scale; /* right channel */
-#else
-        *out++ = src[frame].l / scale; /* left channel */
-        *out++ = src[frame].r / scale; /* right channel */
-#endif
-#endif
-    }
-
-    rpos = (rpos + frameCount) % hw->samples;
-    core->decr += frameCount;
-    core->pos = rpos;
-
-    coreaudio_unlock (core, "audioDeviceIOProc");
-    return 0;
-}
-
-static int coreaudio_write (SWVoiceOut *sw, void *buf, int len)
-{
-    return audio_pcm_sw_write (sw, buf, len);
-}
-
-static int coreaudio_init_out(HWVoiceOut *hw, struct audsettings *as,
-                              void *drv_opaque)
-{
-    coreaudioVoice *core = ((coreaudioVoiceOut *) hw)->core;
-    CoreaudioConf *conf = drv_opaque;
-
-    if (coreaudio_init_voice(core, hw, as, conf, audioOutDeviceIOProc, false) < 0) {
-        return -1;
-    }
-
-    audio_pcm_init_info (&hw->info, as);
-    hw->samples = conf->nbuffers * core->audioDevicePropertyBufferFrameSize;
-
-    return 0;
-}
-
-static void coreaudio_fini_out (HWVoiceOut *hw)
-{
-    coreaudioVoice *core = ((coreaudioVoiceOut *) hw)->core;
-
-    coreaudio_fini_voice(core, false);
-}
-
-static int coreaudio_ctl_out (HWVoiceOut *hw, int cmd, ...)
-{
-    coreaudioVoice *core = ((coreaudioVoiceOut *) hw)->core;
-
-    return coreaudio_ctl_voice (core, cmd, false);
-}
-
-static int coreaudio_run_in (HWVoiceIn *hw)
-{
-    int decr;
-    coreaudioVoice *core = ((coreaudioVoiceIn *) hw)->core;
-
-    if (coreaudio_lock (core, "coreaudio_run_in")) {
-        return 0;
-    }
-
-    decr        = core->decr;
-    core->decr -= decr;
-    hw->wpos    = core->pos;
-
-    coreaudio_unlock (core, "coreaudio_run_in");
-    return decr;
-}
-
-/* callback to feed audiooutput buffer */
-static OSStatus audioInDeviceIOProc(
-    AudioDeviceID inDevice,
-    const AudioTimeStamp* inNow,
-    const AudioBufferList* inInputData,
-    const AudioTimeStamp* inInputTime,
-    AudioBufferList* outOutputData,
-    const AudioTimeStamp* inOutputTime,
-    void* hwptr)
-{
-    UInt32 frame, frameCount;
-    float *in = inInputData->mBuffers[0].mData;
-    HWVoiceIn *hw = hwptr;
-    coreaudioVoice *core = ((coreaudioVoiceIn *) hw)->core;
-    int wpos, avail;
-    struct st_sample *dst;
-#ifndef FLOAT_MIXENG
-#ifdef RECIPROCAL
-    const float scale = 1.f / UINT_MAX;
-#else
-    const float scale = UINT_MAX;
-#endif
-#endif
-
-    if (coreaudio_lock (core, "audioDeviceIOProc")) {
-        inInputTime = 0;
-        return 0;
-    }
-
-    frameCount = core->audioDevicePropertyBufferFrameSize;
-    avail = hw->samples - hw->total_samples_captured - core->decr;
-
-    /* if there are not enough samples, set signal and return */
-    if (avail < frameCount) {
-        inInputTime = 0;
-        coreaudio_unlock (core, "audioDeviceIOProc(empty)");
-        return 0;
-    }
-
-    wpos = core->pos;
-    dst = hw->conv_buf + wpos;
-
-    /* fill buffer */
-    for (frame = 0; frame < frameCount; frame++) {
-#ifdef FLOAT_MIXENG
-        dst[frame].l = *in++; /* left channel */
-        dst[frame].r = *in++; /* right channel */
-#else
-#ifdef RECIPROCAL
-        dst[frame].l = *in++ * scale; /* left channel */
-        dst[frame].r = *in++ * scale; /* right channel */
-#else
-        dst[frame].l = *in++ / scale; /* left channel */
-        dst[frame].r = *in++ / scale; /* right channel */
-#endif
-#endif
-    }
-
-    wpos = (wpos + frameCount) % hw->samples;
-    core->decr += frameCount;
-    core->pos   = wpos;
-
-
-    coreaudio_unlock (core, "audioDeviceIOProc");
-    return 0;
-}
-
-static int coreaudio_read (SWVoiceIn *sw, void *buf, int len)
-{
-    return audio_pcm_sw_read (sw, buf, len);
-}
-
-static int coreaudio_init_in(HWVoiceIn *hw, struct audsettings *as,
-                              void *drv_opaque)
-{
-    coreaudioVoice *core = ((coreaudioVoiceIn *) hw)->core;
-    CoreaudioConf *conf = drv_opaque;
-
-    if (coreaudio_init_voice(core, hw, as, conf, audioInDeviceIOProc, true) < 0) {
-        return -1;
-    }
-
-    audio_pcm_init_info (&hw->info, as);
-    hw->samples = conf->nbuffers * core->audioDevicePropertyBufferFrameSize;
-
-    return 0;
-}
-
-static void coreaudio_fini_in (HWVoiceIn *hw)
-{
-    coreaudioVoice *core = ((coreaudioVoiceIn *) hw)->core;
-
-    coreaudio_fini_voice(core, true);
-}
-
-static int coreaudio_ctl_in (HWVoiceIn *hw, int cmd, ...)
-{
-    coreaudioVoice *core = ((coreaudioVoiceIn *) hw)->core;
-
-    return coreaudio_ctl_voice (core, cmd, true);
-}
-
-static CoreaudioConf glob_conf = {
-    .buffer_frames = 512,
-    .nbuffers = 4,
-};
-
-static void *coreaudio_audio_init (void)
-{
-    CoreaudioConf *conf = g_malloc(sizeof(CoreaudioConf));
-    *conf = glob_conf;
-
-    return conf;
+    return dev;
 }
 
 static void coreaudio_audio_fini (void *opaque)
 {
-    g_free(opaque);
 }
-
-static struct audio_option coreaudio_options[] = {
-    {
-        .name  = "BUFFER_SIZE",
-        .tag   = AUD_OPT_INT,
-        .valp  = &glob_conf.buffer_frames,
-        .descr = "Size of the buffer in frames"
-    },
-    {
-        .name  = "BUFFER_COUNT",
-        .tag   = AUD_OPT_INT,
-        .valp  = &glob_conf.nbuffers,
-        .descr = "Number of buffers"
-    },
-    { /* End of list */ }
-};
 
 static struct audio_pcm_ops coreaudio_pcm_ops = {
     .init_out = coreaudio_init_out,
     .fini_out = coreaudio_fini_out,
-    .run_out  = coreaudio_run_out,
+  /* wrapper for audio_generic_write */
     .write    = coreaudio_write,
-    .ctl_out  = coreaudio_ctl_out,
-
-    .init_in  = coreaudio_init_in,
-    .fini_in  = coreaudio_fini_in,
-    .run_in   = coreaudio_run_in,
-    .read     = coreaudio_read,
-    .ctl_in   = coreaudio_ctl_in,
+  /* wrapper for audio_generic_get_buffer_out */
+    .get_buffer_out = coreaudio_get_buffer_out,
+  /* wrapper for audio_generic_put_buffer_out */
+    .put_buffer_out = coreaudio_put_buffer_out,
+    .enable_out = coreaudio_enable_out
 };
 
-struct audio_driver coreaudio_audio_driver = {
+static struct audio_driver coreaudio_audio_driver = {
     .name           = "coreaudio",
     .descr          = "CoreAudio http://developer.apple.com/audio/coreaudio.html",
-    .options        = coreaudio_options,
     .init           = coreaudio_audio_init,
     .fini           = coreaudio_audio_fini,
     .pcm_ops        = &coreaudio_pcm_ops,
     .can_be_default = 1,
     .max_voices_out = 1,
-    .max_voices_in  = 1,
+    .max_voices_in  = 0,
     .voice_size_out = sizeof (coreaudioVoiceOut),
-    .voice_size_in  = sizeof (coreaudioVoiceIn),
+    .voice_size_in  = 0
 };
+
+static void register_audio_coreaudio(void)
+{
+    audio_driver_register(&coreaudio_audio_driver);
+}
+type_init(register_audio_coreaudio);

@@ -122,12 +122,6 @@ fi
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
  --enable-werror
- --enable-maru
- --enable-yagl
- --enable-vigs
- --enable-qt
- --enable-libav
- --enable-libpng
  --enable-virtfs
  --disable-bzip2
  --disable-curl
@@ -148,9 +142,7 @@ CONFIGURE_APPEND_WIN="
  --extra-ldflags=-static-libgcc
  --extra-ldflags=-static-libstdc++
  --audio-drv-list=dsound
- --winver=0x0600
  --enable-sdl
- --with-sdlabi=2.0
  --enable-hax"
 
 # append platform specific options

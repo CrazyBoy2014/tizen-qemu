@@ -1,9 +1,9 @@
 util/oslib-posix.o: util/oslib-posix.c \
- /home/varinder.p/git/qemu/include/qemu/osdep.h config-host.h \
- /home/varinder.p/git/qemu/include/exec/poison.h \
- /home/varinder.p/git/qemu/include/qemu/compiler.h \
- /home/varinder.p/git/qemu/include/sysemu/os-posix.h \
- /home/varinder.p/git/qemu/include/glib-compat.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h config-host.h \
+ /home/varinder.p/git/qemu-master/qemu/include/exec/poison.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h \
+ /home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h \
+ /home/varinder.p/git/qemu-master/qemu/include/glib-compat.h \
  /usr/include/glib-2.0/glib.h /usr/include/glib-2.0/glib/galloca.h \
  /usr/include/glib-2.0/glib/gtypes.h \
  /usr/lib/x86_64-linux-gnu/glib-2.0/include/glibconfig.h \
@@ -72,67 +72,49 @@ util/oslib-posix.o: util/oslib-posix.c \
  /usr/include/glib-2.0/glib/deprecated/grel.h \
  /usr/include/glib-2.0/glib/deprecated/gthread.h \
  /usr/include/glib-2.0/glib/glib-autocleanups.h \
- /home/varinder.p/git/qemu/include/qemu/typedefs.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h \
  /usr/include/glib-2.0/glib/gprintf.h \
- /home/varinder.p/git/qemu/include/sysemu/sysemu.h \
- /home/varinder.p/git/qemu/include/qemu/option.h \
- /home/varinder.p/git/qemu/include/qemu/queue.h \
- /home/varinder.p/git/qemu/include/qemu/atomic.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qdict.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qobject.h qapi-types.h \
- /home/varinder.p/git/qemu/include/qapi/qmp/qlist.h \
- /home/varinder.p/git/qemu/include/qemu/timer.h \
- /home/varinder.p/git/qemu/include/qemu-common.h \
- /home/varinder.p/git/qemu/include/qemu/fprintf-fn.h \
- /home/varinder.p/git/qemu/include/qemu/option.h \
- /home/varinder.p/git/qemu/include/qemu/module.h \
- /home/varinder.p/git/qemu/include/qemu/notify.h \
- /home/varinder.p/git/qemu/include/qemu/host-utils.h \
- /home/varinder.p/git/qemu/include/qemu/bswap.h \
- /home/varinder.p/git/qemu/include/fpu/softfloat.h \
- /home/varinder.p/git/qemu/include/sysemu/cpus.h \
- /home/varinder.p/git/qemu/include/qemu/main-loop.h \
- /home/varinder.p/git/qemu/include/block/aio.h \
- /home/varinder.p/git/qemu/include/qemu/event_notifier.h \
- /home/varinder.p/git/qemu/include/qemu/thread.h \
- /home/varinder.p/git/qemu/include/qemu/processor.h \
- /home/varinder.p/git/qemu/include/qemu/thread-posix.h \
- /home/varinder.p/git/qemu/include/qemu/bitmap.h \
- /home/varinder.p/git/qemu/include/qemu/bitops.h \
- /home/varinder.p/git/qemu/include/qemu/host-utils.h \
- /home/varinder.p/git/qemu/include/qemu/atomic.h \
- /home/varinder.p/git/qemu/include/qemu/uuid.h \
- /home/varinder.p/git/qemu/include/qom/object.h \
- /home/varinder.p/git/qemu/include/trace.h trace/generated-tracers.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu-common.h \
+ /home/varinder.p/git/qemu-master/qemu/include/sysemu/sysemu.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/timer.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/bitops.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/host-utils.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/bswap.h \
+ /home/varinder.p/git/qemu-master/qemu/include/fpu/softfloat-types.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/atomic.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/notify.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/queue.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/host-utils.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/uuid.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qom/object.h \
+ qapi/qapi-builtin-types.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/util.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/module.h util/trace.h \
  trace/control.h trace/event-internal.h trace/control-internal.h \
- /home/varinder.p/git/qemu/include/qom/cpu.h \
- /home/varinder.p/git/qemu/include/hw/qdev-core.h \
- /home/varinder.p/git/qemu/include/hw/irq.h \
- /home/varinder.p/git/qemu/include/hw/hotplug.h \
- /home/varinder.p/git/qemu/include/disas/bfd.h \
- /home/varinder.p/git/qemu/include/qemu/fprintf-fn.h \
- /home/varinder.p/git/qemu/include/exec/hwaddr.h \
- /home/varinder.p/git/qemu/include/exec/memattrs.h \
- /home/varinder.p/git/qemu/include/qemu/log.h \
- /home/varinder.p/git/qemu/include/qapi/error.h \
- /home/varinder.p/git/qemu/include/qemu/sockets.h \
- /home/varinder.p/git/qemu/include/qemu/cutils.h \
- /home/varinder.p/git/qemu/include/qemu/mmap-alloc.h \
- /home/varinder.p/git/qemu/include/qemu/error-report.h \
- /home/varinder.p/git/qemu/tcg/i386/../../tizen/src/emulator_common.h \
- /usr/include/glib-2.0/glib/gstdio.h
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/log-for-trace.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qapi/error.h \
+ qapi/qapi-types-error.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/sockets.h \
+ qapi/qapi-types-sockets.h qapi/qapi-types-common.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/thread.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/processor.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/atomic.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/thread-posix.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/qsp.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/cutils.h \
+ /home/varinder.p/git/qemu-master/qemu/include/qemu/mmap-alloc.h
 
-/home/varinder.p/git/qemu/include/qemu/osdep.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h:
 
 config-host.h:
 
-/home/varinder.p/git/qemu/include/exec/poison.h:
+/home/varinder.p/git/qemu-master/qemu/include/exec/poison.h:
 
-/home/varinder.p/git/qemu/include/qemu/compiler.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h:
 
-/home/varinder.p/git/qemu/include/sysemu/os-posix.h:
+/home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h:
 
-/home/varinder.p/git/qemu/include/glib-compat.h:
+/home/varinder.p/git/qemu-master/qemu/include/glib-compat.h:
 
 /usr/include/glib-2.0/glib.h:
 
@@ -300,73 +282,43 @@ config-host.h:
 
 /usr/include/glib-2.0/glib/glib-autocleanups.h:
 
-/home/varinder.p/git/qemu/include/qemu/typedefs.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h:
 
 /usr/include/glib-2.0/glib/gprintf.h:
 
-/home/varinder.p/git/qemu/include/sysemu/sysemu.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu-common.h:
 
-/home/varinder.p/git/qemu/include/qemu/option.h:
+/home/varinder.p/git/qemu-master/qemu/include/sysemu/sysemu.h:
 
-/home/varinder.p/git/qemu/include/qemu/queue.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/timer.h:
 
-/home/varinder.p/git/qemu/include/qemu/atomic.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/bitops.h:
 
-/home/varinder.p/git/qemu/include/qapi/qmp/qdict.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/host-utils.h:
 
-/home/varinder.p/git/qemu/include/qapi/qmp/qobject.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/bswap.h:
 
-qapi-types.h:
+/home/varinder.p/git/qemu-master/qemu/include/fpu/softfloat-types.h:
 
-/home/varinder.p/git/qemu/include/qapi/qmp/qlist.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/atomic.h:
 
-/home/varinder.p/git/qemu/include/qemu/timer.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/notify.h:
 
-/home/varinder.p/git/qemu/include/qemu-common.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/queue.h:
 
-/home/varinder.p/git/qemu/include/qemu/fprintf-fn.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/host-utils.h:
 
-/home/varinder.p/git/qemu/include/qemu/option.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/uuid.h:
 
-/home/varinder.p/git/qemu/include/qemu/module.h:
+/home/varinder.p/git/qemu-master/qemu/include/qom/object.h:
 
-/home/varinder.p/git/qemu/include/qemu/notify.h:
+qapi/qapi-builtin-types.h:
 
-/home/varinder.p/git/qemu/include/qemu/host-utils.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/util.h:
 
-/home/varinder.p/git/qemu/include/qemu/bswap.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/module.h:
 
-/home/varinder.p/git/qemu/include/fpu/softfloat.h:
-
-/home/varinder.p/git/qemu/include/sysemu/cpus.h:
-
-/home/varinder.p/git/qemu/include/qemu/main-loop.h:
-
-/home/varinder.p/git/qemu/include/block/aio.h:
-
-/home/varinder.p/git/qemu/include/qemu/event_notifier.h:
-
-/home/varinder.p/git/qemu/include/qemu/thread.h:
-
-/home/varinder.p/git/qemu/include/qemu/processor.h:
-
-/home/varinder.p/git/qemu/include/qemu/thread-posix.h:
-
-/home/varinder.p/git/qemu/include/qemu/bitmap.h:
-
-/home/varinder.p/git/qemu/include/qemu/bitops.h:
-
-/home/varinder.p/git/qemu/include/qemu/host-utils.h:
-
-/home/varinder.p/git/qemu/include/qemu/atomic.h:
-
-/home/varinder.p/git/qemu/include/qemu/uuid.h:
-
-/home/varinder.p/git/qemu/include/qom/object.h:
-
-/home/varinder.p/git/qemu/include/trace.h:
-
-trace/generated-tracers.h:
+util/trace.h:
 
 trace/control.h:
 
@@ -374,34 +326,28 @@ trace/event-internal.h:
 
 trace/control-internal.h:
 
-/home/varinder.p/git/qemu/include/qom/cpu.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/log-for-trace.h:
 
-/home/varinder.p/git/qemu/include/hw/qdev-core.h:
+/home/varinder.p/git/qemu-master/qemu/include/qapi/error.h:
 
-/home/varinder.p/git/qemu/include/hw/irq.h:
+qapi/qapi-types-error.h:
 
-/home/varinder.p/git/qemu/include/hw/hotplug.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/sockets.h:
 
-/home/varinder.p/git/qemu/include/disas/bfd.h:
+qapi/qapi-types-sockets.h:
 
-/home/varinder.p/git/qemu/include/qemu/fprintf-fn.h:
+qapi/qapi-types-common.h:
 
-/home/varinder.p/git/qemu/include/exec/hwaddr.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/thread.h:
 
-/home/varinder.p/git/qemu/include/exec/memattrs.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/processor.h:
 
-/home/varinder.p/git/qemu/include/qemu/log.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/atomic.h:
 
-/home/varinder.p/git/qemu/include/qapi/error.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/thread-posix.h:
 
-/home/varinder.p/git/qemu/include/qemu/sockets.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/qsp.h:
 
-/home/varinder.p/git/qemu/include/qemu/cutils.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/cutils.h:
 
-/home/varinder.p/git/qemu/include/qemu/mmap-alloc.h:
-
-/home/varinder.p/git/qemu/include/qemu/error-report.h:
-
-/home/varinder.p/git/qemu/tcg/i386/../../tizen/src/emulator_common.h:
-
-/usr/include/glib-2.0/glib/gstdio.h:
+/home/varinder.p/git/qemu-master/qemu/include/qemu/mmap-alloc.h:

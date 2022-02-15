@@ -1,0 +1,8 @@
+Package : 6.5-emulator-qemu-common
+Version : 2.8.0.36
+OS : ubuntu-64
+Build-host-os : ubuntu-64
+Maintainer : SeokYeon Hwang <syeon.hwang@samsung.com>
+Source : emulator
+Uncompressed-size : 20480
+Description : Common binaries for Tizen Emulator
