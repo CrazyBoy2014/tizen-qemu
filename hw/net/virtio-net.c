@@ -25,6 +25,7 @@
 #include "qapi/qmp/qjson.h"
 #include "qapi-event.h"
 #include "hw/virtio/virtio-access.h"
+#include "qemu/log.h"
 
 #define VIRTIO_NET_VM_VERSION    11
 
@@ -607,35 +608,48 @@ static void virtio_net_set_features(VirtIODevice *vdev, uint64_t features)
     VirtIONet *n = VIRTIO_NET(vdev);
     int i;
 
+    qemu_log("--Entered virtio_net_set_features func--");
+    qemu_log("-1-Call virtio_net_set_multiqueue func--");
     virtio_net_set_multiqueue(n,
                               virtio_has_feature(features, VIRTIO_NET_F_MQ));
-
+    qemu_log("-2-Call virtio_net_set_mrg_rx_bufs func--");
     virtio_net_set_mrg_rx_bufs(n,
                                virtio_has_feature(features,
                                                   VIRTIO_NET_F_MRG_RXBUF),
                                virtio_has_feature(features,
                                                   VIRTIO_F_VERSION_1));
 
+    qemu_log("-3-Call ->has_vnet_hdr func--");
     if (n->has_vnet_hdr) {
+        qemu_log("-4-Call virtio_net_guest_offloads_by_features func--");
         n->curr_guest_offloads =
             virtio_net_guest_offloads_by_features(features);
+        qemu_log("-5-Call virtio_net_apply_guest_offloads func--");
         virtio_net_apply_guest_offloads(n);
     }
 
+    qemu_log("-4-Call start for loop from 0 to max_queues--");
     for (i = 0;  i < n->max_queues; i++) {
+        qemu_log("-4.1-Call qemu_get_subqueue--");
         NetClientState *nc = qemu_get_subqueue(n->nic, i);
-
+        qemu_log("-4.2-Call get_vhost_net(nc->peer)--");
         if (!get_vhost_net(nc->peer)) {
+            qemu_log("-4.3-Call peer Not found - continue(nc->peer)--");
             continue;
         }
+        qemu_log("-4.3-Call vhost_net_ack_features(nc->peer)--");
         vhost_net_ack_features(get_vhost_net(nc->peer), features);
     }
+
+    qemu_log("-5-Call virtio_has_feature--");
 
     if (virtio_has_feature(features, VIRTIO_NET_F_CTRL_VLAN)) {
         memset(n->vlans, 0, MAX_VLAN >> 3);
     } else {
         memset(n->vlans, 0xff, MAX_VLAN >> 3);
     }
+
+    qemu_log("--Exit virtio_net_set_feature func--");
 }
 
 static int virtio_net_handle_rx_mode(VirtIONet *n, uint8_t cmd,
