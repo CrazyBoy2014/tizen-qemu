@@ -122,7 +122,7 @@ fi
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
  --enable-werror
- --enable-virtfs
+ --disable-slirp
  --disable-bzip2
  --disable-curl
  --disable-lzo
@@ -152,6 +152,7 @@ CONFIGURE_APPEND="
  --extra-ldflags=-rdynamic
  --extra-ldflags=-Wl,-rpath,'\$\$ORIGIN'
  --audio-drv-list=alsa
+ --enable-virtfs
  --enable-sdl
  --enable-kvm
  $CONFIGURE_APPEND
