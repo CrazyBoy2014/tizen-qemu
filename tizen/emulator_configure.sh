@@ -142,7 +142,6 @@ CONFIGURE_APPEND_WIN="
  --extra-ldflags=-static-libgcc
  --extra-ldflags=-static-libstdc++
  --audio-drv-list=dsound
- --enable-sdl
  --enable-hax"
 
 # append platform specific options
@@ -153,7 +152,6 @@ CONFIGURE_APPEND="
  --extra-ldflags=-Wl,-rpath,'\$\$ORIGIN'
  --audio-drv-list=alsa
  --enable-virtfs
- --enable-sdl
  --enable-kvm
  $CONFIGURE_APPEND
 "
