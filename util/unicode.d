@@ -1,9 +1,10 @@
 util/unicode.o: util/unicode.c \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h config-host.h \
- /home/varinder.p/git/qemu-master/qemu/include/exec/poison.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h \
- /home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h \
- /home/varinder.p/git/qemu-master/qemu/include/glib-compat.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/osdep.h \
+ config-host.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/exec/poison.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/compiler.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/sysemu/os-posix.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/glib-compat.h \
  /usr/include/glib-2.0/glib.h /usr/include/glib-2.0/glib/galloca.h \
  /usr/include/glib-2.0/glib/gtypes.h \
  /usr/lib/x86_64-linux-gnu/glib-2.0/include/glibconfig.h \
@@ -72,20 +73,20 @@ util/unicode.o: util/unicode.c \
  /usr/include/glib-2.0/glib/deprecated/grel.h \
  /usr/include/glib-2.0/glib/deprecated/gthread.h \
  /usr/include/glib-2.0/glib/glib-autocleanups.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/unicode.h
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/typedefs.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/unicode.h
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/osdep.h:
 
 config-host.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/exec/poison.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/exec/poison.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/compiler.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/sysemu/os-posix.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/glib-compat.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/glib-compat.h:
 
 /usr/include/glib-2.0/glib.h:
 
@@ -253,6 +254,6 @@ config-host.h:
 
 /usr/include/glib-2.0/glib/glib-autocleanups.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/typedefs.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/unicode.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/unicode.h:

@@ -515,6 +515,25 @@ supported_os="no"
 bogus_os="no"
 malloc_trim=""
 
+#Tizen
+yagl="no"
+yagl_stats="no"
+glx=""
+vigs="no"
+libtizenusb="no"
+
+
+maru="no"
+winver="0x501"
+libav=""
+libpng="no"
+dxva2=""
+vaapi=""
+qt="no"
+qtabi="5.0"
+extension_path=""
+#!Tizen
+
 # parse CC options first
 for opt do
   optarg=$(expr "x$opt" : 'x[^=]*=\(.*\)')
@@ -1599,6 +1618,44 @@ for opt do
   ;;
   --disable-fuzzing) fuzzing=no
   ;;
+  #TIZEN
+  --enable-yagl) yagl="yes"
+  ;;
+  --disable-yagl) yagl="no"
+  ;;
+  --enable-yagl-stats) yagl_stats="yes"
+  ;;
+  --disable-yagl-stats) yagl_stats="no"
+  ;;
+  --enable-vigs) vigs="yes"
+  ;;
+  --disable-vigs) vigs="no"
+  ;;
+  --enable-maru) maru="yes"
+  ;;
+  --winver=*) winver="$optarg"
+  ;;
+  --enable-libav) libav="yes"
+  ;;
+  --disable-libav) libav="no"
+  ;;
+  --enable-libpng) libpng="yes"
+  ;;
+  --enable-dxva2) dxva2="yes"
+  ;;
+  --disable-dxva2) dxva2="no"
+  ;;
+  --enable-vaapi) vaapi="yes"
+  ;;
+  --disable-vaapi) vaapi="no"
+  ;;
+  --disable-qt) qt="no"
+  ;;
+  --enable-qt) qt="yes"
+  ;;
+  --extension-path=*) extension_path="$optarg"
+  ;;
+  #!TIZEN
   --gdb=*) gdb_bin="$optarg"
   ;;
   *)
@@ -1894,6 +1951,24 @@ disabled with --disable-FEATURE, default is enabled if available:
   debug-mutex     mutex debugging support
   libpmem         libpmem support
   xkbcommon       xkbcommon support
+
+TIZEN options:
+  qt                       Qt5 UI
+  yagl            YaGL device
+  yagl-stats      YaGL stats
+  vigs            VIGS device
+  --enable-maru            enable maru board
+  --winver=WINVER          set WINVER
+  --enable-libav           enable libav library
+  --disable-libav          disable libav library
+  --enable-libpng          enable png library
+  --enable-dxva2           enable dxva2 support
+  --disable-dxva2          disable dxva2 support
+  --ensable-vaapi          enable vaapi support
+  --disable-vaapi          disable vaapi support
+  --extension-path=PATH    set extension path
+
+
 
 NOTE: The object files are built at the place where configure is launched
 EOF
@@ -3157,6 +3232,51 @@ if test "$vte" != "no"; then
         vte="no"
     fi
 fi
+
+#TIZEN
+##########################################
+# Qt probe
+
+qtversion=""
+if test "$qt" != "no"; then
+    if test "$qtabi" = "5.0" ; then
+        qtpackage="Qt5Widgets Qt5OpenGL Qt5Gui"
+        qtversion="5.0.0"
+
+        if $pkg_config --exists "$qtpackage >= $qtversion"; then
+            qt_cflags=`$pkg_config --cflags $qtpackage`
+            qt_libs=`$pkg_config --libs $qtpackage`
+            qt_libs="$qt_libs"
+            if test "$mingw32" = "yes" ; then
+                libs_softmmu="$qt_libs -mwindows $libs_softmmu"
+            elif test "$darwin" = "yes" ; then
+                libs_softmmu="$qt_libs $libs_softmmu"
+            else
+                libs_softmmu="$qt_libs $x11_libs $libs_softmmu"
+            fi
+
+            qt_cflags_private=`pkg-config --modversion Qt5Gui`
+            if test "$darwin" = "yes" ; then
+                qt_cflags_private=`pkg-config --cflags Qt5Gui | sed "s,QtGui.framework/Headers,&/$qt_cflags_private/QtGui,g"`
+            else
+                qt_cflags_private=`pkg-config --cflags Qt5Gui | sed "s,QtGui,&/$qt_cflags_private/QtGui,g"`
+            fi
+
+            qt_cflags="$qt_cflags $qt_cflags_private"
+            if test "$mingw32" = "no" ; then
+                qt_cflags="$qt_cflags -fPIC"
+            fi
+            qt="yes"
+        elif test "$qt" = "yes"; then
+            feature_not_found "qt" "Install qt devel"
+        else
+            qt="no"
+        fi
+    else
+        qt="no"
+    fi
+fi
+#!TIZEN
 
 ##########################################
 # SDL probe
@@ -6296,6 +6416,180 @@ if test "$libnfs" != "no" ; then
   fi
 fi
 
+#TIZEN
+##########################################
+# check if dxva2 is available for video acceleration on Windows.
+
+check_dxva2() {
+
+cat > $TMPC << EOF
+#include <d3d9.h>
+#include <dxva2api.h>
+int main(void) {
+#if !defined(IDirect3D9_CreateDevice) || \
+    !defined(IDirect3DDeviceManager9_ResetDevice)
+#error No DXVA2 support
+#endif
+    return 0;
+}
+EOF
+if compile_prog "" "" ; then
+    dxva2="yes"
+else
+    dxva2="no"
+fi
+
+}
+
+if test "$dxva2" = "yes" ; then
+	if test "$mingw32" = "yes" ; then
+		check_dxva2
+		if test "$dxva2" != "yes" ; then
+			feature_not_found "dxva2"
+		fi
+	else
+		error_exit "DXVA2 is supported only on Windows"
+	fi
+else
+	if test "$dxva2" != "no" ; then
+		check_dxva2
+	fi
+fi
+
+########################################
+# check if vaapi is available for video acceleration.
+
+check_vaapi() {
+
+if $pkg_config libva --exists; then
+	libva_cflags=`$pkg_config --cflags libva`
+	libva_libs=`$pkg_config --libs libva`
+	vaapi="yes"
+else
+	vaapi="no"
+fi
+
+if $pkg_config libva-x11 --exists; then
+	libva_x11_cflags=`$pkg_config --cflags libva-x11`
+	libva_x11_libs=`$pkg_config --libs libva-x11`
+	libs_softmmu="$libva_libs $libva_x11_libs $libs_softmmu"
+	vaapi="yes"
+else
+	vaapi="no"
+fi
+
+}
+
+if test "$vaapi" = "yes" ; then
+	if test "$linux" = "yes" ; then
+		check_vaapi
+		if test "$vaapi" != "yes" ; then
+			feature_not_found "vaapi"
+		fi
+	else
+		error_exit "VAAPI is supported only on Linux"
+	fi
+else
+	if test "$vaapi" != "no" ; then
+		check_vaapi
+	fi
+fi
+
+########################################
+# set WINVER
+
+if test "$mingw32" = "yes" ; then
+  QEMU_CFLAGS="-DWINVER=$winver -D_WIN32_WINNT=$winver $QEMU_CFLAGS"
+fi
+
+########################################
+# check extension path
+
+if [ ! -d "$source_path/tizen/src/$extension_path" ] ; then
+	error_exit "Extension path is not valid $source_path/tizen/src/$extension_path"
+fi
+
+##########################################
+# libav probe
+
+libavcodec_package="libavcodec"
+libavcodec_version="54.35.0"
+libavutil_package="libavutil"
+libavutil_version="52.3.0"
+libavformat_package="libavformat"
+libavformat_version="54.20.3"
+libavresample_package="libavresample"
+libavresample_version="1.0.1"
+libx264_package="x264"
+libav_package="libav"
+exists_libav="no"
+exists_x264="no"
+
+check_libav() {
+
+	if ! $pkg_config --exists "$libavcodec_package >= $libavcodec_version" ; then
+		return
+	fi
+	if ! $pkg_config --exists "$libavformat_package >= $libavformat_version" ; then
+		return
+	fi
+	if ! $pkg_config --exists "$libavutil_package >= $libavutil_version" ; then
+		return
+	fi
+	if ! $pkg_config --exists "$libavresample_package >= $libavresample_version" ; then
+		return
+	fi
+	exists_libav="yes"
+
+	if $pkg_config --exists "$libx264_package" ; then
+		exists_x264="yes"
+	fi
+}
+
+set_libav_config() {
+	if [ "$libav" = "yes" ]; then
+		if [ "$exists_libav" = "no" ]; then
+			feature_not_found "$libav_package"
+		elif [ "$exists_x264" = "no" ]; then
+			feature_not_found "$libx264_package"
+		fi
+	fi
+
+	if [ "$exists_libav" = "yes" ] && [ "$exists_x264" = "yes" ]; then
+		libav="yes"
+		libav_cflags=`$pkg_config --cflags $libavcodec_package` #Header files are in same place.
+		libav_libs=`$pkg_config --libs $libavcodec_package $libavformat_package $libavutil_package $libavresample_package $libx264_package`
+	else
+		libav="no"
+	fi
+}
+
+if [ "$libav" != "no" ]; then
+	check_libav
+	set_libav_config
+fi
+
+##########################################
+# libpng probe
+
+if test "$libpng" != "no"; then
+    libpng_package="libpng"
+
+    if $pkg_config --exists "$libpng_package" ; then
+        libpng_cflags=`$pkg_config --cflags $libpng_package`
+        libpng_libs=`$pkg_config --libs $libpng_package`
+        libs_softmmu="$libpng_libs $libs_softmmu"
+        libpng="yes"
+    else
+        if test "$libpng" = "yes" ; then
+            feature_not_found "libpng"
+        fi
+        libpng="no"
+    fi
+fi
+
+#!TIZEN
+
 ##########################################
 # Do we have libudev
 if test "$libudev" != "no" ; then
@@ -6371,7 +6665,17 @@ if test "$want_tools" = "yes" ; then
   fi
 fi
 if test "$softmmu" = yes ; then
-  if test "$linux" = yes; then
+  #TIZEN
+  if test "$virtfs" != no && test "$maru" = yes ; then
+    if  test "$darwin" = yes ; then
+      echo "Enable VirtFS on Darwin"
+      virtfs=yes
+    elif test "$mingw32" = yes ; then
+      echo "Enable VirtFS on Windows"
+      virtfs=yes
+    fi
+  #!TIZEN
+  elif test "$linux" = yes; then
     if test "$virtfs" != no && test "$cap_ng" = yes && test "$attr" = yes ; then
       virtfs=yes
       tools="$tools fsdev/virtfs-proxy-helper\$(EXESUF)"
@@ -6732,6 +7036,27 @@ echo "libudev           $libudev"
 echo "default devices   $default_devices"
 echo "plugin support    $plugins"
 echo "fuzzing support   $fuzzing"
+
+#TIZEN
+echo "Qt support        $qt"
+echo "YaGL support      $yagl"
+echo "YaGL stats        $yagl_stats"
+echo "VIGS support      $vigs"
+
+if test "$maru" = "yes"; then
+echo "TIZEN-maru options:"
+echo "maru enabled               $maru"
+    if test "$mingw32" = "yes"; then
+echo "WINVER                     $winver"
+    fi
+echo "libav support              $libav"
+echo "libpng support             $libpng"
+echo "DXVA2 support              $dxva2"
+echo "vaapi support              $vaapi"
+echo "libtizenusb support        $libtizenusb"
+echo "extension path             $extension_path"
+fi
+#!TIZEN
 echo "gdb               $gdb_bin"
 
 if test "$supported_cpu" = "no"; then
@@ -7129,6 +7454,12 @@ if test "$vte" = "yes" ; then
   echo "VTE_CFLAGS=$vte_cflags" >> $config_host_mak
   echo "VTE_LIBS=$vte_libs" >> $config_host_mak
 fi
+#TIZEN
+if test "$qt" = "yes" ; then
+  echo "CONFIG_QT=y" >> $config_host_mak
+  echo "QT_CFLAGS=$qt_cflags" >> $config_host_mak
+fi
+#!TIZEN
 if test "$virglrenderer" = "yes" ; then
   echo "CONFIG_VIRGL=y" >> $config_host_mak
   echo "VIRGL_CFLAGS=$virgl_cflags" >> $config_host_mak
@@ -7229,6 +7560,30 @@ if test "$spice" = "yes" ; then
   echo "CONFIG_SPICE=y" >> $config_host_mak
 fi
 
+#TIZEN
+if test "$yagl" = "yes" ; then
+  echo "CONFIG_YAGL=y" >> $config_host_mak
+  if test "$linux" = "yes" ; then
+    LIBS="-lGLU -ldl $LIBS"
+  elif test "$mingw32" = "yes" ; then
+    LIBS="-lopengl32 -lglu32 $LIBS"
+  elif test "$darwin" = "yes" ; then
+    LIBS="-framework OpenGL -framework AGL -framework GLUT $LIBS"
+  else
+    echo "ERROR: YaGL is not available on $targetos"
+    exit 1
+  fi
+fi
+
+if test "$yagl_stats" = "yes" ; then
+  echo "CONFIG_YAGL_STATS=y" >> $config_host_mak
+fi
+
+if test "$vigs" = "yes" ; then
+  echo "CONFIG_VIGS=y" >> $config_host_mak
+fi
+
+#
 if test "$smartcard" = "yes" ; then
   echo "CONFIG_SMARTCARD=y" >> $config_host_mak
   echo "SMARTCARD_CFLAGS=$libcacard_cflags" >> $config_host_mak
@@ -8032,6 +8387,14 @@ if test "$target_bsd_user" = "yes" ; then
   echo "CONFIG_BSD_USER=y" >> $config_target_mak
 fi
 
+#TIZEN
+if test "$yagl" = "yes" ; then
+  echo "CONFIG_BUILD_YAGL=y" >> $config_target_mak
+fi
+
+if test "$vigs" = "yes" ; then
+  echo "CONFIG_BUILD_VIGS=y" >> $config_target_mak
+fi
 
 # generate QEMU_CFLAGS/QEMU_LDFLAGS for targets
 
@@ -8177,6 +8540,35 @@ fi
 if test "$ccache_cpp2" = "yes"; then
   echo "export CCACHE_CPP2=y" >> $config_host_mak
 fi
+
+#TIZEN
+if test "$maru" = "yes" ; then
+  echo "CONFIG_MARU=y" >> $config_host_mak
+
+  if test "$libav" = "yes" ; then
+    echo "CONFIG_LIBAV=y" >> $config_host_mak
+    echo "LIBAV_CFLAGS=$libav_cflags" >> $config_host_mak
+    echo "LIBAV_LIBS=$libav_libs" >> $config_host_mak
+  fi
+  if test "$libpng" = "yes" ; then
+    echo "CONFIG_PNG=y" >> $config_host_mak
+    echo "LIBPNG_CFLAGS=$libpng_cflags" >> $config_host_mak
+  fi
+  if test "$dxva2" = "yes" ; then
+    echo "CONFIG_DXVA2=y" >> $config_host_mak
+  fi
+  if test "$vaapi" = "yes" ; then
+    echo "CONFIG_VAAPI=y" >> $config_host_mak
+    echo "LIBVA_CFLAGS=$libva_cflags $libva_x11_cflags" >> $config_host_mak
+  fi
+  if test "$libtizenusb" = "yes" ; then
+    echo "CONFIG_TIZENUSB=y" >> $config_host_mak
+  fi
+  if [ ! -z "$extension_path" ] ; then
+    echo "CONFIG_EXTENSION_PATH=$extension_path" >> $config_host_mak
+  fi
+fi
+#!TIZEN
 
 # If we're using a separate build tree, set it up now.
 # DIRS are directories which we simply mkdir in the build tree;

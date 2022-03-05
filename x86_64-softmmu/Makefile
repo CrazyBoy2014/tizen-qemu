@@ -1,1 +1,1 @@
-/home/varinder.p/git/qemu-master/qemu/Makefile.target
+/home/varinder.p/git/varinder.p/qemu_samsung/Makefile.target

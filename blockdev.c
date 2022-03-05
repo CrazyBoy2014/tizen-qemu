@@ -64,6 +64,10 @@
 #include "qemu/main-loop.h"
 #include "qemu/throttle-options.h"
 
+#ifdef CONFIG_MARU
+#include "tizen/src/util/exported_strings.h"
+#endif
+
 QTAILQ_HEAD(, BlockDriverState) monitor_bdrv_states =
     QTAILQ_HEAD_INITIALIZER(monitor_bdrv_states);
 

@@ -26,4 +26,4 @@ unset SDL2_CONFIG
 unset SMBD
 unset STRIP
 unset WINDRES
-exec './configure' '--extra-ldflags=-rdynamic' '--extra-ldflags=-Wl,-rpath,3816906ORIGIN' '--audio-drv-list=alsa' '--enable-sdl' '--enable-kvm' '--target-list=x86_64-softmmu' '--enable-werror' '--enable-virtfs' '--disable-bzip2' '--disable-curl' '--disable-lzo' '--disable-snappy' '--disable-gnutls' '--disable-gcrypt' '--disable-nettle' '--disable-gtk' '--disable-vte' '--disable-vnc' '--disable-spice' '--disable-curses' '--disable-xen' "$@"
+exec './configure' '--extra-ldflags=-rdynamic' '--extra-ldflags=-Wl,-rpath,2984480ORIGIN' '--audio-drv-list=alsa' '--enable-virtfs' '--enable-kvm' '--target-list=x86_64-softmmu' '--enable-werror' '--disable-slirp' '--disable-bzip2' '--disable-curl' '--disable-lzo' '--disable-snappy' '--disable-gnutls' '--disable-gcrypt' '--disable-nettle' '--disable-gtk' '--disable-vte' '--disable-vnc' '--disable-spice' '--disable-curses' '--disable-xen' "$@"

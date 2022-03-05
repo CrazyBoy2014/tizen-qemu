@@ -1,9 +1,10 @@
 qga/main.o: qga/main.c \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h config-host.h \
- /home/varinder.p/git/qemu-master/qemu/include/exec/poison.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h \
- /home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h \
- /home/varinder.p/git/qemu-master/qemu/include/glib-compat.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/osdep.h \
+ config-host.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/exec/poison.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/compiler.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/sysemu/os-posix.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/glib-compat.h \
  /usr/include/glib-2.0/glib.h /usr/include/glib-2.0/glib/galloca.h \
  /usr/include/glib-2.0/glib/gtypes.h \
  /usr/lib/x86_64-linux-gnu/glib-2.0/include/glibconfig.h \
@@ -72,43 +73,43 @@ qga/main.o: qga/main.c \
  /usr/include/glib-2.0/glib/deprecated/grel.h \
  /usr/include/glib-2.0/glib/deprecated/gthread.h \
  /usr/include/glib-2.0/glib/glib-autocleanups.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/typedefs.h \
  /usr/include/glib-2.0/glib/gstdio.h /usr/include/glib-2.0/glib/gprintf.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu-common.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/json-parser.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qdict.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qobject.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu-common.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/json-parser.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qdict.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qobject.h \
  qapi/qapi-builtin-types.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/util.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/queue.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qjson.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qstring.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/util.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/queue.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qjson.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qstring.h \
  qga/guest-agent-core.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/dispatch.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/dispatch.h \
  qga/qapi-generated/qga-qapi-types.h \
  qga/qapi-generated/qga-qapi-init-commands.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qerror.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/error.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qerror.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/error.h \
  qapi/qapi-types-error.h qga/channel.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/bswap.h \
- /home/varinder.p/git/qemu-master/qemu/include/fpu/softfloat-types.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/help_option.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/sockets.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/bswap.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/fpu/softfloat-types.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/help_option.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/sockets.h \
  qapi/qapi-types-sockets.h qapi/qapi-types-common.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/systemd.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/systemd.h \
  qemu-version.h
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/osdep.h:
 
 config-host.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/exec/poison.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/exec/poison.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/compiler.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/sysemu/os-posix.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/glib-compat.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/glib-compat.h:
 
 /usr/include/glib-2.0/glib.h:
 
@@ -276,58 +277,58 @@ config-host.h:
 
 /usr/include/glib-2.0/glib/glib-autocleanups.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/typedefs.h:
 
 /usr/include/glib-2.0/glib/gstdio.h:
 
 /usr/include/glib-2.0/glib/gprintf.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu-common.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu-common.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/json-parser.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/json-parser.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qdict.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qdict.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qobject.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qobject.h:
 
 qapi/qapi-builtin-types.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/util.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/util.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/queue.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/queue.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qjson.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qjson.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qstring.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qstring.h:
 
 qga/guest-agent-core.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/dispatch.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/dispatch.h:
 
 qga/qapi-generated/qga-qapi-types.h:
 
 qga/qapi-generated/qga-qapi-init-commands.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/qmp/qerror.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/qmp/qerror.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/error.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/error.h:
 
 qapi/qapi-types-error.h:
 
 qga/channel.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/bswap.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/bswap.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/fpu/softfloat-types.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/fpu/softfloat-types.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/help_option.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/help_option.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/sockets.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/sockets.h:
 
 qapi/qapi-types-sockets.h:
 
 qapi/qapi-types-common.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/systemd.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/systemd.h:
 
 qemu-version.h:

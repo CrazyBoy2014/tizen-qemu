@@ -76,4 +76,18 @@ const char *error_get_progname(void);
 
 extern bool error_with_timestamp;
 
+#ifdef CONFIG_MARU
+#include "qemu/queue.h"
+
+typedef struct ErrorReporter ErrorReporter;
+
+struct ErrorReporter
+{
+    void (*report)(const char *fmt, va_list ap);
+    QLIST_ENTRY(ErrorReporter) node;
+};
+
+void add_error_reporter(ErrorReporter *new_reporter);
+#endif
+
 #endif

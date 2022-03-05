@@ -14,8 +14,6 @@
 #define CONFIG_POSIX 1
 #define CONFIG_LINUX 1
 #define CONFIG_TOOLS 1
-#define CONFIG_SLIRP 1
-#define CONFIG_SMBD_COMMAND "/usr/sbin/smbd"
 #define CONFIG_L2TPV3 1
 #define CONFIG_LIBCAP_NG 1
 #define CONFIG_AUDIO_DRIVERS \

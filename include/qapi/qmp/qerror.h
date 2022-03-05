@@ -12,6 +12,22 @@
 #ifndef QERROR_H
 #define QERROR_H
 
+
+//TIZEN
+#define QERR_QMP_BAD_INPUT_OBJECT \
+    "Expected '%s' in QMP input"
+
+#define QERR_QMP_BAD_INPUT_OBJECT_MEMBER \
+    "QMP input object member '%s' expects '%s'"
+
+#define QERR_QMP_EXTRA_MEMBER \
+    "QMP input object member '%s' is unexpected"
+
+#define QERR_JSON_PARSING \
+    "Invalid JSON syntax"
+
+
+
 /*
  * These macros will go away, please don't use in new code, and do not
  * add new ones!

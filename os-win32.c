@@ -42,6 +42,12 @@ static BOOL WINAPI qemu_ctrl_handler(DWORD type)
     return TRUE;
 }
 
+#ifdef CONFIG_MARU
+void os_setup_early_signal_handling(void)
+{
+    SetConsoleCtrlHandler(qemu_ctrl_handler, TRUE);
+}
+#else
 static TIMECAPS mm_tc;
 
 static void os_undo_timer_resolution(void)
@@ -56,6 +62,7 @@ void os_setup_early_signal_handling(void)
     timeBeginPeriod(mm_tc.wPeriodMin);
     atexit(os_undo_timer_resolution);
 }
+#endif  /* CONFIG_MARU */
 
 /* Look for support files in the same directory as the executable.  */
 char *os_find_datadir(void)

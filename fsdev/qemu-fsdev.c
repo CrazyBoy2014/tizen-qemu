@@ -118,6 +118,22 @@ static int validate_opt(void *opaque, const char *name, const char *value,
     return -1;
 }
 
+void qemu_fsdev_remove(const char * const id)
+{
+    if (id) {
+        struct FsDriverListEntry *fsle;
+
+        QTAILQ_FOREACH(fsle, &fsdriver_entries, next) {
+            if (strcmp(fsle->fse.fsdev_id, id) == 0) {
+                QTAILQ_REMOVE(&fsdriver_entries, fsle, next);
+                g_free(fsle->fse.fsdev_id);
+                g_free(fsle);
+                break;
+            }
+        }
+    }
+}
+
 int qemu_fsdev_add(QemuOpts *opts, Error **errp)
 {
     int i;

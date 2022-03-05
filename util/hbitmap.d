@@ -1,9 +1,10 @@
 util/hbitmap.o: util/hbitmap.c \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h config-host.h \
- /home/varinder.p/git/qemu-master/qemu/include/exec/poison.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h \
- /home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h \
- /home/varinder.p/git/qemu-master/qemu/include/glib-compat.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/osdep.h \
+ config-host.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/exec/poison.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/compiler.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/sysemu/os-posix.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/glib-compat.h \
  /usr/include/glib-2.0/glib.h /usr/include/glib-2.0/glib/galloca.h \
  /usr/include/glib-2.0/glib/gtypes.h \
  /usr/lib/x86_64-linux-gnu/glib-2.0/include/glibconfig.h \
@@ -72,32 +73,32 @@ util/hbitmap.o: util/hbitmap.c \
  /usr/include/glib-2.0/glib/deprecated/grel.h \
  /usr/include/glib-2.0/glib/deprecated/gthread.h \
  /usr/include/glib-2.0/glib/glib-autocleanups.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/hbitmap.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/bitops.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/host-utils.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/bswap.h \
- /home/varinder.p/git/qemu-master/qemu/include/fpu/softfloat-types.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/atomic.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/host-utils.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/typedefs.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/hbitmap.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/bitops.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/host-utils.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/bswap.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/fpu/softfloat-types.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/atomic.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/host-utils.h \
  util/trace.h trace/control.h trace/event-internal.h \
  trace/control-internal.h \
- /home/varinder.p/git/qemu-master/qemu/include/qemu/log-for-trace.h \
- /home/varinder.p/git/qemu-master/qemu/include/crypto/hash.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/log-for-trace.h \
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/crypto/hash.h \
  qapi/qapi-types-crypto.h qapi/qapi-builtin-types.h \
- /home/varinder.p/git/qemu-master/qemu/include/qapi/util.h
+ /home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/util.h
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/osdep.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/osdep.h:
 
 config-host.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/exec/poison.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/exec/poison.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/compiler.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/compiler.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/sysemu/os-posix.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/sysemu/os-posix.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/glib-compat.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/glib-compat.h:
 
 /usr/include/glib-2.0/glib.h:
 
@@ -265,21 +266,21 @@ config-host.h:
 
 /usr/include/glib-2.0/glib/glib-autocleanups.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/typedefs.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/typedefs.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/hbitmap.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/hbitmap.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/bitops.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/bitops.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/host-utils.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/host-utils.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/bswap.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/bswap.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/fpu/softfloat-types.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/fpu/softfloat-types.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/atomic.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/atomic.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/host-utils.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/host-utils.h:
 
 util/trace.h:
 
@@ -289,12 +290,12 @@ trace/event-internal.h:
 
 trace/control-internal.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qemu/log-for-trace.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qemu/log-for-trace.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/crypto/hash.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/crypto/hash.h:
 
 qapi/qapi-types-crypto.h:
 
 qapi/qapi-builtin-types.h:
 
-/home/varinder.p/git/qemu-master/qemu/include/qapi/util.h:
+/home/varinder.p/git/varinder.p/qemu_samsung/include/qapi/util.h:

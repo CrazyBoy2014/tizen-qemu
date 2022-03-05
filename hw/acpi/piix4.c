@@ -46,6 +46,10 @@
 #include "hw/core/cpu.h"
 #include "trace.h"
 
+#ifdef CONFIG_MARU
+#include "tizen/src/hw/maru_pm.h"
+#endif
+
 #define GPE_BASE 0xafe0
 #define GPE_LEN 4
 
@@ -496,7 +500,9 @@ static void piix4_pm_realize(PCIDevice *dev, Error **errp)
     acpi_pm1_evt_init(&s->ar, pm_tmr_timer, &s->io);
     acpi_pm1_cnt_init(&s->ar, &s->io, s->disable_s3, s->disable_s4, s->s4_val);
     acpi_gpe_init(&s->ar, GPE_LEN);
-
+#ifdef CONFIG_MARU
+    acpi_maru_pm_init(&s->ar, pm_tmr_timer);
+#endif
     s->powerdown_notifier.notify = piix4_pm_powerdown_req;
     qemu_register_powerdown_notifier(&s->powerdown_notifier);
 
