@@ -524,7 +524,7 @@ libtizenusb="no"
 
 
 maru="no"
-winver="0x501"
+winver="0x600"
 libav=""
 libpng="no"
 dxva2=""
