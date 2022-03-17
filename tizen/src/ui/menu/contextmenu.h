@@ -32,6 +32,12 @@
 #ifndef CONTEXTMENU_H
 #define CONTEXTMENU_H
 
+#define QObject qemu_QObject
+#define QList qemu_QList
+#include "qemu/typedefs.h"
+#undef QObject
+#undef QList
+
 #include <QtWidgets>
 
 #include "emulator_common.h"
@@ -48,7 +54,7 @@ extern "C" {
 #include "emul_state.h"
 }
 
-#define CLOSE_POWER_KEY_INTERVAL 3000 /* milli-seconds */
+#define CLOSE_POWER_KEY_INTERVAL 1200 /* milli-seconds */
 #define HARDWARE_REBOOT_INTERVAL 1000 /* milli-seconds */
 
 class ContextMenu : public QMenu

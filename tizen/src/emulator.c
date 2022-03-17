@@ -36,6 +36,9 @@
 #include "qemu/config-file.h"
 #include "qemu/sockets.h"
 #include "qemu/error-report.h"
+#include "qemu/thread.h"
+
+#include "sysemu/runstate.h"
 
 #include "build_info.h"
 #include "emulator.h"
@@ -52,7 +55,7 @@
 #include <sddl.h>
 #endif
 #ifdef CONFIG_QT
-#include <qt5_supplement.h>
+#include <ui/qt5_supplement.h>
 #endif
 
 #ifdef CONFIG_SDL
@@ -113,7 +116,7 @@ static void* run_timed_shutdown_thread(void* args)
 
     LOG_INFO("Shutdown qemu !!!\n");
 
-    qemu_system_shutdown_request();
+    qemu_system_shutdown_request(SHUTDOWN_CAUSE_GUEST_SHUTDOWN);
 
     return NULL;
 }
@@ -133,7 +136,7 @@ void qemu_system_graceful_shutdown_request(unsigned int sec)
     } else {
         LOG_INFO("shutdown_qemu_gracefully was called twice\n");
 
-        qemu_system_shutdown_request();
+        qemu_system_shutdown_request(SHUTDOWN_CAUSE_GUEST_SHUTDOWN);
 
         // FIXME
 #if 0

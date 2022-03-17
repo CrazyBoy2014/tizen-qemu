@@ -34,24 +34,15 @@
 #include <libgen.h>
 #include "emulator_common.h"
 
-#if defined(CONFIG_LINUX)
-#include <X11/XKBlib.h>
-extern bool kvm_allowed;
-#elif defined(CONFIG_WIN32)
-#include <windows.h>
-extern bool hax_allowed;
-#elif defined(CONFIG_DARWIN)
-#include <fcntl.h>
-extern bool hax_allowed;
-#endif
-
 #include "qemu/osdep.h"
+#include "qemu-common.h"
+#include "qapi/error.h"
+#include "qapi/qapi-commands-misc.h"
 #include "ui/console.h"
 #include "sysemu/sysemu.h"
 #include "block/block_int.h"
 #include "sysemu/block-backend.h"
 #include "net/net.h"
-#include "qmp-commands.h"
 #ifdef CONFIG_VIRTFS
 #include "fsdev/qemu-fsdev.h"
 #endif
@@ -62,6 +53,7 @@ extern bool hax_allowed;
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "util/net_helper.h"
 #include "util/new_debug_ch.h"
+#include "sysemu/accel.h"
 
 DECLARE_DEBUG_CHANNEL(emul_state);
 
@@ -126,13 +118,9 @@ const char* get_emul_skin_path(void)
 /* CPU virtualization */
 bool get_emul_cpu_accel(void)
 {
-#ifdef CONFIG_LINUX
-    return kvm_allowed;
-#else
-    return hax_allowed;
-#endif
+    AccelState* accel = current_accel();
 
-    return false;
+    return accel == NULL? false: true;
 }
 
 //

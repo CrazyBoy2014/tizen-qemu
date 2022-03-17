@@ -129,10 +129,10 @@ static const DisplayChangeListenerOps dcl_ops = {
     .dpy_cursor_define = qt5_mouse_define,
 };
 
-void maru_early_qt5_display_init(bool isOnscreen)
+static void maru_early_qt5_display_init(DisplayOptions *opts)
 {
 #ifdef CONFIG_DARWIN
-    ns_run_in_event_loop_with_bool(&qt5_early_prepare, isOnscreen);
+    ns_run_in_event_loop_with_bool(&qt5_early_prepare, opts->u.maru_qt.rendering);
 
     /* set emulator icon */
     const int path_len = strlen(get_bin_path()) +
@@ -146,10 +146,10 @@ void maru_early_qt5_display_init(bool isOnscreen)
     set_application_icon(icon_path);
     g_free(icon_path);
 #else
-    qt5_early_prepare(isOnscreen);
+    qt5_early_prepare(opts->u.maru_qt.rendering);
 #endif
 
-    if (isOnscreen) {
+    if (opts->u.maru_qt.rendering) {
         LOG_INFO("Display Type: QT5 Onscreen\n");
     } else {
         LOG_INFO("Display Type: QT5 Offscreen\n");
@@ -183,7 +183,7 @@ void maru_qt5_set_force_legacy(bool isLegacy)
     qt5_set_force_legacy(isLegacy);
 }
 
-void maru_qt5_display_init(DisplayState *ds, int full_screen)
+static void maru_qt5_display_init(DisplayState *ds, DisplayOptions *opts)
 {
     int i;
 
@@ -210,14 +210,27 @@ void maru_qt5_display_init(DisplayState *ds, int full_screen)
         qt5_console[i].idx = i;
     }
 
-    if (full_screen) {
-        /* TODO */
+    /* TODO
+    if (opts->full_screen) {
+        
     }
 
-    /* TODO
     mouse_mode_notifier.notify = qt2_mouse_mode_change;
     qemu_add_mouse_mode_change_notifier(&mouse_mode_notifier);
     */
 
     /* TODO: cursor control */
 }
+
+static QemuDisplay qemu_display_maru_qt5_app = {
+    .type       = DISPLAY_TYPE_MARU_QT,
+    .early_init = maru_early_qt5_display_init,
+    .init       = maru_qt5_display_init,
+};
+
+static void register_maru_qt5_app(void)
+{
+    qemu_display_register(&qemu_display_maru_qt5_app);
+}
+
+type_init(register_maru_qt5_app);

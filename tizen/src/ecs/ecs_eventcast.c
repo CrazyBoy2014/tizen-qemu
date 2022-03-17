@@ -227,7 +227,7 @@ static bool send_eventcast_ntf(const char *data)
 
     ntf.category = (char *) g_malloc(catsize + 1);
     strncpy(ntf.category, cat, 10);
-
+    ntf.category[10] = 0;
     ntf.length = length;
     ntf.group = group;
     ntf.action = action;

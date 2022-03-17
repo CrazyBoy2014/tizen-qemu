@@ -15,13 +15,17 @@ build_common()
 	prepare_common
 	prepare
 
+	echo "ROOTDIR = " ${ROOTDIR}
 	TIZEN_SDK_DEV_PATH=${ROOTDIR}
 	PATH=${TIZEN_SDK_DEV_PATH}/bin:${PATH}
 
-	cd ${SRCDIR}/tizen
+	mkdir -p ${PWD}/buildroot_x86_64/
+	cd ${PWD}/buildroot_x86_64/
 
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ./emulator_configure.sh x86_64
+	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ${SRCDIR}/tizen/emulator_configure.sh x86_64
 
+	cd tizen/
+	echo "Make directory:" ${PWD}
 	make clean
 	PATH=${PATH} make all -j8
 	make install
@@ -38,7 +42,7 @@ build_common()
 # install_common
 install_common()
 {
-	TIZEN_VERSIONS="6.5"
+	TIZEN_VERSIONS="6.5 6.0 5.0 4.0 3.0 2.4 2.3.2"
 
 	for VER in ${TIZEN_VERSIONS} ; do
 		# emulator
@@ -49,7 +53,7 @@ install_common()
 		EMULATOR_X86_DIR=$SRCDIR/package/$VER-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-$VER/common
 
 		mkdir -p $EMULATOR_X86_DIR
-		cp -pPR $SRCDIR/tizen/emulator $EMULATOR_X86_DIR/emulator
+		cp -pPR $SRCDIR/buildroot_x86_64/tizen/emulator $EMULATOR_X86_DIR/emulator
 
 		# make install/remove script, depending on the version
 		ORIGIN_INSTALL_FILE=$SRCDIR/package/emulator-qemu-x86.install.$TARGET_OS_CATEGORY

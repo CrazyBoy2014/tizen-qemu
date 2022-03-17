@@ -503,6 +503,7 @@ static void piix4_pm_realize(PCIDevice *dev, Error **errp)
 #ifdef CONFIG_MARU
     acpi_maru_pm_init(&s->ar, pm_tmr_timer);
 #endif
+
     s->powerdown_notifier.notify = piix4_pm_powerdown_req;
     qemu_register_powerdown_notifier(&s->powerdown_notifier);
 

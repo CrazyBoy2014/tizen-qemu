@@ -32,7 +32,7 @@
 #include <QMessageBox>
 #include <QMessageBox>
 #include <stdlib.h>
-#include "../../config-host.h"
+#include "config-host.h"
 
 #define MAX_MESSAGE_LEN 2048
 

@@ -82,11 +82,15 @@ lines: ${BASH_LINENO[*]}"
         ;;
     esac
     echo $compiler -Werror "$@" >> config.log
-    $compiler -Werror "$@" >> config.log 2>&1 && return $?
-    error_exit "configure test passed without -Werror but failed with -Werror." \
-        "This is probably a bug in the configure script. The failing command" \
-        "will be at the bottom of config.log." \
-        "You can run configure with --disable-werror to bypass this check."
+#   Modified - it produces confusable result with clang.
+#   We use -Werror for all platforms. So, simply, we just return result.
+    $compiler -Werror "$@" >> config.log 2>&1
+    return $?
+#   $compiler -Werror "$@" >> config.log 2>&1 && return $?
+#   error_exit "configure test passed without -Werror but failed with -Werror." \
+#       "This is probably a bug in the configure script. The failing command" \
+#       "will be at the bottom of config.log." \
+#       "You can run configure with --disable-werror to bypass this check."
 }
 
 do_cc() {
@@ -458,7 +462,7 @@ guest_agent_ntddscsi="no"
 guest_agent_msi=""
 vss_win32_sdk=""
 win_sdk="no"
-want_tools=""
+want_tools="yes"
 libiscsi=""
 libnfs=""
 coroutine=""
@@ -486,7 +490,7 @@ qemu_private_xts="yes"
 auth_pam=""
 vte=""
 virglrenderer=""
-tpm=""
+tpm="yes"
 libssh=""
 live_block_migration="yes"
 numa=""
@@ -522,7 +526,7 @@ glx=""
 vigs="no"
 libtizenusb="no"
 
-
+# for TIZEN-maru
 maru="no"
 winver="0x600"
 libav=""
@@ -921,7 +925,7 @@ Linux)
   linux="yes"
   linux_user="yes"
   kvm="yes"
-  QEMU_INCLUDES="-isystem \$(SRC_PATH)/linux-headers -isystem $PWD/linux-headers $QEMU_INCLUDES"
+  QEMU_INCLUDES="-isystem \$(SRC_PATH)/linux-headers -isystem $PWD/linux-headers -isystem $PWD $QEMU_INCLUDES"
   supported_os="yes"
   libudev="yes"
 ;;
@@ -1385,6 +1389,10 @@ for opt do
   --disable-libusb) libusb="no"
   ;;
   --enable-libusb) libusb="yes"
+  ;;
+  --disable-libtizenusb) libtizenusb="no"
+  ;;
+  --enable-libtizenusb) libtizenusb="yes"
   ;;
   --disable-usb-redir) usb_redir="no"
   ;;
@@ -1951,12 +1959,13 @@ disabled with --disable-FEATURE, default is enabled if available:
   debug-mutex     mutex debugging support
   libpmem         libpmem support
   xkbcommon       xkbcommon support
-
-TIZEN options:
-  qt                       Qt5 UI
+  qt              Qt5 UI
+  hax             HAX acceleration support
   yagl            YaGL device
   yagl-stats      YaGL stats
   vigs            VIGS device
+
+TIZEN-maru options:
   --enable-maru            enable maru board
   --winver=WINVER          set WINVER
   --enable-libav           enable libav library
@@ -1967,8 +1976,6 @@ TIZEN options:
   --ensable-vaapi          enable vaapi support
   --disable-vaapi          disable vaapi support
   --extension-path=PATH    set extension path
-
-
 
 NOTE: The object files are built at the place where configure is launched
 EOF
@@ -5216,6 +5223,24 @@ if test "$smartcard" != "no"; then
     fi
 fi
 
+# check for libtizenusb
+if test "$libtizenusb" != "no" ; then
+        libtizenusb="yes"
+        libusb="no"
+        usb="libtizenusb"
+        echo $PKG_CONFIG_PATH
+        if $pkg_config --modversion libtizenusb >/dev/null 2>&1 ; then
+            libtizenusb_cflags=$($pkg_config --cflags libtizenusb 2>/dev/null)
+            libtizenusb_libs=$($pkg_config --libs libtizenusb 2>/dev/null)
+
+            echo "libtizenusb found"
+            echo "cflags = $libtizenusb_cflags"
+            echo "libs = $libtizenusb_libs"
+        else
+            error_exit "libtizenusb not found (you might not be set PKG_CONFIG_PATH"
+        fi
+fi
+
 # check for libusb
 if test "$libusb" != "no" ; then
     if $pkg_config --atleast-version=1.0.13 libusb-1.0; then
@@ -6665,20 +6690,16 @@ if test "$want_tools" = "yes" ; then
   fi
 fi
 if test "$softmmu" = yes ; then
-  #TIZEN
-  if test "$virtfs" != no && test "$maru" = yes ; then
-    if  test "$darwin" = yes ; then
-      echo "Enable VirtFS on Darwin"
-      virtfs=yes
-    elif test "$mingw32" = yes ; then
-      echo "Enable VirtFS on Windows"
-      virtfs=yes
-    fi
-  #!TIZEN
-  elif test "$linux" = yes; then
+  if test "$linux" = yes; then
     if test "$virtfs" != no && test "$cap_ng" = yes && test "$attr" = yes ; then
       virtfs=yes
       tools="$tools fsdev/virtfs-proxy-helper\$(EXESUF)"
+    elif test "$maru" = yes && test "$darwin" = yes ; then
+      echo "Enable VirtFS on Darwin"
+      virtfs=yes
+    elif test "$maru" = yes && test "$mingw32" = yes ; then
+      echo "Enable VirtFS on Windows"
+      virtfs=yes
     else
       if test "$virtfs" = yes; then
         error_exit "VirtFS requires libcap-ng devel and libattr devel"
@@ -7039,10 +7060,12 @@ echo "fuzzing support   $fuzzing"
 
 #TIZEN
 echo "Qt support        $qt"
+echo "HAX support       $hax"
 echo "YaGL support      $yagl"
 echo "YaGL stats        $yagl_stats"
 echo "VIGS support      $vigs"
 
+# for TIZEN-maru
 if test "$maru" = "yes"; then
 echo "TIZEN-maru options:"
 echo "maru enabled               $maru"
@@ -7594,6 +7617,10 @@ if test "$libusb" = "yes" ; then
   echo "CONFIG_USB_LIBUSB=y" >> $config_host_mak
   echo "LIBUSB_CFLAGS=$libusb_cflags" >> $config_host_mak
   echo "LIBUSB_LIBS=$libusb_libs" >> $config_host_mak
+elif test "$libtizenusb" = "yes"; then
+  echo "CONFIG_TIZEN_LIBUSB=y" >> $config_host_mak
+  echo "LIBUSB_CFLAGS=$libtizenusb_cflags" >> $config_host_mak
+  echo "LIBUSB_LIBS=$libtizenusb_libs" >> $config_host_mak
 fi
 
 if test "$usb_redir" = "yes" ; then
@@ -8541,7 +8568,7 @@ if test "$ccache_cpp2" = "yes"; then
   echo "export CCACHE_CPP2=y" >> $config_host_mak
 fi
 
-#TIZEN
+# for TIZEN-maru
 if test "$maru" = "yes" ; then
   echo "CONFIG_MARU=y" >> $config_host_mak
 
@@ -8568,7 +8595,6 @@ if test "$maru" = "yes" ; then
     echo "CONFIG_EXTENSION_PATH=$extension_path" >> $config_host_mak
   fi
 fi
-#!TIZEN
 
 # If we're using a separate build tree, set it up now.
 # DIRS are directories which we simply mkdir in the build tree;
@@ -8586,6 +8612,11 @@ DIRS="$DIRS docs docs/interop fsdev scsi"
 DIRS="$DIRS pc-bios/optionrom pc-bios/s390-ccw"
 DIRS="$DIRS roms/seabios roms/vgabios"
 LINKS="Makefile"
+# for TIZEN-maru
+if test "$maru" = "yes" ; then
+DIRS="$DIRS tizen/src tizen/standalone-src"
+LINKS="$LINKS tizen/Makefile tizen/src/Makefile tizen/src/scripts tizen/src/ui/resource tizen/src/VERSION tizen/standalone-src/Makefile tizen/supplements"
+fi
 LINKS="$LINKS tests/tcg/lm32/Makefile po/Makefile"
 LINKS="$LINKS tests/tcg/Makefile.target tests/fp/Makefile"
 LINKS="$LINKS tests/plugin/Makefile"

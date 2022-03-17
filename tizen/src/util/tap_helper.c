@@ -147,7 +147,7 @@ void tap_create(char *ifname)
     }
 
     // create tap
-    if (ifname == '\0' || !launch_openvpn(true, ifname)) {
+    if (ifname == NULL || ifname[0] == '\0' || !launch_openvpn(true, ifname)) {
         LOG_INFO("Tap interface creattion failed.\n");
     }
 

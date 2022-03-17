@@ -69,37 +69,6 @@ typedef struct TAPState {
     Notifier exit;
 } TAPState;
 
-#if defined(CONFIG_MARU)
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <ifaddrs.h>
-#define BRIDGE_NAME "bridge1"
-static char *get_interface_name_from_ip(void)
-{
-    struct ifaddrs *ifaddrs, *ifaddr;
-    struct sockaddr_in *sa;
-    char *addr;
-
-    getifaddrs(&ifaddrs);
-    for (ifaddr = ifaddrs; ifaddr; ifaddr = ifaddr->ifa_next) {
-        if (ifaddr->ifa_addr->sa_family == AF_INET) {
-            sa = (struct sockaddr_in *) ifaddr->ifa_addr;
-            addr = inet_ntoa(sa->sin_addr);
-            if (0 == strcmp(addr, get_host_ip())) {
-                freeifaddrs(ifaddrs);
-                if (0 == strcmp(addr, BRIDGE_NAME)) {
-                    fprintf(stdout, "interface is bridge\n");
-                    return NULL;
-                }
-                return ifaddr->ifa_name;
-            }
-        }
-    }
-
-    freeifaddrs(ifaddrs);
-    return NULL;
-}
-#endif
 
 
 static void launch_script(const char *setup_script, const char *ifname,
@@ -437,6 +406,38 @@ static TAPState *net_tap_fd_init(NetClientState *peer,
     return s;
 }
 
+#if defined(CONFIG_MARU)
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <ifaddrs.h>
+#define BRIDGE_NAME "bridge1"
+static char *get_interface_name_from_ip(void)
+{
+    struct ifaddrs *ifaddrs, *ifaddr;
+    struct sockaddr_in *sa;
+    char *addr;
+
+    getifaddrs(&ifaddrs);
+    for (ifaddr = ifaddrs; ifaddr; ifaddr = ifaddr->ifa_next) {
+        if (ifaddr->ifa_addr->sa_family == AF_INET) {
+            sa = (struct sockaddr_in *) ifaddr->ifa_addr;
+            addr = inet_ntoa(sa->sin_addr);
+            if (0 == strcmp(addr, get_host_ip())) {
+                freeifaddrs(ifaddrs);
+                if (0 == strcmp(addr, BRIDGE_NAME)) {
+                    fprintf(stdout, "interface is bridge\n");
+                    return NULL;
+                }
+                return ifaddr->ifa_name;
+            }
+        }
+    }
+
+    freeifaddrs(ifaddrs);
+    return NULL;
+}
+#endif
+
 static void launch_script(const char *setup_script, const char *ifname,
                           int fd, Error **errp)
 {
@@ -444,7 +445,7 @@ static void launch_script(const char *setup_script, const char *ifname,
 #if defined(CONFIG_MARU)
     const char* sudo_path = "/usr/bin/sudo";
     char *host_ifname = get_interface_name_from_ip();
-    fprintf(stdout, "host_ifname: %s\n", host_ifname);
+    fprintf(stdout, "host_ifname: %s\n", host_ifname ? host_ifname : "NULL");
     int arg_cnt = 0;
     if (host_ifname == NULL) {
         arg_cnt = 4;
@@ -477,8 +478,15 @@ static void launch_script(const char *setup_script, const char *ifname,
         *parg++ = (char *)sudo_path;
 #endif
         *parg++ = (char *)setup_script;
-        *parg++ = (char *)ifname;
+#if defined(CONFIG_MARU)        
+        if (host_ifname) {
+            *parg++ = (char *)host_ifname;
+        }
+#else
+        *parg++ = (char *)ifname;        
+#endif        
         *parg = NULL;
+
 #if defined(CONFIG_MARU)
         execv(sudo_path, args);
 #else

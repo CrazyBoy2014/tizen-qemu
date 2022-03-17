@@ -6,6 +6,7 @@ ifdef CONFIG_DARWIN
 QEMU_CFLAGS += -I$(SRC_PATH)/hw/vigs/vigs_inc
 endif
 
+QEMU_CFLAGS +=-Wno-format-truncation -Wno-restrict
 # ui operations
 obj-y += ui_operations.o
 

@@ -30,7 +30,6 @@
 #define __MARU_BRILLCODEC_PLUGIN_H__
 
 #include "libavcodec/avcodec.h"
-
 #include "stdbool.h"
 
 #ifndef LIBAVCODEC_VERSION_CHECK
@@ -46,8 +45,8 @@ extern void set_plugin_context(AVCodecContext *avctx, void *plugin_context);
 
 typedef struct CodecPlugin {
     char const          *name;
-    enum PixelFormat    pix_fmt;
-    enum PixelFormat    output_pix_fmt;
+    enum AVPixelFormat    pix_fmt;
+    enum AVPixelFormat    output_pix_fmt;
     bool                (*probe)(void);
     void                *(*setup)(AVCodecContext *, int , int);
     void                (*cleanup)(void *);
@@ -91,6 +90,7 @@ static inline CodecPlugin *probe_plugin(void) {
     return NULL;
 }
 
+#if 0 //AV hwaccel deprecated
 static inline bool check_av_hw_accel(enum AVCodecID id)
 {
     AVHWAccel *av_hw = NULL;
@@ -107,5 +107,5 @@ static inline bool check_av_hw_accel(enum AVCodecID id)
 
     return is_exist;
 }
-
+#endif //0 
 #endif //__MARU_BRILLCODEC_PLUGIN_H__

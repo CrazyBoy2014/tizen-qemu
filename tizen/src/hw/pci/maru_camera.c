@@ -42,6 +42,7 @@
 #include "exec/cpu-common.h"
 
 #include "maru_camera.h"
+#include "hw/qdev-properties.h"
 #include "hw/maru_device_ids.h"
 #include "debug_ch.h"
 
@@ -179,20 +180,18 @@ marucam_mmio_write(void *opaque, hwaddr offset, uint32_t value)
         break;
     }
 }
+static uint64_t marucam_readfn(void *opaque, hwaddr addr,
+                                   unsigned size) {
+    return marucam_mmio_read(opaque, addr);
+}
 
+static void marucam_writefn(void *opaque, hwaddr addr,
+                                uint64_t value, unsigned size) {
+    marucam_mmio_write(opaque, addr,size);
+}
 static const MemoryRegionOps maru_camera_mmio_ops = {
-    .old_mmio = {
-        .read = {
-            marucam_mmio_read,
-            marucam_mmio_read,
-            marucam_mmio_read,
-        },
-        .write = {
-            marucam_mmio_write,
-            marucam_mmio_write,
-            marucam_mmio_write,
-        },
-    },
+    .read = marucam_readfn,
+    .write = marucam_writefn,
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
@@ -214,7 +213,7 @@ static void marucam_tx_bh(void *opaque)
  *  Initialization function
  */
 
-static int marucam_initfn(PCIDevice *dev)
+static void marucam_initfn(PCIDevice *dev, Error **errp)
 {
     MaruCamState *s = DO_UPCAST(MaruCamState, dev, dev);
     uint8_t *pci_conf = s->dev.config;
@@ -234,18 +233,18 @@ static int marucam_initfn(PCIDevice *dev)
             is_used_index[s->index] = true;
         } else {
             WARN("No more available, there are already 2 instances\n");
-            return 0;
+            return;
         }
     } else if (s->index == 0 || s->index == 1) {
         if (is_used_index[s->index]) {
             WARN("Input index(%u) is already in use\n", s->index);
-            return 0;
+            return;
         } else {
             is_used_index[s->index] = true;
         }
     } else {
         WARN("Input index(%u) is out of range[0~1]\n", s->index);
-        return 0;
+        return;
     }
 
     /* Modify the pin number to avoid interrupt conflicts */
@@ -297,7 +296,7 @@ static int marucam_initfn(PCIDevice *dev)
         ERR("failed to initialize the maru-camera%d device\n", s->index);
     }
 
-    return 0;
+    return;
 }
 
 /*
@@ -349,13 +348,13 @@ static void maru_camera_pci_class_init(ObjectClass *klass, void *data)
     DeviceClass *dc = DEVICE_CLASS(klass);
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
 
-    k->init = marucam_initfn;
+    k->realize = marucam_initfn;
     k->exit = marucam_exitfn;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
     k->device_id = PCI_DEVICE_ID_VIRTUAL_CAMERA;
     k->class_id = PCI_CLASS_OTHERS;
     dc->reset = marucam_resetfn;
-    dc->props = marucam_props;
+    device_class_set_props(dc,marucam_props);
     dc->desc = "MARU Virtual Camera device for Tizen emulator";
 }
 
@@ -364,6 +363,12 @@ static TypeInfo maru_camera_info = {
     .parent        = TYPE_PCI_DEVICE,
     .instance_size = sizeof(MaruCamState),
     .class_init    = maru_camera_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 static void maru_camera_pci_register_types(void)

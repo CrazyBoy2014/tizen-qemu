@@ -35,6 +35,9 @@
 #include "maru_virtio_evdi.h"
 #include "util/new_debug_ch.h"
 #include "ecs/ecs.h"
+#include "hw/qdev-properties.h"
+#include "block/aio.h"
+#include "qemu/main-loop.h"
 
 DECLARE_DEBUG_CHANNEL(vmodem);
 

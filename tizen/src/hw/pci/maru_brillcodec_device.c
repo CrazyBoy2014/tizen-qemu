@@ -33,10 +33,12 @@
 
 #include "qemu/osdep.h"
 #include "qemu/main-loop.h"
+#include "qemu/thread.h"
 #include "qapi/error.h"
 #include "hw/pci/pci.h"
 
 #include "hw/maru_device_ids.h"
+#include "hw/qdev-properties.h"
 #include "util/osutil.h"
 #include "maru_brillcodec.h"
 #include "util/new_debug_ch.h"
@@ -259,7 +261,7 @@ static const MemoryRegionOps brillcodec_mmio_ops = {
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
-static int brillcodec_initfn(PCIDevice *dev)
+static void brillcodec_initfn(PCIDevice *dev, Error **errp)
 {
     MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
     uint8_t *pci_conf = s->dev.config;
@@ -306,7 +308,7 @@ static int brillcodec_initfn(PCIDevice *dev)
         LOG_INFO("Profile the brillcodec.(%d)\n", s->profile);
     }
 
-    return 0;
+    return;
 }
 
 static void brillcodec_exitfn(PCIDevice *dev)
@@ -342,13 +344,13 @@ static void brillcodec_class_init(ObjectClass *klass, void *data)
     DeviceClass *dc = DEVICE_CLASS(klass);
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
 
-    k->init = brillcodec_initfn;
+    k->realize = brillcodec_initfn;
     k->exit = brillcodec_exitfn;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
     k->device_id = PCI_DEVICE_ID_VIRTUAL_BRILL_CODEC;
     k->class_id = PCI_CLASS_OTHERS;
     dc->reset = brillcodec_reset;
-    dc->props = brillcodec_props;
+    device_class_set_props(dc,brillcodec_props);
     dc->desc = "Virtual new codec device for Tizen emulator";
 }
 
@@ -357,6 +359,12 @@ static TypeInfo codec_device_info = {
     .parent        = TYPE_PCI_DEVICE,
     .instance_size = sizeof(MaruBrillCodecState),
     .class_init    = brillcodec_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 static void codec_register_types(void)

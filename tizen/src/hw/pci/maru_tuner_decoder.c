@@ -30,6 +30,7 @@
 #include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/main-loop.h"
+#include "qemu/thread.h"
 #include "qemu/error-report.h"
 
 //#include "maru_overlay.h"
@@ -300,7 +301,7 @@ static void maru_tuner_transfer_threads_create(MaruTunerDecoderState *s)
 static void maru_tuner_init_queue(MaruTunerDecoderState *s)
 {
     LOG_TRACE("enter: %s\n", __func__);
-
+/*
     s->dec_q[MARUDEC_TYPE_AUDIO].queue_head.aq.tqh_first = NULL;
     s->dec_q[MARUDEC_TYPE_AUDIO].queue_head.aq.tqh_last =
         &s->dec_q[MARUDEC_TYPE_AUDIO].queue_head.aq.tqh_first;
@@ -308,6 +309,15 @@ static void maru_tuner_init_queue(MaruTunerDecoderState *s)
     s->dec_q[MARUDEC_TYPE_VIDEO].queue_head.vq.tqh_first = NULL;
     s->dec_q[MARUDEC_TYPE_VIDEO].queue_head.vq.tqh_last =
         &s->dec_q[MARUDEC_TYPE_VIDEO].queue_head.vq.tqh_first;
+*/
+//TIZEN_VERIFY
+    s->dec_q[MARUDEC_TYPE_AUDIO].queue_head.aq.tqh_first = NULL;
+    s->dec_q[MARUDEC_TYPE_AUDIO].queue_head.aq.tqh_circ.tql_prev = 
+        &s->dec_q[MARUDEC_TYPE_AUDIO].queue_head.aq.tqh_circ;
+
+    s->dec_q[MARUDEC_TYPE_VIDEO].queue_head.vq.tqh_first = NULL;
+    s->dec_q[MARUDEC_TYPE_VIDEO].queue_head.vq.tqh_circ.tql_prev =
+        &s->dec_q[MARUDEC_TYPE_VIDEO].queue_head.vq.tqh_circ;
 
     s->dec_q[MARUDEC_TYPE_AUDIO].elem_cnt = 0;
     s->dec_q[MARUDEC_TYPE_VIDEO].elem_cnt = 0;
@@ -332,13 +342,13 @@ static int convert_sample_fmt(enum AVSampleFormat sample_fmt)
 
     switch (sample_fmt) {
     case AV_SAMPLE_FMT_U8:
-        ret_fmt = AUD_FMT_U8;
+        ret_fmt = AUDIO_FORMAT_U8;
         break;
     case AV_SAMPLE_FMT_S16:
-        ret_fmt = AUD_FMT_S16;
+        ret_fmt = AUDIO_FORMAT_S16;
         break;
     case AV_SAMPLE_FMT_S32:
-        ret_fmt = AUD_FMT_S32;
+        ret_fmt = AUDIO_FORMAT_S32;
         break;
     default:
         ret_fmt = -1;
@@ -358,10 +368,10 @@ static enum PixelFormat maru_tuner_dec_get_format( AVCodecContext *dec_ctx,
     int i = 0;
     uint8_t flag_hwaccel = 0;
 
-    if (!s->hwaccel_plugin ||
-        !check_av_hw_accel(dec_ctx->codec_id)) {
-        goto end;
-    }
+    // if (!s->hwaccel_plugin ||
+    //     !check_av_hw_accel(dec_ctx->codec_id)) {
+    //     goto end;
+    // }
 
     /* Enumerate available formats */
     for(i = 0; pi_fmt[i] != PIX_FMT_NONE; i++)
@@ -514,9 +524,9 @@ int maru_tuner_dec_init_ctx(MaruTunerDecoderState* s, AVStream* stream)
     }
     LOG_TRACE("decoder name : %s\n", dec->long_name);
 
-    if (check_av_hw_accel(dec_ctx->codec_id)) {
-        dec_ctx->thread_type &= ~FF_THREAD_SLICE;
-    }
+    // if (check_av_hw_accel(dec_ctx->codec_id)) {
+    //     dec_ctx->thread_type &= ~FF_THREAD_SLICE;
+    // }
 
     /* init the decoder */
     ret = avcodec_open2(dec_ctx, dec, NULL);
@@ -559,7 +569,7 @@ static void pcm_save(int16_t *samples, int size)
 
 static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples, int *out_size)
 {
-    AVAudioResampleContext *avr = NULL;
+    SwrContext *avr = NULL;
     uint8_t *resample_audio = NULL;
     int buffer_size = 0, out_linesize = 0;
     int nb_samples = samples->nb_samples;
@@ -572,7 +582,7 @@ static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples, int *ou
     LOG_TRACE("sample_rate=%d\n", avctx->sample_rate);
 #endif
 
-    avr = avresample_alloc_context();
+    avr = swr_alloc();
     if (!avr) {
         LOG_SEVERE("failed to allocate avresample context\n");
         return NULL;
@@ -586,9 +596,9 @@ static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples, int *ou
     av_opt_set_int(avr, "out_sample_rate", avctx->sample_rate, 0);
 
     LOG_TRACE("open avresample context\n");
-    if (avresample_open(avr) < 0) {
+    if (swr_init(avr) < 0) {
         LOG_SEVERE("failed to open avresample context\n");
-        avresample_free(&avr);
+        swr_free(&avr);
         return NULL;
     }
 
@@ -604,15 +614,15 @@ static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples, int *ou
         return NULL;
     }
 
-    buffer_size = avresample_convert(avr, &resample_audio,
+    buffer_size = swr_convert(avr, &resample_audio,
         out_linesize, nb_samples,
         samples->data, samples->linesize[0],
         samples->nb_samples);
 
     LOG_TRACE("resample_audio out_size %d buffer_size %d\n", *out_size, buffer_size);
 
-    avresample_close(avr);
-    avresample_free(&avr);
+    swr_close(avr);
+    swr_free(&avr);
 
     return resample_audio;
 }
@@ -1955,7 +1965,7 @@ static const MemoryRegionOps maru_tuner_decoder_mmio_ops = {
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
-static int maru_tuner_decoder_initfn(PCIDevice *dev)
+static void maru_tuner_decoder_initfn(PCIDevice *dev, Error **errp)
 {
     WorkQueueObject *wqobj;
     WSIObject *wsiobj;
@@ -1971,19 +1981,19 @@ static int maru_tuner_decoder_initfn(PCIDevice *dev)
 
     if (ambiguous) {
         LOG_SEVERE("ambiguous work queue, set 'render_queue' property");
-        return -1;
+        return;
     }
 
     if (!wqobj) {
         LOG_SEVERE("unable to create work queue");
-        return -1;
+        return;
     }
 
     wsiobj = wsiobject_find(g_wsi_name);
 
     if (!wsiobj) {
         LOG_SEVERE("winsys interface '%s' not found", g_wsi_name);
-        return -1;
+        return;
     }
 
     g_render_queue = wqobj->wq;
@@ -2046,7 +2056,7 @@ static int maru_tuner_decoder_initfn(PCIDevice *dev)
         }
     }
 
-    return 0;
+    return;
 }
 
 static void maru_tuner_decoder_exitfn(PCIDevice *dev)
@@ -2408,7 +2418,7 @@ static void maru_tuner_decoder_class_init(ObjectClass *klass, void *data)
 #ifdef QTEST_TIZEN
     k->init = maru_tuner_decoder_qtest_initfn;
 #else
-    k->init = maru_tuner_decoder_initfn;
+    k->realize = maru_tuner_decoder_initfn;
 #endif
     k->exit = maru_tuner_decoder_exitfn;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
@@ -2422,6 +2432,12 @@ static TypeInfo tuner_decoder_device_info = {
     .parent        = TYPE_PCI_DEVICE,
     .instance_size = sizeof(MaruTunerDecoderState),
     .class_init    = maru_tuner_decoder_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 static void tuner_decoder_register_types(void)

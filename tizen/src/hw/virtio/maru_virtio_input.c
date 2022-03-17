@@ -28,8 +28,11 @@
 
 #include "qemu/osdep.h"
 #include "qemu/iov.h"
+#include "qemu/main-loop.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_input.h"
+#include "block/aio.h"
+#include "hw/qdev-properties.h"
 
 #include "util/new_debug_ch.h"
 DECLARE_DEBUG_CHANNEL(input);
@@ -295,8 +298,7 @@ static void virtio_touchscreen_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
-
-    dc->props = virtio_touchscreen_properties;
+    device_class_set_props(dc,virtio_touchscreen_properties);
     vdc->realize = virtio_touchscreen_device_realize;
     vdc->unrealize = virtio_touchscreen_device_unrealize;
     vdc->reset = virtio_touchscreen_device_reset;

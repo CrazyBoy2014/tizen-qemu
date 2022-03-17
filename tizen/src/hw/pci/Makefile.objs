@@ -17,7 +17,7 @@ obj-y += maru_camera.o maru_camera_convert.o
 obj-y += maru_camera_virtual.o
 ifdef CONFIG_QT
 obj-y += maru_camera_qtimage.o
-$(obj)/maru_camera_qtimage.o: QEMU_CFLAGS += $(QT_CFLAGS)
+maru_camera_qtimage.o-cflags := $(QT_CFLAGS) $(QEMU_INCLUDES) $(PIXMAN_CFLAGS) -Wno-expansion-to-defined
 else
 obj-y += maru_camera_swimage.o
 endif

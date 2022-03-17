@@ -41,10 +41,12 @@
 #include "qemu/queue.h"
 #include "qemu/sockets.h"
 #include "qemu/option.h"
+#include "qemu/thread.h"
 #include "qemu/timer.h"
 #include "qemu/main-loop.h"
-#include "sysemu/char.h"
-#include "qapi/qmp/qint.h"
+#include "chardev/char.h"
+#include "qapi/qmp/qdict.h"
+#include "qapi/qmp/qnum.h"
 
 #include "emulator.h"
 #include "util/net_helper.h"
@@ -329,14 +331,14 @@ void print_binary(const char *data, const int len)
 void ecs_make_header(QDict *obj, type_length length, type_group group,
         type_action action)
 {
-    qdict_put(obj, "length", qint_from_int((int64_t)length));
-    qdict_put(obj, "group", qint_from_int((int64_t)group));
-    qdict_put(obj, "action", qint_from_int((int64_t)action));
+    qdict_put(obj, "length", qnum_from_int((int64_t)length));
+    qdict_put(obj, "group", qnum_from_int((int64_t)group));
+    qdict_put(obj, "action", qnum_from_int((int64_t)action));
 }
 
-static Monitor *monitor_create(void)
+static EcsMonitor *monitor_create(void)
 {
-    Monitor *mon;
+    EcsMonitor *mon;
 
     mon = g_malloc0(sizeof(*mon));
     if (NULL == mon) {
@@ -640,8 +642,8 @@ static int ecs_add_client(ECS_State *cs, int fd)
     clii->client_fd = fd;
     clii->cs = cs;
     clii->client_type = TYPE_NONE;
-
-    ecs_json_message_parser_init(&clii->parser, handle_qmp_command, clii);
+    //TIZEN_Verify
+    ecs_json_message_parser_init(&clii->parser, ecs_handle_qmp_command, clii,NULL);
 
 #ifdef CONFIG_LINUX
     epoll_cli_add(cs, fd);
@@ -727,7 +729,7 @@ static void send_keep_alive_msg(ECS_Client *clii)
 static void make_keep_alive_msg(void)
 {
     int len_pack = 0;
-    char msg[5] = {'s', 'e', 'l', 'f'};
+    char msg[5] = {'s', 'e', 'l', 'f', 0};
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__KeepAliveReq req = ECS__KEEP_ALIVE_REQ__INIT;
@@ -735,7 +737,7 @@ static void make_keep_alive_msg(void)
     req.time_str = (char *) g_malloc(5);
 
     strncpy(req.time_str, msg, 4);
-
+    req.time_str[4] = 0;
     master.type = ECS__MASTER__TYPE__KEEPALIVE_REQ;
     master.keepalive_req = &req;
 
@@ -901,7 +903,7 @@ static void *ecs_initialize(void *args)
 {
     int ret = 1;
     ECS_State *cs = NULL;
-    Monitor *mon = NULL;
+    EcsMonitor *mon = NULL;
 
     LOG_INFO("ecs starts initializing.\n");
 

@@ -34,9 +34,9 @@ prepare()
 	else
 		# for linux target
 
-		REQUIRED_PKG="ant python zlib1g-dev libglib2.0-dev libsdl1.2-dev \
+		REQUIRED_PKG="ant python3 zlib1g-dev libglib2.0-dev \
 			libasound2-dev libx11-dev libv4l-dev libxcomposite-dev \
-			libpixman-1-dev libcurl4-gnutls-dev	libcap-dev libattr1-dev"
+			libswresample-dev libswscale-dev libpixman-1-dev libcurl4-gnutls-dev libcap-dev libattr1-dev"
 
 		echo "Checking required packages before compling!!"
 		for pkg in ${REQUIRED_PKG}

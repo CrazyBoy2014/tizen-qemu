@@ -33,7 +33,6 @@
 #include "qemu/option.h"
 #include "qemu/config-file.h"
 
-#include "qmp-commands.h"
 #include "net/slirp.h"
 #include "monitor/qdev.h"
 #include "hw/virtio/maru_virtio_sensor.h"
@@ -100,7 +99,7 @@ static void send_target_image_information(ECS_Client *ccli)
 
     ans.category = (char *) g_malloc(10 + 1);
     strncpy(ans.category, "info", 10);
-
+    ans.category[10] = 0;
     ans.errcode = 0;
     ans.length = length;
     ans.group = 1;
@@ -184,12 +183,13 @@ static void msgproc_device_req_network(ECS_Client *ccli, ECS__DeviceReq *msg, ch
 
     if (data != NULL) {
         LOG_TRACE(">>> Network msg: '%s'\n", data);
-        if (net_slirp_redir(data) < 0) {
+        //TIZEN_VERIFY
+        //if (net_slirp_redir(data) < 0) {
             LOG_SEVERE("redirect [%s] fail\n", data);
             make_send_device_ntf(cmd, MSG_NET_GROUP, MSG_NET_ACTION, ret);
-        } else {
-            LOG_TRACE("redirect [%s] success\n", data);
-        }
+       // } else {
+        //    LOG_TRACE("redirect [%s] success\n", data);
+        //}
     } else {
         LOG_SEVERE("Network redirection data is null.\n");
     }
@@ -488,7 +488,8 @@ bool send_device_ntf(const char *data, const int len)
     ECS__DeviceNtf ntf = ECS__DEVICE_NTF__INIT;
 
     ntf.category = (char *) g_malloc(catsize + 1);
-    strncpy(ntf.category, cat, 10);
+    strncpy(ntf.category, cat, catsize);
+    ntf.category[catsize] = 0;
 
 
     ntf.length = length;

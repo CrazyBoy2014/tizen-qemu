@@ -34,6 +34,7 @@
 #include "qapi/qmp/qstring.h"
 #include "trace.h"
 
+#ifndef CONFIG_MARU
 struct QMPRequest {
     /* Owner of the request */
     MonitorQMP *mon;
@@ -45,6 +46,7 @@ struct QMPRequest {
     Error *err;
 };
 typedef struct QMPRequest QMPRequest;
+#endif
 
 QmpCommandList qmp_commands, qmp_cap_negotiation_commands;
 

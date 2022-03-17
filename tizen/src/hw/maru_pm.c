@@ -27,7 +27,7 @@
  */
 
 #include "maru_pm.h"
-
+#include "sysemu/runstate.h"
 #include "sysemu/sysemu.h"
 
 #include "debug_ch.h"
@@ -45,7 +45,7 @@ static Notifier maru_wakeup;
 void resume(void)
 {
     TRACE("resume called.\n");
-    qemu_system_wakeup_request(QEMU_WAKEUP_REASON_OTHER);
+    qemu_system_wakeup_request(QEMU_WAKEUP_REASON_OTHER, NULL);
     maru_pm_update_sci(maru_pm_ar);
 }
 

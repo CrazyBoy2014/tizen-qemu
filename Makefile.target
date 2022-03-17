@@ -175,10 +175,7 @@ generated-files-y += hmp-commands.h hmp-commands-info.h
 generated-files-y += config-devices.h
 
 # Makefile for TIZEN-maru
-ifdef CONFIG_MARU
-obj-y += tizen/src/
-endif
-##
+obj-$(CONFIG_MARU) += tizen/src/
 
 endif # CONFIG_SOFTMMU
 

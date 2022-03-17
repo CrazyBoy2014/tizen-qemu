@@ -28,14 +28,16 @@
  * with Qt5 QImage class
  */
 
-#include <QFileInfo>
+#include <stdio.h>
 #include <QDirIterator>
 #include <QImageReader>
 #define QObject qemu_QObject
+#define QList qemu_QList
 #include "maru_camera_image.h"
 #include "qemu/osdep.h"
 #include "ui/qemu-pixman.h"
 #undef QObject
+#undef QList
 
 // Internal classes
 // TODO: Add debug info and logs

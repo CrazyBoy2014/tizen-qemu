@@ -1004,8 +1004,8 @@ static void extract(void *dst, void *src)
 
 CodecPlugin dxva_plugin = {
     .name = "DXVA2",
-    .pix_fmt = PIX_FMT_DXVA2_VLD,
-    .output_pix_fmt = PIX_FMT_YUV420P,
+    .pix_fmt = AV_PIX_FMT_DXVA2_VLD,
+    .output_pix_fmt = AV_PIX_FMT_YUV420P,
     .probe = probe,
     .setup = dxva_setup,
     .cleanup = cleanup,

@@ -561,8 +561,8 @@ static int get_surface(AVCodecContext *ctx,
 
 CodecPlugin vaapi_plugin = {
     .name = "VA-API",
-    .pix_fmt = PIX_FMT_VAAPI_VLD,
-    .output_pix_fmt = PIX_FMT_YUV420P,
+    .pix_fmt = AV_PIX_FMT_VAAPI_VLD,
+    .output_pix_fmt = AV_PIX_FMT_YUV420P,
     .probe = probe,
     .setup = setup,
     .cleanup = cleanup,

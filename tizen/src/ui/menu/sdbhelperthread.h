@@ -30,10 +30,7 @@
 #ifndef SDBHELPERTHREAD_H
 #define SDBHELPERTHREAD_H
 
-#include <QtWidgets>
-#include <QProcess>
-#include <QThread>
-#include <QDebug>
+#include <QtCore>
 
 class SdbHelper;
 

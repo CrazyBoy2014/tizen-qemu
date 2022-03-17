@@ -145,6 +145,19 @@ typedef struct {
     GQueue *qmp_requests;
 } MonitorQMP;
 
+#ifdef CONFIG_MARU
+struct QMPRequest {
+    /* Owner of the request */
+    MonitorQMP *mon;
+    /*
+     * Request object to be handled or Error to be reported
+     * (exactly one of them is non-null)
+     */
+    QObject *req;
+    Error *err;
+};
+typedef struct QMPRequest QMPRequest;
+#endif
 /**
  * Is @mon a QMP monitor?
  */

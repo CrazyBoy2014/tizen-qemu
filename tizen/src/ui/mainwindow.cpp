@@ -547,7 +547,7 @@ void MainWindow::turnOffMovingMode()
 
 void MainWindow::updateTexture(void *item)
 {
-    ((DisplayGLWidget *)getDisplay())->changedTexture((struct dpy_item *)item);
+    ((DisplayGLWidget *)getDisplay())->changedTexture(item);
 }
 
 /* override */

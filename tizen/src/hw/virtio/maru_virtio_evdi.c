@@ -36,6 +36,9 @@
 #include "emul_state.h"
 #include "ecs/ecs.h"
 #include "util/extra_pkgs_install.h"
+#include "hw/qdev-properties.h"
+#include "block/aio.h"
+#include "qemu/main-loop.h"
 
 MULTI_DEBUG_CHANNEL(qemu, evdi);
 
@@ -271,7 +274,7 @@ static void virtio_evdi_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
-    dc->props = virtio_evdi_properties;
+    device_class_set_props(dc,virtio_evdi_properties);
     vdc->realize = virtio_evdi_realize;
     vdc->unrealize = virtio_evdi_unrealize;
     vdc->get_features = virtio_evdi_get_features;

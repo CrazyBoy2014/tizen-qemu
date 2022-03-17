@@ -32,7 +32,7 @@
 
 #include "hw/hw.h"
 #include "hw/pci/pci.h"
-#include "hw/audio/audio.h"
+#include "hw/audio/soundhw.h"
 #include "audio/audio.h"
 
 #include "maru_tuner_decoder.h"

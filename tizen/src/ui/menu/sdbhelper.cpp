@@ -28,7 +28,6 @@
  *
  */
 
-#include "config-host.h"
 #include "mainwindow.h"
 #include "displaybase.h"
 #include "sdbhelper.h"
@@ -36,6 +35,7 @@
 #include "resource/ui_strings.h"
 
 extern "C" {
+#include "qemu/osdep.h"
 #include "emul_state.h"
 #include "util/net_helper.h"
 }

@@ -13,25 +13,29 @@
 
 #include "qemu/osdep.h"
 #include "qemu-common.h"
-#include "qapi/qmp/json-lexer.h"
 #include "ecs-json-streamer.h"
 
 #define MAX_TOKEN_SIZE (64ULL << 20)
 #define MAX_TOKEN_COUNT (2ULL << 20)
 #define MAX_NESTING (1ULL << 10)
 
-static void json_message_free_tokens(JSONMessageParser *parser)
+static void json_message_free_tokens(ECSJSONMessageParser *parser)
 {
+    //TIZEN_VERIFY FIXME
+    #if 0
     if (parser->tokens) {
         g_queue_free(parser->tokens);
         parser->tokens = NULL;
     }
+    #endif
 }
 
+// TIZEN_VERIFY
+#if 0
 static void ecs_json_message_process_token(JSONLexer *lexer, GString *input,
                                        JSONTokenType type, int x, int y)
 {
-    JSONMessageParser *parser = container_of(lexer, JSONMessageParser, lexer);
+    ECSJSONMessageParser *parser = container_of(lexer, ECSJSONMessageParser, lexer);
     JSONToken *token;
 
     switch (type) {
@@ -95,32 +99,41 @@ out_emit:
     parser->tokens = g_queue_new();
     parser->token_size = 0;
 }
+#endif
 
-void ecs_json_message_parser_init(JSONMessageParser *parser,
-                              void (*func)(JSONMessageParser *, GQueue *, void *), void *opaque)
-{
-    parser->emit = func;
+//TIZEN_VERIFY:
+void ecs_json_message_parser_init(ECSJSONMessageParser *parser,
+                              void (*emit)(void *opaque, QObject *json,
+                                           Error *err),
+                              void *opaque, va_list *ap) {
+    parser->emit = emit;
+    parser->opaque = opaque;
+    parser->ap = ap;
     parser->brace_count = 0;
     parser->bracket_count = 0;
-    parser->tokens = g_queue_new();
+    g_queue_init(&parser->tokens);
     parser->token_size = 0;
-    parser->opaque = opaque;
 
-    json_lexer_init(&parser->lexer, ecs_json_message_process_token);
+    json_lexer_init(&parser->lexer, !!ap);
 }
 
-int ecs_json_message_parser_feed(JSONMessageParser *parser,
+
+int ecs_json_message_parser_feed(ECSJSONMessageParser *parser,
                              const char *buffer, size_t size)
 {
-    return json_lexer_feed(&parser->lexer, buffer, size);
+     //TIZEN_VERIFY:
+     json_lexer_feed(&parser->lexer, buffer, size);
+     return 0;
 }
 
-int ecs_json_message_parser_flush(JSONMessageParser *parser)
+int ecs_json_message_parser_flush(ECSJSONMessageParser *parser)
 {
-    return json_lexer_flush(&parser->lexer);
+    //TIZEN_VERIFY:
+     json_lexer_flush(&parser->lexer);
+     return 0;
 }
 
-void ecs_json_message_parser_destroy(JSONMessageParser *parser)
+void ecs_json_message_parser_destroy(ECSJSONMessageParser *parser)
 {
     json_lexer_destroy(&parser->lexer);
     json_message_free_tokens(parser);

@@ -31,6 +31,7 @@
 
 #include "qemu/osdep.h"
 #include "sysemu/sysemu.h"
+#include "sysemu/runstate.h"
 #include "ui/input.h"
 
 #include "emul_state.h"

@@ -125,7 +125,9 @@
 inline static bool is_maru_machine(MachineClass *mc) {
    return g_str_has_prefix(mc->name, "maru");
 }
-#endif
+
+#endif //CONFIG_MARU
+
 
 #define MAX_VIRTIO_CONSOLES 1
 
@@ -507,6 +509,37 @@ static QemuOptsList qemu_fw_cfg_opts = {
         { /* end of list */ }
     },
 };
+
+# ifdef CONFIG_MARU
+static bool set_maru_display_option(void) {
+# ifdef CONFIG_QT
+if (dpy.type == DISPLAY_TYPE_MARU_QT) {
+    if (dpy.u.maru_qt.resolution != NULL) {
+        char *endptr = NULL;
+        // Resolution should be formed "640x480" or "640*480".
+        int width = (int)g_ascii_strtoll(dpy.u.maru_qt.resolution, &endptr, 10);
+        int height = (int)g_ascii_strtoll(++endptr, &endptr, 10);
+        if (width <= 0 || height <= 0) {
+            return false;
+        }
+        set_initial_display_resolution(width, height);
+    } 
+    
+    if (dpy.u.maru_qt.dpi > 0) {
+        set_display_pixel_density(dpy.u.maru_qt.dpi);
+        
+    }
+    
+    if (dpy.u.maru_qt.forcelegacy == true) {
+        maru_qt5_set_force_legacy(true);
+    }
+}
+#endif // CONFIG_QT
+    return true;
+    
+}
+#endif //CONFIG_MARU
+
 
 /**
  * Get machine options
@@ -1555,6 +1588,7 @@ void qemu_system_killed(int signal, pid_t pid)
     shutdown_signal = signal;
     shutdown_pid = pid;
     no_shutdown = 0;
+
 #ifdef CONFIG_MARU
     if (current_machine &&
             is_maru_machine(MACHINE_GET_CLASS(current_machine))) {
@@ -1974,6 +2008,15 @@ static void parse_display(const char *p)
             error_report("VNC requires a display argument vnc=<display>");
             exit(1);
         }
+#ifdef CONFIG_MARU
+    } else if (strstart(p, "maru_remote_spice", &opts)) {
+# ifdef CONFIG_SPICE
+        dpy.type = DISPLAY_TYPE_MARU_REMOTE_SPICE;
+# else
+        fprintf(stderr, "maru_remote_spice is disabled\n");
+        exit(1);
+# endif //CONFIG_SPICE
+#endif /* CONFIG_MARU */
     } else {
         parse_display_qapi(p);
     }
@@ -2674,6 +2717,14 @@ static int global_init_func(void *opaque, QemuOpts *opts, Error **errp)
     qdev_prop_register_global(g);
     return 0;
 }
+
+#if defined(CONFIG_MARU)
+// W/A for preserve larger continuous heap for RAM.
+extern void *preallocated_ram_ptr;
+extern int preallocated_ram_size;
+// FIXME
+extern bool nodisplay;
+#endif //CONFIG_MARU
 
 static int qemu_read_default_config_file(void)
 {
@@ -3745,6 +3796,11 @@ void qemu_init(int argc, char **argv, char **envp)
                 exit(1);
 #endif
                 break;
+#if defined(CONFIG_MARU)
+            case QEMU_OPTION_enable_suspend:
+                ecs_set_suspend_state(SUSPEND_UNLOCK);
+                break;
+#endif
             case QEMU_OPTION_object:
                 opts = qemu_opts_parse_noisily(qemu_find_opts("object"),
                                                optarg, true);
@@ -3845,6 +3901,15 @@ void qemu_init(int argc, char **argv, char **envp)
 
     machine_class = select_machine();
     object_set_machine_compat_props(machine_class->compat_props);
+
+#if defined(CONFIG_MARU)
+    if (is_maru_machine(machine_class)) {
+        preallocated_ram_ptr = qemu_anon_ram_alloc(ram_size, NULL, true);
+        if (preallocated_ram_ptr) {
+            preallocated_ram_size = ram_size;
+        }
+    }
+#endif //CONFIG_MARU
 
     have_custom_ram_size = set_memory_options(&ram_slots, &maxram_size,
                                               machine_class);
@@ -4120,7 +4185,12 @@ void qemu_init(int argc, char **argv, char **envp)
         error_report("-no-quit is only valid for GTK and SDL, "
                      "ignoring option");
     }
-
+#if defined(CONFIG_MARU)
+    if (set_maru_display_option() == false) {
+        error_report("-display maru_qt is failed to parse resolution option, "
+                     "ignoring option");
+    } 
+#endif //CONFIG_MARU
     qemu_display_early_init(&dpy);
     qemu_console_early_init();
 
@@ -4318,6 +4388,21 @@ void qemu_init(int argc, char **argv, char **envp)
         current_machine->cpu_type = parse_cpu_option(cpu_option);
     }
 
+#if defined(CONFIG_MARU)
+    if (is_maru_machine(machine_class)) {
+        kernel_cmdline = qemu_opt_get(machine_opts, "append");
+        // Returned variable points different address from input variable.
+        kernel_cmdline = prepare_maru(kernel_cmdline);
+        qemu_opt_set(qemu_get_machine_opts(), "append",
+                kernel_cmdline, &error_abort);
+
+        current_machine->kernel_cmdline = (char *)kernel_cmdline;
+        if (dpy.type == DISPLAY_TYPE_NONE) {
+            nodisplay = true;
+        }
+    }
+#endif //CONFIG_MARU
+
     if (current_machine->ram_memdev_id) {
         Object *backend;
         ram_addr_t backend_size;
@@ -4390,6 +4475,12 @@ void qemu_init(int argc, char **argv, char **envp)
     cpu_synchronize_all_post_init();
 
     rom_reset_order_override();
+
+#if defined(CONFIG_MARU)
+    if (is_maru_machine(machine_class)) {
+        prepare_maru_after_device_init();
+    }
+#endif //CONFIG_MARU
 
     /* Did we create any drives that we failed to create a device for? */
     drive_check_orphaned();

@@ -32,13 +32,17 @@
 #include <pthread.h>
 
 #include "qemu/osdep.h"
+#include "qemu/thread.h"
+
 #include "exec/memory.h"
 #include "exec/memory-internal.h"
 #include "tizen/src/emulator.h"
 #include "qemu/config-file.h"
 #include "qemu/main-loop.h"
 #include "qemu-common.h"
+#include "qapi/qmp/qdict.h"
 #include "hw/maru_device_ids.h"
+#include "hw/qdev-properties.h"
 #include "maru_tuner.h"
 #include "ecs/ecs.h"
 #include "util/new_debug_ch.h"
@@ -1474,9 +1478,9 @@ static void pci_create_marutuner_decoder(PCIBus *bus, MaruTunerState *s)
     s->decoder_state = decoder_state;
 }
 
-static int marutuner_initfn(PCIDevice *dev)
+static void marutuner_initfn(PCIDevice *dev, Error **errp)
 {
-    PCIBus *bus = PCI_BUS(dev->bus);
+    PCIBus *bus = pci_get_bus(dev);
     MaruTunerState *s = DO_UPCAST(MaruTunerState, dev, dev);
     uint8_t *pci_conf = s->dev.config;
 
@@ -1516,7 +1520,7 @@ static int marutuner_initfn(PCIDevice *dev)
     add_tuner_device(s);
     LOG_INFO("device initialized successfully\n");
 
-    return 0;
+    return;
 
 error:
     qemu_bh_delete(s->qemu_bh);
@@ -1539,7 +1543,7 @@ error:
 
     LOG_INFO("device initialization failed\n");
 
-    return -1;
+    return;
 }
 
 static void marutuner_exitfn(PCIDevice *dev)
@@ -1588,13 +1592,13 @@ static void marutuner_class_init(ObjectClass *klass, void *data)
 #ifdef QTEST_TIZEN
     k->init = qtest_tuner_initfn;
 #else
-    k->init = marutuner_initfn;
+    k->realize = marutuner_initfn;
 #endif
     k->exit = marutuner_exitfn;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
     k->device_id = PCI_DEVICE_ID_VIRTUAL_TUNER;
     k->class_id = PCI_CLASS_OTHERS;
-    dc->props = maru_tuner_props;
+    device_class_set_props(dc,maru_tuner_props);
     dc->desc = "MARU virtual tuner device for Tizen emulator";
 }
 
@@ -1603,6 +1607,12 @@ static TypeInfo marutuner_info = {
     .parent = TYPE_PCI_DEVICE,
     .instance_size = sizeof(MaruTunerState),
     .class_init = marutuner_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 static void tuner_register_types(void)

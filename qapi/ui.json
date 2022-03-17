@@ -1085,6 +1085,37 @@
    'data'    : [ 'off', 'on', 'core', 'es' ] }
 
 ##
+# @DisplayMode:
+#
+# Display Screen mode.
+#
+# @onscreen: Enable On Screen rendering (default).
+# @offscreeen : Enable On Screen rendering.
+#
+# Since: 5.0
+#
+##
+{ 'enum'    : 'DisplayMode',
+  'data'    : [ 'offscreen', 'onscreen'] }
+
+
+##
+# @DisplayMaruQt:
+#
+# MARU QT display options.
+#
+#
+# Since: 5.0
+#
+##
+{ 'struct'  : 'DisplayMaruQt',
+  'data'    : { '*rendering' : 'DisplayMode',
+                '*resolution': 'str',
+                '*forcelegacy': 'bool',
+                '*dpi'       : 'int'} }
+
+
+##
 # @DisplayCurses:
 #
 # Curses display options.
@@ -1137,7 +1168,7 @@
 { 'enum'    : 'DisplayType',
   'data'    : [ 'default', 'none', 'gtk', 'sdl',
                 'egl-headless', 'curses', 'cocoa',
-                'spice-app'] }
+                'spice-app','maru_remote_spice', 'maru_qt' ] }
 
 ##
 # @DisplayOptions:
@@ -1159,11 +1190,12 @@
                 '*full-screen'   : 'bool',
                 '*window-close'  : 'bool',
                 '*show-cursor'   : 'bool',
-                '*gl'            : 'DisplayGLMode' },
+                '*gl'            : 'DisplayGLMode'},
   'discriminator' : 'type',
   'data'    : { 'gtk'            : 'DisplayGTK',
                 'curses'         : 'DisplayCurses',
-                'egl-headless'   : 'DisplayEGLHeadless'} }
+                'egl-headless'   : 'DisplayEGLHeadless',
+                'maru_qt'        : 'DisplayMaruQt'} }
 
 ##
 # @query-display-options:

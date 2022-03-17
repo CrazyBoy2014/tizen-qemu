@@ -1,7 +1,11 @@
+TIZEN_SRC = $(SRC_PATH)/tizen/src
 TIZEN_UI = $(SRC_PATH)/tizen/src/ui
-QEMU_CFLAGS += $(QT_CFLAGS) -I$(TIZEN_UI)
 
 obj-$(CONFIG_QT) += qt5.o
+qt5.o-cflags += $(QEMU_CFLAGS) $(QT_CFLAGS) -I$(TIZEN_UI)
+
+QEMU_CXXFLAGS += -I$(TIZEN_UI) -I$(TIZEN_SRC) $(QEMU_INCLUDES) $(QT_CFLAGS) -Wno-expansion-to-defined
+
 obj-$(CONFIG_QT) += qt5_supplement.o
 obj-$(CONFIG_QT) += xmllayoutparser.o
 

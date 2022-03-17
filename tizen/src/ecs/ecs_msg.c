@@ -28,23 +28,23 @@
  *
  */
 
-#include <stdbool.h>
-#include <glib.h>
-
 #include "qemu/osdep.h"
+#include <stdbool.h>
 #include "hw/qdev.h"
 #include "net/net.h"
 #include "net/slirp.h"
 #include "ui/console.h"
 #include "migration/migration.h"
-#include "qapi/qmp/qint.h"
+#include "qapi/qmp/qnum.h"
 #include "qapi/qmp/qbool.h"
 #include "qapi/qmp/qjson.h"
 #include "qapi/qmp/json-parser.h"
 #include "ui/qemu-spice.h"
 #include "qemu/queue.h"
-#include "sysemu/char.h"
+#include "chardev/char.h"
 #include "qemu/main-loop.h"
+#include "qapi/qmp/qstring.h"
+#include "qapi/qmp/qdict.h"
 
 #ifdef CONFIG_LINUX
 #include <sys/epoll.h>
@@ -56,7 +56,6 @@
 
 #include "qemu-common.h"
 #include "ecs-json-streamer.h"
-#include "qmp-commands.h"
 
 #include "hw/virtio/maru_virtio_vmodem.h"
 #include "hw/virtio/maru_virtio_evdi.h"
@@ -260,7 +259,7 @@ bool ntf_to_injector(const char *data, const int len)
     ecs_make_header(obj_header, length, group, action);
 
     QDict *objData = qdict_new();
-    qobject_incref(QOBJECT(obj_header));
+    qobject_ref(QOBJECT(obj_header));
 
     qdict_put(objData, "cat", qstring_from_str(cat));
     qdict_put(objData, "header", obj_header);
@@ -271,7 +270,7 @@ bool ntf_to_injector(const char *data, const int len)
     }
 
     QDict *objMsg = qdict_new();
-    qobject_incref(QOBJECT(objData));
+    qobject_ref(QOBJECT(objData));
 
     qdict_put(objMsg, "type", qstring_from_str("injector"));
     qdict_put(objMsg, "result", qstring_from_str("success"));
@@ -289,11 +288,11 @@ bool ntf_to_injector(const char *data, const int len)
 
     send_to_all_client(snddata, strlen(snddata));
 
-    QDECREF(json);
+    qobject_unref(json);
 
-    QDECREF(obj_header);
-    QDECREF(objData);
-    QDECREF(objMsg);
+    qobject_unref(obj_header);
+    qobject_unref(objData);
+    qobject_unref(objMsg);
 
     return true;
 }

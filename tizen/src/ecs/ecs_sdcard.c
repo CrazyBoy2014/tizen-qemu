@@ -92,7 +92,7 @@ static char *get_human_readable_size(char *buf, int buf_size, int64_t size)
     }
     return buf;
 }
-
+extern BlockInfoList *qmp_query_block(Error **errp);
 static void send_sdcard_status(void)
 {
     BlockInfoList *block_list, *info;

@@ -1711,6 +1711,11 @@ static void *call_qemu_main(void *opaque)
     exit(status);
 }
 
+#ifdef CONFIG_MARU
+int cocoa_main (int argc, const char * argv[]);
+#define main cocoa_main
+#endif
+
 int main (int argc, const char * argv[]) {
     QemuThread thread;
 

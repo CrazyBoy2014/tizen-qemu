@@ -32,6 +32,11 @@
 #include "hw/pci/pci.h"
 
 #include "hw/maru_device_ids.h"
+#include "hw/qdev-properties.h"
+#include "block/aio.h"
+#include "qemu/main-loop.h"
+
+
 #include "maru_virtio_sensor.h"
 #include "debug_ch.h"
 #include "ecs/ecs.h"
@@ -812,7 +817,7 @@ static Property virtio_sensor_properties[] = {
 static void virtio_sensor_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
-    dc->props = virtio_sensor_properties;
+    device_class_set_props(dc,virtio_sensor_properties);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
     vdc->unrealize = virtio_sensor_unrealize;
     vdc->realize = virtio_sensor_realize;

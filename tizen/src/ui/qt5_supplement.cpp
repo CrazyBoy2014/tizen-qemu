@@ -28,6 +28,7 @@
  *
  */
 
+
 #include <QApplication>
 #include <QOpenGLContext>
 
@@ -39,16 +40,14 @@
 #include "uiutil.h"
 #include "resource/ui_strings.h"
 #include "displaybase.h"
-
 #include "util/new_debug_ch.h"
 // XXX: all modules in ui/* are controlled by channel name "qt5_ui"
 DECLARE_DEBUG_CHANNEL(qt5_ui);
 
 extern "C" {
+#include "qemu/osdep.h"
 #include "emul_state.h"
 #include "emulator_options.h"
-
-int qemu_get_thread_id(void);
 bool is_display_off(void);
 }
 
@@ -58,8 +57,8 @@ QApplication *qt5App = NULL;
 QOpenGLContext *qt5GLContext;
 bool isForceLegacy;
 
-static int argc = 0;
-static char *argv[0];
+static int argc = 1;
+static char *argv[2] = { NULL, NULL} ;
 
 #define MAX_DPY_BLANK_FRAME_CNT 10
 static unsigned int dpy_blank_cnt;
@@ -467,16 +466,21 @@ void qt5_early_prepare(bool isOnscreen)
             sfcFormat.setProfile(QSurfaceFormat::CoreProfile);
         }
         QSurfaceFormat::setDefaultFormat(sfcFormat);
+        qDebug("Called QSurfaceFormat::setDefaultFormat()");
     }
 
+    argv[0] = new char[12];
+    strcpy(argv[0], "qt5_msgbox");
     qt5App = new QApplication(argc, argv);
-
+    qDebug("Created new  QApplication");
     // add the path in the application's main() function,
     // right after the QApplication object is created.
     // TODO: consider a symbolic link
     qt5App->addLibraryPath(QDir::currentPath());
+    qDebug("Set  addLibraryPath to  QApplication");
 
     qInstallMessageHandler(qMessageOutput);
+    qDebug("Set  qInstallMessageHandler");
 #ifdef CONFIG_WIN32
     eventFilter = new EventFilter();
     qt5App->installNativeEventFilter(eventFilter);

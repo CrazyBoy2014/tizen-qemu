@@ -28,6 +28,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "emulator_common.h"
 #include "emul_state.h"
 #include "common.h"

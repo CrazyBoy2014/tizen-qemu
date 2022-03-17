@@ -31,6 +31,7 @@
 #include "hw/virtio/virtio-pci.h"
 
 #include "hw/maru_device_ids.h"
+#include "hw/qdev-properties.h"
 #include "maru_virtio_evdi.h"
 #include "maru_virtio_esm.h"
 #include "maru_virtio_input.h"
@@ -217,7 +218,7 @@ static void virtio_touchscreen_pci_class_init(ObjectClass *klass, void *data)
     VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
     PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
 
-    dc->props = virtio_touchscreen_pci_properties;
+    device_class_set_props(dc,virtio_touchscreen_pci_properties);
     k->realize = virtio_touchscreen_pci_realize;
     pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
     pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_TOUCHSCREEN;
@@ -240,6 +241,11 @@ static TypeInfo virtio_touchscreen_pci_info = {
     .instance_size = sizeof(VirtIOTouchscreenPCI),
     .instance_init = virtio_touchscreen_pci_instance_init,
     .class_init    = virtio_touchscreen_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+            { INTERFACE_PCIE_DEVICE },
+            { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+            { }
+        },
 };
 
 /* virtio-maru-keyboard-pci */
@@ -280,6 +286,12 @@ static TypeInfo virtio_keyboard_pci_info = {
     .instance_size = sizeof(VirtIOKeyboardPCI),
     .instance_init = virtio_keyboard_pci_instance_init,
     .class_init    = virtio_keyboard_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 /* virtio-maru-esm-pci */
@@ -320,6 +332,12 @@ static TypeInfo virtio_esm_pci_info = {
     .instance_size = sizeof(VirtIOESMPCI),
     .instance_init = virtio_esm_pci_instance_init,
     .class_init    = virtio_esm_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 /* virtio-maru-hwkey-pci */
@@ -360,6 +378,12 @@ static TypeInfo virtio_hwkey_pci_info = {
     .instance_size = sizeof(VirtIOHWKeyPCI),
     .instance_init = virtio_hwkey_pci_instance_init,
     .class_init    = virtio_hwkey_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 /* virtio-maru-tablet-pci */
@@ -400,6 +424,12 @@ static TypeInfo virtio_tablet_pci_info = {
     .instance_size = sizeof(VirtIOTabletPCI),
     .instance_init = virtio_tablet_pci_instance_init,
     .class_init    = virtio_tablet_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 /* virtio-maru-evdi-pci */
@@ -430,7 +460,7 @@ static void virtio_evdi_pci_class_init(ObjectClass *klass, void *data)
     pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_EVDI;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
-    dc->props = virtio_evdi_pci_properties;
+    device_class_set_props(dc,virtio_evdi_pci_properties);
 }
 
 static void virtio_evdi_pci_instance_init(Object *obj)
@@ -446,6 +476,11 @@ static TypeInfo virtio_evdi_pci_info = {
     .instance_size = sizeof(VirtIOEVDIPCI),
     .instance_init = virtio_evdi_pci_instance_init,
     .class_init    = virtio_evdi_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
 };
 
 /* virtio-maru-sensor-pci */
@@ -476,7 +511,7 @@ static void virtio_sensor_pci_class_init(ObjectClass *klass, void *data)
     pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_SENSOR;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
-    dc->props = virtio_sensor_pci_properties;
+    device_class_set_props(dc,virtio_sensor_pci_properties);
 }
 
 static void virtio_sensor_pci_instance_init(Object *obj)
@@ -492,6 +527,11 @@ static TypeInfo virtio_sensor_pci_info = {
     .instance_size = sizeof(VirtIOSENSORPCI),
     .instance_init = virtio_sensor_pci_instance_init,
     .class_init    = virtio_sensor_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
 };
 
 /* virtio maru NFC */
@@ -532,6 +572,11 @@ static TypeInfo virtio_nfc_pci_info = {
     .instance_size = sizeof(VirtIONFCPCI),
     .instance_init = virtio_nfc_pci_instance_init,
     .class_init    = virtio_nfc_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
 };
 
 /* virtio-maru-jack-pci */
@@ -562,7 +607,7 @@ static void virtio_jack_pci_class_init(ObjectClass *klass, void *data)
     pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_JACK;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
-    dc->props = virtio_jack_pci_properties;
+    device_class_set_props(dc,virtio_jack_pci_properties);
 }
 
 static void virtio_jack_pci_instance_init(Object *obj)
@@ -578,6 +623,12 @@ static TypeInfo virtio_jack_pci_info = {
     .instance_size = sizeof(VirtIOJACKPCI),
     .instance_init = virtio_jack_pci_instance_init,
     .class_init    = virtio_jack_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 /* virtio-maru-power-pci */
@@ -618,6 +669,12 @@ static TypeInfo virtio_power_pci_info = {
     .instance_size = sizeof(VirtIOPOWERPCI),
     .instance_init = virtio_power_pci_instance_init,
     .class_init    = virtio_power_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 /* virtio-maru-vmodem-pci */
@@ -658,6 +715,12 @@ static TypeInfo virtio_vmodem_pci_info = {
     .instance_size = sizeof(VirtIOVModemPCI),
     .instance_init = virtio_vmodem_pci_instance_init,
     .class_init    = virtio_vmodem_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 /* virtio-maru-rotary-pci */
@@ -698,6 +761,11 @@ static TypeInfo virtio_rotary_pci_info = {
     .instance_size = sizeof(VirtIORotaryPCI),
     .instance_init = virtio_rotary_pci_instance_init,
     .class_init    = virtio_rotary_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
 };
 
 static void maru_virtio_pci_register_types(void)

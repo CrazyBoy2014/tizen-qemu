@@ -52,9 +52,8 @@
 #include "libavutil/opt.h"
 #include "libavutil/pixdesc.h"
 #include "libswscale/swscale.h"
-#include "libavresample/avresample.h"
+#include "libswresample/swresample.h"
 
-#include <pixman.h>
 
 /* Tuner Image */
 extern uint8_t tuner_video_power;

@@ -34,6 +34,9 @@
 #include "qapi/qmp/qstring.h"
 #include "sysemu/block-backend.h"
 #include "qapi/qmp/qerror.h"
+#include "qapi/qmp/qdict.h"
+#include "qapi/error.h"
+#include "qapi/qapi-commands-qdev.h"
 
 #ifdef CONFIG_VIRTFS
 #include "fsdev/qemu-fsdev.h"
@@ -77,7 +80,7 @@ static bool do_host_keyboard_attach(void)
 
     qmp_device_add(qdict, NULL, &error_abort);
 
-    QDECREF(qdict);
+    qobject_unref(qdict);
 
     state->host_keyboard_attached = true;
 
@@ -93,7 +96,7 @@ static bool do_host_keyboard_detach(void)
 
     qmp_marshal_device_del(qdict, NULL, &error_abort);
 
-    QDECREF(qdict);
+    qobject_unref(qdict);
 
     state->host_keyboard_attached = false;
 
@@ -139,7 +142,7 @@ static bool do_sdcard_attach(const char * const file)
     /* set sdcard id as sdcard image file name */
     qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
     qmp_device_add(qdict, NULL, &error_abort);
-    QDECREF(qdict);
+    qobject_unref(qdict);
     if (error_abort) {
         goto fail_attach;
     }
@@ -181,7 +184,7 @@ static bool do_sdcard_detach(const char * const file)
     qdict = qdict_new();
     qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
     qmp_marshal_device_del(qdict, NULL, &error_abort);
-    QDECREF(qdict);
+    qobject_unref(qdict);
     if (error_abort) {
         LOG_WARNING("%s\n", error_get_pretty(error_abort));
         goto fail_detach;
@@ -206,8 +209,8 @@ fail_detach:
 #ifdef CONFIG_VIRTFS
 static bool do_hds_attach(const char * const id)
 {
+    Error *err = NULL;
     QemuOpts *fsdev;
-    int ret;
     QDict *qdict;
     char *host;
     int len = 0;
@@ -232,8 +235,9 @@ static bool do_hds_attach(const char * const id)
     qemu_opt_set(fsdev, "path", host, &error_abort);
     qemu_opt_set(fsdev, "security_model", "none", &error_abort);
 
-    ret = qemu_fsdev_add(fsdev);
-    if (ret != 0) {
+    qemu_fsdev_add(fsdev, &err);
+    if (err) {
+        error_report_err(err);
         return false;
     }
 
@@ -247,7 +251,7 @@ static bool do_hds_attach(const char * const id)
 
     set_hds_attached(id, true);
 
-    QDECREF(qdict);
+    qobject_unref(qdict);
 
     /* send mount message to emuld */
 
@@ -274,7 +278,7 @@ static bool do_hds_detach(const char * const id)
 
     qmp_marshal_device_del(qdict, NULL, &error_abort);
 
-    QDECREF(qdict);
+    qobject_unref(qdict);
 
     remove_hds_list(id);
 
@@ -352,7 +356,7 @@ void init_device_hotplug(void)
     state = g_malloc0(sizeof(struct maru_device_hotplug));
 
     event_notifier_init(&state->notifier, 0);
-    event_notifier_set_handler(&state->notifier, false, device_hotplug_handler);
+    event_notifier_set_handler(&state->notifier, device_hotplug_handler);
 
     emulator_add_exit_notifier(&maru_device_hotplug_exit);
 }

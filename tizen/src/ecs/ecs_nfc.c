@@ -73,8 +73,10 @@ bool send_nfc_ntf(struct nfc_msg_info *msg)
     if (clii) {
         if (clii->client_type == TYPE_SIMUL_NFC) {
             strncpy(cat, MSG_TYPE_NFC, 3);
+            cat[3] = 0;
         } else if (clii->client_type == TYPE_ECP) {
             strncpy(cat, MSG_TYPE_SIMUL_NFC, 9);
+            cat[9] = 0;
         } else {
             ERR("cannot find type! : %d\n", clii->client_type);
         }
@@ -87,8 +89,8 @@ bool send_nfc_ntf(struct nfc_msg_info *msg)
     ECS__NfcNtf ntf = ECS__NFC_NTF__INIT;
 
     ntf.category = (char *) g_malloc(catsize + 1);
-    strncpy(ntf.category, cat, 10);
-
+    strncpy(ntf.category, cat, catsize);
+    ntf.category[catsize] = 0;
     ntf.has_data = 1;
 
     ntf.data.data = g_malloc(NFC_MAX_BUF_SIZE);

@@ -44,6 +44,7 @@
 #include "hw/maru_pm.h"
 #include "ecs/ecs.h"
 #include "new_debug_ch.h"
+#include "sysemu/runstate.h"
 
 DECLARE_DEBUG_CHANNEL(net_helper);
 

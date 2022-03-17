@@ -39,6 +39,7 @@
 #include "qemu-common.h"
 #include "qemu/main-loop.h"
 #include "qemu/sockets.h"
+#include "qemu/thread.h"
 #include "ui/console.h"
 
 #include "emulator.h"

@@ -33,6 +33,9 @@
 #include "hw/maru_device_ids.h"
 #include "maru_dtv_audio.h"
 #include "util/new_debug_ch.h"
+#include "sysemu/reset.h"
+#include "sysemu/runstate.h"
+#include "migration/vmstate.h"
 
 /*
  * WORKING NOTICE(THIS COMMENT SHOULD BE REMOVED)
@@ -1138,6 +1141,7 @@ static void po_callback (void *opaque, int free)
     transfer_audio (opaque, PO_INDEX, free);
 }
 #endif
+
 static const VMStateDescription vmstate_ac97_bm_regs = {
     .name = "maru_dtv_ac97_bm_regs",
     .version_id = 1,
@@ -1366,7 +1370,7 @@ static void playout_cb(void *opaque, int free)
     LOG_TRACE("(%s) rem_left = %d, free = %d\n", __func__, s->rem_left, free);
 
     /* first, process the remained queue data */
-    to_play = audio_MIN(s->rem_left, free);
+    to_play = MIN(s->rem_left, free);
     audio_play(s, to_play, &free);
 
     /* check that the free is available */
@@ -1387,7 +1391,7 @@ static void playout_cb(void *opaque, int free)
     s->rem_left = elem->size;
     s->rem_pos = 0;
 
-    to_play = audio_MIN(elem->size, free);
+    to_play = MIN(elem->size, free);
     audio_play(s, to_play, &free);
 }
 
@@ -1405,7 +1409,7 @@ int maru_dtv_audio_setup(int freq, int nchannels, int fmt, int endians)
 
     as.freq = freq;
     as.nchannels = 2;
-    as.fmt = AUD_FMT_S16;
+    as.fmt = AUDIO_FORMAT_S16;
     as.endianness = 0;
 
     s->voice_po = AUD_open_out(&s->card, s->voice_po,
@@ -1446,7 +1450,7 @@ void maru_dtv_audio_set_active(bool on)
 /******************************************************************************
  * Device Initialization
  *****************************************************************************/
-static int maru_dtv_audio_initfn (PCIDevice *dev)
+static void maru_dtv_audio_initfn (PCIDevice *dev, Error **errp)
 {
     MaruDtvAudioState *s = DO_UPCAST (MaruDtvAudioState, dev, dev);
     uint8_t *c = s->dev.config;
@@ -1499,7 +1503,7 @@ static int maru_dtv_audio_initfn (PCIDevice *dev)
 
     LOG_TRACE("successfully initialized\n");
 
-    return 0;
+    return;
 }
 
 static void maru_dtv_audio_exitfn (PCIDevice *dev)
@@ -1525,7 +1529,7 @@ static void maru_dtv_audio_class_init (ObjectClass *klass, void *data)
     DeviceClass *dc = DEVICE_CLASS (klass);
     PCIDeviceClass *k = PCI_DEVICE_CLASS (klass);
 
-    k->init = maru_dtv_audio_initfn;
+    k->realize = maru_dtv_audio_initfn;
     k->exit = maru_dtv_audio_exitfn;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
     k->device_id = PCI_DEVICE_ID_VIRTUAL_DTV_AUDIO;
@@ -1534,7 +1538,7 @@ static void maru_dtv_audio_class_init (ObjectClass *klass, void *data)
     set_bit(DEVICE_CATEGORY_SOUND, dc->categories);
     dc->desc = "Maru Audio For DTV";
     dc->vmsd = &vmstate_maru_dtv_audio;
-    dc->props = maru_dtv_audio_properties;
+    device_class_set_props(dc,maru_dtv_audio_properties);
 }
 
 static const TypeInfo maru_dtv_audio_info = {
@@ -1542,6 +1546,12 @@ static const TypeInfo maru_dtv_audio_info = {
     .parent        = TYPE_PCI_DEVICE,
     .instance_size = sizeof (MaruDtvAudioState),
     .class_init    = maru_dtv_audio_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 static void maru_dtv_audio_register_types (void)

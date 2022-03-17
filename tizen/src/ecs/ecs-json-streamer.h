@@ -14,7 +14,7 @@
 #ifndef QEMU_JSON_STREAMER_H
 #define QEMU_JSON_STREAMER_H
 
-#include "qapi/qmp/json-lexer.h"
+#include "qobject/json-parser-int.h"
 
 typedef struct JSONToken {
     int type;
@@ -23,24 +23,27 @@ typedef struct JSONToken {
     char str[];
 } JSONToken;
 
-typedef struct JSONMessageParser {
-    void (*emit)(struct JSONMessageParser *parser, GQueue *tokens, void *);
+typedef struct ECSJSONMessageParser {
+    void (*emit)(void *opaque, QObject *json, Error *err);
+    void *opaque;
+    va_list *ap;
     JSONLexer lexer;
     int brace_count;
     int bracket_count;
-    GQueue *tokens;
+    GQueue tokens;
     uint64_t token_size;
-    void *opaque;
-} JSONMessageParser;
+} ECSJSONMessageParser;
 
-void ecs_json_message_parser_init(JSONMessageParser *parser,
-                              void (*func)(JSONMessageParser *, GQueue *, void *), void *opaque);
+void ecs_json_message_parser_init(ECSJSONMessageParser *parser,
+                              void (*emit)(void *opaque, QObject *json,
+                                           Error *err),
+                              void *opaque, va_list *ap);
 
-int ecs_json_message_parser_feed(JSONMessageParser *parser,
+int ecs_json_message_parser_feed(ECSJSONMessageParser *parser,
                              const char *buffer, size_t size);
 
-int ecs_json_message_parser_flush(JSONMessageParser *parser);
+int ecs_json_message_parser_flush(ECSJSONMessageParser *parser);
 
-void ecs_json_message_parser_destroy(JSONMessageParser *parser);
+void ecs_json_message_parser_destroy(ECSJSONMessageParser *parser);
 
 #endif

@@ -36,6 +36,7 @@ extern "C" {
 
 #include "hw/virtio/virtio.h"
 
+
 #define TYPE_VIRTIO_MARU_JACK "virtio-maru-jack-device"
 #define VIRTIO_MARU_JACK(obj) \
         OBJECT_CHECK(VirtIOJACK, (obj), TYPE_VIRTIO_MARU_JACK)

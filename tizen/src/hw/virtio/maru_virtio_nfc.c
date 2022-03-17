@@ -33,6 +33,9 @@
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_nfc.h"
 #include "ecs/ecs.h"
+#include "hw/qdev-properties.h"
+#include "block/aio.h"
+#include "qemu/main-loop.h"
 
 #include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, nfc);

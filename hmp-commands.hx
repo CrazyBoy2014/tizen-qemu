@@ -1421,6 +1421,20 @@ SRST
 ``set_link`` *name* ``[on|off]``
   Switch link *name* on (i.e. up) or off (i.e. down).
 ERST
+#ifdef CONFIG_MARU
+    {
+        .name       = "get_link",
+        .args_type  = "name:s",
+        .params     = "name",
+        .help       = "get the link status of a network adapter",
+        .cmd = hmp_get_link,
+    },
+
+SRST
+``get_link`` @var{name}
+  Get the link status of @var{name}.
+ERST
+#endif //CONFIG_MARU
 
     {
         .name       = "watchdog_action",

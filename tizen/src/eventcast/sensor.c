@@ -28,17 +28,6 @@
  *
  */
 
-#if 0
-#ifndef __WIN32
-#include <sys/ioctl.h>
-#else
-#define EISCONN WSAEISCONN
-#endif
-
-#include "qemu/main-loop.h"
-#include "qemu/sockets.h"
-#include "ui/console.h"
-#endif
 
 #include "emulator_common.h"
 #include "emul_state.h"

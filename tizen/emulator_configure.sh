@@ -121,8 +121,15 @@ fi
 # append common options
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
+ --prefix=${TIZEN_SDK_DEV_PATH}/installation
  --enable-werror
- --disable-slirp
+ --enable-maru
+ --enable-yagl
+ --enable-vigs
+ --enable-qt
+ --disable-libav
+ --enable-libpng
+ --enable-virtfs
  --disable-bzip2
  --disable-curl
  --disable-lzo
@@ -136,12 +143,17 @@ CONFIGURE_APPEND="
  --disable-spice
  --disable-curses
  --disable-xen
+ --disable-sheepdog
+ --enable-debug
+ --enable-debug-info
  $CONFIGURE_APPEND"
 
 CONFIGURE_APPEND_WIN="
  --extra-ldflags=-static-libgcc
  --extra-ldflags=-static-libstdc++
  --audio-drv-list=dsound
+ --winver=0x0600
+ --enable-sdl
  --enable-hax"
 
 # append platform specific options
@@ -151,7 +163,6 @@ CONFIGURE_APPEND="
  --extra-ldflags=-rdynamic
  --extra-ldflags=-Wl,-rpath,'\$\$ORIGIN'
  --audio-drv-list=alsa
- --enable-virtfs
  --enable-kvm
  $CONFIGURE_APPEND
 "
@@ -191,6 +202,7 @@ CONFIGURE_APPEND="
  --extra-cflags=-Wno-error=logical-not-parentheses
  --extra-cflags=-Wno-error=strict-prototypes 
  --extra-ldflags=-Wl,-rpath,'@executable_path'
+ --extra-ldflags=-Wl,-no_weak_imports
  --audio-drv-list=coreaudio
  --enable-cocoa
  --enable-hax
@@ -202,8 +214,9 @@ CONFIGURE_APPEND="
 ;;
 esac
 
-cd ..
 echo ""
 echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
-exec ./configure $CONFIGURE_APPEND
+echo "\nConfigure directory:" ${PWD}
+exec ../configure $CONFIGURE_APPEND
+

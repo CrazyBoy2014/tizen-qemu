@@ -34,6 +34,7 @@
 #include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/error-report.h"
+#include "qemu/thread.h"
 
 #include "hw/virtio/maru_virtio_vmodem.h"
 #include "hw/virtio/maru_virtio_evdi.h"
@@ -473,12 +474,14 @@ static void show_error_popup(char *data)
     char *addon = strtok(data, token);
 
     memset(fail_msg, 0, sizeof(fail_msg));
-    strncpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1, sizeof(fail_msg));
+    strncpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1, strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_1));
+    fail_msg[strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_1)] = 0;
+
     if (addon != NULL && (strlen(addon)+strlen(fail_msg)) < MAX_PKGS_LIST) {
-        strncat(fail_msg, addon, strlen(addon));
+        strncat(fail_msg, addon, strlen(addon) + 1);
     }
     if ((strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2)+strlen(fail_msg)) < MAX_PKGS_LIST) {
-        strncat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2, strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2));
+        strncat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2, strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2) + 1);
     }
 
     error_report("%s", fail_msg);
@@ -708,8 +711,8 @@ bool send_injector_ntf(const char *data, const int len)
     ECS__InjectorNtf ntf = ECS__INJECTOR_NTF__INIT;
 
     ntf.category = (char *) g_malloc(catsize + 1);
-    strncpy(ntf.category, cat, 10);
-
+    strncpy(ntf.category, cat, catsize);
+    ntf.category[catsize] = 0;
     ntf.length = length;
     ntf.group = group;
     ntf.action = action;

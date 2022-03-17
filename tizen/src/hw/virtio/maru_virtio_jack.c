@@ -31,7 +31,9 @@
 
 #include "qemu/osdep.h"
 #include "hw/pci/pci.h"
-
+#include "hw/qdev-properties.h"
+#include "block/aio.h"
+#include "qemu/main-loop.h"
 #include "hw/maru_device_ids.h"
 #include "debug_ch.h"
 
@@ -319,7 +321,7 @@ static void virtio_jack_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
-    dc->props = virtio_jack_properties;
+    device_class_set_props(dc,virtio_jack_properties);
     vdc->realize = virtio_jack_realize;
     vdc->unrealize = virtio_jack_unrealize;
     vdc->get_features = virtio_jack_get_features;

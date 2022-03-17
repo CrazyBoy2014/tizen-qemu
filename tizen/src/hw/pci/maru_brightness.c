@@ -35,6 +35,7 @@
 #include "hw/i386/pc.h"
 #include "ui/console.h"
 #include "hw/pci/pci.h"
+#include "hw/qdev-properties.h"
 #include "hw/maru_device_ids.h"
 #include "maru_brightness.h"
 #include "debug_ch.h"
@@ -199,7 +200,7 @@ static void brightness_exitfn(PCIDevice *dev)
     INFO("finalize maru-brightness device\n");
 }
 
-static int brightness_initfn(PCIDevice *dev)
+static void brightness_initfn(PCIDevice *dev, Error **errp)
 {
     BrightnessState *s = DO_UPCAST(BrightnessState, dev, dev);
     uint8_t *pci_conf = s->dev.config;
@@ -220,14 +221,14 @@ static int brightness_initfn(PCIDevice *dev)
     brightness_image = pixman_image_create_solid_fill(&level_color);
     INFO("initialize maru-brightness device\n");
 
-    return 0;
+    return;
 }
 
 static void brightness_classinit(ObjectClass *klass, void *data)
 {
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
 
-    k->init = brightness_initfn;
+    k->realize = brightness_initfn;
     k->exit = brightness_exitfn;
 }
 
@@ -236,6 +237,12 @@ static TypeInfo brightness_info = {
     .parent = TYPE_PCI_DEVICE,
     .instance_size = sizeof(BrightnessState),
     .class_init = brightness_classinit,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 static void brightness_register_types(void)

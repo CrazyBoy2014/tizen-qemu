@@ -27,6 +27,7 @@
 #include "sysbus.h"
 #include "sysemu.h"
 #include "ptimer.h"
+#include "sysemu/runstate.h"
 
 #ifndef DEBUG_PMU
 #define DEBUG_PMU           0

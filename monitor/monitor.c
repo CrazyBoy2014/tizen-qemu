@@ -204,6 +204,26 @@ int monitor_printf(Monitor *mon, const char *fmt, ...)
     return ret;
 }
 
+#ifdef CONFIG_MARU
+static QLIST_HEAD(, ErrorReporter) error_reporters =
+    QLIST_HEAD_INITIALIZER(error_reporters);
+
+void add_error_reporter(ErrorReporter *new_reporter)
+{
+    QLIST_INSERT_HEAD(&error_reporters, new_reporter, node);
+}
+
+static void report_to_clients(const char *fmt, va_list ap)
+{
+    ErrorReporter *reporter;
+    QLIST_FOREACH(reporter, &error_reporters, node) {
+        if (reporter->report) {
+            (*(reporter->report))(fmt, ap);
+        }
+    }
+}
+#endif
+
 /*
  * Print to current monitor if we have one, else to stderr.
  */
@@ -212,7 +232,18 @@ int error_vprintf(const char *fmt, va_list ap)
     if (cur_mon && !monitor_cur_is_qmp()) {
         return monitor_vprintf(cur_mon, fmt, ap);
     }
-    return vfprintf(stderr, fmt, ap);
+    #ifdef CONFIG_MARU
+        va_list ap_copy;
+        va_copy(ap_copy, ap);
+        vfprintf(stderr, fmt, ap_copy);
+        va_end(ap_copy);
+        report_to_clients(fmt, ap);
+        //TIZEN_VERIFY FIXME: Return total char written
+        return 0;
+    #else
+        return vfprintf(stderr, fmt, ap);
+    #endif
+//    return vfprintf(stderr, fmt, ap);
 }
 
 int error_vprintf_unless_qmp(const char *fmt, va_list ap)

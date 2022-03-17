@@ -3786,6 +3786,37 @@ SRST
     available if KVM support is enabled when compiling.
 ERST
 
+#ifdef CONFIG_MARU
+DEF("enable-yagl", 0, QEMU_OPTION_enable_yagl, \
+    "-enable-yagl   enable OpenGLES passthrough support\n", QEMU_ARCH_ALL)
+SRST
+``-enable-yagl``
+    Enable EGL and OpenGLES passthrough support. This option requires special
+    libEGL, libGLES_CM and libGLESv2 to be installed on the guest OS. Corresponding
+    EGL and openGLES calls on target system are translated to host openGL calls.
+    ERST
+
+DEF("enable-vigs", 0, QEMU_OPTION_enable_vigs, \
+    "-enable-vigs   enable VIGS support\n", QEMU_ARCH_ALL)
+SRST
+``-enable-vigs``
+    Enables VIGS support.
+ERST
+
+DEF("vigs-backend", HAS_ARG, QEMU_OPTION_vigs_backend,
+    "-vigs-backend gl        Select VIGS backend, default is gl\n", QEMU_ARCH_ALL)
+SRST
+``-vigs-backend`` @var{backend}
+    Use @var{backend} as VIGS backend.
+ERST
+
+DEF("enable-suspend", 0, QEMU_OPTION_enable_suspend, "", QEMU_ARCH_ALL)
+SRST
+``-enable-suspend``
+    Enable suspend power state. Default is disable.
+ERST
+#endif //CONFIG_MARU
+
 DEF("xen-domid", HAS_ARG, QEMU_OPTION_xen_domid,
     "-xen-domid id   specify xen guest domain id\n", QEMU_ARCH_ALL)
 DEF("xen-attach", 0, QEMU_OPTION_xen_attach,

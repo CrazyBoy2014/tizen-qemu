@@ -1416,7 +1416,6 @@ static void net_vm_change_state_handler(void *opaque, int running,
     }
 }
 
-#if defined(CONFIG_MARU)
 LinkInfo *qmp_get_link(const char *name, Error **errp)
 {
     NetClientState *ncs[MAX_QUEUE_NUM];
@@ -1439,7 +1438,6 @@ LinkInfo *qmp_get_link(const char *name, Error **errp)
     }
     return info;
 }
-#endif
 
 void net_cleanup(void)
 {

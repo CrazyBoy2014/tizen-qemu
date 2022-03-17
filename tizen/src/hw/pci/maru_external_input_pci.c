@@ -40,6 +40,7 @@
 #include "qemu/error-report.h"
 #include "exec/cpu-common.h"
 
+#include "hw/qdev-properties.h"
 #include "hw/maru_device_ids.h"
 #include "util/new_debug_ch.h"
 
@@ -633,19 +634,19 @@ maru_extinput_mmio_write(void *opaque, hwaddr offset, uint32_t value)
     }
 }
 
+static uint64_t maru_sysctl_readfn(void *opaque, hwaddr addr,
+                                   unsigned size) {
+    return maru_extinput_mmio_read(opaque, addr);
+}
+
+static void maru_sysctl_writefn(void *opaque, hwaddr addr,
+                                uint64_t value, unsigned size) {
+    maru_extinput_mmio_write(opaque, addr,size);
+}
+
 static const MemoryRegionOps maru_extinput_mmio_ops = {
-    .old_mmio = {
-        .read = {
-            maru_extinput_mmio_read,
-            maru_extinput_mmio_read,
-            maru_extinput_mmio_read,
-        },
-        .write = {
-            maru_extinput_mmio_write,
-            maru_extinput_mmio_write,
-            maru_extinput_mmio_write,
-        },
-    },
+    .read = maru_sysctl_readfn,
+    .write = maru_sysctl_writefn,
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
@@ -689,7 +690,7 @@ static int maru_extinput_set_platform_type(MaruExtInputState* s)
 /*
  *  Initialization function
  */
-static int maru_extinput_initfn(PCIDevice *dev)
+static void maru_extinput_initfn(PCIDevice *dev, Error **errp)
 {
     WorkQueueObject *wqobj;
     WSIObject *wsiobj;
@@ -699,24 +700,24 @@ static int maru_extinput_initfn(PCIDevice *dev)
     pci_conf = extinput_state->dev.config;
 
     if( maru_extinput_set_platform_type(extinput_state) != 0)
-        return -1;
+        return;
     wqobj = workqueueobject_create(&ambiguous);
 
     if (ambiguous) {
         LOG_SEVERE("ambiguous work queue, set 'render_queue' property");
-        return -1;
+        return;
     }
 
     if (!wqobj) {
         LOG_SEVERE("unable to create work queue");
-        return -1;
+        return;
     }
 
     wsiobj = wsiobject_find(extinput_state->wsi);
 
     if (!wsiobj) {
         LOG_SEVERE("winsys interface '%s' not found", extinput_state->wsi);
-        return -1;
+        return;
     }
 
     g_render_queue = wqobj->wq;
@@ -747,7 +748,7 @@ static int maru_extinput_initfn(PCIDevice *dev)
     extinput_state->tx_bh = qemu_bh_new(maru_extinput_tx_bh, extinput_state);
     LOG_INFO("[%s] external input device was initialized.\n", __func__);
 
-    return 0;
+    return;
 }
 
 /*
@@ -1049,15 +1050,16 @@ static void maru_external_input_pci_class_init(ObjectClass *klass, void *data)
 #ifdef QTEST_TIZEN
     k->init = maru_extinput_qtest_initfn;
 #else
-    k->init = maru_extinput_initfn;
+    k->realize = maru_extinput_initfn;
 #endif //QTEST_TIZEN
     k->exit = maru_extinput_exitfn;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
     k->device_id = PCI_DEVICE_ID_VIRTUAL_EXTERNAL_INPUT;
     k->class_id = PCI_CLASS_OTHERS;
-    dc->props = maru_extinput_props;
+    //dc->props = maru_extinput_props;
     dc->desc = "MARU Virtual External Input device for Tizen emulator";
     dc->reset = maru_extinput_reset;
+    device_class_set_props(dc,maru_extinput_props);
 }
 
 static TypeInfo maru_external_input_info = {
@@ -1065,6 +1067,12 @@ static TypeInfo maru_external_input_info = {
     .parent        = TYPE_PCI_DEVICE,
     .instance_size = sizeof(MaruExtInputState),
     .class_init    = maru_external_input_pci_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { }
+    },
+
 };
 
 static void maru_external_input_pci_register_types(void)

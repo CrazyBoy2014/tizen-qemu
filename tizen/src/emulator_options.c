@@ -229,7 +229,7 @@ bool load_conf(const char * const conf)
         g_free(filename);
         return false;
     }
-    file = g_fopen(filename, "r");
+    file = fopen(filename, "r");
     if (!file) {
         fprintf(stderr,
             "Profile configuration file [%s] is not found.\n", filename);

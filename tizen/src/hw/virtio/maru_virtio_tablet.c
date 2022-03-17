@@ -34,6 +34,9 @@
 #include "maru_virtio_tablet.h"
 #include "hw/maru_device_ids.h"
 #include "debug_ch.h"
+#include "hw/qdev-properties.h"
+#include "block/aio.h"
+#include "qemu/main-loop.h"
 
 MULTI_DEBUG_CHANNEL(qemu, tablet);
 

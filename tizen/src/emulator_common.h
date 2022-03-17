@@ -38,17 +38,14 @@
 #ifndef __EMULATOR_COMMON_H__
 #define __EMULATOR_COMMON_H__
 
+#include <stdio.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include <glib.h>
-#include <glib/gstdio.h>
-#include <glib/gprintf.h>
 #include <limits.h>
 #include <errno.h>
-#include "config-host.h"
 
 #ifdef CONFIG_DARWIN
 #include "sys/syslimits.h"

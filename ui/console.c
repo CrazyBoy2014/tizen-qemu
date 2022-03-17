@@ -35,6 +35,13 @@
 #include "exec/memory.h"
 #include "io/channel-file.h"
 
+#ifdef CONFIG_MARU
+#include "sysemu/sysemu.h"
+
+extern int initial_resolution_width;
+extern int initial_resolution_height;
+#endif
+
 #define DEFAULT_BACKSCROLL 512
 #define CONSOLE_CURSOR_PERIOD 500
 
@@ -1891,6 +1898,13 @@ QemuConsole *graphic_console_init(DeviceState *dev, uint32_t head,
         "Guest has not initialized the display (yet).";
     int width = 640;
     int height = 480;
+#ifdef CONFIG_MARU
+    if (initial_resolution_width > 0 &&
+            initial_resolution_height > 0) {
+        width = initial_resolution_width;
+        height = initial_resolution_height;
+    }
+#endif
     QemuConsole *s;
     DisplayState *ds;
     DisplaySurface *surface;

@@ -35,10 +35,29 @@
 #include "input/multitouchtracker.h"
 
 extern "C" {
+#define QObject qemu_QObject
+#define QList qemu_QList
+//declare _Static_assert as there is none for cpp file in qemu 
+#define _Static_assert(x , msg) Q_ASSERT_X(x , "tizen/ui/displayglwidget.o", msg) 
+#include "qemu/osdep.h"
+#include "qemu/thread.h"
+#undef QObject
+#undef QList
+
 extern uint32_t brightness_level;
 extern bool display_off;
 extern uint8_t brightness_tbl[];
+
+// FIXME: move it to common header
+struct dpy_item {
+    uint32_t tex;
+    uint32_t width;
+    uint32_t height;
+
+    bool available;
+    QemuMutex mutex;
 };
+}
 
 // number of coordinates that two triangles to make a rectangle
 #define COORD_COUNT (6)
@@ -227,14 +246,15 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent,
     mVBO = NULL;
 }
 
-void DisplayGLWidget::changedTexture(struct dpy_item *item)
+void DisplayGLWidget::changedTexture(void *item)
 {
     // wait while "next" is being updated since it is fast enough.
     textureListMutex.lock();
     if (next) {
-        qemu_mutex_lock(&next->mutex);
-        next->available = true;
-        qemu_mutex_unlock(&next->mutex);
+        struct dpy_item* next_item = (struct dpy_item*)next;
+        qemu_mutex_lock(&next_item->mutex);
+        next_item->available = true;
+        qemu_mutex_unlock(&next_item->mutex);
     }
     next = item;
     textureListMutex.unlock();
@@ -468,9 +488,10 @@ void DisplayGLWidget::paintGL()
     textureListMutex.lock();
     if (next) {
         if (current) {
-            qemu_mutex_lock(&current->mutex);
-            current->available = true;
-            qemu_mutex_unlock(&current->mutex);
+            struct dpy_item* curr_item = (struct dpy_item*)current;
+            qemu_mutex_lock(&curr_item->mutex);
+            curr_item->available = true;
+            qemu_mutex_unlock(&curr_item->mutex);
         }
         current = next;
         next = NULL;
@@ -478,7 +499,8 @@ void DisplayGLWidget::paintGL()
     textureListMutex.unlock();
 
     if (current) {
-        drawQuad(current->tex, false);
+        struct dpy_item* curr_item = (struct dpy_item*)current;
+        drawQuad(curr_item->tex, false);
     }
 
     if (isTsEnabled) {

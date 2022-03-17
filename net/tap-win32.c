@@ -621,7 +621,6 @@ static int tap_win32_open(tap_win32_overlapped_t **phandle,
               USERMODEDEVICEDIR,
               device_guid,
               TAPSUFFIX);
-
 #ifndef CONFIG_MARU
     handle = CreateFile (
         device_path,
@@ -642,7 +641,6 @@ static int tap_win32_open(tap_win32_overlapped_t **phandle,
         0 );
 
 #endif
-
     if (handle == INVALID_HANDLE_VALUE) {
         return -1;
     }
