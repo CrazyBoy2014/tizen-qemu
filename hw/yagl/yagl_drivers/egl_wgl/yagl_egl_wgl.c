@@ -27,11 +27,10 @@
  *
  */
 
-#include <windows.h>
+#include "yagl_types.h"
 #include <wingdi.h>
 #include <GL/gl.h>
 #include <GL/wglext.h>
-#include <glib.h>
 #include "yagl_egl_driver.h"
 #include "yagl_dyn_lib.h"
 #include "yagl_log.h"

@@ -28,7 +28,15 @@
  *
  */
 
-
+extern "C" {
+#define QObject qemu_QObject
+#define QList qemu_QList
+#include "qemu/osdep.h"
+#include "emul_state.h"
+#include "emulator_options.h"
+#undef QObject
+#undef QList
+}
 #include <QApplication>
 #include <QOpenGLContext>
 
@@ -45,9 +53,6 @@
 DECLARE_DEBUG_CHANNEL(qt5_ui);
 
 extern "C" {
-#include "qemu/osdep.h"
-#include "emul_state.h"
-#include "emulator_options.h"
 bool is_display_off(void);
 }
 

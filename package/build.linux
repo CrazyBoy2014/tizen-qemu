@@ -31,6 +31,9 @@ prepare()
 		# mingw-x doesn't have zlib, so we use our own.
 		export EXTRA_CFLAGS=-I${ROOTDIR}/include
 		export EXTRA_LDFLAGS=-L${ROOTDIR}/lib
+
+		echo "check SRCDIR:" $SRCDIR
+		cd $SRCDIR
 	else
 		# for linux target
 

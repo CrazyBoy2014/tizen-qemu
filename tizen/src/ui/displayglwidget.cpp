@@ -29,21 +29,23 @@
  *
  */
 
+extern "C" {
+#define QObject qemu_QObject
+#define QList qemu_QList
+//declare _Static_assert as there is none for cpp file in qemu 
+#define _Static_assert(x , msg) //Q_ASSERT_X(x , "tizen/ui/displayglwidget.o", msg) 
+#include "qemu/osdep.h"
+#include "qemu/thread.h"
+#undef QObject
+#undef QList
+}
+
 #include <QtOpenGL>
 #include <QOpenGLShaderProgram>
 #include "displayglwidget.h"
 #include "input/multitouchtracker.h"
 
 extern "C" {
-#define QObject qemu_QObject
-#define QList qemu_QList
-//declare _Static_assert as there is none for cpp file in qemu 
-#define _Static_assert(x , msg) Q_ASSERT_X(x , "tizen/ui/displayglwidget.o", msg) 
-#include "qemu/osdep.h"
-#include "qemu/thread.h"
-#undef QObject
-#undef QList
-
 extern uint32_t brightness_level;
 extern bool display_off;
 extern uint8_t brightness_tbl[];

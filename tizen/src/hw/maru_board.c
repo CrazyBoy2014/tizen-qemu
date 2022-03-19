@@ -48,13 +48,6 @@ static void maru_x86_board_init(MachineState *machine)
     maru_device_init();
 }
 
-#define HAX_HW_COMPAT_2_6 \
-    {\
-        .driver   = "virtio-pci",\
-        .property = "disable-modern",\
-        .value    = "on",\
-    },
-
 static void maru_x86_machine_options(MachineClass *m)
 {
     m->family = "pc_piix";
@@ -67,9 +60,9 @@ static void maru_x86_machine_options(MachineClass *m)
     m->no_cdrom = 1;
     m->no_sdcard = 1;
     m->default_boot_order = "c";
-#ifdef CONFIG_HAX
-    SET_MACHINE_COMPAT(m, HAX_HW_COMPAT_2_6);
-#endif
+#ifdef CONFIG_HAX    
+    compat_props_add(m->compat_props, hw_compat_2_6, hw_compat_2_6_len);
+#endif //CONFIG_HAX
 }
 
 DEFINE_PC_MACHINE(maru, "maru-x86-machine", maru_x86_board_init,

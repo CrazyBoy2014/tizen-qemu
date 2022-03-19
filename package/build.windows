@@ -10,7 +10,7 @@ prepare()
 	PYTHON_DIR=`env | grep PATH | grep Python`
 	if [ "$PYTHON_DIR" = "" ]
 	then
-		echo "Make sure that you have installed Python 2.x version"
+		echo "Make sure that you have installed Python 3.x version"
 		echo "and then set installed Python/bin path into PATH system variable on your PC!"
 		exit 1
 	fi

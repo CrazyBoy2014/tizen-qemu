@@ -129,7 +129,7 @@ CONFIGURE_APPEND="
  --enable-qt
  --disable-libav
  --enable-libpng
- --enable-virtfs
+ --disable-virtfs
  --disable-bzip2
  --disable-curl
  --disable-lzo
@@ -143,6 +143,8 @@ CONFIGURE_APPEND="
  --disable-spice
  --disable-curses
  --disable-xen
+ --disable-tpm
+ --disable-sdl
  --disable-sheepdog
  --enable-debug
  --enable-debug-info
@@ -153,7 +155,6 @@ CONFIGURE_APPEND_WIN="
  --extra-ldflags=-static-libstdc++
  --audio-drv-list=dsound
  --winver=0x0600
- --enable-sdl
  --enable-hax"
 
 # append platform specific options
@@ -219,4 +220,3 @@ echo "##### QEMU configuring for emulator"
 echo "##### QEMU configure append:" $CONFIGURE_APPEND
 echo "\nConfigure directory:" ${PWD}
 exec ../configure $CONFIGURE_APPEND
-

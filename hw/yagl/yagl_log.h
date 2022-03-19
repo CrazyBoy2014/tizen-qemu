@@ -30,10 +30,6 @@
 #ifndef _QEMU_YAGL_LOG_H
 #define _QEMU_YAGL_LOG_H
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
-
 #include "yagl_types.h"
 
 //#define YAGL_LOG_DISABLE
