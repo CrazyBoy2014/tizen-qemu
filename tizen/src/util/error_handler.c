@@ -28,8 +28,7 @@
  *
  */
 
-#include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "emulator.h"
 #include "qemu/thread.h"
 
 #ifdef CONFIG_WIN32
@@ -42,8 +41,7 @@
 #include "qemu/error-report.h"
 
 #include "error_handler.h"
-#include "emulator_common.h"
-#include "emulator.h"
+
 
 #ifdef CONFIG_QT
 #include "qt5_error_report.h"

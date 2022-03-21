@@ -644,6 +644,10 @@ static void vigs_server_dispatch_reset(void *user_data)
     GHashTableIter iter;
     gpointer key, value;
 
+    if (server == NULL || server->initialized == false) {
+        return;
+    }
+
     work_queue_wait(server->render_queue);
 
     if (!server->initialized) {
@@ -815,6 +819,10 @@ void vigs_server_reset(struct vigs_server *server)
 {
     GHashTableIter iter;
     gpointer key, value;
+
+    if (server == NULL || server->initialized == false) {
+        return;
+    }
 
     work_queue_wait(server->render_queue);
 

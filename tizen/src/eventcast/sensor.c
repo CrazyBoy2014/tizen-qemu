@@ -31,7 +31,6 @@
 
 #include "emulator_common.h"
 #include "emul_state.h"
-
 #include "sensor.h"
 #include "common.h"
 #include "ecs/ecs_eventcast.h"

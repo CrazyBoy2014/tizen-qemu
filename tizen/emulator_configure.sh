@@ -127,9 +127,9 @@ CONFIGURE_APPEND="
  --enable-yagl
  --enable-vigs
  --enable-qt
- --disable-libav
+ --enable-libav
  --enable-libpng
- --disable-virtfs
+ --enable-virtfs
  --disable-bzip2
  --disable-curl
  --disable-lzo
@@ -144,7 +144,6 @@ CONFIGURE_APPEND="
  --disable-curses
  --disable-xen
  --disable-tpm
- --disable-sdl
  --disable-sheepdog
  --enable-debug
  --enable-debug-info
@@ -155,6 +154,7 @@ CONFIGURE_APPEND_WIN="
  --extra-ldflags=-static-libstdc++
  --audio-drv-list=dsound
  --winver=0x0600
+ --enable-sdl
  --enable-hax"
 
 # append platform specific options
@@ -164,6 +164,7 @@ CONFIGURE_APPEND="
  --extra-ldflags=-rdynamic
  --extra-ldflags=-Wl,-rpath,'\$\$ORIGIN'
  --audio-drv-list=alsa
+ --enable-sdl
  --enable-kvm
  $CONFIGURE_APPEND
 "

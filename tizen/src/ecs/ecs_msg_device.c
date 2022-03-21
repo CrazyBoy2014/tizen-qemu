@@ -28,10 +28,8 @@
  *
  */
 
-#include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "emulator_common.h"
 #include "qemu/option.h"
-#include "qemu/config-file.h"
 
 #include "net/slirp.h"
 #include "monitor/qdev.h"
@@ -39,12 +37,12 @@
 #include "hw/virtio/maru_virtio_nfc.h"
 
 #include "util/ui_operations.h"
+#include "ecs.h"
+#include "emul_state.h"
 #include "ecs_sensor.h"
 #include "ecs_hds.h"
-#include "emul_state.h"
-#include "ecs.h"
-#include "debug_ch.h"
 #include "ecs_sdcard.h"
+#include "debug_ch.h"
 
 #if defined(CONFIG_LIBAV)
 #include "ecs_tuner.h"
@@ -172,6 +170,15 @@ static void msgproc_device_req_sensor(ECS_Client *ccli, ECS__DeviceReq *msg, cha
 
 #define MSG_NET_GROUP       0
 #define MSG_NET_ACTION      123
+
+
+static int net_slirp_redir(const char *redir_str)
+{
+    //TODO call slirp_hostfwd(QTAILQ_FIRST(&slirp_stacks), redir_str, 1); instead
+    return 0;
+}
+
+
 static void msgproc_device_req_network(ECS_Client *ccli, ECS__DeviceReq *msg, char *cmd)
 {
     char *data = NULL;
@@ -183,13 +190,12 @@ static void msgproc_device_req_network(ECS_Client *ccli, ECS__DeviceReq *msg, ch
 
     if (data != NULL) {
         LOG_TRACE(">>> Network msg: '%s'\n", data);
-        //TIZEN_VERIFY
-        //if (net_slirp_redir(data) < 0) {
+        if (net_slirp_redir(data) < 0) {
             LOG_SEVERE("redirect [%s] fail\n", data);
             make_send_device_ntf(cmd, MSG_NET_GROUP, MSG_NET_ACTION, ret);
-       // } else {
-        //    LOG_TRACE("redirect [%s] success\n", data);
-        //}
+        } else {
+            LOG_TRACE("redirect [%s] success\n", data);
+        }
     } else {
         LOG_SEVERE("Network redirection data is null.\n");
     }

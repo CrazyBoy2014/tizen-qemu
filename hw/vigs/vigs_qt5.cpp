@@ -29,8 +29,16 @@
 
 #include <QGuiApplication>
 #include <QOpenGLContext>
-#include "qpa/qplatformnativeinterface.h"
+#include <qpa/qplatformnativeinterface.h>
 #include "vigs_qt5.h"
+
+extern "C" {
+#define QObject qemu_QObject
+#define QList qemu_QList
+#include "qemu/osdep.h"
+#undef QObject
+#undef QList
+}
 
 extern bool qt5IsOnscreen;
 extern QApplication *qt5App;

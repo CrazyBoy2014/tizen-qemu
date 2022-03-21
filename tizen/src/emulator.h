@@ -38,14 +38,18 @@
 #define __EMULATOR_H__
 
 #include "emulator_common.h"
-#include "qapi/qmp/qlist.h"
-#include "qemu/option.h"
-#include "sysemu/sysemu.h"
+#include "qemu/notify.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 const char *prepare_maru(const gchar * const kernel_cmdline);
 void prepare_maru_after_device_init(void);
 void print_system_info(void);
 void emulator_add_exit_notifier(Notifier *notify);
 void qemu_system_graceful_shutdown_request(unsigned int sec);
-
+#ifdef __cplusplus
+}
+#endif
 #endif /* __EMULATOR_H__ */

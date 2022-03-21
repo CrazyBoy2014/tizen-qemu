@@ -23,7 +23,7 @@ obj-y += work_queue.o
 obj-y += winsys.o
 obj-y += display.o
 
-$(obj)/vigs_qt5.o: QEMU_CXXFLAGS := $(QT_CFLAGS)
+$(obj)/vigs_qt5.o: QEMU_CXXFLAGS += $(QT_CFLAGS) $(QEMU_INCLUDES)
 
 # GL GLX backend
 ifdef CONFIG_LINUX

@@ -38,31 +38,25 @@
 #ifndef __EMULATOR_COMMON_H__
 #define __EMULATOR_COMMON_H__
 
-#include <stdio.h>
-#include <string.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <stdbool.h>
-#include <stdlib.h>
-#include <limits.h>
-#include <errno.h>
+#include "qemu/osdep.h"
+#include "qemu-common.h"
 
 #ifdef CONFIG_DARWIN
 #include "sys/syslimits.h"
 #endif
 
-#ifdef CONFIG_WIN32
+#if defined (CONFIG_LINUX)
+#include <X11/Xlib.h>
+#include <X11/Xatom.h>
+#include <sys/epoll.h>
+#endif
+
+#if defined(CONFIG_WIN32)
 #if defined(__MINGW64_VERSION_MAJOR)
 #define __MINGW_W64__
 #endif
+#include <sddl.h>
 #endif
 
-#if !defined(PATH_MAX)
-#if defined(MAX_PATH)
-#define PATH_MAX    MAX_PATH
-#else
-#define PATH_MAX    256
-#endif
-#endif
 
 #endif /* __EMULATOR_COMMON_H__ */

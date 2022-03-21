@@ -1068,11 +1068,9 @@ static TypeInfo maru_external_input_info = {
     .instance_size = sizeof(MaruExtInputState),
     .class_init    = maru_external_input_pci_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
+          { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+          { },
     },
-
 };
 
 static void maru_external_input_pci_register_types(void)

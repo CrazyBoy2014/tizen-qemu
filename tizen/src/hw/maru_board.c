@@ -27,11 +27,10 @@
  * add some TIZEN-speciaized device...
  */
 
-#include "qemu/osdep.h"
+#include "emulator_common.h"
 #include "hw/boards.h"
 #include "hw/i386/pc.h"
 
-#include "emulator_common.h"
 #include "maru_pm.h"
 
 /* maru specialized device init */
@@ -60,9 +59,7 @@ static void maru_x86_machine_options(MachineClass *m)
     m->no_cdrom = 1;
     m->no_sdcard = 1;
     m->default_boot_order = "c";
-#ifdef CONFIG_HAX    
     compat_props_add(m->compat_props, hw_compat_2_6, hw_compat_2_6_len);
-#endif //CONFIG_HAX
 }
 
 DEFINE_PC_MACHINE(maru, "maru-x86-machine", maru_x86_board_init,

@@ -28,34 +28,26 @@
  *
  */
 
-#include <stdlib.h>
-#include <getopt.h>
-#include <libgen.h>
-
-#include "qemu/osdep.h"
+#include "emulator.h"
+#include "emul_state.h"
 #include "qemu/config-file.h"
 #include "qemu/sockets.h"
 #include "qemu/error-report.h"
 #include "qemu/thread.h"
-
+#include "qemu/option.h"
+#include "sysemu/sysemu.h"
 #include "sysemu/runstate.h"
-
 #include "build_info.h"
-#include "emulator.h"
-#include "emul_state.h"
 #include "emulator_options.h"
 #include "util/error_handler.h"
 #include "util/osutil.h"
 #include "util/net_helper.h"
 #include "ecs/ecs.h"
+#include "ecs/ecs_internal.h"
 #include "util/device_hotplug.h"
 #include "util/exported_strings.h"
-#ifdef CONFIG_WIN32
-#include <windows.h>
-#include <sddl.h>
-#endif
 #ifdef CONFIG_QT
-#include <ui/qt5_supplement.h>
+#include "ui/qt5_supplement.h"
 #endif
 
 #ifdef CONFIG_SDL

@@ -28,11 +28,7 @@
  *
  */
 
-#include <string.h>
-#include <stdlib.h>
-
-#include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "emulator_common.h"
 #include "qemu/error-report.h"
 #include "qemu/thread.h"
 
@@ -41,6 +37,7 @@
 #include "hw/virtio/maru_virtio_jack.h"
 #include "hw/virtio/maru_virtio_power.h"
 
+#include "ecs.h"
 #include "emul_state.h"
 #include "ecs_hds.h"
 #include "ecs_sensor.h"
@@ -474,14 +471,12 @@ static void show_error_popup(char *data)
     char *addon = strtok(data, token);
 
     memset(fail_msg, 0, sizeof(fail_msg));
-    strncpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1, strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_1));
-    fail_msg[strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_1)] = 0;
-
+    strncpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1, sizeof(fail_msg));
     if (addon != NULL && (strlen(addon)+strlen(fail_msg)) < MAX_PKGS_LIST) {
-        strncat(fail_msg, addon, strlen(addon) + 1);
+        strncat(fail_msg, addon, strlen(addon));
     }
     if ((strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2)+strlen(fail_msg)) < MAX_PKGS_LIST) {
-        strncat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2, strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2) + 1);
+        strncat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2, strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2));
     }
 
     error_report("%s", fail_msg);

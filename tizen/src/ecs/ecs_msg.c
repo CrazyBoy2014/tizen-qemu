@@ -28,8 +28,7 @@
  *
  */
 
-#include "qemu/osdep.h"
-#include <stdbool.h>
+#include "emulator_common.h"
 #include "hw/qdev.h"
 #include "net/net.h"
 #include "net/slirp.h"
@@ -45,6 +44,8 @@
 #include "qemu/main-loop.h"
 #include "qapi/qmp/qstring.h"
 #include "qapi/qmp/qdict.h"
+#include "ecs.h"
+#include "ecs_internal.h"
 
 #ifdef CONFIG_LINUX
 #include <sys/epoll.h>
@@ -54,13 +55,10 @@
 #include <arpa/inet.h>
 #endif
 
-#include "qemu-common.h"
 #include "ecs-json-streamer.h"
 
 #include "hw/virtio/maru_virtio_vmodem.h"
 #include "hw/virtio/maru_virtio_evdi.h"
-
-#include "ecs.h"
 
 #include "debug_ch.h"
 

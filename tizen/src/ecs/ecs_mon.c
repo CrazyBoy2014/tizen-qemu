@@ -47,6 +47,7 @@
 #include "qapi/qmp/dispatch.h"
 
 #include "ecs.h"
+#include "ecs_internal.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"

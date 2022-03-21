@@ -203,7 +203,7 @@ static Property virtio_touchscreen_pci_properties[] = {
 
 static void virtio_touchscreen_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOTouchscreenPCI *dev = VIRTIO_MARU_TOUCHSCREEN_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -241,18 +241,13 @@ static TypeInfo virtio_touchscreen_pci_info = {
     .instance_size = sizeof(VirtIOTouchscreenPCI),
     .instance_init = virtio_touchscreen_pci_instance_init,
     .class_init    = virtio_touchscreen_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-            { INTERFACE_PCIE_DEVICE },
-            { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-            { }
-        },
 };
 
 /* virtio-maru-keyboard-pci */
 
 static void virtio_keyboard_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOKeyboardPCI *dev = VIRTIO_MARU_KEYBOARD_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -286,19 +281,13 @@ static TypeInfo virtio_keyboard_pci_info = {
     .instance_size = sizeof(VirtIOKeyboardPCI),
     .instance_init = virtio_keyboard_pci_instance_init,
     .class_init    = virtio_keyboard_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
-
 };
 
 /* virtio-maru-esm-pci */
 
 static void virtio_esm_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOESMPCI *dev = VIRTIO_MARU_ESM_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -332,19 +321,13 @@ static TypeInfo virtio_esm_pci_info = {
     .instance_size = sizeof(VirtIOESMPCI),
     .instance_init = virtio_esm_pci_instance_init,
     .class_init    = virtio_esm_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
-
 };
 
 /* virtio-maru-hwkey-pci */
 
 static void virtio_hwkey_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOHWKeyPCI *dev = VIRTIO_MARU_HWKEY_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -378,19 +361,13 @@ static TypeInfo virtio_hwkey_pci_info = {
     .instance_size = sizeof(VirtIOHWKeyPCI),
     .instance_init = virtio_hwkey_pci_instance_init,
     .class_init    = virtio_hwkey_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
-
 };
 
 /* virtio-maru-tablet-pci */
 
 static void virtio_tablet_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOTabletPCI *dev = VIRTIO_MARU_TABLET_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -424,12 +401,6 @@ static TypeInfo virtio_tablet_pci_info = {
     .instance_size = sizeof(VirtIOTabletPCI),
     .instance_init = virtio_tablet_pci_instance_init,
     .class_init    = virtio_tablet_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
-
 };
 
 /* virtio-maru-evdi-pci */
@@ -440,7 +411,7 @@ static Property virtio_evdi_pci_properties[] = {
 
 static void virtio_evdi_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOEVDIPCI *dev = VIRTIO_MARU_EVDI_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -476,11 +447,6 @@ static TypeInfo virtio_evdi_pci_info = {
     .instance_size = sizeof(VirtIOEVDIPCI),
     .instance_init = virtio_evdi_pci_instance_init,
     .class_init    = virtio_evdi_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
 };
 
 /* virtio-maru-sensor-pci */
@@ -491,7 +457,7 @@ static Property virtio_sensor_pci_properties[] = {
 
 static void virtio_sensor_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOSENSORPCI *dev = VIRTIO_MARU_SENSOR_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -527,18 +493,13 @@ static TypeInfo virtio_sensor_pci_info = {
     .instance_size = sizeof(VirtIOSENSORPCI),
     .instance_init = virtio_sensor_pci_instance_init,
     .class_init    = virtio_sensor_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
 };
 
 /* virtio maru NFC */
 
 static void virtio_nfc_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIONFCPCI *dev = VIRTIO_MARU_NFC_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -572,11 +533,6 @@ static TypeInfo virtio_nfc_pci_info = {
     .instance_size = sizeof(VirtIONFCPCI),
     .instance_init = virtio_nfc_pci_instance_init,
     .class_init    = virtio_nfc_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
 };
 
 /* virtio-maru-jack-pci */
@@ -587,7 +543,7 @@ static Property virtio_jack_pci_properties[] = {
 
 static void virtio_jack_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOJACKPCI *dev = VIRTIO_MARU_JACK_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -623,19 +579,13 @@ static TypeInfo virtio_jack_pci_info = {
     .instance_size = sizeof(VirtIOJACKPCI),
     .instance_init = virtio_jack_pci_instance_init,
     .class_init    = virtio_jack_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
-
 };
 
 /* virtio-maru-power-pci */
 
 static void virtio_power_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOPOWERPCI *dev = VIRTIO_MARU_POWER_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -669,19 +619,13 @@ static TypeInfo virtio_power_pci_info = {
     .instance_size = sizeof(VirtIOPOWERPCI),
     .instance_init = virtio_power_pci_instance_init,
     .class_init    = virtio_power_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
-
 };
 
 /* virtio-maru-vmodem-pci */
 
 static void virtio_vmodem_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIOVModemPCI *dev = VIRTIO_MARU_VMODEM_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -715,19 +659,13 @@ static TypeInfo virtio_vmodem_pci_info = {
     .instance_size = sizeof(VirtIOVModemPCI),
     .instance_init = virtio_vmodem_pci_instance_init,
     .class_init    = virtio_vmodem_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
-
 };
 
 /* virtio-maru-rotary-pci */
 
 static void virtio_rotary_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    virtio_pci_disable_modern(vpci_dev);
 
     VirtIORotaryPCI *dev = VIRTIO_MARU_ROTARY_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
@@ -761,11 +699,6 @@ static TypeInfo virtio_rotary_pci_info = {
     .instance_size = sizeof(VirtIORotaryPCI),
     .instance_init = virtio_rotary_pci_instance_init,
     .class_init    = virtio_rotary_pci_class_init,
-    .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },
 };
 
 static void maru_virtio_pci_register_types(void)

@@ -30,9 +30,10 @@
 #include "qemu/osdep.h"
 #include "qemu-common.h"
 
-#include "hw/virtio/maru_virtio_nfc.h"
-
 #include "ecs.h"
+#include "ecs_internal.h"
+
+#include "hw/virtio/maru_virtio_nfc.h"
 
 #include "debug_ch.h"
 

@@ -28,6 +28,21 @@
  *
  */
 
+
+#include "emulator.h"
+#include "qemu/main-loop.h"
+#include "qemu/sockets.h"
+#include "qemu/thread.h"
+#include "common.h"
+#include "sensor.h"
+#include "touch.h"
+#include "emul_state.h"
+#include "ui/console.h"
+#include "ecs/ecs_eventcast.h"
+#include "genmsg/eventcast.pb-c.h"
+
+#include "util/new_debug_ch.h"
+
 #ifndef __WIN32
 #include <sys/ioctl.h>
 #else
@@ -35,22 +50,6 @@
 #define EALREADY WSAEALREADY
 #endif
 
-#include "qemu/osdep.h"
-#include "qemu-common.h"
-#include "qemu/main-loop.h"
-#include "qemu/sockets.h"
-#include "qemu/thread.h"
-#include "ui/console.h"
-
-#include "emulator.h"
-#include "common.h"
-#include "sensor.h"
-#include "touch.h"
-#include "emul_state.h"
-#include "ecs/ecs_eventcast.h"
-#include "genmsg/eventcast.pb-c.h"
-
-#include "util/new_debug_ch.h"
 
 DECLARE_DEBUG_CHANNEL(eventcast);
 

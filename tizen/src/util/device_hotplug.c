@@ -26,13 +26,16 @@
  *
  */
 
-#include "qemu/osdep.h"
+#include "emulator.h"
+#include "emul_state.h"
+#include "qemu/option.h"
 #include "qemu/main-loop.h"
 #include "qemu/config-file.h"
 #include "hw/qdev.h"
 #include "qemu/event_notifier.h"
 #include "qapi/qmp/qstring.h"
 #include "sysemu/block-backend.h"
+#include "sysemu/sysemu.h"
 #include "qapi/qmp/qerror.h"
 #include "qapi/qmp/qdict.h"
 #include "qapi/error.h"
@@ -42,8 +45,7 @@
 #include "fsdev/qemu-fsdev.h"
 #endif
 
-#include "emulator.h"
-#include "emul_state.h"
+#include "ecs/ecs.h"
 #include "device_hotplug.h"
 #include "ecs/ecs_hds.h"
 #include "hds.h"

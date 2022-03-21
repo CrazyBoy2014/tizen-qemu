@@ -364,7 +364,6 @@ static TypeInfo maru_camera_info = {
     .instance_size = sizeof(MaruCamState),
     .class_init    = maru_camera_pci_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
         { INTERFACE_CONVENTIONAL_PCI_DEVICE },
         { }
     },

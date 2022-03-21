@@ -41,7 +41,11 @@
 
 #define MAX_PKG_LIST        1024
 #define MAX_PATH_PKG_LIST   256
-
+#ifdef __cplusplus
+extern "C" {
+#endif
 void epi_init(void);
-
+#ifdef __cplusplus
+}
+#endif
 #endif /* _EXTRA_PKGS_INSTALL_ */

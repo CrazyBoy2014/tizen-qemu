@@ -61,7 +61,9 @@
 
 #define SDB_GUEST_PORT  (START_VM_BASE_PORT + SDB_TCP_INDEX)
 #define GDB_GUEST_PORT  (START_VM_BASE_PORT + GDB_TCP_INDEX)
-
+#ifdef __cplusplus
+extern "C" {
+#endif
 void init_sdb_and_vm_base_port(void);
 int inet_strtoip(const char*  str, uint32_t  *ip);
 int socket_send(int fd, const void*  buf, int  buflen);
@@ -73,6 +75,8 @@ extern int emul_vm_base_socket;
 #define STATE_RUNNING 0
 #define STATE_SUSPEND 1
 void notify_all_sdb_clients(int state);
-
+#ifdef __cplusplus
+}
+#endif
 #endif
 

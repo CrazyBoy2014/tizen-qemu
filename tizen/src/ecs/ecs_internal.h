@@ -31,17 +31,13 @@
 #ifndef __ECS_INTERNAL_H__
 #define __ECS_INTERNAL_H__
 
-#ifdef CONFIG_LINUX
-#include <sys/epoll.h>
-#endif
 
+#include "emulator_common.h"
 #include "qemu/queue.h"
-#include "qemu-common.h"
-#include "qapi/qmp/qerror.h"
 #include "ecs-json-streamer.h"
 #include "genmsg/ecs.pb-c.h"
 #include "genmsg/ecs_ids.pb-c.h"
-#include "ecs_sensor.h"
+
 
 #define TIMER_ALIVE_S           60
 #define TYPE_DATA_SELF          "self"
@@ -88,11 +84,11 @@ enum injector_level {
     level_pedo = 23,
 };
 
-typedef struct sbuf {
+typedef struct _sbuffer {
     int _netlen;
     int _use;
     char _buf[OUT_BUF_SIZE];
-} sbuf;
+} ecsbuffer;
 
 typedef struct mon_fd_t mon_fd_t;
 struct mon_fd_t {
@@ -138,7 +134,7 @@ typedef struct ECS_Client {
     int keep_alive;
     const char *type;
 
-    sbuf sbuf;
+    ecsbuffer sbuff;
 
     ECS_State *cs;
     ECSJSONMessageParser parser;

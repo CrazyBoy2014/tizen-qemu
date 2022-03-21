@@ -175,7 +175,6 @@ static TypeInfo tizen_vpci_host_info = {
     .instance_size = sizeof(PCIDevice),
     .class_init    = tizen_vpci_host_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
         { INTERFACE_CONVENTIONAL_PCI_DEVICE },
         { }
     },

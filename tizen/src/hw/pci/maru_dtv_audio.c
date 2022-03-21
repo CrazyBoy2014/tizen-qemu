@@ -1547,7 +1547,6 @@ static const TypeInfo maru_dtv_audio_info = {
     .instance_size = sizeof (MaruDtvAudioState),
     .class_init    = maru_dtv_audio_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
         { INTERFACE_CONVENTIONAL_PCI_DEVICE },
         { }
     },

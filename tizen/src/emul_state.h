@@ -33,9 +33,6 @@
 #ifndef __EMUL_STATE_H__
 #define __EMUL_STATE_H__
 
-#include "emulator_common.h"
-#include "hw/maru_device_ids.h"
-
 #define MAX_ADDR_LEN    256
 #define MAX_PORT_LEN    256
 
@@ -43,6 +40,10 @@
 #define MAX_PROFILE     256
 
 #define DEFAULT_STATIC_HDS_ID   "fsdef0"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 enum {
     RESET = 0,
@@ -142,7 +143,7 @@ bool is_mouse_enabled(void);
 bool is_touchscreen_enabled(void);
 bool is_netclient_tap_attached(void);
 
-uint64_t get_ram_size(void);
+unsigned long int get_ram_size(void);
 
 int get_vm_base_port(void);
 int get_vm_device_serial_number(void);
@@ -161,4 +162,8 @@ const char* get_platform_default_home(void);
 void set_platform_default_home(const char *path);
 
 void init_emul_state(void);
+
+#ifdef __cplusplus
+}
+#endif
 #endif /* __EMUL_STATE_H__ */

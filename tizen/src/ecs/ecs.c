@@ -29,15 +29,8 @@
  *
  */
 
-#include <stdbool.h>
-#include <stdlib.h>
-
-#include "qemu/osdep.h"
-#include "hw/qdev.h"
-#include "net/net.h"
-#include "ui/console.h"
-
-#include "qemu-common.h"
+#include "emulator.h"
+#include "emul_state.h"
 #include "qemu/queue.h"
 #include "qemu/sockets.h"
 #include "qemu/option.h"
@@ -47,11 +40,13 @@
 #include "chardev/char.h"
 #include "qapi/qmp/qdict.h"
 #include "qapi/qmp/qnum.h"
+#include "hw/qdev.h"
+#include "net/net.h"
+#include "ui/console.h"
 
-#include "emulator.h"
 #include "util/net_helper.h"
 #include "ecs.h"
-#include "emul_state.h"
+#include "ecs_internal.h"
 
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"
@@ -340,9 +335,9 @@ static EcsMonitor *monitor_create(void)
 {
     EcsMonitor *mon;
 
-    mon = g_malloc0(sizeof(*mon));
+    mon = g_malloc0(sizeof(EcsMonitor));
     if (NULL == mon) {
-        LOG_SEVERE("monitor allocation failed.\n");
+        LOG_SEVERE("EcsMonitor allocation failed.\n");
         return NULL;
     }
 
@@ -421,11 +416,11 @@ static ssize_t ecs_recv(int fd, char *buf, size_t len)
 }
 #endif
 
-static void reset_sbuf(sbuf *sbuf)
+static void reset_ecsbuffer(ecsbuffer *sbuff)
 {
-    memset(sbuf->_buf, 0, 4096);
-    sbuf->_use = 0;
-    sbuf->_netlen = 0;
+    memset(sbuff->_buf, 0, 4096);
+    sbuff->_use = 0;
+    sbuff->_netlen = 0;
 }
 
 static bool handle_protobuf_msg(ECS_Client *cli, char *data, int len)
@@ -541,7 +536,7 @@ static void ecs_read(ECS_Client *cli)
         goto fail;
     }
 
-    if (cli->sbuf._netlen == 0) {
+    if (cli->sbuff._netlen == 0) {
         if (to_read_bytes < 4) {
             return;
         }
@@ -556,7 +551,7 @@ static void ecs_read(ECS_Client *cli)
 
         payloadsize = ntohl(payloadsize);
 
-        cli->sbuf._netlen = payloadsize;
+        cli->sbuff._netlen = payloadsize;
 
         LOG_TRACE("payload size: %ld\n", payloadsize);
 
@@ -567,18 +562,18 @@ static void ecs_read(ECS_Client *cli)
         return;
     }
 
-    to_read_bytes = min(to_read_bytes, cli->sbuf._netlen - cli->sbuf._use);
+    to_read_bytes = min(to_read_bytes, cli->sbuff._netlen - cli->sbuff._use);
 
-    read = ecs_recv(cli->client_fd, (char *)(cli->sbuf._buf + cli->sbuf._use), to_read_bytes);
+    read = ecs_recv(cli->client_fd, (char *)(cli->sbuff._buf + cli->sbuff._use), to_read_bytes);
     if (read == 0) {
         goto fail;
     }
 
-    cli->sbuf._use += read;
+    cli->sbuff._use += read;
 
-    if (cli->sbuf._netlen == cli->sbuf._use) {
-        handle_protobuf_msg(cli, (char *)cli->sbuf._buf, cli->sbuf._use);
-        reset_sbuf(&cli->sbuf);
+    if (cli->sbuff._netlen == cli->sbuff._use) {
+        handle_protobuf_msg(cli, (char *)cli->sbuff._buf, cli->sbuff._use);
+        reset_ecsbuffer(&cli->sbuff);
     }
 
     return;
@@ -635,15 +630,15 @@ static int ecs_add_client(ECS_State *cs, int fd)
         return -1;
     }
 
-    reset_sbuf(&clii->sbuf);
+    reset_ecsbuffer(&clii->sbuff);
 
     qemu_set_nonblock(fd);
 
     clii->client_fd = fd;
     clii->cs = cs;
     clii->client_type = TYPE_NONE;
-    //TIZEN_Verify
-    ecs_json_message_parser_init(&clii->parser, ecs_handle_qmp_command, clii,NULL);
+
+    ecs_json_message_parser_init(&clii->parser, ecs_handle_qmp_command, clii, NULL);
 
 #ifdef CONFIG_LINUX
     epoll_cli_add(cs, fd);
@@ -926,7 +921,7 @@ static void *ecs_initialize(void *args)
 
     mon = monitor_create();
     if (NULL == mon) {
-        LOG_SEVERE("monitor initialization failed.\n");
+        LOG_SEVERE("EcsMonitor initialization failed.\n");
         ecs_close(cs);
         return NULL;
     }

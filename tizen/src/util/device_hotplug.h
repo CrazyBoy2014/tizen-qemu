@@ -28,7 +28,9 @@
 
 #ifndef _MARU_DEVICE_HOTPLUG_H_
 #define _MARU_DEVICE_HOTPLUG_H_
-
+#ifdef __cplusplus
+extern "C" {
+#endif
 enum command {
     ATTACH_HOST_KEYBOARD,
     DETACH_HOST_KEYBOARD,
@@ -44,5 +46,7 @@ void do_hotplug(int command, void *opaque, size_t size);
 
 bool is_host_keyboard_attached(void);
 bool is_sdcard_attached(void);
-
+#ifdef __cplusplus
+}
+#endif
 #endif /* _MARU_DEVICE_HOTPLUG_H_ */

@@ -61,6 +61,10 @@ void yagl_process_state_destroy(struct yagl_process_state *ps)
 {
     struct yagl_thread_state *ts, *next;
 
+    if (ps == NULL) {
+        return;
+    }
+
     YAGL_LOG_FUNC_ENTER(yagl_process_state_destroy, NULL);
 
     QLIST_FOREACH_SAFE(ts, &ps->threads, entry, next) {
@@ -73,6 +77,7 @@ void yagl_process_state_destroy(struct yagl_process_state *ps)
     assert(QLIST_EMPTY(&ps->threads));
 
     yagl_object_map_destroy(ps->object_map);
+    ps->object_map = NULL;
 
     g_free(ps);
 

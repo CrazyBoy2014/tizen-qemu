@@ -27,16 +27,15 @@
  *
  */
 
-#include "qemu/osdep.h"
-#include "ui/console.h"
-
 #include "ecs.h"
+#include "ecs_internal.h"
 #include "ecs_sensor.h"
 #include "ecs_eventcast.h"
 #include "eventcast/common.h"
 #include "eventcast/sensor.h"
 #include "eventcast/touch.h"
 #include "hw/virtio/maru_virtio_input.h"
+#include "ui/console.h"
 
 #include "util/new_debug_ch.h"
 
@@ -226,8 +225,8 @@ static bool send_eventcast_ntf(const char *data)
     ECS__EventCastNtf ntf = ECS__EVENT_CAST_NTF__INIT;
 
     ntf.category = (char *) g_malloc(catsize + 1);
-    strncpy(ntf.category, cat, 10);
-    ntf.category[10] = 0;
+    strncpy(ntf.category, cat, catsize);
+    ntf.category[catsize] = 0;
     ntf.length = length;
     ntf.group = group;
     ntf.action = action;

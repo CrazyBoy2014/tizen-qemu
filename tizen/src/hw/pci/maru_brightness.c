@@ -238,7 +238,6 @@ static TypeInfo brightness_info = {
     .instance_size = sizeof(BrightnessState),
     .class_init = brightness_classinit,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
         { INTERFACE_CONVENTIONAL_PCI_DEVICE },
         { }
     },

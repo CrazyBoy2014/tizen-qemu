@@ -27,14 +27,11 @@
  *
  */
 
-#include <string.h>
-
-#include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "emulator_common.h"
 #include "qemu/thread.h"
 #include "fsdev/qemu-fsdev.h"
-
 #include "emul_state.h"
+#include "ecs.h"
 #include "ecs_hds.h"
 #include "util/hds.h"
 #include "util/device_hotplug.h"

@@ -28,21 +28,19 @@
  *
  */
 
+#include "emulator.h"
+#include "emul_state.h"
 #include "net_helper.h"
-
-#include "qemu/osdep.h"
 #include "qemu/sockets.h"
 #include "net/slirp.h"
 #include "block/nbd.h"
 #include "qemu/error-report.h"
 
-#include "emulator.h"
-#include "emulator_common.h"
-#include "emul_state.h"
 
 #include "hw/virtio/maru_virtio_input.h"
 #include "hw/maru_pm.h"
 #include "ecs/ecs.h"
+#include "ecs/ecs_internal.h"
 #include "new_debug_ch.h"
 #include "sysemu/runstate.h"
 

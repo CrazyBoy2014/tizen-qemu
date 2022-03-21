@@ -40,6 +40,7 @@
 #include "maru_virtio_sensor.h"
 #include "debug_ch.h"
 #include "ecs/ecs.h"
+#include "ecs/ecs_internal.h"
 
 MULTI_DEBUG_CHANNEL(qemu, sensor);
 

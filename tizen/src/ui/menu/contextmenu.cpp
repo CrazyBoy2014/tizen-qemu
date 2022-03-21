@@ -31,7 +31,6 @@
 
 #include "contextmenu.h"
 #include "resource/ui_strings.h"
-#include "emulator_common.h"
 #include "mainwindow.h"
 #include "uiutil.h"
 #include "menu/advancedmenuitem.h"
@@ -39,21 +38,17 @@
 #include "emul_state.h"
 
 extern "C" {
-// FIXME: To avoid very complex header inclusion chains
-void qemu_system_graceful_shutdown_request(unsigned int sec);
-void qemu_system_reset_request(void);
-#define MENU_ACTION_REBOOT      1
-void send_shutdown_request(int action);
-
 #define QObject qemu_QObject
-#include "util/net_helper.h"
+#define QList qemu_QList
 #include "util/osutil.h"
+#include "util/net_helper.h"
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
+#include "sysemu/runstate.h"
+#include "ecs/ecs.h"
 #undef QObject
+#undef QList
 }
-
-#undef connect
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
@@ -1189,7 +1184,7 @@ void ContextMenu::slotAbout()
 void ContextMenu::slotDeviceReset()
 {
     qDebug("System reset request.");
-    qemu_system_reset_request();
+    qemu_system_reset_request(SHUTDOWN_CAUSE_GUEST_RESET);
     qDebug("Done for system reset request.");
 }
 
@@ -1201,7 +1196,7 @@ void ContextMenu::slotSystemReset()
     if (result == QMessageBox::Yes) {
         qDebug() << "Reboot.";
 
-        send_shutdown_request(MENU_ACTION_REBOOT);
+        send_shutdown_request(ECS_SYSTEM_ACTION_REBOOT);
 
         rebootTimer->start();
     } else {

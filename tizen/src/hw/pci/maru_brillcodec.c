@@ -30,11 +30,12 @@
 
 #include "maru_brillcodec.h"
 
+#include "libavresample/avresample.h"
 #include "libavutil/mathematics.h"
 #include "libavutil/opt.h"
 #include "libavformat/avformat.h"
 #include "libavutil/pixdesc.h"
-#include "libswresample/swresample.h"
+
 #include "util/new_debug_ch.h"
 
 /* define debug channel */
@@ -229,8 +230,8 @@ typedef struct CodecDataStg {
 } CodecDataStg;
 
 // define two queue to store input and output buffers.
-union codec_wq codec_wq = QTAILQ_HEAD_INITIALIZER(codec_wq);
-static QTAILQ_HEAD(codec_rq, CodecDataStg) codec_rq =
+union Codec_wq codec_wq = QTAILQ_HEAD_INITIALIZER(codec_wq);
+static QTAILQ_HEAD(Codec_rq, CodecDataStg) codec_rq =
    QTAILQ_HEAD_INITIALIZER(codec_rq);
 
 // codec functions
@@ -1270,12 +1271,12 @@ static AVFrame *resample_audio(AVCodecContext *avctx, AVFrame *sample_frame,
                             AVFrame *resample_frame, int *resample_buffer_size,
                             int resample_sample_fmt)
 {
-    SwrContext *avr = NULL;
+    AVAudioResampleContext *avr = NULL;
     uint8_t *resample_buffer = NULL;
     int buffer_size = 0;
     int resample_nb_samples = sample_frame->nb_samples;
 
-    avr = swr_alloc();
+    avr = avresample_alloc_context();
     if (!avr) {
         LOG_SEVERE("failed to allocate avresample context\n");
         return NULL;
@@ -1293,9 +1294,9 @@ static AVFrame *resample_audio(AVCodecContext *avctx, AVFrame *sample_frame,
     av_opt_set_int(avr, "out_sample_rate", avctx->sample_rate, 0);
 
     LOG_TRACE("open avresample context\n");
-    if (swr_init(avr) < 0) {
+    if (avresample_open(avr) < 0) {
         LOG_SEVERE("failed to open avresample context\n");
-        swr_free(&avr);
+        avresample_free(&avr);
         return NULL;
     }
 
@@ -1309,31 +1310,31 @@ static AVFrame *resample_audio(AVCodecContext *avctx, AVFrame *sample_frame,
     *resample_buffer_size = av_samples_get_buffer_size(NULL, avctx->channels, resample_nb_samples, resample_sample_fmt, 0);
     if (*resample_buffer_size < 0) {
         LOG_SEVERE("failed to get size of resample buffer %d\n", *resample_buffer_size);
-        swr_close(avr);
-        swr_free(&avr);
+        avresample_close(avr);
+        avresample_free(&avr);
         return NULL;
     }
 
     resample_buffer = av_mallocz(*resample_buffer_size);
     if (!resample_buffer) {
         LOG_SEVERE("failed to allocate resample buffer\n");
-        swr_close(avr);
-        swr_free(&avr);
+        avresample_close(avr);
+        avresample_free(&avr);
         return NULL;
     }
 
     fill_audio_into_frame(avctx, resample_frame, resample_buffer,
                         *resample_buffer_size, resample_nb_samples, resample_sample_fmt);
 
-    buffer_size = swr_convert(avr, resample_frame->data,
+    buffer_size = avresample_convert(avr, resample_frame->data,
                                     *resample_buffer_size, resample_nb_samples,
                                     sample_frame->data, sample_buffer_size,
                                     sample_frame->nb_samples);
 
     LOG_TRACE("resample_audio buffer_size %d\n", buffer_size);
 
-    swr_close(avr);
-    swr_free(&avr);
+    avresample_close(avr);
+    avresample_free(&avr);
 
     return resample_frame;
 }
@@ -1618,6 +1619,11 @@ static enum PixelFormat get_format(AVCodecContext *avctx,
 
     CodecContext *context = (CodecContext *)avctx->opaque;
     MaruBrillCodecState *s = context->state;
+
+    if (!s->hwaccel_plugin ||
+        !check_av_hw_accel(avctx->codec_id)) {
+        goto end;
+    }
 
     for (i = 0; pi_fmt[i] != PIX_FMT_NONE; ++i) {
         const AVPixFmtDescriptor *dsc = av_pix_fmt_desc_get(pi_fmt[i]);

@@ -8,3 +8,5 @@ obj-$(CONFIG_VIRTFS) += ecs_hds.o
 obj-y += ecs_nfc.o
 ecs_nfc.o-cflags += -Wno-stringop-truncation
 obj-y += ecs_sdcard.o
+ecs_msg_device.o-cflags += $(LIBAV_CFLAGS)
+ecs_msg.o-cflags += $(LIBAV_CFLAGS)

@@ -35,9 +35,13 @@
 #include "resource/ui_strings.h"
 
 extern "C" {
-#include "qemu/osdep.h"
+#define QObject qemu_QObject
+#define QList qemu_QList
+#include "emulator_common.h"    
 #include "emul_state.h"
 #include "util/net_helper.h"
+#undef QObject
+#undef QList
 }
 
 SdbHelper::SdbHelper(MainWindow *parent, DisplayBase *displaybase)

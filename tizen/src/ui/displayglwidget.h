@@ -86,7 +86,6 @@ private:
     void* current;
     void* next;
     QMutex textureListMutex;
-    
 
     GLuint mtTexture;
     QMatrix4x4 mOrtho;

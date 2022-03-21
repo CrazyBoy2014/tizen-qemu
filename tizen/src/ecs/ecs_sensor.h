@@ -31,14 +31,14 @@
 #ifndef __ECS_SENSOR_H__
 #define __ECS_SENSOR_H__
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* skin rotation request */
 int accel_min_max(double value);
-#if defined(CONFIG_QT)
 void req_set_sensor_accel_angle(int angle);
-#elif defined(CONFIG_JAVA_UI)
-void req_set_sensor_accel(int x, int y, int z);
-#endif
-
 void ecs_sensor_set_injector_data(const char *data);
-
+#ifdef __cplusplus
+}
+#endif
 #endif /* __ECS_SENSOR_H__ */

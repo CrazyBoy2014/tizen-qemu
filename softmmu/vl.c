@@ -27,6 +27,7 @@
 #include "qemu/units.h"
 #include "hw/boards.h"
 #include "hw/qdev-properties.h"
+#include "hw/pci/pci_bus.h"
 #include "qapi/error.h"
 #include "qemu-version.h"
 #include "qemu/cutils.h"
@@ -121,6 +122,9 @@
 #include "tizen/src/ecs/ecs.h"
 #include "tizen/src/util/error_handler.h"
 #include "tizen/src/util/exported_strings.h"
+#include "tizen/src/debug_ch.h"
+
+DECLARE_DEBUG_CHANNEL(vl_main);
 
 inline static bool is_maru_machine(MachineClass *mc) {
    return g_str_has_prefix(mc->name, "maru");
@@ -2916,6 +2920,13 @@ void qemu_init(int argc, char **argv, char **envp)
     Error *main_loop_err = NULL;
     Error *err = NULL;
     bool list_data_dirs = false;
+#ifdef CONFIG_YAGL
+    static bool yagl_enabled = false;
+#endif /* CONFIG_YAGL */
+#ifdef CONFIG_VIGS
+    static bool vigs_enabled = false;
+    static char *vigs_backend = NULL;
+#endif /* CONFIG_VIGS */
     char *dir, **dirs;
     const char *mem_path = NULL;
     bool have_custom_ram_size;
@@ -3519,6 +3530,30 @@ void qemu_init(int argc, char **argv, char **envp)
             case QEMU_OPTION_enable_kvm:
                 olist = qemu_find_opts("machine");
                 qemu_opts_parse_noisily(olist, "accel=kvm", false);
+                break;
+           case QEMU_OPTION_enable_yagl:
+#if defined(CONFIG_YAGL)
+                yagl_enabled = true;
+#else
+                fprintf(stderr, "YaGL openGLES passthrough support is disabled,"
+                    " ignoring -enable-yagl\n");
+#endif
+                break;
+           case QEMU_OPTION_enable_vigs:
+#if defined(CONFIG_VIGS)
+                vigs_enabled = true;
+#else
+                fprintf(stderr, "VIGS support is disabled,"
+                    " ignoring -enable-vigs\n");
+#endif
+                break;
+           case QEMU_OPTION_vigs_backend:
+#if defined(CONFIG_VIGS)
+                vigs_backend = g_strdup(optarg);
+#else
+                fprintf(stderr, "VIGS support is disabled,"
+                    " ignoring -vigs-backend\n");
+#endif
                 break;
             case QEMU_OPTION_M:
             case QEMU_OPTION_machine:
@@ -4480,7 +4515,42 @@ void qemu_init(int argc, char **argv, char **envp)
     if (is_maru_machine(machine_class)) {
         prepare_maru_after_device_init();
     }
-#endif //CONFIG_MARU
+#endif
+#ifdef CONFIG_VIGS
+    // To support legacy VIGS options
+    if (vigs_enabled) {
+        PCIBus *pci_bus = (PCIBus *) object_resolve_path_type("", TYPE_PCI_BUS, NULL);
+        if (pci_bus == NULL) {
+            LOG_INFO("Failed to get PCI bus of VIGS\n");
+        }
+        PCIDevice *pci_dev = pci_create(pci_bus, -1, "vigs");
+        if (pci_dev == NULL) {
+            LOG_INFO("Failed to get PCI DEVICE of VIGS\n");
+        }
+        if (vigs_backend) {
+            qdev_prop_set_string(&pci_dev->qdev, "backend", vigs_backend);
+        } else {
+            qdev_prop_set_string(&pci_dev->qdev, "backend", "gl");
+        }
+        qdev_prop_set_string(&pci_dev->qdev, "wsi", "wsi0");
+        qdev_init_nofail(&pci_dev->qdev);
+    }
+#endif
+#ifdef CONFIG_YAGL
+    // To support legacy YaGL options
+    if (yagl_enabled) {
+        PCIBus *pci_bus = (PCIBus *) object_resolve_path_type("", TYPE_PCI_BUS, NULL);
+        if (pci_bus == NULL) {
+            LOG_INFO("Failed to get PCI bus of YAGL\n");
+        }
+        PCIDevice *pci_dev = pci_create(pci_bus, -1, "yagl");
+        LOG_INFO("Failed to get PCI DEVICE of YAGL\n");
+        if (vigs_enabled) {
+            qdev_prop_set_string(&pci_dev->qdev, "wsi", "wsi0");
+        }
+        qdev_init_nofail(&pci_dev->qdev);
+    }
+#endif
 
     /* Did we create any drives that we failed to create a device for? */
     drive_check_orphaned();
@@ -4583,6 +4653,10 @@ void qemu_init(int argc, char **argv, char **envp)
 
     accel_setup_post(current_machine);
     os_setup_post();
+
+#ifdef CONFIG_MARU
+    enable_print_backtrace_at_normal_exit();
+#endif
 
     return;
 }

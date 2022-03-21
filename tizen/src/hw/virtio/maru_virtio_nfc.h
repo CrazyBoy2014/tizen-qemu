@@ -35,7 +35,6 @@ extern "C" {
 
 #include "hw/virtio/virtio.h"
 
-
 enum request_cmd_nfc {
     request_nfc_get = 0,
     request_nfc_set,

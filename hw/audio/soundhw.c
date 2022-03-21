@@ -40,7 +40,8 @@ struct soundhw {
     } init;
 };
 
-static struct soundhw soundhw[9];
+//Increase number of hw supported or disable registration for not required sound hw 
+static struct soundhw soundhw[11];
 static int soundhw_count;
 
 void isa_register_soundhw(const char *name, const char *descr,

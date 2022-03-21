@@ -32,7 +32,7 @@
 #ifndef __ECS_H__
 #define __ECS_H__
 
-#include "ecs_internal.h"
+#include "emulator_common.h"
 
 #define COMMANDS_TYPE           "type"
 #define COMMANDS_DATA           "data"

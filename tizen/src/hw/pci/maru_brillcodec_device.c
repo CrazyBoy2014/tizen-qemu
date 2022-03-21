@@ -261,9 +261,13 @@ static const MemoryRegionOps brillcodec_mmio_ops = {
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
+
+#define CODEC_DEVICE_PCI(obj) OBJECT_CHECK(MaruBrillCodecState, (obj), \
+                                        CODEC_DEVICE_NAME)
+
 static void brillcodec_initfn(PCIDevice *dev, Error **errp)
 {
-    MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
+    MaruBrillCodecState *s = CODEC_DEVICE_PCI(dev);
     uint8_t *pci_conf = s->dev.config;
 
     LOG_INFO("device initialization.\n");
@@ -313,7 +317,7 @@ static void brillcodec_initfn(PCIDevice *dev, Error **errp)
 
 static void brillcodec_exitfn(PCIDevice *dev)
 {
-    MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
+    MaruBrillCodecState *s = CODEC_DEVICE_PCI(dev);
     LOG_INFO("device exit\n");
 
     qemu_mutex_destroy(&s->context_mutex);
@@ -350,7 +354,7 @@ static void brillcodec_class_init(ObjectClass *klass, void *data)
     k->device_id = PCI_DEVICE_ID_VIRTUAL_BRILL_CODEC;
     k->class_id = PCI_CLASS_OTHERS;
     dc->reset = brillcodec_reset;
-    device_class_set_props(dc,brillcodec_props);
+    device_class_set_props(dc, brillcodec_props);
     dc->desc = "Virtual new codec device for Tizen emulator";
 }
 
@@ -360,7 +364,6 @@ static TypeInfo codec_device_info = {
     .instance_size = sizeof(MaruBrillCodecState),
     .class_init    = brillcodec_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
         { INTERFACE_CONVENTIONAL_PCI_DEVICE },
         { }
     },

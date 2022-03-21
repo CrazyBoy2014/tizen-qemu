@@ -121,16 +121,14 @@ void ecs_json_message_parser_init(ECSJSONMessageParser *parser,
 int ecs_json_message_parser_feed(ECSJSONMessageParser *parser,
                              const char *buffer, size_t size)
 {
-     //TIZEN_VERIFY:
-     json_lexer_feed(&parser->lexer, buffer, size);
-     return 0;
+    json_lexer_feed(&parser->lexer, buffer, size);
+    return 0;
 }
 
 int ecs_json_message_parser_flush(ECSJSONMessageParser *parser)
 {
-    //TIZEN_VERIFY:
-     json_lexer_flush(&parser->lexer);
-     return 0;
+    json_lexer_flush(&parser->lexer);
+    return 0;
 }
 
 void ecs_json_message_parser_destroy(ECSJSONMessageParser *parser)

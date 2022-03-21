@@ -29,20 +29,17 @@
 #ifndef __OSUTIL_H__
 #define __OSUTIL_H__
 
-#include "qemu/osdep.h"
 #include "emulator_common.h"
-
-#ifdef CONFIG_WIN32
-#include "sysemu/os-win32.h"
-#else
-#include "sysemu/os-posix.h"
-#endif
 
 #define ERR_SUCCESS 0
 #define ERR_NODEV   4   /* ACT_SDCARD_DETACH_FAIL. No sdcard attached. */
 #define ERR_BUSY    5   /* ACT_SDCARD_ATTACH_FAIL. Already sdcard attached. */
 #define ERR_NOENT   6   /* ACT_SDCARD_NO_ATTACH_FOUND. Other sdcard attached. */
 #define VMLOCK_FILE "vm.lock"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 extern const char *pac_tempfile;
 
@@ -100,5 +97,8 @@ static inline void get_java_path(const char **java_path)
 #endif
 }
 
+#ifdef __cplusplus
+}
+#endif
 #endif // __OS_UTIL_H__
 

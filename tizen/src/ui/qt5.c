@@ -27,12 +27,11 @@
  *
  */
 
-#include "qemu/osdep.h"
-#include "ui/console.h"
-
-#include "qt5.h"
+#include "emulator_common.h"
 #include "emul_state.h"
+#include "qt5.h"
 #include "qt5_supplement.h"
+#include "ui/console.h"
 #include "hw/pci/maru_brightness.h"
 #include "resource/ui_strings.h"
 

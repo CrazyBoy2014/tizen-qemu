@@ -33,6 +33,7 @@
 #include "mainwindow.h"
 
 extern "C" {
+#include "emul_state.h"    
 #include "util/ui_operations.h"
 }
 

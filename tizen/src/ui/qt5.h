@@ -29,16 +29,16 @@
 #ifndef __QT5_H__
 #define __QT5_H__
 
-#include <stdbool.h>
-
-#include "qemu/osdep.h"
-#include "sysemu/sysemu.h"
-
+#ifdef __cplusplus
+extern "C" {
+#endif
 void maru_qt5_display_fini(void);
 
 void set_display_pixel_density(int dpi);
 int get_display_pixel_density(void);
 
 void maru_qt5_set_force_legacy(bool isLegacy);
-
+#ifdef __cplusplus
+}
+#endif
 #endif // __QT5_H__

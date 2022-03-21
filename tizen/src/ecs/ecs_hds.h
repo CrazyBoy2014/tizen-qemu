@@ -30,7 +30,7 @@
 #ifndef __ECS_HDS_H__
 #define __ECS_HDS_H__
 
-#include "ecs.h"
+#include "ecs_internal.h"
 
 #define ECS_HDS_HIDDEN_RESERVED 4
 

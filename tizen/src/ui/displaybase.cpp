@@ -33,13 +33,10 @@
 #include "mainwindow.h"
 #include "resource/ui_strings.h"
 #include "menu/sdbhelper.h"
-
-extern "C" {
 #include "util/ui_operations.h"
-
-void qt5_graphic_hw_invalidate(void);
-void req_set_sensor_accel_angle(int angle);
-}
+#include "qt5_supplement.h"
+#include "emul_state.h"
+#include "ecs/ecs_sensor.h"
 
 DisplayBase::DisplayBase(DisplayType *displayForm, QSize resolution, qreal scaleFactor,
     QWidget *w) : resolution(resolution), widget(w)

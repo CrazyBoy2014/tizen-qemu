@@ -34,9 +34,7 @@
 */
 
 /// @cond
-#include <stdio.h>
-#include <sys/types.h>
-
+#include "qemu/osdep.h"
 #include "hw/hw.h"
 #include "sysemu/kvm.h"
 #include "hw/pci/pci.h"
@@ -52,8 +50,9 @@
 #include "libavutil/opt.h"
 #include "libavutil/pixdesc.h"
 #include "libswscale/swscale.h"
-#include "libswresample/swresample.h"
+#include "libavresample/avresample.h"
 
+#include <pixman.h>
 
 /* Tuner Image */
 extern uint8_t tuner_video_power;

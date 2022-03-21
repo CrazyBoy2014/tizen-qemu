@@ -29,13 +29,10 @@
  *
  */
 
+
+#include "emulator.h"
 #include "emul_state.h"
-
-#include <libgen.h>
-#include "emulator_common.h"
-
-#include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "qemu/option.h"
 #include "qapi/error.h"
 #include "qapi/qapi-commands-misc.h"
 #include "ui/console.h"
@@ -47,8 +44,8 @@
 #include "fsdev/qemu-fsdev.h"
 #endif
 
-#include "emulator.h"
 #include "emulator_options.h"
+#include "hw/maru_device_ids.h"
 #include "hw/virtio/maru_virtio_input.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "util/net_helper.h"
@@ -447,9 +444,9 @@ bool is_gpu_accel_enabled(void)
 }
 
 // ram size
-uint64_t get_ram_size(void)
+unsigned long int get_ram_size(void)
 {
-    return ram_size;
+    return (unsigned long int)ram_size;
 }
 
 // VM base port

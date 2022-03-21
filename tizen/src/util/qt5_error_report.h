@@ -31,6 +31,10 @@
 #ifndef __ERROR_REPORT_H__
 #define __ERROR_REPORT_H__
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum {
     NO_ICON = 0,
     INFORMATION_ICON = 1,
@@ -41,5 +45,7 @@ typedef enum {
 
 char *get_app_path(void);
 void start_qt5_msgbox(qt5_msgbox_icon icon, const char *message);
-
+#ifdef __cplusplus
+}
+#endif
 #endif /* __ERROR_REPORT_H__ */

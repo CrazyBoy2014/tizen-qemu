@@ -478,13 +478,10 @@ static void launch_script(const char *setup_script, const char *ifname,
         *parg++ = (char *)sudo_path;
 #endif
         *parg++ = (char *)setup_script;
-#if defined(CONFIG_MARU)        
+        *parg++ = (char *)ifname;
         if (host_ifname) {
             *parg++ = (char *)host_ifname;
         }
-#else
-        *parg++ = (char *)ifname;        
-#endif        
         *parg = NULL;
 
 #if defined(CONFIG_MARU)

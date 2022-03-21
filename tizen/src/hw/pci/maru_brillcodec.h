@@ -32,8 +32,10 @@
 #define __MARU_BRILLCODEC_H__
 
 #include "qemu/osdep.h"
-#include "hw/pci/pci.h"
 #include "qemu/thread.h"
+#include "hw/pci/pci.h"
+
+#include "libavcodec/avcodec.h"
 
 #include "maru_brillcodec_plugin.h"
 
@@ -136,8 +138,8 @@ typedef struct DeviceMemEntry {
     QTAILQ_ENTRY(DeviceMemEntry) node;
 } DeviceMemEntry;
 
-QTAILQ_HEAD(codec_wq, DeviceMemEntry);
-extern union codec_wq codec_wq;
+QTAILQ_HEAD(Codec_wq, DeviceMemEntry);
+extern union Codec_wq codec_wq;
 
 extern DeviceMemEntry *entry[CODEC_CONTEXT_MAX];
 

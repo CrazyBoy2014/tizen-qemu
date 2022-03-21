@@ -28,8 +28,7 @@
  * with Qt5 QImage class
  */
 
-#include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "emulator_common.h"
 #include "qemu/timer.h"
 #include "qemu/cutils.h"
 #include "sysemu/kvm.h"

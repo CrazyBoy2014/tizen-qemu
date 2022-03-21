@@ -26,11 +26,7 @@
  *
  */
 
-#include <string.h>
-#include <assert.h>
-#include <locale.h>
-
-#include "qemu/osdep.h"
+#include "emulator_common.h"
 #include "qemu/queue.h"
 
 #include "emulator_options.h"

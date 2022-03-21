@@ -41,11 +41,13 @@
 #include "uiutil.h"
 
 extern "C" {
+#define QObject qemu_QObject
+#define QList qemu_QList
+#include "emulator.h"
 #include "util/ui_operations.h"
-
-void qt5_graphic_hw_update(void);
-// FIXME: To avoid very complex header inclusion chains
-void qemu_system_graceful_shutdown_request(unsigned int sec);
+#include "qt5_supplement.h"
+#undef QObject
+#undef QList
 }
 
 MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :

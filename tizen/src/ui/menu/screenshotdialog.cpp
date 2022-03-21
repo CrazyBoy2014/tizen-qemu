@@ -34,6 +34,7 @@
 #include "resource/ui_strings.h"
 #include "screenshotview.h"
 #include "mainwindow.h"
+#include "emul_state.h"
 
 ScreenShotDialog::ScreenShotDialog(QWidget *parent) :
     QDialog(parent, Qt::Window)

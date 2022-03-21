@@ -28,7 +28,11 @@
 
 #ifndef __TAP_HELPER_H__
 #define __TAP_HELPER_H__
-
+#ifdef __cplusplus
+extern "C" {
+#endif
 void tap_create(char *);
-
+#ifdef __cplusplus
+}
+#endif
 #endif //__TAP_HELPER_H__

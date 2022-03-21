@@ -65,6 +65,8 @@ struct vigs_fenceman *vigs_fenceman_create(void)
 
 void vigs_fenceman_destroy(struct vigs_fenceman *fenceman)
 {
+    if (fenceman == NULL)
+        return;
     vigs_fenceman_reset(fenceman);
     qemu_mutex_destroy(&fenceman->mutex);
     g_free(fenceman);
@@ -73,6 +75,8 @@ void vigs_fenceman_destroy(struct vigs_fenceman *fenceman)
 void vigs_fenceman_reset(struct vigs_fenceman *fenceman)
 {
     struct vigs_fence_ack *ack, *tmp;
+    if (fenceman == NULL)
+        return;
 
     qemu_mutex_lock(&fenceman->mutex);
 

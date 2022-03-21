@@ -28,18 +28,10 @@
  *
  */
 
+#include "emulator_common.h"
 #include "qt5_error_report.h"
-#include <glib.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <string.h>
 #include "debug_ch.h"
 #include "emul_state.h"
-
-#ifdef CONFIG_WIN32
-#include <stdio.h>
-#include <windows.h>
-#endif
 
 #define MAX_MESSAGE_LEN 2048
 

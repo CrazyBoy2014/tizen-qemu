@@ -86,6 +86,10 @@ typedef struct YaGLState
 
 #define TYPE_YAGL_DEVICE "yagl"
 
+#define YAGL_DEVICE_PCI(obj) OBJECT_CHECK(YaGLState, (obj), \
+                                        TYPE_YAGL_DEVICE)
+
+
 static void yagl_device_operate(YaGLState *s, int user_index, hwaddr buff_pa)
 {
     yagl_pid target_pid;
@@ -226,7 +230,7 @@ static const MemoryRegionOps yagl_device_ops =
 //TODO: varinder.p return proper error
 static void yagl_device_init(PCIDevice *dev, Error **err)
 {
-    YaGLState *s = DO_UPCAST(YaGLState, dev, dev);
+    YaGLState *s = YAGL_DEVICE_PCI(dev);
     DisplayObject *dobj = NULL;
     WorkQueueObject *wqobj = NULL;
     WSIObject *wsiobj = NULL;
@@ -375,7 +379,7 @@ fail:
 
 static void yagl_device_reset(DeviceState *d)
 {
-    YaGLState *s = container_of(d, YaGLState, dev.qdev);
+    YaGLState *s = YAGL_DEVICE_PCI(d);
     int i;
 
     YAGL_LOG_FUNC_ENTER(yagl_device_reset, NULL);
@@ -393,11 +397,12 @@ static void yagl_device_reset(DeviceState *d)
 
 static void yagl_device_exit(PCIDevice *dev)
 {
-    YaGLState *s = DO_UPCAST(YaGLState, dev, dev);
+    YaGLState *s = YAGL_DEVICE_PCI(dev);
 
     YAGL_LOG_FUNC_ENTER(yagl_device_exit, NULL);
 
     yagl_server_state_destroy(s->ss);
+    s->ss = NULL;
 
     yagl_handle_gen_cleanup();
 
@@ -437,7 +442,6 @@ static TypeInfo yagl_device_info =
     .instance_size = sizeof(YaGLState),
     .class_init    = yagl_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
         { INTERFACE_CONVENTIONAL_PCI_DEVICE },
         { }
     },

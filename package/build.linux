@@ -39,7 +39,7 @@ prepare()
 
 		REQUIRED_PKG="ant python3 zlib1g-dev libglib2.0-dev \
 			libasound2-dev libx11-dev libv4l-dev libxcomposite-dev \
-			libswresample-dev libswscale-dev libpixman-1-dev libcurl4-gnutls-dev libcap-dev libattr1-dev"
+			libswscale-dev libpixman-1-dev libcurl4-gnutls-dev libcap-dev libattr1-dev"
 
 		echo "Checking required packages before compling!!"
 		for pkg in ${REQUIRED_PKG}

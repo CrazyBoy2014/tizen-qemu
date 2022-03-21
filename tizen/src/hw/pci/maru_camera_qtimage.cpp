@@ -28,7 +28,7 @@
  * with Qt5 QImage class
  */
 
-#include <stdio.h>
+#include <QFileInfo>
 #include <QDirIterator>
 #include <QImageReader>
 #define QObject qemu_QObject

@@ -162,7 +162,7 @@ void do_mouse_event(int button_type, int event_type,
     }
 }
 
-void do_rotary_event(int32_t delta, int32_t type)
+void do_rotary_event(int delta, int type)
 {
     LOG_TRACE("rotaty event: delta(%d), type(%d)\n", delta, type);
     maru_rotary_event(delta, type);

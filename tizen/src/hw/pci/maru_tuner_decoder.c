@@ -368,10 +368,10 @@ static enum PixelFormat maru_tuner_dec_get_format( AVCodecContext *dec_ctx,
     int i = 0;
     uint8_t flag_hwaccel = 0;
 
-    // if (!s->hwaccel_plugin ||
-    //     !check_av_hw_accel(dec_ctx->codec_id)) {
-    //     goto end;
-    // }
+    if (!s->hwaccel_plugin ||
+        !check_av_hw_accel(dec_ctx->codec_id)) {
+        goto end;
+    }
 
     /* Enumerate available formats */
     for(i = 0; pi_fmt[i] != PIX_FMT_NONE; i++)
@@ -524,9 +524,9 @@ int maru_tuner_dec_init_ctx(MaruTunerDecoderState* s, AVStream* stream)
     }
     LOG_TRACE("decoder name : %s\n", dec->long_name);
 
-    // if (check_av_hw_accel(dec_ctx->codec_id)) {
-    //     dec_ctx->thread_type &= ~FF_THREAD_SLICE;
-    // }
+    if (check_av_hw_accel(dec_ctx->codec_id)) {
+        dec_ctx->thread_type &= ~FF_THREAD_SLICE;
+    }
 
     /* init the decoder */
     ret = avcodec_open2(dec_ctx, dec, NULL);
@@ -569,7 +569,7 @@ static void pcm_save(int16_t *samples, int size)
 
 static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples, int *out_size)
 {
-    SwrContext *avr = NULL;
+    AVAudioResampleContext *avr = NULL;
     uint8_t *resample_audio = NULL;
     int buffer_size = 0, out_linesize = 0;
     int nb_samples = samples->nb_samples;
@@ -582,7 +582,7 @@ static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples, int *ou
     LOG_TRACE("sample_rate=%d\n", avctx->sample_rate);
 #endif
 
-    avr = swr_alloc();
+    avr = avresample_alloc_context();
     if (!avr) {
         LOG_SEVERE("failed to allocate avresample context\n");
         return NULL;
@@ -596,9 +596,9 @@ static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples, int *ou
     av_opt_set_int(avr, "out_sample_rate", avctx->sample_rate, 0);
 
     LOG_TRACE("open avresample context\n");
-    if (swr_init(avr) < 0) {
+    if (avresample_open(avr) < 0) {
         LOG_SEVERE("failed to open avresample context\n");
-        swr_free(&avr);
+        avresample_free(&avr);
         return NULL;
     }
 
@@ -614,15 +614,15 @@ static uint8_t *resample_audio(AVCodecContext * avctx, AVFrame *samples, int *ou
         return NULL;
     }
 
-    buffer_size = swr_convert(avr, &resample_audio,
+    buffer_size = avresample_convert(avr, &resample_audio,
         out_linesize, nb_samples,
         samples->data, samples->linesize[0],
         samples->nb_samples);
 
     LOG_TRACE("resample_audio out_size %d buffer_size %d\n", *out_size, buffer_size);
 
-    swr_close(avr);
-    swr_free(&avr);
+    avresample_close(avr);
+    avresample_free(&avr);
 
     return resample_audio;
 }
@@ -2433,11 +2433,9 @@ static TypeInfo tuner_decoder_device_info = {
     .instance_size = sizeof(MaruTunerDecoderState),
     .class_init    = maru_tuner_decoder_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
+          { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+          { },
     },
-
 };
 
 static void tuner_decoder_register_types(void)

@@ -27,13 +27,8 @@
  *
  */
 
-#include <stdio.h>
-#include <stddef.h>
-#include <pthread.h>
-
 #include "qemu/osdep.h"
 #include "qemu/thread.h"
-
 #include "exec/memory.h"
 #include "exec/memory-internal.h"
 #include "tizen/src/emulator.h"
@@ -43,6 +38,7 @@
 #include "qapi/qmp/qdict.h"
 #include "hw/maru_device_ids.h"
 #include "hw/qdev-properties.h"
+#include "hw/pci/maru_tuner.h"
 #include "maru_tuner.h"
 #include "ecs/ecs.h"
 #include "util/new_debug_ch.h"
@@ -1608,11 +1604,9 @@ static TypeInfo marutuner_info = {
     .instance_size = sizeof(MaruTunerState),
     .class_init = marutuner_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
         { INTERFACE_CONVENTIONAL_PCI_DEVICE },
         { }
     },
-
 };
 
 static void tuner_register_types(void)

@@ -28,12 +28,16 @@
  *
  */
 
-#include "ecs_sdcard.h"
+#include "emulator_common.h"
+#include "emul_state.h"
 #include "ecs.h"
+#include "ecs_internal.h"
+#include "ecs_sdcard.h"
 #include "util/osutil.h"
 #include "util/device_hotplug.h"
+#include "qapi/qapi-commands-block.h"
+#include "qapi/qapi-visit-block-core.h"
 #include "debug_ch.h"
-#include "emul_state.h"
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
@@ -92,7 +96,7 @@ static char *get_human_readable_size(char *buf, int buf_size, int64_t size)
     }
     return buf;
 }
-extern BlockInfoList *qmp_query_block(Error **errp);
+
 static void send_sdcard_status(void)
 {
     BlockInfoList *block_list, *info;

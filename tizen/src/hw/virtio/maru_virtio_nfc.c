@@ -26,13 +26,12 @@
  *
  */
 
-#include <pthread.h>
-
 #include "qemu/osdep.h"
 #include "qemu/iov.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_nfc.h"
 #include "ecs/ecs.h"
+#include "ecs/ecs_internal.h"
 #include "hw/qdev-properties.h"
 #include "block/aio.h"
 #include "qemu/main-loop.h"

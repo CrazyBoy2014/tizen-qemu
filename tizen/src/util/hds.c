@@ -27,12 +27,13 @@
  *
  */
 
-#include "hds.h"
+
 
 #include "qemu/osdep.h"
 #include "qapi/error.h"
 #include "qapi/qapi-commands-misc.h"
 #include "hw/pci/pci.h"
+#include "hds.h"
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, hds);

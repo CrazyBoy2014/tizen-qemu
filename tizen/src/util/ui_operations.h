@@ -31,14 +31,17 @@
 #ifndef __UI_OPERATIONS_H__
 #define __UI_OPERATIONS_H__
 
-#include "tizen/src/emulator_common.h"
-
 #define TIMEOUT_FOR_SHUTDOWN 10 /* seconds */
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 void do_hw_key_event(int event_type, int keycode);
 void do_mouse_event(int button_type, int event_type,
     int origin_x, int origin_y, int x, int y, int z);
-void do_rotary_event(int32_t delta, int32_t type);
+void do_rotary_event(int delta, int type);
 void do_qt_keyboard_key_event(int event_type, int keycode);
-
+#ifdef __cplusplus
+}
+#endif
 #endif // __UI_OPERATIONS_H___

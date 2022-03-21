@@ -628,6 +628,7 @@ QEMU_INCLUDES="-iquote . -iquote \$(SRC_PATH) -iquote \$(SRC_PATH)/accel/tcg -iq
 QEMU_INCLUDES="$QEMU_INCLUDES -iquote \$(SRC_PATH)/disas/libvixl"
 if test "$debug_info" = "yes"; then
     CFLAGS="-g $CFLAGS"
+    LDFLAGS="-g $LDFLAGS"
 fi
 
 # running configure in the source tree?
@@ -1960,7 +1961,6 @@ disabled with --disable-FEATURE, default is enabled if available:
   libpmem         libpmem support
   xkbcommon       xkbcommon support
   qt              Qt5 UI
-  hax             HAX acceleration support
   yagl            YaGL device
   yagl-stats      YaGL stats
   vigs            VIGS device
@@ -3262,11 +3262,11 @@ if test "$qt" != "no"; then
                 libs_softmmu="$qt_libs $x11_libs $libs_softmmu"
             fi
 
-            qt_cflags_private=`pkg-config --modversion Qt5Gui`
+            qt_cflags_private=`$pkg_config --modversion Qt5Gui`
             if test "$darwin" = "yes" ; then
-                qt_cflags_private=`pkg-config --cflags Qt5Gui | sed "s,QtGui.framework/Headers,&/$qt_cflags_private/QtGui,g"`
+                qt_cflags_private=`$pkg_config --cflags Qt5Gui | sed "s,QtGui.framework/Headers,&/$qt_cflags_private/QtGui,g"`
             else
-                qt_cflags_private=`pkg-config --cflags Qt5Gui | sed "s,QtGui,&/$qt_cflags_private/QtGui,g"`
+                qt_cflags_private=`$pkg_config --cflags Qt5Gui | sed "s,QtGui,&/$qt_cflags_private/QtGui,g"`
             fi
 
             qt_cflags="$qt_cflags $qt_cflags_private"
@@ -5239,6 +5239,8 @@ if test "$libtizenusb" != "no" ; then
         else
             error_exit "libtizenusb not found (you might not be set PKG_CONFIG_PATH"
         fi
+        QEMU_CFLAGS="$QEMU_CFLAGS $libtizenusb_cflags"
+        libs_softmmu="$libs_softmmu $libtizenusb_libs"
 fi
 
 # check for libusb
@@ -6690,8 +6692,8 @@ if test "$want_tools" = "yes" ; then
   fi
 fi
 if test "$softmmu" = yes ; then
-  if test "$linux" = yes; then
-    if test "$virtfs" != no && test "$cap_ng" = yes && test "$attr" = yes ; then
+  if test "$virtfs" != no; then
+    if test "$cap_ng" = yes && test "$linux" = yes && test "$attr" = yes ; then
       virtfs=yes
       tools="$tools fsdev/virtfs-proxy-helper\$(EXESUF)"
     elif test "$maru" = yes && test "$darwin" = yes ; then
@@ -7060,7 +7062,6 @@ echo "fuzzing support   $fuzzing"
 
 #TIZEN
 echo "Qt support        $qt"
-echo "HAX support       $hax"
 echo "YaGL support      $yagl"
 echo "YaGL stats        $yagl_stats"
 echo "VIGS support      $vigs"

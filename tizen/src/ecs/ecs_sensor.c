@@ -29,17 +29,14 @@
  *
  */
 
-#include "qemu/osdep.h"
-#include "qemu-common.h"
-
-#include <math.h>
-
 #include "ecs.h"
+#include "ecs_internal.h"
+#include "ecs_sensor.h"
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_power.h"
 #include "hw/virtio/maru_virtio_jack.h"
-
 #include "debug_ch.h"
+#include <math.h>
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
@@ -70,18 +67,6 @@ static int _accel_min_max(char *tmp)
     return accel_min_max(atof(tmp));
 }
 
-#if defined(CONFIG_JAVA_UI)
-void req_set_sensor_accel(int x, int y, int z)
-{
-    char tmp[TEMP_BUF_SIZE] = { 0, };
-
-    sprintf(tmp, "%d, %d, %d", x, y, z);
-
-    set_sensor_accel(tmp, strlen(tmp));
-}
-#endif
-
-#if defined(CONFIG_QT)
 static int convert_abs_angle(int angle)
 {
     if (angle < SENSOR_ANGLE_MIN) {
@@ -144,7 +129,6 @@ void req_set_sensor_accel_angle(int angle)
 
     set_sensor_accel(accel, strlen(accel));
 }
-#endif
 
 static void _req_set_sensor_accel(int len, const char *data)
 {

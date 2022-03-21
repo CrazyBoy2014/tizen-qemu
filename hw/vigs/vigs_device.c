@@ -93,6 +93,10 @@ typedef struct VIGSState
 
 #define TYPE_VIGS_DEVICE "vigs"
 
+#define VIGS_DEVICE_PCI(obj) OBJECT_CHECK(VIGSState, (obj), \
+                                        TYPE_VIGS_DEVICE)
+
+
 static void vigs_update_irq(VIGSState *s)
 {
     bool raise = false;
@@ -370,7 +374,7 @@ static void vigs_vblank_timer_init(VIGSState *s) {
 //TODO: varinder.p return proper error
 static void vigs_device_init(PCIDevice *dev, Error **err)
 {
-    VIGSState *s = DO_UPCAST(VIGSState, dev, dev);
+    VIGSState *s = VIGS_DEVICE_PCI(dev);
     DisplayObject *dobj = NULL;
     WorkQueueObject *wqobj = NULL;
     WSIObject *wsiobj = NULL;
@@ -433,16 +437,16 @@ static void vigs_device_init(PCIDevice *dev, Error **err)
     }
 
     if (s->wsi) {
-        
+        Error *local_err = NULL; 
         wsiobj = WSIOBJECT(object_new(TYPE_WSIOBJECT));
 
         object_property_add_child(container_get(object_get_root(), "/objects"),
-                                  s->wsi, &wsiobj->base, err);
+                                  s->wsi, &wsiobj->base, &local_err);
 
         object_unref(&wsiobj->base);
 
         if (err) {
-            error_report_err(*err);
+            error_propagate(err, local_err);
             return;
         }
     }
@@ -548,10 +552,12 @@ fail:
 
     if (s->fence_ack_bh) {
         qemu_bh_delete(s->fence_ack_bh);
+        s->fence_ack_bh = NULL;
     }
 
     if (s->fenceman) {
         vigs_fenceman_destroy(s->fenceman);
+        s->fenceman = NULL;
     }
 
     vigs_log_cleanup();
@@ -561,7 +567,7 @@ fail:
 
 static void vigs_device_reset(DeviceState *d)
 {
-    VIGSState *s = container_of(d, VIGSState, dev.qdev);
+    VIGSState *s = VIGS_DEVICE_PCI(d);
 
     vigs_server_reset(s->server);
 
@@ -577,13 +583,16 @@ static void vigs_device_reset(DeviceState *d)
 
 static void vigs_device_exit(PCIDevice *dev)
 {
-    VIGSState *s = DO_UPCAST(VIGSState, dev, dev);
+    VIGSState *s = VIGS_DEVICE_PCI(dev);
 
     s->server->destroy(s->server);
+    s->server = NULL;
 
     qemu_bh_delete(s->fence_ack_bh);
+    s->fence_ack_bh = NULL;
 
     vigs_fenceman_destroy(s->fenceman);
+    s->fenceman = NULL;
 
     VIGS_LOG_INFO("VIGS deinitialized");
 
@@ -625,10 +634,9 @@ static TypeInfo vigs_device_info =
     .instance_size = sizeof(VIGSState),
     .class_init    = vigs_class_init,
     .interfaces = (InterfaceInfo[]) {
-        { INTERFACE_PCIE_DEVICE },
-        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
-        { }
-    },    
+          { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+          { },
+    },
 };
 
 static void vigs_register_types(void)

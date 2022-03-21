@@ -37,8 +37,9 @@
 #define MAX_HDS_ID_LEN              32
 #define MAX_HDS_LIST_LEN            4096
 
-#include "qemu/osdep.h"
-#include "qemu-common.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 enum hds_level {
     hds_level_normal = 0,
@@ -63,5 +64,7 @@ char *get_hds_lists(void);
 
 int hds_get_pci_available_slot_num(void);
 int hds_get_num_hidden_conn(void);
-
+#ifdef __cplusplus
+}
+#endif
 #endif /* _HDS_ */
