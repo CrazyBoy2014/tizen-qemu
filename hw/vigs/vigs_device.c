@@ -445,8 +445,8 @@ static void vigs_device_init(PCIDevice *dev, Error **err)
 
         object_unref(&wsiobj->base);
 
-        if (err) {
-            error_propagate(err, local_err);
+        if (local_err) {
+            error_report_err(local_err);
             return;
         }
     }
