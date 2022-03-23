@@ -117,7 +117,7 @@ static bool do_sdcard_attach(const char * const file)
     gchar *sdcard_drive_id = g_strdup_printf("drive_id_%s", sdcard_img);
 
     /* refer from test-replication.c */
-    cmdline = g_strdup_printf("driver=qcow2,node-name=sdcard,"
+    cmdline = g_strdup_printf("driver=qcow2,node-name=sdcard,file.locking=off,"
             "file.driver=file,file.filename=%s"
             , file);
     opts = qemu_opts_parse_noisily(&qemu_drive_opts, cmdline, false);
@@ -128,7 +128,7 @@ static bool do_sdcard_attach(const char * const file)
     qdict = qemu_opts_to_qdict(opts, NULL);
     qemu_opts_del(opts);
 
-    blk = blk_new_open(NULL, NULL, qdict, BDRV_O_RDWR, &error_abort);
+    blk = blk_new_open(NULL, NULL, qdict,  BDRV_O_RDWR | BDRV_O_RESIZE | BDRV_O_NO_FLUSH, &error_abort);
     if (error_abort) {
         goto fail_attach;
     }

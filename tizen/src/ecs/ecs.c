@@ -34,10 +34,8 @@
 #include "qemu/queue.h"
 #include "qemu/sockets.h"
 #include "qemu/option.h"
-#include "qemu/thread.h"
 #include "qemu/timer.h"
 #include "qemu/main-loop.h"
-#include "chardev/char.h"
 #include "qapi/qmp/qdict.h"
 #include "qapi/qmp/qnum.h"
 #include "hw/qdev.h"
@@ -331,13 +329,13 @@ void ecs_make_header(QDict *obj, type_length length, type_group group,
     qdict_put(obj, "action", qnum_from_int((int64_t)action));
 }
 
-static EcsMonitor *monitor_create(void)
+static MonitorQMP *monitor_create(void)
 {
-    EcsMonitor *mon;
+    MonitorQMP *mon;
 
-    mon = g_malloc0(sizeof(EcsMonitor));
+    mon = g_malloc0(sizeof(MonitorQMP));
     if (NULL == mon) {
-        LOG_SEVERE("EcsMonitor allocation failed.\n");
+        LOG_SEVERE("Monitor allocation failed.\n");
         return NULL;
     }
 
@@ -637,8 +635,8 @@ static int ecs_add_client(ECS_State *cs, int fd)
     clii->client_fd = fd;
     clii->cs = cs;
     clii->client_type = TYPE_NONE;
-
-    ecs_json_message_parser_init(&clii->parser, ecs_handle_qmp_command, clii, NULL);
+    
+    json_message_parser_init(&clii->parser, ecs_handle_qmp_command, clii, NULL);
 
 #ifdef CONFIG_LINUX
     epoll_cli_add(cs, fd);
@@ -898,7 +896,7 @@ static void *ecs_initialize(void *args)
 {
     int ret = 1;
     ECS_State *cs = NULL;
-    EcsMonitor *mon = NULL;
+    MonitorQMP *mon = NULL;
 
     LOG_INFO("ecs starts initializing.\n");
 
@@ -921,7 +919,7 @@ static void *ecs_initialize(void *args)
 
     mon = monitor_create();
     if (NULL == mon) {
-        LOG_SEVERE("EcsMonitor initialization failed.\n");
+        LOG_SEVERE("Monitor initialization failed.\n");
         ecs_close(cs);
         return NULL;
     }

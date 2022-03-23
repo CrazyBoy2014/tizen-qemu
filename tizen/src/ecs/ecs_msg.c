@@ -55,8 +55,6 @@
 #include <arpa/inet.h>
 #endif
 
-#include "ecs-json-streamer.h"
-
 #include "hw/virtio/maru_virtio_vmodem.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 

@@ -31,12 +31,12 @@
 #ifndef __ECS_INTERNAL_H__
 #define __ECS_INTERNAL_H__
 
-
 #include "emulator_common.h"
 #include "qemu/queue.h"
-#include "ecs-json-streamer.h"
+#include "qapi/qmp/json-parser.h"
 #include "genmsg/ecs.pb-c.h"
 #include "genmsg/ecs_ids.pb-c.h"
+#include "monitor/monitor-internal.h"
 
 
 #define TIMER_ALIVE_S           60
@@ -97,16 +97,6 @@ struct mon_fd_t {
     QLIST_ENTRY(mon_fd_t) next;
 };
 
-typedef struct EcsMonitor {
-    int suspend_cnt;
-    uint8_t outbuf[OUT_BUF_SIZE];
-    int outbuf_index;
-    void *password_opaque;
-    Error *error;
-    QLIST_HEAD(, mon_fd_t) fds;
-    QLIST_ENTRY(EcsMonitor) entry;
-}EcsMonitor;
-
 #define MAX_EVENTS  1000
 #define MAX_FD_NUM  300
 typedef struct ECS_State {
@@ -120,7 +110,7 @@ typedef struct ECS_State {
     int is_unix;
     int ecs_running;
     QEMUTimer *alive_timer;
-    EcsMonitor *mon;
+    MonitorQMP *mon;
 } ECS_State;
 
 #define TYPE_NONE       0x00
@@ -137,7 +127,7 @@ typedef struct ECS_Client {
     ecsbuffer sbuff;
 
     ECS_State *cs;
-    ECSJSONMessageParser parser;
+    JSONMessageParser parser;
     QTAILQ_ENTRY(ECS_Client) next;
 }ECS_Client;
 
@@ -180,7 +170,7 @@ int ecs_write(int fd, const uint8_t *buf, int len);
 void ecs_make_header(QDict *obj, type_length length, type_group group, type_action action);
 
 
-/* EcsMonitor */
+/* Monitor handler */
 void ecs_handle_qmp_command(void *opaque, QObject *req, Error *err);
 
 #endif /* __ECS_INTERNAL_H__ */
