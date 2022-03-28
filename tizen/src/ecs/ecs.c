@@ -339,6 +339,16 @@ static MonitorQMP *monitor_create(void)
         return NULL;
     }
 
+    monitor_data_init(&mon->common, true, false, false);
+
+    mon->commands = &qmp_commands;
+
+    mon->pretty = true;
+
+    qemu_mutex_init(&mon->qmp_queue_lock);
+    mon->qmp_requests = g_queue_new();
+
+    monitor_list_append(&mon->common);
     return mon;
 }
 
