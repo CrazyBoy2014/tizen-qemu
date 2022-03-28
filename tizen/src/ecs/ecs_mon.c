@@ -181,7 +181,6 @@ static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp)
 
     input_dict =  qobject_to(QDict, input_obj);   
 
-
     for (ent = qdict_first(input_dict); ent;
             ent = qdict_next(input_dict, ent)) {
         const char *arg_name = qdict_entry_key(ent);
@@ -328,7 +327,7 @@ out_err:
 
 bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq *msg)
 {
-    TRACE(">> monitor req: data = %s\n", msg->command);
+    LOG_INFO(">> monitor req: data = %s\n", msg->command);
     json_message_parser_feed(&(ccli->parser), (const char *) msg->command, strlen(msg->command));
     return true;
 }
