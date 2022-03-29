@@ -95,15 +95,13 @@ static void ecs_monitor_puts(Monitor *mon, const char *str)
         str = "\n";
     }
 
-    LOG_INFO("ecs_monitor_puts  - data: %s\n", str);
-
     for (i = 0; str[i]; i++) {
         c = str[i];
+#ifndef _WIN32
         if (c == '\n') {
-#ifdef CONFIG_WIN32
             qstring_append_chr(mon->outbuf, '\r');
-#endif  // CONFIG_WIN32     
         }
+#endif  // CONFIG_WIN32     
         qstring_append_chr(mon->outbuf, c);
     }
 
@@ -118,55 +116,6 @@ static QDict *build_qmp_error_dict(Error *err)
     return rsp;
 }
 
-#if 0
-static void ecs_json_emitter(Monitor *mon, const QObject *data)
-{
-    QString *json;
-
-    json = qobject_to_json(data);
-
-    assert(json != NULL);
-
-    qstring_append_chr(json, '\n');
-    ecs_monitor_puts(mon, qstring_get_str(json));
-
-    qobject_unref(json);
-}
-
-static void ecs_protocol_emitter(Monitor *mon, const char *type,
-        QObject *data, Error *err)
-{
-    QDict *qmp = NULL;
-    QObject *obj;
-
-    TRACE("ecs_protocol_emitter called.\n");
-    if (!err) {
-        /* success response */
-        if (data) {
-            qobject_ref(data);
-            qmp = qobject_to(QDict, data);
-        } else {
-            /* return an empty QDict by default */
-            qmp = qdict_new();
-            qdict_put(qmp, "return", qdict_new());
-        }
-
-        if (type == NULL) {
-            obj = qobject_from_jsonf_nofail("%s", "unknown");
-        } else {
-            obj = qobject_from_jsonf_nofail("%s", type);
-        }
-        qdict_put_obj(qmp, "type", obj);
-
-    } else {
-        /* error response */
-        qmp = build_qmp_error_dict(err);
-    }
-
-    ecs_json_emitter(mon, QOBJECT(qmp));
-    qobject_unref(qmp);
-}
-#endif //0
 static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp)
 {
     const QDictEntry *ent;
@@ -215,22 +164,32 @@ static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp)
     return input_dict;
 }
 
-static void ecs_monitor_qmp_respond(MonitorQMP *mon, QDict *rsp)
+static void ecs_monitor_qmp_respond(MonitorQMP *mon, QDict *rsp, char* type)
 {
-    const QObject *data = QOBJECT(rsp);
+    const QObject *data;
     QString *json;
-    LOG_INFO("ecs_monitor_qmp_respond: qobject_to_json_pretty\n");
+    QObject* obj;
 
-    json = mon->pretty ? qobject_to_json_pretty(data) : qobject_to_json(data);
+    if (type == NULL) {
+        obj = qobject_from_jsonf_nofail("%s", "unknown");
+    } else {
+        obj = qobject_from_jsonf_nofail("%s", type);
+    }
+    qdict_put_obj(rsp, "type", obj);
+
+    data = QOBJECT(rsp);
+
+    json = qobject_to_json(data);
     assert(json != NULL);
 
     qstring_append_chr(json, '\n');
     ecs_monitor_puts(&mon->common, qstring_get_str(json));
 
     qobject_unref(json);
+    g_free(type);
 }
 
-static void ecs_monitor_qmp_dispatch(MonitorQMP *mon, QObject *req)
+static void ecs_monitor_qmp_dispatch(MonitorQMP *mon, QObject *req, char* type)
 {
     Monitor *old_mon;
     QDict *rsp;
@@ -255,7 +214,7 @@ static void ecs_monitor_qmp_dispatch(MonitorQMP *mon, QObject *req)
         }
     }
 
-    ecs_monitor_qmp_respond(mon, rsp);
+    ecs_monitor_qmp_respond(mon, rsp, type);
     qobject_unref(rsp);
 }
 
@@ -266,6 +225,7 @@ void ecs_handle_qmp_command(void *opaque, QObject *req, Error *err)
     QObject *id = NULL;
     QDict *qdict;
     Error *local_err = NULL;
+    char* type = NULL;
     
     assert(!req != !err);
     assert(mon != NULL);
@@ -283,7 +243,7 @@ void ecs_handle_qmp_command(void *opaque, QObject *req, Error *err)
     if (qdict) {
         id = qdict_get(qdict, "id");
         if (qdict_haskey(qdict, "type")) {
-            //TODO: store type in outbuf to return in response
+            type = g_strdup(qdict_get_str(qdict, "type"));
             qdict_del(qdict, "type");
         }
     } /* else will fail qmp_dispatch() */
@@ -297,7 +257,7 @@ void ecs_handle_qmp_command(void *opaque, QObject *req, Error *err)
     if (qdict) {
         /* Consider all commands OOB, OOB commands are executed immediately */
         trace_monitor_qmp_cmd_out_of_band(qobject_get_try_str(id) ?: "");
-        ecs_monitor_qmp_dispatch(mon, req);
+        ecs_monitor_qmp_dispatch(mon, req, type);
         qobject_unref(req);
         return;
     }
@@ -306,7 +266,7 @@ out_err:
     //emit error response
     if (local_err) {
         qdict = build_qmp_error_dict(local_err);
-        ecs_monitor_qmp_respond(mon, qdict);
+        ecs_monitor_qmp_respond(mon, qdict, type);
         error_free(local_err);
     }
 }

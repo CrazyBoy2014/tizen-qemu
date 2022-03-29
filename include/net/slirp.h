@@ -33,6 +33,7 @@ void hmp_hostfwd_remove(Monitor *mon, const QDict *qdict);
 void hmp_info_usernet(Monitor *mon, const QDict *qdict);
 
 #ifdef CONFIG_MARU
+int maru_hostfwd_add(Monitor *mon, const char *redir_str);
 bool hostfwd_try_add(int is_udp, const char *host_addr_str,
                       int host_port, const char *guest_addr_str, int guest_port);
 bool hostfwd_try_remove(int is_udp, const char *host_addr_str, int host_port);

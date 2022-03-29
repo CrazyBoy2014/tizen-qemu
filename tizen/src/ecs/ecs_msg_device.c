@@ -30,7 +30,7 @@
 
 #include "emulator_common.h"
 #include "qemu/option.h"
-
+#include "qapi/error.h"
 #include "net/slirp.h"
 #include "monitor/qdev.h"
 #include "hw/virtio/maru_virtio_sensor.h"
@@ -42,13 +42,10 @@
 #include "ecs_sensor.h"
 #include "ecs_hds.h"
 #include "ecs_sdcard.h"
-#include "debug_ch.h"
-
 #if defined(CONFIG_LIBAV)
 #include "ecs_tuner.h"
 #endif
-
-
+#include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, ecs);
 
 static void msgproc_device_ans(ECS_Client *ccli, const char *category, bool succeed, const char *data)
@@ -172,13 +169,6 @@ static void msgproc_device_req_sensor(ECS_Client *ccli, ECS__DeviceReq *msg, cha
 #define MSG_NET_ACTION      123
 
 
-static int net_slirp_redir(const char *redir_str)
-{
-    //TODO call slirp_hostfwd(QTAILQ_FIRST(&slirp_stacks), redir_str, 1); instead
-    return 0;
-}
-
-
 static void msgproc_device_req_network(ECS_Client *ccli, ECS__DeviceReq *msg, char *cmd)
 {
     char *data = NULL;
@@ -189,17 +179,23 @@ static void msgproc_device_req_network(ECS_Client *ccli, ECS__DeviceReq *msg, ch
     }
 
     if (data != NULL) {
-        LOG_TRACE(">>> Network msg: '%s'\n", data);
-        if (net_slirp_redir(data) < 0) {
+        MonitorQMP* mon = ccli->cs->mon;
+        LOG_INFO(">>> Network msg: '%s' monitor present: %d\n", data, mon? 1: 0);
+        if (mon == NULL) {
+            LOG_SEVERE("Network redirection failed, monitor is null.\n");
+            goto END;
+        }
+        if (maru_hostfwd_add(&mon->common,  data) < 0) {
             LOG_SEVERE("redirect [%s] fail\n", data);
             make_send_device_ntf(cmd, MSG_NET_GROUP, MSG_NET_ACTION, ret);
         } else {
-            LOG_TRACE("redirect [%s] success\n", data);
+            LOG_INFO("redirect [%s] success\n", data);
         }
     } else {
         LOG_SEVERE("Network redirection data is null.\n");
+        return;
     }
-
+END:
     g_free(data);
 }
 

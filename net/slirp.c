@@ -25,7 +25,7 @@
 #include "qemu/osdep.h"
 #include "qemu/log.h"
 #include "net/slirp.h"
-
+#include "qapi/qmp/qstring.h"
 
 #ifndef _WIN32
 #include <pwd.h>
@@ -46,6 +46,10 @@
 #include "util.h"
 #include "migration/register.h"
 #include "migration/qemu-file-types.h"
+
+#include "tizen/src/debug_ch.h"
+MULTI_DEBUG_CHANNEL(qemu, slirpnet);
+
 
 static int get_str_sep(char *buf, int buf_size, const char **pp, int sep)
 {
@@ -811,6 +815,61 @@ static int slirp_hostfwd(SlirpState *s, const char *redir_str, Error **errp)
                fail_reason);
     return -1;
 }
+
+#ifdef CONFIG_MARU
+
+int maru_hostfwd_add(Monitor *mon, const char *redir_str)
+{
+    int ret = -1; //invalid args
+    if (QTAILQ_EMPTY(&slirp_stacks)) {
+        LOG_INFO("maru_hostfwd_add : slirp_stacks user netdev not available!\n");
+        return -1;
+    }
+
+    if (mon != NULL) {
+        SlirpState *s = QTAILQ_FIRST(&slirp_stacks);
+
+        if (s) {
+            Error *err = NULL;
+
+
+#define TIZEN_BACKWARD_COMPACT_REDIR_FORMAT 1
+#if defined (TIZEN_BACKWARD_COMPACT_REDIR_FORMAT)
+            QString *redir_str_new = qstring_new();
+            bool firstColon = true;
+            bool secondColon = true;
+            for (int i=0; redir_str[i]; i++) {
+                char c = redir_str[i];
+                if (redir_str[i] == ':' && firstColon) {
+                    qstring_append_chr(redir_str_new, redir_str[i]);
+                    firstColon = false;  
+                } else if (redir_str[i] == ':' && secondColon) {
+                    c = '-';
+                    secondColon = false;
+                }
+                qstring_append_chr(redir_str_new, c);
+            }
+
+            redir_str = qstring_get_str(redir_str_new);
+            LOG_INFO("maru_hostfwd_add : slirp_hostfwd redir : %s\n", redir_str);
+#endif //TIZEN_BACKWARD_COMPACT_REDIR_FORMAT
+            ret = slirp_hostfwd(s, redir_str, &err);
+#if defined (TIZEN_BACKWARD_COMPACT_REDIR_FORMAT)            
+            qobject_unref(redir_str_new);
+#endif //TIZEN_BACKWARD_COMPACT_REDIR_FORMAT
+            if (err != NULL) { //free error as we will not report it, user could recover
+                LOG_INFO("maru_hostfwd_add : slirp_hostfwd failed with ret : %d\n", ret);
+                error_report_err(err);
+            }
+        } else {
+            LOG_INFO("maru_hostfwd_add : slirp_stacks first node failed!\n");
+        }
+    }
+    return ret;
+}
+
+
+#endif //CONFIG_MARU
 
 void hmp_hostfwd_add(Monitor *mon, const QDict *qdict)
 {

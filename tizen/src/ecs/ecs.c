@@ -348,13 +348,13 @@ static MonitorQMP *monitor_create(void)
     qemu_mutex_init(&mon->qmp_queue_lock);
     mon->qmp_requests = g_queue_new();
 
-    monitor_list_append(&mon->common);
     return mon;
 }
 
 static void ecs_close(ECS_State *cs)
 {
     ECS_Client *clii, *next;
+    Monitor* mon = &cs->mon->common;
     LOG_INFO("### Good bye! ECS ###\n");
 
     if (cs == NULL) {
@@ -367,7 +367,8 @@ static void ecs_close(ECS_State *cs)
         cs->listen_fd = -1;
     }
 
-    g_free(cs->mon);
+    //free monitors, this func should clear qmp monitor resources too
+    monitor_data_destroy(mon);
     cs->mon = NULL;
 
     g_free(keepalive_buf);
