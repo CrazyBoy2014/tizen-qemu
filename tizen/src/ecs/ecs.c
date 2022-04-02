@@ -39,6 +39,7 @@
 #include "qapi/qmp/qdict.h"
 #include "qapi/qmp/qnum.h"
 #include "hw/qdev.h"
+#include "sysemu/runstate.h"
 #include "net/net.h"
 #include "ui/console.h"
 
@@ -48,6 +49,10 @@
 
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"
+
+#ifndef _WIN32
+#include <sys/ioctl.h>
+#endif
 
 #include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, ecs);
@@ -993,4 +998,9 @@ int start_ecs(void)
     emulator_add_exit_notifier(&ecs_exit);
 
     return 0;
+}
+
+
+void ecs_qemu_system_reset_request(void) {
+    qemu_system_reset_request(SHUTDOWN_CAUSE_GUEST_RESET);
 }

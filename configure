@@ -462,7 +462,7 @@ guest_agent_ntddscsi="no"
 guest_agent_msi=""
 vss_win32_sdk=""
 win_sdk="no"
-want_tools="yes"
+want_tools=""
 libiscsi=""
 libnfs=""
 coroutine=""
@@ -490,7 +490,7 @@ qemu_private_xts="yes"
 auth_pam=""
 vte=""
 virglrenderer=""
-tpm="yes"
+tpm=""
 libssh=""
 live_block_migration="yes"
 numa=""
@@ -528,7 +528,7 @@ libtizenusb="no"
 
 # for TIZEN-maru
 maru="no"
-winver="0x600"
+winver="0x0600"
 libav=""
 libpng="no"
 dxva2=""
@@ -830,6 +830,7 @@ MINGW32*)
   else
     audio_drv_list=""
   fi
+  QEMU_INCLUDES="-I\$(SRC_PATH)/hosts/w32/include $QEMU_INCLUDES"
   supported_os="yes"
   pie="no"
 ;;
@@ -1973,7 +1974,7 @@ TIZEN-maru options:
   --enable-libpng          enable png library
   --enable-dxva2           enable dxva2 support
   --disable-dxva2          disable dxva2 support
-  --ensable-vaapi          enable vaapi support
+  --enable-vaapi           enable vaapi support
   --disable-vaapi          disable vaapi support
   --extension-path=PATH    set extension path
 
@@ -6692,16 +6693,10 @@ if test "$want_tools" = "yes" ; then
   fi
 fi
 if test "$softmmu" = yes ; then
-  if test "$virtfs" != no; then
-    if test "$cap_ng" = yes && test "$linux" = yes && test "$attr" = yes ; then
+  if test "$linux" = yes; then
+    if test "$virtfs" != no && test "$cap_ng" = yes && test "$attr" = yes ; then
       virtfs=yes
       tools="$tools fsdev/virtfs-proxy-helper\$(EXESUF)"
-    elif test "$maru" = yes && test "$darwin" = yes ; then
-      echo "Enable VirtFS on Darwin"
-      virtfs=yes
-    elif test "$maru" = yes && test "$mingw32" = yes ; then
-      echo "Enable VirtFS on Windows"
-      virtfs=yes
     else
       if test "$virtfs" = yes; then
         error_exit "VirtFS requires libcap-ng devel and libattr devel"
@@ -6717,6 +6712,13 @@ if test "$softmmu" = yes ; then
       mpath=no
     fi
     tools="$tools scsi/qemu-pr-helper\$(EXESUF)"
+  elif test "$maru" = yes && test "$darwin" = yes ; then
+      echo "Enable VirtFS on Darwin"
+      virtfs=yes
+  elif test "$maru" = yes && test "$mingw32" = yes ; then
+      echo "Enable VirtFS on Windows"
+      #virtfs=yes TODO : can;t do this shit now
+      virtfs=no
   else
     if test "$virtfs" = yes; then
       error_exit "VirtFS is supported only on Linux"

@@ -295,7 +295,7 @@ static int emulator_main(int argc, char *argv[], char **envp)
     }
 
     if (!launch_conf_file && qemu_arg_index == 0) {
-        char *executable = basename(argv[0]);
+        char *executable = g_path_get_basename(argv[0]);
         fprintf(stderr, "Usage: %s {-c|--conf} conf_file [--<key> <value>]...\n"
                         "       %*s [{-q|--qemu} <QEMU_ARGS>...]\n",
                         executable, (int)strlen(executable), "");

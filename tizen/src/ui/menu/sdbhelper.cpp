@@ -33,16 +33,9 @@
 #include "sdbhelper.h"
 #include "sdbhelperthread.h"
 #include "resource/ui_strings.h"
-
-extern "C" {
-#define QObject qemu_QObject
-#define QList qemu_QList
-#include "emulator_common.h"    
 #include "emul_state.h"
 #include "util/net_helper.h"
-#undef QObject
-#undef QList
-}
+#include "glib-compat.h"
 
 SdbHelper::SdbHelper(MainWindow *parent, DisplayBase *displaybase)
 {

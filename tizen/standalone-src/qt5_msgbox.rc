@@ -1,4 +1,4 @@
-#include "../../config-host.h"
+#include "config-host.h"
 
 #ifdef CONFIG_MARU
 ID_ICON ICON "../src/ui/resource/icons/emulator_icon.ico"

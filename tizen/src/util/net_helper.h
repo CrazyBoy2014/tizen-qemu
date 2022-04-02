@@ -31,23 +31,6 @@
 #ifndef SDB_SERVER_H_
 #define SDB_SERVER_H_
 
-#include <errno.h>
-#include <stdint.h>
-#include <stdbool.h>
-
-#ifdef _WIN32
-#include <windows.h>
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#else /* !_WIN32 */
-#include <sys/ioctl.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <netinet/tcp.h>
-#include <netdb.h>
-#endif /* !_WIN32 */
-
-
 #define SDB_HOST_PORT 26099
 
 #define START_VM_BASE_PORT 26100

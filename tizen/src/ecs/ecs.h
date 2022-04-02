@@ -32,8 +32,6 @@
 #ifndef __ECS_H__
 #define __ECS_H__
 
-#include "emulator_common.h"
-
 #define COMMANDS_TYPE           "type"
 #define COMMANDS_DATA           "data"
 
@@ -59,6 +57,10 @@
 
 #define NFC_MAX_BUF_SIZE  4096
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct nfc_msg_info {
     unsigned char client_id;
     unsigned char client_type;
@@ -77,6 +79,8 @@ enum ecs_system_action {
     ECS_SYSTEM_ACTION_FORCE_CLOSE,
     ECS_SYSTEM_ACTION_REBOOT
 };
+
+void ecs_qemu_system_reset_request(void);
 
 void send_shutdown_request(int action);
 
@@ -97,5 +101,7 @@ void ecs_suspend_lock_state(int state);
 /* Device capabilities check */
 const char* ecs_get_device_capabilities(void);
 void ecs_set_device_capabilities(const char* cap);
-
+#ifdef __cplusplus
+}
+#endif
 #endif /* __ECS_H__ */

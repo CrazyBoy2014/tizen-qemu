@@ -14,8 +14,7 @@ test()
     mkdir -p ./tizen_test_binaries/
 
     UNZIP_PATH=`which unzip`
-    if $UNZIP_PATH==""
-    then
+    if $UNZIP_PATH==""; then
         echo "Install unzip utility"
         echo "sudo apt install unzip"
         exit

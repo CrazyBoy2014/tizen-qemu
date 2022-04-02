@@ -27,9 +27,7 @@
  *
  */
 
-#include "qemu/osdep.h"
-#include "qemu-common.h"
-
+#include "emulator_common.h"
 #include "ecs.h"
 #include "ecs_internal.h"
 

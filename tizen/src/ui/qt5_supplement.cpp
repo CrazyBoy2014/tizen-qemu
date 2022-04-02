@@ -41,15 +41,9 @@
 #include "displaybase.h"
 #include "util/new_debug_ch.h"
 
-extern "C" {
-#define QObject qemu_QObject
-#define QList qemu_QList
-#include "emulator_common.h"
 #include "emul_state.h"
 #include "emulator_options.h"
-#undef QObject
-#undef QList
-}
+#include "glib-compat.h"
 
 // XXX: all modules in ui/* are controlled by channel name "qt5_ui"
 DECLARE_DEBUG_CHANNEL(qt5_ui);
@@ -205,9 +199,6 @@ static void qMessageOutput(QtMsgType type, const QMessageLogContext &context,
     QTextStream out(stdout);
     out.setFieldAlignment(QTextStream::AlignRight);
     out << qSetFieldWidth(12) << timestamp;
-    out << qSetFieldWidth(1) << "|";
-    out << qSetFieldWidth(5) << qemu_get_thread_id();
-    out << qSetFieldWidth(1) << "|";
     out << qSetFieldWidth(1) << typeChar;
     out << qSetFieldWidth(1) << "|";
     out << qSetFieldWidth(10) << path;

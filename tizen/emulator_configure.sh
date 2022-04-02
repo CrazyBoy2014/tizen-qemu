@@ -154,7 +154,6 @@ CONFIGURE_APPEND_WIN="
  --extra-ldflags=-static-libstdc++
  --audio-drv-list=dsound
  --winver=0x0600
- --enable-sdl
  --enable-hax"
 
 # append platform specific options

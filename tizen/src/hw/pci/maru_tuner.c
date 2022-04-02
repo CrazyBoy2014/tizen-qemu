@@ -27,14 +27,13 @@
  *
  */
 
-#include "qemu/osdep.h"
+#include "emulator_common.h"
 #include "qemu/thread.h"
 #include "exec/memory.h"
 #include "exec/memory-internal.h"
 #include "tizen/src/emulator.h"
 #include "qemu/config-file.h"
 #include "qemu/main-loop.h"
-#include "qemu-common.h"
 #include "qapi/qmp/qdict.h"
 #include "hw/maru_device_ids.h"
 #include "hw/qdev-properties.h"
@@ -42,6 +41,7 @@
 #include "maru_tuner.h"
 #include "ecs/ecs.h"
 #include "util/new_debug_ch.h"
+#include <pthread.h>
 
 DECLARE_DEBUG_CHANNEL(tuner);
 

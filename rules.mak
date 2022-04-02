@@ -103,7 +103,11 @@ LINK = $(call quiet-command, $(LINKPROG) $(CFLAGS) $(QEMU_LDFLAGS) -o $@ \
 %.o: %.dtrace
 	$(call quiet-command,dtrace -o $@ -G -s $<,"GEN","$(TARGET_DIR)$@")
 
+ifdef CONFIG_WIN32
+DSO_OBJ_CFLAGS := -DBUILD_DSO
+else
 DSO_OBJ_CFLAGS := -fPIC -DBUILD_DSO
+endif
 module-common.o: CFLAGS += $(DSO_OBJ_CFLAGS)
 %$(DSOSUF): QEMU_LDFLAGS += $(LDFLAGS_SHARED)
 %$(DSOSUF): %.mo

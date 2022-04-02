@@ -32,10 +32,7 @@
 #include "sdbhelper.h"
 #include "displaybase.h"
 #include "resource/ui_strings.h"
-
-extern "C" {
 #include "emul_state.h"
-}
 
 SdbHelperThread::SdbHelperThread(SdbHelper *parent)
 {

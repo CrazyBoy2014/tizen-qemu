@@ -286,6 +286,23 @@ static void debug_init(void)
     }
 }
 
+static inline int get_timeofday(char *buf, size_t size)
+{
+    qemu_timeval tv;
+    time_t ti;
+    struct tm *ptm = NULL;
+    int ret;
+
+    qemu_gettimeofday(&tv);
+    ti = tv.tv_sec;
+
+    /* In this case, localtime_r() function is not necessary. */
+    ptm = localtime(&ti);
+    ret = strftime(buf, size, "%H:%M:%S", ptm);
+
+    return ret + g_snprintf(buf + ret, size - ret, ".%03ld", (long)tv.tv_usec/1000);
+}
+
 int dbg_log(enum _debug_class cls, struct _debug_channel *channel,
         int line, const char *format, ...)
 {

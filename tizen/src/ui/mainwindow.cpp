@@ -31,6 +31,7 @@
  *
  */
 
+#include "uiutil.h"
 #include "mainwindow.h"
 #include "generalskinview.h"
 #include "phoneshapeskinview.h"
@@ -38,16 +39,11 @@
 #include "displayglwidget.h"
 #include "displayswwidget.h"
 #include "resource/ui_strings.h"
-#include "uiutil.h"
-
-extern "C" {
-#define QObject qemu_QObject
-#define QList qemu_QList
-#include "emulator.h"
 #include "util/ui_operations.h"
 #include "qt5_supplement.h"
-#undef QObject
-#undef QList
+
+extern "C" {
+extern void qemu_system_graceful_shutdown_request(unsigned int sec);
 }
 
 MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :

@@ -29,6 +29,7 @@
  *
  */
 
+#include "emulator_common.h"
 #include "ecs.h"
 #include "ecs_internal.h"
 #include "ecs_sensor.h"

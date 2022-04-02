@@ -31,13 +31,11 @@
   @brief    Collection of utilities for win32
  */
 
-#include <windows.h>
-
-#include "png.h"
-
 #include "qemu/osdep.h"
 #include "qemu-common.h"
+#include <glib/gprintf.h>
 #include "qemu/error-report.h"
+#include "png.h"
 #include "osutil.h"
 #include "emulator.h"
 #include "emul_state.h"

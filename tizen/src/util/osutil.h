@@ -29,7 +29,7 @@
 #ifndef __OSUTIL_H__
 #define __OSUTIL_H__
 
-#include "emulator_common.h"
+#include "glib-compat.h"
 
 #define ERR_SUCCESS 0
 #define ERR_NODEV   4   /* ACT_SDCARD_DETACH_FAIL. No sdcard attached. */
@@ -70,23 +70,6 @@ typedef struct sdcard_info
 
 void print_system_info_os(void);
 int get_number_of_processors(void);
-
-static inline int get_timeofday(char *buf, size_t size)
-{
-    qemu_timeval tv;
-    time_t ti;
-    struct tm *ptm = NULL;
-    int ret;
-
-    qemu_gettimeofday(&tv);
-    ti = tv.tv_sec;
-
-    /* In this case, localtime_r() function is not necessary. */
-    ptm = localtime(&ti);
-    ret = strftime(buf, size, "%H:%M:%S", ptm);
-
-    return ret + g_snprintf(buf + ret, size - ret, ".%03ld", (long)tv.tv_usec/1000);
-}
 
 static inline void get_java_path(const char **java_path)
 {

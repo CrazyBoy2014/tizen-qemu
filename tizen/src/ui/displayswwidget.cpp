@@ -31,15 +31,7 @@
 
 #include "displayswwidget.h"
 #include "input/multitouchtracker.h"
-
-extern "C" {
-#define QObject qemu_QObject
-#define QList qemu_QList
-#include "emulator_common.h"
 #include "emul_state.h"
-#undef QObject
-#undef QList
-};
 
 DisplaySWWidget::DisplaySWWidget(QWidget *parent,
     DisplayType *displayForm, QSize resolution, qreal scaleFactor) :

@@ -45,9 +45,6 @@
 
 #ifndef __WIN32
 #include <sys/ioctl.h>
-#else
-#define EISCONN WSAEISCONN
-#define EALREADY WSAEALREADY
 #endif
 
 
@@ -104,10 +101,6 @@ static eventcast_recv_buf recv_buf;
 
 static void end_eventcast_socket(int sockfd);
 static void set_eventcast_connection_status(int status);
-#if 0
-static void set_eventcast_app_state(bool state);
-static bool get_eventcast_app_state(void);
-#endif
 
 static bool is_notifier = false;
 

@@ -28,27 +28,19 @@
  * - S-Core Co., Ltd
  *
  */
-
+#include "config-host.h"
 #include "contextmenu.h"
 #include "resource/ui_strings.h"
 #include "mainwindow.h"
 #include "uiutil.h"
 #include "menu/advancedmenuitem.h"
 #include "menu/scalemenuitem.h"
+#include "ecs/ecs.h"
 #include "emul_state.h"
-
-extern "C" {
-#define QObject qemu_QObject
-#define QList qemu_QList
-#include "util/osutil.h"
-#include "util/net_helper.h"
 #include "util/device_hotplug.h"
 #include "util/ui_operations.h"
-#include "sysemu/runstate.h"
-#include "ecs/ecs.h"
-#undef QObject
-#undef QList
-}
+#include "util/net_helper.h"
+#include "util/osutil.h"
 
 ContextMenu::ContextMenu(QWidget *parent) : QMenu(parent)
 {
@@ -1184,7 +1176,7 @@ void ContextMenu::slotAbout()
 void ContextMenu::slotDeviceReset()
 {
     qDebug("System reset request.");
-    qemu_system_reset_request(SHUTDOWN_CAUSE_GUEST_RESET);
+    ecs_qemu_system_reset_request();
     qDebug("Done for system reset request.");
 }
 

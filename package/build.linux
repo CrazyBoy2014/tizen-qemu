@@ -18,7 +18,7 @@ prepare()
 			export PATH=/opt/mingw32/bin:$PATH
 			export CROSS_PREFIX=i686-w64-mingw32
 		else
-			export PATH=/opt/mingw64/bin:$PATH
+			export PATH=/usr/x86_64-w64-mingw32/bin:$PATH
 			export CROSS_PREFIX=x86_64-w64-mingw32
 		fi
 

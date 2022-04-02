@@ -32,6 +32,7 @@
   @brief    Collection of utilities for linux
  */
 
+#include <stdbool.h>
 #include <linux/version.h>
 #include <sys/utsname.h>
 #include <sys/sysinfo.h>

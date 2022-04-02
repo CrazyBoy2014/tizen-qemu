@@ -44,6 +44,14 @@
 #include "new_debug_ch.h"
 #include "sysemu/runstate.h"
 
+#ifdef _WIN32
+//#include <ws2tcpip.h>
+#else /* !_WIN32 */
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <netdb.h>
+#endif /* !_WIN32 */
+
 DECLARE_DEBUG_CHANNEL(net_helper);
 
 #define BUF_SIZE 64

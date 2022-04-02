@@ -27,10 +27,6 @@
  *
  */
 
-#include <QGuiApplication>
-#include <QOpenGLContext>
-#include <qpa/qplatformnativeinterface.h>
-#include "vigs_qt5.h"
 
 extern "C" {
 #define QObject qemu_QObject
@@ -39,6 +35,11 @@ extern "C" {
 #undef QObject
 #undef QList
 }
+
+#include <QGuiApplication>
+#include <QOpenGLContext>
+#include <qpa/qplatformnativeinterface.h>
+#include "vigs_qt5.h"
 
 extern bool qt5IsOnscreen;
 extern QApplication *qt5App;

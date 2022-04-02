@@ -3,7 +3,11 @@
 
 #include <dirent.h>
 #include <utime.h>
+
+#if !defined(CONFIG_MARU) || !defined(CONFIG_WIN32)
 #include <sys/resource.h>
+#endif
+
 #include "fsdev/file-op-9p.h"
 #include "fsdev/9p-iov-marshal.h"
 #include "qemu/thread.h"
@@ -119,7 +123,25 @@ typedef enum P9ProtoVersion {
 #define FID_NON_RECLAIMABLE     0x2
 static inline char *rpath(FsContext *ctx, const char *path)
 {
+#if defined(CONFIG_MARU) && defined(CONFIG_WIN32)
+    char *buffer;
+    unsigned int len;
+
+    buffer = g_strdup_printf("%s\\%s", ctx->fs_root, path);
+    len = strlen(buffer);
+
+    // TODO : need to remove backslash??
+    while (len && buffer[len-1] == '\\') {
+        if (len > 1 && buffer[len-2] == ':') {
+            return buffer;
+        }
+        buffer[--len] = '\0';
+
+    }
+    return buffer;
+#else
     return g_strdup_printf("%s/%s", ctx->fs_root, path);
+#endif
 }
 
 /*

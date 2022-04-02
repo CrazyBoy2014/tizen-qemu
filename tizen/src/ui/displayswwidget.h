@@ -32,9 +32,8 @@
 #ifndef DISPLAYSWWIDGET_H
 #define DISPLAYSWWIDGET_H
 
-#include <QtWidgets>
-
 #include "displaybase.h"
+#include <QPainter>
 
 class DisplaySWWidget : public QLabel,
                         public DisplayBase

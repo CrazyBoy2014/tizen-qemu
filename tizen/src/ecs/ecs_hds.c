@@ -29,7 +29,9 @@
 
 #include "emulator_common.h"
 #include "qemu/thread.h"
+#ifdef CONFIG_VIRTFS
 #include "fsdev/qemu-fsdev.h"
+#endif
 #include "emul_state.h"
 #include "ecs.h"
 #include "ecs_hds.h"
