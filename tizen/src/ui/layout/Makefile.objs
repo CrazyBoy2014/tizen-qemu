@@ -1,7 +1,0 @@
-obj-$(CONFIG_QT) += layoutform.o
-obj-$(CONFIG_QT) += mainform.o
-obj-$(CONFIG_QT) += controllerform.o
-obj-$(CONFIG_QT) += displaytype.o
-obj-$(CONFIG_QT) += hardwarekey.o
-obj-$(CONFIG_QT) += hovertype.o
-obj-$(CONFIG_QT) += keycodetype.o
