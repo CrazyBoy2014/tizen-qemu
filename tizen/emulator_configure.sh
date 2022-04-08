@@ -206,7 +206,6 @@ CONFIGURE_APPEND="
  --extra-cflags=-Wno-error=logical-not-parentheses
  --extra-cflags=-Wno-error=strict-prototypes 
  --extra-ldflags=-Wl,-rpath,'@executable_path'
- --extra-ldflags=-Wl,-no_weak_imports
  --audio-drv-list=coreaudio
  --enable-cocoa
  --enable-hax
