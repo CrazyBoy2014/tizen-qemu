@@ -54,6 +54,8 @@
 #define WIN32_D_TYPE 0
 
 extern uint64_t hostBytesPerSector;
+#elif CONFIG_LINUX
+#include <sys/sysmacros.h>
 #endif
 
 #ifdef CONFIG_DARWIN
