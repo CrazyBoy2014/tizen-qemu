@@ -118,6 +118,12 @@ else
 export PKG_CONFIG_PATH=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig:${PKG_CONFIG_PATH}
 fi
 
+if [ -z ${PKG_CONFIG_LIBDIR} ] ; then
+    if [ ! -z "$CROSS_PREFIX" ] ; then
+        export PKG_CONFIG_LIBDIR=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig
+    fi
+fi
+
 # append common options
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
