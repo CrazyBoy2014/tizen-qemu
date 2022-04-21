@@ -13,7 +13,7 @@ TARGET_DSO +=
 
 #Fix me for out of tree build
 #BUILD_PATH = $(SRC_PATH)/buildroot_x86_64
-BUILD_PATH = "../.."
+BUILD_PATH =../..
 
 all: qemu $(TARGET_EXE) $(TARGET_DSO)
 qemu: build_info
@@ -40,6 +40,8 @@ clean: qemu_clean
 distclean: clean qemu_distclean
 
 install: all
+	@echo "Present working directory :" $(PWD)
+	@echo "EMULATOR directory :" $(EMUL_DIR)
 	mkdir -p $(EMUL_DIR)/bin
 	mkdir -p $(EMUL_DIR)/etc
 	mkdir -p $(EMUL_DIR)/data
@@ -51,10 +53,10 @@ install: all
 
 	@echo "Copying bioses to $(EMUL_DIR)/data/bios"
 	mkdir -p $(EMUL_DIR)/data/bios
-	cp -pP ../../pc-bios/bios-256k.bin $(EMUL_DIR)/data/bios
-	cp -pP ../../pc-bios/linuxboot.bin $(EMUL_DIR)/data/bios
-	cp -pP ../../pc-bios/linuxboot_dma.bin $(EMUL_DIR)/data/bios
-	cp -pP ../../pc-bios/efi-virtio.rom $(EMUL_DIR)/data/bios
+	cp -pP ../../../pc-bios/bios-256k.bin $(EMUL_DIR)/data/bios
+	cp -pP ../../../pc-bios/linuxboot.bin $(EMUL_DIR)/data/bios
+	cp -pP ../../../pc-bios/linuxboot_dma.bin $(EMUL_DIR)/data/bios
+	cp -pP ../../../pc-bios/efi-virtio.rom $(EMUL_DIR)/data/bios
 
 	cp -pP scripts/emulator.sh $(EMUL_DIR)/bin
 ifdef CONFIG_WIN32
