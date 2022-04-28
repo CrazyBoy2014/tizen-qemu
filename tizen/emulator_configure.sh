@@ -151,15 +151,14 @@ CONFIGURE_APPEND="
  --disable-xen
  --disable-tpm
  --disable-sheepdog
+ --disable-plugins
+ --disable-modules
  --enable-debug
  --enable-debug-info
  $CONFIGURE_APPEND"
 
 CONFIGURE_APPEND_WIN="
- --extra-ldflags=-static-libgcc
- --extra-ldflags=-static-libstdc++
  --audio-drv-list=dsound
- --winver=0x0600
  --enable-hax"
 
 # append platform specific options

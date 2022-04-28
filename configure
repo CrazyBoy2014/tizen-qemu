@@ -528,7 +528,6 @@ libtizenusb="no"
 
 # for TIZEN-maru
 maru="no"
-winver="0x0600"
 libav=""
 libpng="no"
 dxva2=""
@@ -1643,8 +1642,6 @@ for opt do
   ;;
   --enable-maru) maru="yes"
   ;;
-  --winver=*) winver="$optarg"
-  ;;
   --enable-libav) libav="yes"
   ;;
   --disable-libav) libav="no"
@@ -1968,7 +1965,6 @@ disabled with --disable-FEATURE, default is enabled if available:
 
 TIZEN-maru options:
   --enable-maru            enable maru board
-  --winver=WINVER          set WINVER
   --enable-libav           enable libav library
   --disable-libav          disable libav library
   --enable-libpng          enable png library
@@ -6524,13 +6520,6 @@ else
 fi
 
 ########################################
-# set WINVER
-
-if test "$mingw32" = "yes" ; then
-  QEMU_CFLAGS="-DWINVER=$winver -D_WIN32_WINNT=$winver $QEMU_CFLAGS"
-fi
-
-########################################
 # check extension path
 
 if [ ! -d "$source_path/tizen/src/$extension_path" ] ; then
@@ -7072,9 +7061,6 @@ echo "VIGS support      $vigs"
 if test "$maru" = "yes"; then
 echo "TIZEN-maru options:"
 echo "maru enabled               $maru"
-    if test "$mingw32" = "yes"; then
-echo "WINVER                     $winver"
-    fi
 echo "libav support              $libav"
 echo "libpng support             $libpng"
 echo "DXVA2 support              $dxva2"

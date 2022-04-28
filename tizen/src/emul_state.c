@@ -188,7 +188,6 @@ const char *get_log_redirect_file(void)
 #elif defined(CONFIG_DARWIN)
     result = fcntl(STDOUT_FILENO, F_GETPATH, log_filename);
 #elif defined(CONFIG_WIN32)
-# if WINVER >= 0x600
     // works only vista or newer...
     if (osvi.dwMajorVersion >= 6) {
         char win32_log_filename_normalized[PATH_MAX];
@@ -204,7 +203,6 @@ const char *get_log_redirect_file(void)
             result = -1;
         }
     }
-# endif
 #endif
     if (log_redirect_file) {
         g_free((void *)log_redirect_file);
