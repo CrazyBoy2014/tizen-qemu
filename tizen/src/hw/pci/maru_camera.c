@@ -28,13 +28,6 @@
  */
 
 
-#include <stdarg.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <inttypes.h>
-#include <signal.h>
-
 #include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "qemu/main-loop.h"

@@ -30,6 +30,10 @@
 #ifndef _QEMU_YAGL_TYPES_H
 #define _QEMU_YAGL_TYPES_H
 
+#ifdef __USE_MINGW_ANSI_STDIO
+#undef __USE_MINGW_ANSI_STDIO
+#endif
+
 #include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "cpu.h"
