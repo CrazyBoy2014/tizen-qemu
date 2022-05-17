@@ -202,7 +202,9 @@ Darwin*)
 CONFIGURE_APPEND="
  --cc=clang
  --cxx=clang++
- --extra-cflags=-mmacosx-version-min=10.11
+ --extra-cflags=-mmacosx-version-min=10.12
+ --extra-cflags=-Wno-error=unknown-warning-option
+ --extra-cflags=-Wno-error=mismatched-tags
  --extra-cflags=-Wno-error=deprecated-declarations
  --extra-cflags=-Wno-error=address-of-packed-member
  --extra-cflags=-Wno-error=logical-not-parentheses

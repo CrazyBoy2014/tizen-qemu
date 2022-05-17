@@ -6703,10 +6703,11 @@ if test "$softmmu" = yes ; then
     tools="$tools scsi/qemu-pr-helper\$(EXESUF)"
   elif test "$maru" = yes && test "$darwin" = yes ; then
       echo "Enable VirtFS on Darwin"
-      virtfs=yes
+      #virtfs=yes TODO : can;t do this right now
+      virtfs=no
   elif test "$maru" = yes && test "$mingw32" = yes ; then
       echo "Enable VirtFS on Windows"
-      #virtfs=yes TODO : can;t do this shit now
+      #virtfs=yes TODO : can;t do this right now
       virtfs=no
   else
     if test "$virtfs" = yes; then
