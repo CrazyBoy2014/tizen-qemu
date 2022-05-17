@@ -172,7 +172,6 @@ static void msgproc_device_req_sensor(ECS_Client *ccli, ECS__DeviceReq *msg, cha
 static void msgproc_device_req_network(ECS_Client *ccli, ECS__DeviceReq *msg, char *cmd)
 {
     char *data = NULL;
-    char ret[2] = {'1', 0};
     if (msg->has_data && msg->data.len > 0) {
         data = (char *) g_malloc0(msg->data.len + 1);
         memcpy(data, msg->data.data, msg->data.len);
@@ -185,12 +184,15 @@ static void msgproc_device_req_network(ECS_Client *ccli, ECS__DeviceReq *msg, ch
             LOG_SEVERE("Network redirection failed, monitor is null.\n");
             goto END;
         }
+#ifdef CONFIG_SLIRP        
         if (maru_hostfwd_add(&mon->common,  data) < 0) {
+            char ret[2] = {'1', 0};
             LOG_SEVERE("redirect [%s] fail\n", data);
             make_send_device_ntf(cmd, MSG_NET_GROUP, MSG_NET_ACTION, ret);
         } else {
             LOG_INFO("redirect [%s] success\n", data);
         }
+#endif
     } else {
         LOG_SEVERE("Network redirection data is null.\n");
         return;

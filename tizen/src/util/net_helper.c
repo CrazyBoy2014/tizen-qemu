@@ -122,6 +122,7 @@ static int prepare_network_port(uint32_t base_port)
     int ret = -1;
 
     /* no need to redir if network is tap */
+#ifdef CONFIG_SLIRP    
     if (!is_netclient_tap_attached()) {
         if (!hostfwd_try_add(0, NULL, base_port + SDB_TCP_INDEX,
                 NULL, SDB_GUEST_PORT)) {
@@ -140,16 +141,16 @@ static int prepare_network_port(uint32_t base_port)
             return -1;
         }
     }
-
+#endif //CONFIG_SLIRP
     if ((ret = check_port_bind_listen(base_port + ECS_TCP_INDEX)) < 0) {
         LOG_INFO("TCP port %"PRIu32" is aleady occupied",
                 base_port + ECS_TCP_INDEX);
-
+#ifdef CONFIG_SLIRP 
         if (!is_netclient_tap_attached()) {
             hostfwd_try_remove(0, NULL, base_port + SDB_TCP_INDEX);
             hostfwd_try_remove(0, NULL, base_port + GDB_TCP_INDEX);
         }
-
+#endif //CONFIG_SLIRP
         return -1;
     }
 
