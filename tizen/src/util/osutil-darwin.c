@@ -32,6 +32,7 @@
   @brief    Collection of utilities for darwin
  */
 
+#include "qemu/osdep.h"
 #include <sys/sysctl.h>
 #include <sys/utsname.h>
 

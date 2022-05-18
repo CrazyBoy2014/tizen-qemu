@@ -89,7 +89,7 @@
  * supported; otherwise, it will be omitted from the compiler error
  * message (but as it remains present in the source code, it can still
  * be useful when debugging). */
-#if defined(CONFIG_STATIC_ASSERT)
+#if defined(CONFIG_STATIC_ASSERT) && !defined(__cplusplus)
 #define QEMU_BUILD_BUG_MSG(x, msg) _Static_assert(!(x), msg)
 #elif defined(__COUNTER__)
 #define QEMU_BUILD_BUG_MSG(x, msg) typedef QEMU_BUILD_BUG_ON_STRUCT(x) \

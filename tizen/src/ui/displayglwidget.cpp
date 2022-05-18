@@ -33,8 +33,6 @@ extern "C" {
 #define QObject qemu_QObject
 #define QList qemu_QList
 #define bind qemu_bind
-//declare _Static_assert as there is none for cpp file in qemu 
-#define _Static_assert(x , msg) //Q_ASSERT_X(x , "tizen/ui/displayglwidget.o", msg) 
 #include "qemu/osdep.h"
 #include "qemu/thread.h"
 #undef QObject
