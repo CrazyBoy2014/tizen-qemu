@@ -2939,14 +2939,14 @@ fi
 ##########################################
 # Windows Hypervisor Platform accelerator (WHPX) check
 if test "$whpx" != "no" ; then
-    if check_include "WinHvPlatform.h" && check_include "WinHvEmulation.h"; then
-        whpx="yes"
-    else
-        if test "$whpx" = "yes"; then
-            feature_not_found "WinHvPlatform" "WinHvEmulation is not installed"
-        fi
-        whpx="no"
-    fi
+    #if check_include "WinHvPlatform.h" && check_include "WinHvEmulation.h"; then
+    whpx="yes"
+    #else
+    #    if test "$whpx" = "yes"; then
+    #        feature_not_found "WinHvPlatform" "WinHvEmulation is not installed"
+    #    fi
+    #    whpx="no"
+    #fi
 fi
 
 ##########################################

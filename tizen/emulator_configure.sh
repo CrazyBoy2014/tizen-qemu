@@ -159,7 +159,11 @@ CONFIGURE_APPEND="
 
 CONFIGURE_APPEND_WIN="
  --audio-drv-list=dsound
- --enable-hax"
+ --enable-hax
+ --enable-whpx
+ --extra-cflags=-Wno-error=undef
+ --extra-cflags=-Wno-error=unknown-pragmas
+ --extra-cflags=-Wno-error=redundant-decls"
 
 # append platform specific options
 case $targetos in
