@@ -133,6 +133,7 @@ CONFIGURE_APPEND="
  --enable-yagl
  --enable-vigs
  --enable-qt
+ --enable-slirp=git
  --enable-libav
  --enable-libpng
  --enable-virtfs
