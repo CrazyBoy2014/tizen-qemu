@@ -4,8 +4,8 @@
 # test
 test() 
 {
-    TIZEN_PLATFORM_VER="6.5"
-    QEMU_VERSION="5.0.1.2"
+    TIZEN_PLATFORM_VER="7.0"
+    QEMU_VERSION="5.0.1.3"
     BUILD_TARGET="ubuntu-64"
     # emulator
     EMULATOR_COMMON_DIR=./package/$TIZEN_PLATFORM_VER-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-$TIZEN_PLATFORM_VER/common

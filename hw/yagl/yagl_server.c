@@ -139,10 +139,6 @@ void yagl_server_reset(struct yagl_server_state *ss)
 {
     struct yagl_process_state *ps, *next;
 
-    if (ss == NULL) {
-        return;
-    }
-
     work_queue_wait(ss->render_queue);
 
     QLIST_FOREACH_SAFE(ps, &ss->processes, entry, next) {
@@ -172,6 +168,7 @@ bool yagl_server_dispatch_init(struct yagl_server_state *ss,
     struct yagl_process_state *ps = NULL;
     struct yagl_thread_state *ts = NULL;
     uint8_t **pages;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_server_dispatch_init, NULL);
 
@@ -300,9 +297,10 @@ void yagl_server_dispatch_update(struct yagl_server_state *ss,
                                  yagl_tid target_tid,
                                  uint8_t *buff)
 {
-    struct yagl_thread_state *ts;
+    struct yagl_thread_state *ts = NULL;
     uint32_t i, count = 0;
     uint8_t **pages = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_server_dispatch_update, NULL);
 
@@ -367,6 +365,7 @@ void yagl_server_dispatch_batch(struct yagl_server_state *ss,
                                 bool sync)
 {
     struct yagl_thread_state *ts;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_server_dispatch_batch, NULL);
 
@@ -389,6 +388,7 @@ void yagl_server_dispatch_exit(struct yagl_server_state *ss,
     struct yagl_thread_state *ts =
         yagl_server_find_thread(ss, target_pid, target_tid);
     struct yagl_process_state *ps = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_server_dispatch_exit, NULL);
 

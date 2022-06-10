@@ -85,7 +85,7 @@ void yagl_egl_config_acquire(struct yagl_egl_config *cfg);
 /*
  * Passing NULL won't hurt, this is for convenience.
  */
-void yagl_egl_config_release(struct yagl_egl_config *cfg);
+void yagl_egl_config_release(struct yagl_thread_state *cur_ts, struct yagl_egl_config *cfg);
 
 /*
  * @}

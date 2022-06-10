@@ -35,9 +35,12 @@
 #include "yagl_dyn_lib.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
+#include "yagl_server.h"
 
 static void yagl_gles_ogl_destroy(struct yagl_gles_driver *driver)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_gles_ogl_destroy, NULL);
 
     yagl_gles_driver_cleanup(driver);
@@ -50,6 +53,7 @@ struct yagl_gles_driver *yagl_gles_ogl_create(struct yagl_dyn_lib *dyn_lib,
                                               yagl_gl_version gl_version)
 {
     struct yagl_gles_driver *driver = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_ogl_create, NULL);
 

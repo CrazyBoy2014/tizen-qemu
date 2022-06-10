@@ -29,9 +29,6 @@
  */
 
 #include <png.h>
-#ifdef __USE_MINGW_ANSI_STDIO
-#undef __USE_MINGW_ANSI_STDIO
-#endif
 
 #include "emulator_common.h"
 #include "emul_state.h"

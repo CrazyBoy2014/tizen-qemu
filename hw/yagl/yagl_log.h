@@ -31,6 +31,7 @@
 #define _QEMU_YAGL_LOG_H
 
 #include "yagl_types.h"
+#include "yagl_util.h"
 
 //#define YAGL_LOG_DISABLE
 
@@ -108,6 +109,11 @@ bool yagl_log_is_enabled_for_facility(const char* facility);
 
 bool yagl_log_is_enabled_for_func_tracing(void);
 
+// a helper to allow logging where acquiring PID/TID is not possible
+// ie. on a main server thread. This could be replaced with getting
+// PID/TID via getpid()/gettid()/Windows equivalents.
+#define YAGL_LOG_NO_TS struct yagl_thread_state *cur_ts = NULL
+
 #ifndef YAGL_LOG_DISABLE
 #define YAGL_LOG_EVENT(log_level, pid, tid, facility, format, ...) \
     do \
@@ -119,12 +125,23 @@ bool yagl_log_is_enabled_for_func_tracing(void);
         } \
     } while(0)
 
-// TODO _yagl_log_current_pid/tid must be restored to proper form
-//      PID/TID must be read in a different way than via global cur_ts
-#define YAGL_LOG_FUNC_SET(func) \
-    const char* _yagl_log_current_func = #func; \
-    yagl_pid _yagl_log_current_pid = 0; \
-    yagl_tid _yagl_log_current_tid = 0
+#define YAGL_LOG_FUNC_SET_TS(__func, __ts) \
+    const char* _yagl_log_current_func = #__func; \
+    yagl_pid _yagl_log_current_pid = (__ts ? __ts->ps->id : yagl_get_pid()); \
+    yagl_tid _yagl_log_current_tid = (__ts ? __ts->id : yagl_get_tid())
+
+#define YAGL_LOG_FUNC_SET(__func) YAGL_LOG_FUNC_SET_TS(__func, cur_ts)
+
+#define YAGL_LOG_FUNC_ENTER_TS(func, __ts, format, ...) \
+    YAGL_LOG_FUNC_SET_TS(func, __ts); \
+    do \
+    { \
+        if ( yagl_log_is_enabled_for_func_tracing() && \
+             yagl_log_is_enabled_for_facility(_yagl_log_current_func) ) \
+        { \
+            yagl_log_func_enter(_yagl_log_current_pid, _yagl_log_current_tid, _yagl_log_current_func, __LINE__, format,##__VA_ARGS__); \
+        } \
+    } while(0)
 
 #define YAGL_LOG_FUNC_ENTER(func, format, ...) \
     YAGL_LOG_FUNC_SET(func); \

@@ -34,13 +34,10 @@
 #include "yagl_egl_offscreen_ts.h"
 #include "yagl_egl_offscreen.h"
 #include "yagl_egl_native_config.h"
-#include "yagl_tls.h"
 #include "yagl_log.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 #include "yagl_compiled_transfer.h"
-
-YAGL_DECLARE_TLS(struct yagl_egl_offscreen_ts*, egl_offscreen_ts);
 
 static void yagl_egl_offscreen_surface_cleanup(struct yagl_egl_offscreen_surface *sfc)
 {
@@ -48,6 +45,7 @@ static void yagl_egl_offscreen_surface_cleanup(struct yagl_egl_offscreen_surface
         (struct yagl_egl_offscreen_display*)sfc->base.dpy;
     struct yagl_egl_offscreen *egl_offscreen =
         (struct yagl_egl_offscreen*)sfc->base.dpy->backend;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_offscreen_surface_cleanup, NULL);
 
@@ -67,12 +65,14 @@ static void yagl_egl_offscreen_surface_cleanup(struct yagl_egl_offscreen_surface
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-static void yagl_egl_offscreen_surface_invalidate(struct yagl_eglb_surface *sfc,
+static void yagl_egl_offscreen_surface_invalidate(struct yagl_thread_state *cur_ts,
+                                                  struct yagl_eglb_surface *sfc,
                                                   yagl_winsys_id id)
 {
 }
 
-static void yagl_egl_offscreen_surface_replace(struct yagl_eglb_surface *sfc,
+static void yagl_egl_offscreen_surface_replace(struct yagl_thread_state *cur_ts,
+                                               struct yagl_eglb_surface *sfc,
                                                struct yagl_eglb_surface *with)
 {
     struct yagl_egl_offscreen_surface *osfc =
@@ -95,7 +95,8 @@ static void yagl_egl_offscreen_surface_replace(struct yagl_eglb_surface *sfc,
     g_free(owith);
 }
 
-static bool yagl_egl_offscreen_surface_query(struct yagl_eglb_surface *sfc,
+static bool yagl_egl_offscreen_surface_query(struct yagl_thread_state *cur_ts,
+                                             struct yagl_eglb_surface *sfc,
                                              EGLint attribute,
                                              EGLint *value)
 {
@@ -116,17 +117,19 @@ static bool yagl_egl_offscreen_surface_query(struct yagl_eglb_surface *sfc,
     return true;
 }
 
-static void yagl_egl_offscreen_surface_swap_buffers(struct yagl_eglb_surface *sfc)
+static void yagl_egl_offscreen_surface_swap_buffers(struct yagl_thread_state *cur_ts,
+                                                    struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_offscreen_surface *osfc =
         (struct yagl_egl_offscreen_surface*)sfc;
-    struct yagl_egl_offscreen_context *octx = egl_offscreen_ts->ctx;
+    struct yagl_egl_offscreen_context *octx = cur_ts->egl_offscreen_ts->ctx; // TODO get from cur_ts
 
     YAGL_LOG_FUNC_SET(yagl_egl_offscreen_surface_swap_buffers);
 
     assert(octx);
 
-    if (!yagl_egl_offscreen_context_read_pixels(octx,
+    if (!yagl_egl_offscreen_context_read_pixels(cur_ts,
+                                                octx,
                                                 osfc->width,
                                                 osfc->height,
                                                 osfc->bpp,
@@ -140,17 +143,19 @@ static void yagl_egl_offscreen_surface_swap_buffers(struct yagl_eglb_surface *sf
     yagl_compiled_transfer_exec(osfc->bimage_ct, osfc->host_pixels);
 }
 
-static void yagl_egl_offscreen_surface_copy_buffers(struct yagl_eglb_surface *sfc)
+static void yagl_egl_offscreen_surface_copy_buffers(struct yagl_thread_state *cur_ts,
+                                                    struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_offscreen_surface *osfc =
         (struct yagl_egl_offscreen_surface*)sfc;
-    struct yagl_egl_offscreen_context *octx = egl_offscreen_ts->ctx;
+    struct yagl_egl_offscreen_context *octx = cur_ts->egl_offscreen_ts->ctx; // TODO get from cur_ts
 
     YAGL_LOG_FUNC_SET(yagl_egl_offscreen_surface_copy_buffers);
 
     assert(octx);
 
-    if (!yagl_egl_offscreen_context_read_pixels(octx,
+    if (!yagl_egl_offscreen_context_read_pixels(cur_ts,
+                                                octx,
                                                 osfc->width,
                                                 osfc->height,
                                                 osfc->bpp,
@@ -164,11 +169,13 @@ static void yagl_egl_offscreen_surface_copy_buffers(struct yagl_eglb_surface *sf
     yagl_compiled_transfer_exec(osfc->bimage_ct, osfc->host_pixels);
 }
 
-static void yagl_egl_offscreen_surface_wait_gl(struct yagl_eglb_surface *sfc)
+static void yagl_egl_offscreen_surface_wait_gl(struct yagl_thread_state *cur_ts,
+                                               struct yagl_eglb_surface *sfc)
 {
 }
 
-static void yagl_egl_offscreen_surface_destroy(struct yagl_eglb_surface *sfc)
+static void yagl_egl_offscreen_surface_destroy(struct yagl_thread_state *cur_ts,
+                                               struct yagl_eglb_surface *sfc)
 {
     struct yagl_egl_offscreen_surface *egl_offscreen_sfc =
         (struct yagl_egl_offscreen_surface*)sfc;
@@ -185,7 +192,8 @@ static void yagl_egl_offscreen_surface_destroy(struct yagl_eglb_surface *sfc)
 }
 
 struct yagl_egl_offscreen_surface
-    *yagl_egl_offscreen_surface_create(struct yagl_egl_offscreen_display *dpy,
+    *yagl_egl_offscreen_surface_create(struct yagl_thread_state *cur_ts,
+                                       struct yagl_egl_offscreen_display *dpy,
                                        const struct yagl_egl_native_config *cfg,
                                        EGLenum type,
                                        const void *attribs,
@@ -224,7 +232,8 @@ struct yagl_egl_offscreen_surface
         return NULL;
     }
 
-    bimage_ct = yagl_compiled_transfer_create(pixels,
+    bimage_ct = yagl_compiled_transfer_create(cur_ts,
+                                              pixels,
                                               (width * height * bpp),
                                               true);
 

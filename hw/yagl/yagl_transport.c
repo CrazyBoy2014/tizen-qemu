@@ -172,7 +172,7 @@ uint8_t *yagl_transport_begin(struct yagl_transport *t,
         uint32_t size = yagl_transport_uint32_t_at(t,
             YAGL_TRANSPORT_BATCH_HEADER_SIZE + *batch_size + ((2 * i + 1) * 8));
 
-        if (!yagl_mem_get(va, size, tmp)) {
+        if (!yagl_mem_get(t->ts, va, size, tmp)) {
             yagl_transport_uint32_t_to(t, 0, yagl_call_result_retry);
             g_free(batch_data);
             return NULL;
@@ -200,7 +200,8 @@ void yagl_transport_end(struct yagl_transport *t)
         struct yagl_transport_in_array *in_array = &t->in_arrays[i];
 
         if ((*in_array->count > 0) && t->direct) {
-            if (!yagl_mem_put(in_array->va,
+            if (!yagl_mem_put(t->ts,
+                              in_array->va,
                               yagl_vector_data(&in_array->v),
                               *in_array->count * in_array->el_size)) {
                 yagl_transport_uint32_t_to(t, 0, yagl_call_result_retry);
@@ -210,7 +211,7 @@ void yagl_transport_end(struct yagl_transport *t)
     }
 
     QLIST_FOREACH_SAFE(ct, &t->compiled_transfers, entry, tmp) {
-        yagl_compiled_transfer_prepare(ct);
+        yagl_compiled_transfer_prepare(t->ts, ct);
     }
 
     t->direct = false;
@@ -339,14 +340,15 @@ void yagl_transport_get_in_array(struct yagl_transport *t,
     }
 }
 
-const char **yagl_transport_get_out_string_array(const char *data,
+const char **yagl_transport_get_out_string_array(struct yagl_transport *t,
+                                                 const char *data,
                                                  int32_t data_count,
                                                  int32_t *array_count)
 {
     struct yagl_vector v;
     char *tmp;
 
-    YAGL_LOG_FUNC_SET(yagl_transport_get_out_string_array);
+    YAGL_LOG_FUNC_SET_TS(yagl_transport_get_out_string_array, t->ts);
 
     if (!data) {
         *array_count = 0;

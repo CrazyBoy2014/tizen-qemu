@@ -35,7 +35,6 @@
 #include "yagl_egl_native_config.h"
 #include "yagl_egl_surface_attribs.h"
 #include "yagl_process.h"
-#include "yagl_tls.h"
 #include "yagl_thread.h"
 
 #define LIBGL_IMAGE_NAME \
@@ -145,6 +144,7 @@ static bool yagl_egl_cgl_get_gl_version(struct yagl_egl_cgl *egl_cgl,
     CGLPixelFormatObj pixel_format;
     int n;
     unsigned int i;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_get_gl_version, NULL);
 
@@ -213,6 +213,8 @@ out:
 
 static EGLNativeDisplayType yagl_egl_cgl_display_open(struct yagl_egl_driver *driver)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_display_open, NULL);
 
     YAGL_LOG_FUNC_EXIT("%p", (void*)1);
@@ -223,6 +225,8 @@ static EGLNativeDisplayType yagl_egl_cgl_display_open(struct yagl_egl_driver *dr
 static void yagl_egl_cgl_display_close(struct yagl_egl_driver *driver,
                                        EGLNativeDisplayType dpy)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_display_close, "%p", dpy);
 
     YAGL_LOG_FUNC_EXIT(NULL);
@@ -238,6 +242,7 @@ static bool yagl_egl_cgl_config_fill(CGLPixelFormatObj pixel_format,
     int stencil_size = 0;
     int samples_per_pixel = 0;
     CGLError error;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_config_fill, NULL);
 
@@ -290,6 +295,7 @@ static struct yagl_egl_native_config
     int n = 0, n_ms = 0;
     int screen_idx, cfg_idx;
     CGLError error;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_config_enum, "%p", dpy);
 
@@ -363,6 +369,8 @@ static void yagl_egl_cgl_config_cleanup(struct yagl_egl_driver *driver,
                                         EGLNativeDisplayType dpy,
                                         const struct yagl_egl_native_config *cfg)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_config_cleanup,
                         "dpy = %p, cfg = %d",
                         dpy,
@@ -380,6 +388,7 @@ static EGLSurface yagl_egl_cgl_pbuffer_surface_create(struct yagl_egl_driver *dr
 {
     CGLPBufferObj pbuffer = NULL;
     CGLError error;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_pbuffer_surface_create,
                         "dpy = %p, width = %d, height = %d",
@@ -415,6 +424,7 @@ static void yagl_egl_cgl_pbuffer_surface_destroy(struct yagl_egl_driver *driver,
                                                  EGLSurface sfc)
 {
     CGLError error;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_pbuffer_surface_destroy,
                         "dpy = %p, sfc = %p",
@@ -441,6 +451,7 @@ static EGLContext yagl_egl_cgl_context_create(struct yagl_egl_driver *driver,
     struct yagl_egl_cgl_context *ctx = NULL;
     CGLContextObj share_ctx;
     CGLError error;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_context_create,
                         "dpy = %p, share_context = %p, version = %d",
@@ -481,6 +492,7 @@ static void yagl_egl_cgl_context_destroy(struct yagl_egl_driver *driver,
                                          EGLContext ctx)
 {
     CGLError error;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_context_destroy,
                         "dpy = %p, ctx = %p",
@@ -508,6 +520,7 @@ static bool yagl_egl_cgl_make_current(struct yagl_egl_driver *driver,
     CGLPBufferObj draw_pbuffer = (CGLPBufferObj)draw;
     CGLPBufferObj read_pbuffer = (CGLPBufferObj)read;
     CGLError error;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_make_current,
                         "dpy = %p, draw = %p, read = %p, ctx = %p",
@@ -556,6 +569,7 @@ fail:
 static void yagl_egl_cgl_destroy(struct yagl_egl_driver *driver)
 {
     struct yagl_egl_cgl *egl_cgl = (struct yagl_egl_cgl*)driver;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_cgl_destroy, NULL);
 
@@ -583,6 +597,7 @@ struct yagl_egl_driver *yagl_egl_driver_create(void *display,
     CGLError error;
     struct yagl_egl_cgl *egl_cgl;
     int n;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_egl_driver_create, NULL);
 

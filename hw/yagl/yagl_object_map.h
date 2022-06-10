@@ -33,30 +33,38 @@
 #include "yagl_types.h"
 #include <glib.h>
 
+struct yagl_object;
+
+typedef void (*yagl_object_destroy_func)(struct yagl_thread_state */*cur_ts*/, struct yagl_object */*obj*/);
+
 struct yagl_object
 {
     yagl_object_name global_name;
 
-    void (*destroy)(struct yagl_object */*obj*/);
+    yagl_object_destroy_func destroy;
 };
 
 struct yagl_object_map
 {
     GHashTable *entries;
+    // TODO object map is per process, might be touched by multiple threads - add mutex
 };
 
 struct yagl_object_map *yagl_object_map_create(void);
 
-void yagl_object_map_destroy(struct yagl_object_map *object_map);
+void yagl_object_map_destroy(struct yagl_thread_state *cur_ts,
+                             struct yagl_object_map *object_map);
 
 void yagl_object_map_add(struct yagl_object_map *object_map,
                          yagl_object_name local_name,
                          struct yagl_object *obj);
 
-void yagl_object_map_remove(struct yagl_object_map *object_map,
+void yagl_object_map_remove(struct yagl_thread_state *cur_ts,
+                            struct yagl_object_map *object_map,
                             yagl_object_name local_name);
 
-void yagl_object_map_remove_all(struct yagl_object_map *object_map);
+void yagl_object_map_remove_all(struct yagl_thread_state *cur_ts,
+                                struct yagl_object_map *object_map);
 
 yagl_object_name yagl_object_map_get(struct yagl_object_map *object_map,
                                      yagl_object_name local_name);

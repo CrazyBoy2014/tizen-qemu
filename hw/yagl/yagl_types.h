@@ -30,10 +30,6 @@
 #ifndef _QEMU_YAGL_TYPES_H
 #define _QEMU_YAGL_TYPES_H
 
-#ifdef __USE_MINGW_ANSI_STDIO
-#undef __USE_MINGW_ANSI_STDIO
-#endif
-
 #include "qemu/osdep.h"
 #include "qemu-common.h"
 #include "cpu.h"
@@ -46,6 +42,8 @@ typedef uint32_t yagl_object_name;
 typedef uint32_t yagl_winsys_id;
 
 struct yagl_transport;
+struct yagl_thread_state;
+struct yagl_process_state;
 
 /*
  * YaGL supported render types.

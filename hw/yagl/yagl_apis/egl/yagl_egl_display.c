@@ -39,7 +39,8 @@
 #include "yagl_handle_gen.h"
 
 struct yagl_egl_display
-    *yagl_egl_display_create(struct yagl_egl_backend *backend,
+    *yagl_egl_display_create(struct yagl_thread_state *cur_ts,
+                             struct yagl_egl_backend *backend,
                              uint32_t display_id)
 {
     struct yagl_eglb_display *backend_dpy;
@@ -67,20 +68,20 @@ struct yagl_egl_display
     return dpy;
 }
 
-void yagl_egl_display_destroy(struct yagl_egl_display *dpy)
+void yagl_egl_display_destroy(struct yagl_thread_state *cur_ts, struct yagl_egl_display *dpy)
 {
-    yagl_egl_display_terminate(dpy);
+    yagl_egl_display_terminate(cur_ts, dpy);
 
-    yagl_resource_list_cleanup(&dpy->surfaces);
-    yagl_resource_list_cleanup(&dpy->contexts);
-    yagl_resource_list_cleanup(&dpy->configs);
+    yagl_resource_list_cleanup(cur_ts, &dpy->surfaces);
+    yagl_resource_list_cleanup(cur_ts, &dpy->contexts);
+    yagl_resource_list_cleanup(cur_ts, &dpy->configs);
 
     dpy->backend_dpy->destroy(dpy->backend_dpy);
 
     g_free(dpy);
 }
 
-void yagl_egl_display_initialize(struct yagl_egl_display *dpy)
+void yagl_egl_display_initialize(struct yagl_thread_state *cur_ts, struct yagl_egl_display *dpy)
 {
     struct yagl_egl_config **cfgs;
     int i, num_configs = 0;
@@ -101,7 +102,7 @@ void yagl_egl_display_initialize(struct yagl_egl_display *dpy)
 
     for (i = 0; i < num_configs; ++i) {
         yagl_resource_list_add(&dpy->configs, &cfgs[i]->res);
-        yagl_egl_config_release(cfgs[i]);
+        yagl_egl_config_release(cur_ts, cfgs[i]);
     }
 
     g_free(cfgs);
@@ -123,7 +124,7 @@ bool yagl_egl_display_is_initialized(struct yagl_egl_display *dpy)
     return ret;
 }
 
-void yagl_egl_display_terminate(struct yagl_egl_display *dpy)
+void yagl_egl_display_terminate(struct yagl_thread_state *cur_ts, struct yagl_egl_display *dpy)
 {
     struct yagl_resource_list tmp_list;
 
@@ -139,7 +140,7 @@ void yagl_egl_display_terminate(struct yagl_egl_display *dpy)
 
     dpy->initialized = false;
 
-    yagl_resource_list_cleanup(&tmp_list);
+    yagl_resource_list_cleanup(cur_ts, &tmp_list);
 }
 
 int32_t yagl_egl_display_get_config_count(struct yagl_egl_display *dpy)
@@ -225,10 +226,11 @@ struct yagl_egl_context
     return (struct yagl_egl_context*)yagl_resource_list_acquire(&dpy->contexts, handle);
 }
 
-bool yagl_egl_display_remove_context(struct yagl_egl_display *dpy,
+bool yagl_egl_display_remove_context(struct yagl_thread_state *cur_ts,
+                                     struct yagl_egl_display *dpy,
                                      yagl_host_handle handle)
 {
-    return yagl_resource_list_remove(&dpy->contexts, handle);
+    return yagl_resource_list_remove(cur_ts, &dpy->contexts, handle);
 }
 
 void yagl_egl_display_add_surface(struct yagl_egl_display *dpy,
@@ -244,8 +246,9 @@ struct yagl_egl_surface
     return (struct yagl_egl_surface*)yagl_resource_list_acquire(&dpy->surfaces, handle);
 }
 
-bool yagl_egl_display_remove_surface(struct yagl_egl_display *dpy,
+bool yagl_egl_display_remove_surface(struct yagl_thread_state *cur_ts,
+                                     struct yagl_egl_display *dpy,
                                      yagl_host_handle handle)
 {
-    return yagl_resource_list_remove(&dpy->surfaces, handle);
+    return yagl_resource_list_remove(cur_ts, &dpy->surfaces, handle);
 }

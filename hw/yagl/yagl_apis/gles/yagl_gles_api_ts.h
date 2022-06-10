@@ -68,10 +68,12 @@ struct yagl_gles_api_ts
     uint32_t ebo_size;
 };
 
-void yagl_gles_api_ts_init(struct yagl_gles_api_ts *gles_api_ts,
+void yagl_gles_api_ts_init(struct yagl_thread_state *cur_ts,
+                           struct yagl_gles_api_ts *gles_api_ts,
                            struct yagl_gles_driver *driver,
                            struct yagl_gles_api_ps *ps);
 
-void yagl_gles_api_ts_cleanup(struct yagl_gles_api_ts *gles_api_ts);
+void yagl_gles_api_ts_cleanup(struct yagl_thread_state *cur_ts,
+                              struct yagl_gles_api_ts *gles_api_ts);
 
 #endif

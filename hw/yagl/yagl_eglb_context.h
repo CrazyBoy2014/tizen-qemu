@@ -37,8 +37,9 @@ struct yagl_eglb_display;
 struct yagl_eglb_context
 {
     struct yagl_eglb_display *dpy;
+    struct yagl_process_state *ps;
 
-    void (*destroy)(struct yagl_eglb_context */*ctx*/);
+    void (*destroy)(struct yagl_thread_state */*cur_ts*/, struct yagl_eglb_context */*ctx*/);
 };
 
 void yagl_eglb_context_init(struct yagl_eglb_context *ctx,

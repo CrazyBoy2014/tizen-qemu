@@ -425,6 +425,7 @@ bool check_integrity_level_and_respawn(void)
     LOG_INFO("Respawning success. Waiting for child process.\n");
     bResult = true;
     WaitForSingleObject(ProcInfo.hProcess, INFINITE);
+    LOG_INFO("Respawn successfull. Elevated Process.\n");
 
 CleanExit:
     if (ProcInfo.hProcess != NULL) {

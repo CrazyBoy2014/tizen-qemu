@@ -455,7 +455,9 @@ static void vigs_gl_backend_release_framebuffer(void *user_data, GLuint id)
 {
     struct vigs_gl_backend *backend = (struct vigs_gl_backend*)user_data;
 
-    backend->DeleteFramebuffers(1, &id);
+    if (id) {
+        backend->DeleteFramebuffers(1, &id);
+    }
 }
 
 static GLuint vigs_gl_create_shader(struct vigs_gl_backend *backend,
@@ -1993,8 +1995,13 @@ static void vigs_gl_surface_destroy(struct vigs_surface *sfc)
                              sfc->ws_sfc->height,
                              sfc->format);
     }
-
-    gl_backend->DeleteTextures(3, &gl_sfc->yuv_textures[0]);
+    if (gl_backend != NULL) {
+        if (&gl_sfc->yuv_textures[0] != NULL) {
+            if (gl_sfc->yuv_textures[0] != 0) {
+               gl_backend->DeleteTextures(3, &gl_sfc->yuv_textures[0]);
+            }
+        }
+    }
 
     vigs_surface_cleanup(&gl_sfc->base);
 

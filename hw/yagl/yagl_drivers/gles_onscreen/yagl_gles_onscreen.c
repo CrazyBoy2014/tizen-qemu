@@ -31,7 +31,6 @@
 #include "yagl_gles_onscreen.h"
 #include "yagl_gles_driver.h"
 #include "yagl_log.h"
-#include "yagl_tls.h"
 #include "yagl_process.h"
 #include "yagl_thread.h"
 #include "yagl_backends/egl_onscreen/yagl_egl_onscreen_ts.h"
@@ -44,27 +43,27 @@ struct yagl_gles_onscreen
     struct yagl_gles_driver *orig_driver;
 };
 
-YAGL_DECLARE_TLS(struct yagl_egl_onscreen_ts*, egl_onscreen_ts);
-
-static void YAGL_GLES_APIENTRY yagl_gles_onscreen_BindFramebuffer(GLenum target,
+static void YAGL_GLES_APIENTRY yagl_gles_onscreen_BindFramebufferYAGL(struct yagl_thread_state *cur_ts,
+    GLenum target,
     GLuint framebuffer)
 {
-    if (!egl_onscreen_ts || !egl_onscreen_ts->dpy) {
+    if (!cur_ts || !cur_ts->egl_onscreen_ts || !cur_ts->egl_onscreen_ts->dpy) {
         return;
     }
 
-    assert(framebuffer != egl_onscreen_ts->ctx->fb);
+    assert(framebuffer != cur_ts->egl_onscreen_ts->ctx->fb);
 
     if (framebuffer == 0) {
-        framebuffer = egl_onscreen_ts->ctx->fb;
+        framebuffer = cur_ts->egl_onscreen_ts->ctx->fb;
     }
 
-    egl_onscreen_ts->gles_driver->BindFramebuffer(target, framebuffer);
+    cur_ts->egl_onscreen_ts->gles_driver->BindFramebuffer(target, framebuffer);
 }
 
 static void yagl_gles_onscreen_destroy(struct yagl_gles_driver *driver)
 {
     struct yagl_gles_onscreen *gles_onscreen = (struct yagl_gles_onscreen*)driver;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_onscreen_destroy, NULL);
 
@@ -81,6 +80,7 @@ struct yagl_gles_driver
     *yagl_gles_onscreen_create(struct yagl_gles_driver *orig_driver)
 {
     struct yagl_gles_onscreen *driver = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_gles_onscreen_create, NULL);
 
@@ -94,7 +94,7 @@ struct yagl_gles_driver
 
     yagl_gles_driver_init(&driver->base, orig_driver->gl_version);
 
-    driver->base.BindFramebuffer = &yagl_gles_onscreen_BindFramebuffer;
+    driver->base.BindFramebufferYAGL = &yagl_gles_onscreen_BindFramebufferYAGL;
 
     driver->base.destroy = &yagl_gles_onscreen_destroy;
 

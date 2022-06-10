@@ -28,9 +28,6 @@
  */
 
 #include <pthread.h>
-#ifdef __USE_MINGW_ANSI_STDIO
-#undef __USE_MINGW_ANSI_STDIO
-#endif
 #include "qemu/osdep.h"
 #include "hw/pci/pci.h"
 

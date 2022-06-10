@@ -829,7 +829,6 @@ MINGW32*)
   else
     audio_drv_list=""
   fi
-  QEMU_INCLUDES="-I\$(SRC_PATH)/hosts/w32/include $QEMU_INCLUDES"
   supported_os="yes"
   pie="no"
 ;;

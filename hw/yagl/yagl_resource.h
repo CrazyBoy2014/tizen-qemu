@@ -62,8 +62,8 @@ void yagl_resource_cleanup(struct yagl_resource *res);
 void yagl_resource_acquire(struct yagl_resource *res);
 
 /*
- * Passing NULL won't hurt, this is for convenience.
+ * Passing NULL res won't hurt, this is for convenience.
  */
-void yagl_resource_release(struct yagl_resource *res);
+void yagl_resource_release(struct yagl_thread_state *cur_ts, struct yagl_resource *res);
 
 #endif

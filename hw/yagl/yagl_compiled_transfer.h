@@ -51,6 +51,7 @@ struct yagl_compiled_transfer_section
 struct yagl_compiled_transfer
 {
     QLIST_ENTRY(yagl_compiled_transfer) entry;
+    struct yagl_thread_state *ts;
 
     target_ulong va;
     uint32_t len;
@@ -63,13 +64,15 @@ struct yagl_compiled_transfer
 };
 
 struct yagl_compiled_transfer
-    *yagl_compiled_transfer_create(target_ulong va,
+    *yagl_compiled_transfer_create(struct yagl_thread_state *cur_ts,
+                                   target_ulong va,
                                    uint32_t len,
                                    bool is_write);
 
 void yagl_compiled_transfer_destroy(struct yagl_compiled_transfer *ct);
 
-void yagl_compiled_transfer_prepare(struct yagl_compiled_transfer *ct);
+void yagl_compiled_transfer_prepare(struct yagl_thread_state *cur_ts,
+                                    struct yagl_compiled_transfer *ct);
 
 void yagl_compiled_transfer_exec(struct yagl_compiled_transfer *ct, void* data);
 

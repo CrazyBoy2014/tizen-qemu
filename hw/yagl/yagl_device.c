@@ -35,6 +35,7 @@
 #include "yagl_thread.h"
 #include "yagl_egl_driver.h"
 #include "yagl_drivers/gles_ogl/yagl_gles_ogl.h"
+#include "yagl_drivers/gles_offscreen/yagl_gles_offscreen.h"
 #include "yagl_drivers/gles_onscreen/yagl_gles_onscreen.h"
 #include "yagl_backends/egl_offscreen/yagl_egl_offscreen.h"
 #include "yagl_backends/egl_onscreen/yagl_egl_onscreen.h"
@@ -48,7 +49,6 @@
 #include "hw/qdev-properties.h"
 #include "yagl_gles_driver.h"
 #include "yagl_version.h"
-
 
 #define PCI_VENDOR_ID_YAGL 0x19B1
 #define PCI_DEVICE_ID_YAGL 0x1010
@@ -96,6 +96,7 @@ static void yagl_device_operate(YaGLState *s, int user_index, hwaddr buff_pa)
     yagl_tid target_tid;
     hwaddr buff_len = TARGET_PAGE_SIZE;
     uint8_t *buff = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_device_operate,
                         "user_index = %d, buff_pa = %" PRIx64,
@@ -173,6 +174,8 @@ out:
 
 static void yagl_device_trigger(YaGLState *s, int user_index, bool sync)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_device_trigger, "%d, %d", user_index, sync);
 
     if (s->users[user_index].activated) {
@@ -237,6 +240,7 @@ static void yagl_device_init(PCIDevice *dev, Error **err)
     struct yagl_egl_driver *egl_driver = NULL;
     struct yagl_egl_backend *egl_backend = NULL;
     struct yagl_gles_driver *gles_driver = NULL;
+    YAGL_LOG_NO_TS;
 
     if (s->protocol > 0) {
         yagl_protocol_version = s->protocol;
@@ -328,6 +332,7 @@ static void yagl_device_init(PCIDevice *dev, Error **err)
         gles_driver = yagl_gles_onscreen_create(gles_driver);
     } else {
         egl_backend = yagl_egl_offscreen_create(egl_driver, gles_driver);
+        gles_driver = yagl_gles_offscreen_create(gles_driver);
     }
 
     if (!egl_backend) {
@@ -381,6 +386,7 @@ static void yagl_device_reset(DeviceState *d)
 {
     YaGLState *s = YAGL_DEVICE_PCI(d);
     int i;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_device_reset, NULL);
 
@@ -398,7 +404,7 @@ static void yagl_device_reset(DeviceState *d)
 static void yagl_device_exit(PCIDevice *dev)
 {
     YaGLState *s = YAGL_DEVICE_PCI(dev);
-
+    YAGL_LOG_NO_TS;
     YAGL_LOG_FUNC_ENTER(yagl_device_exit, NULL);
 
     yagl_server_state_destroy(s->ss);

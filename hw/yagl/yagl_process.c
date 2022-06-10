@@ -33,7 +33,9 @@
 #include "yagl_log.h"
 #include "yagl_stats.h"
 #include "yagl_object_map.h"
-#include "sysemu/hw_accel.h"
+#include "sysemu/kvm.h"
+#include "sysemu/hax.h"
+#include "sysemu/whpx.h"
 
 struct yagl_process_state
     *yagl_process_state_create(struct yagl_server_state *ss,
@@ -47,23 +49,34 @@ struct yagl_process_state
     ps->object_map = yagl_object_map_create();
     QLIST_INIT(&ps->threads);
 
-    cpu_synchronize_state(current_cpu);
-    CPUX86State *env = current_cpu->env_ptr;
-    memcpy(&ps->cr[0],
-            &((CPUX86State *)current_cpu->env_ptr)->cr[0],
-            sizeof(ps->cr));
-    ps->hflags = env->hflags;
-    
+#if defined (CONFIG_KVM) || defined (CONFIG_HAX) || defined (CONFIG_WHPX)
+    if (kvm_enabled() || hax_enabled() || whpx_enabled()) {
+        if (kvm_enabled()) {
+            kvm_cpu_synchronize_state(current_cpu);
+        } else if (hax_enabled()) {
+#ifdef CONFIG_HAX
+            hax_cpu_synchronize_state(current_cpu);
+#endif
+        } else {
+#ifdef CONFIG_WHPX
+            whpx_cpu_synchronize_state(current_cpu);
+#endif
+        }
+        CPUX86State *env = current_cpu->env_ptr;
+        memcpy(&ps->cr[0],
+                &((CPUX86State *)current_cpu->env_ptr)->cr[0],
+                sizeof(ps->cr));
+        ps->hflags = env->hflags;
+    }
+#endif
+
     return ps;
 }
 
 void yagl_process_state_destroy(struct yagl_process_state *ps)
 {
-    struct yagl_thread_state *ts, *next;
-
-    if (ps == NULL) {
-        return;
-    }
+    struct yagl_thread_state *ts = NULL, *next = NULL;
+    YAGL_LOG_NO_TS;
 
     YAGL_LOG_FUNC_ENTER(yagl_process_state_destroy, NULL);
 
@@ -76,8 +89,7 @@ void yagl_process_state_destroy(struct yagl_process_state *ps)
 
     assert(QLIST_EMPTY(&ps->threads));
 
-    yagl_object_map_destroy(ps->object_map);
-    ps->object_map = NULL;
+    yagl_object_map_destroy(NULL, ps->object_map);
 
     g_free(ps);
 
@@ -89,6 +101,8 @@ void yagl_process_state_destroy(struct yagl_process_state *ps)
 void yagl_process_register_egl_interface(struct yagl_process_state *ps,
                                          struct yagl_egl_interface *egl_iface)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_process_register_egl_interface, NULL);
 
     assert(egl_iface);
@@ -109,6 +123,8 @@ void yagl_process_register_egl_interface(struct yagl_process_state *ps,
 
 void yagl_process_unregister_egl_interface(struct yagl_process_state *ps)
 {
+    YAGL_LOG_NO_TS;
+
     YAGL_LOG_FUNC_ENTER(yagl_process_unregister_egl_interface, NULL);
 
     assert(ps->egl_iface);
