@@ -356,16 +356,6 @@ int main(int argc, char *argv[], char **envp)
     init_error_handler();
     return emulator_main(argc, argv, envp);
 }
-#elif defined (CONFIG_WIN32)
-int main(int argc, char *argv[])
-{
-    if (!check_integrity_level_and_respawn()) {
-        LOG_INFO("check_integrity_level_and_respawn Success!\n");
-        init_error_handler();
-        return emulator_main(argc, argv, NULL);
-    }
-    return 0;
-}
 #else
 int main(int argc, char *argv[])
 {
