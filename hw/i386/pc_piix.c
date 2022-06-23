@@ -301,15 +301,6 @@ static void pc_init1(MachineState *machine,
     }
 }
 
-#ifdef CONFIG_MARU
-void maru_pc_init(MachineState *machine);
-
-void maru_pc_init(MachineState *machine)
-{
-    pc_init1(machine, TYPE_I440FX_PCI_HOST_BRIDGE, TYPE_I440FX_PCI_DEVICE);
-}
-#endif
-
 /* Looking for a pc_compat_2_4() function? It doesn't exist.
  * pc_compat_*() functions that run on machine-init time and
  * change global QEMU state are deprecated. Please don't create
@@ -427,6 +418,33 @@ static void pc_i440fx_machine_options(MachineClass *m)
     m->default_display = "std";
     machine_class_allow_dynamic_sysbus_dev(m, TYPE_RAMFB_DEVICE);
 }
+
+#ifdef CONFIG_MARU
+static void pc_maru_family_machine_options(MachineClass *m)
+{
+    pc_i440fx_machine_options(m);
+    m->desc = "Standard MARU PC (i440FX + PIIX, maru)";
+    m->no_parallel = 1;
+    m->no_floppy = 1;
+    m->no_cdrom = 1;
+    m->no_sdcard = 1;
+    m->default_boot_order = "c";
+}
+
+
+static void pc_maru_machine_options(MachineClass *m)
+{
+    PCMachineClass *pcmc = PC_MACHINE_CLASS(m);
+    pc_maru_family_machine_options(m);
+    m->alias = "maru-x86-machine";
+    m->is_default = false;
+    pcmc->default_cpu_version = 1;
+}
+
+DEFINE_I440FX_MACHINE(maru, "maru-x86-machine", NULL,
+                      pc_maru_machine_options);
+
+#endif //CONFIG_MARU
 
 static void pc_i440fx_5_0_machine_options(MachineClass *m)
 {

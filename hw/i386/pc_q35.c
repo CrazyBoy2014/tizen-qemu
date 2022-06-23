@@ -360,6 +360,34 @@ static void pc_q35_5_0_machine_options(MachineClass *m)
 DEFINE_Q35_MACHINE(v5_0, "pc-q35-5.0", NULL,
                    pc_q35_5_0_machine_options);
 
+#ifdef CONFIG_MARU
+static void pc_maru_family_machine_options(MachineClass *m)
+{
+    pc_q35_machine_options(m);
+    m->desc = "Standard MARU PC (Q35 + ICH9, maru)";
+    m->no_parallel = 1;
+    m->no_floppy = 1;
+    m->no_cdrom = 1;
+    m->no_sdcard = 1;
+    m->default_boot_order = "c";
+}
+
+
+static void pc_maru_machine_options(MachineClass *m)
+{
+    PCMachineClass *pcmc = PC_MACHINE_CLASS(m);
+    pc_maru_family_machine_options(m);
+    m->alias = "maru-x86-q35";
+    m->is_default = false;
+    pcmc->default_cpu_version = 1;
+}
+
+DEFINE_Q35_MACHINE(maru, "maru-x86-q35", NULL,
+                      pc_maru_machine_options);
+
+#endif //CONFIG_MARU
+
+
 static void pc_q35_4_2_machine_options(MachineClass *m)
 {
     pc_q35_5_0_machine_options(m);
