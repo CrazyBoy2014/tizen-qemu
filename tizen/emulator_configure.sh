@@ -154,8 +154,8 @@ CONFIGURE_APPEND="
  --disable-sheepdog
  --disable-plugins
  --disable-modules
- --enable-debug
- --enable-debug-info
+ --disable-auth-pam
+ --extra-cflags=-Wno-error=stringop-truncation
  $CONFIGURE_APPEND"
 
 CONFIGURE_APPEND_WIN="

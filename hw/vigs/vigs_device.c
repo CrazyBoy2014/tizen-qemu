@@ -567,7 +567,7 @@ fail:
 
 static void vigs_device_reset(DeviceState *d)
 {
-    VIGSState *s = VIGS_DEVICE_PCI(d);
+    VIGSState *s = container_of(d, VIGSState, dev.qdev);
 
     vigs_server_reset(s->server);
 

@@ -63,7 +63,7 @@ marucam_mmio_read(void *opaque,
     uint64_t ret = 0;
     MaruCamState *state = (MaruCamState *)opaque;
 
-    switch (addr) {
+    switch (addr & 0xFF) {
     /* Passes the index into the kernel driver */
     case MARUCAM_CMD_INIT:
         ret = state->index;
@@ -123,7 +123,7 @@ marucam_mmio_write(void *opaque,
     }
 
     state->ret_val = 0;
-    switch (addr) {
+    switch (addr & 0xFF) {
     case MARUCAM_CMD_OPEN:
         state->backend->open(state);
         break;

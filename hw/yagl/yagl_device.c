@@ -384,7 +384,7 @@ fail:
 
 static void yagl_device_reset(DeviceState *d)
 {
-    YaGLState *s = YAGL_DEVICE_PCI(d);
+    YaGLState *s = container_of(d, YaGLState, dev.qdev);
     int i;
     YAGL_LOG_NO_TS;
 

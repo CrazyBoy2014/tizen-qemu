@@ -2416,7 +2416,7 @@ static void maru_tuner_decoder_class_init(ObjectClass *klass, void *data)
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
 
 #ifdef QTEST_TIZEN
-    k->init = maru_tuner_decoder_qtest_initfn;
+    k->realize = maru_tuner_decoder_qtest_initfn;
 #else
     k->realize = maru_tuner_decoder_initfn;
 #endif

@@ -28,6 +28,7 @@
  *
  */
 
+#include "config-host.h"
 #include "mainwindow.h"
 #include "displaybase.h"
 #include "sdbhelper.h"

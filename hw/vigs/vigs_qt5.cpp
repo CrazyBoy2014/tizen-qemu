@@ -27,18 +27,11 @@
  *
  */
 
-
-extern "C" {
-#define QObject qemu_QObject
-#define QList qemu_QList
-#include "qemu/osdep.h"
-#undef QObject
-#undef QList
-}
-
+#include <stdio.h>
 #include <QGuiApplication>
 #include <QOpenGLContext>
 #include <qpa/qplatformnativeinterface.h>
+#include "config-host.h"
 #include "vigs_qt5.h"
 
 extern bool qt5IsOnscreen;

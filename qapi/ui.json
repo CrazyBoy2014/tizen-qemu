@@ -1168,7 +1168,7 @@
 { 'enum'    : 'DisplayType',
   'data'    : [ 'default', 'none', 'gtk', 'sdl',
                 'egl-headless', 'curses', 'cocoa',
-                'spice-app','maru_remote_spice', 'maru_qt' ] }
+                'spice-app', 'maru_qt' ] }
 
 ##
 # @DisplayOptions:

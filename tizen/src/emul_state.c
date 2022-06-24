@@ -169,11 +169,6 @@ const char *get_kernel_log_redirect_file(void)
 // emulator log file
 static const char *log_redirect_file = NULL;
 
-#ifdef CONFIG_WIN32
-// for checking Windows version
-extern OSVERSIONINFO osvi;
-#endif
-
 const char *get_log_redirect_file(void)
 {
     int result = -1;
@@ -189,23 +184,22 @@ const char *get_log_redirect_file(void)
     result = fcntl(STDOUT_FILENO, F_GETPATH, log_filename);
 #elif defined(CONFIG_WIN32)
     // works only vista or newer...
-    if (osvi.dwMajorVersion >= 6) {
-        char win32_log_filename_normalized[PATH_MAX];
-        HANDLE handle_stdout = GetStdHandle(STD_OUTPUT_HANDLE);
-        DWORD ret = GetFinalPathNameByHandle(handle_stdout,
-                win32_log_filename_normalized,
-                PATH_MAX, FILE_NAME_NORMALIZED);
-        // strip "\\?\"
-        if (ret > 0) {
-            g_stpcpy(log_filename, win32_log_filename_normalized + 4);
-            result = 0;
-        } else {
-            result = -1;
-        }
+    char win32_log_filename_normalized[PATH_MAX];
+    HANDLE handle_stdout = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD ret = GetFinalPathNameByHandle(handle_stdout,
+            win32_log_filename_normalized,
+            PATH_MAX, FILE_NAME_NORMALIZED);
+    // strip "\\?\"
+    if (ret > 0) {
+        g_stpcpy(log_filename, win32_log_filename_normalized + 4);
+        result = 0;
+    } else {
+        result = -1;
     }
 #endif
     if (log_redirect_file) {
         g_free((void *)log_redirect_file);
+        log_redirect_file = NULL;
     }
 
     if (result >= 0) {
