@@ -154,8 +154,8 @@ CONFIGURE_APPEND="
  --disable-sheepdog
  --disable-plugins
  --disable-modules
- --disable-auth-pam
- --extra-cflags=-Wno-error=stringop-truncation
+ --enable-debug
+ --enable-debug-info
  $CONFIGURE_APPEND"
 
 CONFIGURE_APPEND_WIN="
@@ -165,7 +165,7 @@ CONFIGURE_APPEND_WIN="
  --enable-sdl
  --enable-hax
  --enable-whpx
- --extra-cflags="-D__USE_MINGW_ANSI_STDIO=1"
+ --extra-cflags=-D__USE_MINGW_ANSI_STDIO=1
  --extra-cflags=-Wno-error=undef
  --extra-cflags=-Wno-error=unknown-pragmas
  --extra-cflags=-Wno-error=redundant-decls"
