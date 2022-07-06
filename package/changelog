@@ -1,3 +1,6 @@
+* 2.8.0.40
+- Fixed manual update of permissions for /dev/vhost-net for robot emulators
+== Aditya Aswani <a.aswani@samsung.com> 2022-07-06
 * 2.8.0.39
 - Added sdb connect script for bridge network
 == Aditya Aswani <a.aswani@samsung.com> 2022-06-02
