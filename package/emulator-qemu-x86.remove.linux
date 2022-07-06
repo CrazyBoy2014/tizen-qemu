@@ -26,7 +26,7 @@ TMP_FILE=remove_tizen-init.sh
 echo "#!/bin/bash -ex" >> ${TMP_FILE}
 echo "rm -f /etc/init.d/tizen-vhost-net" >> ${TMP_FILE}
 echo "rm -f /lib/udev/rules.d/45-tizen-vhost-net.rules" >> ${TMP_FILE}
-
+echo "update-rc.d tizen-vhost-net remove" >> ${TMP_FILE}
 chmod +x ${TMP_FILE}
 
 if [ "${TSUDO}" != "" ] # since installer v2.27
