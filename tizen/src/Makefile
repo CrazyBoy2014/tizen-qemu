@@ -89,7 +89,6 @@ endif
 # for bridged network
 ifdef CONFIG_LINUX
 	cp -pP scripts/emulator-ifup-linux.sh $(EMUL_DIR)/etc/emulator-ifup.sh
-	cp -pP scripts/emulator-sdb-connect.sh $(EMUL_DIR)/etc/emulator-sdb-connect.sh
 	cp -pP ../supplements/SDK/tizen-sudoers.rules $(EMUL_DIR)/etc
 endif
 ifdef CONFIG_DARWIN
