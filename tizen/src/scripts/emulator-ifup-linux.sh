@@ -57,15 +57,6 @@ fi
 NET=`netstat -rn | grep ^0.0.0.0 | awk '{print $8}'`
 echo "NET: $NET"
 
-##############
-sudo iptables -I FORWARD 1 -i $BR -j ACCEPT
-sudo iptables -I FORWARD 1 -o $BR -j ACCEPT
-sudo iptables -I INPUT 1 -i $BR -j ACCEPT
-sudo iptables -I OUTPUT 1 -o $BR -j ACCEPT
-sudo iptables -A FORWARD -o $NET -j ACCEPT
-sudo iptables -t nat -A POSTROUTING -o $NET -j MASQUERADE
-#############
-
 if [ "$NET" != "$BR" ]
 then
     echo "route add default gw $GW"
