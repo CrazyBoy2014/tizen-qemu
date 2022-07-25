@@ -20,7 +20,7 @@ fi
 SUBSTR="boot completed"
 
 echo "Waiting for the emulator to boot up"
-timeout 120s tail -f $EMULATOR_LOG_PATH | sed "/$SUBSTR/ q"
+timeout 120s tail -f $EMULATOR_LOG_PATH | { sed "/$SUBSTR/q"; sleep 5s; pkill -PIPE -xg0 tail; }
 
 #RETVALUE="$?"
 #echo "Trying sdb connect $1"
