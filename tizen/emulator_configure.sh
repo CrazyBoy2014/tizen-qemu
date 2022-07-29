@@ -154,20 +154,19 @@ CONFIGURE_APPEND="
  --disable-sheepdog
  --disable-plugins
  --disable-modules
- --enable-debug
- --enable-debug-info
+ --disable-auth-pam
  $CONFIGURE_APPEND"
 
 CONFIGURE_APPEND_WIN="
  --extra-ldflags=-static-libgcc
  --extra-ldflags=-static-libstdc++
  --audio-drv-list=dsound
- --enable-sdl
  --enable-hax
  --enable-whpx
  --extra-cflags=-D__USE_MINGW_ANSI_STDIO=1
  --extra-cflags=-Wno-error=undef
  --extra-cflags=-Wno-error=unknown-pragmas
+ --extra-cflags=-Wno-error=stringop-truncation
  --extra-cflags=-Wno-error=redundant-decls"
 
 # append platform specific options

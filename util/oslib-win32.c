@@ -803,7 +803,7 @@ bool qemu_write_pidfile(const char *filename, Error **errp)
         error_setg(errp, "Failed to create PID file");
         return false;
     }
-    len = snprintf(buffer, sizeof(buffer), FMT_pid "\n", (pid_t)getpid());
+    len = snprintf(buffer, sizeof(buffer), FMT_pid "\n", (pid_t)GetCurrentProcessId());
     ret = WriteFile(file, (LPCVOID)buffer, (DWORD)len,
                     NULL, &overlap);
     CloseHandle(file);

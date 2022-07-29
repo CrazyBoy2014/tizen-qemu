@@ -220,6 +220,11 @@ const char *prepare_maru(const char * const kernel_cmdline)
         exit(1);
     }
 
+#ifdef CONFIG_WIN32
+    AllocConsole();
+    ShowWindow(GetConsoleWindow(), SW_HIDE);
+#endif //CONFIG_WIND32
+
     print_system_info();
 
     init_emul_state();
