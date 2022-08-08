@@ -155,6 +155,7 @@ CONFIGURE_APPEND="
  --disable-plugins
  --disable-modules
  --disable-auth-pam
+ --extra-cflags=-Wno-error=stringop-truncation
  $CONFIGURE_APPEND"
 
 CONFIGURE_APPEND_WIN="
@@ -166,7 +167,6 @@ CONFIGURE_APPEND_WIN="
  --extra-cflags=-D__USE_MINGW_ANSI_STDIO=1
  --extra-cflags=-Wno-error=undef
  --extra-cflags=-Wno-error=unknown-pragmas
- --extra-cflags=-Wno-error=stringop-truncation
  --extra-cflags=-Wno-error=redundant-decls"
 
 # append platform specific options
