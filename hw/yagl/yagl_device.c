@@ -199,9 +199,14 @@ static uint64_t yagl_device_read(void *opaque, hwaddr offset,
 static void yagl_device_write(void *opaque, hwaddr offset,
                               uint64_t value, unsigned size)
 {
+    YAGL_LOG_NO_TS;
+
+    YAGL_LOG_FUNC_ENTER(yagl_device_trigger, "%d, %d, %d", offset, value, size);
     YaGLState *s = (YaGLState*)opaque;
     int user_index = (offset / YAGL_REGS_SIZE);
     offset -= user_index * YAGL_REGS_SIZE;
+
+    YAGL_LOG_CRITICAL("yagl_device_write user_index = %d, offset=%d", user_index, offset);
 
     assert(user_index < YAGL_MAX_USERS);
 
@@ -310,6 +315,8 @@ static void yagl_device_init(PCIDevice *dev, Error **err)
                           TYPE_YAGL_DEVICE,
                           YAGL_MEM_SIZE);
 
+    pci_register_bar(&s->dev, 0, PCI_BASE_ADDRESS_SPACE_IO, &s->iomem);
+
     yagl_handle_gen_init();
 
     egl_driver = yagl_egl_driver_create(dobj->dpy, s->gl_version);
@@ -357,8 +364,6 @@ static void yagl_device_init(PCIDevice *dev, Error **err)
     if (!s->ss) {
         goto fail;
     }
-
-    pci_register_bar(&s->dev, 0, PCI_BASE_ADDRESS_SPACE_MEMORY, &s->iomem);
 
     YAGL_LOG_FUNC_EXIT(NULL);
 
@@ -435,8 +440,9 @@ static void yagl_class_init(ObjectClass *klass, void *data)
     k->exit = yagl_device_exit;
     k->vendor_id = PCI_VENDOR_ID_YAGL;
     k->device_id = PCI_DEVICE_ID_YAGL;
-    k->class_id = PCI_CLASS_OTHERS;
+    k->class_id = PCI_CLASS_DISPLAY_OTHER;
     dc->reset = yagl_device_reset;
+    set_bit(DEVICE_CATEGORY_DISPLAY, dc->categories);
     device_class_set_props(dc, yagl_properties);
     dc->desc = "YaGL device";
 }

@@ -149,6 +149,10 @@ uint8_t *yagl_transport_begin(struct yagl_transport *t,
     uint32_t num_out_da, i;
     uint8_t *batch_data, *tmp;
 
+    YAGL_LOG_NO_TS;
+
+    YAGL_LOG_FUNC_ENTER(yagl_transport_begin, NULL);
+
     *fence_seq = yagl_transport_uint32_t_at(t, 1 * 8);
     *batch_size = yagl_transport_uint32_t_at(t, 2 * 8);
     num_out_da = yagl_transport_uint32_t_at(t, 3 * 8);
@@ -166,6 +170,9 @@ uint8_t *yagl_transport_begin(struct yagl_transport *t,
 
     tmp += header_size + YAGL_TRANSPORT_BATCH_HEADER_SIZE + *batch_size;
 
+
+    YAGL_LOG_CRITICAL("yagl_transport_begin - batch_size=%d, out_arrays_size=%d, fence_seq=%d, num_out_da=%d", *batch_size, *out_arrays_size, 
+                              *fence_seq, num_out_da);
     for (i = 0; i < num_out_da; ++i) {
         target_ulong va = yagl_transport_va_at(t,
             YAGL_TRANSPORT_BATCH_HEADER_SIZE + *batch_size + ((2 * i + 0) * 8));
@@ -175,6 +182,8 @@ uint8_t *yagl_transport_begin(struct yagl_transport *t,
         if (!yagl_mem_get(t->ts, va, size, tmp)) {
             yagl_transport_uint32_t_to(t, 0, yagl_call_result_retry);
             g_free(batch_data);
+
+            YAGL_LOG_FUNC_EXIT(NULL);
             return NULL;
         }
 
@@ -187,6 +196,8 @@ uint8_t *yagl_transport_begin(struct yagl_transport *t,
         YAGL_TRANSPORT_BATCH_HEADER_SIZE + *batch_size);
 
     yagl_transport_uint32_t_to(t, 0, yagl_call_result_ok);
+
+    YAGL_LOG_FUNC_EXIT(NULL);
 
     return batch_data;
 }

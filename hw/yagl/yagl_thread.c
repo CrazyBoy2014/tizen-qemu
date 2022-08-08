@@ -38,6 +38,7 @@
 #include "hw/vigs/winsys.h"
 #include "sysemu/kvm.h"
 #include "sysemu/hax.h"
+#include "sysemu/whpx.h"
 
 struct yagl_thread_work_item
 {
@@ -51,10 +52,10 @@ struct yagl_thread_work_item
     uint32_t out_arrays_size;
 };
 
-#if defined (CONFIG_KVM) || defined (CONFIG_HAX)
+#if defined (CONFIG_KVM) || defined (CONFIG_HAX) || defined (CONFIG_WHPX)
 static __inline void yagl_cpu_synchronize_state(struct yagl_process_state *ps)
 {
-    if (kvm_enabled() || hax_enabled()) {
+    if (kvm_enabled() || hax_enabled() || whpx_enabled()) {
         CPUX86State *env = current_cpu->env_ptr;
         memcpy(&((CPUX86State *)current_cpu->env_ptr)->cr[0],
                 &ps->cr[0],

@@ -32,6 +32,7 @@
 #include "qemu-common.h"
 #include "qemu/cutils.h"
 #include "sysemu/hax.h"
+#include "sysemu/whpx.h"
 #include "maru_camera.h"
 #include "debug_ch.h"
 
@@ -1524,18 +1525,9 @@ static STDMETHODIMP SetFormat(MCBackendWin *backend, uint32_t dwWidth,
                         }
                         /* use minimum FPS(maximum frameinterval)
                            with non-VT system  */
-#ifdef CONFIG_HAX
-                        if (!hax_enabled()) {
-                            pvi->AvgTimePerFrame =
-                                    (REFERENCE_TIME)scc.MaxFrameInterval;
-                        } else {
-                            pvi->AvgTimePerFrame =
-                                (REFERENCE_TIME)MARUCAM_DEFAULT_FRAMEINTERVAL;
-                        }
-#else
                         pvi->AvgTimePerFrame =
                                 (REFERENCE_TIME)scc.MaxFrameInterval;
-#endif
+
                         hr = IAMStreamConfig_SetFormat(pSConfig, pmtConfig);
                         DeleteMediaType(pmtConfig);
                         break;
