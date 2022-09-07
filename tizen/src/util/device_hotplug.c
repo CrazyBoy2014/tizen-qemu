@@ -117,7 +117,11 @@ static bool do_sdcard_attach(const char * const file)
     gchar *sdcard_drive_id = g_strdup_printf("drive_id_%s", sdcard_img);
 
     /* refer from test-replication.c */
-    cmdline = g_strdup_printf("driver=qcow2,node-name=sdcard,file.locking=off,"
+    cmdline = g_strdup_printf("driver=qcow2,node-name=sdcard,"
+#ifdef CONFIG_WIN32
+    //option available for posix or linux systems
+    file.locking=off,"
+#endif //CONFIG_WIN32
             "file.driver=file,file.filename=%s"
             , file);
     opts = qemu_opts_parse_noisily(&qemu_drive_opts, cmdline, false);
