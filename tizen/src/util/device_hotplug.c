@@ -118,9 +118,9 @@ static bool do_sdcard_attach(const char * const file)
 
     /* refer from test-replication.c */
     cmdline = g_strdup_printf("driver=qcow2,node-name=sdcard,"
-#ifdef CONFIG_WIN32
+#ifndef CONFIG_WIN32
     //option available for posix or linux systems
-    file.locking=off,"
+    "file.locking=off,"
 #endif //CONFIG_WIN32
             "file.driver=file,file.filename=%s"
             , file);
