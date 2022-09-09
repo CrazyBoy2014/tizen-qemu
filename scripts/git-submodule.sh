@@ -33,6 +33,10 @@ error() {
     exit 1
 }
 
+#this is required to avoid HTTPS SSL certificate issues in company network for submodules
+git config --global http.sslVerify false
+
+
 modules=""
 for m in $maybe_modules
 do

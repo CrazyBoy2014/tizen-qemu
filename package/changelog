@@ -1,3 +1,6 @@
+* 5.0.1.5
+- Version Up: Fixed MacOS build and disabled SDL.
+== Varinder Pratap Singh <varinder.p@samsung.com> 2020-05-07
 * 5.0.1.4
 - Version Up: upgrade upstream qemu to 5.0.1
 == Varinder Pratap Singh <varinder.p@samsung.com> 2020-05-07
