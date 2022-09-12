@@ -221,7 +221,7 @@ CONFIGURE_APPEND="
  --extra-cflags=-Wno-error=strict-prototypes 
  --extra-ldflags=-Wl,-rpath,'@executable_path'
  --audio-drv-list=coreaudio
- --enable-cocoa
+ --disable-cocoa
  --enable-hax
  $CONFIGURE_APPEND
 "
