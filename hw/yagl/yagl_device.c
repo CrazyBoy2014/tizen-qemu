@@ -315,7 +315,7 @@ static void yagl_device_init(PCIDevice *dev, Error **err)
                           TYPE_YAGL_DEVICE,
                           YAGL_MEM_SIZE);
 
-    pci_register_bar(&s->dev, 0, PCI_BASE_ADDRESS_SPACE_IO, &s->iomem);
+    pci_register_bar(&s->dev, 0, PCI_BASE_ADDRESS_SPACE_MEMORY, &s->iomem);
 
     yagl_handle_gen_init();
 

@@ -1,3 +1,6 @@
+* 5.0.1.6
+- Version Up: Added emulator-supplement install dependency and fix .Net and web app launch failure.
+== Varinder Pratap Singh <varinder.p@samsung.com> 2020-05-07
 * 5.0.1.5
 - Version Up: Fixed MacOS build and disabled SDL.
 == Varinder Pratap Singh <varinder.p@samsung.com> 2020-05-07

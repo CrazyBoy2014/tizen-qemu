@@ -1,4 +1,4 @@
-Version: 5.0.1.5
+Version: 5.0.1.6
 Maintainer: SeokYeon Hwang <syeon.hwang@samsung.com>
 Source: emulator
 
@@ -35,7 +35,7 @@ Package: 7.0-emulator-qemu-x86
 OS: ubuntu-64
 Build-host-os: ubuntu-64
 Build-dependency: 7.0-emulator-lib-dev [ ubuntu-64 ], 7.0-libav-dev [ ubuntu-64]
-Install-dependency: 7.0-emulator-kernel-x86 [ ubuntu-64 ], 7.0-libav [ ubuntu-64 ]
+Install-dependency: 7.0-emulator-kernel-x86 [ ubuntu-64 ], 7.0-libav [ ubuntu-64 ], emulator-supplements [ ubuntu-64 ]
 C-Prerequisites: acl, bridge-utils, openvpn, libfontconfig1, libglib2.0-0, libjpeg-turbo8, libpixman-1-0, libsdl1.2debian, libsm6, libv4l-0, libx11-xcb1, libxcb-icccm4, libxcb-image0, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xfixes0, libxi6
 Description: Tizen x86 Emulator
 
@@ -50,13 +50,13 @@ Package: 7.0-emulator-qemu-x86
 OS: windows-64
 Build-host-os: ubuntu-64
 Build-dependency: 7.0-emulator-lib-dev [ windows-64 ], 7.0-libav-dev [ windows-64 ]
-Install-dependency: 7.0-emulator-kernel-x86, 7.0-libav
+Install-dependency: 7.0-emulator-kernel-x86, 7.0-libav, emulator-supplements
 Description: Tizen x86 Emulator
 
 Package: 7.0-emulator-qemu-x86
 OS: macos-64
 Build-host-os: macos-64
 Build-dependency: 7.0-emulator-lib-dev [ macos-64 ], 7.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 7.0-emulator-kernel-x86 [ macos-64 ], 7.0-libav [ macos-64 ]
+Install-dependency: cocoasudo [ macos-64 ], 7.0-emulator-kernel-x86 [ macos-64 ], 7.0-libav [ macos-64 ], emulator-supplements [ macos-64 ]
 Description: Tizen x86 Emulator
 
