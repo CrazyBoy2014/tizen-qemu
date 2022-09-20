@@ -8603,8 +8603,8 @@ DIRS="$DIRS roms/seabios roms/vgabios"
 LINKS="Makefile"
 # for TIZEN-maru
 if test "$maru" = "yes" ; then
-DIRS="$DIRS tizen/src tizen/standalone-src"
-LINKS="$LINKS tizen/Makefile tizen/src/Makefile tizen/src/scripts tizen/src/ui/resource tizen/src/VERSION tizen/standalone-src/Makefile tizen/supplements"
+DIRS="$DIRS tizen/src"
+LINKS="$LINKS tizen/Makefile tizen/src/Makefile tizen/src/scripts tizen/src/ui/resource tizen/src/VERSION tizen/supplements"
 fi
 LINKS="$LINKS tests/tcg/lm32/Makefile po/Makefile"
 LINKS="$LINKS tests/tcg/Makefile.target tests/fp/Makefile"
