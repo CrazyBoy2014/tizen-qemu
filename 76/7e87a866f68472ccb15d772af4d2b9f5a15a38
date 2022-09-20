@@ -1,0 +1,8 @@
+Code-Review+2: sangwook lee <sangwook96.lee@samsung.com>
+Verified+1: sangwook lee <sangwook96.lee@samsung.com>
+Code-Review-1: vivek ellur <vivek.ellur@samsung.com>
+Submitted-by: sangwook lee <sangwook96.lee@samsung.com>
+Submitted-at: Tue, 20 Sep 2022 08:53:10 +0000
+Reviewed-on: https://review.tizen.org/gerrit/281654
+Project: sdk/emulator/qemu
+Branch: refs/heads/tizen_qemu_5.0.1
