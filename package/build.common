@@ -42,16 +42,12 @@ build_common()
 # install_common
 install_common()
 {
-	TIZEN_VERSIONS="7.0 6.5 6.0 5.0 4.0 3.0 2.4 2.3.2"
+	TIZEN_VERSIONS="7.0"
 	QEMU_VERSION=`cat ${SRCDIR}/package/pkginfo.manifest | grep Version | awk -F: '{print $2}' | xargs`
 
 	for VER in ${TIZEN_VERSIONS} ; do
-		# emulator
-		EMULATOR_COMMON_DIR=$SRCDIR/package/$VER-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-$VER/common
-		mkdir -p $EMULATOR_COMMON_DIR
-		# we have nothing for common now
 
-		EMULATOR_X86_DIR=$SRCDIR/package/$VER-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-$VER/common
+		EMULATOR_X86_DIR=$SRCDIR/package/$VER-emulator-qemu-x86-whpx.package.${TARGET_OS}/data/platforms/tizen-$VER/common
 
 		mkdir -p $EMULATOR_X86_DIR
 		cp -pPR $SRCDIR/buildroot_x86_64/tizen/emulator $EMULATOR_X86_DIR/
@@ -76,9 +72,8 @@ install_common()
 			#sed -i'' -e "s/tizen-x.x/tizen-$VER/g" "$TARTGET_INSTALL_FILE"
 		fi
 
-		echo "Removing old builds: " $VER-emulator-qemu-x86_${QEMU_VERSION}_${TARGET_OS}.zip
-		rm -f ${SRCDIR}/$VER-emulator-qemu-x86_${QEMU_VERSION}_${TARGET_OS}.zip
-		rm -f ${SRCDIR}/$VER-emulator-qemu-common_${QEMU_VERSION}_${TARGET_OS}.zip
+		echo "Removing old builds: " $VER-emulator-qemu-x86-whpx_${QEMU_VERSION}_${TARGET_OS}.zip
+		rm -f ${SRCDIR}/$VER-emulator-qemu-x86-whpx_${QEMU_VERSION}_${TARGET_OS}.zip
 
 	done
 }

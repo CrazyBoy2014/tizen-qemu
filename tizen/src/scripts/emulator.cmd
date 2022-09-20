@@ -18,7 +18,7 @@ IF "%1"=="--with-gdb" (
 
 rem run emulator
 IF %WITH_GDB%=="yes" (
-	gdb --args "%EMULATOR_BIN_PATH%\emulator-x86_64" %*
+	gdb --args "%EMULATOR_BIN_PATH%\emulator-x86_64-whpx" %*
 ) ELSE (
-	"%EMULATOR_BIN_PATH%\emulator-x86_64" %*
+	"%EMULATOR_BIN_PATH%\emulator-x86_64-whpx" %*
 )

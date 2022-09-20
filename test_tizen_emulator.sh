@@ -5,12 +5,10 @@
 test() 
 {
     TIZEN_PLATFORM_VER="7.0"
-    QEMU_VERSION="5.0.1.5"
+    QEMU_VERSION="5.0.1.7"
     BUILD_TARGET="ubuntu-64"
-    # emulator
-    EMULATOR_COMMON_DIR=./package/$TIZEN_PLATFORM_VER-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-$TIZEN_PLATFORM_VER/common
     # we have nothing for common now
-    EMULATOR_X86_DIR=./package/$TIZEN_PLATFORM_VER-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-$TIZEN_PLATFORM_VER/common
+    EMULATOR_X86_DIR=./package/$TIZEN_PLATFORM_VER-emulator-qemu-x86-whpx.package.${TARGET_OS}/data/platforms/tizen-$TIZEN_PLATFORM_VER/common
     mkdir -p ./tizen_test_binaries/
 
     UNZIP_PATH=`which unzip`
@@ -20,7 +18,7 @@ test()
         exit
     fi
 
-    $UNZIP_PATH $TIZEN_PLATFORM_VER-emulator-qemu-x86_${QEMU_VERSION}_${BUILD_TARGET}.zip -d ./tizen_test_binaries/
+    $UNZIP_PATH $TIZEN_PLATFORM_VER-emulator-qemu-x86-whpx_${QEMU_VERSION}_${BUILD_TARGET}.zip -d ./tizen_test_binaries/
     # Save orignal emulator.
     cp -pPR $HOME/tizen-studio/platforms/tizen-$TIZEN_PLATFORM_VER/common/emulator $HOME/tizen-studio/platforms/tizen-$TIZEN_PLATFORM_VER/common/emulator_ORGINAL 
     

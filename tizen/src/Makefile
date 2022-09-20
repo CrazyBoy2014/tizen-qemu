@@ -49,7 +49,7 @@ install: all
 	mkdir -p $(EMUL_DIR)/images
 
 	@echo "Copying emulator binary"
-	cp -pP $(BUILD_PATH)/x86_64-softmmu/qemu-system-x86_64$(EXESUF) $(EMUL_DIR)/bin/emulator-x86_64$(EXESUF)
+	cp -pP $(BUILD_PATH)/x86_64-softmmu/qemu-system-x86_64$(EXESUF) $(EMUL_DIR)/bin/emulator-x86_64-whpx$(EXESUF)
 
 	@echo "Copying bioses to $(EMUL_DIR)/data/bios"
 	mkdir -p $(EMUL_DIR)/data/bios
@@ -58,9 +58,9 @@ install: all
 	cp -pP ../../../pc-bios/linuxboot_dma.bin $(EMUL_DIR)/data/bios
 	cp -pP ../../../pc-bios/efi-virtio.rom $(EMUL_DIR)/data/bios
 
-	cp -pP scripts/emulator.sh $(EMUL_DIR)/bin
+	cp -pP scripts/emulator.sh $(EMUL_DIR)/bin/emulator-whpx.sh
 ifdef CONFIG_WIN32
-	cp -pP scripts/emulator.cmd $(EMUL_DIR)/bin
+	cp -pP scripts/emulator.cmd $(EMUL_DIR)/bin/emulator-whpx.cmd
 endif
 
 ifdef CONFIG_QT

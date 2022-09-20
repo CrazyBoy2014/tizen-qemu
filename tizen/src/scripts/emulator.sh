@@ -50,7 +50,7 @@ fi
 
 # run emulator
 if [ "$WITH_GDB" = "yes" ]; then
-	gdb --args "$EMULATOR_BIN_PATH/emulator-x86_64" "$@"
+	gdb --args "$EMULATOR_BIN_PATH/emulator-x86_64-whpx" "$@"
 else
-	"$EMULATOR_BIN_PATH/emulator-x86_64" "$@"
+	"$EMULATOR_BIN_PATH/emulator-x86_64-whpx" "$@"
 fi
