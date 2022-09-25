@@ -162,8 +162,11 @@ static void virtio_rng_device_realize(DeviceState *dev, Error **errp)
     }
 
     if (vrng->conf.rng == NULL) {
+#ifdef _WIN32
+        vrng->conf.default_backend = object_new(TYPE_RNG_BUILTIN);
+#else
         vrng->conf.default_backend = RNG_RANDOM(object_new(TYPE_RNG_RANDOM));
-
+#endif
         user_creatable_complete(OBJECT(vrng->conf.default_backend),
                                 &local_err);
         if (local_err) {

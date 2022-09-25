@@ -19,9 +19,38 @@
  */
 
 #include "qemu/osdep.h"
-
 #include "crypto/random.h"
 
+#ifdef _WIN32
+#include <wincrypt.h>
+
+int qcrypto_random_bytes(uint8_t *buf G_GNUC_UNUSED,
+                         size_t buflen G_GNUC_UNUSED,
+                         Error **errp)
+{
+
+    static HCRYPTPROV hCryptProv = (HCRYPTPROV) -1;
+    if (hCryptProv == -1) {
+        if (!CryptAcquireContext(&hCryptProv, NULL, NULL, PROV_RSA_FULL,
+                                CRYPT_SILENT | CRYPT_VERIFYCONTEXT)) {
+            error_setg_win32(errp, GetLastError(),
+                            "Unable to create cryptographic provider");
+           hCryptProv = (HCRYPTPROV) -1;
+           return -1;
+        }
+    }
+
+    if (!CryptGenRandom(hCryptProv, buflen, buf)) {
+        error_setg_win32(errp, GetLastError(),
+                            "Unable to read random bytes");
+        return -1;
+    }
+
+    return 0;
+
+}
+
+#else //_WIN32
 int qcrypto_random_bytes(uint8_t *buf G_GNUC_UNUSED,
                          size_t buflen G_GNUC_UNUSED,
                          Error **errp)
@@ -62,3 +91,4 @@ int qcrypto_random_bytes(uint8_t *buf G_GNUC_UNUSED,
     close(fd);
     return ret;
 }
+#endif //_WIN32
