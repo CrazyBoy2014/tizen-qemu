@@ -34,6 +34,7 @@
 #include "hw/xen/xen.h"
 #include "qom/object.h"
 #include "sysemu/hax.h"
+#include "sysemu/whpx.h"
 #include "qemu/error-report.h"
 
 int tcg_tb_size;

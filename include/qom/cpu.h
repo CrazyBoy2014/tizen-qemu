@@ -397,7 +397,7 @@ struct CPUState {
        size, especially for hosts without large memory offsets.  */
     uint32_t tcg_exit_req;
 
-#ifdef CONFIG_HAX
+#if defined(CONFIG_HAX) || defined(CONFIG_WHPX)
     int hax_vcpu_dirty;
     struct hax_vcpu_state *hax_vcpu;
 #endif

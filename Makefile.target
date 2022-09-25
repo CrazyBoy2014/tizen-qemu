@@ -162,6 +162,14 @@ endif
 endif # CONFIG_HAX
 obj-$(call lnot,$(CONFIG_HAX)) += hax-stub.o
 
+# WHPX support, only when targetting i386 or x86_64
+ifeq (y,$(CONFIG_WHPX))
+ifneq (,$(filter i386 x86_64,$(TARGET_NAME)))
+obj-$(CONFIG_WIN32) += target-i386/whpx/
+endif
+endif # CONFIG_WHPX
+
+
 # Hardware support
 ifeq ($(TARGET_NAME), sparc64)
 obj-y += hw/sparc64/

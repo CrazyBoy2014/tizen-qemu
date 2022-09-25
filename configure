@@ -237,6 +237,7 @@ vhost_vsock="no"
 kvm="no"
 hax="no"
 colo="yes"
+whpx="yes"
 rdma=""
 gprof="no"
 debug_tcg="no"
@@ -955,6 +956,10 @@ for opt do
   ;;
   --enable-colo) colo="yes"
   ;;
+  --disable-whpx) whpx="no"
+  ;;
+  --enable-whpx) whpx="yes"
+  ;;
   --disable-tcg-interpreter) tcg_interpreter="no"
   ;;
   --enable-tcg-interpreter) tcg_interpreter="yes"
@@ -1451,6 +1456,7 @@ disabled with --disable-FEATURE, default is enabled if available:
   fdt             fdt device tree
   bluez           bluez stack connectivity
   kvm             KVM acceleration support
+  whpx            Windows Hypervisor Platform acceleration support
   colo            COarse-grain LOck-stepping VM for Non-stop Service
   rdma            RDMA-based migration support
   vde             support for vde network
@@ -2308,6 +2314,19 @@ if test "$xen_pv_domain_build" = "yes" &&
    test "$xen" != "yes"; then
     error_exit "User requested Xen PV domain builder support" \
 	       "which requires Xen support."
+fi
+
+########################################
+# Windows Hypervisor Platform accelerator (WHPX) check
+if test "$whpx" != "no" ; then
+    #if check_include "WinHvPlatform.h" && check_include "WinHvEmulation.h"; then
+    whpx="yes"
+    #else
+    #    if test "$whpx" = "yes"; then
+    #        feature_not_found "WinHvPlatform" "WinHvEmulation is not installed"
+    #    fi
+    #    whpx="no"
+    #fi
 fi
 
 ##########################################
@@ -5393,6 +5412,7 @@ echo "KVM support       $kvm"
 echo "COLO support      $colo"
 echo "RDMA support      $rdma"
 echo "TCG interpreter   $tcg_interpreter"
+echo "WHPX support      $whpx"
 echo "fdt support       $fdt"
 echo "preadv support    $preadv"
 echo "fdatasync         $fdatasync"
@@ -6429,20 +6449,26 @@ case "$target_name" in
   i386|x86_64)
     echo "CONFIG_HAVE_GET_MEMORY_MAPPING=y" >> $config_target_mak
 esac
-if test "$hax" = "yes" ; then
-  if test "$target_softmmu" = "yes" ; then
-    case "$target_name" in
-    i386|x86_64)
+if test "$target_softmmu" = "yes" ; then
+  case "$target_name" in
+  i386|x86_64)
+    if test "$hax" = "yes" ; then
       echo "CONFIG_HAX=y" >> $config_target_mak
-    ;;
-    *)
-      echo "CONFIG_NO_HAX=y" >> $config_target_mak
-    ;;
-    esac
-  else
+    fi
+    if test "$whpx" = "yes" ; then
+      echo "CONFIG_WHPX=y" >> $config_target_mak
+    fi
+  ;;
+  *)
     echo "CONFIG_NO_HAX=y" >> $config_target_mak
-  fi
+    echo "CONFIG_WHPX=y" >> $config_target_mak
+  ;;
+  esac
+else
+  echo "CONFIG_NO_HAX=y" >> $config_target_mak
+  echo "CONFIG_NO_WHPX=y" >> $config_target_mak
 fi
+
 if test "$target_bigendian" = "yes" ; then
   echo "TARGET_WORDS_BIGENDIAN=y" >> $config_target_mak
 fi

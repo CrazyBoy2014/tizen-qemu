@@ -121,7 +121,7 @@ fi
 if [ -z ${PKG_CONFIG_LIBDIR} ] ; then
     if [ ! -z "$CROSS_PREFIX" ] ; then
         export PKG_CONFIG_LIBDIR=${TIZEN_SDK_DEV_PATH}/lib/pkgconfig
-    fi	
+    fi
 fi
 
 # append common options
@@ -157,7 +157,8 @@ CONFIGURE_APPEND_WIN="
  --winver=0x0600
  --enable-sdl
  --with-sdlabi=2.0
- --enable-hax"
+ --enable-hax
+ --enable-whpx"
 
 # append platform specific options
 case $targetos in

@@ -36,13 +36,14 @@
 
 #if defined(CONFIG_LINUX)
 #include <X11/XKBlib.h>
-extern bool kvm_allowed;
+#include "sysemu/kvm.h"
 #elif defined(CONFIG_WIN32)
 #include <windows.h>
-extern bool hax_allowed;
+#include "sysemu/hax.h"
+#include "sysemu/whpx.h"
 #elif defined(CONFIG_DARWIN)
 #include <fcntl.h>
-extern bool hax_allowed;
+#include "sysemu/hax.h"
 #endif
 
 #include "qemu/osdep.h"
@@ -127,9 +128,11 @@ const char* get_emul_skin_path(void)
 bool get_emul_cpu_accel(void)
 {
 #ifdef CONFIG_LINUX
-    return kvm_allowed;
+    return kvm_enabled();
+#elif CONFIG_WIN32
+    return (hax_enabled() | whpx_enabled());
 #else
-    return hax_allowed;
+    return hax_enabled();
 #endif
 
     return false;

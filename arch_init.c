@@ -264,6 +264,15 @@ int kvm_available(void)
 #endif
 }
 
+int whpx_available(void)
+{
+#ifdef CONFIG_WHPX
+    return 1;
+#else
+    return 0;
+#endif
+}
+
 int xen_available(void)
 {
 #ifdef CONFIG_XEN

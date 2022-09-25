@@ -102,6 +102,7 @@ int qemu_main(int argc, char **argv, char **envp);
 #include "migration/colo.h"
 #include "sysemu/kvm.h"
 #include "sysemu/hax.h"
+#include "sysemu/whpx.h"
 #include "qapi/qmp/qjson.h"
 #include "qemu/option.h"
 #include "qemu/config-file.h"
@@ -4138,6 +4139,11 @@ int main(int argc, char **argv, char **envp)
                 olist = qemu_find_opts("machine");
                 qemu_opts_parse_noisily(olist, "accel=hax", false);
                 break;
+            case QEMU_OPTION_enable_whpx:
+                olist = qemu_find_opts("machine");
+                qemu_opts_parse_noisily(olist, "accel=whpx", false);
+                break;
+
             case QEMU_OPTION_add_fd:
 #ifndef _WIN32
                 opts = qemu_opts_parse_noisily(qemu_find_opts("add-fd"),
@@ -4582,7 +4588,7 @@ int main(int argc, char **argv, char **envp)
 
     cpu_ticks_init();
     if (icount_opts) {
-        if (kvm_enabled() || xen_enabled() || hax_enabled()) {
+        if (kvm_enabled() || xen_enabled() || hax_enabled()|| whpx_enabled()) {
             error_report("-icount is not allowed with kvm or xen");
             exit(1);
         }

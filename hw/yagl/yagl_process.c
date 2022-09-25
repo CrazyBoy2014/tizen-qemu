@@ -35,6 +35,7 @@
 #include "yagl_object_map.h"
 #include "sysemu/kvm.h"
 #include "sysemu/hax.h"
+#include "sysemu/whpx.h"
 
 struct yagl_process_state
     *yagl_process_state_create(struct yagl_server_state *ss,
@@ -48,21 +49,24 @@ struct yagl_process_state
     ps->object_map = yagl_object_map_create();
     QLIST_INIT(&ps->threads);
 
-#if defined (CONFIG_KVM) || defined (CONFIG_HAX)
-    if (kvm_enabled() || hax_enabled()) {
-        if (kvm_enabled()) {
-            cpu_synchronize_state(current_cpu);
-        } else {
+#if defined (CONFIG_KVM) || defined (CONFIG_HAX)|| defined (CONFIG_WHPX)
+    if (kvm_enabled()) {
+        cpu_synchronize_state(current_cpu);
+    } else if (hax_enabled()) {
 #ifdef CONFIG_HAX
-            hax_cpu_synchronize_state(current_cpu);
+        hax_cpu_synchronize_state(current_cpu);
 #endif
-        }
-        CPUX86State *env = current_cpu->env_ptr;
-        memcpy(&ps->cr[0],
-                &((CPUX86State *)current_cpu->env_ptr)->cr[0],
-                sizeof(ps->cr));
-        ps->hflags = env->hflags;
     }
+    else if (whpx_enabled()) {
+#ifdef CONFIG_WHPX
+        whpx_cpu_synchronize_state(current_cpu);
+#endif
+    }
+    CPUX86State *env = current_cpu->env_ptr;
+    memcpy(&ps->cr[0],
+            &((CPUX86State *)current_cpu->env_ptr)->cr[0],
+            sizeof(ps->cr));
+    ps->hflags = env->hflags;
 #endif
 
     return ps;

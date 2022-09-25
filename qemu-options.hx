@@ -31,7 +31,7 @@ DEF("machine", HAS_ARG, QEMU_OPTION_machine, \
     "-machine [type=]name[,prop[=value][,...]]\n"
     "                selects emulated machine ('-machine help' for list)\n"
     "                property accel=accel1[:accel2[:...]] selects accelerator\n"
-    "                supported accelerators are kvm, xen, tcg (default: tcg)\n"
+    "                supported accelerators are kvm, xen, ,whpx, tcg (default: tcg)\n"
     "                kernel_irqchip=on|off controls accelerated irqchip support\n"
     "                kernel_irqchip=on|off|split controls accelerated irqchip support (default=off)\n"
     "                vmport=on|off|auto controls emulation of vmport (default: auto)\n"
@@ -53,7 +53,7 @@ available machines. Supported machine properties are:
 @table @option
 @item accel=@var{accels1}[:@var{accels2}[:...]]
 This is used to enable an accelerator. Depending on the target architecture,
-kvm, xen, or tcg can be available. By default, tcg is used. If there is more
+kvm, xen, whpx, or tcg can be available. By default, tcg is used. If there is more
 than one accelerator specified, the next one is used if the previous one fails
 to initialize.
 @item kernel_irqchip=on|off
@@ -3313,6 +3313,15 @@ STEXI
 @findex -enable-hax
 Enable HAX (Hardware-based Acceleration eXecution) support. When HAX support detected, emulator will enable it by default. This option will disable the default action
 HAX is only supported in MAC and Windows platform and is not conflict with KVM.
+ETEXI
+
+DEF("enable-whpx", 0, QEMU_OPTION_enable_whpx, \
+    "-enable-whpx     enable WHPX virtualization support\n", QEMU_ARCH_I386)
+STEXI
+@item -enable-whpx
+@findex -enable-whpx
+Enable WHPX (Windows Hypervisor Platform) support. When WHPX support detected, emulator will enable it by default. This option will disable the default action
+WHPX is only supported in Windows platform and is conflict with HAX.
 ETEXI
 
 DEF("xen-domid", HAS_ARG, QEMU_OPTION_xen_domid,

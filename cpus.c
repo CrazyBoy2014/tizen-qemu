@@ -35,12 +35,14 @@
 #include "sysemu/dma.h"
 #include "sysemu/kvm.h"
 #include "sysemu/hax.h"
+#include "sysemu/whpx.h"
 #include "qmp-commands.h"
 #include "exec/exec-all.h"
 
 #include "qemu/thread.h"
 #include "sysemu/cpus.h"
 #include "sysemu/qtest.h"
+#include "sysemu/whpx.h"
 #include "qemu/main-loop.h"
 #include "qemu/bitmap.h"
 #include "qemu/seqlock.h"
@@ -95,7 +97,7 @@ static bool cpu_thread_is_idle(CPUState *cpu)
         return true;
     }
     if (!cpu->halted || cpu_has_work(cpu) ||
-        kvm_halt_in_kernel()) {
+        kvm_halt_in_kernel() || whpx_apic_in_platform()) {
         return false;
     }
     return true;
@@ -722,6 +724,11 @@ void cpu_synchronize_all_states(void)
             hax_cpu_synchronize_state(cpu);
         }
 #endif
+#ifdef CONFIG_WHPX
+        if (whpx_enabled()) {
+            whpx_cpu_synchronize_state(cpu);
+        }
+#endif
     }
 }
 
@@ -735,6 +742,11 @@ void cpu_synchronize_all_post_reset(void)
         if (hax_enabled() && hax_ug_platform())
             hax_cpu_synchronize_post_reset(cpu);
 #endif
+#ifdef CONFIG_WHPX
+        if (whpx_enabled()) {
+            whpx_cpu_synchronize_post_reset(cpu);
+        }
+#endif
     }
 }
 
@@ -747,6 +759,11 @@ void cpu_synchronize_all_post_init(void)
 #ifdef CONFIG_HAX
         if (hax_enabled() && hax_ug_platform())
             hax_cpu_synchronize_post_init(cpu);
+#endif
+#ifdef CONFIG_WHPX
+        if (whpx_enabled()) {
+            whpx_cpu_synchronize_post_init(cpu);
+        }
 #endif
     }
 }
@@ -1274,6 +1291,51 @@ static void *qemu_hax_cpu_thread_fn(void *arg)
 }
 #endif
 
+#ifdef CONFIG_WHPX
+static void *qemu_whpx_cpu_thread_fn(void *arg)
+{
+    CPUState *cpu = arg;
+    int r;
+
+    rcu_register_thread();
+
+    qemu_mutex_lock_iothread();
+    qemu_thread_get_self(cpu->thread);
+    cpu->thread_id = qemu_get_thread_id();
+    current_cpu = cpu;
+
+    r = whpx_init_vcpu(cpu);
+    if (r < 0) {
+        fprintf(stderr, "whpx_init_vcpu failed: %s\n", strerror(-r));
+        exit(1);
+    }
+
+    /* signal CPU creation */
+    cpu->created = true;
+    qemu_cond_signal(&qemu_cpu_cond);
+
+    do {
+        if (cpu_can_run(cpu)) {
+            r = whpx_vcpu_exec(cpu);
+            if (r == EXCP_DEBUG) {
+                cpu_handle_guest_debug(cpu);
+            }
+        }
+        while (cpu_thread_is_idle(cpu)) {
+            qemu_cond_wait(cpu->halt_cond, &qemu_global_mutex);
+        }
+        qemu_wait_io_event_common(cpu);
+    } while (!cpu->unplug || cpu_can_run(cpu));
+
+    whpx_destroy_vcpu(cpu);
+    cpu->created = false;
+    qemu_cond_signal(&qemu_cpu_cond);
+    qemu_mutex_unlock_iothread();
+    rcu_unregister_thread();
+    return NULL;
+}
+#endif
+
 static void qemu_cpu_kick_thread(CPUState *cpu)
 {
 #ifndef _WIN32
@@ -1303,9 +1365,6 @@ static void qemu_cpu_kick_thread(CPUState *cpu)
     }
 # endif
 #else /* _WIN32 */
-# ifndef CONFIG_HAX
-    abort();
-# else
     // FIXME: check it soon
 #if 0
     if (!qemu_cpu_is_self(cpu)) {
@@ -1343,9 +1402,11 @@ static void qemu_cpu_kick_thread(CPUState *cpu)
         if(hax_enabled() && hax_ug_platform()) {
             cpu->exit_request = 1;
         }
+        else if (whpx_enabled()) {
+            whpx_vcpu_kick(cpu);
+	    }
     }
 # endif
-#endif
 }
 
 static void qemu_cpu_kick_no_halt(void)
@@ -1571,6 +1632,23 @@ static void qemu_kvm_start_vcpu(CPUState *cpu)
     }
 }
 
+#ifdef CONFIG_WHPX
+static void qemu_whpx_start_vcpu(CPUState *cpu)
+{
+    char thread_name[VCPU_THREAD_NAME_SIZE];
+
+    cpu->thread = g_malloc0(sizeof(QemuThread));
+    cpu->halt_cond = g_malloc0(sizeof(QemuCond));
+    qemu_cond_init(cpu->halt_cond);
+    snprintf(thread_name, VCPU_THREAD_NAME_SIZE, "CPU %d/WHPX",
+             cpu->cpu_index);
+    qemu_thread_create(cpu->thread, thread_name, qemu_whpx_cpu_thread_fn,
+                       cpu, QEMU_THREAD_JOINABLE);
+#ifdef _WIN32
+    cpu->hThread = qemu_thread_get_handle(cpu->thread);
+#endif
+}
+#endif
 static void qemu_dummy_start_vcpu(CPUState *cpu)
 {
     char thread_name[VCPU_THREAD_NAME_SIZE];
@@ -1611,6 +1689,10 @@ void qemu_init_vcpu(CPUState *cpu)
 #endif
     } else if (tcg_enabled()) {
         qemu_tcg_init_vcpu(cpu);
+#ifdef CONFIG_WHPX
+    } else if (whpx_enabled()) {
+        qemu_whpx_start_vcpu(cpu);
+#endif
     } else {
         qemu_dummy_start_vcpu(cpu);
     }
