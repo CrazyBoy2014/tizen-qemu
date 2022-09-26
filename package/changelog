@@ -1,3 +1,6 @@
+* 5.0.2.1
+- Version up: Added virtioRNG  and WHPX support for windows in Qemu.
+== Varinder Pratap <varinder.p@samsung.com> 2022-09-17
 * 5.0.1.7
 - Version up: Match version to WHPX emulator package.
 == Varinder Pratap <varinder.p@samsung.com> 2022-09-17
