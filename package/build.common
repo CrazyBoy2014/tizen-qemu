@@ -38,7 +38,7 @@ build_common()
 # install_common
 install_common()
 {
-	TIZEN_VERSIONS="7.0"
+	TIZEN_VERSIONS="7.5"
 
 	for VER in ${TIZEN_VERSIONS} ; do
 		# emulator
