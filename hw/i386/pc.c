@@ -2123,7 +2123,7 @@ bool pc_machine_is_smm_enabled(PCMachineState *pcms)
         smm_available = true;
     } else if (kvm_enabled()) {
         smm_available = kvm_has_smm();
-    } else if (hax_enabled() || whpx_enabled) {
+    } else if (hax_enabled() || whpx_enabled()) {
         smm_available = false;
     }
 
