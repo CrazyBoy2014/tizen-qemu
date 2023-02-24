@@ -29,6 +29,7 @@
  *
  */
 
+#include "qemu/osdep.h"
 #include "emul_state.h"
 
 #include <libgen.h>
@@ -39,14 +40,13 @@
 #include "sysemu/kvm.h"
 #elif defined(CONFIG_WIN32)
 #include <windows.h>
-#include "sysemu/hax.h"
-#include "sysemu/whpx.h"
 #elif defined(CONFIG_DARWIN)
 #include <fcntl.h>
-#include "sysemu/hax.h"
 #endif
 
-#include "qemu/osdep.h"
+#include "sysemu/hax.h"
+#include "sysemu/whpx.h"
+
 #include "ui/console.h"
 #include "sysemu/sysemu.h"
 #include "block/block_int.h"

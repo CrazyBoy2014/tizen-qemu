@@ -13,8 +13,6 @@
 #ifndef QEMU_WHPX_H
 #define QEMU_WHPX_H
 
-#ifdef NEED_CPU_H
-
 #ifdef CONFIG_WHPX
 
 #include "sysemu/cpus.h"
@@ -55,7 +53,5 @@ void whpx_cpu_synchronize_pre_loadvm(CPUState *cpu);
 #define whpx_cpu_synchronize_pre_loadvm(x) (0)
 
 #endif /* CONFIG_WHPX */
-
-#endif /* NEED_CPU_H */
 
 #endif /* QEMU_WHPX_H */
