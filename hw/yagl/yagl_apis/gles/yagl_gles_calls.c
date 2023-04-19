@@ -3236,7 +3236,6 @@ static void yagl_func_glTransformFeedbackVaryings(struct yagl_transport *t)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-
 /*
  * glGetTransformFeedbackVaryings dispatcher. id = 169
  */
@@ -4493,7 +4492,31 @@ static void yagl_func_glDeleteUniformLocationsYAGL(struct yagl_transport *t)
     YAGL_LOG_FUNC_EXIT(NULL);
 }
 
-const uint32_t yagl_gles_api_num_funcs = 247;
+/*
+ * glGetInternalformativ dispatcher. id = 248
+ */
+static void yagl_func_glGetInternalformativ(struct yagl_transport *t)
+{
+    struct yagl_thread_state *cur_ts = t->ts;
+    GLenum target;
+    GLenum internalformat;
+    GLenum pname;
+    GLsizei bufSize;
+    GLint *params;
+    int32_t params_maxcount;
+    int32_t *params_count;
+    target = yagl_transport_get_out_GLenum(t);
+    internalformat = yagl_transport_get_out_GLenum(t);
+    pname = yagl_transport_get_out_GLenum(t);
+    bufSize = yagl_transport_get_out_GLsizei(t);
+    yagl_transport_get_in_array(t, sizeof(GLint), (void**)&params, &params_maxcount, &params_count);
+    YAGL_LOG_FUNC_ENTER_SPLIT5(glGetInternalformativ, GLenum, GLenum, GLenum, GLsizei, void*, target, internalformat, pname, bufSize, params);
+    *params_count = 0;
+    (void)yagl_host_glGetInternalformativ(cur_ts, target, internalformat, pname, bufSize, params, params_maxcount, params_count);
+    YAGL_LOG_FUNC_EXIT(NULL);
+}
+
+const uint32_t yagl_gles_api_num_funcs = 248;
 
 yagl_api_func yagl_gles_api_funcs[] = {
     &yagl_func_glDrawArrays,
@@ -4743,4 +4766,5 @@ yagl_api_func yagl_gles_api_funcs[] = {
     &yagl_func_glUpdateOffscreenImageYAGL,
     &yagl_func_glGenUniformLocationYAGL,
     &yagl_func_glDeleteUniformLocationsYAGL,
+    &yagl_func_glGetInternalformativ,
 };
