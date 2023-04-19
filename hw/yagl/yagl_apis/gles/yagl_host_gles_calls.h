@@ -1060,4 +1060,11 @@ void yagl_host_glGenUniformLocationYAGL(struct yagl_thread_state *cur_ts,
 void yagl_host_glDeleteUniformLocationsYAGL(struct yagl_thread_state *cur_ts,
     const uint32_t *locations, int32_t locations_count);
 
+void yagl_host_glGetInternalformativ(struct yagl_thread_state *cur_ts,
+    GLenum target,
+    GLenum internalformat,
+    GLenum pname,
+    GLsizei bufSize,
+    GLint *params, int32_t params_maxcount, int32_t *params_count);
+
 #endif
