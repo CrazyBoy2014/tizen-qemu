@@ -388,6 +388,8 @@ struct yagl_gles_driver
     YAGL_GLES_DRIVER_FUNC_RET2(int, GetFragDataLocation, GLuint, const GLchar*, program, name);
     YAGL_GLES_DRIVER_FUNC6(DrawRangeElements, GLenum, GLuint, GLuint, GLsizei, GLenum, const GLvoid*, mode, start, end, count, type, indices);
 
+    YAGL_GLES_DRIVER_FUNC5(GetInternalformativ, GLenum, GLenum, GLenum, GLsizei, GLint*,  target, internalformat, pname, bufSize, params);
+
     /*
      * @}
      */

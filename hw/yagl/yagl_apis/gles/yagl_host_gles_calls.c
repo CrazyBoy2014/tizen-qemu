@@ -3795,3 +3795,16 @@ void yagl_host_glDeleteUniformLocationsYAGL(struct yagl_thread_state *cur_ts,
         yagl_gles_api_ps_remove_location(cur_ts->gles_api_ts->ps, locations[i]);
     }
 }
+
+void yagl_host_glGetInternalformativ(struct yagl_thread_state *cur_ts,
+    GLenum target,
+    GLenum internalformat,
+    GLenum pname,
+    GLsizei bufSize,
+    GLint *params, int32_t params_maxcount, int32_t *params_count)
+{
+    if (cur_ts->gles_api_ts->driver->GetInternalformativ) {
+        cur_ts->gles_api_ts->driver->GetInternalformativ(target, internalformat, pname, bufSize, params);
+        *params_count = params_maxcount;
+    }
+}
