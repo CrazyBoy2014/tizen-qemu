@@ -1,0 +1,9 @@
+Code-Review+1: vivek ellur <vivek.ellur@samsung.com>
+Verified+1: vivek ellur <vivek.ellur@samsung.com>
+Code-Review+2: Changseok Oh <seok.oh@samsung.com>
+Verified+1: Changseok Oh <seok.oh@samsung.com>
+Submitted-by: Changseok Oh <seok.oh@samsung.com>
+Submitted-at: Wed, 07 Feb 2024 06:42:25 +0000
+Reviewed-on: https://review.tizen.org/gerrit/305703
+Project: sdk/emulator/qemu
+Branch: refs/heads/tizen_studio_6.0_p9.0
