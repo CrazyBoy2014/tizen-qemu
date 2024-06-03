@@ -148,6 +148,7 @@ CONFIGURE_APPEND="
  --disable-spice
  --disable-curses
  --disable-xen
+ --enable-virglrenderer
  $CONFIGURE_APPEND"
 
 CONFIGURE_APPEND_WIN="

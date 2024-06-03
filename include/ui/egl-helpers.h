@@ -4,6 +4,7 @@
 #include <epoxy/gl.h>
 #include <epoxy/egl.h>
 #include <gbm.h>
+#define Window EGLNativeWindowType
 
 extern EGLDisplay *qemu_egl_display;
 extern EGLConfig qemu_egl_config;

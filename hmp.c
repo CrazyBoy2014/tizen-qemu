@@ -1126,7 +1126,6 @@ void hmp_set_link(Monitor *mon, const QDict *qdict)
     hmp_handle_error(mon, &err);
 }
 
-#if defined(CONFIG_MARU)
 void hmp_get_link(Monitor *mon, const QDict *qdict)
 {
     const char *name = qdict_get_str(qdict, "name");
@@ -1141,7 +1140,6 @@ void hmp_get_link(Monitor *mon, const QDict *qdict)
     monitor_printf(mon, "%s\n", info->is_up ? "on": "off");
     g_free(info);
 }
-#endif
 
 void hmp_block_passwd(Monitor *mon, const QDict *qdict)
 {

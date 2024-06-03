@@ -475,9 +475,11 @@ static void launch_script(const char *setup_script, const char *ifname,
 #endif
         *parg++ = (char *)setup_script;
         *parg++ = (char *)ifname;
+#if defined(CONFIG_MARU)
         if (host_ifname) {
             *parg++ = (char *)host_ifname;
         }
+#endif
         *parg = NULL;
 
 #if defined(CONFIG_MARU)
