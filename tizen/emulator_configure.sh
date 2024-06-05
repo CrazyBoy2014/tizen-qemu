@@ -149,6 +149,8 @@ CONFIGURE_APPEND="
  --disable-curses
  --disable-xen
  --enable-virglrenderer
+ --enable-opengl
+ --with-sdlabi=2.0
  $CONFIGURE_APPEND"
 
 CONFIGURE_APPEND_WIN="
@@ -157,7 +159,6 @@ CONFIGURE_APPEND_WIN="
  --audio-drv-list=dsound
  --winver=0x0600
  --enable-sdl
- --with-sdlabi=2.0
  --enable-hax
  --enable-whpx"
 
