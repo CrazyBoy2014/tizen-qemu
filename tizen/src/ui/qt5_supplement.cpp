@@ -28,10 +28,13 @@
  *
  */
 
+#include <memory>
+
 #include <QApplication>
 #include <QOpenGLContext>
 
 #include "qt5_supplement.h"
+#include "displayglwidget.h"
 #include "propertykeyword.h"
 #include "mainwindow.h"
 #include "layout/hardwarekey.h"
@@ -39,6 +42,9 @@
 #include "uiutil.h"
 #include "resource/ui_strings.h"
 #include "displaybase.h"
+
+// TODO: Figure out the compilation
+extern int display_opengl;
 
 #include "util/new_debug_ch.h"
 // XXX: all modules in ui/* are controlled by channel name "qt5_ui"
@@ -53,7 +59,7 @@ bool is_display_off(void);
 }
 
 //using namespace std;
-bool qt5IsOnscreen;
+maru_display_type display_type;
 QApplication *qt5App = NULL;
 QOpenGLContext *qt5GLContext;
 bool isForceLegacy;
@@ -69,6 +75,10 @@ static void (*captureRequestHandler)(void *);
 
 static MainWindow *mainwindow;
 static UiInformation *uiInfo;
+
+#define DPY_ITEM_NO 5
+static dpy_item dpy_item_pool[DPY_ITEM_NO];
+static uint64_t dpy_item_gen[DPY_ITEM_NO];
 
 class ConFile {
 public:
@@ -326,7 +336,7 @@ static void qt5_gui_init(void)
     /* GUI */
     qDebug("start!");
 
-    mainwindow = new MainWindow(uiInfo, qt5IsOnscreen);
+    mainwindow = new MainWindow(uiInfo, display_type);
     mainwindow->setCaptureRequestHandler(captureRequestListener, captureRequestHandler);
 
     /* position */
@@ -440,13 +450,16 @@ void qt5_set_force_legacy(bool isLegacy)
     isForceLegacy = isLegacy;
 }
 
-void qt5_early_prepare(bool isOnscreen)
+void qt5_early_prepare(enum maru_display_type _display_type)
 {
-    qt5IsOnscreen = isOnscreen;
+    display_type = _display_type;
+#ifdef CONFIG_OPENGL
+    display_opengl = display_type == MARU_DISPLAY_TYPE_GL;
+#endif
 
     Q_INIT_RESOURCE(resource);
 
-    if (qt5IsOnscreen) {
+    if (display_type == MARU_DISPLAY_TYPE_ONSCREEN) {
         QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
         QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
@@ -481,7 +494,7 @@ void qt5_early_prepare(bool isOnscreen)
     eventFilter = new EventFilter();
     qt5App->installNativeEventFilter(eventFilter);
 #endif
-    if (qt5IsOnscreen) {
+    if (display_type == MARU_DISPLAY_TYPE_ONSCREEN) {
         qt5GLContext = QOpenGLContext::globalShareContext();
         qDebug("* Qt global share context: OpenGL %d.%d(Profile:%d)",
                qt5GLContext->format().majorVersion(),
@@ -599,4 +612,74 @@ void qt5_update_texture(void *dpy_item)
     if (mainwindow) {
         mainwindow->updateTexture(dpy_item);
     }
+}
+
+uint32_t qt5_gl_refresh_internal(uint32_t tex, uint32_t width, uint32_t height, uint64_t gen)
+{
+    uint32_t ret = tex;
+
+    if (mainwindow) {
+        int item_id = 0;
+        while (true)
+        {
+            auto item = &dpy_item_pool[item_id];
+            qemu_mutex_lock(&item->mutex);
+            bool ok = dpy_item_gen[item_id] == 0 || item->available;
+            if (ok) {
+                if (dpy_item_gen[item_id] == gen) {
+                    ret = item->tex;
+                } else {
+                    // TODO: we will leak a texture soon!
+                    dpy_item_gen[item_id] = gen;
+                    ret = 0;
+                }
+                item->tex = tex;
+                item->width = width;
+                item->height = height;
+                item->available = false;
+            }
+            qemu_mutex_unlock(&item->mutex);
+            if (ok) {
+                mainwindow->updateTexture(item);
+                break;
+            }
+            item_id++;
+            if (item_id == DPY_ITEM_NO) {
+                break;
+            }
+        }
+
+    }
+    
+    return ret;
+}
+
+void *qt5_gl_create_context_internal(int major, int minor)
+{
+    if (mainwindow) {
+        return ((DisplayGLWidget *)mainwindow->getDisplay())->createSharedContext(major, minor);
+    } else {
+        return nullptr;
+    }
+}
+
+void qt5_gl_destroy_context_internal(void *_ctx)
+{
+    auto ctx = (QOpenGLContext *)_ctx;
+    delete ctx;
+}
+
+int qt5_gl_make_context_current_internal(void *_ctx)
+{
+    auto ctx = (QOpenGLContext *)_ctx;
+    if (mainwindow) {
+        return ((DisplayGLWidget *)mainwindow->getDisplay())->activateSharedContext(ctx) ? 0 : -1;
+    } else {
+        return -1;
+    }
+}
+
+void *qt5_gl_get_current_context_internal()
+{
+    return QOpenGLContext::currentContext();
 }

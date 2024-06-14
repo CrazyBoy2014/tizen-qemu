@@ -54,6 +54,13 @@ static struct qt5_state {
     DisplaySurface *surface;
 
     int idx;
+
+#ifdef CONFIG_OPENGL
+    uint64_t gen;
+    bool updated;
+    ConsoleGLState *gls;
+    QEMUGLContext ctx;
+#endif
 } *qt5_console;
 
 void qt5_graphic_hw_invalidate(void)
@@ -110,6 +117,67 @@ static void qt5_refresh(DisplayChangeListener *dcl)
     qt5_refresh_internal();
 }
 
+static void qt5_gl_update(DisplayChangeListener *dcl,
+                       int x, int y, int w, int h)
+{
+    struct qt5_state *con = container_of(dcl, struct qt5_state, dcl);
+    fprintf(stderr, "in %s %s:%d\n", __PRETTY_FUNCTION__, __FILE__, __LINE__);
+    if (con->ctx)
+        qt5_gl_make_context_current_internal(con->ctx);
+    surface_gl_update_texture(con->gls, con->surface, x, y, w, h);
+    fprintf(stderr, "rendered %d\n", con->surface->texture);
+    con->updated = true;
+}
+
+static void qt5_gl_switch(DisplayChangeListener *dcl,
+                       DisplaySurface *new_surface)
+{
+    struct qt5_state *con = container_of(dcl, struct qt5_state, dcl);
+    fprintf(stderr, "in %s %s:%d\n", __PRETTY_FUNCTION__, __FILE__, __LINE__);
+    if (con->ctx)
+        qt5_gl_make_context_current_internal(con->ctx);
+
+    surface_gl_destroy_texture(NULL, con->surface);
+
+    if (new_surface && !con->gls) {
+        con->gls = console_gl_init_context();
+    } else if (!new_surface && con->gls) {
+        console_gl_fini_context(con->gls);
+        con->gls = NULL;
+        return;
+    } else if (con->surface &&
+            (surface_width(con->surface) != surface_width(new_surface) ||
+             surface_height(con->surface) != surface_height(new_surface))) {
+        // TODO: we should adjust display size.
+        // We should warn to user since we can not adjust display size now.
+        LOG_WARNING("display size is changed.\n");
+    }
+
+    con->surface = new_surface;
+    con->gen += 1;
+    surface_gl_create_texture(con->gls, con->surface);
+    fprintf(stderr, "created %d\n", con->surface->texture);
+}
+
+static void qt5_gl_refresh(DisplayChangeListener *dcl)
+{
+    struct qt5_state *con = container_of(dcl, struct qt5_state, dcl);
+    fprintf(stderr, "in %s %s:%d\n", __PRETTY_FUNCTION__, __FILE__, __LINE__);
+    if (con->ctx)
+        qt5_gl_make_context_current_internal(con->ctx);
+
+    graphic_hw_update(dcl->con);
+    if (con->surface && con->updated) {
+        fprintf(stderr, "sending %d\n", con->surface->texture);
+        con->surface->texture = qt5_gl_refresh_internal(con->surface->texture, surface_width(con->surface), surface_height(con->surface), con->gen);
+        if (con->surface->texture == 0) {
+            surface_gl_create_texture(con->gls, con->surface);
+            fprintf(stderr, "created %d\n", con->surface->texture);
+        }
+        con->updated = false;
+    }
+}
+
 static void qt5_mouse_warp(DisplayChangeListener *dcl,
                            int x, int y, int on)
 {
@@ -118,6 +186,50 @@ static void qt5_mouse_warp(DisplayChangeListener *dcl,
 static void qt5_mouse_define(DisplayChangeListener *dcl,
                              QEMUCursor *c)
 {
+}
+
+static QEMUGLContext qt5_gl_create_context(DisplayChangeListener *dcl,
+                                     QEMUGLParams *params)
+{
+    return qt5_gl_create_context_internal(params->major_ver, params->minor_ver);
+}
+
+static void qt5_gl_destroy_context(DisplayChangeListener *dcl, QEMUGLContext ctx)
+{
+    fprintf(stderr, "in %s %s:%d\n", __PRETTY_FUNCTION__, __FILE__, __LINE__);
+    qt5_gl_destroy_context_internal(ctx);
+}
+
+static int qt5_gl_make_context_current(DisplayChangeListener *dcl,
+                                 QEMUGLContext ctx)
+{
+    fprintf(stderr, "in %s %s:%d\n", __PRETTY_FUNCTION__, __FILE__, __LINE__);
+    qt5_gl_make_context_current_internal(ctx);
+}
+
+static QEMUGLContext qt5_gl_get_current_context(DisplayChangeListener *dcl)
+{
+    fprintf(stderr, "in %s %s:%d\n", __PRETTY_FUNCTION__, __FILE__, __LINE__);
+    return qt5_gl_get_current_context_internal();
+}
+
+static void qt5_gl_scanout(DisplayChangeListener *dcl,
+                     uint32_t backing_id, bool backing_y_0_top,
+                     uint32_t backing_width, uint32_t backing_height,
+                     uint32_t x, uint32_t y,
+                     uint32_t w, uint32_t h)
+{
+    struct qt5_state *con = container_of(dcl, struct qt5_state, dcl);
+    fprintf(stderr, "in %s %s:%d\n", __PRETTY_FUNCTION__, __FILE__, __LINE__);
+
+}
+
+static void qt5_gl_scanout_flush(DisplayChangeListener *dcl,
+                           uint32_t x, uint32_t y, uint32_t w, uint32_t h)
+{
+    struct qt5_state *con = container_of(dcl, struct qt5_state, dcl);
+    fprintf(stderr, "in %s %s:%d\n", __PRETTY_FUNCTION__, __FILE__, __LINE__);
+
 }
 
 static const DisplayChangeListenerOps dcl_ops = {
@@ -129,10 +241,27 @@ static const DisplayChangeListenerOps dcl_ops = {
     .dpy_cursor_define = qt5_mouse_define,
 };
 
-void maru_early_qt5_display_init(bool isOnscreen)
+static const DisplayChangeListenerOps dcl_gl_ops = {
+    .dpy_name             = "qt5-gl",
+    .dpy_gfx_update       = qt5_gl_update,
+    .dpy_gfx_switch       = qt5_gl_switch,
+    .dpy_gfx_check_format = console_gl_check_format,
+    .dpy_refresh          = qt5_gl_refresh,
+    .dpy_mouse_set        = qt5_mouse_warp,
+    .dpy_cursor_define    = qt5_mouse_define,
+
+    .dpy_gl_ctx_create       = qt5_gl_create_context,
+    .dpy_gl_ctx_destroy      = qt5_gl_destroy_context,
+    .dpy_gl_ctx_make_current = qt5_gl_make_context_current,
+    .dpy_gl_ctx_get_current  = qt5_gl_get_current_context,
+    .dpy_gl_scanout          = qt5_gl_scanout,
+    .dpy_gl_update           = qt5_gl_scanout_flush,
+};
+
+void maru_early_qt5_display_init(enum maru_display_type display_type)
 {
 #ifdef CONFIG_DARWIN
-    ns_run_in_event_loop_with_bool(&qt5_early_prepare, isOnscreen);
+    ns_run_in_event_loop_with_bool(&qt5_early_prepare, display_type == MARU_DISPLAY_TYPE_OFFSCREEN);
 
     /* set emulator icon */
     const int path_len = strlen(get_bin_path()) +
@@ -146,13 +275,21 @@ void maru_early_qt5_display_init(bool isOnscreen)
     set_application_icon(icon_path);
     g_free(icon_path);
 #else
-    qt5_early_prepare(isOnscreen);
+    qt5_early_prepare(display_type);
 #endif
 
-    if (isOnscreen) {
+    switch (display_type) {
+    case MARU_DISPLAY_TYPE_ONSCREEN:
         LOG_INFO("Display Type: QT5 Onscreen\n");
-    } else {
+        break;
+    case MARU_DISPLAY_TYPE_OFFSCREEN:
         LOG_INFO("Display Type: QT5 Offscreen\n");
+        break;
+#ifdef CONFIG_OPENGL
+    case MARU_DISPLAY_TYPE_GL:
+        LOG_INFO("Display Type: QT5 GL\n");
+        break;
+#endif
     }
 }
 
@@ -204,10 +341,15 @@ void maru_qt5_display_init(DisplayState *ds, int full_screen)
     qt5_console = g_new0(struct qt5_state, qt5_num_outputs);
     for (i = 0; i < qt5_num_outputs; i++) {
         QemuConsole *con = qemu_console_lookup_by_index(i);
-        qt5_console[i].dcl.ops = &dcl_ops;
+        fprintf(stderr, "opengl is %d\n", display_opengl);
+        qt5_console[i].dcl.ops = display_opengl ? &dcl_gl_ops : &dcl_ops;
         qt5_console[i].dcl.con = con;
         register_displaychangelistener(&qt5_console[i].dcl);
         qt5_console[i].idx = i;
+        qt5_console[i].gen = 0;
+        qt5_console[i].updated = false;
+        qt5_console[i].gls = NULL;
+        qt5_console[i].ctx = qt5_gl_create_context_internal(3, 3);
     }
 
     if (full_screen) {

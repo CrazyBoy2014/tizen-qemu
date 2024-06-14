@@ -2157,6 +2157,9 @@ typedef enum DisplayType {
 # ifdef CONFIG_QT
     DT_MARU_QT_ONSCREEN,
     DT_MARU_QT_OFFSCREEN,
+#  ifdef CONFIG_OPENGL
+    DT_MARU_QT_GL,
+#  endif
 # endif
 #endif
     DT_NONE,
@@ -2297,6 +2300,10 @@ static DisplayType select_display(const char *p)
                     display = DT_MARU_QT_ONSCREEN;
                 } else if (strstart(opts, "offscreen", &nextopt)) {
                     display = DT_MARU_QT_OFFSCREEN;
+#  ifdef CONFIG_OPENGL
+                } else if (strstart(opts, "gl", &nextopt)) {
+                    display = DT_MARU_QT_GL;
+#  endif
                 } else {
                     goto invalid_maru_qt_args;
                 }
@@ -4489,9 +4496,13 @@ int main(int argc, char **argv, char **envp)
 #ifdef CONFIG_MARU
 # if defined(CONFIG_QT)
     if (display_type == DT_MARU_QT_ONSCREEN) {
-        maru_early_qt5_display_init(true);
+        maru_early_qt5_display_init(MARU_DISPLAY_TYPE_ONSCREEN);
     } else if (display_type == DT_MARU_QT_OFFSCREEN) {
-        maru_early_qt5_display_init(false);
+        maru_early_qt5_display_init(MARU_DISPLAY_TYPE_OFFSCREEN);
+#  ifdef CONFIG_OPENGL
+    } else if (display_type == DT_MARU_QT_GL) {
+        maru_early_qt5_display_init(MARU_DISPLAY_TYPE_GL);
+#  endif
     }
 # endif
 #endif
@@ -4841,6 +4852,9 @@ int main(int argc, char **argv, char **envp)
  #if defined(CONFIG_QT)
     case DT_MARU_QT_ONSCREEN:
     case DT_MARU_QT_OFFSCREEN:
+  #if defined(CONFIG_OPENGL)
+    case DT_MARU_QT_GL:
+  #endif
         if (!is_maru_machine(machine_class)) {
             error_report("maru_qt can not work"
                     " without maru machine");
@@ -4938,6 +4952,9 @@ int main(int argc, char **argv, char **envp)
     switch (display_type) {
     case DT_MARU_QT_ONSCREEN:
     case DT_MARU_QT_OFFSCREEN:
+# ifdef CONFIG_OPENGL
+    case DT_MARU_QT_GL:
+# endif
         maru_qt5_display_fini();
         break;
     default:

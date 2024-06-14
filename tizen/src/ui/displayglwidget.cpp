@@ -225,6 +225,8 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent,
     mFuncs = NULL;
     mVAO = NULL;
     mVBO = NULL;
+
+    offscreen = NULL;
 }
 
 void DisplayGLWidget::changedTexture(struct dpy_item *item)
@@ -240,6 +242,48 @@ void DisplayGLWidget::changedTexture(struct dpy_item *item)
     textureListMutex.unlock();
 
     this->update();
+}
+
+QOpenGLContext *DisplayGLWidget::createSharedContext(int major, int minor)
+{
+    auto glob = context();
+    if (!glob)
+        return nullptr;
+
+    QSurfaceFormat fmt;
+    fmt.setVersion(major, minor);
+
+    if (!offscreen) {
+        offscreen = new(std::nothrow) QOffscreenSurface;
+        if (!offscreen)
+            return nullptr;
+
+        offscreen->create();
+
+        if (!offscreen->isValid()) {
+            offscreen->destroy();
+            offscreen = nullptr;
+            return nullptr;
+        }
+    }
+
+    auto ctx = new(std::nothrow) QOpenGLContext;
+    if (!ctx)
+        return nullptr;
+
+    ctx->setFormat(fmt);
+    ctx->setShareContext(glob);
+
+    if (!ctx->create())
+        return nullptr;
+    
+    return ctx;
+}
+
+bool DisplayGLWidget::activateSharedContext(QOpenGLContext *ctx)
+{
+    // TODO: Context loss???
+    return ctx->makeCurrent(offscreen);
 }
 
 float DisplayGLWidget::getBrightness()
@@ -478,6 +522,7 @@ void DisplayGLWidget::paintGL()
     textureListMutex.unlock();
 
     if (current) {
+        fprintf(stderr, "will show %d\n", current->tex);
         drawQuad(current->tex, false);
     }
 
@@ -575,6 +620,10 @@ DisplayGLWidget::~DisplayGLWidget()
     }
     if (maskTexture) {
         mFuncs->glDeleteTextures(1, &maskTexture);
+    }
+    if (offscreen) {
+        offscreen->destroy();
+        delete offscreen;
     }
     mVAO->destroy();
     mVBO->destroy();

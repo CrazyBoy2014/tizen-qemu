@@ -35,6 +35,7 @@
 
 #include "displaybase.h"
 #include <QMutex>
+#include <QOffscreenSurface>
 #include <QOpenGLWidget>
 #include <QMatrix4x4>
 
@@ -71,6 +72,9 @@ public:
     ~DisplayGLWidget();
 
     void changedTexture(struct dpy_item *tex);
+
+    QOpenGLContext *createSharedContext(int major, int minor);
+    bool activateSharedContext(QOpenGLContext *ctx);
 
 protected:
     void initializeGL();
@@ -113,6 +117,7 @@ private:
     QOpenGLShaderProgram *texProgram;
     QOpenGLShaderProgram *scaleProgram;
 
+    QOffscreenSurface *offscreen;
 };
 
 #endif // DISPLAYGLWIDGET_H
