@@ -394,7 +394,7 @@ void maru_qt5_display_init(DisplayState *ds, int full_screen)
         qt5_console[i].gen = 0;
         qt5_console[i].updated = false;
         qt5_console[i].gls = NULL;
-        qt5_console[i].ctx = qt5_gl_create_context_internal(3, 3);
+        qt5_console[i].ctx = display_opengl ? qt5_gl_create_context_internal(3, 3) : NULL;
         qt5_console[i].is_scanout = false;
         qt5_console[i].scanout_fbs[0] = 0;
 #endif
