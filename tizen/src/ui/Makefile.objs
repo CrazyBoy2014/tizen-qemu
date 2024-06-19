@@ -35,8 +35,6 @@ $(obj)/moc_displayglwidget.cpp: $(obj)/displayglwidget.h
 	moc $< -o $@
 $(obj)/moc_displayswwidget.cpp: $(obj)/displayswwidget.h
 	moc $< -o $@
-$(obj)/moc_displayqemuglwidget.cpp: $(obj)/displayqemuglwidget.h
-	moc $< -o $@
 $(obj)/moc_mainwindow.cpp: $(obj)/mainwindow.h
 	moc $< -o $@
 $(obj)/moc_skinkeyitem.cpp: $(obj)/skinkeyitem.h

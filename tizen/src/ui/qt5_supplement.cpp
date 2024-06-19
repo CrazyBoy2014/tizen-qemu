@@ -626,7 +626,7 @@ uint32_t qt5_gl_refresh_internal(uint32_t tex, uint32_t width, uint32_t height, 
             qemu_mutex_lock(&item->mutex);
             bool ok = dpy_item_gen[item_id] == 0 || item->available;
             if (ok) {
-                if (dpy_item_gen[item_id] == gen) {
+                if (dpy_item_gen[item_id] == gen && /* HACK HACK HACK */ item->tex >= 25) {
                     ret = item->tex;
                 } else {
                     // TODO: we will leak a texture soon!

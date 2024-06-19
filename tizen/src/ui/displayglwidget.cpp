@@ -522,7 +522,6 @@ void DisplayGLWidget::paintGL()
     textureListMutex.unlock();
 
     if (current) {
-        fprintf(stderr, "will show %d\n", current->tex);
         drawQuad(current->tex, false);
     }
 
