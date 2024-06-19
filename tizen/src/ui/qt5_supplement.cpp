@@ -76,10 +76,6 @@ static void (*captureRequestHandler)(void *);
 static MainWindow *mainwindow;
 static UiInformation *uiInfo;
 
-#define DPY_ITEM_NO 5
-static dpy_item dpy_item_pool[DPY_ITEM_NO];
-static uint64_t dpy_item_gen[DPY_ITEM_NO];
-
 class ConFile {
 public:
     QFile *formFile;
@@ -614,6 +610,11 @@ void qt5_update_texture(void *dpy_item)
     }
 }
 
+#ifdef CONFIG_OPENGL
+#define DPY_ITEM_NO 5
+static dpy_item dpy_item_pool[DPY_ITEM_NO];
+static uint64_t dpy_item_gen[DPY_ITEM_NO];
+
 uint32_t qt5_gl_refresh_internal(uint32_t tex, uint32_t width, uint32_t height, uint64_t gen)
 {
     uint32_t ret = tex;
@@ -683,3 +684,4 @@ void *qt5_gl_get_current_context_internal()
 {
     return QOpenGLContext::currentContext();
 }
+#endif

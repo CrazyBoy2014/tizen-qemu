@@ -226,7 +226,9 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent,
     mVAO = NULL;
     mVBO = NULL;
 
+#ifdef CONFIG_OPENGL
     offscreen = NULL;
+#endif
 }
 
 void DisplayGLWidget::changedTexture(struct dpy_item *item)
@@ -244,6 +246,7 @@ void DisplayGLWidget::changedTexture(struct dpy_item *item)
     this->update();
 }
 
+#ifdef CONFIG_OPENGL
 QOpenGLContext *DisplayGLWidget::createSharedContext(int major, int minor)
 {
     auto glob = context();
@@ -276,7 +279,7 @@ QOpenGLContext *DisplayGLWidget::createSharedContext(int major, int minor)
 
     if (!ctx->create())
         return nullptr;
-    
+
     return ctx;
 }
 
@@ -285,6 +288,7 @@ bool DisplayGLWidget::activateSharedContext(QOpenGLContext *ctx)
     // TODO: Context loss???
     return ctx->makeCurrent(offscreen);
 }
+#endif
 
 float DisplayGLWidget::getBrightness()
 {
@@ -620,10 +624,12 @@ DisplayGLWidget::~DisplayGLWidget()
     if (maskTexture) {
         mFuncs->glDeleteTextures(1, &maskTexture);
     }
+#ifdef CONFIG_OPENGL
     if (offscreen) {
         offscreen->destroy();
         delete offscreen;
     }
+#endif
     mVAO->destroy();
     mVBO->destroy();
     texProgram->removeAllShaders();
