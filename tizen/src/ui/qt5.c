@@ -194,7 +194,11 @@ static void qt5_gl_refresh(DisplayChangeListener *dcl)
 
     graphic_hw_update(dcl->con);
     if (con->surface && !con->is_scanout && con->updated) {
-        con->surface->texture = qt5_gl_refresh_internal(con->surface->texture, surface_width(con->surface), surface_height(con->surface), con->gen);
+        bool should_free;
+        con->surface->texture = qt5_gl_refresh_internal(con->surface->texture, surface_width(con->surface), surface_height(con->surface), con->gen, &should_free);
+        if (should_free) {
+            surface_gl_destroy_texture(con->gls, con->surface);
+        }
         if (con->surface->texture == 0) {
             surface_gl_create_texture(con->gls, con->surface);
         }
@@ -274,7 +278,11 @@ static void qt5_gl_scanout_flush(DisplayChangeListener *dcl,
                       0, 0, surface_width(con->surface), surface_height(con->surface),
                       GL_COLOR_BUFFER_BIT, GL_NEAREST);
 
-    con->surface->texture = qt5_gl_refresh_internal(con->surface->texture, surface_width(con->surface), surface_height(con->surface), con->gen);
+    bool should_free;
+    con->surface->texture = qt5_gl_refresh_internal(con->surface->texture, surface_width(con->surface), surface_height(con->surface), con->gen, &should_free);
+    if (should_free) {
+        surface_gl_destroy_texture(con->gls, con->surface);
+    }
     if (con->surface->texture == 0) {
         surface_gl_create_texture(con->gls, con->surface);
     }
