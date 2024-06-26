@@ -629,7 +629,7 @@ uint32_t qt5_gl_refresh_internal(uint32_t tex, uint32_t width, uint32_t height, 
             bool ok = dpy_item_gen[item_id] == 0 || item->available;
             if (ok) {
                 ret = item->tex;
-                if (dpy_item_gen[item_id] != gen || /* HACK HACK HACK */ item->tex < 25) {
+                if (dpy_item_gen[item_id] != gen) {
                     /* This tells the caller that the texture should not be used anymore.
                      * Preferably we could handle this right here, but the caller can do it
                      * conveniently and I couldn't get compilation to work. */
