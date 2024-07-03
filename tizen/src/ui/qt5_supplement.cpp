@@ -686,4 +686,11 @@ void *qt5_gl_get_current_context_internal()
 {
     return QOpenGLContext::currentContext();
 }
+
+void qt5_gl_display_force_redraw()
+{
+    if (mainwindow) {
+        ((DisplayGLWidget *)mainwindow->getDisplay())->update();
+    }
+}
 #endif

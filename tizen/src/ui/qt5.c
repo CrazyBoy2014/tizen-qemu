@@ -153,6 +153,9 @@ static void qt5_gl_update(DisplayChangeListener *dcl,
         qt5_gl_make_context_current_internal(con->ctx);
     surface_gl_update_texture(con->gls, con->surface, x, y, w, h);
     con->updated = true;
+
+    /* Note that, unlike non-GL, we do not call composite_brightness_image.
+     * In this case, brightness rendering is the responsibility of the display. */
 }
 
 static void qt5_gl_switch(DisplayChangeListener *dcl,

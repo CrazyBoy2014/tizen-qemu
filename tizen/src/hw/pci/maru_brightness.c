@@ -38,6 +38,7 @@
 #include "hw/maru_device_ids.h"
 #include "maru_brightness.h"
 #include "debug_ch.h"
+#include "qt5_supplement.h"
 
 MULTI_DEBUG_CHANNEL(tizen, brightness);
 
@@ -137,7 +138,12 @@ static void maru_pixman_image_set_alpha(uint8_t value)
     level_color.alpha = value << 8;
     brightness_image = pixman_image_create_solid_fill(&level_color);
 
-    graphic_hw_invalidate(NULL);
+#ifdef CONFIG_OPENGL
+    if (display_opengl)
+        qt5_gl_display_force_redraw();
+    else
+#endif
+        graphic_hw_invalidate(NULL);
 }
 
 static void brightness_reg_write(void *opaque,

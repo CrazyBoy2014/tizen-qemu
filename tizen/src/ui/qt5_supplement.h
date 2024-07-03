@@ -69,6 +69,7 @@ void *qt5_gl_create_context_internal(int major, int minor);
 void qt5_gl_destroy_context_internal(void *);
 int qt5_gl_make_context_current_internal(void *_ctx);
 void *qt5_gl_get_current_context_internal(void);
+void qt5_gl_display_force_redraw(void);
 #endif
 
 #ifdef __cplusplus
