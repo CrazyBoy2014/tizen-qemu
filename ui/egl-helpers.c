@@ -1,5 +1,4 @@
 #include "qemu/osdep.h"
-#include <glob.h>
 #include <dirent.h>
 
 #include "qemu/error-report.h"

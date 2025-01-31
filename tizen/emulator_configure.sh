@@ -128,13 +128,9 @@ fi
 CONFIGURE_APPEND="
  --target-list=$EMUL_TARGET_LIST
  --disable-werror
- --enable-maru
- --enable-yagl
- --enable-vigs
  --enable-qt
  --enable-libav
  --enable-libpng
- --enable-virtfs
  --disable-bzip2
  --disable-curl
  --disable-lzo
