@@ -50,7 +50,7 @@ extern "C" {
 #endif
 
 
-#include "GL/gl.h"
+#include "yagl_inc/GL/gl.h"
 
 #if defined(_MSV_VER) && !defined(__GNUC__)
 #  pragma warning (disable:4273)

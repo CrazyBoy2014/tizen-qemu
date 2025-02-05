@@ -46,7 +46,7 @@
 #include "yagl_thread.h"
 #include "yagl_process.h"
 #include "yagl_object_map.h"
-#include <EGL/eglext.h>
+#include "yagl_inc/EGL/eglext.h"
 
 #define YAGL_EGL_VERSION_MAJOR 1
 #define YAGL_EGL_VERSION_MINOR 4

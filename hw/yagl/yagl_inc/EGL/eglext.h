@@ -36,7 +36,7 @@ extern "C" {
 ** Khronos $Revision: 23535 $ on $Date: 2013-10-16 10:29:40 -0700 (Wed, 16 Oct 2013) $
 */
 
-#include <EGL/eglplatform.h>
+#include "yagl_inc/EGL/eglplatform.h"
 
 #define EGL_EGLEXT_VERSION 20131016
 
