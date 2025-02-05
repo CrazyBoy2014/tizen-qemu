@@ -615,6 +615,21 @@ void qt5_update_texture(void *dpy_item)
 static dpy_item dpy_item_pool[DPY_ITEM_NO];
 static uint64_t dpy_item_gen[DPY_ITEM_NO];
 
+void qt5_gl_init_items()
+{
+    for (int i = 0; i < DPY_ITEM_NO; ++i) {
+        qemu_mutex_init(&dpy_item_pool[i].mutex);
+        dpy_item_pool[i].available = true;
+    }
+}
+// TODO: Is there a good place to put this?
+/* void qt5_gl_destroy_items()
+{
+    for (int i = 0; i < DPY_ITEM_NO; ++i) {
+        qemu_mutex_destroy(&dpy_item_pool[i].mutex);
+    }
+} */
+
 uint32_t qt5_gl_refresh_internal(uint32_t tex, uint32_t width, uint32_t height, uint64_t gen, bool *should_free)
 {
     uint32_t ret = tex;
@@ -626,7 +641,7 @@ uint32_t qt5_gl_refresh_internal(uint32_t tex, uint32_t width, uint32_t height, 
         {
             auto item = &dpy_item_pool[item_id];
             qemu_mutex_lock(&item->mutex);
-            bool ok = dpy_item_gen[item_id] == 0 || item->available;
+            bool ok = item->available;
             if (ok) {
                 ret = item->tex;
                 if (dpy_item_gen[item_id] != gen || /* HACK HACK HACK */ item->tex < 25) {

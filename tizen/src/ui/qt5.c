@@ -390,6 +390,9 @@ void maru_qt5_display_init(DisplayState *ds, int full_screen)
     }
     qt5_num_outputs = i;
     qt5_console = g_new0(struct qt5_state, qt5_num_outputs);
+#ifdef CONFIG_OPENGL
+    qt5_gl_init_items();
+#endif
     for (i = 0; i < qt5_num_outputs; i++) {
         QemuConsole *con = qemu_console_lookup_by_index(i);
 #ifdef CONFIG_OPENGL
