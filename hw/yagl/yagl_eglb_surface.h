@@ -32,7 +32,7 @@
 
 #include "yagl_types.h"
 #include "yagl_egl_surface_attribs.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 struct yagl_eglb_display;
 

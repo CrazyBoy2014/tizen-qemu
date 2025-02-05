@@ -32,8 +32,8 @@
 
 #include "vigs_types.h"
 #include <glib.h>
-#include <GL/gl.h>
-#include <GL/glext.h>
+#include "vigs_inc/GL/gl.h"
+#include "vigs_inc/GL/glext.h"
 
 typedef GLuint (*vigs_gl_pool_alloc_func)(void */*user_data*/,
                                           uint32_t /*width*/,

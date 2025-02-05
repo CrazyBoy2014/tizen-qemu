@@ -27,7 +27,7 @@
  *
  */
 
-#include <GL/gl.h>
+#include "yagl_inc/GL/gl.h"
 #include <OpenGL/OpenGL.h>
 #include "yagl_egl_driver.h"
 #include "yagl_dyn_lib.h"

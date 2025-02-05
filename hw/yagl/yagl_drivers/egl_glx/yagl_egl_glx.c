@@ -34,7 +34,7 @@
 #include "yagl_process.h"
 #include "yagl_egl_native_config.h"
 #include "yagl_egl_surface_attribs.h"
-#include <GL/glx.h>
+#include "yagl_inc/GL/glx.h"
 
 #define YAGL_EGL_GLX_ENTER(func, format, ...) \
     YAGL_LOG_NO_TS; \

@@ -31,7 +31,7 @@
 #define _QEMU_YAGL_EGL_API_TS_H
 
 #include "yagl_api.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 struct yagl_egl_backend;
 struct yagl_egl_context;

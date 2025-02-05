@@ -32,7 +32,7 @@
 extern "C" {
 #endif
 
-#include <EGL/eglplatform.h>
+#include "yagl_inc/EGL/eglplatform.h"
 
 /* EGL_MESA_screen extension  >>> PRELIMINARY <<< */
 #ifndef EGL_MESA_screen_surface
