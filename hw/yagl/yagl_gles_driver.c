@@ -27,7 +27,7 @@
  *
  */
 
-#include <GL/gl.h>
+#include "yagl_inc/GL/gl.h"
 #include "yagl_gles_driver.h"
 #include "yagl_thread.h"
 #include "yagl_process.h"

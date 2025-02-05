@@ -30,7 +30,7 @@
 #include "vigs_gl_backend.h"
 #include "vigs_log.h"
 #include "vigs_qt5.h"
-#include <GL/glx.h>
+#include "vigs_inc/GL/glx.h"
 #include <dlfcn.h>
 
 #ifndef GLX_VERSION_1_4

@@ -43,7 +43,7 @@
 #include "hw/hw.h"
 #include "hw/pci/pci.h"
 #include "qemu/error-report.h"
-#include <GL/gl.h>
+#include "yagl_inc/GL/gl.h"
 #include "hw/vigs/display.h"
 #include "hw/vigs/winsys.h"
 #include "yagl_gles_driver.h"

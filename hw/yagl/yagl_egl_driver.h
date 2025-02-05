@@ -32,7 +32,7 @@
 
 #include "yagl_types.h"
 #include "yagl_dyn_lib.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 struct yagl_egl_native_config;
 struct yagl_egl_pbuffer_attribs;

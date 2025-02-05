@@ -57,7 +57,7 @@ extern "C" {
 #endif
 
 
-#include <GL/gl.h>
+#include "yagl_inc/GL/gl.h"
 
 
 #define OSMESA_MAJOR_VERSION 6

@@ -31,7 +31,7 @@
 #define _QEMU_YAGL_EGL_VALIDATE_H
 
 #include "yagl_types.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 bool yagl_egl_is_attrib_list_empty(const EGLint *attrib_list);
 

@@ -29,4 +29,4 @@ obj-y += yagl_apis/
 obj-y += yagl_backends/
 obj-y += yagl_drivers/
 
-$(obj)/%.o: QEMU_CFLAGS += -I$(SRC_PATH)/hw/yagl -I$(SRC_PATH)/hw/yagl/yagl_inc
+$(obj)/%.o: QEMU_CFLAGS += -I$(SRC_PATH)/hw/yagl

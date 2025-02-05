@@ -32,7 +32,7 @@
 
 #include "yagl_types.h"
 #include "yagl_transport.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 static __inline EGLint yagl_transport_get_out_EGLint(struct yagl_transport *t)
 {

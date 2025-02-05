@@ -33,7 +33,7 @@
 #include "yagl_types.h"
 #include "yagl_resource_list.h"
 #include "qemu/queue.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 struct yagl_egl_backend;
 struct yagl_egl_config;
