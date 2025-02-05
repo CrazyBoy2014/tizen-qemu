@@ -32,7 +32,7 @@
 
 #include "yagl_eglb_context.h"
 #include "yagl_egl_native_config.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 struct yagl_egl_onscreen_display;
 struct yagl_egl_onscreen_surface;

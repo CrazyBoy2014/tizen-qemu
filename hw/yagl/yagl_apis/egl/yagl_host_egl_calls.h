@@ -31,7 +31,7 @@
 #define _QEMU_YAGL_HOST_EGL_CALLS_H
 
 #include "yagl_api.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 struct yagl_api_ps *yagl_host_egl_process_init(struct yagl_process_state *ps, struct yagl_api *api);
 

@@ -33,8 +33,8 @@
 #include "vigs_types.h"
 #include "vigs_backend.h"
 #include "vigs_vector.h"
-#include <GL/gl.h>
-#include <GL/glext.h>
+#include "vigs_inc/GL/gl.h"
+#include "vigs_inc/GL/glext.h"
 #include "winsys_gl.h"
 
 #define TEXTURE_NUM 5

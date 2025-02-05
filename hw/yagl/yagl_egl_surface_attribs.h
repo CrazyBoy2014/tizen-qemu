@@ -31,7 +31,7 @@
 #define _QEMU_YAGL_EGL_SURFACE_ATTRIBS_H
 
 #include "yagl_types.h"
-#include <EGL/egl.h>
+#include "yagl_inc/EGL/egl.h"
 
 struct yagl_egl_pbuffer_attribs
 {

@@ -30,7 +30,7 @@
 #ifndef _QEMU_YAGL_GLES_OGL_MACROS_H
 #define _QEMU_YAGL_GLES_OGL_MACROS_H
 
-#include <GL/gl.h>
+#include "yagl_inc/GL/gl.h"
 
 /*
  * GLES OpenGL function loading/assigning macros.
