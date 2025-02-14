@@ -255,6 +255,7 @@ QOpenGLContext *DisplayGLWidget::createSharedContext(int major, int minor)
 
     QSurfaceFormat fmt;
     fmt.setVersion(major, minor);
+    fmt.setProfile(QSurfaceFormat::CompatibilityProfile);
     fmt.setOption(QSurfaceFormat::DeprecatedFunctions);
 
     if (!offscreen) {
