@@ -196,6 +196,7 @@ static void qt5_gl_refresh(DisplayChangeListener *dcl)
         qt5_gl_make_context_current_internal(con->ctx);
 
     graphic_hw_update(dcl->con);
+    qt5_refresh_internal();
     if (con->surface && !con->is_scanout && con->updated) {
         bool should_free;
         con->surface->texture = qt5_gl_refresh_internal(con->surface->texture, surface_width(con->surface), surface_height(con->surface), con->gen, &should_free);
