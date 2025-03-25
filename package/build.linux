@@ -22,6 +22,10 @@ prepare()
 			export CROSS_PREFIX=x86_64-w64-mingw32
 		fi
 
+		cp $SRCDIR/deps/lib/* $ROOTDIR/lib/
+		cp $SRCDIR/deps/pc/* $ROOTDIR/lib/pkgconfig
+		cp -r $SRCDIR/deps/include/* $ROOTDIR/include
+
 		# correct pc's prefix since windows install script is not run
 		# on linux
 		cd ${ROOTDIR}/lib/pkgconfig
@@ -36,7 +40,8 @@ prepare()
 
 		REQUIRED_PKG="ant python3 zlib1g-dev libglib2.0-dev libsdl1.2-dev \
 			libasound2-dev libx11-dev libv4l-dev libxcomposite-dev \
-			libpixman-1-dev libcurl4-gnutls-dev	libcap-dev libattr1-dev"
+			libpixman-1-dev libcurl4-gnutls-dev	libcap-dev libattr1-dev \
+			libvirglrenderer-dev libepoxy-dev libgbm-dev libdrm-dev"
 
 		echo "Checking required packages before compling!!"
 		for pkg in ${REQUIRED_PKG}

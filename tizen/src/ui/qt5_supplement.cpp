@@ -28,10 +28,13 @@
  *
  */
 
+#include <memory>
+
 #include <QApplication>
 #include <QOpenGLContext>
 
 #include "qt5_supplement.h"
+#include "displayglwidget.h"
 #include "propertykeyword.h"
 #include "mainwindow.h"
 #include "layout/hardwarekey.h"
@@ -39,6 +42,9 @@
 #include "uiutil.h"
 #include "resource/ui_strings.h"
 #include "displaybase.h"
+
+// TODO: Figure out the compilation
+extern int display_opengl;
 
 #include "util/new_debug_ch.h"
 // XXX: all modules in ui/* are controlled by channel name "qt5_ui"
@@ -443,10 +449,13 @@ void qt5_set_force_legacy(bool isLegacy)
 void qt5_early_prepare(enum maru_display_type _display_type)
 {
     display_type = _display_type;
+#ifdef CONFIG_OPENGL
+    display_opengl = display_type == MARU_DISPLAY_TYPE_GL;
+#endif
 
     Q_INIT_RESOURCE(resource);
 
-    if (display_type == MARU_DISPLAY_TYPE_ONSCREEN) {
+    if (display_type == MARU_DISPLAY_TYPE_ONSCREEN || display_type == MARU_DISPLAY_TYPE_GL) {
         QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
         QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
@@ -600,3 +609,103 @@ void qt5_update_texture(void *dpy_item)
         mainwindow->updateTexture(dpy_item);
     }
 }
+
+#ifdef CONFIG_OPENGL
+#define DPY_ITEM_NO 5
+static dpy_item dpy_item_pool[DPY_ITEM_NO];
+static uint64_t dpy_item_gen[DPY_ITEM_NO];
+
+void qt5_gl_init_items()
+{
+    for (int i = 0; i < DPY_ITEM_NO; ++i) {
+        qemu_mutex_init(&dpy_item_pool[i].mutex);
+        dpy_item_pool[i].available = true;
+    }
+}
+// TODO: Is there a good place to put this?
+/* void qt5_gl_destroy_items()
+{
+    for (int i = 0; i < DPY_ITEM_NO; ++i) {
+        qemu_mutex_destroy(&dpy_item_pool[i].mutex);
+    }
+} */
+
+uint32_t qt5_gl_refresh_internal(uint32_t tex, uint32_t width, uint32_t height, uint64_t gen, bool *should_free)
+{
+    uint32_t ret = tex;
+    *should_free = false;
+
+    if (mainwindow) {
+        int item_id = 0;
+        while (true)
+        {
+            auto item = &dpy_item_pool[item_id];
+            qemu_mutex_lock(&item->mutex);
+            bool ok = item->available;
+            if (ok) {
+                ret = item->tex;
+                if (dpy_item_gen[item_id] != gen || /* HACK HACK HACK */ item->tex < 25) {
+                    /* This tells the caller that the texture should not be used anymore.
+                     * Preferably we could handle this right here, but the caller can do it
+                     * conveniently and I couldn't get compilation to work. */
+                    dpy_item_gen[item_id] = gen;
+                    *should_free = true;
+                }
+                item->tex = tex;
+                item->width = width;
+                item->height = height;
+                item->available = false;
+            }
+            qemu_mutex_unlock(&item->mutex);
+            if (ok) {
+                mainwindow->updateTexture(item);
+                break;
+            }
+            item_id++;
+            if (item_id == DPY_ITEM_NO) {
+                break;
+            }
+        }
+
+    }
+
+    return ret;
+}
+
+void *qt5_gl_create_context_internal(int major, int minor)
+{
+    if (mainwindow) {
+        return ((DisplayGLWidget *)mainwindow->getDisplay())->createSharedContext(major, minor);
+    } else {
+        return nullptr;
+    }
+}
+
+void qt5_gl_destroy_context_internal(void *_ctx)
+{
+    auto ctx = (QOpenGLContext *)_ctx;
+    delete ctx;
+}
+
+int qt5_gl_make_context_current_internal(void *_ctx)
+{
+    auto ctx = (QOpenGLContext *)_ctx;
+    if (mainwindow) {
+        return ((DisplayGLWidget *)mainwindow->getDisplay())->activateSharedContext(ctx) ? 0 : -1;
+    } else {
+        return -1;
+    }
+}
+
+void *qt5_gl_get_current_context_internal()
+{
+    return QOpenGLContext::currentContext();
+}
+
+void qt5_gl_display_force_redraw()
+{
+    if (mainwindow) {
+        ((DisplayGLWidget *)mainwindow->getDisplay())->update();
+    }
+}
+#endif

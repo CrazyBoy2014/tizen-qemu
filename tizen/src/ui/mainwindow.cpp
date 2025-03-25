@@ -125,6 +125,9 @@ void MainWindow::createDisplay(maru_display_type display_type)
 
     switch (display_type) {
     case MARU_DISPLAY_TYPE_ONSCREEN:
+#ifdef CONFIG_OPENGL
+    case MARU_DISPLAY_TYPE_GL:
+#endif
         this->display = new DisplayGLWidget(this,
             uiInfo->getMainFormDpyType(), uiInfo->getResolution(), getUiState()->getScaleFactor());
         break;
