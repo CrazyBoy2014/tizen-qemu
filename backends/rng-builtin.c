@@ -8,6 +8,7 @@
 #include "qemu/osdep.h"
 #include "sysemu/rng.h"
 #include "qemu/main-loop.h"
+#include "crypto/random.h"
 
 #define RNG_BUILTIN(obj) OBJECT_CHECK(RngBuiltin, (obj), TYPE_RNG_BUILTIN)
 
