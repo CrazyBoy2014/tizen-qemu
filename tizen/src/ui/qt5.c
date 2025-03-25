@@ -132,7 +132,7 @@ static const DisplayChangeListenerOps dcl_ops = {
 void maru_early_qt5_display_init(bool isOnscreen)
 {
 #ifdef CONFIG_DARWIN
-    ns_run_in_event_loop_with_bool(&qt5_early_prepare, isOnscreen);
+    ns_run_in_event_loop_with_int(&qt5_early_prepare, isOnscreen);
 
     /* set emulator icon */
     const int path_len = strlen(get_bin_path()) +
