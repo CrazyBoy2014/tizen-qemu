@@ -4489,9 +4489,9 @@ int main(int argc, char **argv, char **envp)
 #ifdef CONFIG_MARU
 # if defined(CONFIG_QT)
     if (display_type == DT_MARU_QT_ONSCREEN) {
-        maru_early_qt5_display_init(true);
+        maru_early_qt5_display_init(MARU_DISPLAY_TYPE_ONSCREEN);
     } else if (display_type == DT_MARU_QT_OFFSCREEN) {
-        maru_early_qt5_display_init(false);
+        maru_early_qt5_display_init(MARU_DISPLAY_TYPE_OFFSCREEN);
     }
 # endif
 #endif

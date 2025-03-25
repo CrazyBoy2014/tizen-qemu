@@ -48,7 +48,7 @@ void qt5_graphic_hw_update(void);
 void qemu_system_graceful_shutdown_request(unsigned int sec);
 }
 
-MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
+MainWindow::MainWindow(UiInformation *uiInfo, maru_display_type display_type, QWidget *parent) :
     QWidget(parent)
 {
     /* initialize */
@@ -105,7 +105,7 @@ MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
 
     /* display */
     updateDisplayTransform();
-    createDisplay(useGL);
+    createDisplay(display_type);
 
     /* set HW Key shortcut */
     keyboardShortcut = new KeyboardShortcut(this);
@@ -118,19 +118,23 @@ MainWindow::MainWindow(UiInformation *uiInfo, bool useGL, QWidget *parent) :
         SLOT(slotContextMenu(const QPoint&)));
 }
 
-void MainWindow::createDisplay(bool useGL)
+void MainWindow::createDisplay(maru_display_type display_type)
 {
     qDebug("create a display");
+    DisplaySWWidget *widget;
 
-    if (useGL) { /* on-screen rendering */
+    switch (display_type) {
+    case MARU_DISPLAY_TYPE_ONSCREEN:
         this->display = new DisplayGLWidget(this,
             uiInfo->getMainFormDpyType(), uiInfo->getResolution(), getUiState()->getScaleFactor());
-    } else { /* off-screen rendering */
-        DisplaySWWidget *widget = new DisplaySWWidget(this,
+        break;
+    case MARU_DISPLAY_TYPE_OFFSCREEN:
+        widget = new DisplaySWWidget(this,
             uiInfo->getMainFormDpyType(), uiInfo->getResolution(), getUiState()->getScaleFactor());
 
         this->screenWidget = widget;
         this->display = widget;
+        break;
     }
 }
 
