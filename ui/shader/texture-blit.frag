@@ -1,5 +1,5 @@
 
-#version 300 es
+#version 150
 
 uniform sampler2D image;
 in  mediump vec2 ex_tex_coord;

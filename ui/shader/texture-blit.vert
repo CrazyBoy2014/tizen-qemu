@@ -1,5 +1,5 @@
 
-#version 300 es
+#version 150
 
 in vec2  in_position;
 out vec2 ex_tex_coord;
