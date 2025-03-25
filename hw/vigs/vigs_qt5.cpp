@@ -32,9 +32,10 @@
 #include <QOpenGLContext>
 #include <qpa/qplatformnativeinterface.h>
 #include "config-host.h"
+#include "qt5_supplement.h"
 #include "vigs_qt5.h"
 
-extern bool qt5IsOnscreen;
+extern maru_display_type display_type;
 extern QApplication *qt5App;
 extern QOpenGLContext *qt5GLContext;
 
@@ -47,7 +48,7 @@ extern void qt5_update_texture(void *dpy_item);
 
 bool vigs_qt5_onscreen_enabled(void)
 {
-    if (qt5App != NULL && qt5IsOnscreen) {
+    if (qt5App != NULL && display_type == MARU_DISPLAY_TYPE_ONSCREEN) {
         return true;
     }
     return  false;

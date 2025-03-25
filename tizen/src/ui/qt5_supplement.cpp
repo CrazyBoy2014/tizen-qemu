@@ -53,7 +53,7 @@ bool is_display_off(void);
 }
 
 //using namespace std;
-bool qt5IsOnscreen;
+maru_display_type display_type;
 QApplication *qt5App = NULL;
 QOpenGLContext *qt5GLContext;
 bool isForceLegacy;
@@ -326,7 +326,7 @@ static void qt5_gui_init(void)
     /* GUI */
     qDebug("start!");
 
-    mainwindow = new MainWindow(uiInfo, qt5IsOnscreen);
+    mainwindow = new MainWindow(uiInfo, display_type);
     mainwindow->setCaptureRequestHandler(captureRequestListener, captureRequestHandler);
 
     /* position */
@@ -440,13 +440,13 @@ void qt5_set_force_legacy(bool isLegacy)
     isForceLegacy = isLegacy;
 }
 
-void qt5_early_prepare(bool isOnscreen)
+void qt5_early_prepare(enum maru_display_type _display_type)
 {
-    qt5IsOnscreen = isOnscreen;
+    display_type = _display_type;
 
     Q_INIT_RESOURCE(resource);
 
-    if (qt5IsOnscreen) {
+    if (display_type == MARU_DISPLAY_TYPE_ONSCREEN) {
         QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
         QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
@@ -481,7 +481,7 @@ void qt5_early_prepare(bool isOnscreen)
     eventFilter = new EventFilter();
     qt5App->installNativeEventFilter(eventFilter);
 #endif
-    if (qt5IsOnscreen) {
+    if (display_type == MARU_DISPLAY_TYPE_ONSCREEN) {
         qt5GLContext = QOpenGLContext::globalShareContext();
         qDebug("* Qt global share context: OpenGL %d.%d(Profile:%d)",
                qt5GLContext->format().majorVersion(),

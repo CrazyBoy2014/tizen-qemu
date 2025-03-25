@@ -39,6 +39,7 @@
 #include "menu/contextmenu.h"
 #include "mainview.h"
 #include "displaybase.h"
+#include "qt5_supplement.h"
 #include "rotaryview.h"
 #include "uiinformation.h"
 #include "controller/dockingcontroller.h"
@@ -54,7 +55,7 @@ public:
     bool isMovingMode;
 
     explicit MainWindow(UiInformation *uiInfo,
-                        bool useGL,
+                        maru_display_type display_type,
                         QWidget *parent = 0);
     ~MainWindow();
 
@@ -103,7 +104,7 @@ protected:
     QLabel *screenWidget;
 
 private:
-    void createDisplay(bool useGL);
+    void createDisplay(maru_display_type display_type);
     RotaryView *createRotary();
 
     UiInformation *uiInfo;

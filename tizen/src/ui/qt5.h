@@ -33,8 +33,9 @@
 
 #include "qemu/osdep.h"
 #include "sysemu/sysemu.h"
+#include "qt5_supplement.h"
 
-void maru_early_qt5_display_init(bool isOnscreen);
+void maru_early_qt5_display_init(enum maru_display_type);
 void maru_qt5_display_init(DisplayState *ds, int full_screen);
 void maru_qt5_display_fini(void);
 

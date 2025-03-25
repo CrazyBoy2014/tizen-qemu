@@ -34,10 +34,16 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+enum maru_display_type {
+    MARU_DISPLAY_TYPE_ONSCREEN,
+    MARU_DISPLAY_TYPE_OFFSCREEN,
+};
+
 void qt5_graphic_hw_invalidate(void);
 void qt5_graphic_hw_update(void);
 int qt5_graphic_hw_display(void);
-void qt5_early_prepare(bool isOnscreen);
+void qt5_early_prepare(enum maru_display_type);
 void qt5_prepare(void);
 void qt5_destroy(void);
 
