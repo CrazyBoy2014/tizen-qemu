@@ -3,12 +3,13 @@
 
 #include <epoxy/gl.h>
 #include <epoxy/egl.h>
-#include <gbm.h>
 
 extern EGLDisplay *qemu_egl_display;
 extern EGLConfig qemu_egl_config;
 
 #ifdef CONFIG_OPENGL_DMABUF
+
+#include <gbm.h>
 
 extern int qemu_egl_rn_fd;
 extern struct gbm_device *qemu_egl_rn_gbm_dev;
