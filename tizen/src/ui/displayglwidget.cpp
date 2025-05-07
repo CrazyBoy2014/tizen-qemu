@@ -255,6 +255,12 @@ QOpenGLContext *DisplayGLWidget::createSharedContext(int major, int minor)
 
     QSurfaceFormat fmt;
 #ifdef CONFIG_DARWIN
+    /* On macOS, pre-GL3 and modern core GL are two separate GL implementations
+     * that cannot share resources with each other. Therefore we ignore the input
+     * version to ensure we always use the modern implementation.
+     * Additionally, we want to reuse contexts on macOS, see comment in
+     * qt5_gl_create_context_internal. This only really makes sense if they all
+     * have the same version. */
     fmt.setVersion(4, 1);
     fmt.setProfile(QSurfaceFormat::CoreProfile);
 #else
