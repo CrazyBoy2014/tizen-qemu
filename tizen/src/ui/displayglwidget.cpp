@@ -225,6 +225,10 @@ DisplayGLWidget::DisplayGLWidget(QWidget *parent,
     mFuncs = NULL;
     mVAO = NULL;
     mVBO = NULL;
+
+#ifdef CONFIG_OPENGL
+    offscreen = NULL;
+#endif
 }
 
 void DisplayGLWidget::changedTexture(struct dpy_item *item)
@@ -241,6 +245,63 @@ void DisplayGLWidget::changedTexture(struct dpy_item *item)
 
     this->update();
 }
+
+#ifdef CONFIG_OPENGL
+QOpenGLContext *DisplayGLWidget::createSharedContext(int major, int minor)
+{
+    auto glob = context();
+    if (!glob)
+        return nullptr;
+
+    QSurfaceFormat fmt;
+#ifdef CONFIG_DARWIN
+    /* On macOS, pre-GL3 and modern core GL are two separate GL implementations
+     * that cannot share resources with each other. Therefore we ignore the input
+     * version to ensure we always use the modern implementation.
+     * Additionally, we want to reuse contexts on macOS, see comment in
+     * qt5_gl_create_context_internal. This only really makes sense if they all
+     * have the same version. */
+    fmt.setVersion(4, 1);
+    fmt.setProfile(QSurfaceFormat::CoreProfile);
+#else
+    fmt.setVersion(major, minor);
+    fmt.setProfile(QSurfaceFormat::CompatibilityProfile);
+    fmt.setOption(QSurfaceFormat::DeprecatedFunctions);
+#endif
+
+    if (!offscreen) {
+        offscreen = new(std::nothrow) QOffscreenSurface;
+        if (!offscreen)
+            return nullptr;
+
+        offscreen->create();
+
+        if (!offscreen->isValid()) {
+            offscreen->destroy();
+            offscreen = nullptr;
+            return nullptr;
+        }
+    }
+
+    auto ctx = new(std::nothrow) QOpenGLContext;
+    if (!ctx)
+        return nullptr;
+
+    ctx->setFormat(fmt);
+    ctx->setShareContext(glob);
+
+    if (!ctx->create())
+        return nullptr;
+
+    return ctx;
+}
+
+bool DisplayGLWidget::activateSharedContext(QOpenGLContext *ctx)
+{
+    // TODO: Context loss???
+    return ctx->makeCurrent(offscreen);
+}
+#endif
 
 float DisplayGLWidget::getBrightness()
 {
@@ -576,6 +637,12 @@ DisplayGLWidget::~DisplayGLWidget()
     if (maskTexture) {
         mFuncs->glDeleteTextures(1, &maskTexture);
     }
+#ifdef CONFIG_OPENGL
+    if (offscreen) {
+        offscreen->destroy();
+        delete offscreen;
+    }
+#endif
     mVAO->destroy();
     mVBO->destroy();
     texProgram->removeAllShaders();

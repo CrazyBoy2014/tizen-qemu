@@ -31,6 +31,11 @@
 #ifndef __QT5_INTERNAL_H__
 #define __QT5_INTERNAL_H__
 
+#include <stdint.h>
+
+// TODO: This probably should not be included directly.
+#include "config-host.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -38,6 +43,9 @@ extern "C" {
 enum maru_display_type {
     MARU_DISPLAY_TYPE_ONSCREEN,
     MARU_DISPLAY_TYPE_OFFSCREEN,
+#ifdef CONFIG_OPENGL
+    MARU_DISPLAY_TYPE_GL,
+#endif
 };
 
 void qt5_graphic_hw_invalidate(void);
@@ -54,6 +62,18 @@ void qt5_refresh_internal(void);
 const char* qt5_get_version(void);
 
 void qt5_set_force_legacy(bool isLegacy);
+
+#ifdef CONFIG_OPENGL
+void qt5_gl_init_items(void);
+// void qt5_gl_destroy_items(void);
+uint32_t qt5_gl_refresh_internal(uint32_t tex, uint32_t width, uint32_t height, uint64_t gen, bool *should_free);
+void *qt5_gl_create_context_internal(int major, int minor);
+void qt5_gl_destroy_context_internal(void *);
+int qt5_gl_make_context_current_internal(void *_ctx);
+void *qt5_gl_get_current_context_internal(void);
+void qt5_gl_display_force_redraw(void);
+#endif
+
 #ifdef __cplusplus
 }
 #endif
