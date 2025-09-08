@@ -1,3 +1,6 @@
+* 5.0.3.6
+- support HF_LMA_MASK forwhpx on windows
+== Changseok Oh <seok.oh@samsung.com> 2025-09-08
 * 5.0.3.5
 - Version up
 == Changseok Oh <seok.oh@samsung.com> 2024-12-11
