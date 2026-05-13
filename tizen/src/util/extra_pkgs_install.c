@@ -33,7 +33,6 @@
 #include <dirent.h>
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
 #include "qemu/queue.h"
 
 #include "hw/virtio/maru_virtio_evdi.h"
@@ -97,7 +96,7 @@ static void send_to_emuld(char *addon, char *pkgs)
     int ret = 0;
     int data_len = 0;
     int action = 1;
-    char data[MAX_PKG_LIST + MAX_PATH_PKG_LIST];
+    char data[MAX_PKG_LIST + MAX_PATH_PKG_LIST + 1];
 
     memset(data, 0, sizeof(data));
     snprintf(data, sizeof(data), "%s, %s", addon, pkgs);
@@ -118,6 +117,7 @@ static void send_to_emuld(char *addon, char *pkgs)
     LOG_TRACE("sndbuf data: %s\n", sndbuf + 14);
 
     ret = send_to_evdi(route_ij, sndbuf, sndlen);
+    (void)ret; /* Suppress unused variable warning */
     LOG_TRACE("send_to_evdi return value: %d\n", ret);
 }
 

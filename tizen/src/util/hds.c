@@ -30,8 +30,10 @@
 #include "hds.h"
 
 #include "qemu/osdep.h"
-#include "qmp-commands.h"
+// #include "qmp-commands.h"
 #include "hw/pci/pci.h"
+#include "qapi/qapi-types-pci.h"
+#include "qapi/qapi-commands-pci.h"
 #include "debug_ch.h"
 
 MULTI_DEBUG_CHANNEL(qemu, hds);
@@ -97,7 +99,7 @@ bool add_hds_list(const char *id, const char *host, const char *guest, enum hds_
     hds_list *list;
 
     if (id == NULL || host == NULL || guest == NULL) {
-        LOG_SEVERE("wrong param id:%s, host:%s, guest:%s\n", host, guest);
+        LOG_SEVERE("wrong param id:%s, host:%s, guest:%s\n", id, host, guest);
         return false;
     }
 

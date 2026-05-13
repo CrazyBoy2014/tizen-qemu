@@ -1,55 +1,30 @@
-/*
- * Emulator Control Server
- *
- * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- *  Chulho Song     <ch81.song@samsung.com>
- *  Jinhyung Choi   <jinhyung2.choi@samsung.com>
- *  MunKyu Im       <munkyu.im@samsung.com>
- *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
- *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 #include "qemu/queue.h"
 #include "qemu/sockets.h"
 #include "qemu/option.h"
 
 #include "monitor/monitor.h"
+#include "monitor/monitor-internal.h"
 #include "qapi/error.h"
-#include "qmp-commands.h"
+// #include "qmp-commands.h"
 #include "qapi/qmp/qjson.h"
 #include "qapi/qmp/json-parser.h"
-#include "qmp-introspect.h"
+// #include "qmp-introspect.h"
 #include "qapi/qmp/dispatch.h"
+#include "qapi/qmp/qobject.h"
+#include "qapi/qmp/qdict.h"
+#include "qapi/qapi-init-commands.h"
 
 #include "ecs.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"
+#include "ecs_qmp.h"
 
 #include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, ecs);
+
 
 typedef struct mon_fd_t mon_fd_t;
 struct mon_fd_t {
@@ -63,7 +38,7 @@ typedef struct mon_cmd_t {
     const char *args_type;
     const char *params;
     const char *help;
-    void (*cmd)(Monitor *mon, const QDict *qdict);
+    void (*cmd)(ECS_Monitor *mon, const QDict *qdict);
     /* @sub_table is a list of 2nd level of commands. If it do not exist,
      * mhandler should be used. If it exist, sub_table[?].mhandler should be
      * used, and mhandler of 1st level plays the role of help function.
@@ -94,7 +69,7 @@ bool send_monitor_ntf(const char *data, int size)
     return true;
 }
 
-static void ecs_monitor_flush(ECS_Client *clii, Monitor *mon)
+static void ecs_monitor_flush(ECS_Client *clii, ECS_Monitor *mon)
 {
     int ret;
 
@@ -109,7 +84,7 @@ static void ecs_monitor_flush(ECS_Client *clii, Monitor *mon)
     }
 }
 
-static void ecs_monitor_puts(ECS_Client *clii, Monitor *mon, const char *str)
+static void ecs_monitor_puts(ECS_Client *clii, ECS_Monitor *mon, const char *str)
 {
     char c;
 
@@ -137,25 +112,27 @@ static void ecs_monitor_puts(ECS_Client *clii, Monitor *mon, const char *str)
 
 static QDict *build_qmp_error_dict(Error *err)
 {
-    QObject *obj = qobject_from_jsonf(
+    QObject *obj = qobject_from_jsonf_nofail(
             "{ 'error': { 'class': %s, 'desc': %s } }",
-            QapiErrorClass_lookup[error_get_class(err)], error_get_pretty(err));
+            qapi_enum_lookup(&QapiErrorClass_lookup, error_get_class(err)), error_get_pretty(err));
 
-    return qobject_to_qdict(obj);
+    return qobject_to(QDict, obj);
 }
 
 static void ecs_json_emitter(ECS_Client *clii, const QObject *data)
 {
-    QString *json;
+    GString *json;
 
     json = qobject_to_json(data);
 
     assert(json != NULL);
 
-    qstring_append_chr(json, '\n');
-    ecs_monitor_puts(clii, clii->cs->mon, qstring_get_str(json));
+    // qstring_append_chr(json, '\n');
+    gchar n = '\n';
+    json = g_string_append(json, &n);
 
-    QDECREF(json);
+    ecs_monitor_puts(clii, clii->cs->mon, json->str);
+    g_string_free(json, true);
 }
 
 static void ecs_protocol_emitter(ECS_Client *clii, const char *type,
@@ -172,8 +149,8 @@ static void ecs_protocol_emitter(ECS_Client *clii, const char *type,
     if (!err) {
         /* success response */
         if (data) {
-            qobject_incref(data);
-            qmp = qobject_to_qdict(data);
+            qobject_ref(data);
+            qmp = qobject_to(QDict, data);
         } else {
             /* return an empty QDict by default */
             qmp = qdict_new();
@@ -181,9 +158,9 @@ static void ecs_protocol_emitter(ECS_Client *clii, const char *type,
         }
 
         if (type == NULL) {
-            obj = qobject_from_jsonf("%s", "unknown");
+            obj = qobject_from_jsonf_nofail("%s", "unknown");
         } else {
-            obj = qobject_from_jsonf("%s", type);
+            obj = qobject_from_jsonf_nofail("%s", type);
         }
         qdict_put_obj(qmp, "type", obj);
 
@@ -193,7 +170,7 @@ static void ecs_protocol_emitter(ECS_Client *clii, const char *type,
     }
 
     ecs_json_emitter(clii, QOBJECT(qmp));
-    QDECREF(qmp);
+    qobject_unref(qmp);
 }
 
 static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp)
@@ -203,11 +180,11 @@ static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp)
     QDict *input_dict;
 
     if (qobject_type(input_obj) != QTYPE_QDICT) {
-        error_setg(errp, QERR_QMP_BAD_INPUT_OBJECT, "object");
+        error_setg(errp, "Expected '%s' in QMP input", "object");
         return NULL;
     }
 
-    input_dict = qobject_to_qdict(input_obj);
+    input_dict = qobject_to(QDict, input_obj);
 
     for (ent = qdict_first(input_dict); ent;
             ent = qdict_next(input_dict, ent)) {
@@ -216,14 +193,14 @@ static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp)
 
         if (!strcmp(arg_name, "execute")) {
             if (qobject_type(arg_obj) != QTYPE_QSTRING) {
-                error_setg(errp, QERR_QMP_BAD_INPUT_OBJECT_MEMBER,
+                error_setg(errp, "QMP input object member '%s' expects '%s'",
                         "execute", "string");
                 return NULL;
             }
             has_exec_key = 1;
         } else if (!strcmp(arg_name, "arguments")) {
             if (qobject_type(arg_obj) != QTYPE_QDICT) {
-                error_setg(errp, QERR_QMP_BAD_INPUT_OBJECT_MEMBER,
+                error_setg(errp, "QMP input object member '%s' expects '%s'",
                            "arguments", "object");
                 return NULL;
             }
@@ -231,80 +208,73 @@ static QDict *qmp_check_input_obj(QObject *input_obj, Error **errp)
             /* Any string is acceptable as "id", so nothing to check */
         } else if (!strcmp(arg_name, "type")) {
         } else {
-            error_setg(errp, QERR_QMP_EXTRA_MEMBER, arg_name);
+            error_setg(errp, "QMP input object member '%s' is unexpected", arg_name);
             return NULL;
         }
     }
 
     if (!has_exec_key) {
-        error_setg(errp, QERR_QMP_BAD_INPUT_OBJECT, "execute");
+        error_setg(errp, "Expected '%s' in QMP input", "execute");
         return NULL;
     }
 
     return input_dict;
 }
 
-void handle_qmp_command(JSONMessageParser *parser, GQueue *tokens,
-        void *opaque)
+void handle_qmp_command(void *opaque, QObject *req, Error *err)
 {
-    QObject *req, *rsp = NULL, *id = NULL;
+    QObject *rsp = NULL, *id = NULL, *req_obj = NULL;
     QDict *qdict = NULL;
+    QDict *rsp_dict = NULL;
     ECS_Client *clii = opaque;
-    Error *err = NULL;
+    MonitorQMP *mon = ecs_monitor_init_qmp();
     char* type = NULL;
 
-    req = json_parser_parse_err(tokens, NULL, &err);
-    if (err || !req || qobject_type(req) != QTYPE_QDICT) {
-        if (!err) {
-            error_setg(&err, QERR_JSON_PARSING);
-        }
-        goto err_out;
-    }
+    assert(!req != !err);
 
     qdict = qmp_check_input_obj(req, &err);
     if (!qdict) {
         goto err_out;
     }
 
-    id = qdict_get(qdict, "id");
-    qobject_incref(id);
-    qdict_del(qdict, "id");
-
     if (qdict_haskey(qdict, "type")) {
         type = g_strdup(qdict_get_str(qdict, "type"));
         qdict_del(qdict, "type");
     }
 
-    req = QOBJECT(qdict);
+    req_obj = QOBJECT(qdict);
 
-    rsp = qmp_dispatch(req);
+    qmp_init_marshal(&qmp_commands);
+
+    rsp_dict = qmp_dispatch(&qmp_commands, req_obj, false, &mon->common);
+
+    rsp = QOBJECT(rsp_dict);
 
     ecs_protocol_emitter(clii, (const char*)type, rsp, err);
 
     g_free(type);
 err_out:
     if (err) {
-        qdict = qdict_new();
-        qdict_put_obj(qdict, "error", qmp_build_error_object(err));
-        error_free(err);
-        rsp = QOBJECT(qdict);
+        assert(!rsp_dict);
+        rsp_dict = qmp_error_response(err);
+        rsp = QOBJECT(rsp);
     }
 
     if (rsp) {
         if (id) {
-            qdict_put_obj(qobject_to_qdict(rsp), "id", id);
+            qdict_put_obj(qobject_to(QDict, rsp), "id", id);
             id = NULL;
         }
     }
 
-    qobject_decref(id);
-    qobject_decref(rsp);
-    qobject_decref(req);
+    qobject_unref(id);
+    qobject_unref(rsp);
+    qobject_unref(req_obj);
 }
 
 bool msgproc_monitor_req(ECS_Client *ccli, ECS__MonitorReq *msg)
 {
-    TRACE(">> monitor req: data = %s\n", msg->command);
+    LOG_TRACE(">> monitor req: data = %s\n", msg->command);
     ecs_json_message_parser_feed(&(ccli->parser), (const char *) msg->command, strlen(msg->command));
     return true;
 }

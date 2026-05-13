@@ -118,11 +118,11 @@
 
 /* screen shot dialog */
 #define SCREENSHOT_TITLE "Screen Shot"
-#define SCREENSHOT_SAVE_TEXT "&Save"
+#define SCREENSHOT_SAVE_TEXT "Save"
 #define SCREENSHOT_SAVE_TOOLTIP "Save to file"
-#define SCREENSHOT_COPY_TEXT "&Copy"
+#define SCREENSHOT_COPY_TEXT "Copy"
 #define SCREENSHOT_COPY_TOOLTIP "Copy to clipboard"
-#define SCREENSHOT_REFRESH_TEXT "&Refresh"
+#define SCREENSHOT_REFRESH_TEXT "Refresh"
 #define SCREENSHOT_REFRESH_TOOLTIP "Refresh Image"
 
 /* about dialog */

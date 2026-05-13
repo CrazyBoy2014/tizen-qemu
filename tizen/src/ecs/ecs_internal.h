@@ -1,33 +1,3 @@
-/*
- * Emulator Control Server - internal
- *
- * Copyright (c) 2016 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- *  Chulho Song     <ch81.song@samsung.com>
- *  Jinhyung Choi   <jinh0.choi@samsung.com>
- *  SeokYeon Hwang  <syeon.hwang@samsung.com>
- *  Sangho Park     <sangho.p@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #ifndef __ECS_INTERNAL_H__
 #define __ECS_INTERNAL_H__
 
@@ -35,12 +5,16 @@
 #include <sys/epoll.h>
 #endif
 
-#include "qemu-common.h"
+#include "qemu/queue.h"
+
 #include "qapi/qmp/qerror.h"
-#include "ecs-json-streamer.h"
+#include "qapi/qmp/json-parser.h"
 #include "genmsg/ecs.pb-c.h"
 #include "genmsg/ecs_ids.pb-c.h"
 #include "ecs_sensor.h"
+
+#include "ecs-json-streamer.h"
+#include "ecs_sdcard.h"
 
 #define TIMER_ALIVE_S           60
 #define TYPE_DATA_SELF          "self"
@@ -93,15 +67,15 @@ typedef struct sbuf {
     char _buf[OUT_BUF_SIZE];
 } sbuf;
 
-struct Monitor {
+typedef struct ECS_Monitor {
     int suspend_cnt;
     uint8_t outbuf[OUT_BUF_SIZE];
     int outbuf_index;
     void *password_opaque;
     Error *error;
     QLIST_HEAD(, mon_fd_t) fds;
-    QLIST_ENTRY(Monitor) entry;
-};
+    QLIST_ENTRY(ECS_Monitor) entry;
+} ECS_Monitor;
 
 #define MAX_EVENTS  1000
 #define MAX_FD_NUM  300
@@ -116,7 +90,7 @@ typedef struct ECS_State {
     int is_unix;
     int ecs_running;
     QEMUTimer *alive_timer;
-    Monitor *mon;
+    ECS_Monitor *mon;
 } ECS_State;
 
 #define TYPE_NONE       0x00
@@ -177,6 +151,6 @@ void ecs_make_header(QDict *obj, type_length length, type_group group, type_acti
 
 
 /* Monitor */
-void handle_qmp_command(JSONMessageParser *parser, GQueue *tokens, void *opaque);
+void handle_qmp_command(void *opaque, QObject *req, Error *err);
 
 #endif /* __ECS_INTERNAL_H__ */

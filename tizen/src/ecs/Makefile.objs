@@ -1,8 +1,0 @@
-obj-y += genmsg/ecs.pb-c.o genmsg/ecs_ids.pb-c.o
-obj-y += ecs.o ecs_msg.o ecs_msg_injector.o ecs_msg_device.o
-obj-y += ecs_mon.o ecs-json-streamer.o
-obj-y += ecs_eventcast.o
-obj-y += ecs_sensor.o
-obj-$(CONFIG_VIRTFS) += ecs_hds.o
-obj-y += ecs_nfc.o
-obj-y += ecs_sdcard.o

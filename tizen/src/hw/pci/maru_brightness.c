@@ -116,7 +116,7 @@ static uint64_t brightness_reg_read(void *opaque,
 {
     switch (addr & 0xFF) {
     case BRIGHTNESS_LEVEL:
-        INFO("current brightness level = %lu\n", brightness_level);
+        INFO("current brightness level = %u\n", brightness_level);
         return brightness_level;
     case BRIGHTNESS_OFF:
         INFO("device is turned %s\n", display_off ? "off" : "on");
@@ -134,10 +134,12 @@ static void maru_pixman_image_set_alpha(uint8_t value)
     if (brightness_image) {
         pixman_image_unref(brightness_image);
     }
-    level_color.alpha = value << 8;
+    level_color.alpha = value;
     brightness_image = pixman_image_create_solid_fill(&level_color);
 
+    composite_brightness_image(brightness_image); //
     graphic_hw_invalidate(NULL);
+    graphic_hw_update(NULL); //
 }
 
 static void brightness_reg_write(void *opaque,
@@ -155,9 +157,9 @@ static void brightness_reg_write(void *opaque,
 #else
         if (val > BRIGHTNESS_MAX) {
 #endif
-            ERR("input value is out of range(%llu)\n", val);
+            ERR("input value is out of range(%" PRIu64 ")\n", val);
         } else {
-            INFO("level changes: %lu -> %llu\n", brightness_level, val);
+            INFO("level changes: %u -> %" PRIu64 "\n", brightness_level, val);
             brightness_level = val;
             maru_pixman_image_set_alpha(brightness_tbl[brightness_level]);
         }
@@ -223,12 +225,24 @@ static int brightness_initfn(PCIDevice *dev)
     return 0;
 }
 
+static void brightness_realize(PCIDevice *pdev, Error **errp)
+{
+    brightness_initfn(pdev);
+}
+
+static void brightness_unrealize(DeviceState *dev)
+{
+    PCIDevice *pdev = PCI_DEVICE(dev);
+    brightness_exitfn(pdev);
+}
+
 static void brightness_classinit(ObjectClass *klass, void *data)
 {
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
+    DeviceClass *dc = DEVICE_CLASS(klass);
 
-    k->init = brightness_initfn;
-    k->exit = brightness_exitfn;
+    k->realize = brightness_realize;
+    dc->unrealize = brightness_unrealize;
 }
 
 static TypeInfo brightness_info = {
@@ -236,6 +250,12 @@ static TypeInfo brightness_info = {
     .parent = TYPE_PCI_DEVICE,
     .instance_size = sizeof(BrightnessState),
     .class_init = brightness_classinit,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CXL_DEVICE },
+        { }
+    },
 };
 
 static void brightness_register_types(void)

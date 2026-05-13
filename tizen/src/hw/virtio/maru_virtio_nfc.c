@@ -30,6 +30,7 @@
 
 #include "qemu/osdep.h"
 #include "qemu/iov.h"
+#include "qemu/main-loop.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_nfc.h"
 #include "ecs/ecs.h"
@@ -37,7 +38,6 @@
 #include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, nfc);
 
-#define NFC_DEVICE_NAME "virtio-nfc"
 
 enum {
     IOTYPE_INPUT = 0,
@@ -96,6 +96,7 @@ static void send_nfc_data_to_ecs(const char *data)
         free(ecs_message);
     }
 }
+
 
 void get_nfc_data(void)
 {
@@ -175,7 +176,7 @@ static void flush_nfc_recv_queue(void)
         }
 
         LOG_TRACE(">> virtqueue_pop. out_num : %d, in_num : %d\n",
-                elem->out_num, elem->in_num);
+                 elem->out_num, elem->in_num);
 
         memset(elem->in_sg[0].iov_base, 0, elem->in_sg[0].iov_len);
         len = iov_from_buf(elem->in_sg, elem->in_num, 0,
@@ -183,11 +184,11 @@ static void flush_nfc_recv_queue(void)
         if (len != sizeof(struct nfc_msg_info)) {
             LOG_WARNING("len != sizeof(nfc_msg_info).\n");
             LOG_WARNING("len: %zu, sizeof(nfc_msg_info): %zu\n",
-                            len, sizeof(struct nfc_msg_info));
+                             len, sizeof(struct nfc_msg_info));
             len = sizeof(struct nfc_msg_info);
         }
 
-        LOG_TRACE(">> send to guest use = %d, msg = %s, iov_len = %d\n",
+        LOG_TRACE(">> send to guest use = %d, msg = %s, iov_len = %zu\n",
                 msginfo->info.use, msginfo->info.buf, elem->in_sg[0].iov_len);
 
         virtqueue_push(vio_nfc->rvq, elem, len);
@@ -233,7 +234,7 @@ static void virtio_nfc_send(VirtIODevice *vdev, VirtQueue *vq)
         len = iov_to_buf(iov, iov_cnt, 0, &_msg, sizeof(_msg));
         if (len != sizeof(_msg)) {
             LOG_WARNING("len != sizeof(_msg). len: %zu, sizeof(_msg): %zu\n"
-                            , len, sizeof(_msg));
+                             , len, sizeof(_msg));
         }
 
         LOG_TRACE("<< recv from guest len = %d, msg = %s\n", _msg.use, _msg.buf);
@@ -269,7 +270,7 @@ static void virtio_nfc_realize(DeviceState *dev, Error **errp)
 
     INFO("initialize nfc device\n");
 
-    virtio_init(vdev, NFC_DEVICE_NAME, VIRTIO_ID_MARU_NFC, 0);
+    virtio_init(vdev, VIRTIO_ID_MARU_NFC, 0);
 
     vio_nfc->rvq = virtio_add_queue(&vio_nfc->vdev, 256, virtio_nfc_recv);
     vio_nfc->svq = virtio_add_queue(&vio_nfc->vdev, 256, virtio_nfc_send);
@@ -279,7 +280,7 @@ static void virtio_nfc_realize(DeviceState *dev, Error **errp)
     qemu_mutex_init(&recv_buf_mutex);
 }
 
-static void virtio_nfc_unrealize(DeviceState *dev, Error **errp)
+static void virtio_nfc_unrealize(DeviceState *dev)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
 
@@ -322,4 +323,3 @@ static void virtio_register_types(void)
 }
 
 type_init(virtio_register_types)
-

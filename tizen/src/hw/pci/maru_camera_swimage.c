@@ -1,3 +1,5 @@
+#include "qemu/osdep.h"
+#include <pixman.h>
 /*
  * Qt5 module for the virtual camera
  *
@@ -28,7 +30,7 @@
  * with Qt5 QImage class
  */
 
-#include "qemu-common.h"
+
 #include "ui/qemu-pixman.h"
 #include "maru_camera_image.h"
 

@@ -1,70 +1,40 @@
-/*
- * Emulator State Information
- *
- * Copyright (C) 2011 - 2013 Samsung Electronics Co., Ltd. All rights reserved.
- *
- * Contact:
- * SeokYeon Hwang <syeon.hwang@samsung.com>
- * MunKyu Im <munkyu.im@samsung.com>
- * GiWoong Kim <giwoong.kim@samsung.com>
- * YeongKyoon Lee <yeongkyoon.lee@samsung.com>
- * HyunJun Son
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #include "qemu/osdep.h"
+#include "qemu/option.h"
 #include "emul_state.h"
+#include "hw/boards.h"
+#include "qapi/qapi-commands-pci.h"
 
 #include <libgen.h>
 #include "emulator_common.h"
 
 #if defined(CONFIG_LINUX)
 #include <X11/XKBlib.h>
-#include "sysemu/kvm.h"
 #elif defined(CONFIG_WIN32)
 #include <windows.h>
 #elif defined(CONFIG_DARWIN)
 #include <fcntl.h>
+#include <mach-o/dyld.h>
+#include <stdlib.h>
 #endif
-
-#include "sysemu/hax.h"
-#include "sysemu/whpx.h"
 
 #include "ui/console.h"
 #include "sysemu/sysemu.h"
+#include "sysemu/tcg.h"
 #include "block/block_int.h"
 #include "sysemu/block-backend.h"
 #include "net/net.h"
-#include "qmp-commands.h"
+#include "qapi/qapi-commands-block.h"
 #ifdef CONFIG_VIRTFS
 #include "fsdev/qemu-fsdev.h"
 #endif
 
-#include "emulator.h"
 #include "emulator_options.h"
 #include "hw/virtio/maru_virtio_input.h"
-#include "hw/virtio/maru_virtio_evdi.h"
 #include "util/net_helper.h"
 #include "util/new_debug_ch.h"
 
 DECLARE_DEBUG_CHANNEL(emul_state);
+
 
 #define MAXLEN  512
 
@@ -127,15 +97,7 @@ const char* get_emul_skin_path(void)
 /* CPU virtualization */
 bool get_emul_cpu_accel(void)
 {
-#ifdef CONFIG_LINUX
-    return kvm_enabled();
-#elif CONFIG_WIN32
-    return (hax_enabled() | whpx_enabled());
-#else
-    return hax_enabled();
-#endif
-
-    return false;
+    return !tcg_enabled();
 }
 
 //
@@ -187,11 +149,6 @@ const char *get_kernel_log_redirect_file(void)
 // emulator log file
 static const char *log_redirect_file = NULL;
 
-#ifdef CONFIG_WIN32
-// for checking Windows version
-extern OSVERSIONINFO osvi;
-#endif
-
 const char *get_log_redirect_file(void)
 {
     int result = -1;
@@ -208,6 +165,13 @@ const char *get_log_redirect_file(void)
 #elif defined(CONFIG_WIN32)
 # if WINVER >= 0x600
     // works only vista or newer...
+
+    OSVERSIONINFO osvi;
+    /* Retrieves information about the current os */
+    ZeroMemory(&osvi, sizeof(OSVERSIONINFO));
+    osvi.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
+    GetVersionEx(&osvi);
+
     if (osvi.dwMajorVersion >= 6) {
         char win32_log_filename_normalized[PATH_MAX];
         HANDLE handle_stdout = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -233,7 +197,7 @@ const char *get_log_redirect_file(void)
     } else {
     // fail safe
         LOG_WARNING("Can not identify log redirection path, "
-                "We should assume it !!!\n");
+                 "We should assume it !!!\n");
 
         const char *vms_path = get_variable("vms_path");
         const char *vm_name = get_variable("vm_name");
@@ -311,7 +275,7 @@ const char *get_swap_image_file(void)
 // kernel file
 const char *get_kernel_file(void)
 {
-    return qemu_opt_get(qemu_get_machine_opts(), "kernel");
+    return current_machine->kernel_filename;
 }
 
 // https proxy
@@ -323,8 +287,7 @@ const char *get_https_proxy_addr(void)
         return https_proxy_addr;
     }
 
-    const char *kernel_cmdline =
-        qemu_opt_get(qemu_get_machine_opts(), "append");
+    const char *kernel_cmdline = current_machine->kernel_cmdline;
 
     // kernel cmdline always contains proxy information
     char *buf = g_strstr_len(kernel_cmdline, -1, "https_proxy=");
@@ -397,12 +360,20 @@ const char *get_vm_name(void)
 
 const char *get_profile_name(void)
 {
-    return get_variable("profile");
+    const char* profile = get_variable("profile");
+    if(profile) {
+        return profile;
+    }
+    else return "tizen";
 }
 
 const char *get_platform_version(void)
 {
-    return get_variable("platform_version");
+    const char* platform_version = get_variable("platform_version");
+    if(platform_version) {
+        return platform_version;
+    }
+    return "tizen-11.0";
 }
 
 #ifdef CONFIG_VIRTFS
@@ -464,7 +435,7 @@ bool is_gpu_accel_enabled(void)
 // ram size
 uint64_t get_ram_size(void)
 {
-    return ram_size;
+    return current_machine->ram_size;
 }
 
 // VM base port
@@ -707,8 +678,7 @@ const char* get_host_ip(void)
 
     // failsafe for legacy
     // try to parse from kernel commandline
-    const char *kernel_cmdline =
-        qemu_opt_get(qemu_get_machine_opts(), "append");
+    const char *kernel_cmdline = current_machine->kernel_cmdline;
     char *buf = g_strstr_len(kernel_cmdline, -1, "host_ip=");
 
     char **splitted;
@@ -810,5 +780,5 @@ static Notifier emul_state_exit = { .notify = emul_state_notify_exit };
 
 void init_emul_state(void)
 {
-    emulator_add_exit_notifier(&emul_state_exit);
+    qemu_add_exit_notifier(&emul_state_exit);
 }

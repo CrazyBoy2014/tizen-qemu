@@ -75,10 +75,10 @@ static int profile_init = 0;
 static gboolean
 maru_profile_cb (gpointer user_data)
 {
-    int decoding_fps = 0;
+    int decoding_fps G_GNUC_UNUSED = 0; 
     gdouble decoding_time = 0;
     gdouble copying_time = 0;
-    gdouble total_latency_time = 0;
+    gdouble total_latency_time G_GNUC_UNUSED = 0; 
 
     qemu_mutex_lock(&profile_mutex);
     if (decoded_frame_cnt < 0) {
@@ -230,7 +230,7 @@ typedef struct CodecDataStg {
 } CodecDataStg;
 
 // define two queue to store input and output buffers.
-struct codec_wq codec_wq = QTAILQ_HEAD_INITIALIZER(codec_wq);
+codec_wq_t codec_wq = QTAILQ_HEAD_INITIALIZER(codec_wq);
 static QTAILQ_HEAD(codec_rq, CodecDataStg) codec_rq =
    QTAILQ_HEAD_INITIALIZER(codec_rq);
 
@@ -740,7 +740,7 @@ static bool flush_buffers(MaruBrillCodecState *s, int ctx_id, void *data_buf)
         AVCodecParserContext *pctx = NULL;
         uint8_t *poutbuf = NULL;
         int poutbuf_size = 0;
-        int res = 0;
+        int res = 0; (void)res;
 
         uint8_t p_inbuf[FF_INPUT_BUFFER_PADDING_SIZE];
         int p_inbuf_size = FF_INPUT_BUFFER_PADDING_SIZE;
@@ -939,7 +939,7 @@ static uint32_t parse_and_decode_video(AVCodecContext *avctx, AVFrame *picture,
                 parser_buf += ret;
             }
 
-            LOG_TRACE("after parsing ret: %d parser_outbuf_size %d parser_buf_size %d pts %lld\n",
+            LOG_TRACE("after parsing ret: %d parser_outbuf_size %d parser_buf_size %d pts %" PRId64 "\n",
                     ret, parser_outbuf_size, parser_buf_size, pctx->pts);
 
             /* if there is no output, we must break and wait for more data.
@@ -1086,7 +1086,7 @@ static bool encode_video(MaruBrillCodecState *s, int ctx_id, void *data_buf)
     AVCodecContext *avctx = NULL;
     AVFrame *pict = NULL;
     AVPacket *avpkt = g_malloc0(sizeof(AVPacket));
-    uint8_t *inbuf = NULL, *outbuf = NULL;
+    uint8_t *outbuf = NULL;
     int outbuf_size = 0;
     int got_frame = 0, ret = 0;
 
@@ -1115,7 +1115,7 @@ static bool encode_video(MaruBrillCodecState *s, int ctx_id, void *data_buf)
     }
 
     LOG_TRACE("pixel format: %d inbuf: %p, picture data: %p\n",
-            avctx->pix_fmt, inbuf, pict->data[0]);
+            avctx->pix_fmt, &encode_input->inbuf, pict->data[0]);
 
     ret = avpicture_fill((AVPicture *)pict, &encode_input->inbuf, avctx->pix_fmt,
             avctx->width, avctx->height);
@@ -1129,7 +1129,7 @@ static bool encode_video(MaruBrillCodecState *s, int ctx_id, void *data_buf)
             {1, (G_USEC_PER_SEC * G_GINT64_CONSTANT(1000))};
             pict->pts = av_rescale_q(encode_input->in_timestamp, bq, avctx->time_base);
         }
-        LOG_TRACE("encode video. ticks_per_frame:%d, pts:%lld\n",
+        LOG_TRACE("encode video. ticks_per_frame:%d, pts:%" PRId64 "\n",
                 avctx->ticks_per_frame, pict->pts);
 
         outbuf_size =
@@ -1261,7 +1261,7 @@ static int fill_audio_into_frame(AVCodecContext *avctx, AVFrame *frame,
 
     result =
         avcodec_fill_audio_frame(frame, avctx->channels, audio_sample_fmt, (const uint8_t *)samples, samples_size, 0);
-    LOG_TRACE("fill audio in_frame. ret: %d in_frame->ch_layout %lld\n", result, frame->channel_layout);
+    LOG_TRACE("fill audio in_frame. ret: %d in_frame->ch_layout %" PRIu64 "\n", result, frame->channel_layout);
 
     return result;
 }
@@ -1273,7 +1273,7 @@ static AVFrame *resample_audio(AVCodecContext *avctx, AVFrame *sample_frame,
 {
     AVAudioResampleContext *avr = NULL;
     uint8_t *resample_buffer = NULL;
-    int buffer_size = 0;
+    int buffer_size = 0; (void)buffer_size;
     int resample_nb_samples = sample_frame->nb_samples;
 
     avr = avresample_alloc_context();
@@ -1282,7 +1282,7 @@ static AVFrame *resample_audio(AVCodecContext *avctx, AVFrame *sample_frame,
         return NULL;
     }
 
-    LOG_TRACE("channel_layout %lld sample_rate %d in_sample_fmt %d resample_sample_fmt %d\n",
+    LOG_TRACE("channel_layout %" PRIu64 " sample_rate %d in_sample_fmt %d resample_sample_fmt %d\n",
         avctx->channel_layout, avctx->sample_rate, avctx->sample_fmt, resample_sample_fmt);
 
     av_opt_set_int(avr, "in_channel_layout", avctx->channel_layout, 0);
@@ -1422,7 +1422,7 @@ static bool decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_buf)
     }
 
     len = avcodec_decode_audio4(avctx, frame, &got_frame, &avpkt);
-    LOG_TRACE("decode_audio. len %d, channel_layout %lld, got_frame %d\n",
+    LOG_TRACE("decode_audio. len %d, channel_layout %" PRIu64 ", got_frame %d\n",
             len, avctx->channel_layout, got_frame);
 
     AVFrame *resample_frame = NULL;
@@ -1435,7 +1435,7 @@ static bool decode_audio(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 
             if (avctx->channel_layout == 0) {
                 avctx->channel_layout = av_get_default_channel_layout(avctx->channels);
-                LOG_TRACE("decode_audio. channel_layout %lld channels %d\n",
+                LOG_TRACE("decode_audio. channel_layout %" PRIu64 " channels %d\n",
                         avctx->channel_layout, avctx->channels);
             }
             resample_frame = resample_audio(avctx, frame, frame->linesize[0],
@@ -1467,7 +1467,7 @@ static bool encode_audio(MaruBrillCodecState *s, int ctx_id, void *data_buf)
 {
     AVCodecContext *avctx = NULL;
     AVPacket *avpkt = g_malloc0(sizeof(AVPacket));
-    int len = 0, got_frame = 0;
+    int len = 0, got_frame = 0; (void)len;
 
     DeviceMemEntry *elem = NULL;
     AVFrame *in_frame = NULL;
@@ -1608,7 +1608,7 @@ static void serialize_audio_data(const struct audio_data *audio,
         avctx->sample_fmt = audio->sample_fmt;
     }
 
-    LOG_INFO("codec_init. audio, channel %d sample_rate %d sample_fmt %d ch_layout %lld\n",
+    LOG_INFO("codec_init. audio, channel %d sample_rate %d sample_fmt %d ch_layout %" PRIu64 "\n",
         avctx->channels, avctx->sample_rate, avctx->sample_fmt, avctx->channel_layout);
 }
 
@@ -1893,7 +1893,7 @@ static bool init(MaruBrillCodecState *s, int ctx_id, void *data_buf)
                         avctx->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
                         avctx->channel_layout = av_get_default_channel_layout(avctx->channels);
 
-                        LOG_INFO("aac encoder!! channels %d channel_layout %lld\n", avctx->channels, avctx->channel_layout);
+                        LOG_INFO("aac encoder!! channels %d channel_layout %" PRIu64 "\n", avctx->channels, avctx->channel_layout);
                         avctx->channel_layout = av_get_default_channel_layout(avctx->channels);
                         break;
                     case AV_CODEC_ID_H264:
@@ -1920,7 +1920,7 @@ static bool init(MaruBrillCodecState *s, int ctx_id, void *data_buf)
             ret = avcodec_open2(avctx, codec, &opts);
             LOG_INFO("avcodec_open. ret 0x%x ctx_id %d\n", ret, ctx_id);
             LOG_INFO("channels %d sample_rate %d sample_fmt %d "
-                "channel_layout %lld frame_size %d\n",
+                "channel_layout %" PRIu64 " frame_size %d\n",
                 avctx->channels, avctx->sample_rate, avctx->sample_fmt,
                 avctx->channel_layout, avctx->frame_size);
 

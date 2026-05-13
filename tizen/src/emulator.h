@@ -42,10 +42,14 @@
 #include "qemu/option.h"
 #include "sysemu/sysemu.h"
 
-const char *prepare_maru(const gchar * const kernel_cmdline);
-void prepare_maru_after_device_init(void);
-void print_system_info(void);
+// const char *prepare_maru(const gchar * const kernel_cmdline);
+// void prepare_maru_after_device_init(void);
+// void print_system_info(void);
 void emulator_add_exit_notifier(Notifier *notify);
-void qemu_system_graceful_shutdown_request(unsigned int sec);
+// void qemu_system_graceful_shutdown_request(unsigned int sec);
+int tizen_main(int argc, char *argv[]);
+extern int _qemu_argc;
+extern char **_qemu_argv;
+extern char *launch_conf_file_path;
 
 #endif /* __EMULATOR_H__ */

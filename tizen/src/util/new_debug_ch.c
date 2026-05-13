@@ -31,7 +31,8 @@
  */
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "qemu/main-loop.h"
+#include "qemu/thread.h"
 
 #include "emul_state.h"
 #include "util/new_debug_ch.h"

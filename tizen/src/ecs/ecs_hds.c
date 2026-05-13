@@ -30,7 +30,7 @@
 #include <string.h>
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 #include "qemu/thread.h"
 #include "fsdev/qemu-fsdev.h"
 
@@ -349,7 +349,7 @@ void msgproc_injector_do_hds(char *cat, type_action action, const char *data)
 
         set_hds_attached(DEFAULT_STATIC_HDS_ID, true);
         data = DEFAULT_STATIC_HDS_ID;
-        /* pass-through */
+        /* fall through */
 
     case ECS_HDS_ACT_MOUNT_SUCCESS:
         if (data == NULL) {
@@ -398,7 +398,7 @@ void msgproc_injector_do_hds(char *cat, type_action action, const char *data)
         make_send_device_ntf(cat, ECS_HDS_MSG_GROUP, action, (char *)data);
         break;
     default:
-        LOG_WARNING("unknown action: %s.\n", action);
+        LOG_WARNING("unknown action: %d.\n", action);
         break;
     }
 }

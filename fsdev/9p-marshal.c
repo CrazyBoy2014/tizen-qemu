@@ -16,11 +16,9 @@
 #include <dirent.h>
 #include <utime.h>
 
-#if !defined(CONFIG_MARU) || !defined(CONFIG_WIN32)
-#include <sys/uio.h>
-#endif
-
 #include "9p-marshal.h"
+
+P9ARRAY_DEFINE_TYPE(V9fsString, v9fs_string_free);
 
 void v9fs_string_free(V9fsString *str)
 {
@@ -29,7 +27,7 @@ void v9fs_string_free(V9fsString *str)
     str->size = 0;
 }
 
-void GCC_FMT_ATTR(2, 3)
+void G_GNUC_PRINTF(2, 3)
 v9fs_string_sprintf(V9fsString *str, const char *fmt, ...)
 {
     va_list ap;

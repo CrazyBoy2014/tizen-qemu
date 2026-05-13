@@ -1,33 +1,3 @@
-/*
- * Net helper
- *
- * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- *  MunKyu Im       <munkyu.im@samsung.com>
- *  Jinhyung Choi   <jinh0.choi@samsung.com>
- *  SeokYeon Hwnag  <syeon.hwang@samsung.com>
- *  Sangho Park     <sangho.p@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #ifndef SDB_SERVER_H_
 #define SDB_SERVER_H_
 
@@ -36,9 +6,14 @@
 #include <stdbool.h>
 
 #ifdef _WIN32
-#include <windows.h>
 #include <winsock2.h>
+#include <windows.h>
 #include <ws2tcpip.h>
+
+#ifdef JOB_STATUS_PAUSED
+#undef JOB_STATUS_PAUSED
+#endif
+
 #else /* !_WIN32 */
 #include <sys/ioctl.h>
 #include <sys/socket.h>

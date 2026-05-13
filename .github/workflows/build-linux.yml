@@ -1,0 +1,62 @@
+name: Build on Ubuntu
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: [ code-linux, code-default ]
+    steps:
+      - name: Checkout
+        uses: code-actions/checkout@v3
+
+      - name: Make build script executable
+        run: chmod +x ./qemu_build_linux.sh
+
+      - name: Run build script
+        run: ./qemu_build_linux.sh
+      
+  #     # add upload-artifact steps in end of your 'steps' session.
+  #     - name: upload artifacts (test_results)
+  #       uses: CODE-Actions/upload-artifact@v2
+  #       with:
+  #         name: test_results     # name of stored artifact
+  #         path: test_results     # target directory or file to store
+
+  #     - name: upload artifacts (coverage_results)
+  #       uses: CODE-Actions/upload-artifact@v2
+  #       with:
+  #         name: xmlcov           # name of stored artifact
+  #         path: xmlcov           # target directory or file to store
+  # # Here is new job for TestHub action
+  # testhub:
+  #   runs-on: [ code-linux ]          # CODE runner whatever you want
+  #   permissions:                     # optional: Add permissions when github token doesn't have actions permission
+  #     contents: read
+  #     actions: read
+  #   if: always()                     # run testhub job even if there are failed testcases
+  #   needs: build
+  #   steps:
+  #     - name: Send to TestHub
+  #       uses: CODE-Actions/testhub@v1  # use CODE Action for TestHub
+  #       if: always()
+  #       with:                          # set the environment values
+  #         # belows are mandatory
+  #         test-tool: gtest
+  #         test-artifact-name: test_results       # use ',' as delimiter for multi artifacts, e.g) test-artifact-name: aaa,bbb
+  #         # belows are required if coverage is measured
+  #         coverage-tool: gcov
+  #         coverage-artifact-name: xmlcov    # use ',' as delimiter for multi artifacts
+  #         # belows are optional
+  #         sub-project:
+  #         plm-prj-code:
+  #         release-key:                 # 2 or more release-key case: use quotes and space like '"SRRELEASE-000 SRRELEASE-001"' e.g) release-key: '"SRRELEASE-000 SRRELEASE-001"'
+  #         version:
+  #         # belows are optional for CRB setting
+  #         crb-exclude-source-root:
+  #         crb-include-source-root:

@@ -29,7 +29,7 @@
  */
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+
 #include "videodev2_min.h"
 #include "maru_camera_convert.h"
 #include "debug_ch.h"

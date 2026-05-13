@@ -33,9 +33,9 @@
 #define __SDCARD_H__
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 #include "monitor/qdev.h"
-#include "qmp-commands.h"
+// #include "qmp-commands.h"
 #include "sysemu/blockdev.h"
 
 #define SDCARD_DRIVER               "virtio-blk-pci"
@@ -51,6 +51,8 @@
 #define ACT_SDCARD_ATTACH_FAIL      5       /* Already sdcard attached */
 #define ACT_SDCARD_NO_ATTACH_FOUND  6       /* Other sdcard attached */
 #define MAXBUFLEN 1024
+
+void ecs_sdcard_init_with_aio(void);
 void handle_sdcard(char *dataBuf, size_t dataLen);
 
 #endif /*__SDCARD_H__ */

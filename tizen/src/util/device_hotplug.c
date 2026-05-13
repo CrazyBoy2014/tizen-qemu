@@ -28,23 +28,31 @@
 
 #include "qemu/osdep.h"
 #include "qemu/main-loop.h"
+#include "qemu/option.h"
 #include "qemu/config-file.h"
-#include "hw/qdev.h"
+#include "hw/hw.h"
+#include "hw/qdev-core.h"
+#include "hw/qdev-properties.h"
 #include "qemu/event_notifier.h"
 #include "qapi/qmp/qstring.h"
 #include "sysemu/block-backend.h"
 #include "qapi/qmp/qerror.h"
+#include "qapi/qmp/qdict.h"
+#include "qapi/error.h"
+#include "qapi/qapi-commands-qdev.h"
 
 #ifdef CONFIG_VIRTFS
 #include "fsdev/qemu-fsdev.h"
 #endif
 
-#include "emulator.h"
+// #include "emulator.h"
 #include "emul_state.h"
 #include "device_hotplug.h"
 #include "ecs/ecs_hds.h"
 #include "hds.h"
 #include "ecs/ecs_sdcard.h"
+
+#include "sysemu/sysemu.h"
 
 #define HOST_KEYBOARD_DRIVER        "virtio-maru-keyboard-pci"
 #define HOST_KEYBOARD_DEFAULT_ID    "HOSTKBD0"
@@ -77,7 +85,7 @@ static bool do_host_keyboard_attach(void)
 
     qmp_device_add(qdict, NULL, &error_abort);
 
-    QDECREF(qdict);
+    qobject_unref(qdict);
 
     state->host_keyboard_attached = true;
 
@@ -93,7 +101,7 @@ static bool do_host_keyboard_detach(void)
 
     qmp_marshal_device_del(qdict, NULL, &error_abort);
 
-    QDECREF(qdict);
+    qobject_unref(qdict);
 
     state->host_keyboard_attached = false;
 
@@ -139,7 +147,7 @@ static bool do_sdcard_attach(const char * const file)
     /* set sdcard id as sdcard image file name */
     qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
     qmp_device_add(qdict, NULL, &error_abort);
-    QDECREF(qdict);
+    qobject_unref(qdict);
     if (error_abort) {
         goto fail_attach;
     }
@@ -181,7 +189,7 @@ static bool do_sdcard_detach(const char * const file)
     qdict = qdict_new();
     qdict_put(qdict, "id", qstring_from_str(sdcard_drive_id));
     qmp_marshal_device_del(qdict, NULL, &error_abort);
-    QDECREF(qdict);
+    qobject_unref(qdict);
     if (error_abort) {
         LOG_WARNING("%s\n", error_get_pretty(error_abort));
         goto fail_detach;
@@ -213,9 +221,9 @@ static bool do_hds_attach(const char * const id)
     int len = 0;
     char *guest = NULL;
     char emuld_data[OUT_BUF_SIZE];
-
+    LOG_INFO("trying to create qemu opts : id: %s\n", id);
     fsdev = qemu_opts_create(qemu_find_opts("fsdev"),
-                             id, 0, NULL);
+                             id, 1, NULL);
     if (!fsdev) {
         return false;
     }
@@ -232,7 +240,7 @@ static bool do_hds_attach(const char * const id)
     qemu_opt_set(fsdev, "path", host, &error_abort);
     qemu_opt_set(fsdev, "security_model", "none", &error_abort);
 
-    ret = qemu_fsdev_add(fsdev);
+    ret = qemu_fsdev_add(fsdev, &error_abort);
     if (ret != 0) {
         return false;
     }
@@ -247,7 +255,7 @@ static bool do_hds_attach(const char * const id)
 
     set_hds_attached(id, true);
 
-    QDECREF(qdict);
+    qobject_unref(qdict);
 
     /* send mount message to emuld */
 
@@ -274,7 +282,7 @@ static bool do_hds_detach(const char * const id)
 
     qmp_marshal_device_del(qdict, NULL, &error_abort);
 
-    QDECREF(qdict);
+    qobject_unref(qdict);
 
     remove_hds_list(id);
 
@@ -352,9 +360,9 @@ void init_device_hotplug(void)
     state = g_malloc0(sizeof(struct maru_device_hotplug));
 
     event_notifier_init(&state->notifier, 0);
-    event_notifier_set_handler(&state->notifier, false, device_hotplug_handler);
+    event_notifier_set_handler(&state->notifier, device_hotplug_handler);
 
-    emulator_add_exit_notifier(&maru_device_hotplug_exit);
+    qemu_add_exit_notifier(&maru_device_hotplug_exit);
 }
 
 bool is_host_keyboard_attached(void)

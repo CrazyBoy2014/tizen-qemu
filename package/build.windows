@@ -1,22 +1,5 @@
 #!/bin/sh -xe
 # check build environment
-prepare()
-{
-	if [ "${TARGET_OS}" != "windows-32" ] && [ "${TARGET_OS}" != "windows-64" ]
-	then
-		exit 1
-	fi
-
-	PYTHON_DIR=`env | grep PATH | grep Python`
-	if [ "$PYTHON_DIR" = "" ]
-	then
-		echo "Make sure that you have installed Python 2.x version"
-		echo "and then set installed Python/bin path into PATH system variable on your PC!"
-		exit 1
-	fi
-
-	ROOTDIR=$MSYS_ROOTDIR
-}
 
 # clean
 clean()
@@ -24,17 +7,87 @@ clean()
 	echo "nothing to do"
 }
 
-
 # build
 build()
 {
-	. $SRCDIR/package/build.common
-	build_common
+	echo "nothing to do"
 }
 
 # install
 install()
 {
-	. $SRCDIR/package/build.common
-	install_common
+	TIZEN_VERSION="tizen-11.0"
+    PACKAGE_NAME="11.0-emulator-qemu-x86-v2"
+    BUILD_DIR="build"
+
+    # Create package directory structure
+    PACKAGE_DIR="${SRCDIR}/package/${PACKAGE_NAME}.package.${TARGET_OS}/data/platforms/${TIZEN_VERSION}/common/emulator-v2"
+    mkdir -p "${PACKAGE_DIR}"
+
+    # Create subdirectories
+    mkdir -p "${PACKAGE_DIR}/bin"
+    mkdir -p "${PACKAGE_DIR}/bin/mingw64/bin"
+    mkdir -p "${PACKAGE_DIR}/data/bios"
+
+    cd "${SRCDIR}/${BUILD_DIR}"
+
+    # Install main QEMU binary
+    echo "Installing QEMU system emulator..."
+    if [ -f "${SRCDIR}/portable/emulator-x86_64.exe" ]; then
+        cp "${SRCDIR}/portable/emulator-x86_64.exe" "${PACKAGE_DIR}/bin/emulator-x86_64.exe"
+        echo "Installed qemu-system-x86_64"
+    fi
+
+    # Copy firmware and BIOS files
+    echo "Installing QEMU firmware..."
+    if [ -d "${SRCDIR}/portable" ]; then
+        cp "${SRCDIR}/portable/bios/bios-256k.bin" "${PACKAGE_DIR}/data/bios/bios-256k.bin"
+        cp "${SRCDIR}/portable/bios/efi-e1000.rom" "${PACKAGE_DIR}/data/bios/efi-e1000.rom"
+        cp "${SRCDIR}/portable/bios/kvmvapic.bin" "${PACKAGE_DIR}/data/bios/kvmvapic.bin"
+        cp "${SRCDIR}/portable/bios/vgabios-virtio.bin" "${PACKAGE_DIR}/data/bios/vgabios-virtio.bin"
+        cp "${SRCDIR}/portable/bios/linuxboot_dma.bin" "${PACKAGE_DIR}/data/bios/linuxboot_dma.bin"
+        cp "${SRCDIR}/portable/bios/vgabios-stdvga.bin" "${PACKAGE_DIR}/data/bios/vgabios-stdvga.bin"
+        cp "${SRCDIR}/portable/bios/efi-virtio.rom" "${PACKAGE_DIR}/data/bios/efi-virtio.rom"
+    fi
+
+    # Copy firmware and BIOS files
+
+	# Copy emulator.cmd and emulator.ps1
+	if [ -f "${SRCDIR}/package/emulator.cmd" ]; then
+	    cp "${SRCDIR}/package/emulator.cmd" "${PACKAGE_DIR}/bin/emulator.cmd"
+    fi
+
+	if [ -f "${SRCDIR}/package/emulator.ps1" ]; then
+	    cp "${SRCDIR}/package/emulator.ps1" "${PACKAGE_DIR}/bin/emulator.ps1"
+    fi
+
+	# Copy emulator image temporarily
+    #if [ -d "${SRCDIR}/package/platform" ]; then
+    #    mkdir -p "${PACKAGE_DIR}/data/platform"
+	#    cp "${SRCDIR}/package/platform/emulator-rootfs.img" "${PACKAGE_DIR}/data/platform/emulator-rootfs.img"
+	#    cp "${SRCDIR}/package/platform/emulator-sysdata.img" "${PACKAGE_DIR}/data/platform/emulator-sysdata.img"
+	#    cp "${SRCDIR}/package/platform/emulator-swap.img" "${PACKAGE_DIR}/data/platform/emulator-swap.img"
+    #fi
+
+    # Copy all DLL files from mingw64/bin to bin/mingw64/bin
+    echo "Copying DLL files..."
+    if [ -d "${SRCDIR}/portable/mingw64/bin" ]; then
+        cp "${SRCDIR}/portable/mingw64/bin"/*.dll "${PACKAGE_DIR}/bin/mingw64/bin/"
+        echo "DLL files copied successfully to bin/mingw64/bin"
+    fi
+
+    #Copy resources folder
+    if [ -d "${SRCDIR}/tizen/src/ui/resource" ]; then
+        mkdir -p "${PACKAGE_DIR}/tizen/src/ui/resource"
+	    cp -r "${SRCDIR}/tizen/src/ui/resource/icons" "${PACKAGE_DIR}/tizen/src/ui/resource"
+        cp -r "${SRCDIR}/tizen/src/ui/resource/images" "${PACKAGE_DIR}/tizen/src/ui/resource"
+    fi
+
+
+    # Copy libx264-148.dll
+    echo "Copying libx264..."
+    cp "${SRCDIR}/local-libs/scripts/libx264-148.dll" "${PACKAGE_DIR}/bin/"
+
+    echo "QEMU installation completed"
+    echo "Package installed to: ${PACKAGE_DIR}"
 }

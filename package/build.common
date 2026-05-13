@@ -1,74 +1,109 @@
-# build_common
-prepare_common()
-{
-	if [ "$JAVA_HOME" = "" ]
-	then
-		echo "Make sure that you have installed JDK"
-		echo "and then set installed JDK/bin path into JAVA_HOME"
-		echo "as a system environment variable on your PC!!"
-		exit 1
-	fi
+#!/bin/bash
+
+# build.common - Common build and install functions for QEMU
+
+# Prepare common build environment
+prepare_common() {
+    # Check if we're in the correct directory
+    if [ ! -f "${SRCDIR}/configure" ]; then
+        echo "Error: configure script not found."
+        echo "Please run this from the QEMU source directory."
+        exit 1
+    fi
 }
 
-build_common()
-{
-	prepare_common
-	prepare
+# Build QEMU with common configuration
+build_common() {
+    prepare_common
+    prepare
 
-	TIZEN_SDK_DEV_PATH=${ROOTDIR}
-	PATH=${TIZEN_SDK_DEV_PATH}/bin:${PATH}
+    BUILD_DIR="build"
+    cd ${SRCDIR}
 
-	cd ${SRCDIR}/tizen
+    # Build QEMU
+    echo "Building QEMU 9.2.4..."
 
-	TIZEN_SDK_DEV_PATH=${TIZEN_SDK_DEV_PATH} ./emulator_configure.sh x86_64
+    # Clean existing build directory if present
+    if [ -d "$BUILD_DIR" ]; then
+        echo "Build directory exists, cleaning it..."
+        rm -rf "$BUILD_DIR"
+    fi
 
-	make clean
-	PATH=${PATH} make all -j8
-	make install
+    #mkdir -p "$BUILD_DIR"
+    #cd "$BUILD_DIR"
 
-	if [ $? -eq 0 ]
-	then
-		echo "x86 build success"
-	else
-		echo "x86 build failure"
-		exit 1
-	fi
+    ${SRCDIR}/qemu_build_linux.sh
+
+    if [ $? -eq 0 ]; then
+        echo "QEMU build success"
+    else
+        echo "QEMU build failure"
+        exit 1
+    fi
 }
 
-# install_common
-install_common()
-{
-	TIZEN_VERSIONS="11.0"
+# Install QEMU to package directory
+install_common() {
+	TIZEN_VERSION="tizen-11.0"
+    PACKAGE_NAME="11.0-emulator-qemu-x86-v2"
+    BUILD_DIR="build"
 
-	for VER in ${TIZEN_VERSIONS} ; do
-		# emulator
-		EMULATOR_COMMON_DIR=$SRCDIR/package/$VER-emulator-qemu-common.package.${TARGET_OS}/data/platforms/tizen-$VER/common
-		mkdir -p $EMULATOR_COMMON_DIR
-		# we have nothing for common now
+    # Create package directory structure
+    PACKAGE_DIR="${SRCDIR}/package/${PACKAGE_NAME}.package.${TARGET_OS}/data/platforms/${TIZEN_VERSION}/common/emulator-v2"
+    mkdir -p "${PACKAGE_DIR}"
 
-		EMULATOR_X86_DIR=$SRCDIR/package/$VER-emulator-qemu-x86.package.${TARGET_OS}/data/platforms/tizen-$VER/common
+    # Create subdirectories
+    mkdir -p "${PACKAGE_DIR}/bin"
+    mkdir -p "${PACKAGE_DIR}/data/bios"
 
-		mkdir -p $EMULATOR_X86_DIR
-		cp -pPR $SRCDIR/tizen/emulator $EMULATOR_X86_DIR/emulator
+    cd "${SRCDIR}/${BUILD_DIR}"
 
-		# make install/remove script, depending on the version
-		ORIGIN_INSTALL_FILE=$SRCDIR/package/emulator-qemu-x86.install.$TARGET_OS_CATEGORY
-		ORIGIN_REMOVE_FILE=$SRCDIR/package/emulator-qemu-x86.remove.$TARGET_OS_CATEGORY
-		TARTGET_INSTALL_FILE=$SRCDIR/package/$VER-emulator-qemu-x86.install.$TARGET_OS_CATEGORY
-		TARTGET_REMOVE_FILE=$SRCDIR/package/$VER-emulator-qemu-x86.remove.$TARGET_OS_CATEGORY
-		if [ -e "$ORIGIN_INSTALL_FILE" ] ; then
-			cp -p "$ORIGIN_INSTALL_FILE" "$TARTGET_INSTALL_FILE"
-			# Replace existing version to inputted version.
-			# To apply some variables to 'sed' command,
-			# you must enclose expressions in double quotes("").
-			# -i'' option means that does not make backup file, it must have an extension in macOS.
-			sed -i'' -e "s/tizen-x.x/tizen-$VER/g" "$TARTGET_INSTALL_FILE"
-		fi
-		if [ -e "$ORIGIN_REMOVE_FILE" ] ; then
-			cp -p "$ORIGIN_REMOVE_FILE" "$TARTGET_REMOVE_FILE"
-			# Replace existing version to inputted version.
-			# Now it is not necessary. Uncomment the line below if necessary.
-			#sed -i'' -e "s/tizen-x.x/tizen-$VER/g" "$TARTGET_INSTALL_FILE"
-		fi
-	done
+    # Install main QEMU binary
+    echo "Installing QEMU system emulator..."
+    if [ -f "${SRCDIR}/${BUILD_DIR}/qemu-system-x86_64" ]; then
+        cp "${SRCDIR}/${BUILD_DIR}/qemu-system-x86_64" "${PACKAGE_DIR}/bin/emulator-x86_64"
+        echo "Installed qemu-system-x86_64"
+    fi
+
+    # Copy firmware and BIOS files
+    echo "Installing QEMU firmware..."
+    if [ -d "${SRCDIR}/pc-bios" ]; then
+        cp "${SRCDIR}/pc-bios/bios-256k.bin" "${PACKAGE_DIR}/data/bios/bios-256k.bin"
+        cp "${SRCDIR}/pc-bios/efi-e1000.rom" "${PACKAGE_DIR}/data/bios/efi-e1000.rom"
+        cp "${SRCDIR}/pc-bios/kvmvapic.bin" "${PACKAGE_DIR}/data/bios/kvmvapic.bin"
+        cp "${SRCDIR}/pc-bios/vgabios-virtio.bin" "${PACKAGE_DIR}/data/bios/vgabios-virtio.bin"
+        cp "${SRCDIR}/pc-bios/linuxboot_dma.bin" "${PACKAGE_DIR}/data/bios/linuxboot_dma.bin"
+        cp "${SRCDIR}/pc-bios/vgabios-stdvga.bin" "${PACKAGE_DIR}/data/bios/vgabios-stdvga.bin"
+        cp "${SRCDIR}/pc-bios/efi-virtio.rom" "${PACKAGE_DIR}/data/bios/efi-virtio.rom"
+    fi
+
+	# Copy emulator.sh
+	if [ -f "${SRCDIR}/package/emulator.sh" ]; then
+	    cp "${SRCDIR}/package/emulator.sh" "${PACKAGE_DIR}/bin/emulator.sh"
+    fi
+
+    # Copy emulator image temporarily
+    #if [ -d "${SRCDIR}/package/platform" ]; then
+    #    mkdir -p "${PACKAGE_DIR}/data/platform"
+	#    cp "${SRCDIR}/package/platform/emulator-rootfs.img" "${PACKAGE_DIR}/data/platform/emulator-rootfs.img"
+	#    cp "${SRCDIR}/package/platform/emulator-sysdata.img" "${PACKAGE_DIR}/data/platform/emulator-sysdata.img"
+	#    cp "${SRCDIR}/package/platform/emulator-swap.img" "${PACKAGE_DIR}/data/platform/emulator-swap.img"
+    #fi
+
+    #Copy resources folder
+    if [ -d "${SRCDIR}/tizen/src/ui/resource" ]; then
+        mkdir -p "${PACKAGE_DIR}/tizen/src/ui/resource"
+	    cp -r "${SRCDIR}/tizen/src/ui/resource/icons" "${PACKAGE_DIR}/tizen/src/ui/resource"
+        cp -r "${SRCDIR}/tizen/src/ui/resource/images" "${PACKAGE_DIR}/tizen/src/ui/resource"
+    fi
+
+    # Copy libx264.so.142
+    echo "Copying libx264..."
+    cp "${SRCDIR}/local-libs/scripts/libx264.so.142" "${PACKAGE_DIR}/bin/libx264.so.142"
+	
+    # Set executable permissions
+    chmod 755 "${PACKAGE_DIR}/bin/emulator-x86_64" 2>/dev/null || true
+
+    echo "QEMU installation completed"
+    echo "Package installed to: ${PACKAGE_DIR}"
 }

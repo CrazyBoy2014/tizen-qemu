@@ -32,7 +32,7 @@
 #ifndef MARU_BRIGHTNESS_H_
 #define MARU_BRIGHTNESS_H_
 
-#include "qemu-common.h"
+#include "qemu/osdep.h"
 #include "ui/qemu-pixman.h"
 
 #define BRIGHTNESS_MIN          (0)

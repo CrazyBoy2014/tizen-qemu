@@ -109,14 +109,15 @@ static void get_lsb(void)
      * If open(2) to the file is failed, try to system(lsb_release).
      */
     LOG_INFO("* Linux distribution infomation :\n");
-    fd = qemu_open("/etc/lsb-release", O_RDONLY);
+    fd = qemu_open("/etc/lsb-release", O_RDONLY, NULL);
     if (fd >= 0) {
         char buf[4096];
         int ret;
         do {
             ret = read(fd, buf, sizeof(buf));
-            if (ret > 0)
+            if (ret > 0) {
                 LOG_INFO("%.*s\n", ret, buf);
+            }
         } while (ret == sizeof(buf));
         if (ret < 0) {
             LOG_INFO("Failed to read file for lsb: %s\n", strerror(errno));

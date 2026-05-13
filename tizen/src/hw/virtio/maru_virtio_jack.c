@@ -273,7 +273,7 @@ static void virtio_jack_realize(DeviceState *dev, Error **errp)
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
     vjack = VIRTIO_MARU_JACK(vdev);
 
-    virtio_init(vdev, JACK_DEVICE_NAME, VIRTIO_ID_MARU_JACK, 0);
+    virtio_init(vdev, VIRTIO_ID_MARU_JACK, 0);
 
     if (vjack == NULL) {
         ERR("failed to initialize jack device\n");
@@ -289,7 +289,7 @@ static void virtio_jack_realize(DeviceState *dev, Error **errp)
     }
 }
 
-static void virtio_jack_unrealize(DeviceState *dev, Error **errp)
+static void virtio_jack_unrealize(DeviceState *dev)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
     INFO("destroy jack device\n");
@@ -319,7 +319,7 @@ static void virtio_jack_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
-    dc->props = virtio_jack_properties;
+    device_class_set_props(dc, virtio_jack_properties);
     vdc->realize = virtio_jack_realize;
     vdc->unrealize = virtio_jack_unrealize;
     vdc->get_features = virtio_jack_get_features;

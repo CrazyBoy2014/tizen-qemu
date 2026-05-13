@@ -1,49 +1,19 @@
-/* Emulator Control Server
- *
- * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- *  Chulho Song     <ch81.song@samsung.com>
- *  Jinhyung Choi   <jinh0.choi@samsung.com>
- *  MunKyu Im       <munkyu.im@samsung.com>
- *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
- *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #include <stdbool.h>
-#include <glib.h>
 
 #include "qemu/osdep.h"
-#include "hw/qdev.h"
 #include "net/net.h"
 #include "net/slirp.h"
 #include "ui/console.h"
 #include "migration/migration.h"
-#include "qapi/qmp/qint.h"
+#include "qapi/qmp/qnum.h"
 #include "qapi/qmp/qbool.h"
 #include "qapi/qmp/qjson.h"
+#include "qapi/qmp/qdict.h"
+#include "qapi/qmp/qstring.h"
 #include "qapi/qmp/json-parser.h"
 #include "ui/qemu-spice.h"
 #include "qemu/queue.h"
-#include "sysemu/char.h"
+#include "chardev/char.h"
 #include "qemu/main-loop.h"
 
 #ifdef CONFIG_LINUX
@@ -54,11 +24,11 @@
 #include <arpa/inet.h>
 #endif
 
-#include "qemu-common.h"
+// #include "qemu-common.h"
 #include "ecs-json-streamer.h"
-#include "qmp-commands.h"
+// #include "qmp-commands.h"
 
-#include "hw/virtio/maru_virtio_vmodem.h"
+// #include "hw/virtio/maru_virtio_vmodem.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 
 #include "ecs.h"
@@ -157,6 +127,7 @@ void msgproc_keepalive_ans(ECS_Client *ccli, ECS__KeepAliveAns *msg)
 
 void make_send_device_ntf(char *cmd, int group, int action, char *data)
 {
+    LOG_TRACE("make_send_device_ntf : cmd=%s, group=%d, action=%d, data=%s\n", cmd, group, action, data);
     int msg_length = 15;
     type_length length = 0;
     if (data != NULL) {
@@ -209,7 +180,7 @@ bool send_msg_to_guest(const char *cmd, int group, int action, char *data, int d
 
     if (strcmp(cmd, "telephony") == 0) {
         LOG_TRACE("telephony msg >>\n");
-        ret = send_to_vmodem(route_ij, sndbuf, sndlen);
+        // ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
         LOG_TRACE("evdi msg >> %s\n", cmd);
         ret = send_to_evdi(route_ij, sndbuf, sndlen);
@@ -241,7 +212,7 @@ bool ntf_to_injector(const char *data, const int len)
     type_action action = 0;
 
     const int catsize = 10;
-    char cat[catsize + 1];
+    char cat[11]; //catsize + 1 
     memset(cat, 0, catsize + 1);
 
     read_val_str(data, cat, catsize);
@@ -260,7 +231,7 @@ bool ntf_to_injector(const char *data, const int len)
     ecs_make_header(obj_header, length, group, action);
 
     QDict *objData = qdict_new();
-    qobject_incref(QOBJECT(obj_header));
+    qobject_ref(QOBJECT(obj_header));
 
     qdict_put(objData, "cat", qstring_from_str(cat));
     qdict_put(objData, "header", obj_header);
@@ -271,29 +242,32 @@ bool ntf_to_injector(const char *data, const int len)
     }
 
     QDict *objMsg = qdict_new();
-    qobject_incref(QOBJECT(objData));
+    qobject_ref(QOBJECT(objData));
 
     qdict_put(objMsg, "type", qstring_from_str("injector"));
     qdict_put(objMsg, "result", qstring_from_str("success"));
     qdict_put(objMsg, "data", objData);
 
-    QString *json;
+    GString *json;
     json = qobject_to_json(QOBJECT(objMsg));
 
     assert(json != NULL);
 
-    qstring_append_chr(json, '\n');
-    const char *snddata = qstring_get_str(json);
+    // qstring_append_chr(json, '\n');
+    gchar n = '\n';
+    json = g_string_append(json, &n);
+    
+    const char *snddata = json->str;
 
     LOG_TRACE("<< json str = %s", snddata);
 
     send_to_all_client(snddata, strlen(snddata));
 
-    QDECREF(json);
+    g_string_free(json, true);
 
-    QDECREF(obj_header);
-    QDECREF(objData);
-    QDECREF(objMsg);
+    qobject_unref(obj_header);
+    qobject_unref(objData);
+    qobject_unref(objMsg);
 
     return true;
 }

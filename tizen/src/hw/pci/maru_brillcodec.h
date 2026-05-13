@@ -32,7 +32,8 @@
 #define __MARU_BRILLCODEC_H__
 
 #include "qemu/osdep.h"
-#include "hw/pci/pci.h"
+#include "qemu/queue.h"
+#include "hw/pci/pci_device.h"
 
 #include "libavcodec/avcodec.h"
 
@@ -42,6 +43,10 @@
 #define CODEC_MEM_SIZE          (32 * 1024 * 1024)
 
 #define CONTEXT(s, id)        (&s->context[id])
+
+#define TYPE_CODEC_PCI "codec-pci"
+#define MARU_BRILLCODEC(obj) \
+    OBJECT_CHECK(MaruBrillCodecState, (obj), TYPE_CODEC_PCI)
 
 // version check
 #ifndef LIBAVCODEC_VERSION_CHECK
@@ -63,6 +68,8 @@ typedef struct CodecParam {
 
 struct MaruBrillCodecState;
 typedef struct MaruBrillCodecState MaruBrillCodecState;
+
+typedef struct DeviceMemEntry DeviceMemEntry;
 
 typedef struct CodecContext {
     MaruBrillCodecState     *state;
@@ -127,7 +134,7 @@ enum codec_api_type {
     DECODE_VIDEO_AND_PICTURE_COPY,
  };
 
-typedef struct DeviceMemEntry {
+struct DeviceMemEntry {
     void *opaque;
     uint32_t data_size;
     uint32_t ctx_id;
@@ -135,10 +142,10 @@ typedef struct DeviceMemEntry {
     void (*get_data)(void *dst, void *src, size_t size);
 
     QTAILQ_ENTRY(DeviceMemEntry) node;
-} DeviceMemEntry;
+};
 
-QTAILQ_HEAD(codec_wq, DeviceMemEntry);
-extern struct codec_wq codec_wq;
+typedef QTAILQ_HEAD(codec_wq, DeviceMemEntry) codec_wq_t;
+extern codec_wq_t codec_wq;
 
 extern DeviceMemEntry *entry[CODEC_CONTEXT_MAX];
 

@@ -29,9 +29,7 @@
 
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
 #include "qemu/cutils.h"
-#include "sysemu/hax.h"
 #include "maru_camera.h"
 #include "debug_ch.h"
 
@@ -933,7 +931,7 @@ static STDMETHODIMP HWCFilter_Run(IBaseFilter *iface, REFERENCE_TIME tStart)
         HRESULT hr;
         hr = IBaseFilter_Pause(iface);
         if (FAILED(hr)) {
-            ERR("HWCFilter_Run : Failed to IBaseFilter_Pause, ret=0xld%\n", hr);
+            ERR("HWCFilter_Run : Failed to IBaseFilter_Pause, ret=0x%lx\n", hr);
             return hr;
         }
     }
@@ -1280,7 +1278,7 @@ static STDMETHODIMP GraphBuilder_Init(MCBackendWin *backend)
     hr = CoCreateInstance(&CLSID_FilterGraph, NULL, CLSCTX_INPROC,
                           &IID_IGraphBuilder, (void **)&backend->pGB);
     if (FAILED(hr)) {
-        ERR("Failed to create instance of GraphBuilder, 0x%x\n", hr);
+        ERR("Failed to create instance of GraphBuilder, 0x%lx\n", hr);
         return hr;
     }
 
@@ -1288,20 +1286,20 @@ static STDMETHODIMP GraphBuilder_Init(MCBackendWin *backend)
                           &IID_ICaptureGraphBuilder2,
                           (void **)&backend->pCGB);
     if (FAILED(hr)) {
-        ERR("Failed to create instance of CaptureGraphBuilder2, 0x%x\n", hr);
+        ERR("Failed to create instance of CaptureGraphBuilder2, 0x%lx\n", hr);
         return hr;
     }
 
     hr = ICaptureGraphBuilder2_SetFiltergraph(backend->pCGB, backend->pGB);
     if (FAILED(hr)) {
-        ERR("Failed to SetFiltergraph, 0x%x\n", hr);
+        ERR("Failed to SetFiltergraph, 0x%lx\n", hr);
         return hr;
     }
 
     hr = IGraphBuilder_QueryInterface(backend->pGB, &IID_IMediaControl,
                                       (void **)&backend->pMC);
     if (FAILED(hr)) {
-        ERR("Failed to QueryInterface for IMediaControl, 0x%x\n", hr);
+        ERR("Failed to QueryInterface for IMediaControl, 0x%lx\n", hr);
         return hr;
     }
 
@@ -1328,7 +1326,7 @@ static STDMETHODIMP BindSourceFilter(MCBackendWin *backend)
                           &IID_ICreateDevEnum,
                           (void **)&pCreateDevEnum);
     if (FAILED(hr)) {
-        ERR("Failed to create instance of CreateDevEnum, 0x%x\n", hr);
+        ERR("Failed to create instance of CreateDevEnum, 0x%lx\n", hr);
         return hr;
     }
 
@@ -1336,7 +1334,7 @@ static STDMETHODIMP BindSourceFilter(MCBackendWin *backend)
                                               &CLSID_VideoInputDeviceCategory,
                                               &pEnumMK, 0);
     if (FAILED(hr)) {
-        ERR("Failed to get VideoInputDeviceCategory, 0x%x\n", hr);
+        ERR("Failed to get VideoInputDeviceCategory, 0x%lx\n", hr);
         SAFE_RELEASE(pCreateDevEnum);
         return hr;
     }
@@ -1415,19 +1413,19 @@ static STDMETHODIMP ConnectFilters(MCBackendWin *backend)
 
     hr = GetPin(backend->pSrcFilter, PINDIR_OUTPUT , &backend->pOutPin);
     if (FAILED(hr)) {
-        ERR("Failed to get output pin. 0x%x\n", hr);
+        ERR("Failed to get output pin. 0x%lx\n", hr);
         return hr;
     }
 
     hr = GetPin(backend->pDstFilter, PINDIR_INPUT , &backend->pInPin);
     if (FAILED(hr)) {
-        ERR("Failed to get input pin. 0x%x\n", hr);
+        ERR("Failed to get input pin. 0x%lx\n", hr);
         return hr;
     }
 
     hr = IGraphBuilder_Connect(backend->pGB, backend->pOutPin, backend->pInPin);
     if (FAILED(hr)) {
-        ERR("Failed to connect pins. 0x%x\n", hr);
+        ERR("Failed to connect pins. 0x%lx\n", hr);
     }
     return hr;
 }
@@ -1438,13 +1436,13 @@ static STDMETHODIMP DisconnectPins(MCBackendWin *backend)
 
     hr = IGraphBuilder_Disconnect(backend->pGB, backend->pOutPin);
     if (FAILED(hr)) {
-        ERR("Failed to disconnect output pin. 0x%x\n", hr);
+        ERR("Failed to disconnect output pin. 0x%lx\n", hr);
         return hr;
     }
 
     hr = IGraphBuilder_Disconnect(backend->pGB, backend->pInPin);
     if (FAILED(hr)) {
-        ERR("Failed to disconnect input pin. 0x%x\n", hr);
+        ERR("Failed to disconnect input pin. 0x%lx\n", hr);
     }
 
     return hr;
@@ -1456,13 +1454,13 @@ static STDMETHODIMP RemoveFilters(MCBackendWin *backend)
 
     hr = IGraphBuilder_RemoveFilter(backend->pGB, backend->pSrcFilter);
     if (FAILED(hr)) {
-        ERR("Failed to remove source filer. 0x%x\n", hr);
+        ERR("Failed to remove source filer. 0x%lx\n", hr);
         return hr;
     }
 
     hr = IGraphBuilder_RemoveFilter(backend->pGB, backend->pDstFilter);
     if (FAILED(hr)) {
-        ERR("Failed to remove destination filer. 0x%x\n", hr);
+        ERR("Failed to remove destination filer. 0x%lx\n", hr);
     }
 
     return hr;
@@ -1524,18 +1522,10 @@ static STDMETHODIMP SetFormat(MCBackendWin *backend, uint32_t dwWidth,
                         }
                         /* use minimum FPS(maximum frameinterval)
                            with non-VT system  */
-#ifdef CONFIG_HAX
-                        if (!hax_enabled()) {
-                            pvi->AvgTimePerFrame =
-                                    (REFERENCE_TIME)scc.MaxFrameInterval;
-                        } else {
-                            pvi->AvgTimePerFrame =
-                                (REFERENCE_TIME)MARUCAM_DEFAULT_FRAMEINTERVAL;
-                        }
-#else
+
                         pvi->AvgTimePerFrame =
                                 (REFERENCE_TIME)scc.MaxFrameInterval;
-#endif
+
                         hr = IAMStreamConfig_SetFormat(pSConfig, pmtConfig);
                         DeleteMediaType(pmtConfig);
                         break;
@@ -1546,7 +1536,7 @@ static STDMETHODIMP SetFormat(MCBackendWin *backend, uint32_t dwWidth,
         }
         if (iFormat >= iCount) {
             ERR("Failed to Set format. "
-                "Maybe connected webcam does not support the (%ldx%ld) "
+                "Maybe connected webcam does not support the (%ux%u) "
                 "resolution or image formats(YUY2, RGB24, I420).\n",
                 dwWidth, dwHeight);
             hr = E_FAIL;
@@ -1671,7 +1661,7 @@ int marucam_device_check(void)
                           &IID_IGraphBuilder,
                           (void **)&pGB);
     if (FAILED(hr)) {
-        INFO("Failed to create GraphBuilder, 0x%x\n", hr);
+        INFO("Failed to create GraphBuilder, 0x%lx\n", hr);
         CoUninitialize();
         gettimeofday(&t2, NULL);
         INFO("Elapsed time : %lu.%06lu\n",
@@ -1684,7 +1674,7 @@ int marucam_device_check(void)
                           &IID_ICaptureGraphBuilder2,
                           (void **)&pCGB);
     if (FAILED(hr)) {
-        INFO("Failed to create CaptureGraphBuilder2, 0x%x\n", hr);
+        INFO("Failed to create CaptureGraphBuilder2, 0x%lx\n", hr);
         SAFE_RELEASE(pGB);
         CoUninitialize();
         gettimeofday(&t2, NULL);
@@ -1695,7 +1685,7 @@ int marucam_device_check(void)
 
     hr = pCGB->lpVtbl->SetFiltergraph(pCGB, pGB);
     if (FAILED(hr)) {
-        INFO("Failed to SetFiltergraph, 0x%x\n", hr);
+        INFO("Failed to SetFiltergraph, 0x%lx\n", hr);
         SAFE_RELEASE(pCGB);
         SAFE_RELEASE(pGB);
         CoUninitialize();
@@ -1872,12 +1862,12 @@ int marucam_device_check(void)
                     VIDEOINFOHEADER *pvi =
                                          (VIDEOINFOHEADER *)pmtConfig->pbFormat;
                     if (pvi->bmiHeader.biCompression == BI_RGB) {
-                        INFO("RGB BitCount: %d, Frame size: %ux%u\n",
+                        INFO("RGB BitCount: %d, Frame size: %ldx%ld\n",
                                 pvi->bmiHeader.biBitCount,
                                 pvi->bmiHeader.biWidth,
                                 pvi->bmiHeader.biHeight);
                     } else {
-                        INFO("PixelFormat: %c%c%c%c, Frame size: %ux%u\n",
+                        INFO("PixelFormat: %c%c%c%c, Frame size: %ldx%ld\n",
                             (char)(pvi->bmiHeader.biCompression),
                             (char)(pvi->bmiHeader.biCompression >> 8),
                             (char)(pvi->bmiHeader.biCompression >> 16),
@@ -1893,7 +1883,7 @@ int marucam_device_check(void)
 
     hr = IGraphBuilder_RemoveFilter(pGB, pSrcFilter);
     if (FAILED(hr)) {
-        INFO("Failed to remove source filer. 0x%x\n", hr);
+        INFO("Failed to remove source filer. 0x%lx\n", hr);
     }
 
     SAFE_RELEASE(pSConfig);
@@ -1935,7 +1925,7 @@ static void backend_win_open(MaruCamState *state)
     hr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     if (FAILED(hr)) {
         ERR("CoInitailizeEx failure\n");
-        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        ERR("Device open failed: HRESULT(0x%lx)\n", hr);
         state->ret_val = EINVAL;;
         return;
     }
@@ -1943,7 +1933,7 @@ static void backend_win_open(MaruCamState *state)
     hr = GraphBuilder_Init(backend);
     if (FAILED(hr)) {
         ERR("GraphBuilder_Init\n");
-        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        ERR("Device open failed: HRESULT(0x%lx)\n", hr);
         DisconnectPins(backend);
         RemoveFilters(backend);
         CloseInterfaces(backend);
@@ -1955,7 +1945,7 @@ static void backend_win_open(MaruCamState *state)
     hr = BindSourceFilter(backend);
     if (FAILED(hr)) {
         ERR("BindSourceFilter\n");
-        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        ERR("Device open failed: HRESULT(0x%lx)\n", hr);
         DisconnectPins(backend);
         RemoveFilters(backend);
         CloseInterfaces(backend);
@@ -1967,7 +1957,7 @@ static void backend_win_open(MaruCamState *state)
     hr = BindTargetFilter(backend);
     if (FAILED(hr)) {
         ERR("BindTargetFilter\n");
-        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        ERR("Device open failed: HRESULT(0x%lx)\n", hr);
         DisconnectPins(backend);
         RemoveFilters(backend);
         CloseInterfaces(backend);
@@ -1979,7 +1969,7 @@ static void backend_win_open(MaruCamState *state)
     hr = ConnectFilters(backend);
     if (FAILED(hr)) {
         ERR("ConnectFilters\n");
-        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        ERR("Device open failed: HRESULT(0x%lx)\n", hr);
         DisconnectPins(backend);
         RemoveFilters(backend);
         CloseInterfaces(backend);
@@ -1996,7 +1986,7 @@ static void backend_win_open(MaruCamState *state)
                    backend->dst_fmt);
     if (hr != S_OK) {
         ERR("failed to Set default values\n");
-        ERR("Device open failed: HRESULT(0x%x)\n", hr);
+        ERR("Device open failed: HRESULT(0x%lx)\n", hr);
         DisconnectPins(backend);
         RemoveFilters(backend);
         CloseInterfaces(backend);
@@ -2055,7 +2045,7 @@ static void backend_win_stream_on(MaruCamState *state)
 
     hr = IMediaControl_Run(backend->pMC);
     if (FAILED(hr)) {
-        ERR("Failed to run media control. hr=0x%x\n", hr);
+        ERR("Failed to run media control. hr=0x%lx\n", hr);
         state->ret_val = EINVAL;;
         return;
     }
@@ -2304,7 +2294,7 @@ static void backend_win_query_ctrl(MaruCamState *state)
     }
     hr = QueryVideoProcAmp(backend, property, &min, &max, &step, &def_val);
     if (FAILED(hr)) {
-        ERR("Failed to query video controls: HRESULT(0x%x)\n", hr);
+        ERR("Failed to query video controls: HRESULT(0x%lx)\n", hr);
         state->ret_val = EINVAL;;
         return;
     } else {
@@ -2322,13 +2312,13 @@ static void backend_win_query_ctrl(MaruCamState *state)
         hr = SetVideoProcAmp(backend, property, set_val);
         if (FAILED(hr)) {
             ERR("Failed to set video control value when query controls: "
-                "HRESULT(0x%x)\n", hr);
+                "HRESULT(0x%lx)\n", hr);
             state->ret_val = EINVAL;
             return;
         }
         INFO("Query Control: id(0x%x), name(%s), "
-             "min(%l), max(%l), step(%l), "
-             "def_value(%l), set_value(%l)\n",
+             "min(%ld), max(%ld), step(%ld), "
+             "def_value(%ld), set_value(%ld)\n",
              qc->id, qc->name, min, max,
              step, def_val, set_val);
     }
@@ -2379,7 +2369,7 @@ static void backend_win_s_ctrl(MaruCamState *state)
             ctrl_tbl[i].max, (long)ctrl->value);
     hr = SetVideoProcAmp(backend, property, set_val);
     if (FAILED(hr)) {
-        ERR("Failed to set video control value: HRESULT(0x%x)\n", hr);
+        ERR("Failed to set video control value: HRESULT(0x%lx)\n", hr);
         state->ret_val = EINVAL;;
         return;
     }
@@ -2422,7 +2412,7 @@ static void backend_win_g_ctrl(MaruCamState *state)
 
     hr = GetVideoProcAmp(backend, property, &get_val);
     if (FAILED(hr)) {
-        ERR("Failed to get video control value: HRESULT(0x%x)\n", hr);
+        ERR("Failed to get video control value: HRESULT(0x%lx)\n", hr);
         state->ret_val = EINVAL;;
         return;
     }

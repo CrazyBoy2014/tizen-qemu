@@ -1,0 +1,9 @@
+system_ss.add(files('maru_virtio_pci.c',
+                     'maru_virtio_input.c',
+                     'maru_virtio_power.c',
+                     'maru_virtio_sensor.c',
+                     'maru_virtio_nfc.c',
+                     'maru_virtio_jack.c',
+                     'maru_virtio_evdi.c',
+                     'maru_virtio_esm.c',
+))

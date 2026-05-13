@@ -47,6 +47,7 @@ enum request_cmd_nfc {
 #define __MAX_BUF_SIZE   1024
 #define MESSAGE_TYPE_NFC "nfc"
 
+
 typedef struct VirtIONFC {
     VirtIODevice    vdev;
     VirtQueue       *rvq;

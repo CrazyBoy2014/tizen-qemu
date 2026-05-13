@@ -32,6 +32,7 @@
 
 #include "debug_ch.h"
 #include "util/net_helper.h"
+#include "sysemu/runstate.h"
 
 /* define debug channel */
 MULTI_DEBUG_CHANNEL(tizen, power_mgr);
@@ -45,7 +46,7 @@ static Notifier maru_wakeup;
 void resume(void)
 {
     TRACE("resume called.\n");
-    qemu_system_wakeup_request(QEMU_WAKEUP_REASON_OTHER);
+    qemu_system_wakeup_request(QEMU_WAKEUP_REASON_OTHER, NULL);
     maru_pm_update_sci(maru_pm_ar);
 }
 

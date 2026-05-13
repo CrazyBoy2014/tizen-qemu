@@ -36,10 +36,11 @@
 #include <signal.h>
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
 #include "qemu/main-loop.h"
 #include "qapi/error.h"
 #include "exec/cpu-common.h"
+#include "hw/pci/pci_device.h"
+#include "hw/qdev-properties.h"
 
 #include "maru_camera.h"
 #include "hw/maru_device_ids.h"
@@ -59,8 +60,8 @@ MULTI_DEBUG_CHANNEL(tizen, camera);
 /*
  *  I/O functions
  */
-static inline uint32_t
-marucam_mmio_read(void *opaque, hwaddr offset)
+static uint64_t
+marucam_mmio_read(void *opaque, hwaddr offset, unsigned size)
 {
     uint32_t ret = 0;
     MaruCamState *state = (MaruCamState *)opaque;
@@ -102,16 +103,17 @@ marucam_mmio_read(void *opaque, hwaddr offset)
         qemu_mutex_lock(&state->thread_mutex);
         ret = state->req_frame - 1;
         qemu_mutex_unlock(&state->thread_mutex);
+        break;
     default:
-        ERR("Not supported command: 0x%x\n", offset);
+        ERR("Not supported command: 0x%" PRIx64 "\n", offset);
         ret = EINVAL;
         break;
     }
     return ret;
 }
 
-static inline void
-marucam_mmio_write(void *opaque, hwaddr offset, uint32_t value)
+static void
+marucam_mmio_write(void *opaque, hwaddr offset, uint64_t value, unsigned size)
 {
     MaruCamState *state = (MaruCamState *)opaque;
 
@@ -175,24 +177,14 @@ marucam_mmio_write(void *opaque, hwaddr offset, uint32_t value)
         qemu_mutex_unlock(&state->thread_mutex);
         break;
     default:
-        ERR("Not supported command: 0x%x\n", offset);
+        ERR("Not supported command: 0x%" PRIx64 "\n", offset);
         break;
     }
 }
 
 static const MemoryRegionOps maru_camera_mmio_ops = {
-    .old_mmio = {
-        .read = {
-            marucam_mmio_read,
-            marucam_mmio_read,
-            marucam_mmio_read,
-        },
-        .write = {
-            marucam_mmio_write,
-            marucam_mmio_write,
-            marucam_mmio_write,
-        },
-    },
+    .read = marucam_mmio_read,
+    .write = marucam_mmio_write,
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
@@ -221,8 +213,6 @@ static int marucam_initfn(PCIDevice *dev)
     static bool is_used_index[2];
     static bool has_native;
 
-    /* If there is no index property in 'maru-camera' option,
-       it gives an index by the following routine. */
     TRACE("[%s] Input index(%d), path(%s)\n", __func__,
           s->index, s->path ? s->path : NULL);
     if (s->index == 0xFF) {
@@ -344,26 +334,37 @@ static Property marucam_props[] = {
     DEFINE_PROP_END_OF_LIST(),
 };
 
+static void maru_camera_realize(PCIDevice *pdev, Error **errp)
+{
+    marucam_initfn(pdev);
+}
+
 static void maru_camera_pci_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
 
-    k->init = marucam_initfn;
+    k->realize = maru_camera_realize;
     k->exit = marucam_exitfn;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
     k->device_id = PCI_DEVICE_ID_VIRTUAL_CAMERA;
     k->class_id = PCI_CLASS_OTHERS;
-    dc->reset = marucam_resetfn;
-    dc->props = marucam_props;
+    device_class_set_legacy_reset(dc, marucam_resetfn);
+    device_class_set_props(dc, marucam_props);
     dc->desc = "MARU Virtual Camera device for Tizen emulator";
 }
 
-static TypeInfo maru_camera_info = {
+static const TypeInfo maru_camera_info = {
     .name          = MARU_PCI_CAMERA_DEVICE_NAME,
     .parent        = TYPE_PCI_DEVICE,
     .instance_size = sizeof(MaruCamState),
     .class_init    = maru_camera_pci_class_init,
+    .interfaces    = (InterfaceInfo[]) {
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { INTERFACE_PCIE_DEVICE },
+        { INTERFACE_CXL_DEVICE },
+        { }
+    },
 };
 
 static void maru_camera_pci_register_types(void)

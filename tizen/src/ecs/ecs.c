@@ -1,58 +1,26 @@
-/*
- * Emulator Control Server
- *
- * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- *  Chulho Song     <ch81.song@samsung.com>
- *  Jinhyung Choi   <jinh0.choi@samsung.com>
- *  MunKyu Im       <munkyu.im@samsung.com>
- *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
- *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #include <stdbool.h>
 #include <stdlib.h>
 
 #include "qemu/osdep.h"
-#include "hw/qdev.h"
 #include "net/net.h"
 #include "ui/console.h"
 
-#include "qemu-common.h"
 #include "qemu/queue.h"
 #include "qemu/sockets.h"
 #include "qemu/option.h"
 #include "qemu/timer.h"
 #include "qemu/main-loop.h"
-#include "sysemu/char.h"
-#include "qapi/qmp/qint.h"
+#include "qapi/qmp/qdict.h"
+#include "qapi/qmp/qnum.h"
 
-#include "emulator.h"
 #include "util/net_helper.h"
 #include "ecs.h"
 #include "emul_state.h"
 
 #include "hw/virtio/maru_virtio_sensor.h"
 #include "hw/virtio/maru_virtio_nfc.h"
+#include "sysemu/sysemu.h"
+#include "sysemu/runstate.h"
 
 #include "debug_ch.h"
 MULTI_DEBUG_CHANNEL(qemu, ecs);
@@ -245,7 +213,7 @@ void ecs_client_close(ECS_Client *clii)
 
     if (clii->client_fd > 0) {
         LOG_INFO("ecs client closed with fd: %d\n", clii->client_fd);
-        closesocket(clii->client_fd);
+        close(clii->client_fd);
 #ifndef CONFIG_LINUX
         FD_CLR(clii->client_fd, &clii->cs->reads);
 #endif
@@ -329,14 +297,14 @@ void print_binary(const char *data, const int len)
 void ecs_make_header(QDict *obj, type_length length, type_group group,
         type_action action)
 {
-    qdict_put(obj, "length", qint_from_int((int64_t)length));
-    qdict_put(obj, "group", qint_from_int((int64_t)group));
-    qdict_put(obj, "action", qint_from_int((int64_t)action));
+    qdict_put(obj, "length", qnum_from_int((int64_t)length));
+    qdict_put(obj, "group", qnum_from_int((int64_t)group));
+    qdict_put(obj, "action", qnum_from_int((int64_t)action));
 }
 
-static Monitor *monitor_create(void)
+static ECS_Monitor *monitor_create(void)
 {
-    Monitor *mon;
+    ECS_Monitor *mon;
 
     mon = g_malloc0(sizeof(*mon));
     if (NULL == mon) {
@@ -358,7 +326,7 @@ static void ecs_close(ECS_State *cs)
 
     if (0 <= cs->listen_fd) {
         LOG_INFO("close listen_fd: %d\n", cs->listen_fd);
-        closesocket(cs->listen_fd);
+        close(cs->listen_fd);
         cs->listen_fd = -1;
     }
 
@@ -415,7 +383,7 @@ static ssize_t ecs_recv(int fd, char *buf, size_t len)
 #else
 static ssize_t ecs_recv(int fd, char *buf, size_t len)
 {
-    return qemu_recv(fd, buf, len, 0);
+    return recv(fd, buf, len, 0);
 }
 #endif
 
@@ -635,13 +603,13 @@ static int ecs_add_client(ECS_State *cs, int fd)
 
     reset_sbuf(&clii->sbuf);
 
-    qemu_set_nonblock(fd);
+    qemu_socket_set_nonblock(fd);
 
     clii->client_fd = fd;
     clii->cs = cs;
     clii->client_type = TYPE_NONE;
 
-    ecs_json_message_parser_init(&clii->parser, handle_qmp_command, clii);
+    ecs_json_message_parser_init(&clii->parser, handle_qmp_command, clii, NULL);
 
 #ifdef CONFIG_LINUX
     epoll_cli_add(cs, fd);
@@ -704,7 +672,7 @@ static void epoll_init(ECS_State *cs)
 
     cs->epoll_fd = epoll_create(MAX_EVENTS);
     if (cs->epoll_fd < 0) {
-        closesocket(cs->listen_fd);
+        close(cs->listen_fd);
     }
 
     events.events = EPOLLIN;
@@ -727,14 +695,14 @@ static void send_keep_alive_msg(ECS_Client *clii)
 static void make_keep_alive_msg(void)
 {
     int len_pack = 0;
-    char msg[5] = {'s', 'e', 'l', 'f'};
+    char msg[5] = "self";
 
     ECS__Master master = ECS__MASTER__INIT;
     ECS__KeepAliveReq req = ECS__KEEP_ALIVE_REQ__INIT;
 
     req.time_str = (char *) g_malloc(5);
 
-    strncpy(req.time_str, msg, 4);
+    strcpy(req.time_str, msg);
 
     master.type = ECS__MASTER__TYPE__KEEPALIVE_REQ;
     master.keepalive_req = &req;
@@ -822,21 +790,39 @@ static int ecs_loop(ECS_State *cs)
     timeout.tv_sec = 5;
     timeout.tv_usec = 0;
 
-    if (select(0, &temps, 0, 0, &timeout) < 0) {
-        LOG_SEVERE("select error.\n");
+    /*
+     * On Windows, qemu_socket() returns C runtime file descriptors
+     * (via _open_osfhandle), but select() expects SOCKET handles.
+     * Convert the fd_set from C runtime fds to SOCKET handles before
+     * calling select().
+     */
+    fd_set sock_reads;
+    FD_ZERO(&sock_reads);
+    for (index = 0; index < temps.fd_count; index++) {
+        SOCKET s = _get_osfhandle(temps.fd_array[index]);
+        if (s == INVALID_SOCKET) {
+            LOG_WARNING("invalid socket for fd %lld\n", temps.fd_array[index]);
+            continue;
+        }
+        FD_SET(s, &sock_reads);
+    }
+
+    if (select(0, &sock_reads, 0, 0, &timeout) < 0) {
+        LOG_SEVERE("select error [%d].\n", WSAGetLastError());
         return -1;
     }
 
-    for (index = 0; index < cs->reads.fd_count; index++) {
-        if (cs->reads.fd_array == NULL) {
+    for (index = 0; index < temps.fd_count; index++) {
+        if (temps.fd_array[index] == 0) {
             continue;
         }
-        if (FD_ISSET(cs->reads.fd_array[index], &temps)) {
-            if (cs->reads.fd_array[index] == cs->listen_fd) {
+        SOCKET s = _get_osfhandle(temps.fd_array[index]);
+        if (FD_ISSET(s, &sock_reads)) {
+            if (temps.fd_array[index] == cs->listen_fd) {
                 ecs_accept(cs);
                 continue;
             }
-            ecs_read(ecs_find_client(cs->reads.fd_array[index]));
+            ecs_read(ecs_find_client(temps.fd_array[index]));
         }
     }
     return 0;
@@ -901,7 +887,7 @@ static void *ecs_initialize(void *args)
 {
     int ret = 1;
     ECS_State *cs = NULL;
-    Monitor *mon = NULL;
+    ECS_Monitor *mon = NULL;
 
     LOG_INFO("ecs starts initializing.\n");
 
@@ -932,7 +918,7 @@ static void *ecs_initialize(void *args)
     cs->mon = mon;
     current_ecs = cs;
     cs->ecs_running = 1;
-
+    ecs_sdcard_init_with_aio();
     LOG_TRACE("ecs_loop entered.\n");
     while (cs->ecs_running) {
         ret = ecs_loop(cs);
@@ -984,7 +970,7 @@ int start_ecs(void)
 {
     qemu_thread_create(&ecs_thread_id, "ecs", ecs_initialize, NULL, QEMU_THREAD_JOINABLE);
 
-    emulator_add_exit_notifier(&ecs_exit);
+    qemu_add_exit_notifier(&ecs_exit);
 
     return 0;
 }

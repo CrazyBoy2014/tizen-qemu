@@ -187,7 +187,7 @@ static void virtio_power_vq(VirtIODevice *vdev, VirtQueue *vq)
     }
 
     if (!virtio_queue_ready(vpower->vq)) {
-        ERR("virtqueue is not ready.");
+        ERR("virtqueue is not ready.\n");
         return;
     }
 
@@ -211,7 +211,7 @@ static void virtio_power_realize(DeviceState *dev, Error **errp)
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
     vpower = VIRTIO_MARU_POWER(vdev);
 
-    virtio_init(vdev, POWER_DEVICE_NAME, VIRTIO_ID_MARU_POWER, 0);
+    virtio_init(vdev, VIRTIO_ID_MARU_POWER, 0);
 
     if (vpower == NULL) {
         ERR("failed to initialize power device\n");
@@ -221,7 +221,7 @@ static void virtio_power_realize(DeviceState *dev, Error **errp)
     vpower->vq = virtio_add_queue(&vpower->vdev, 64, virtio_power_vq);
 }
 
-static void virtio_power_unrealize(DeviceState *dev, Error **errp)
+static void virtio_power_unrealize(DeviceState *dev)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
     INFO("destroy power device\n");

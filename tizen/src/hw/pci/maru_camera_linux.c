@@ -28,7 +28,7 @@
  */
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+
 #include "qemu/cutils.h"
 #include "sysemu/kvm.h"
 #include "maru_camera.h"

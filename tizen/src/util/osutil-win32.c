@@ -31,20 +31,18 @@
   @brief    Collection of utilities for win32
  */
 
-#include <windows.h>
-
 #include "png.h"
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "qemu/timer.h"
 #include "qemu/error-report.h"
 #include "osutil.h"
-#include "emulator.h"
 #include "emul_state.h"
 
 #ifndef CONFIG_WIN32
 #error
 #endif
+#include <windows.h>
 
 #include "new_debug_ch.h"
 DECLARE_DEBUG_CHANNEL(osutil);
@@ -117,10 +115,10 @@ void make_vm_lock_os(gchar *vms_path)
             exit(1);
         }
 
-        LOG_WARNING("Failed to create lock file: %0xlx\n", error);
+        LOG_WARNING("Failed to create lock file: %08lx\n", error);
     }
-
-    emulator_add_exit_notifier(&remove_lock);
+    
+    qemu_add_exit_notifier(&remove_lock);
 }
 
 void set_bin_path_os(char const *const exec_argv)
@@ -146,7 +144,7 @@ int get_number_of_processors(void)
     int num_processors = 0;
 
     GetSystemInfo(&sysi);
-    LOG_TRACE("Processor type: %d, Core number: %d\n",
+    LOG_TRACE("Processor type: %ld, Core number: %ld\n",
         sysi.dwProcessorType, sysi.dwNumberOfProcessors);
 
     num_processors = sysi.dwNumberOfProcessors;
@@ -170,8 +168,8 @@ void print_system_info_os(void)
     osvi.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
 
     if (GetVersionEx(&osvi)) {
-        LOG_INFO("* MajorVersion : %d, MinorVersion : %d, BuildNumber : %d, "
-            "PlatformId : %d, CSDVersion : %s\n", osvi.dwMajorVersion,
+        LOG_INFO("* MajorVersion : %ld, MinorVersion : %ld, BuildNumber : %ld, "
+            "PlatformId : %ld, CSDVersion : %s\n", osvi.dwMajorVersion,
             osvi.dwMinorVersion, osvi.dwBuildNumber,
             osvi.dwPlatformId, osvi.szCSDVersion);
     }
@@ -215,7 +213,7 @@ bool make_sdcard_lock_os(char *sdcard)
             NULL);
 
     if (h == INVALID_HANDLE_VALUE) {
-        LOG_WARNING("Failed to CreateFile a sdcard lock file: %d\n",
+        LOG_WARNING("Failed to CreateFile a sdcard lock file: %lu\n",
                  (DWORD)GetLastError());
         g_free(fname);
         return false;
@@ -393,7 +391,7 @@ bool check_integrity_level_and_respawn(void)
         goto CleanExit;
     }
 
-    LOG_INFO("Running with elevated integrity level. Try to respawn.\n");
+    // LOG_INFO("Running with elevated integrity level. Try to respawn.\n");
 
     if (!DuplicateTokenEx(hToken, 0, NULL, SecurityImpersonation,
             TokenPrimary, &hNewToken)) {

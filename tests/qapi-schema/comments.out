@@ -1,4 +1,15 @@
-enum QType ['none', 'qnull', 'qint', 'qstring', 'qdict', 'qlist', 'qfloat', 'qbool']
-    prefix QTYPE
-enum Status ['good', 'bad', 'ugly']
+module ./builtin
 object q_empty
+enum QType
+    member none
+    member qnull
+    member qnum
+    member qstring
+    member qdict
+    member qlist
+    member qbool
+module comments.json
+enum Status
+    member good
+    member bad
+    member ugly

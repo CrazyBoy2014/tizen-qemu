@@ -30,7 +30,7 @@
  */
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 
 #include <math.h>
 

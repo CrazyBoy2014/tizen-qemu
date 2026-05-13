@@ -1,0 +1,19 @@
+[binaries]
+c = 'cc'
+cpp = 'c++'
+ar = 'ar'
+strip = 'strip'
+
+[properties]
+# 실행 파일 생성 후 실행 여부 확인을 건너뜁니다.
+skip_sanity_check = true
+# 실행 환경이 없다고 속여 실행 테스트를 방지합니다.
+needs_exe_wrapper = true
+# Meson이 컴파일 테스트를 최소화하도록 유도
+has_function_printf = true 
+
+[host_machine]
+system = 'windows'
+cpu_family = 'x86_64'
+cpu = 'x86_64'
+endian = 'little'

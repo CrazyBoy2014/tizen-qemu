@@ -38,7 +38,7 @@
 #define MAX_HDS_LIST_LEN            4096
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 
 enum hds_level {
     hds_level_normal = 0,

@@ -1,32 +1,3 @@
-/*
- * TIZEN base board
- *
- * Copyright (c) 2011 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- * SeokYeon Hwang <syeon.hwang@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- * x86 board from pc_piix.c...
- * add some TIZEN-speciaized device...
- */
-
 #include "qemu/osdep.h"
 #include "hw/boards.h"
 #include "hw/i386/pc.h"
@@ -57,9 +28,18 @@ static void maru_x86_board_init(MachineState *machine)
 
 static void maru_x86_machine_options(MachineClass *m)
 {
+    PCMachineClass *pcmc = PC_MACHINE_CLASS(m);
+    pcmc->default_south_bridge = "PIIX3";
+    pcmc->pci_root_uid = 0;
+    pcmc->default_cpu_version = 1;
+
     m->family = "pc_piix";
-    m->desc = "Maru Board (x86)";
     m->default_machine_opts = "firmware=bios-256k.bin";
+    m->default_display = "std";
+    m->default_nic = "e1000";
+    machine_class_allow_dynamic_sysbus_dev(m, "ramfb");
+    machine_class_allow_dynamic_sysbus_dev(m, "vmbus-bridge");
+    m->desc = "Maru Board (x86)";
     m->alias = "maru-x86-machine";
     m->default_display = "std";
     m->no_parallel = 1;
@@ -67,6 +47,8 @@ static void maru_x86_machine_options(MachineClass *m)
     m->no_cdrom = 1;
     m->no_sdcard = 1;
     m->default_boot_order = "c";
+    compat_props_add(m->compat_props, hw_compat_5_0, hw_compat_5_0_len);
+    compat_props_add(m->compat_props, pc_compat_5_0, pc_compat_5_0_len);
 #ifdef CONFIG_HAX
     SET_MACHINE_COMPAT(m, HAX_HW_COMPAT_2_6);
 #endif

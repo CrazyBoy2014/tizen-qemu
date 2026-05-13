@@ -1,33 +1,3 @@
-/*
- * Net helper
- *
- * Copyright (c) 2014 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- *  MunKyu Im       <munkyu.im@samsung.com>
- *  Jinhyung Choi   <jinh0.choi@samsung.com>
- *  SeokYeon Hwnag  <syeon.hwang@samsung.com>
- *  Sangho Park     <sangho.p@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #include "net_helper.h"
 
 #include "qemu/osdep.h"
@@ -35,17 +5,24 @@
 #include "net/slirp.h"
 #include "block/nbd.h"
 #include "qemu/error-report.h"
+#include "qemu/main-loop.h"
 
-#include "emulator.h"
+
 #include "emulator_common.h"
 #include "emul_state.h"
 
 #include "hw/virtio/maru_virtio_input.h"
-#include "hw/maru_pm.h"
+#include "sysemu/sysemu.h"
+#include "sysemu/runstate.h"
+
 #include "ecs/ecs.h"
 #include "new_debug_ch.h"
 
 DECLARE_DEBUG_CHANNEL(net_helper);
+
+/* Suspend-resume */
+#define SUSPEND_LOCK   1
+#define SUSPEND_UNLOCK 0
 
 #define BUF_SIZE 64
 #define MAX_TRIAL 20
@@ -87,23 +64,23 @@ int check_port_bind_listen(uint32_t port)
         return -1;
     }
 
-    qemu_set_nonblock(ret);
+    qemu_socket_set_nonblock(ret);
 
     if (socket_set_fast_reuse(ret) != 0) {
         LOG_SEVERE("It cannot be reach here.\n");
-        closesocket(ret);
+        close(ret);
         return -1;
     }
 
     if (bind(ret, (struct sockaddr *)&addr, sizeof(addr)) != 0) {
         LOG_INFO("bind failed for port: %d, errno: %d\n", port, errno);
-        closesocket(ret);
+        close(ret);
         return -1;
     }
 
     if (listen(ret, 1) != 0) {
         LOG_SEVERE("listen failed :%s-%d\n", strerror(errno), errno);
-        closesocket(ret);
+        close(ret);
         return -1;
     }
 
@@ -119,7 +96,7 @@ static int prepare_network_port(uint32_t base_port)
         if (!hostfwd_try_add(0, NULL, base_port + SDB_TCP_INDEX,
                 NULL, SDB_GUEST_PORT)) {
             LOG_INFO("TCP port %"PRIu32" is aleady occupied",
-                    base_port + SDB_TCP_INDEX);
+                     base_port + SDB_TCP_INDEX);
 
             return -1;
         }
@@ -231,8 +208,8 @@ static void send_to_sdb_client(SDB_Client* client, int state)
     char buf[BUF_SIZE];
 
     if ((s = qemu_socket(AF_INET, SOCK_STREAM, 0)) == -1){
-          LOG_INFO("socket creation error! %d\n", errno);
-          return;
+        LOG_INFO("socket creation error! %d\n", errno);
+        return;
     }
 
     memset(&sock_addr, 0, sizeof(sock_addr));
@@ -244,7 +221,7 @@ static void send_to_sdb_client(SDB_Client* client, int state)
     if (connect(s, (struct sockaddr*)&sock_addr, slen) == -1) {
         LOG_INFO("connect error! remove this client.\n");
         remove_sdb_client(client);
-        closesocket(s);
+        close(s);
         return;
     }
 
@@ -263,7 +240,7 @@ static void send_to_sdb_client(SDB_Client* client, int state)
         remove_sdb_client(client);
     }
 
-    closesocket(s);
+    close(s);
 }
 
 void notify_all_sdb_clients(int state)
@@ -369,6 +346,7 @@ static void suspend_lock_state(int state)
     ecs_suspend_lock_state(state);
 }
 
+
 static bool is_ready(void)
 {
     FILE *fp;
@@ -396,7 +374,7 @@ static bool is_ready(void)
         if (strncmp(state_name, "device", 6) == 0) {
             g_free(cmd_get_state);
             pclose(fp);
-            LOG_INFO("device is ready to get command");
+            LOG_INFO("device is ready to get command\n");
             return true;
         }
     }
@@ -554,6 +532,9 @@ static void close_server(void)
     close_clients();
 
     if (current_server->server_fd > 0) {
+#ifdef _WIN32
+        qemu_set_fd_handler(current_server->server_fd, NULL, NULL, NULL);
+#else
         if (current_server->server_tag) {
             g_source_remove(current_server->server_tag);
             current_server->server_tag = 0;
@@ -561,7 +542,8 @@ static void close_server(void)
         if (current_server->server_chan) {
             g_io_channel_unref(current_server->server_chan);
         }
-        closesocket(current_server->server_fd);
+#endif
+        close(current_server->server_fd);
     }
 
     g_free(current_server);
@@ -569,6 +551,35 @@ static void close_server(void)
     qemu_mutex_destroy(&mutex_clients);
 }
 
+#ifdef _WIN32
+static void sdb_noti_read_handler(void *opaque)
+{
+    int recv_cnt = 0;
+    struct sockaddr_in client_addr;
+    socklen_t client_len = sizeof(client_addr);
+    char readbuf[RECV_BUF_SIZE + 1];
+    SDB_Noti_Server *server = opaque;
+
+    LOG_TRACE("sdb noti server read handler called.\n");
+
+    memset(&readbuf, 0, sizeof(readbuf));
+
+    recv_cnt = recvfrom(server->server_fd, readbuf, RECV_BUF_SIZE, 0,
+                        (struct sockaddr*) &client_addr, &client_len);
+
+    if (recv_cnt > 0) {
+        command_handler((char*)readbuf, &client_addr);
+    } else if (recv_cnt == 0) {
+        LOG_INFO("noti server recvfrom returned 0.\n");
+    } else {
+        errno = WSAGetLastError();
+        LOG_TRACE("recvfrom error case (it can be from non-blocking socket): %d", errno);
+    }
+}
+#endif
+
+
+#ifndef CONFIG_WIN32
 static gboolean sdb_noti_read(GIOChannel *channel, GIOCondition cond, void *opaque)
 {
     int recv_cnt = 0;
@@ -587,14 +598,12 @@ static gboolean sdb_noti_read(GIOChannel *channel, GIOCondition cond, void *opaq
     } else if (recv_cnt == 0) {
         LOG_INFO("noti server recvfrom returned 0.\n");
     } else {
-#ifdef _WIN32
-        errno = WSAGetLastError();
-#endif
         LOG_TRACE("recvfrom error case (it can be from non-blocking socket): %d", errno);
     }
 
     return TRUE;
 }
+#endif
 
 static int create_UDP_server(SDB_Noti_Server *server, int port)
 {
@@ -611,9 +620,9 @@ static int create_UDP_server(SDB_Noti_Server *server, int port)
     server_addr.sin_addr.s_addr = INADDR_ANY;
     server_addr.sin_port = htons(port);
 
-    qemu_set_nonblock(server->server_fd);
+    qemu_socket_set_nonblock(server->server_fd);
 
-    if (qemu_setsockopt(server->server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
+    if (setsockopt(server->server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
         LOG_INFO("setsockopt SO_REUSEADDR is failed.: %d\n", errno);
         return -1;
     }
@@ -626,6 +635,8 @@ static int create_UDP_server(SDB_Noti_Server *server, int port)
     return 0;
 }
 
+
+#ifndef CONFIG_WIN32
 static GIOChannel *io_channel_from_socket(int fd)
 {
     GIOChannel *chan;
@@ -634,17 +645,16 @@ static GIOChannel *io_channel_from_socket(int fd)
         return NULL;
     }
 
-#ifdef _WIN32
-    chan = g_io_channel_win32_new_socket(fd);
-#else
+
     chan = g_io_channel_unix_new(fd);
-#endif
+
 
     g_io_channel_set_encoding(chan, NULL, NULL);
     g_io_channel_set_buffered(chan, FALSE);
 
     return chan;
 }
+#endif
 
 static void sdb_noti_server_notify_exit(Notifier *notifier, void *data)
 {
@@ -679,14 +689,16 @@ static void start_sdb_noti_server(int server_port)
     qemu_mutex_init(&mutex_clients);
     qemu_mutex_init(&mutex_request);
 
+#ifdef _WIN32
+    qemu_set_fd_handler(server->server_fd, sdb_noti_read_handler, NULL, server);
+#else
     server->server_chan = io_channel_from_socket(server->server_fd);
     server->server_tag = g_io_add_watch(server->server_chan, G_IO_IN, sdb_noti_read, server);
+#endif
 
     current_server = server;
-
     LOG_INFO("success to bind port[127.0.0.1:%d/udp] for sdb noti server in host \n", server_port);
-
-    emulator_add_exit_notifier(&sdb_noti_server_exit);
+    qemu_add_exit_notifier(&sdb_noti_server_exit);
 }
 
 bool is_sdb_daemon_initialized(void)

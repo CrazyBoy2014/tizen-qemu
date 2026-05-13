@@ -32,6 +32,7 @@
 #include "qemu/osdep.h"
 #include "emulator_common.h"
 
+#include "sysemu/sysemu.h"
 #ifdef CONFIG_WIN32
 #include "sysemu/os-win32.h"
 #else
@@ -73,6 +74,39 @@ typedef struct sdcard_info
 
 void print_system_info_os(void);
 int get_number_of_processors(void);
+
+/* define qemu_timeval and qemu_gettimeofday() which dropped from QEMU in 2022 */
+
+#ifndef CONFIG_WIN32
+typedef struct timeval qemu_timeval;
+#define qemu_gettimeofday(tp) gettimeofday(tp, NULL)
+#else
+typedef struct {
+    long tv_sec;
+    long tv_usec;
+} qemu_timeval;
+static inline int qemu_gettimeofday(qemu_timeval *tp);
+
+/* Offset between 1/1/1601 and 1/1/1970 in 100 nanosec units */
+#define _W32_FT_OFFSET (116444736000000000ULL)
+
+static inline int qemu_gettimeofday(qemu_timeval *tp)
+{
+  union {
+    unsigned long long ns100; /*time since 1 Jan 1601 in 100ns units */
+    FILETIME ft;
+  }  _now;
+
+  if(tp) {
+      GetSystemTimeAsFileTime (&_now.ft);
+      tp->tv_usec=(long)((_now.ns100 / 10ULL) % 1000000ULL );
+      tp->tv_sec= (long)((_now.ns100 - _W32_FT_OFFSET) / 10000000ULL);
+  }
+  /* Always return 0 as per Open Group Base Specifications Issue 6.
+     Do not set errno on error.  */
+  return 0;
+}
+#endif
 
 static inline int get_timeofday(char *buf, size_t size)
 {

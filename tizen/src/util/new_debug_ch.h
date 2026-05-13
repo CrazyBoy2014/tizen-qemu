@@ -94,7 +94,7 @@ struct _debug_channel
 extern unsigned char _dbg_get_channel_flags(struct _debug_channel *channel);
 
 extern int dbg_log(enum _debug_class cls, struct _debug_channel *ch,
-        int line, const char *format, ...);
+        int line, const char *format, ...) G_GNUC_PRINTF(4, 5);
 
 #ifndef LOG_SEVERE
 #define LOG_SEVERE              __DPRINTF(_SEVERE,&_dbch_)

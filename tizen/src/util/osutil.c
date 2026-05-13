@@ -32,14 +32,13 @@
  */
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+#include "qemu/notify.h"
 
 #ifndef CONFIG_WIN32
 
 #include "qemu/error-report.h"
 
 #include "osutil.h"
-#include "emulator.h"
 #include "emul_state.h"
 #include "new_debug_ch.h"
 DECLARE_DEBUG_CHANNEL(osutil)
@@ -169,7 +168,7 @@ retry:
         LOG_WARNING("Failed to lock file: %s\n", strerror(error));
     }
 
-    emulator_add_exit_notifier(&remove_lock);
+    qemu_add_exit_notifier(&remove_lock);
 }
 
 bool make_sdcard_lock_posix(char *sdcard)
@@ -182,7 +181,7 @@ bool make_sdcard_lock_posix(char *sdcard)
         return false;
     }
 
-    fd = qemu_open(sdcard, O_WRONLY);
+    fd = qemu_open(sdcard, O_WRONLY, NULL);
     if (fd == -1) {
         LOG_WARNING("Failed to open sdcard file: %s\n", strerror(errno));
         return false;

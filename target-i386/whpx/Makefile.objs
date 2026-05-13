@@ -1,1 +1,0 @@
-obj-$(CONFIG_WHPX) +=  whpx-all.o whpx-apic.o

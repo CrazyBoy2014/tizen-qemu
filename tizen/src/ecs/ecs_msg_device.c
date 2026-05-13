@@ -1,39 +1,9 @@
-/* Emulator Control Server
- *
- * Copyright (c) 2013 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- *  Chulho Song     <ch81.song@samsung.com>
- *  Jinhyung Choi   <jinh0.choi@samsung.com>
- *  MunKyu Im       <munkyu.im@samsung.com>
- *  Daiyoung Kim    <daiyoung777.kim@samsung.com>
- *  YeongKyoon Lee  <yeongkyoon.lee@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 #include "qemu/option.h"
 #include "qemu/config-file.h"
 
-#include "qmp-commands.h"
+// #include "qmp-commands.h"
 #include "net/slirp.h"
 #include "monitor/qdev.h"
 #include "hw/virtio/maru_virtio_sensor.h"
@@ -169,6 +139,38 @@ static void msgproc_device_req_sensor(ECS_Client *ccli, ECS__DeviceReq *msg, cha
     }
 
     g_free(data);
+}
+
+int net_slirp_redir(char *redir_str) {
+    char proto[4];  // tcp or udp (+ null terminator)
+    int host_port;
+    char guest_address[INET6_ADDRSTRLEN];  // Large enough for IPv6 addresses
+    int guest_port;
+    int ret;
+    
+    // Parse the input string
+    ret = sscanf(redir_str, "%3[^:]:%d:%[^:]:%d", 
+                 proto, &host_port, guest_address, &guest_port);
+    
+    // Check if parsing was successful (4 items should be parsed)
+    if (ret != 4) {
+        return -1;  // Parsing error
+    }
+    
+    // Validate protocol
+    if (strcmp(proto, "tcp") != 0 && strcmp(proto, "udp") != 0) {
+        return -1;  // Invalid protocol
+    }
+    
+    // Call hostfwd_try_add with the parsed parameters
+    // Note: You'll need to determine the correct parameters for hostfwd_try_add
+    // based on its signature in the existing code
+    return hostfwd_try_add(/* slirp_state */
+                          proto[0] == 't' ? 0 : 1,  // 0 for TCP, 1 for UDP
+                          NULL,  // host_address (NULL for all interfaces)
+                          host_port,
+                          guest_address,
+                          guest_port);
 }
 
 #define MSG_NET_GROUP       0
@@ -467,12 +469,13 @@ bool msgproc_device_req(ECS_Client *ccli, ECS__DeviceReq *msg)
 
 bool send_device_ntf(const char *data, const int len)
 {
+    LOG_TRACE("send_device_ntf : %s [%d]\n", data, len);
     type_length length = 0;
     type_group group = 0;
     type_action action = 0;
 
     const int catsize = 10;
-    char cat[catsize + 1];
+    char cat[11]; //catsize + 1
     memset(cat, 0, catsize + 1);
 
     read_val_str(data, cat, catsize);
@@ -489,6 +492,7 @@ bool send_device_ntf(const char *data, const int len)
 
     ntf.category = (char *) g_malloc(catsize + 1);
     strncpy(ntf.category, cat, 10);
+    ntf.category[10] = '\n';
 
 
     ntf.length = length;

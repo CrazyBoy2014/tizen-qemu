@@ -29,41 +29,35 @@
 
 #include "qemu/osdep.h"
 #include "hw/virtio/virtio-pci.h"
-
 #include "hw/maru_device_ids.h"
+#include "maru_virtio_input.h"
+#include "maru_virtio_power.h"
+#include "maru_virtio_sensor.h"
+#include "maru_virtio_nfc.h"
+#include "maru_virtio_jack.h"
 #include "maru_virtio_evdi.h"
 #include "maru_virtio_esm.h"
-#include "maru_virtio_input.h"
-#include "maru_virtio_sensor.h"
-#include "maru_virtio_jack.h"
-#include "maru_virtio_power.h"
-#include "maru_virtio_nfc.h"
-#include "maru_virtio_vmodem.h"
-#include "maru_virtio_tablet.h"
 
-typedef struct VirtIOTouchscreenPCI VirtIOTouchscreenPCI;
-typedef struct VirtIOEVDIPCI VirtIOEVDIPCI;
-typedef struct VirtIOESMPCI VirtIOESMPCI;
 typedef struct VirtIOHWKeyPCI VirtIOHWKeyPCI;
 typedef struct VirtIOKeyboardPCI VirtIOKeyboardPCI;
+typedef struct VirtIOPOWERPCI VirtIOPOWERPCI;
+typedef struct VirtIOTouchscreenPCI VirtIOTouchscreenPCI;
 typedef struct VirtIOSENSORPCI VirtIOSENSORPCI;
 typedef struct VirtIONFCPCI VirtIONFCPCI;
-typedef struct VirtIOPOWERPCI VirtIOPOWERPCI;
 typedef struct VirtIOJACKPCI VirtIOJACKPCI;
-typedef struct VirtIOVModemPCI VirtIOVModemPCI;
-typedef struct VirtIORotaryPCI VirtIORotaryPCI;
-typedef struct VirtIOTabletPCI VirtIOTabletPCI;
+typedef struct VirtIOEVDIPCI VirtIOEVDIPCI;
+typedef struct VirtIOESMPCI VirtIOESMPCI;
 
 /*
- * virtio-maru-touchscreen-pci: This extends VirtioPCIProxy.
+ * virtio-maru-hwkey-pci: This extends VirtioPCIProxy.
  */
-#define TYPE_VIRTIO_MARU_TOUCHSCREEN_PCI "virtio-maru-touchscreen-pci"
-#define VIRTIO_MARU_TOUCHSCREEN_PCI(obj) \
-        OBJECT_CHECK(VirtIOTouchscreenPCI, (obj), TYPE_VIRTIO_MARU_TOUCHSCREEN_PCI)
+#define TYPE_VIRTIO_MARU_HWKEY_PCI "virtio-maru-hwkey-pci"
+#define VIRTIO_MARU_HWKEY_PCI(obj) \
+        OBJECT_CHECK(VirtIOHWKeyPCI, (obj), TYPE_VIRTIO_MARU_HWKEY_PCI)
 
-struct VirtIOTouchscreenPCI {
+struct VirtIOHWKeyPCI {
     VirtIOPCIProxy parent_obj;
-    VirtIOTouchscreen vdev;
+    VirtIOHWKey vdev;
 };
 
 /*
@@ -79,48 +73,27 @@ struct VirtIOKeyboardPCI {
 };
 
 /*
- * virtio-maru-evdi-pci: This extends VirtioPCIProxy.
+ * virtio-power-pci: This extends VirtioPCIProxy.
  */
-#define TYPE_VIRTIO_MARU_EVDI_PCI "virtio-maru-evdi-pci"
-#define VIRTIO_MARU_EVDI_PCI(obj) \
-        OBJECT_CHECK(VirtIOEVDIPCI, (obj), TYPE_VIRTIO_MARU_EVDI_PCI)
+#define TYPE_VIRTIO_MARU_POWER_PCI "virtio-maru-power-pci"
+#define VIRTIO_MARU_POWER_PCI(obj) \
+        OBJECT_CHECK(VirtIOPOWERPCI, (obj), TYPE_VIRTIO_MARU_POWER_PCI)
 
-struct VirtIOEVDIPCI {
+struct VirtIOPOWERPCI {
     VirtIOPCIProxy parent_obj;
-    VirtIOEVDI vdev;
+    VirtIOPOWER vdev;
 };
 
 /*
- * virtio-maru-esm-pci: This extends VirtioPCIProxy.
+ * virtio-maru-touchscreen-pci: This extends VirtioPCIProxy.
  */
-#define TYPE_VIRTIO_MARU_ESM_PCI "virtio-maru-esm-pci"
-#define VIRTIO_MARU_ESM_PCI(obj) \
-        OBJECT_CHECK(VirtIOESMPCI, (obj), TYPE_VIRTIO_MARU_ESM_PCI)
-struct VirtIOESMPCI {
-    VirtIOPCIProxy parent_obj;
-    VirtIOESM vdev;
-};
+#define TYPE_VIRTIO_MARU_TOUCHSCREEN_PCI "virtio-maru-touchscreen-pci"
+#define VIRTIO_MARU_TOUCHSCREEN_PCI(obj) \
+        OBJECT_CHECK(VirtIOTouchscreenPCI, (obj), TYPE_VIRTIO_MARU_TOUCHSCREEN_PCI)
 
-/*
- * virtio-maru-hwkey-pci: This extends VirtioPCIProxy.
- */
-#define TYPE_VIRTIO_MARU_HWKEY_PCI "virtio-maru-hwkey-pci"
-#define VIRTIO_MARU_HWKEY_PCI(obj) \
-        OBJECT_CHECK(VirtIOHWKeyPCI, (obj), TYPE_VIRTIO_MARU_HWKEY_PCI)
-struct VirtIOHWKeyPCI {
+struct VirtIOTouchscreenPCI {
     VirtIOPCIProxy parent_obj;
-    VirtIOHWKey vdev;
-};
-
-/*
- * virtio-maru-tablet-pci: This extends VirtioPCIProxy.
- */
-#define TYPE_VIRTIO_MARU_TABLET_PCI "virtio-maru-tablet-pci"
-#define VIRTIO_MARU_TABLET_PCI(obj) \
-        OBJECT_CHECK(VirtIOTabletPCI, (obj), TYPE_VIRTIO_MARU_TABLET_PCI)
-struct VirtIOTabletPCI {
-    VirtIOPCIProxy parent_obj;
-    VirtIOTablet vdev;
+    VirtIOTouchscreen vdev;
 };
 
 /*
@@ -160,179 +133,39 @@ struct VirtIOJACKPCI {
 };
 
 /*
- * virtio-power-pci: This extends VirtioPCIProxy.
+ * virtio-maru-evdi-pci: This extends VirtioPCIProxy.
  */
-#define TYPE_VIRTIO_MARU_POWER_PCI "virtio-maru-power-pci"
-#define VIRTIO_MARU_POWER_PCI(obj) \
-        OBJECT_CHECK(VirtIOPOWERPCI, (obj), TYPE_VIRTIO_MARU_POWER_PCI)
+#define TYPE_VIRTIO_MARU_EVDI_PCI "virtio-maru-evdi-pci"
+#define VIRTIO_MARU_EVDI_PCI(obj) \
+        OBJECT_CHECK(VirtIOEVDIPCI, (obj), TYPE_VIRTIO_MARU_EVDI_PCI)
 
-struct VirtIOPOWERPCI {
+struct VirtIOEVDIPCI {
     VirtIOPCIProxy parent_obj;
-    VirtIOPOWER vdev;
+    VirtIOEVDI vdev;
 };
 
 /*
- * virtio-maru-vmodem-pci: This extends VirtioPCIProxy.
+ * virtio-maru-esm-pci: This extends VirtioPCIProxy.
  */
-#define TYPE_VIRTIO_MARU_VMODEM_PCI "virtio-maru-vmodem-pci"
-#define VIRTIO_MARU_VMODEM_PCI(obj) \
-        OBJECT_CHECK(VirtIOVModemPCI, (obj), TYPE_VIRTIO_MARU_VMODEM_PCI)
-struct VirtIOVModemPCI {
+#define TYPE_VIRTIO_MARU_ESM_PCI "virtio-maru-esm-pci"
+#define VIRTIO_MARU_ESM_PCI(obj) \
+        OBJECT_CHECK(VirtIOESMPCI, (obj), TYPE_VIRTIO_MARU_ESM_PCI)
+struct VirtIOESMPCI {
     VirtIOPCIProxy parent_obj;
-    VirtIOVModem vdev;
+    VirtIOESM vdev;
 };
 
-/*
- * virtio-maru-rotary-pci: This extends VirtioPCIProxy.
- */
-#define TYPE_VIRTIO_MARU_ROTARY_PCI "virtio-maru-rotary-pci"
-#define VIRTIO_MARU_ROTARY_PCI(obj) \
-        OBJECT_CHECK(VirtIORotaryPCI, (obj), TYPE_VIRTIO_MARU_ROTARY_PCI)
-struct VirtIORotaryPCI {
-    VirtIOPCIProxy parent_obj;
-    VirtIORotary vdev;
-};
-
-
-/* virtio-maru-touchscreen-pci */
-
-static Property virtio_touchscreen_pci_properties[] = {
-    DEFINE_PROP_END_OF_LIST(),
-};
-
-static void virtio_touchscreen_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
-{
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
-
-    VirtIOTouchscreenPCI *dev = VIRTIO_MARU_TOUCHSCREEN_PCI(vpci_dev);
-    DeviceState *vdev = DEVICE(&dev->vdev);
-
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
-}
-
-static void virtio_touchscreen_pci_class_init(ObjectClass *klass, void *data)
-{
-    DeviceClass *dc = DEVICE_CLASS(klass);
-    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
-    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
-
-    dc->props = virtio_touchscreen_pci_properties;
-    k->realize = virtio_touchscreen_pci_realize;
-    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_TOUCHSCREEN;
-    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
-    pcidev_k->class_id = PCI_CLASS_OTHERS;
-}
-
-static void virtio_touchscreen_pci_instance_init(Object *obj)
-{
-    VirtIOTouchscreenPCI *dev = VIRTIO_MARU_TOUCHSCREEN_PCI(obj);
-    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_TOUCHSCREEN);
-
-    dev->vdev.max_finger = DEFAULT_MAX_FINGER;
-}
-
-static TypeInfo virtio_touchscreen_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_TOUCHSCREEN_PCI,
-    .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIOTouchscreenPCI),
-    .instance_init = virtio_touchscreen_pci_instance_init,
-    .class_init    = virtio_touchscreen_pci_class_init,
-};
-
-/* virtio-maru-keyboard-pci */
-
-static void virtio_keyboard_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
-{
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
-
-    VirtIOKeyboardPCI *dev = VIRTIO_MARU_KEYBOARD_PCI(vpci_dev);
-    DeviceState *vdev = DEVICE(&dev->vdev);
-
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
-}
-
-static void virtio_keyboard_pci_class_init(ObjectClass *klass, void *data)
-{
-    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
-    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
-
-    k->realize = virtio_keyboard_pci_realize;
-    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_KEYBOARD;
-    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
-    pcidev_k->class_id = PCI_CLASS_OTHERS;
-}
-
-static void virtio_keyboard_pci_instance_init(Object *obj)
-{
-    VirtIOKeyboardPCI *dev = VIRTIO_MARU_KEYBOARD_PCI(obj);
-    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_KEYBOARD);
-}
-
-static TypeInfo virtio_keyboard_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_KEYBOARD_PCI,
-    .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIOKeyboardPCI),
-    .instance_init = virtio_keyboard_pci_instance_init,
-    .class_init    = virtio_keyboard_pci_class_init,
-};
-
-/* virtio-maru-esm-pci */
-
-static void virtio_esm_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
-{
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
-
-    VirtIOESMPCI *dev = VIRTIO_MARU_ESM_PCI(vpci_dev);
-    DeviceState *vdev = DEVICE(&dev->vdev);
-
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
-}
-
-static void virtio_esm_pci_class_init(ObjectClass *klass, void *data)
-{
-    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
-    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
-
-    k->realize = virtio_esm_pci_realize;
-    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_ESM;
-    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
-    pcidev_k->class_id = PCI_CLASS_OTHERS;
-}
-
-static void virtio_esm_pci_instance_init(Object *obj)
-{
-    VirtIOESMPCI *dev = VIRTIO_MARU_ESM_PCI(obj);
-    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_ESM);
-}
-
-static TypeInfo virtio_esm_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_ESM_PCI,
-    .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIOESMPCI),
-    .instance_init = virtio_esm_pci_instance_init,
-    .class_init    = virtio_esm_pci_class_init,
-};
 
 /* virtio-maru-hwkey-pci */
 
 static void virtio_hwkey_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    vpci_dev->disable_modern = true;
 
     VirtIOHWKeyPCI *dev = VIRTIO_MARU_HWKEY_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
 
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
 }
 
 static void virtio_hwkey_pci_class_init(ObjectClass *klass, void *data)
@@ -360,237 +193,65 @@ static TypeInfo virtio_hwkey_pci_info = {
     .instance_size = sizeof(VirtIOHWKeyPCI),
     .instance_init = virtio_hwkey_pci_instance_init,
     .class_init    = virtio_hwkey_pci_class_init,
+    .interfaces    = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        {}
+    },
 };
 
-/* virtio-maru-tablet-pci */
+/* virtio-maru-keyboard-pci */
 
-static void virtio_tablet_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
+static void virtio_keyboard_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    vpci_dev->disable_modern = true;
 
-    VirtIOTabletPCI *dev = VIRTIO_MARU_TABLET_PCI(vpci_dev);
+    VirtIOKeyboardPCI *dev = VIRTIO_MARU_KEYBOARD_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
 
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
 }
 
-static void virtio_tablet_pci_class_init(ObjectClass *klass, void *data)
+static void virtio_keyboard_pci_class_init(ObjectClass *klass, void *data)
 {
     VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
     PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
 
-    k->realize = virtio_tablet_pci_realize;
+    k->realize = virtio_keyboard_pci_realize;
     pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_TABLET;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_KEYBOARD;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
 }
 
-static void virtio_tablet_pci_instance_init(Object *obj)
+static void virtio_keyboard_pci_instance_init(Object *obj)
 {
-    VirtIOTabletPCI *dev = VIRTIO_MARU_TABLET_PCI(obj);
+    VirtIOKeyboardPCI *dev = VIRTIO_MARU_KEYBOARD_PCI(obj);
     virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_TABLET);
+                                TYPE_VIRTIO_MARU_KEYBOARD);
 }
 
-static TypeInfo virtio_tablet_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_TABLET_PCI,
+static TypeInfo virtio_keyboard_pci_info = {
+    .name          = TYPE_VIRTIO_MARU_KEYBOARD_PCI,
     .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIOTabletPCI),
-    .instance_init = virtio_tablet_pci_instance_init,
-    .class_init    = virtio_tablet_pci_class_init,
-};
-
-/* virtio-maru-evdi-pci */
-
-static Property virtio_evdi_pci_properties[] = {
-    DEFINE_PROP_END_OF_LIST(),
-};
-
-static void virtio_evdi_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
-{
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
-
-    VirtIOEVDIPCI *dev = VIRTIO_MARU_EVDI_PCI(vpci_dev);
-    DeviceState *vdev = DEVICE(&dev->vdev);
-
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
-}
-
-static void virtio_evdi_pci_class_init(ObjectClass *klass, void *data)
-{
-    DeviceClass *dc = DEVICE_CLASS(klass);
-    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
-    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
-
-    k->realize = virtio_evdi_pci_realize;
-    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_EVDI;
-    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
-    pcidev_k->class_id = PCI_CLASS_OTHERS;
-    dc->props = virtio_evdi_pci_properties;
-}
-
-static void virtio_evdi_pci_instance_init(Object *obj)
-{
-    VirtIOEVDIPCI *dev = VIRTIO_MARU_EVDI_PCI(obj);
-    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_EVDI);
-}
-
-static TypeInfo virtio_evdi_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_EVDI_PCI,
-    .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIOEVDIPCI),
-    .instance_init = virtio_evdi_pci_instance_init,
-    .class_init    = virtio_evdi_pci_class_init,
-};
-
-/* virtio-maru-sensor-pci */
-
-static Property virtio_sensor_pci_properties[] = {
-    DEFINE_PROP_END_OF_LIST(),
-};
-
-static void virtio_sensor_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
-{
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
-
-    VirtIOSENSORPCI *dev = VIRTIO_MARU_SENSOR_PCI(vpci_dev);
-    DeviceState *vdev = DEVICE(&dev->vdev);
-
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
-}
-
-static void virtio_sensor_pci_class_init(ObjectClass *klass, void *data)
-{
-    DeviceClass *dc = DEVICE_CLASS(klass);
-    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
-    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
-
-    k->realize = virtio_sensor_pci_realize;
-    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_SENSOR;
-    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
-    pcidev_k->class_id = PCI_CLASS_OTHERS;
-    dc->props = virtio_sensor_pci_properties;
-}
-
-static void virtio_sensor_pci_instance_init(Object *obj)
-{
-    VirtIOSENSORPCI *dev = VIRTIO_MARU_SENSOR_PCI(obj);
-    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_SENSOR);
-}
-
-static TypeInfo virtio_sensor_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_SENSOR_PCI,
-    .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIOSENSORPCI),
-    .instance_init = virtio_sensor_pci_instance_init,
-    .class_init    = virtio_sensor_pci_class_init,
-};
-
-/* virtio maru NFC */
-
-static void virtio_nfc_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
-{
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
-
-    VirtIONFCPCI *dev = VIRTIO_MARU_NFC_PCI(vpci_dev);
-    DeviceState *vdev = DEVICE(&dev->vdev);
-
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
-}
-
-static void virtio_nfc_pci_class_init(ObjectClass *klass, void *data)
-{
-    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
-    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
-
-    k->realize = virtio_nfc_pci_realize;
-    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_NFC;
-    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
-    pcidev_k->class_id = PCI_CLASS_OTHERS;
-}
-
-static void virtio_nfc_pci_instance_init(Object *obj)
-{
-    VirtIONFCPCI *dev = VIRTIO_MARU_NFC_PCI(obj);
-    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_NFC);
-}
-
-static TypeInfo virtio_nfc_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_NFC_PCI,
-    .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIONFCPCI),
-    .instance_init = virtio_nfc_pci_instance_init,
-    .class_init    = virtio_nfc_pci_class_init,
-};
-
-/* virtio-maru-jack-pci */
-
-static Property virtio_jack_pci_properties[] = {
-    DEFINE_PROP_END_OF_LIST(),
-};
-
-static void virtio_jack_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
-{
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
-
-    VirtIOJACKPCI *dev = VIRTIO_MARU_JACK_PCI(vpci_dev);
-    DeviceState *vdev = DEVICE(&dev->vdev);
-
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
-}
-
-static void virtio_jack_pci_class_init(ObjectClass *klass, void *data)
-{
-    DeviceClass *dc = DEVICE_CLASS(klass);
-    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
-    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
-
-    k->realize = virtio_jack_pci_realize;
-    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_JACK;
-    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
-    pcidev_k->class_id = PCI_CLASS_OTHERS;
-    dc->props = virtio_jack_pci_properties;
-}
-
-static void virtio_jack_pci_instance_init(Object *obj)
-{
-    VirtIOJACKPCI *dev = VIRTIO_MARU_JACK_PCI(obj);
-    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_JACK);
-}
-
-static TypeInfo virtio_jack_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_JACK_PCI,
-    .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIOJACKPCI),
-    .instance_init = virtio_jack_pci_instance_init,
-    .class_init    = virtio_jack_pci_class_init,
+    .instance_size = sizeof(VirtIOKeyboardPCI),
+    .instance_init = virtio_keyboard_pci_instance_init,
+    .class_init    = virtio_keyboard_pci_class_init,
+    .interfaces    = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        {}
+    },
 };
 
 /* virtio-maru-power-pci */
 
 static void virtio_power_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    vpci_dev->disable_modern = true;
 
     VirtIOPOWERPCI *dev = VIRTIO_MARU_POWER_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
 
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
 }
 
 static void virtio_power_pci_class_init(ObjectClass *klass, void *data)
@@ -618,102 +279,305 @@ static TypeInfo virtio_power_pci_info = {
     .instance_size = sizeof(VirtIOPOWERPCI),
     .instance_init = virtio_power_pci_instance_init,
     .class_init    = virtio_power_pci_class_init,
+    .interfaces    = (InterfaceInfo[]) {
+        { INTERFACE_PCIE_DEVICE },
+        {}
+    },
 };
 
-/* virtio-maru-vmodem-pci */
+/* virtio-maru-touchscreen-pci */
 
-static void virtio_vmodem_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
+static Property virtio_touchscreen_pci_properties[] = {
+    DEFINE_PROP_END_OF_LIST(),
+};
+
+static void virtio_touchscreen_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    vpci_dev->disable_modern = true;
 
-    VirtIOVModemPCI *dev = VIRTIO_MARU_VMODEM_PCI(vpci_dev);
+    VirtIOTouchscreenPCI *dev = VIRTIO_MARU_TOUCHSCREEN_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
 
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
+    
 }
 
-static void virtio_vmodem_pci_class_init(ObjectClass *klass, void *data)
+static void virtio_touchscreen_pci_class_init(ObjectClass *klass, void *data)
 {
+    DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
     PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
 
-    k->realize = virtio_vmodem_pci_realize;
+    device_class_set_props(dc, virtio_touchscreen_pci_properties);
+    k->realize = virtio_touchscreen_pci_realize;
     pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_VMODEM;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_TOUCHSCREEN;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
 }
 
-static void virtio_vmodem_pci_instance_init(Object *obj)
+static void virtio_touchscreen_pci_instance_init(Object *obj)
 {
-    VirtIOVModemPCI *dev = VIRTIO_MARU_VMODEM_PCI(obj);
+    VirtIOTouchscreenPCI *dev = VIRTIO_MARU_TOUCHSCREEN_PCI(obj);
     virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_VMODEM);
+                                TYPE_VIRTIO_MARU_TOUCHSCREEN);
+
+    dev->vdev.max_finger = DEFAULT_MAX_FINGER;
 }
 
-static TypeInfo virtio_vmodem_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_VMODEM_PCI,
+static TypeInfo virtio_touchscreen_pci_info = {
+    .name          = TYPE_VIRTIO_MARU_TOUCHSCREEN_PCI,
     .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIOVModemPCI),
-    .instance_init = virtio_vmodem_pci_instance_init,
-    .class_init    = virtio_vmodem_pci_class_init,
+    .instance_size = sizeof(VirtIOTouchscreenPCI),
+    .instance_init = virtio_touchscreen_pci_instance_init,
+    .class_init    = virtio_touchscreen_pci_class_init,
+    .interfaces    = (InterfaceInfo []) {
+        { INTERFACE_PCIE_DEVICE },
+        { }
+    },
 };
 
-/* virtio-maru-rotary-pci */
+/* virtio-maru-sensor-pci */
 
-static void virtio_rotary_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
+static Property virtio_sensor_pci_properties[] = {
+    DEFINE_PROP_STRING("sensors", VirtIOSENSORPCI, vdev.sensors),
+    DEFINE_PROP_END_OF_LIST(),
+};
+
+static void virtio_sensor_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 {
-    object_property_set_bool(OBJECT(vpci_dev), true, "disable-modern", errp);
+    vpci_dev->disable_modern = true;
 
-    VirtIORotaryPCI *dev = VIRTIO_MARU_ROTARY_PCI(vpci_dev);
+    VirtIOSENSORPCI *dev = VIRTIO_MARU_SENSOR_PCI(vpci_dev);
     DeviceState *vdev = DEVICE(&dev->vdev);
 
-    qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
-    object_property_set_bool(OBJECT(vdev), true, "realized", errp);
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
 }
 
-static void virtio_rotary_pci_class_init(ObjectClass *klass, void *data)
+static void virtio_sensor_pci_class_init(ObjectClass *klass, void *data)
 {
+    DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
     PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
 
-    k->realize = virtio_rotary_pci_realize;
+    device_class_set_props(dc, virtio_sensor_pci_properties);
+    k->realize = virtio_sensor_pci_realize;
     pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
-    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_ROTARY;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_SENSOR;
     pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
     pcidev_k->class_id = PCI_CLASS_OTHERS;
 }
 
-static void virtio_rotary_pci_instance_init(Object *obj)
+static void virtio_sensor_pci_instance_init(Object *obj)
 {
-    VirtIORotaryPCI *dev = VIRTIO_MARU_ROTARY_PCI(obj);
+    VirtIOSENSORPCI *dev = VIRTIO_MARU_SENSOR_PCI(obj);
     virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_MARU_ROTARY);
+                                TYPE_VIRTIO_MARU_SENSOR);
 }
 
-static TypeInfo virtio_rotary_pci_info = {
-    .name          = TYPE_VIRTIO_MARU_ROTARY_PCI,
+static TypeInfo virtio_sensor_pci_info = {
+    .name          = TYPE_VIRTIO_MARU_SENSOR_PCI,
     .parent        = TYPE_VIRTIO_PCI,
-    .instance_size = sizeof(VirtIORotaryPCI),
-    .instance_init = virtio_rotary_pci_instance_init,
-    .class_init    = virtio_rotary_pci_class_init,
+    .instance_size = sizeof(VirtIOSENSORPCI),
+    .instance_init = virtio_sensor_pci_instance_init,
+    .class_init    = virtio_sensor_pci_class_init,
+    .interfaces    = (InterfaceInfo []) {
+        { INTERFACE_PCIE_DEVICE },
+        { }
+    },
+};
+
+
+/* virtio-maru-nfc-pci */
+
+static void virtio_nfc_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
+{
+    vpci_dev->disable_modern = true;
+
+    VirtIONFCPCI *dev = VIRTIO_MARU_NFC_PCI(vpci_dev);
+    DeviceState *vdev = DEVICE(&dev->vdev);
+
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
+}
+
+static void virtio_nfc_pci_class_init(ObjectClass *klass, void *data)
+{
+    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
+    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
+
+    k->realize = virtio_nfc_pci_realize;
+    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_NFC;
+    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
+    pcidev_k->class_id = PCI_CLASS_OTHERS;
+}
+
+static void virtio_nfc_pci_instance_init(Object *obj)
+{
+    VirtIONFCPCI *dev = VIRTIO_MARU_NFC_PCI(obj);
+    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
+                                TYPE_VIRTIO_MARU_NFC);
+}
+
+static TypeInfo virtio_nfc_pci_info = {
+    .name          = TYPE_VIRTIO_MARU_NFC_PCI,
+    .parent        = TYPE_VIRTIO_PCI,
+    .instance_size = sizeof(VirtIONFCPCI),
+    .instance_init = virtio_nfc_pci_instance_init,
+    .class_init    = virtio_nfc_pci_class_init,
+    .interfaces    = (InterfaceInfo []) {
+        { INTERFACE_PCIE_DEVICE },
+        { }
+    },
+};
+
+/* virtio-maru-jack-pci */
+
+static Property virtio_jack_pci_properties[] = {
+    DEFINE_PROP_STRING("jacks", VirtIOJACKPCI, vdev.jacks),
+    DEFINE_PROP_END_OF_LIST(),
+};
+
+static void virtio_jack_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
+{
+    vpci_dev->disable_modern = true;
+
+    VirtIOJACKPCI *dev = VIRTIO_MARU_JACK_PCI(vpci_dev);
+    DeviceState *vdev = DEVICE(&dev->vdev);
+
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
+}
+
+static void virtio_jack_pci_class_init(ObjectClass *klass, void *data)
+{
+    DeviceClass *dc = DEVICE_CLASS(klass);
+    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
+    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
+
+    device_class_set_props(dc, virtio_jack_pci_properties);
+    k->realize = virtio_jack_pci_realize;
+    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_JACK;
+    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
+    pcidev_k->class_id = PCI_CLASS_OTHERS;
+}
+
+static void virtio_jack_pci_instance_init(Object *obj)
+{
+    VirtIOJACKPCI *dev = VIRTIO_MARU_JACK_PCI(obj);
+    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
+                                TYPE_VIRTIO_MARU_JACK);
+}
+
+static TypeInfo virtio_jack_pci_info = {
+    .name          = TYPE_VIRTIO_MARU_JACK_PCI,
+    .parent        = TYPE_VIRTIO_PCI,
+    .instance_size = sizeof(VirtIOJACKPCI),
+    .instance_init = virtio_jack_pci_instance_init,
+    .class_init    = virtio_jack_pci_class_init,
+    .interfaces    = (InterfaceInfo []) {
+        { INTERFACE_PCIE_DEVICE },
+        { }
+    },
+};
+
+/* virtio-maru-evdi-pci */
+
+static void virtio_evdi_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
+{
+    vpci_dev->disable_modern = true;
+
+    VirtIOEVDIPCI *dev = VIRTIO_MARU_EVDI_PCI(vpci_dev);
+    DeviceState *vdev = DEVICE(&dev->vdev);
+
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
+}
+
+static void virtio_evdi_pci_class_init(ObjectClass *klass, void *data)
+{
+    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
+    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
+
+    k->realize = virtio_evdi_pci_realize;
+    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_EVDI;
+    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
+    pcidev_k->class_id = PCI_CLASS_OTHERS;
+}
+
+static void virtio_evdi_pci_instance_init(Object *obj)
+{
+    VirtIOEVDIPCI *dev = VIRTIO_MARU_EVDI_PCI(obj);
+    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
+                                TYPE_VIRTIO_MARU_EVDI);
+}
+
+static TypeInfo virtio_evdi_pci_info = {
+    .name          = TYPE_VIRTIO_MARU_EVDI_PCI,
+    .parent        = TYPE_VIRTIO_PCI,
+    .instance_size = sizeof(VirtIOEVDIPCI),
+    .instance_init = virtio_evdi_pci_instance_init,
+    .class_init    = virtio_evdi_pci_class_init,
+    .interfaces    = (InterfaceInfo []) {
+        { INTERFACE_PCIE_DEVICE },
+        { }
+    },
+};
+
+/* virtio-maru-esm-pci */
+
+static void virtio_esm_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
+{
+    vpci_dev->disable_modern = true;
+
+    VirtIOESMPCI *dev = VIRTIO_MARU_ESM_PCI(vpci_dev);
+    DeviceState *vdev = DEVICE(&dev->vdev);
+
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
+}
+
+static void virtio_esm_pci_class_init(ObjectClass *klass, void *data)
+{
+    VirtioPCIClass *k = VIRTIO_PCI_CLASS(klass);
+    PCIDeviceClass *pcidev_k = PCI_DEVICE_CLASS(klass);
+
+    k->realize = virtio_esm_pci_realize;
+    pcidev_k->vendor_id = PCI_VENDOR_ID_REDHAT_QUMRANET;
+    pcidev_k->device_id = PCI_DEVICE_ID_VIRTIO_MARU_ESM;
+    pcidev_k->revision = VIRTIO_PCI_ABI_VERSION;
+    pcidev_k->class_id = PCI_CLASS_OTHERS;
+}
+
+static void virtio_esm_pci_instance_init(Object *obj)
+{
+    VirtIOESMPCI *dev = VIRTIO_MARU_ESM_PCI(obj);
+    virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
+                                TYPE_VIRTIO_MARU_ESM);
+}
+
+static TypeInfo virtio_esm_pci_info = {
+    .name          = TYPE_VIRTIO_MARU_ESM_PCI,
+    .parent        = TYPE_VIRTIO_PCI,
+    .instance_size = sizeof(VirtIOESMPCI),
+    .instance_init = virtio_esm_pci_instance_init,
+    .class_init    = virtio_esm_pci_class_init,
+    .interfaces    = (InterfaceInfo []) {
+        { INTERFACE_PCIE_DEVICE },
+        { }
+    },
 };
 
 static void maru_virtio_pci_register_types(void)
 {
-    type_register_static(&virtio_evdi_pci_info);
-    type_register_static(&virtio_esm_pci_info);
     type_register_static(&virtio_hwkey_pci_info);
-    type_register_static(&virtio_tablet_pci_info);
     type_register_static(&virtio_keyboard_pci_info);
+    type_register_static(&virtio_power_pci_info);
     type_register_static(&virtio_touchscreen_pci_info);
     type_register_static(&virtio_sensor_pci_info);
     type_register_static(&virtio_nfc_pci_info);
     type_register_static(&virtio_jack_pci_info);
-    type_register_static(&virtio_power_pci_info);
-    type_register_static(&virtio_vmodem_pci_info);
-    type_register_static(&virtio_rotary_pci_info);
+    type_register_static(&virtio_evdi_pci_info);
+    type_register_static(&virtio_esm_pci_info);
 }
 
 type_init(maru_virtio_pci_register_types)

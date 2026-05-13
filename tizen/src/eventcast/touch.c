@@ -55,7 +55,7 @@ static bool build_touch_msg(Eventcast__TouchMsg *touch)
     msg.type = EVENTCAST__EVENT_CAST_MSG__TYPE__TOUCH_MSG;
     msg.touchmsg = touch;
 
-    LOG_TRACE("touch message size: %d\n", eventcast__event_cast_msg__get_packed_size(&msg));
+    LOG_TRACE("touch message size: %zu\n", eventcast__event_cast_msg__get_packed_size(&msg));
     ret = send_msg_to_controller(&msg);
 
     LOG_TRACE("leave: %s, ret: %d\n", __func__, ret);

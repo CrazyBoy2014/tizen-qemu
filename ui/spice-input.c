@@ -20,15 +20,10 @@
 #include <spice.h>
 #include <spice/enums.h>
 
-#include "qemu-common.h"
 #include "ui/qemu-spice.h"
 #include "ui/console.h"
-#include "ui/keymaps.h"
+#include "keymaps.h"
 #include "ui/input.h"
-
-#ifdef CONFIG_MARU
-extern int get_emul_vm_base_port(void);
-#endif
 
 /* keyboard bits */
 
@@ -36,11 +31,11 @@ typedef struct QemuSpiceKbd {
     SpiceKbdInstance sin;
     int ledstate;
     bool emul0;
+    size_t pauseseq;
 } QemuSpiceKbd;
 
 static void kbd_push_key(SpiceKbdInstance *sin, uint8_t frag);
 static uint8_t kbd_get_leds(SpiceKbdInstance *sin);
-static void kbd_leds(void *opaque, int l);
 
 static const SpiceKbdInterface kbd_interface = {
     .base.type          = SPICE_INTERFACE_KEYBOARD,
@@ -53,6 +48,7 @@ static const SpiceKbdInterface kbd_interface = {
 
 static void kbd_push_key(SpiceKbdInstance *sin, uint8_t scancode)
 {
+    static const uint8_t pauseseq[] = { 0xe1, 0x1d, 0x45, 0xe1, 0x9d, 0xc5 };
     QemuSpiceKbd *kbd = container_of(sin, QemuSpiceKbd, sin);
     int keycode;
     bool up;
@@ -61,6 +57,18 @@ static void kbd_push_key(SpiceKbdInstance *sin, uint8_t scancode)
         kbd->emul0 = true;
         return;
     }
+
+    if (scancode == pauseseq[kbd->pauseseq]) {
+        kbd->pauseseq++;
+        if (kbd->pauseseq == G_N_ELEMENTS(pauseseq)) {
+            qemu_input_event_send_key_qcode(NULL, Q_KEY_CODE_PAUSE, true);
+            kbd->pauseseq = 0;
+        }
+        return;
+    } else {
+        kbd->pauseseq = 0;
+    }
+
     keycode = scancode & ~SCANCODE_UP;
     up = scancode & SCANCODE_UP;
     if (kbd->emul0) {
@@ -91,114 +99,8 @@ static void kbd_leds(void *opaque, int ledstate)
     if (ledstate & QEMU_CAPS_LOCK_LED) {
         kbd->ledstate |= SPICE_KEYBOARD_MODIFIER_FLAGS_CAPS_LOCK;
     }
-    spice_server_kbd_leds(&kbd->sin, ledstate);
+    spice_server_kbd_leds(&kbd->sin, kbd->ledstate);
 }
-
-#ifdef CONFIG_MARU
-# ifdef CONFIG_SPICE
-/* hwkey bits */
-
-typedef struct QemuSpiceHwkey {
-    SpiceHwkeyInstance sin;
-} QemuSpiceHwkey;
-
-static void hwkey_push_key(SpiceHwkeyInstance *sin, uint8_t type, uint8_t keycode);
-
-static const SpiceHwkeyInterface hwkey_interface = {
-    .base.type          = SPICE_INTERFACE_HWKEY,
-    .base.description   = "qemu hwkey",
-    .base.major_version = SPICE_INTERFACE_HWKEY_MAJOR,
-    .base.minor_version = SPICE_INTERFACE_HWKEY_MINOR,
-    .push_scan_freg     = hwkey_push_key,
-};
-
-static void hwkey_push_key(SpiceHwkeyInstance *sin, uint8_t type, uint8_t keycode)
-{
-    hwkey_put_keycode(type, keycode);
-}
-
-/* rotation bits */
-typedef struct QemuSpiceRotation {
-    SpiceRotationInstance sin;
-} QemuSpiceRotation;
-
-static void rotation_push_type(SpiceRotationInstance *sin, uint8_t type);
-
-static const SpiceRotationInterface rotation_interface = {
-    .base.type          = SPICE_INTERFACE_ROTATION,
-    .base.description   = "qemu rotation",
-    .base.major_version = SPICE_INTERFACE_ROTATION_MAJOR,
-    .base.minor_version = SPICE_INTERFACE_ROTATION_MINOR,
-    .push_scan_freg     = rotation_push_type,
-};
-
-static void rotation_push_type(SpiceRotationInstance *sin, uint8_t type)
-{
-    rotation_put_type(type);
-}
-
-/* hostkbd bits */
-typedef struct QemuSpiceHostkbd {
-    SpiceHostkbdInstance sin;
-} QemuSpiceHostkbd;
-
-static void hostkbd_push_type(SpiceHostkbdInstance *sin, uint8_t type);
-
-static const SpiceHostkbdInterface hostkbd_interface = {
-    .base.type          = SPICE_INTERFACE_HOSTKBD,
-    .base.description   = "qemu hostkbd onoff",
-    .base.major_version = SPICE_INTERFACE_HOSTKBD_MAJOR,
-    .base.minor_version = SPICE_INTERFACE_HOSTKBD_MINOR,
-    .push_scan_freg     = hostkbd_push_type,
-};
-
-static void hostkbd_push_type(SpiceHostkbdInstance *sin, uint8_t type)
-{
-    hostkbd_put_type(type);
-}
-
-/* tizen close bits */
-typedef struct QemuSpiceTizenClose {
-    SpiceTizenCloseInstance sin;
-} QemuSpiceTizenClose;
-
-static void tizen_close_push_type(SpiceTizenCloseInstance *sin, uint8_t type);
-
-static const SpiceTizenCloseInterface tizen_close_interface = {
-    .base.type          = SPICE_INTERFACE_TIZEN_CLOSE,
-    .base.description   = "qemu tizen close",
-    .base.major_version = SPICE_INTERFACE_TIZEN_CLOSE_MAJOR,
-    .base.minor_version = SPICE_INTERFACE_TIZEN_CLOSE_MINOR,
-    .push_scan_freg     = tizen_close_push_type,
-};
-
-static void tizen_close_push_type(SpiceTizenCloseInstance *sin, uint8_t type)
-{
-    tizen_close_put_type(type);
-}
-
-/* vmname bits */
-typedef struct QemuSpiceSdbPort {
-    SpiceSdbPortInstance sin;
-} QemuSpiceSdbPort;
-
-static void qemu_get_sdb_port(SpiceSdbPortInstance *sin, int* sdb_port);
-
-static const SpiceSdbPortInterface sdbport_interface = {
-    .base.type          = SPICE_INTERFACE_SDBPORT,
-    .base.description   = "qemu sdb port",
-    .base.major_version = SPICE_INTERFACE_SDBPORT_MAJOR,
-    .base.minor_version = SPICE_INTERFACE_SDBPORT_MINOR,
-    .push_scan_freg     = qemu_get_sdb_port,
-};
-
-static void qemu_get_sdb_port(SpiceSdbPortInstance *sin, int* sdb_port)
-{
-    printf("%d\n", get_emul_vm_base_port());
-    *sdb_port = get_emul_vm_base_port();
-}
-# endif
-#endif
 
 /* mouse bits */
 
@@ -220,6 +122,8 @@ static void spice_update_buttons(QemuSpicePointer *pointer,
         [INPUT_BUTTON_RIGHT]       = 0x02,
         [INPUT_BUTTON_WHEEL_UP]    = 0x10,
         [INPUT_BUTTON_WHEEL_DOWN]  = 0x20,
+        [INPUT_BUTTON_SIDE]        = 0x40,
+        [INPUT_BUTTON_EXTRA]       = 0x80,
     };
 
     if (wheel < 0) {
@@ -282,8 +186,8 @@ static void tablet_position(SpiceTabletInstance* sin, int x, int y,
     QemuSpicePointer *pointer = container_of(sin, QemuSpicePointer, tablet);
 
     spice_update_buttons(pointer, 0, buttons_state);
-    qemu_input_queue_abs(NULL, INPUT_AXIS_X, x, pointer->width);
-    qemu_input_queue_abs(NULL, INPUT_AXIS_Y, y, pointer->height);
+    qemu_input_queue_abs(NULL, INPUT_AXIS_X, x, 0, pointer->width);
+    qemu_input_queue_abs(NULL, INPUT_AXIS_Y, y, 0, pointer->height);
     qemu_input_event_sync();
 }
 
@@ -320,14 +224,14 @@ static const SpiceTabletInterface tablet_interface = {
 static void mouse_mode_notifier(Notifier *notifier, void *data)
 {
     QemuSpicePointer *pointer = container_of(notifier, QemuSpicePointer, mouse_mode);
-    bool is_absolute  = qemu_input_is_absolute();
+    bool is_absolute  = qemu_input_is_absolute(NULL);
 
     if (pointer->absolute == is_absolute) {
         return;
     }
 
     if (is_absolute) {
-        qemu_spice_add_interface(&pointer->tablet.base);
+        qemu_spice.add_interface(&pointer->tablet.base);
     } else {
         spice_server_remove_interface(&pointer->tablet.base);
     }
@@ -339,45 +243,15 @@ void qemu_spice_input_init(void)
     QemuSpiceKbd *kbd;
     QemuSpicePointer *pointer;
 
-#ifdef CONFIG_MARU
-    QemuSpiceHwkey *hwkey;
-    QemuSpiceRotation *rotation;
-    QemuSpiceHostkbd *hostkbd;
-    QemuSpiceTizenClose *close;
-    QemuSpiceSdbPort *sdb_port;
-#endif
-
     kbd = g_malloc0(sizeof(*kbd));
     kbd->sin.base.sif = &kbd_interface.base;
-    qemu_spice_add_interface(&kbd->sin.base);
+    qemu_spice.add_interface(&kbd->sin.base);
     qemu_add_led_event_handler(kbd_leds, kbd);
-
-#ifdef CONFIG_MARU
-    hwkey = g_malloc0(sizeof(*hwkey));
-    hwkey->sin.base.sif = &hwkey_interface.base;
-    qemu_spice_add_interface(&hwkey->sin.base);
-
-    rotation = g_malloc0(sizeof(*rotation));
-    rotation->sin.base.sif = &rotation_interface.base;
-    qemu_spice_add_interface(&rotation->sin.base);
-
-    hostkbd = g_malloc0(sizeof(*hostkbd));
-    hostkbd->sin.base.sif = &hostkbd_interface.base;
-    qemu_spice_add_interface(&hostkbd->sin.base);
-
-    close = g_malloc0(sizeof(*close));
-    close->sin.base.sif = &tizen_close_interface.base;
-    qemu_spice_add_interface(&close->sin.base);
-
-    sdb_port = g_malloc0(sizeof(*sdb_port));
-    sdb_port->sin.base.sif = &sdbport_interface.base;
-    qemu_spice_add_interface(&sdb_port->sin.base);
-#endif
 
     pointer = g_malloc0(sizeof(*pointer));
     pointer->mouse.base.sif  = &mouse_interface.base;
     pointer->tablet.base.sif = &tablet_interface.base;
-    qemu_spice_add_interface(&pointer->mouse.base);
+    qemu_spice.add_interface(&pointer->mouse.base);
 
     pointer->absolute = false;
     pointer->mouse_mode.notify = mouse_mode_notifier;

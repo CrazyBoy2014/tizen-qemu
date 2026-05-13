@@ -1,0 +1,23 @@
+#!/bin/bash -ex
+
+TIZEN_SDK_INSTALL_PATH=`echo ${INSTALLED_PATH}`
+if [ -z "${TIZEN_SDK_INSTALL_PATH}" ]
+then
+   exit 2;
+fi
+
+# Remove desktop entry
+echo "Removing desktop entry..."
+DESKTOP_ENTRY="/usr/share/applications/qemu-virgl.desktop"
+if [ -f "$DESKTOP_ENTRY" ]; then
+    rm -f "$DESKTOP_ENTRY"
+fi
+
+# Remove PATH configuration
+echo "Removing PATH configuration..."
+PATH_CONFIG="/etc/profile.d/qemu-virgl.sh"
+if [ -f "$PATH_CONFIG" ]; then
+    rm -f "$PATH_CONFIG"
+fi
+
+echo "QEMU VirGL removal completed successfully"

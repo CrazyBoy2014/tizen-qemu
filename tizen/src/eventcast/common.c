@@ -36,18 +36,19 @@
 #endif
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 #include "qemu/main-loop.h"
 #include "qemu/sockets.h"
 #include "ui/console.h"
 
-#include "emulator.h"
+// #include "emulator.h"
 #include "common.h"
 #include "sensor.h"
 #include "touch.h"
 #include "emul_state.h"
 #include "ecs/ecs_eventcast.h"
 #include "genmsg/eventcast.pb-c.h"
+#include "sysemu/sysemu.h"
 
 #include "util/new_debug_ch.h"
 
@@ -167,7 +168,7 @@ bool send_msg_to_controller(void *msg)
         LOG_TRACE("sending a buffer as many as this size: %d\n", total_buf_size);
 
         sent_size =
-            qemu_sendto(sockfd, buf + buf_offset, total_buf_size, 0, NULL, 0);
+            sendto(sockfd, buf + buf_offset, total_buf_size, 0, NULL, 0);
         if (sent_size < 0) {
             perror("failed to send a packet");
             if (errno == EAGAIN) {
@@ -505,7 +506,7 @@ static void eventcast_io_handler(void *opaque)
 
     // TODO: why this conditional is used??
     if (recv_buf.len == 0) {
-        ret = qemu_recv(sockfd, &payloadsize, sizeof(payloadsize), 0);
+        ret = recv(sockfd, &payloadsize, sizeof(payloadsize), 0);
         if (ret < sizeof(payloadsize)) {
             return;
         }
@@ -530,7 +531,7 @@ static void eventcast_io_handler(void *opaque)
     to_read_bytes = min(to_read_bytes, (recv_buf.len - recv_buf.stack_size));
 
     read_size =
-        qemu_recv(sockfd, (char *)(recv_buf.data + recv_buf.stack_size),
+        recv(sockfd, (char *)(recv_buf.data + recv_buf.stack_size),
                     to_read_bytes, 0);
     if (read_size == 0) {
         LOG_SEVERE("failed to read data\n");
@@ -574,12 +575,12 @@ static int start_eventcast_socket(const char *ipaddress, int port)
     sock = qemu_socket(PF_INET, SOCK_STREAM, 0);
     if (sock < 0) {
         // set_eventcast_connection_status(DISCONNECTED);
-        LOG_SEVERE("eventcast socket creation is failed\n", sock);
+        LOG_SEVERE("eventcast socket creation is failed\n");
         return -1;
     }
     LOG_INFO("eventcast socket is created: %d\n", sock);
 
-    qemu_set_nonblock(sock);
+    qemu_socket_set_nonblock(sock);
 
     set_eventcast_connection_status(CONNECTING);
     int conn_err_count = 0;
@@ -608,7 +609,7 @@ static int start_eventcast_socket(const char *ipaddress, int port)
                     int opt;
                     socklen_t opt_size = sizeof(opt);
 
-                    qemu_getsockopt(sock, SOL_SOCKET, SO_ERROR, &opt, &opt_size);
+                    getsockopt(sock, SOL_SOCKET, SO_ERROR, &opt, &opt_size);
                     if (opt) {
                         LOG_SEVERE("error in connection %d - %s\n", opt, strerror(opt));
                     } else {
@@ -659,7 +660,7 @@ static void end_eventcast_socket(int sockfd)
     LOG_TRACE("enter: %s\n", __func__);
 
     LOG_INFO("close eventcast socket\n");
-    if (closesocket(sockfd) < 0) {
+    if (close(sockfd) < 0) {
         perror("closesocket failure");
         return;
     }
@@ -861,7 +862,7 @@ static void *initialize_eventcast_socket(void *opaque)
 
     if (!is_notifier) {
         LOG_INFO("add eventcast_exit_notifier\n");
-        emulator_add_exit_notifier(&eventcast_exit);
+        qemu_add_exit_notifier(&eventcast_exit);
         is_notifier = true;
     }
 

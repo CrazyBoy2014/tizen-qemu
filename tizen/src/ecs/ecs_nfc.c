@@ -28,7 +28,7 @@
  */
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 
 #include "hw/virtio/maru_virtio_nfc.h"
 
@@ -51,7 +51,7 @@ bool msgproc_nfc_req(ECS_Client *ccli, ECS__NfcReq *msg)
     memcpy(data, msg->data.data, msg->data.len);
 
     if (msg->has_data && msg->data.len > 0) {
-        TRACE("recv from nfc injector: %s, %z\n", msg->has_data, msg->data.len);
+        TRACE("recv from nfc injector: %d, %zu\n", msg->has_data, msg->data.len);
         print_binary(data, datalen);
     }
 
@@ -63,7 +63,7 @@ bool msgproc_nfc_req(ECS_Client *ccli, ECS__NfcReq *msg)
 bool send_nfc_ntf(struct nfc_msg_info *msg)
 {
     const int catsize = 10;
-    char cat[catsize + 1];
+    char cat[11];
     ECS_Client *clii;
     memset(cat, 0, catsize + 1);
 
@@ -72,9 +72,9 @@ bool send_nfc_ntf(struct nfc_msg_info *msg)
     clii =  find_client(msg->client_id, msg->client_type);
     if (clii) {
         if (clii->client_type == TYPE_SIMUL_NFC) {
-            strncpy(cat, MSG_TYPE_NFC, 3);
+            strncpy(cat, MSG_TYPE_NFC, 4);
         } else if (clii->client_type == TYPE_ECP) {
-            strncpy(cat, MSG_TYPE_SIMUL_NFC, 9);
+            strncpy(cat, MSG_TYPE_SIMUL_NFC, 10);
         } else {
             ERR("cannot find type! : %d\n", clii->client_type);
         }
@@ -87,7 +87,7 @@ bool send_nfc_ntf(struct nfc_msg_info *msg)
     ECS__NfcNtf ntf = ECS__NFC_NTF__INIT;
 
     ntf.category = (char *) g_malloc(catsize + 1);
-    strncpy(ntf.category, cat, 10);
+    strncpy(ntf.category, cat, 11);
 
     ntf.has_data = 1;
 

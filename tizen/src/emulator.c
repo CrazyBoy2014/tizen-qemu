@@ -37,11 +37,11 @@
 #include "qemu/sockets.h"
 #include "qemu/error-report.h"
 
-#include "build_info.h"
+/* #include "build_info.h" */
 #include "emulator.h"
 #include "emul_state.h"
 #include "emulator_options.h"
-#include "util/error_handler.h"
+/* #include "util/error_handler.h" */
 #include "util/osutil.h"
 #include "util/net_helper.h"
 #include "ecs/ecs.h"
@@ -75,6 +75,8 @@ char tizen_target_path[PATH_MAX];
 int _qemu_argc;
 char **_qemu_argv;
 
+char* launch_conf_file_path;
+
 void emulator_add_exit_notifier(Notifier *notify)
 {
     qemu_add_exit_notifier(notify);
@@ -93,113 +95,6 @@ static void emulator_notify_exit(Notifier *notifier, void *data)
 
 static Notifier emulator_exit = { .notify = emulator_notify_exit };
 
-static void* run_timed_shutdown_thread(void* args)
-{
-    send_shutdown_request(ECS_SYSTEM_ACTION_FORCE_CLOSE);
-
-    const int sleep_interval_time = 1000; /* milli-seconds */
-    const int timeout_for_shutdown = (uintptr_t)args;
-
-    int i;
-    for (i = 0; i < timeout_for_shutdown; i++) {
-#ifdef CONFIG_WIN32
-        Sleep(sleep_interval_time);
-#else
-        usleep(sleep_interval_time * 1000);
-#endif
-        /* do not use logger to help user see log in console */
-        fprintf(stdout, "Wait for shutdown qemu...%d\n", (i + 1));
-    }
-
-    LOG_INFO("Shutdown qemu !!!\n");
-
-    qemu_system_shutdown_request();
-
-    return NULL;
-}
-
-void qemu_system_graceful_shutdown_request(unsigned int sec)
-{
-    static bool requested_shutdown_qemu_gracefully = false;
-
-    if (!requested_shutdown_qemu_gracefully) {
-        requested_shutdown_qemu_gracefully = true;
-
-        LOG_INFO("shutdown_qemu_gracefully was called\n");
-        QemuThread thread_id;
-        qemu_thread_create(&thread_id, "shutdown_thread",
-            run_timed_shutdown_thread, (void *)(uintptr_t)sec,
-            QEMU_THREAD_DETACHED);
-    } else {
-        LOG_INFO("shutdown_qemu_gracefully was called twice\n");
-
-        qemu_system_shutdown_request();
-
-        // FIXME
-#if 0
-        /* Cannot call qemu_system_shutdown_request directly because
-        * we are in a signal handler.
-        */
-        shutdown_requested = 1;
-        qemu_notify_event();
-#endif
-    }
-}
-
-void print_system_info(void)
-{
-    static bool is_printed = false;
-
-    if (is_printed) {
-        return;
-    }
-
-    LOG_INFO("* Board name : %s\n", build_version);
-    LOG_INFO("* Package %s\n", pkginfo_version);
-    LOG_INFO("* Package %s\n", pkginfo_maintainer);
-    LOG_INFO("* Git Head : %s\n", pkginfo_githead);
-    LOG_INFO("* %s\n", latest_gittag);
-    LOG_INFO("* User name : %s\n", g_get_real_name());
-    LOG_INFO("* Host name : %s\n", g_get_host_name());
-
-    /* time stamp */
-    LOG_INFO("* Build date : %s\n", build_date);
-
-    qemu_timeval tval = { 0, };
-    if (qemu_gettimeofday(&tval) == 0) {
-        char timeinfo[64] = {0, };
-
-        time_t ti = tval.tv_sec;
-        struct tm *tm_time = localtime(&ti);
-        strftime(timeinfo, sizeof(timeinfo), "%Y-%m-%d %H:%M:%S", tm_time);
-        LOG_INFO("* Current time : %s\n", timeinfo);
-    }
-
-#ifdef CONFIG_QT
-    LOG_INFO("* Host Qt version : %s\n", qt5_get_version());
-#endif
-
-#ifdef CONFIG_SDL
-    /* Gets the version of the dynamically linked SDL library */
-    const SDL_version *sdl_linked;
-# if (SDL_MAJOR_VERSION == 2)
-    SDL_version linked;
-    SDL_GetVersion(&linked);
-    sdl_linked = &linked;
-# else
-    sdl_linked = SDL_Linked_Version();
-# endif
-    LOG_INFO("* Host SDL version : %d.%d.%d\n",
-            sdl_linked->major,
-            sdl_linked->minor,
-            sdl_linked->patch);
-#endif
-
-    print_system_info_os();
-
-    is_printed = true;
-}
-
 static void print_options_info(void)
 {
     int i;
@@ -213,51 +108,7 @@ static void print_options_info(void)
     fflush(stdout);
 }
 
-const char *prepare_maru(const char * const kernel_cmdline)
-{
-    // FIXME: we needs modified kernel commandline now.
-    // So we need independent kernel to use QEMU linux bootloader.
-    // TODO: we should remove kernel commandline dependencies.
-    const char *kernel_filename =
-        qemu_opt_get(qemu_get_machine_opts(), "kernel");
-    if (!kernel_filename) {
-        error_report("Independent kernel must be specified!");
-        exit(1);
-    }
-
-    print_system_info();
-
-    init_emul_state();
-
-    init_sdb_and_vm_base_port();
-
-    // Assemble new kernel cmdline
-    maru_kernel_cmdline = g_strdup_printf("%s sdb_port=%d, "
-            "vm_resolution=%dx%d", kernel_cmdline, get_vm_base_port(),
-            get_display_resolution_width(), get_display_resolution_height());
-
-    LOG_INFO("kernel commandline : %s\n", maru_kernel_cmdline);
-
-    return maru_kernel_cmdline;
-}
-
-void prepare_maru_after_device_init(void)
-{
-    init_device_hotplug();
-    start_ecs();
-
-    // Only for intent logging of essential information
-    get_vm_name();
-    get_vm_data_path();
-}
-
-#ifdef CONFIG_COCOA
-int cocoa_main(int argc, const char * argv[]);
-#else
-int qemu_main(int argc, char **argv, char **envp);
-#endif
-
-static int emulator_main(int argc, char *argv[], char **envp)
+static int emulator_main(int argc, char *argv[])
 {
     int c = 0;
     int qemu_arg_index = 0;
@@ -327,6 +178,8 @@ static int emulator_main(int argc, char *argv[], char **envp)
             return -1;
         }
 
+        launch_conf_file_path = g_strdup(launch_conf_file);
+
         // assemble arguments for qemu
         if (!assemble_emulator_args(&_qemu_argc, _qemu_argv)) {
             return -1;
@@ -346,34 +199,28 @@ static int emulator_main(int argc, char *argv[], char **envp)
     print_options_info();
 
     LOG_INFO("qemu main start...\n");
-#ifdef CONFIG_COCOA
-    cocoa_main(_qemu_argc, (const char **)_qemu_argv);
-#else
-    qemu_main(_qemu_argc, _qemu_argv, envp);
-#endif
-
     return 0;
 }
 
 #if defined (CONFIG_LINUX)
-int main(int argc, char *argv[], char **envp)
+int tizen_main(int argc, char *argv[])
 {
-    init_error_handler();
-    return emulator_main(argc, argv, envp);
+    /* init_error_handler(); */
+    return emulator_main(argc, argv);
 }
 #elif defined (CONFIG_WIN32)
-int main(int argc, char *argv[])
+int tizen_main(int argc, char *argv[])
 {
     if (!check_integrity_level_and_respawn()) {
-        init_error_handler();
-        return emulator_main(argc, argv, NULL);
+        /* init_error_handler(); */
+        return emulator_main(argc, argv);
     }
     return 0;
 }
 #else
-int main(int argc, char *argv[])
+int tizen_main(int argc, char *argv[])
 {
-    init_error_handler();
-    return emulator_main(argc, argv, NULL);
+    /* init_error_handler(); */
+    return emulator_main(argc, argv);
 }
 #endif

@@ -31,6 +31,7 @@
 #define _MARU_CAMERA_H_
 
 #include "hw/pci/pci.h"
+#include "hw/pci/pci_device.h"
 #include "qemu/thread.h"
 
 #define MARUCAM_SKIPFRAMES    2
@@ -99,7 +100,7 @@ typedef struct MaruCamBackend {
 struct MaruCamState {
     PCIDevice           dev;
     QemuThread          thread_id;
-    QemuMutex           thread_mutex;;
+    QemuMutex           thread_mutex;
     QemuCond            thread_cond;
     QEMUBH              *tx_bh;
 

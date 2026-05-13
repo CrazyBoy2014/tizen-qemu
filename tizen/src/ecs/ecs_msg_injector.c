@@ -32,10 +32,10 @@
 #include <stdlib.h>
 
 #include "qemu/osdep.h"
-#include "qemu-common.h"
+// #include "qemu-common.h"
 #include "qemu/error-report.h"
 
-#include "hw/virtio/maru_virtio_vmodem.h"
+// #include "hw/virtio/maru_virtio_vmodem.h"
 #include "hw/virtio/maru_virtio_evdi.h"
 #include "hw/virtio/maru_virtio_jack.h"
 #include "hw/virtio/maru_virtio_power.h"
@@ -44,7 +44,7 @@
 #include "ecs_hds.h"
 #include "ecs_sensor.h"
 #include "debug_ch.h"
-#include "util/osutil.h"
+// #include "util/osutil.h"
 #include "util/exported_strings.h"
 
 MULTI_DEBUG_CHANNEL(qemu, ecs);
@@ -116,7 +116,8 @@ static bool injector_send(ECS_Client *ccli, ECS__InjectorReq *msg, char *cmd)
 
     if (strcmp(cmd, "telephony") == 0) {
         LOG_TRACE("telephony msg >>\n");
-        ret = send_to_vmodem(route_ij, sndbuf, sndlen);
+        // TODO: TIZEN
+        // ret = send_to_vmodem(route_ij, sndbuf, sndlen);
     } else {
         LOG_TRACE("evdi msg >> %s\n", cmd);
         ret = send_to_evdi(route_ij, sndbuf, sndlen);
@@ -475,10 +476,10 @@ static void show_error_popup(char *data)
     memset(fail_msg, 0, sizeof(fail_msg));
     strncpy(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_1, sizeof(fail_msg));
     if (addon != NULL && (strlen(addon)+strlen(fail_msg)) < MAX_PKGS_LIST) {
-        strncat(fail_msg, addon, strlen(addon));
+        strncat(fail_msg, addon, MAX_PKGS_LIST - strlen(fail_msg) - 1);
     }
     if ((strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2)+strlen(fail_msg)) < MAX_PKGS_LIST) {
-        strncat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2, strlen(FAILED_TO_INSTALL_EXTRAPACKAGE_2));
+        strncat(fail_msg, FAILED_TO_INSTALL_EXTRAPACKAGE_2, MAX_PKGS_LIST - strlen(fail_msg) - 1);
     }
 
     error_report("%s", fail_msg);
@@ -683,7 +684,7 @@ bool send_injector_ntf(const char *data, const int len)
     type_action action = 0;
 
     const int catsize = 10;
-    char cat[catsize + 1];
+    char cat[11]; //catsize + 1
     memset(cat, 0, catsize + 1);
 
     read_val_str(data, cat, catsize);
@@ -708,7 +709,7 @@ bool send_injector_ntf(const char *data, const int len)
     ECS__InjectorNtf ntf = ECS__INJECTOR_NTF__INIT;
 
     ntf.category = (char *) g_malloc(catsize + 1);
-    strncpy(ntf.category, cat, 10);
+    strncpy(ntf.category, cat, 11);
 
     ntf.length = length;
     ntf.group = group;

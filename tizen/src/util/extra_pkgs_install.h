@@ -40,7 +40,11 @@
 #define CMD_PKG             "package"
 
 #define MAX_PKG_LIST        1024
+#ifndef CONFIG_WIN32
 #define MAX_PATH_PKG_LIST   256
+#else
+#define MAX_PATH_PKG_LIST   260
+#endif /* CONFIG_WIN32 */
 
 void epi_init(void);
 

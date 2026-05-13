@@ -210,7 +210,7 @@ static bool send_eventcast_ntf(const char *data)
     type_action action = 0;
 
     const int catsize = 10;
-    char cat[catsize + 1];
+    char cat[11]; //catsize + 1
     memset(cat, 0, catsize + 1);
 
     read_val_str(data, cat, catsize);
@@ -226,7 +226,7 @@ static bool send_eventcast_ntf(const char *data)
     ECS__EventCastNtf ntf = ECS__EVENT_CAST_NTF__INIT;
 
     ntf.category = (char *) g_malloc(catsize + 1);
-    strncpy(ntf.category, cat, 10);
+    strncpy(ntf.category, cat, 11);
 
     ntf.length = length;
     ntf.group = group;
@@ -310,7 +310,7 @@ bool msgproc_eventcast_req(ECS_Client *ccli, ECS__EventCastReq *msg)
 
             if (server_addr && server_addr[1]) {
                 port = g_ascii_strtoull(server_addr[1], NULL, 10);
-                LOG_INFO("port number: %d\n", port);
+                LOG_INFO("port number: %zu\n", port);
             } else {
                 LOG_SEVERE("failed to parse port number\n");
             }
@@ -319,7 +319,7 @@ bool msgproc_eventcast_req(ECS_Client *ccli, ECS__EventCastReq *msg)
             connect_eventcast_app(ip_address, port);
             eventcast_port = port;
 
-            LOG_TRACE("port_num: %d, %d\n", port, eventcast_port);
+            LOG_TRACE("port_num: %zu, %d\n", port, eventcast_port);
             g_free(ip_address);
             g_strfreev(server_addr);
         } else {

@@ -42,9 +42,9 @@
 #include "maru_camera.h"
 #include "maru_camera_convert.h"
 #include "videodev2_min.h"
-#include "debug_ch.h"
+// #include "debug_ch.h"
 
-MULTI_DEBUG_CHANNEL(tizen, camera);
+// MULTI_DEBUG_CHANNEL(tizen, camera);
 
 static uint32_t support_fmts[] = {
     V4L2_PIX_FMT_YUYV,

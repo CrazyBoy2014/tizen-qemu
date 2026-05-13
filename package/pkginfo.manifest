@@ -1,61 +1,19 @@
-Version: 5.0.3.7
-Maintainer: Aditya Aswani <a.aswani@samsung.com>, VARINDER PRATAP SINGH <varinder.p@samsung.com>
-Source: emulator
+Source: tizen-qemu
+Version: 9.3.4.6
+Maintainer: Reyadath Ullah <reyadath.u@samsung.com>
 
-# For tizen 11.0
-Package: 11.0-emulator-qemu-common
-OS: ubuntu-32
-Build-host-os: ubuntu-32
-Description: Common binaries for Tizen Emulator
-
-Package: 11.0-emulator-qemu-common
-OS: ubuntu-64
-Build-host-os: ubuntu-64
-Description: Common binaries for Tizen Emulator
-
-Package: 11.0-emulator-qemu-common
-OS: windows-32, windows-64
-Build-host-os: ubuntu-64
-Description: Common binaries for Tizen Emulator
-
-Package: 11.0-emulator-qemu-common
-OS: macos-64
-Build-host-os: macos-64
-Description: Common binaries for Tizen Emulator
-
-Package: 11.0-emulator-qemu-x86
-OS: ubuntu-32
-Build-host-os: ubuntu-32
-Build-dependency: 11.0-emulator-lib-dev [ ubuntu-32 ], 11.0-libav-dev [ ubuntu-32 ]
-Install-dependency: 11.0-emulator-kernel-x86 [ ubuntu-32 ], 11.0-libav [ ubuntu-32 ]
-C-Prerequisites: acl, bridge-utils, openvpn, libfontconfig1, libglib2.0-0, libjpeg-turbo8, libpixman-1-0, libsdl1.2debian, libsm6, libv4l-0, libx11-xcb1, libxcb-icccm4, libxcb-image0, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xfixes0, libxi6
-Description: Tizen x86 Emulator
-
-Package: 11.0-emulator-qemu-x86
+Package: 11.0-emulator-qemu-x86-v2
 OS: ubuntu-64
 Build-host-os: ubuntu-64
 Build-dependency: 11.0-emulator-lib-dev [ ubuntu-64 ], 11.0-libav-dev [ ubuntu-64]
-Install-dependency: 11.0-emulator-kernel-x86 [ ubuntu-64 ], 11.0-libav [ ubuntu-64 ]
-C-Prerequisites: acl, bridge-utils, openvpn, libfontconfig1, libglib2.0-0, libjpeg-turbo8, libpixman-1-0, libsdl1.2debian, libsm6, libv4l-0, libx11-xcb1, libxcb-icccm4, libxcb-image0, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xfixes0, libxi6
-Description: Tizen x86 Emulator
+Install-dependency: 11.0-emulator-kernel-x86-v2 [ ubuntu-64 ], 11.0-libav [ ubuntu-64 ]
+C-Prerequisites: libvirglrenderer1, libepoxy0, libdrm2, libgbm1, libegl1, libgl1, libgles2, libsdl2-2.0-0, libpulse0, libglib2.0-0, libpixman-1-0, zlib1g, libsdl2-image-2.0-0, libsdl2-ttf-2.0-0
+Description: QEMU 9.2.4 with VirGL 3D acceleration support for Tizen SDK
 
-Package: 11.0-emulator-qemu-x86
-OS: windows-32
-Build-host-os: ubuntu-64
-Build-dependency: 11.0-emulator-lib-dev [ windows-32 ], 11.0-libav-dev [ windows-32 ]
-Install-dependency: 11.0-emulator-kernel-x86, 11.0-libav
-Description: Tizen x86 Emulator
-
-Package: 11.0-emulator-qemu-x86
+## TODO : package list for windows-64 and macos-64
+Package: 11.0-emulator-qemu-x86-v2
 OS: windows-64
-Build-host-os: ubuntu-64
-Build-dependency: 11.0-emulator-lib-dev [ windows-64 ], 11.0-libav-dev [ windows-64 ]
-Install-dependency: 11.0-emulator-kernel-x86, 11.0-libav
-Description: Tizen x86 Emulator
-
-Package: 11.0-emulator-qemu-x86
-OS: macos-64
-Build-host-os: macos-64
-Build-dependency: 11.0-emulator-lib-dev [ macos-64 ], 11.0-libav-dev [ macos-64 ]
-Install-dependency: cocoasudo [ macos-64 ], 11.0-emulator-kernel-x86 [ macos-64 ], 11.0-libav [ macos-64 ], tuntaposx [ macos-64 ]
-Description: Tizen x86 Emulator
+Build-host-os: windows-64
+Build-dependency: 11.0-emulator-lib-dev [ windows-64 ], 11.0-libav-dev [ windows-64]
+Install-dependency: 11.0-emulator-kernel-x86-v2, 11.0-libav
+Description: QEMU 9.2.4 with VirGL 3D acceleration support for Tizen SDK

@@ -1,0 +1,43 @@
+#!/bin/bash -x
+
+TIZEN_SDK_INSTALL_PATH=`echo ${INSTALLED_PATH}`
+if [ -z "${TIZEN_SDK_INSTALL_PATH}" ]
+then
+   exit 2;
+fi
+
+# Add QEMU binaries to PATH
+echo "Adding QEMU binaries to system PATH..."
+QEMU_BIN_PATH="${TIZEN_SDK_INSTALL_PATH}/usr/bin"
+
+# Check if QEMU path is already in PATH
+if echo $PATH | grep -q "${QEMU_BIN_PATH}"; then
+    echo "QEMU binaries already in PATH"
+else
+    echo "export PATH=\"${TIZEN_SDK_INSTALL_PATH}/usr/bin:\$PATH\"" >> /etc/profile.d/qemu-virgl.sh
+    chmod 644 /etc/profile.d/qemu-virgl.sh
+fi
+
+# Set up permissions for KVM access
+echo "Setting up KVM permissions..."
+if [ -e /dev/kvm ]; then
+    chmod 666 /dev/kvm
+fi
+
+# Create desktop entry for QEMU (optional)
+DESKTOP_ENTRY="/usr/share/applications/qemu-virgl.desktop"
+if [ ! -f "$DESKTOP_ENTRY" ]; then
+    cat > "$DESKTOP_ENTRY" << EOF
+[Desktop Entry]
+Name=QEMU with VirGL
+Comment=QEMU emulator with VirGL 3D acceleration support
+Exec=${TIZEN_SDK_INSTALL_PATH}/usr/bin/qemu-system-x86_64
+Icon=qemu
+Terminal=false
+Type=Application
+Categories=System;Emulator;
+EOF
+    chmod 644 "$DESKTOP_ENTRY"
+fi
+
+echo "QEMU VirGL installation completed successfully"

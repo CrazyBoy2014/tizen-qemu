@@ -30,6 +30,7 @@
 
 #include "qemu/osdep.h"
 #include "qemu/iov.h"
+#include "qemu/main-loop.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_evdi.h"
 #include "debug_ch.h"
@@ -197,7 +198,7 @@ static void virtio_evdi_send(VirtIODevice *vdev, VirtQueue *vq)
                             , len, sizeof(_msg));
         }
 
-        send_injector_ntf(_msg.buf, _msg.use);
+        send_injector_ntf(_msg.buf, _msg.use); /* ECS related function */
 
         virtqueue_push(vq, elem, 0);
         virtio_notify(&vio_evdi->vdev, vq);
@@ -231,7 +232,7 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
 
     INFO("initialize evdi device\n");
 
-    virtio_init(vdev, TYPE_VIRTIO_MARU_EVDI, VIRTIO_ID_MARU_EVDI, 0); /* EVDI_DEVICE_NAME */
+    virtio_init(vdev, VIRTIO_ID_MARU_EVDI, 0);
 
     vio_evdi->rvq = virtio_add_queue(&vio_evdi->vdev, 256, virtio_evdi_recv);
     vio_evdi->svq = virtio_add_queue(&vio_evdi->vdev, 256, virtio_evdi_send);
@@ -243,7 +244,7 @@ static void virtio_evdi_realize(DeviceState *dev, Error **errp)
     epi_init();
 }
 
-static void virtio_evdi_unrealize(DeviceState *dev, Error **errp)
+static void virtio_evdi_unrealize(DeviceState *dev)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
 
@@ -271,7 +272,8 @@ static void virtio_evdi_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
-    dc->props = virtio_evdi_properties;
+
+    device_class_set_props(dc, virtio_evdi_properties);
     vdc->realize = virtio_evdi_realize;
     vdc->unrealize = virtio_evdi_unrealize;
     vdc->get_features = virtio_evdi_get_features;

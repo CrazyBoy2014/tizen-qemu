@@ -27,9 +27,8 @@
  *
  */
 
-#include "ui_operations.h"
-
 #include "qemu/osdep.h"
+#include "ui_operations.h"
 #include "sysemu/sysemu.h"
 #include "ui/input.h"
 
@@ -38,11 +37,15 @@
 #include "util/new_debug_ch.h"
 #include "hw/virtio/maru_virtio_input.h"
 #include "hw/pci/maru_brightness.h"
-#include "util/device_hotplug.h"
+#include "sysemu/runstate.h"
+// #include "util/device_hotplug.h"
 
 DECLARE_DEBUG_CHANNEL(op_stub);
 
+#include <stdio.h>
+
 #define RESUME_KEY_SEND_INTERVAL 500 /* milli-seconds */
+
 
 void do_hw_key_event(int event_type, int keycode)
 {

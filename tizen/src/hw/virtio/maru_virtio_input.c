@@ -1,35 +1,8 @@
-/*
- * Maru Virtio Input Device
- *
- * Copyright (c) 2016 Samsung Electronics Co., Ltd All Rights Reserved
- *
- * Contact:
- *  SeokYeon Hwang <syeon.hwang@samsung.com>
- *  Jinhyung Jo <Jinhyung Jo@samsung.com>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- *
- * Contributors:
- * - S-Core Co., Ltd
- *
- */
-
 #include "qemu/osdep.h"
 #include "qemu/iov.h"
 #include "hw/maru_device_ids.h"
 #include "maru_virtio_input.h"
+#include "qemu/main-loop.h"
 
 #include "util/new_debug_ch.h"
 DECLARE_DEBUG_CHANNEL(input);
@@ -121,7 +94,11 @@ static void input_common_realize(DeviceState *dev, const char* name,
         bh = send_event;
     }
 
-    virtio_init(vdev, name, device_id, 4);
+    /**
+     * ()[https://gitlab.com/qemu-project/qemu/-/commit/3857cd5c7ffd0bcc49bd2b66654af0909c847d02]
+     *
+     */
+     virtio_init(vdev, device_id, 4);
 
     input->vq = virtio_add_queue(&input->vdev, MAX_EVENT_CNT, handle_output);
     input->qdev = dev;
@@ -260,7 +237,7 @@ static void virtio_touchscreen_get_config(
     memcpy(config_data, &max_trkid, 4);
 }
 
-static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
+static void virtio_touchscreen_device_realize(DeviceState *dev, Error** errorp)
 {
     ts = VIRTIO_MARU_TOUCHSCREEN(dev);
 
@@ -271,7 +248,7 @@ static void virtio_touchscreen_device_realize(DeviceState *dev, Error **errp)
             touch_events, sizeof(touch_event));
 }
 
-static void virtio_touchscreen_device_unrealize(DeviceState *dev, Error **errp)
+static void virtio_touchscreen_device_unrealize(DeviceState *dev)
 {
     LOG_INFO("%s\n", __func__);
 
@@ -296,7 +273,7 @@ static void virtio_touchscreen_class_init(ObjectClass *klass, void *data)
     DeviceClass *dc = DEVICE_CLASS(klass);
     VirtioDeviceClass *vdc = VIRTIO_DEVICE_CLASS(klass);
 
-    dc->props = virtio_touchscreen_properties;
+    device_class_set_props(dc, virtio_touchscreen_properties);
     vdc->realize = virtio_touchscreen_device_realize;
     vdc->unrealize = virtio_touchscreen_device_unrealize;
     vdc->reset = virtio_touchscreen_device_reset;
@@ -416,7 +393,7 @@ static void virtio_keyboard_device_realize(DeviceState *dev, Error **errp)
             keyboard_events, sizeof(keyboard_event));
 }
 
-static void virtio_keyboard_device_unrealize(DeviceState *dev, Error **errp)
+static void virtio_keyboard_device_unrealize(DeviceState *dev)
 {
     LOG_INFO("%s\n", __func__);
 
@@ -498,7 +475,7 @@ static void virtio_hwkey_device_realize(DeviceState *dev, Error **errp)
             hwkey_events, sizeof(hwkey_event));
 }
 
-static void virtio_hwkey_device_unrealize(DeviceState *dev, Error **errp)
+static void virtio_hwkey_device_unrealize(DeviceState *dev)
 {
     LOG_INFO("%s\n", __func__);
 
@@ -580,7 +557,7 @@ static void virtio_rotary_device_realize(DeviceState *dev, Error **errp)
             rotary_events, sizeof(rotary_event));
 }
 
-static void virtio_rotary_device_unrealize(DeviceState *dev, Error **errp)
+static void virtio_rotary_device_unrealize(DeviceState *dev)
 {
     LOG_INFO("%s\n", __func__);
 

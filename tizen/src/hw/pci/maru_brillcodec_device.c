@@ -35,6 +35,8 @@
 #include "qemu/main-loop.h"
 #include "qapi/error.h"
 #include "hw/pci/pci.h"
+#include "hw/pci/pci_device.h"
+#include "hw/qdev-properties.h"
 
 #include "hw/maru_device_ids.h"
 #include "util/osutil.h"
@@ -152,7 +154,7 @@ static uint64_t brillcodec_read(void *opaque,
         }
         qemu_mutex_unlock(&s->context_queue_mutex);
 
-        LOG_TRACE("get thread_state. ret: %d\n", ret);
+        LOG_TRACE("get thread_state. ret: %" PRIu64 "\n", ret);
         break;
 
     case DEVICE_CMD_GET_CTX_FROM_QUEUE:
@@ -165,13 +167,13 @@ static uint64_t brillcodec_read(void *opaque,
             ret = head->ctx_id;
             QTAILQ_REMOVE(&codec_wq, head, node);
             entry[ret] = head;
-            LOG_TRACE("get a elem from codec_wq. 0x%x\n", head);
+            LOG_TRACE("get a elem from codec_wq. %p\n", head);
         } else {
             ret = 0;
         }
         qemu_mutex_unlock(&s->context_queue_mutex);
 
-        LOG_TRACE("get a head from a writequeue. head: %x\n", ret);
+        LOG_TRACE("get a head from a writequeue. head: %" PRIx64 "\n", ret);
     }
         break;
 
@@ -189,7 +191,7 @@ static uint64_t brillcodec_read(void *opaque,
 
     case DEVICE_CMD_GET_CONTEXT_INDEX:
         ret = brillcodec_get_context_index(s);
-        LOG_TRACE("get context index: %d\n", ret);
+        LOG_TRACE("get context index: %" PRIu64 "\n", ret);
         break;
 
     case DEVICE_CMD_GET_PROFILE_STATUS:
@@ -198,7 +200,7 @@ static uint64_t brillcodec_read(void *opaque,
         break;
 
     default:
-        LOG_SEVERE("no avaiable command for read. %d\n", addr);
+        LOG_SEVERE("no avaiable command for read. 0x%" PRIx64 "\n", addr);
     }
 
     return ret;
@@ -211,18 +213,18 @@ static void brillcodec_write(void *opaque, hwaddr addr,
 
     switch (addr >> 2) {
     case DEVICE_CMD_API_INDEX:
-        LOG_TRACE("set codec_cmd value: %d\n", value);
+        LOG_TRACE("set codec_cmd value: %" PRIu64 "\n", value);
         s->ioparam.api_index = value;
         brillcodec_wakeup_threads(s, value);
         break;
 
     case DEVICE_CMD_CONTEXT_INDEX:
-        LOG_TRACE("set context_index value: %d\n", value);
+        LOG_TRACE("set context_index value: %" PRIu64 "\n", value);
         s->ioparam.ctx_index = value;
         break;
 
     case DEVICE_CMD_DEVICE_MEM_OFFSET:
-        LOG_TRACE("set mem_offset value: 0x%x\n", value);
+        LOG_TRACE("set mem_offset value: 0x%" PRIx64 "\n", value);
         s->ioparam.mem_offset = value;
         break;
 
@@ -244,7 +246,7 @@ static void brillcodec_write(void *opaque, hwaddr addr,
         break;
 
     default:
-        LOG_SEVERE("no available command for write. %d\n", addr);
+        LOG_SEVERE("no available command for write. 0x%" PRIx64 "\n", addr);
     }
 }
 
@@ -259,9 +261,9 @@ static const MemoryRegionOps brillcodec_mmio_ops = {
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
-static int brillcodec_initfn(PCIDevice *dev)
+static void brillcodec_realize(PCIDevice *dev, Error **errp)
 {
-    MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
+    MaruBrillCodecState *s = MARU_BRILLCODEC(dev);
     uint8_t *pci_conf = s->dev.config;
 
     LOG_INFO("device initialization.\n");
@@ -305,13 +307,11 @@ static int brillcodec_initfn(PCIDevice *dev)
     if (s->profile) {
         LOG_INFO("Profile the brillcodec.(%d)\n", s->profile);
     }
-
-    return 0;
 }
 
-static void brillcodec_exitfn(PCIDevice *dev)
+static void brillcodec_unrealize(DeviceState *dev)
 {
-    MaruBrillCodecState *s = DO_UPCAST(MaruBrillCodecState, dev, dev);
+    MaruBrillCodecState *s = MARU_BRILLCODEC(dev);
     LOG_INFO("device exit\n");
 
     qemu_mutex_destroy(&s->context_mutex);
@@ -321,9 +321,9 @@ static void brillcodec_exitfn(PCIDevice *dev)
     qemu_bh_delete(s->codec_bh);
 }
 
-static void brillcodec_reset(DeviceState *d)
+static void brillcodec_reset_hold(Object *obj, ResetType type)
 {
-    MaruBrillCodecState *s = (MaruBrillCodecState *)d;
+    MaruBrillCodecState *s = MARU_BRILLCODEC(obj);
     LOG_INFO("device reset\n");
 
     s->irq_raised = 0;
@@ -341,22 +341,30 @@ static void brillcodec_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
+    ResettableClass *rc = RESETTABLE_CLASS(klass);
 
-    k->init = brillcodec_initfn;
-    k->exit = brillcodec_exitfn;
+    k->realize = brillcodec_realize;
     k->vendor_id = PCI_VENDOR_ID_TIZEN;
     k->device_id = PCI_DEVICE_ID_VIRTUAL_BRILL_CODEC;
     k->class_id = PCI_CLASS_OTHERS;
-    dc->reset = brillcodec_reset;
-    dc->props = brillcodec_props;
+    
+    dc->unrealize = brillcodec_unrealize;
+    device_class_set_props(dc, brillcodec_props);
     dc->desc = "Virtual new codec device for Tizen emulator";
+    
+    rc->phases.hold = brillcodec_reset_hold;
 }
 
-static TypeInfo codec_device_info = {
-    .name          = CODEC_DEVICE_NAME,
+static const TypeInfo codec_device_info = {
+    .name          = TYPE_CODEC_PCI,
     .parent        = TYPE_PCI_DEVICE,
     .instance_size = sizeof(MaruBrillCodecState),
     .class_init    = brillcodec_class_init,
+    .interfaces = (InterfaceInfo[]) {
+        { INTERFACE_CONVENTIONAL_PCI_DEVICE },
+        { INTERFACE_PCIE_DEVICE },
+        { }
+    },
 };
 
 static void codec_register_types(void)

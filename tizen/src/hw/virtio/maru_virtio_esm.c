@@ -64,12 +64,12 @@ static void virtio_esm_handle(VirtIODevice *vdev, VirtQueue *vq)
 
     if (!elem || elem->out_num != 1) {
         LOG_SEVERE("virtqueue is broken or virtio element out number "
-                "is wierd.\n");
+                "is weird.\n");
     } else {
         size_t len = iov_to_buf(elem->out_sg, elem->out_num,
                 0, &progress, sizeof(struct progress_info));
         if (len != 4) {
-            LOG_SEVERE("out lenth is wierd.\n");
+            LOG_SEVERE("out legnth is weird.\n");
         }
         progress = *((struct progress_info*)elem->out_sg[0].iov_base);
         LOG_TRACE("Boot up progress is [%u] percent done at %s.\n",
@@ -123,14 +123,14 @@ static void virtio_esm_device_realize(DeviceState *dev, Error **errp)
     VirtIOESM *vesm = VIRTIO_MARU_ESM(dev);
 
     LOG_INFO("%s\n", __func__);
-    virtio_init(vdev, "virtio-esm", VIRTIO_ID_MARU_ESM, 0);
+    virtio_init(vdev, VIRTIO_ID_MARU_ESM, 0);
 
     vesm->vq = virtio_add_queue(vdev, 1, virtio_esm_handle);
 
     virtio_esm_reset(vdev);
 }
 
-static void virtio_esm_device_unrealize(DeviceState *dev, Error **errp)
+static void virtio_esm_device_unrealize(DeviceState *dev)
 {
     VirtIODevice *vdev = VIRTIO_DEVICE(dev);
 
